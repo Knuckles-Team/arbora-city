@@ -79,5 +79,4 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 ## Cross-repo seams
 
 - `ARBORA-FLEET-R090`, `ARBORA-FLEET-R088`, `ARBORA-OPS-R960`, `ARBORA-OPS-R961` and `ARBORA-OPS-R916.1` provide the data the forms show. Contract: [contracts/arbora-reads.md](contracts/arbora-reads.md).
-
-
+- `CITY-MAPPING-R004.1` provides the coverage manifest to `ARBORA-FLEET-R085.2` and `SCION-CONNECTOR-CONTROL-R932`. Contract: [contracts/coverage-manifest.md](contracts/coverage-manifest.md).

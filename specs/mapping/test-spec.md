@@ -7,7 +7,7 @@ Governing spec: [spec.md](spec.md).
 | T-001 | `CITY-MAPPING-R001` | Unit | The fixture named by the test. | `tests/engine/mapping.test.ts::catalog_loads_and_resolves_every_entry`: the rollup holds when every child row holds. |  |
 | T-002 | `CITY-MAPPING-R001.1` | Unit | Load the shipped catalog. | `tests/engine/mapping.test.ts::catalog_loads_and_resolves_every_entry`: the catalog parses; it holds 35 roles, 26 capabilities and the scenery list; every form id exists in the kit catalog of `CITY-KIT-R016`. |  |
 | T-003 | `CITY-MAPPING-R001.2` | Unit | Two tenant entries: one valid override, one with form `spaceport`. | `tests/engine/mapping.test.ts::tenant_entries_override_by_key_and_unknown_forms_refuse`: the valid override wins; the unknown form raises `UNKNOWN_FORM` and the catalog default stays. |  |
-| T-004 | `CITY-MAPPING-R001.3` | Unit | `tests/fixtures/fleet-classes.json` built from the connector table in `data-model.md`. | `tests/engine/mapping.test.ts::every_fleet_connector_resolves_its_role`: each connector resolves to the role the table names; a connector with an empty closure resolves to the generic lot. |  |
+| T-004 | `CITY-MAPPING-R001.3` | Unit | `tests/fixtures/fleet-classes.json` (planned; the owning change adds it) built from the connector table in `data-model.md`. | `tests/engine/mapping.test.ts::every_fleet_connector_resolves_its_role`: each connector resolves to the role the table names; a connector with an empty closure resolves to the generic lot. |  |
 | T-005 | `CITY-MAPPING-R001.4` | Unit | The shipped source tree. | `tests/engine/mapping.test.ts::no_connector_names_in_engine`: no match; a planted `if (server === 'jellyfin-mcp')` in a fixture copy fails the test. |  |
 | T-006 | `CITY-MAPPING-R002` | Unit | The fixture named by the test. | `tests/engine/mapping/capabilities.test.ts::every_capability_has_a_driver_and_a_form`: the rollup holds when every child row holds. |  |
 | T-007 | `CITY-MAPPING-R002.1` | Unit | A stub source that yields the driver payload of the row, then its next state. | `tests/engine/mapping/capabilities.test.ts::connector_buildings`: the scene graph shows the form and encoding the row states for each driver state; removing the driver payload removes the effect. |  |
@@ -87,5 +87,5 @@ Governing spec: [spec.md](spec.md).
 
 ## Quality and release proof
 
-`pnpm test -- tests/engine/mapping` runs every row. `tests/engine/mapping.test.ts::no_connector_names_in_engine` scans `src/engine/` against the connector name list in `tests/fixtures/fleet-catalog.json` and fails on any match.
+`pnpm test -- tests/engine/mapping` runs every row. `tests/engine/mapping.test.ts::no_connector_names_in_engine` scans `src/engine/` against the connector name list in `tests/fixtures/fleet-catalog.json` (planned; the owning change adds it) and fails on any match.
 

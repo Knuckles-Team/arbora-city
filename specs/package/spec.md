@@ -51,6 +51,15 @@ A desktop host loads a prebuilt page in a web view and injects its transport.
 1. **Given** the embed page with no host object, **When** 2000 ms pass, **Then** the page shows the demo city with the `DEMO` badge.
 2. **Given** the embed page with a host object, **When** it loads, **Then** the page reads `fleet.catalog.list` through the host transport.
 
+### User Story 5 - A developer runs the city locally on any scenario (Priority: P2)
+
+A city developer runs `pnpm dev`, opens the page with a URL such as `?scenario=outage&speed=4`, and watches the debug view while the scripted events play. The same page and helper serve the browser suite, and a sandbox stack drives the same scenario format through a real Arbora.
+
+**Acceptance Scenarios**:
+
+1. **Given** the dev server on loopback, **When** the developer opens `/?scenario=outage&speed=4`, **Then** the city plays the bundled `outage` scenario at speed 4 and the Debug section lists each event.
+2. **Given** a recorded run, **When** it is replayed, **Then** the replay reports `Matched`.
+
 ### Edge Cases
 
 - A host without `three` fails at install with an unmet peer dependency.
@@ -60,7 +69,7 @@ A desktop host loads a prebuilt page in a web view and injects its transport.
 
 ## Requirements
 
-- **FR-001**: The package exposes exactly the engine, source, embed, kit pointer and CSS subpaths. Rows: `CITY-PACKAGE-R001.1`.
+- **FR-001**: The package exposes exactly the engine, source, embed, kit pointer, CSS, scenario and coverage-manifest subpaths. Rows: `CITY-PACKAGE-R001.1`.
 - **FR-002**: One build produces every entry point, with `three` external to the engine and bundled into the embed. Rows: `CITY-PACKAGE-R001.2`.
 - **FR-003**: The engine and source contain no network code. Rows: `CITY-PACKAGE-R001.3`.
 - **FR-004**: The engine mounts with one call and disposes every resource. Rows: `CITY-PACKAGE-R001.4`.
@@ -71,7 +80,7 @@ A desktop host loads a prebuilt page in a web view and injects its transport.
 
 ## Success Criteria
 
-- **SC-001**: Each of the seven subpaths resolves from a packed tarball, and no other path does. Rows: `CITY-PACKAGE-R001.1`.
+- **SC-001**: Each of the nine subpaths resolves from a packed tarball, and no other path does. Rows: `CITY-PACKAGE-R001.1`.
 - **SC-002**: Two kit packs of one tree have the same SHA-256. Rows: `CITY-PACKAGE-R003.2`.
 - **SC-003**: Zero `OVERSTORY-CITY-` IDs remain in `specs/` after the move. Rows: `CITY-PACKAGE-R002.3`.
 
