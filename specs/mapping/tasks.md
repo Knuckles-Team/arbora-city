@@ -1,0 +1,74 @@
+# CITY-MAPPING — Implementation tasks
+
+Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
+
+Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run producer first: a row's tasks follow the tasks of every row in its `Depends:` clause.
+
+- [ ] T001 [US1] CITY-MAPPING-R001.1 Implement and bind the test for The catalog file and its schema.
+- [ ] T002 [US1] CITY-MAPPING-R001.2 Implement and bind the test for Tenant registry entries override by key.
+- [ ] T003 [US2] CITY-MAPPING-R001.3 Implement and bind the test for A connector's role derives from its classes and capabilities.
+- [ ] T004 [US2] CITY-MAPPING-R001.4 Implement and bind the test for No engine code names a connector.
+- [ ] T005 [US1] CITY-MAPPING-R001 Prove the rollup through its child rows: One mapping catalog drives every city form (rollup).
+- [ ] T006 [US1] CITY-MAPPING-R002.1 Implement and bind the test for Connectors are buildings in role districts.
+- [ ] T007 [US1] CITY-MAPPING-R002.2 Implement and bind the test for Fleet health is street power.
+- [ ] T008 [US1] CITY-MAPPING-R002.3 Implement and bind the test for Ingest is cargo rail.
+- [ ] T009 [US1] CITY-MAPPING-R002.4 Implement and bind the test for Runs are bus routes.
+- [ ] T010 [US1] CITY-MAPPING-R002.5 Implement and bind the test for Tool calls are delivery vans.
+- [ ] T011 [US1] CITY-MAPPING-R002.6 Implement and bind the test for Admission is the toll plaza.
+- [ ] T012 [US1] CITY-MAPPING-R002.7 Implement and bind the test for Rate limits and queue depth are traffic lights and congestion.
+- [ ] T013 [US1] CITY-MAPPING-R002.8 Implement and bind the test for The release gate is a drawbridge.
+- [ ] T014 [US1] CITY-MAPPING-R002.9 Implement and bind the test for CI gates are inspection booths.
+- [ ] T015 [US1] CITY-MAPPING-R002.10 Implement and bind the test for Alerts are fires.
+- [ ] T016 [US1] CITY-MAPPING-R002.11 Implement and bind the test for Security audit is police.
+- [ ] T017 [US1] CITY-MAPPING-R002.12 Implement and bind the test for Self-healing remediation is an ambulance.
+- [ ] T018 [US1] CITY-MAPPING-R002.13 Implement and bind the test for Evolution proposals are the planning office.
+- [ ] T019 [US1] CITY-MAPPING-R002.14 Implement and bind the test for A2A hand-offs are the airport.
+- [ ] T020 [US1] CITY-MAPPING-R002.15 Implement and bind the test for Sandbox runs are the fenced test track.
+- [ ] T021 [US1] CITY-MAPPING-R002.16 Implement and bind the test for Skills and prompts are the school.
+- [ ] T022 [US1] CITY-MAPPING-R002.17 Implement and bind the test for Machines are power plants and data centres.
+- [ ] T023 [US1] CITY-MAPPING-R002.18 Implement and bind the test for Disk pressure is a landfill.
+- [ ] T024 [US1] CITY-MAPPING-R002.19 Implement and bind the test for Fan speed turns the cooling towers.
+- [ ] T025 [US1] CITY-MAPPING-R002.20 Implement and bind the test for Tunnels are subway lines.
+- [ ] T026 [US1] CITY-MAPPING-R002.21 Implement and bind the test for Work items are construction sites.
+- [ ] T027 [US1] CITY-MAPPING-R002.22 Implement and bind the test for Queries are library visits.
+- [ ] T028 [US1] CITY-MAPPING-R002.23 Implement and bind the test for Decisions are the courthouse bell.
+- [ ] T029 [US1] CITY-MAPPING-R002.24 Implement and bind the test for Agents are citizens and operators are visitors.
+- [ ] T030 [US1] CITY-MAPPING-R002.25 Implement and bind the test for The vault is the treasury.
+- [ ] T031 [US1] CITY-MAPPING-R002.26 Implement and bind the test for Forced analogies are scenery.
+- [ ] T032 [US1] CITY-MAPPING-R002 Prove the rollup through its child rows: Each ecosystem capability has one city form (rollup).
+- [ ] T033 [US2] CITY-MAPPING-R003.1 Implement and bind the test for The `transit-tunnels` role.
+- [ ] T034 [US2] CITY-MAPPING-R003.2 Implement and bind the test for The `utility-works` role.
+- [ ] T035 [US2] CITY-MAPPING-R003.3 Implement and bind the test for The `cooling-plant` role.
+- [ ] T036 [US2] CITY-MAPPING-R003.4 Implement and bind the test for The `port` role.
+- [ ] T037 [US2] CITY-MAPPING-R003.5 Implement and bind the test for The `treasury` role.
+- [ ] T038 [US2] CITY-MAPPING-R003.6 Implement and bind the test for The `passport-office` role.
+- [ ] T039 [US2] CITY-MAPPING-R003.7 Implement and bind the test for The `storage-depot` role.
+- [ ] T040 [US2] CITY-MAPPING-R003.8 Implement and bind the test for The `water-works` role.
+- [ ] T041 [US2] CITY-MAPPING-R003.9 Implement and bind the test for The `traffic-control` role.
+- [ ] T042 [US2] CITY-MAPPING-R003.10 Implement and bind the test for The `cinema` role.
+- [ ] T043 [US2] CITY-MAPPING-R003.11 Implement and bind the test for The `tv-tower` role.
+- [ ] T044 [US2] CITY-MAPPING-R003.12 Implement and bind the test for The `billboards` role.
+- [ ] T045 [US2] CITY-MAPPING-R003.13 Implement and bind the test for The `bank` role.
+- [ ] T046 [US2] CITY-MAPPING-R003.14 Implement and bind the test for The `exchange` role.
+- [ ] T047 [US2] CITY-MAPPING-R003.15 Implement and bind the test for The `library` role.
+- [ ] T048 [US2] CITY-MAPPING-R003.16 Implement and bind the test for The `post-office` role.
+- [ ] T049 [US2] CITY-MAPPING-R003.17 Implement and bind the test for The `radio-station` role.
+- [ ] T050 [US2] CITY-MAPPING-R003.18 Implement and bind the test for The `office-towers` role.
+- [ ] T051 [US2] CITY-MAPPING-R003.19 Implement and bind the test for The `warehouse-factory` role.
+- [ ] T052 [US2] CITY-MAPPING-R003.20 Implement and bind the test for The `construction-yard` role.
+- [ ] T053 [US2] CITY-MAPPING-R003.21 Implement and bind the test for The `workshop` role.
+- [ ] T054 [US2] CITY-MAPPING-R003.22 Implement and bind the test for The `fire-watch` role.
+- [ ] T055 [US2] CITY-MAPPING-R003.23 Implement and bind the test for The `police-court` role.
+- [ ] T056 [US2] CITY-MAPPING-R003.24 Implement and bind the test for The `planning-bureau` role.
+- [ ] T057 [US2] CITY-MAPPING-R003.25 Implement and bind the test for The `stadium-lab` role.
+- [ ] T058 [US2] CITY-MAPPING-R003.26 Implement and bind the test for The `observatory` role.
+- [ ] T059 [US2] CITY-MAPPING-R003.27 Implement and bind the test for The `suburbs` role.
+- [ ] T060 [US2] CITY-MAPPING-R003.28 Implement and bind the test for The `heritage-museum` role.
+- [ ] T061 [US2] CITY-MAPPING-R003.29 Implement and bind the test for The `records-office` role.
+- [ ] T062 [US2] CITY-MAPPING-R003.30 Implement and bind the test for The `arcade` role.
+- [ ] T063 [US2] CITY-MAPPING-R003.31 Implement and bind the test for The `gym-market` role.
+- [ ] T064 [US2] CITY-MAPPING-R003.32 Implement and bind the test for The `studio` role.
+- [ ] T065 [US2] CITY-MAPPING-R003.33 Implement and bind the test for The `sandbox-yard` role.
+- [ ] T066 [US2] CITY-MAPPING-R003.34 Implement and bind the test for The `university` role.
+- [ ] T067 [US2] CITY-MAPPING-R003.35 Implement and bind the test for The `maintenance-depot` role.
+- [ ] T068 [US2] CITY-MAPPING-R003 Prove the rollup through its child rows: Every connector has a role (rollup).

@@ -1,0 +1,18 @@
+# CITY-SOURCE — Implementation tasks
+
+Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
+
+Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run producer first: a row's tasks follow the tasks of every row in its `Depends:` clause.
+
+- [ ] T001 [US1] CITY-SOURCE-R001.1 Implement and bind the test for The CitySource interface.
+- [ ] T002 [US1] CITY-SOURCE-R001.2 Implement and bind the test for One zod schema per payload.
+- [ ] T003 [US1] CITY-SOURCE-R001.3 Implement and bind the test for The closed operation list.
+- [ ] T004 [US1] CITY-SOURCE-R001 Prove the rollup through its child rows: The CitySource contract (rollup).
+- [ ] T005 [US1] CITY-SOURCE-R002 Implement and bind the test for The Arbora source over an injected transport.
+- [ ] T006 [US2] CITY-SOURCE-R003 Implement and bind the test for The source connection is an explicit state machine.
+- [ ] T007 [US1] CITY-SOURCE-R004 Implement and bind the test for Arbora events drive the city tick.
+- [ ] T008 [US2] CITY-SOURCE-R005 Implement and bind the test for Stream cursors resume and report gaps.
+- [ ] T009 [US3] CITY-SOURCE-R006 Implement and bind the test for The demo source is labelled everywhere.
+- [ ] T010 [US4] CITY-SOURCE-R007 Implement and bind the test for Presence polls the snapshot and publishes a flat heartbeat.
+- [ ] T011 [US4] CITY-SOURCE-R008 Implement and bind the test for Writes preview first and confirm through the handle.
+- [ ] T012 [US1] CITY-SOURCE-R009 Implement and bind the test for Dispatch from the city starts a real run.

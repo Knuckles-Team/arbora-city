@@ -1,0 +1,89 @@
+# CITY-SOURCE — The CitySource contract: Arbora events drive the city
+
+Owner: arbora-city. Cross-repo IDs: `ARBORA-FLEET-R084`, `ARBORA-FLEET-R087`, `ARBORA-FLEET-R088`, `ARBORA-FLEET-R090`, `ARBORA-OPS-R915.1`, `ARBORA-OPS-R916.1`, `ARBORA-OPS-R960`, `ARBORA-OPS-R961`.
+Public provenance: this specification. All required detail is below.
+
+## Delivery mapping
+
+Component: Arbora City data source
+Depends-on: ARBORA-FLEET-R090, ARBORA-OPS-R960, ARBORA-OPS-R961, ARBORA-OPS-R915.1
+
+## Outcome
+
+The city shows what the platform does, as it does it. Every building, vehicle and character comes from an Arbora read or an Arbora event. The city starts no work on its own: work runs in the platform run loop, and the city shows it. A host without Arbora runs a demo city that says so on every element.
+
+## User Scenarios & Testing
+
+### User Story 1 - The city moves only when the platform moves (Priority: P1)
+
+An operator watches the city to see platform activity. A vehicle or character that moves without a platform event would mislead them.
+
+**Acceptance Scenarios**:
+
+1. **Given** a live source and no platform events for 60 s, **When** the operator watches, **Then** no character or vehicle moves.
+2. **Given** a live source, **When** one tool call event arrives, **Then** one van trip starts to the tool's connector building.
+
+### User Story 2 - A failed read degrades honestly (Priority: P1)
+
+An operator must know when the city is stale. A failure must never swap in invented data.
+
+**Acceptance Scenarios**:
+
+1. **Given** a live city, **When** Arbora refuses a read with `SCOPE_REQUIRED`, **Then** the badge reads `DEGRADED`, the banner names the code and the last live snapshot stays.
+2. **Given** a degraded city, **When** the next read succeeds, **Then** the badge returns to `LIVE` and the cursors resume.
+
+### User Story 3 - The demo city is always labelled (Priority: P2)
+
+A visitor without a platform sees a demo city. They must never take it for live data.
+
+**Acceptance Scenarios**:
+
+1. **Given** a host with no transport, **When** the city mounts, **Then** every element carries provenance `demo` and the badge reads `DEMO`.
+
+### User Story 4 - People appear and write through Arbora (Priority: P2)
+
+A signed-in operator walks the city and saves layout edits. Their presence and edits go through Arbora with preview and confirm.
+
+**Acceptance Scenarios**:
+
+1. **Given** an operator in the city, **When** 5 s pass, **Then** one flat heartbeat reaches `fleet.city.presence.heartbeat`.
+2. **Given** an operator saves an edit, **When** Arbora returns a plan, **Then** the host shows the confirm summary and the confirm call carries `execute: true`.
+
+### Edge Cases
+
+- A payload that fails its schema keeps the last valid snapshot and names the operation.
+- A cursor that expires resets the stream and adds one `stream.gap` entry.
+- A host without the heartbeat capability never publishes presence.
+- An expired plan rejects the confirm with `PLAN_EXPIRED`.
+
+## Requirements
+
+- **FR-001**: The source exposes one interface for every read and write. Rows: `CITY-SOURCE-R001.1`.
+- **FR-002**: Every payload is parsed by its schema and secret-named fields are dropped. Rows: `CITY-SOURCE-R001.2`.
+- **FR-003**: The source calls only the listed operations. Rows: `CITY-SOURCE-R001.3`.
+- **FR-004**: The Arbora source maps operation results through an injected transport. Rows: `CITY-SOURCE-R002`.
+- **FR-005**: The connection state is an explicit machine with no demo fallback. Rows: `CITY-SOURCE-R003`.
+- **FR-006**: Arbora events drive the tick; the simulation generates no live work. Rows: `CITY-SOURCE-R004`, `CITY-SOURCE-R005`.
+- **FR-007**: The demo source labels every element. Rows: `CITY-SOURCE-R006`.
+- **FR-008**: Presence polls at the served interval and publishes a flat fenced heartbeat. Rows: `CITY-SOURCE-R007`.
+- **FR-009**: Writes preview first and confirm through the handle; dispatch starts a real run. Rows: `CITY-SOURCE-R008`, `CITY-SOURCE-R009`.
+
+## Success Criteria
+
+- **SC-001**: With zero events for 60 s, zero characters move in live mode. Rows: `CITY-SOURCE-R004`.
+- **SC-002**: The recorded operation set equals `operations.json` exactly. Rows: `CITY-SOURCE-R001.3`.
+- **SC-003**: Every illegal connection pair is refused. Rows: `CITY-SOURCE-R003`.
+
+## Assumptions
+
+- Arbora serves the operations named in `operations.json`; the new ones are `ARBORA-FLEET-R090`, `ARBORA-OPS-R960` and `ARBORA-OPS-R961`.
+- Each host gateway allowlists exactly `operations.json`.
+
+## Why a new spec
+
+Overstory's `OVERSTORY-CITY-R003`, `R014`, `R020` and `R023` describe a host route, a simulated fallback, a planned live bridge and planned presence. None defines a transport-neutral contract that two hosts share. This spec owns that contract; the supersede table in `CITY-PACKAGE` plan maps the old rows here.
+
+## Scope and interfaces
+
+Owned: the interface, the schemas, the operation list, the Arbora source, the connection machine, the event-driven tick, cursors, the demo source, presence and writes. Not owned: the operations themselves (arbora), the host transports (overstory, axil), the mapping of events to forms (`CITY-MAPPING`).
+

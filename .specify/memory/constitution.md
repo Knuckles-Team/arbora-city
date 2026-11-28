@@ -1,0 +1,79 @@
+# Arbora City constitution
+
+This repository inherits the [organization constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md) version 1.13.1. Every article of that constitution applies here. This file adds only the rules and limits of this repository.
+
+**Inherits**: organization constitution v1.13.1 | **Version**: 1.0.0 | **Ratified**: 2026-11-28 | **Last amended**: 2026-11-28
+
+## Organization standards
+
+- [Spec standard](https://github.com/Knuckles-Team/pipelines/blob/main/reference/spec-standard.md): one owning spec per capability, computed states, `Spec:` trailers.
+- [Ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md): which repository owns which requirement.
+- [Wording standard](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ste.md): sentences of 20 words or fewer, with `must`, `should`, or `may`.
+
+## Repository articles
+
+### R-I. The engine shows; the host fetches
+
+The engine and the source module hold no network code. The host injects one transport that forwards an Arbora operation. All city data comes through Arbora.
+
+**Enforced by:** ESLint `no-restricted-globals` and `no-restricted-imports` over `src/engine/` and `src/source/` (`CITY-PACKAGE-R001.3`).
+
+**Plan check:** Does every new data read go through the injected transport?
+
+### R-II. The city is a projection of classes, never of names
+
+Every city form derives from an ontology class, a business role or an event stream through the mapping catalog. No engine code names a connector, product, tenant or person.
+
+**Enforced by:** `tests/engine/mapping.test.ts::no_connector_names_in_engine` (`CITY-MAPPING-R001.4`).
+
+**Plan check:** Does the change add a city form through a catalog entry, with no name-keyed branch?
+
+### R-III. Live and demo never mix unlabelled
+
+An element is live when an Arbora stream or read produced it. An element from the demo source carries the provenance `demo` and a visible `DEMO` label.
+
+**Enforced by:** `tests/source/demo.test.ts::every_demo_element_is_labelled` (`CITY-SOURCE-R006`).
+
+**Plan check:** Does each new element carry its provenance from the source that produced it?
+
+### R-IV. Generated assets are built, never committed
+
+GLB files, golden renders and bundles are built in CI and published as release artifacts. Only their sources and the style data are committed.
+
+**Enforced by:** the `kit-artifacts-untracked` check in `.github/workflows/ci.yml` (`CITY-KIT-R009`).
+
+**Plan check:** Does the change commit a file that a build step produces?
+
+### R-V. Budgets are gates
+
+Draw calls, triangles, memory and frame time are measured on the real scene graph. A change that breaks a budget fails CI.
+
+**Enforced by:** `tests/engine/perfBudget.test.ts` and `e2e/perf.browser.ts` (`CITY-PERF-R008`).
+
+**Plan check:** Which budget does the change touch, and does the measured value stay inside it?
+
+### R-VI. Every lifecycle is an explicit machine
+
+Source connection, avatar mode, vehicle occupancy, interior entry and kit build each are one state machine: named states, events, one transition function and a test per edge.
+
+**Enforced by:** the organization state-machine census and the per-machine edge tests named in each spec.
+
+**Plan check:** Does a new status use an explicit machine rather than a flag or a nullable value?
+
+### R-VII. Original identity
+
+The art direction, names, audio and assets are our own. Every kit asset comes from the headless kit build. No external model file enters the kit.
+
+**Enforced by:** `kit/validate.py` provenance check (`CITY-KIT-R007`).
+
+**Plan check:** Is every new asset produced by a kit script in this repository?
+
+## Repository limits
+
+| Limit | Value | Source |
+|---|---|---|
+| Draw calls at the reference camera | 300 or fewer | `src/engine/core/budgets.ts` |
+| Frame time at the reference camera, integrated graphics | 8.3 ms or less (120 frames per second) | `src/engine/core/budgets.ts` |
+| Heap growth after a 10-minute soak | 16 MB or less | `src/engine/core/budgets.ts` |
+
+Amend this file in a reviewed change. State the impact in the pull request. When the organization constitution changes its version, update the **Inherits** line in the same change.

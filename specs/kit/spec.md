@@ -1,0 +1,76 @@
+# CITY-KIT — The asset kit: one style, headless build, gates and families
+
+Owner: arbora-city. Cross-repo IDs: `CONN-BLENDER-CONNECTOR-CONTENT-R008` (the review functionality).
+Public provenance: this specification. All required detail is below.
+
+## Delivery mapping
+
+Component: Arbora City asset kit
+Depends-on: CONN-BLENDER-CONNECTOR-CONTENT-R008
+
+## Outcome
+
+Every 3D asset comes from a script in this repository, built headless with a pinned Blender, in one palette with soft bevels, inside budget, validated and compared with golden renders. No GLB is committed. The release carries the kit.
+
+## User Scenarios & Testing
+
+### User Story 1 - A maintainer rebuilds the whole kit with one command (Priority: P1)
+
+A maintainer changes the style or a stage script and rebuilds every family on a clean machine.
+
+**Acceptance Scenarios**:
+
+1. **Given** a clean checkout, **When** they run `pnpm run kit:build`, **Then** every family builds with the pinned Blender and the report state is `Passed`.
+2. **Given** two builds of one commit, **When** their files are compared, **Then** every byte is equal.
+
+### User Story 2 - The gates stop a bad asset (Priority: P1)
+
+A reviewer needs a broken or over-budget asset to fail before release.
+
+**Acceptance Scenarios**:
+
+1. **Given** a family over its LOD0 budget, **When** `kit:validate` runs, **Then** it fails naming the family and count.
+2. **Given** a 2% change in a golden render without approval, **When** `kit:validate` runs, **Then** it fails naming the family and camera.
+
+### User Story 3 - A reviewer inspects a family in a live Blender (Priority: P3)
+
+A person checks a family by eye through the platform, never through a direct socket.
+
+**Acceptance Scenarios**:
+
+1. **Given** a reviewer with Arbora access, **When** they load the review skill, **Then** the skill drives the blender connector through `fleet.call`.
+
+### Edge Cases
+
+- A Blender archive with a wrong SHA-256 stops the build before any family.
+- A family missing from `kit/families.json` fails the catalogue test.
+- A hand-made GLB fails provenance.
+
+## Requirements
+
+- **FR-001**: One style file sets palette, materials, grid and budgets. Rows: `CITY-KIT-R001`, `CITY-KIT-R002`.
+- **FR-002**: Bevels, budgets, LODs and baked AO follow the style. Rows: `CITY-KIT-R003`, `CITY-KIT-R004`, `CITY-KIT-R005`, `CITY-KIT-R006`.
+- **FR-003**: The build is headless, pinned, reproducible and carries provenance. Rows: `CITY-KIT-R007`, `CITY-KIT-R008`, `CITY-KIT-R009`.
+- **FR-004**: Compression, validation and golden renders gate every GLB. Rows: `CITY-KIT-R010`, `CITY-KIT-R011`, `CITY-KIT-R012`.
+- **FR-005**: Interactive review goes through Arbora only. Rows: `CITY-KIT-R013`, `CITY-KIT-R015`.
+- **FR-006**: The catalogue covers every family and the engine reads its catalog. Rows: `CITY-KIT-R014`, `CITY-KIT-R016`.
+
+## Success Criteria
+
+- **SC-001**: Two builds of one commit are byte-identical. Rows: `CITY-KIT-R008`.
+- **SC-002**: Zero validator errors and zero warnings across the kit. Rows: `CITY-KIT-R011`.
+- **SC-003**: Zero GLB files are tracked. Rows: `CITY-KIT-R009`.
+
+## Assumptions
+
+- Blender 4.5.3 runs headless on the CI runner.
+- The blender connector serves `blender_execute_blender_code` and `blender_look` through Arbora.
+
+## Why a new spec
+
+Overstory's `OVERSTORY-CITY-R024` and `R063` cover provenance and Blender-only hygiene, but the build depends on a hand-driven session and has no shared style, bevel rule, budget table or golden render. This spec owns the kit pipeline; the supersede table maps `R024` and `R063` here.
+
+## Scope and interfaces
+
+Owned: the style, the stage modules, the build driver, the gates, the catalogue and the review skill. Not owned: the blender connector and its tools.
+

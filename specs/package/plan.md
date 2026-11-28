@@ -1,0 +1,116 @@
+# CITY-PACKAGE — Implementation plan
+
+Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
+
+## Summary
+
+The package splits into `src/engine`, `src/source`, `src/embed` and `src/bin`. The extraction uses `git filter-repo` path filters and renames on a fresh overstory clone, then an unrelated-history merge. The release reuses the shared npm lane and attaches the kit built by `CITY-KIT-R008`.
+
+## Technical Context
+
+- **Language/Version**: TypeScript 6.0 (strict) on Node 22; Python 3.11 inside the pinned Blender for `kit/`
+- **Primary Dependencies**: `three` 0.186 (peer), `zod` 4.6; dev: `vite` 8, `vitest` 5, `@playwright/test` 1.64, `@gltf-transform/*`, `meshoptimizer`, `gltf-validator`, `pixelmatch`
+- **Storage**: N/A: the engine keeps no durable state; Arbora and the engine of record hold every fact
+- **Testing**: Vitest unit and integration suites under `tests/`; Playwright browser suites under `e2e/`
+- **Target Platform**: Evergreen browsers with WebGL 2 and module workers; embedded web views of desktop hosts
+- **Project Type**: library (one npm package with subpath exports) plus a build-time kit pipeline
+- **Performance Goals**: N/A for this spec; `CITY-PERF` owns the budgets
+- **Constraints**: ESM only; no network code in engine or source; no committed build output
+- **Scale/Scope**: about 130 moved source files, 70 moved tests, 25 kit scripts, 1 spec directory
+
+## Constitution Check
+
+- R-I The engine shows; the host fetches: pass. No row adds network code to `src/engine/` or `src/source/`.
+- R-II The city is a projection of classes: pass. Forms come from catalog entries keyed by class, capability or event kind.
+- R-III Live and demo never mix unlabelled: pass. Every element carries its provenance.
+- R-IV Generated assets are built, never committed: pass. Kit outputs live under `build/` and in the release artifact.
+- R-V Budgets are gates: pass. Each budget names its test.
+- R-VI Every lifecycle is an explicit machine: pass. Each lifecycle row names its machine, edges and edge test.
+- R-VII Original identity: pass. Every asset comes from a kit script in this repository.
+
+## Project Structure
+
+```text
+package.json                      (new)
+vite.lib.config.ts                (new)
+vite.embed.config.ts              (new)
+tsconfig.json, tsconfig.build.json (new)
+eslint.config.ts                  (new)
+.github/workflows/ci.yml          (new)
+.github/workflows/release.yml     (new)
+.config/pre-commit.yaml           (new)
+.config/spec-aliases.toml         (new)
+.bumpversion.cfg                  (new)
+src/engine/index.ts               (new)
+src/engine/core/                  (moved from overstory src/apps/city/core/)
+src/engine/scene3d/               (moved from overstory src/lib/scene3d/)
+src/engine/city.css               (moved)
+src/source/                       (new; schemas.ts moved)
+src/embed/index.html, main.ts     (new)
+src/bin/fetch-kit.ts              (new)
+scripts/pack-kit.mjs              (new)
+kit/                              (moved from overstory scripts/asset-kit/)
+tests/engine/, tests/package/     (moved and new)
+e2e/                              (moved and new)
+specs/world/                      (moved from overstory specs/arbora-city/)
+```
+
+## Phase 0: Research
+
+No unknowns. The extraction method, the package layout and the release path follow the decisions recorded in Phase 1.
+
+## Phase 1: Design
+
+1. **Owner.** This repository; the package manifest and build own the shape, the extraction script owns the move.
+2. **Cohesion.** The engine and its renderers change together; the source contract changes with Arbora operations; the embed changes with host needs; each sits in its own directory.
+3. **Dependency direction.** Hosts depend on the package; the engine depends on `three` and the source contract; nothing in the package depends on a host.
+4. **Interface depth.** The public surface is `mountCity`, `CityHandle`, `CitySource`, `createArboraSource`, `createDemoSource` and `arbora-city-kit`. The two call sites of `mountCity` are overstory's `src/apps/city/components/CityPage.tsx` and this repository's `src/embed/main.ts`.
+5. **Special cases.** A failed WebGL context and a missing host are both handled by mounting the same engine with another renderer or source, not by a second code path.
+6. **State.** none: the package has no lifecycle of its own; the release state lives in the shared lane and the kit build machine of `CITY-KIT-R008`.
+7. **Environment.** Environment. The host injects the transport and the kit base URL; the tier, seed and poll interval are `MountOptions` fields with stated defaults. No environment variable exists.
+
+### Supersede table for the spec move (`R002.3`)
+
+The move keeps every `OVERSTORY-CITY` row as `CITY-WORLD-R<n>` except the rows below. A row marked "host" stays in overstory as an `OVERSTORY-CITY` row, because the host owns it. A row marked with a new owner is deleted from `CITY-WORLD` and gets one exact alias to that owner.
+
+| Old row | Destination |
+|---|---|
+| `OVERSTORY-CITY-R001`, `R001.1`, `R003`, `R016`, `R017`, `R018`, `R034` | host: stays in overstory |
+| `OVERSTORY-CITY-R013` | `CITY-PACKAGE-R003.3` |
+| `OVERSTORY-CITY-R014` | `CITY-SOURCE-R003` |
+| `OVERSTORY-CITY-R019` | `CITY-INTERIORS-R004` |
+| `OVERSTORY-CITY-R020` | `CITY-SOURCE-R004` |
+| `OVERSTORY-CITY-R023` | `CITY-SOURCE-R007` |
+| `OVERSTORY-CITY-R024` | `CITY-KIT-R008` |
+| `OVERSTORY-CITY-R028`, `R065`, `R115` | `CITY-PERF-R008` |
+| `OVERSTORY-CITY-R035` | `CITY-MAPPING-R001` |
+| `OVERSTORY-CITY-R036` | `CITY-TRAFFIC-R002` |
+| `OVERSTORY-CITY-R037` | `CITY-MAPPING-R002.7` |
+| `OVERSTORY-CITY-R058` | `CITY-INTERIORS-R006` |
+| `OVERSTORY-CITY-R060` | `CITY-TRAFFIC-R001` |
+| `OVERSTORY-CITY-R063` | `CITY-KIT-R007` |
+| `OVERSTORY-CITY-R095`, `R107` | `CITY-TRAFFIC-R007` |
+| `OVERSTORY-CITY-R104`, `R105` | `CITY-TRAFFIC-R006` |
+
+The economy rows `R069` to `R116` move to `CITY-WORLD` unchanged in meaning. In live mode their effects carry the provenance `demo`, because no platform fact drives them.
+
+## Phase 2: Task approach
+
+Tasks follow `Depends:` order: the manifest first, then the extraction, then the mount API and the embed, then CI, then the release rows. The extraction rows run in one lane because they share one merge.
+
+## Complexity Tracking
+
+none
+
+## Build contract
+
+Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors, including the network-free rule), `pnpm test`, `pnpm run build`, `pipelines-hook spec-standard`. Organization limits apply to complexity and duplication through the shared npm lane (`PIPE-RELEASE-R033`). The extraction must leave `git ls-files '*.glb'` empty. The packed tarball must hold only `dist/`, `package.json`, `README.md` and `LICENSE`.
+
+## Production caller chain
+
+Host page -> `mountCity` (`src/engine/index.ts`) -> `createCityRuntime` (`src/engine/core/runtime.ts`) -> `render3d.ts` or `render2d.ts`. Embed: `index.html` -> `src/embed/main.ts` -> `mountCity`. Release: tag -> `.github/workflows/release.yml` -> shared npm lane -> `scripts/pack-kit.mjs` -> `npm publish`. Host build -> `arbora-city-kit` (`src/bin/fetch-kit.ts`). Obsolete paths deleted by `R002.4`: `kit/blendermcp_startup.py`, `kit/run_batch.py`, `kit/run_stage18.py`.
+
+## Cross-repo seams
+
+- `PIPE-RELEASE-R033` provides the shared npm lane that `R001.6` and `R003.1` call. Contract: [contracts/pipelines-npm-lane.md](contracts/pipelines-npm-lane.md).
+

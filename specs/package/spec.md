@@ -1,0 +1,91 @@
+# CITY-PACKAGE — One npm package: shape, extraction and release
+
+Owner: arbora-city. Cross-repo IDs: `PIPE-RELEASE-R033` (the shared npm lane), `OVERSTORY-CITY-R001` (the host page that stays in overstory).
+Public provenance: this specification. All required detail is below.
+
+## Delivery mapping
+
+Component: Arbora City package
+Depends-on: PIPE-RELEASE-R033
+References: [ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md)
+
+## Outcome
+
+A host adds one dependency, `arbora-city`, and gets the city engine, the data contract and an embeddable page. A host build step fetches the kit and verifies every file. The city code, its tests, its specs and its kit scripts live in this repository with their history.
+
+## User Scenarios & Testing
+
+### User Story 1 - A host embeds the city with one dependency (Priority: P1)
+
+A frontend developer adds `arbora-city`, mounts the engine in a page and passes a data source. They need one import path per concern and no copy of the engine.
+
+**Acceptance Scenarios**:
+
+1. **Given** a host with `three` installed, **When** it imports `mountCity` from `arbora-city/engine`, **Then** the city renders and `dispose()` frees every GPU resource.
+2. **Given** a host imports `arbora-city/engine/core/sim`, **When** the bundler resolves it, **Then** resolution fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+
+### User Story 2 - The city leaves overstory with its history (Priority: P1)
+
+A maintainer moves the city out of the web UI repository. Blame and log keep working, and old commit trailers still resolve.
+
+**Acceptance Scenarios**:
+
+1. **Given** the merged extraction, **When** a maintainer runs `git log --follow src/engine/core/sim.ts`, **Then** the log reaches commits made in overstory.
+2. **Given** an old commit with `Spec: OVERSTORY-CITY-R035`, **When** the trailer gate runs, **Then** the alias resolves it to `CITY-MAPPING-R001`.
+
+### User Story 3 - A tag publishes the package and the kit (Priority: P2)
+
+A maintainer tags a version. The package and the kit publish together, and hosts fetch a verified kit at build time.
+
+**Acceptance Scenarios**:
+
+1. **Given** a `v*` tag with green CI, **When** the release runs, **Then** npm holds the version with provenance and the GitHub release holds the kit tarball and lock.
+2. **Given** a tampered kit tarball, **When** a host runs `arbora-city-kit`, **Then** the command exits 3 and writes nothing.
+
+### User Story 4 - A desktop host embeds a page (Priority: P2)
+
+A desktop host loads a prebuilt page in a web view and injects its transport.
+
+**Acceptance Scenarios**:
+
+1. **Given** the embed page with no host object, **When** 2000 ms pass, **Then** the page shows the demo city with the `DEMO` badge.
+2. **Given** the embed page with a host object, **When** it loads, **Then** the page reads `fleet.catalog.list` through the host transport.
+
+### Edge Cases
+
+- A host without `three` fails at install with an unmet peer dependency.
+- A kit download over plain HTTP is refused.
+- An extraction that would track a GLB stops before the merge.
+- A version tag whose `package.json` version differs publishes nothing.
+
+## Requirements
+
+- **FR-001**: The package exposes exactly the engine, source, embed, kit pointer and CSS subpaths. Rows: `CITY-PACKAGE-R001.1`.
+- **FR-002**: One build produces every entry point, with `three` external to the engine and bundled into the embed. Rows: `CITY-PACKAGE-R001.2`.
+- **FR-003**: The engine and source contain no network code. Rows: `CITY-PACKAGE-R001.3`.
+- **FR-004**: The engine mounts with one call and disposes every resource. Rows: `CITY-PACKAGE-R001.4`.
+- **FR-005**: The embed page boots from an injected host or the labelled demo. Rows: `CITY-PACKAGE-R001.5`.
+- **FR-006**: One CI workflow runs every gate. Rows: `CITY-PACKAGE-R001.6`.
+- **FR-007**: The city moves with history, its imports resolve, its specs keep resolving and the scaffolding is removed. Rows: `CITY-PACKAGE-R002.1`, `CITY-PACKAGE-R002.2`, `CITY-PACKAGE-R002.3`, `CITY-PACKAGE-R002.4`.
+- **FR-008**: A tag publishes the package and a reproducible kit artifact that hosts verify. Rows: `CITY-PACKAGE-R003.1`, `CITY-PACKAGE-R003.2`, `CITY-PACKAGE-R003.3`.
+
+## Success Criteria
+
+- **SC-001**: Each of the seven subpaths resolves from a packed tarball, and no other path does. Rows: `CITY-PACKAGE-R001.1`.
+- **SC-002**: Two kit packs of one tree have the same SHA-256. Rows: `CITY-PACKAGE-R003.2`.
+- **SC-003**: Zero `OVERSTORY-CITY-` IDs remain in `specs/` after the move. Rows: `CITY-PACKAGE-R002.3`.
+
+## Assumptions
+
+- The npm name `arbora-city` is free and the organization publishes it unscoped.
+- Overstory keeps the page shell, navigation, WebMCP tools and its Python gateway (`OVERSTORY-CITY-R001`).
+- The extraction runs after the city procedural asset pack lands on overstory `main`.
+
+## Why a new spec
+
+No spec in this repository existed. In overstory, `specs/arbora-city/` owns the city behaviour but not a package, an extraction or a release; those are new capabilities of this repository. The behaviour rows move here under `CITY-WORLD` by `R002.3`, and the rows of `CITY-SOURCE`, `CITY-MAPPING`, `CITY-KIT`, `CITY-TRAFFIC`, `CITY-PERF`, `CITY-AVATAR` and `CITY-INTERIORS` own the capabilities the supersede table names.
+
+## Scope and interfaces
+
+Owned: the package manifest, the build, the lint rule, the mount API, the embed page, CI wiring, the extraction, the spec move and the release. Not owned: the shared npm lane (pipelines), the host page shell (overstory), the desktop web view (axil).
+

@@ -1,0 +1,6 @@
+specs/*/status.json
+build/
+dist/
+public/
+node_modules/
+.cache/
