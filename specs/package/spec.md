@@ -1,6 +1,6 @@
 # CITY-PACKAGE — One npm package: shape, extraction and release
 
-Owner: arbora-city. Cross-repo IDs: `PIPE-RELEASE-R033` (the shared npm lane), `OVERSTORY-CITY-R001` (the host page that stays in overstory).
+Owner: arbora-city. Cross-repo IDs: `PIPE-RELEASE-R033` (the shared npm lane), `OVERSTORY-CITYHOST-R001` (the host page in overstory).
 Public provenance: this specification. All required detail is below.
 
 ## Delivery mapping
@@ -78,7 +78,7 @@ A desktop host loads a prebuilt page in a web view and injects its transport.
 ## Assumptions
 
 - The npm name `arbora-city` is free and the organization publishes it unscoped.
-- Overstory keeps the page shell, navigation, WebMCP tools and its Python gateway (`OVERSTORY-CITY-R001`).
+- Overstory keeps the page shell, navigation, WebMCP tools and its Python gateway (`OVERSTORY-CITYHOST-R001`).
 - The extraction runs after the city procedural asset pack lands on overstory `main`.
 
 ## Why a new spec

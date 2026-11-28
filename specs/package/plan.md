@@ -75,11 +75,16 @@ No unknowns. The extraction method, the package layout and the release path foll
 
 ### Supersede table for the spec move (`R002.3`)
 
-The move keeps every `OVERSTORY-CITY` row as `CITY-WORLD-R<n>` except the rows below. A row marked "host" stays in overstory as an `OVERSTORY-CITY` row, because the host owns it. A row marked with a new owner is deleted from `CITY-WORLD` and gets one exact alias to that owner.
+The move keeps every `OVERSTORY-CITY` row as `CITY-WORLD-R<n>` except the rows below. A row marked "host" moves to the overstory host spec `OVERSTORY-CITYHOST`, because the host owns it; overstory's cutover row `OVERSTORY-CITYHOST-R008` deletes `specs/arbora-city/` and aliases each old ID there. A row marked with a new owner is deleted from `CITY-WORLD` and gets one exact alias to that owner.
 
 | Old row | Destination |
 |---|---|
-| `OVERSTORY-CITY-R001`, `R001.1`, `R003`, `R016`, `R017`, `R018`, `R034` | host: stays in overstory |
+| `OVERSTORY-CITY-R001` | host: `OVERSTORY-CITYHOST-R001` |
+| `OVERSTORY-CITY-R001.1` | host: `OVERSTORY-CITYHOST-R001.1` |
+| `OVERSTORY-CITY-R003` | host: `OVERSTORY-CITYHOST-R006` |
+| `OVERSTORY-CITY-R016`, `R018` | host: `OVERSTORY-CITYHOST-R003` |
+| `OVERSTORY-CITY-R017` | host: `OVERSTORY-CITYHOST-R006.1` |
+| `OVERSTORY-CITY-R034` | host: `OVERSTORY-CITYHOST-R005` |
 | `OVERSTORY-CITY-R013` | `CITY-KIT-R007` |
 | `OVERSTORY-CITY-R014` | `CITY-SOURCE-R003` |
 | `OVERSTORY-CITY-R019` | `CITY-INTERIORS-R004` |
