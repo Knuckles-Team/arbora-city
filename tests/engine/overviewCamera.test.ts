@@ -1,8 +1,8 @@
-// spec: OVERSTORY-CITY-R041.1, OVERSTORY-CITY-R048
+// spec: CITY-RENDER-R001, CITY-WORLD-R048
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { GOLDEN_VIEWS } from '../core/fidelity'
-import { OVERVIEW_CAM, OVERVIEW_TARGET } from '../core/render3d/scene'
+import { GOLDEN_VIEWS } from '../../src/engine/core/fidelity'
+import { OVERVIEW_CAM, OVERVIEW_TARGET } from '../../src/engine/core/render3d/scene'
 
 describe('regional overview framing', () => {
   it('keeps the browser-capture overview aligned with the interactive default', () => {

@@ -1,6 +1,6 @@
 /**
  * @file medullaLayout.ts
- * @description Medulla-backed layout persistence (OVERSTORY-CITY-R021).
+ * @description Medulla-backed layout persistence (CITY-WORLD-R021).
  *
  * The MedullaLayoutClient wraps Medulla's KV store as the durable layout
  * persistence layer, Arbora as the world-change event source, and a
@@ -20,11 +20,10 @@
  * Version tracking: each save increments a monotonically increasing
  * revision counter stored alongside the layout.
  */
-// spec: OVERSTORY-CITY-R021
+// spec: CITY-WORLD-R021
 import { makeEvent, bus } from './events'
 import type { BuildingMove, DistrictStyle, LayoutOverride, RoadOverride } from './layoutEdit'
 import type { LayoutEvent, MedullaLayoutClient, PublishedLayout } from './types'
-import { saveCityLayout as apiSaveCityLayout } from '../api'
 
 // ---- Constants -------------------------------------------------------------
 
@@ -136,6 +135,9 @@ export interface MedullaStore {
  *
  * For tests, the store can be injected to simulate Medulla.
  */
+/** The injected write path to the served layout operation. */
+export type RemoteLayoutSave = (doc: Pick<LayoutOverride, 'version' | 'moves' | 'roads' | 'styles'>) => Promise<unknown>
+
 export class MedullaLayoutImpl implements MedullaLayoutClient {
   private store: MedullaStore | null
   private tenant: string
@@ -145,6 +147,7 @@ export class MedullaLayoutImpl implements MedullaLayoutClient {
   private pollTimer: ReturnType<typeof setInterval> | null = null
   private lastSeenRevision = 0
   private key: { tenant: string; key?: string }
+  private saveRemote: RemoteLayoutSave | null
 
   constructor(options?: {
     /** The Medulla KV store (injected for tests). */
@@ -153,7 +156,10 @@ export class MedullaLayoutImpl implements MedullaLayoutClient {
     tenant?: string
     /** A custom layout key (default: primary layout). */
     key?: string
+    /** The injected write path to the served layout operation; absent means local-only. */
+    saveRemote?: RemoteLayoutSave
   }) {
+    this.saveRemote = options?.saveRemote ?? null
     this.store = options?.store ?? null
     this.tenant = options?.tenant ?? DEFAULT_TENANT
     this.key = { tenant: this.tenant, key: options?.key }
@@ -162,6 +168,11 @@ export class MedullaLayoutImpl implements MedullaLayoutClient {
   /** True when we have an in-memory store available (tests). */
   private get hasStore(): boolean {
     return this.store !== null
+  }
+
+  /** Write through the injected remote; a missing remote rejects like an unavailable one. */
+  private persistRemote(doc: Pick<LayoutOverride, 'version' | 'moves' | 'roads' | 'styles'>): Promise<unknown> {
+    return this.saveRemote ? this.saveRemote(doc) : Promise.reject(new Error('no remote layout write is injected'))
   }
 
   // ---- saveLayout ----------------------------------------------------------
@@ -199,7 +210,7 @@ export class MedullaLayoutImpl implements MedullaLayoutClient {
       try {
         // Try the API first, but always store locally.
         try {
-          await apiSaveCityLayout({
+          await this.persistRemote({
             version: doc.version,
             moves: doc.moves,
             roads: doc.roads,
@@ -216,7 +227,7 @@ export class MedullaLayoutImpl implements MedullaLayoutClient {
     } else {
       // No store — try the API only.
       try {
-        await apiSaveCityLayout({
+        await this.persistRemote({
           version: doc.version,
           moves: doc.moves,
           roads: doc.roads,
@@ -324,7 +335,7 @@ export class MedullaLayoutImpl implements MedullaLayoutClient {
 
     // Try Arbora publish through the served API.
     try {
-      await apiSaveCityLayout({
+      await this.persistRemote({
         version: doc.version,
         moves: doc.moves,
         roads: doc.roads,
@@ -456,7 +467,7 @@ export class MedullaLayoutImpl implements MedullaLayoutClient {
  */
 export function createMedullaLayoutClient(
   tenant: string = DEFAULT_TENANT,
-  options?: { store?: MedullaStore; key?: string },
+  options?: { store?: MedullaStore; key?: string; saveRemote?: RemoteLayoutSave },
 ): MedullaLayoutClient {
-  return new MedullaLayoutImpl({ store: options?.store, tenant, key: options?.key })
+  return new MedullaLayoutImpl({ store: options?.store, tenant, key: options?.key, saveRemote: options?.saveRemote })
 }

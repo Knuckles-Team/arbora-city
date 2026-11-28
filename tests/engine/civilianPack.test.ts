@@ -1,6 +1,6 @@
 /**
  * @file civilianPack.test.ts
- * @description The civil character pack (OVERSTORY-CITY-R049, T102): at least
+ * @description The civil character pack (CITY-WORLD-R049, T102): at least
  * twelve low-poly civilian variants over a shared rigged base, each admitting
  * through the R013/R024 gates (catalog entry, license, QA budget). Variants
  * are stored under public/city-assets/characters/ and read as ambient npc life.
@@ -10,13 +10,14 @@
  * Skin tone, shirt colour, pants colour and build variation give each family
  * a distinct look at street scale.
  */
-// spec: OVERSTORY-CITY-R049, OVERSTORY-CITY-R013, OVERSTORY-CITY-R024
+// spec: CITY-WORLD-R049, CITY-PACKAGE-R003.3, CITY-KIT-R008
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { PUBLIC_DIR, kitBuilt } from '../support/kit'
 
-const CHAR_DIR = join(__dirname, '..', '..', '..', '..', 'public', 'city-assets', 'characters')
+const CHAR_DIR = join(PUBLIC_DIR, 'city-assets', 'characters')
 
 /** Parse glTF JSON from a GLB binary (minimal). */
 function parseGlb(buf: Buffer): {
@@ -54,7 +55,7 @@ function trianglesOf(g: any): number {
   return total
 }
 
-describe('civilian pack (R049 / T102)', () => {
+describe.skipIf(!kitBuilt)('civilian pack (R049 / T102)', () => {
   it('at least twelve character GLBs exist under characters/', () => {
     const files = readdirSync(CHAR_DIR).filter((f) => f.endsWith('.glb') && f.startsWith('civilian-'))
     expect(files.length).toBeGreaterThanOrEqual(12)
@@ -62,7 +63,7 @@ describe('civilian pack (R049 / T102)', () => {
 
   it('every civilian variant is pinned in the lock with matching digest and license', () => {
     const lock = JSON.parse(
-      readFileSync(join(__dirname, '..', '..', '..', '..', 'public', 'city-assets', 'assets.lock.json'), 'utf8'),
+      readFileSync(join(PUBLIC_DIR, 'city-assets', 'assets.lock.json'), 'utf8'),
     )
     for (let i = 0; i < 12; i++) {
       const name = `civilian-${i.toString().padStart(3, '0')}`
@@ -70,7 +71,7 @@ describe('civilian pack (R049 / T102)', () => {
       expect(lock.files, `${name} missing from lock`).toHaveProperty(path)
       const spec = lock.files[path]
       expect(spec.license).toBe('CC0-1.0')
-      const buf = readFileSync(join(__dirname, '..', '..', '..', '..', 'public', path))
+      const buf = readFileSync(join(PUBLIC_DIR, path))
       expect(buf.byteLength).toBe(spec.bytes)
       expect(createHash('sha256').update(buf).digest('hex')).toBe(spec.sha256)
     }

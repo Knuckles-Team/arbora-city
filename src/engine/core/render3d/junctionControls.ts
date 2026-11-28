@@ -1,6 +1,6 @@
-// spec: OVERSTORY-CITY-R032
+// spec: CITY-WORLD-R032
 import * as THREE from 'three'
-import type { RoadGraph } from '@/lib/scene3d/roads'
+import type { RoadGraph } from '../../scene3d/roads'
 import { junctionApproaches, signalIsGreen } from './traffic'
 
 /** Owns the instanced control meshes so road edits replace, rather than accumulate, them. */

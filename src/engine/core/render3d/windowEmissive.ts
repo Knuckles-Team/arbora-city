@@ -1,6 +1,6 @@
 /**
  * @file windowEmissive.ts
- * @description The window-emissive resolver (OVERSTORY-CITY-R066, in the
+ * @description The window-emissive resolver (CITY-WORLD-R066, in the
  * building layer): per-building window grids resolve lit or unlit from the
  * activity schedule (R050) at frame rate, and the kit facades carry
  * per-window emissive cells — one canvas texture per building, redrawn only
@@ -12,7 +12,7 @@
  * buildings are dark, construction partially lit, mature buildings full, and
  * abandoned buildings dark again.
  */
-// spec: OVERSTORY-CITY-R066, OVERSTORY-CITY-R103
+// spec: CITY-WORLD-R066, CITY-WORLD-R103
 import * as THREE from 'three'
 import { floorOccupancy, gridHash, resolveWindows, occupancyAt, type BuildingFunction } from '../activity'
 

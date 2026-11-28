@@ -1,14 +1,14 @@
 /**
  * @file waterways.test.ts
- * @description Navigable water routes (OVERSTORY-CITY-R048.5): deterministic
+ * @description Navigable water routes (CITY-WORLD-R048.5): deterministic
  * water-point safety, connected route graphs, fleet creation, bounded movement
  * and vessel reversal without teleportation. Every route stays within the
  * water mask, respects draft limits, and keeps position, heading and speed
  * bounded through thousands of ticks.
  */
-// spec: OVERSTORY-CITY-R048.5, OVERSTORY-CITY-R048.5.1
+// spec: CITY-WORLD-R048.5, CITY-WORLD-R048.5.1
 import { describe, expect, it } from 'vitest'
-import { createWaterFleet, generateWaterGraph, safeWaterPoint, tickWaterFleet } from '../core/waterways'
+import { createWaterFleet, generateWaterGraph, safeWaterPoint, tickWaterFleet } from '../../src/engine/core/waterways'
 
 describe('water route safety (R048.5)', () => {
   it('rejects dry terrain regardless of draft', () => {

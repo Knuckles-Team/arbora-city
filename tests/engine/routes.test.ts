@@ -1,24 +1,24 @@
 /**
  * @file routes.test.ts
  * @description Route validation over the physical network
- * (OVERSTORY-CITY-R064): car, plane, train and boat routes are accepted
+ * (CITY-WORLD-R064): car, plane, train and boat routes are accepted
  * only when every constraint holds — connectivity, clearance, depth,
  * level — and a blocked lane, a shallow reach, a missing airfield or an
  * unreachable station each produce a deterministic refusal. The same seed
  * replays the same accept/refuse decisions.
  */
-// spec: OVERSTORY-CITY-R064
+// spec: CITY-WORLD-R064
 import { describe, expect, it } from 'vitest'
-import { generateNetwork, NETWORK_LEVELS } from '../core/network'
+import { generateNetwork, NETWORK_LEVELS } from '../../src/engine/core/network'
 import {
   validateBoatRoute,
   validateCarRoute,
   validatePlaneRoute,
   validateTrainRoute,
   type RouteDecision,
-} from '../core/routes'
-import { AIRFIELD_FOOTPRINT } from '../core/routes'
-import { isDryFootprint, riverCentreAt } from '../core/worldgen'
+} from '../../src/engine/core/routes'
+import { AIRFIELD_FOOTPRINT } from '../../src/engine/core/routes'
+import { isDryFootprint, riverCentreAt } from '../../src/engine/core/worldgen'
 
 const SEED = 42
 const network = generateNetwork(SEED)

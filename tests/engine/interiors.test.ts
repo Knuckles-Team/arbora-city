@@ -1,14 +1,14 @@
 /**
  * @file interiors.test.ts
  * @description Populated interiors from activity assignments
- * (OVERSTORY-CITY-R058): building/plot doors, entry paths, and path
+ * (CITY-INTERIORS-R006): building/plot doors, entry paths, and path
  * connectivity. Every assigned activity has a valid entry path from a
  * road node to the building door, characters can walk to assigned
  * buildings, and pathfinding respects the dry-ground constraint.
  */
-// spec: OVERSTORY-CITY-R031, OVERSTORY-CITY-R048, OVERSTORY-CITY-R048.2, OVERSTORY-CITY-R048.4, OVERSTORY-CITY-R048.5, OVERSTORY-CITY-R048.7, OVERSTORY-CITY-R058
+// spec: CITY-WORLD-R031, CITY-WORLD-R048, CITY-WORLD-R048.2, CITY-WORLD-R048.4, CITY-WORLD-R048.5, CITY-WORLD-R048.7, CITY-INTERIORS-R006
 import { describe, expect, it } from 'vitest'
-import { buildingDoor, findPath, inWater, plotDoor, HOUSES, PLOTS } from '../core/layout'
+import { buildingDoor, findPath, inWater, plotDoor, HOUSES, PLOTS } from '../../src/engine/core/layout'
 
 describe('building doors (R058)', () => {
   it('buildingDoor returns coordinates for known landmark buildings', () => {

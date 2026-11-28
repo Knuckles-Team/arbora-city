@@ -19,7 +19,7 @@ import {
   zoomBandFor,
   type LabelCandidate,
   type ZoomBand,
-} from '../labels'
+} from '../../../src/engine/scene3d/labels'
 
 const VIEWPORT = { width: 1280, height: 720 }
 

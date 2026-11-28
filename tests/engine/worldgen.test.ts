@@ -28,12 +28,13 @@ import {
   terrainSlope,
   terrainHeight,
   validateGeneratedLayout,
-} from '../core/worldgen'
-import { BUILDING_POS, HOUSES, PLOTS, inWater } from '../core/layout'
-import { graphConnected, sampleRoadCurve } from '@/lib/scene3d/roads'
+} from '../../src/engine/core/worldgen'
+import { BUILDING_POS, HOUSES, PLOTS, inWater } from '../../src/engine/core/layout'
+import { graphConnected, sampleRoadCurve } from '../../src/engine/scene3d/roads'
+import { PUBLIC_DIR, kitBuilt } from '../support/kit'
 
 describe('deterministic world generation', () => {
-  // spec: OVERSTORY-CITY-R048, OVERSTORY-CITY-R048.5, OVERSTORY-CITY-R059
+  // spec: CITY-WORLD-R048, CITY-WORLD-R048.5, CITY-WORLD-R059
   it(
     'seeds a complete world: environment, map and every placement trace to a generator rule',
     { timeout: 30_000 },
@@ -77,13 +78,13 @@ describe('deterministic world generation', () => {
     },
   )
 
-  // spec: OVERSTORY-CITY-R061
-  it('zones spawn catalog families at their tier density, height and program', { timeout: 30_000 }, () => {
+  // spec: CITY-WORLD-R061
+  it.skipIf(!kitBuilt)('zones spawn catalog families at their tier density, height and program', { timeout: 30_000 }, () => {
     const seed = 11
     const spawns = spawnZoneBuildings(seed)
     // The catalog is the vocabulary: load it from disk for the cross-check.
     const catalog = JSON.parse(
-      readFileSync(join(__dirname, '..', '..', '..', '..', 'public', 'city-assets', 'kit', 'catalog.json'), 'utf8'),
+      readFileSync(join(PUBLIC_DIR, 'city-assets', 'kit', 'catalog.json'), 'utf8'),
     ) as { entries: { id: string; footprint: [number, number]; height: number; category: string }[] }
     const catalogById = new Map(catalog.entries.map((entry) => [entry.id, entry]))
     // Every generated map carries at least one zone of each tier.
@@ -128,7 +129,7 @@ describe('deterministic world generation', () => {
     expect(spawnZoneBuildings(seed + 1)).not.toEqual(spawns)
   })
 
-  // spec: OVERSTORY-CITY-R062
+  // spec: CITY-WORLD-R062
   it(
     'nature is placed first and the full-manifest audit finds no overlaps or wet footprints',
     { timeout: 60_000 },
@@ -180,7 +181,7 @@ describe('deterministic world generation', () => {
       expect(sites.filter((other) => other !== site).every((other) => !rectsOverlap(site, other, 1))).toBe(true)
     }
   }, 20_000)
-  // spec: OVERSTORY-CITY-R048.9.1
+  // spec: CITY-WORLD-R048.9.1
   it('generates seed-specific vegetation on visible dry ground away from road and parcel footprints', () => {
     const graph = generateIslandRoads(48, [])
     const obstacle = { x: -100, z: -100, w: 50, d: 50 }
@@ -219,7 +220,7 @@ describe('deterministic world generation', () => {
     const first = props[0]
     expect(generateRoadsideProps(graph, seed, [{ x: first.x, z: first.z, w: 8, d: 8 }])).not.toContainEqual(first)
   })
-  // spec: OVERSTORY-CITY-R048.9.1
+  // spec: CITY-WORLD-R048.9.1
   it('places seeded regional buildings beside the generated network on dry ground', () => {
     const seed = 42
     const graph = generateIslandRoads(seed, [])
@@ -245,7 +246,7 @@ describe('deterministic world generation', () => {
       expect(nearRoad).toBe(true)
     }
   })
-  // spec: OVERSTORY-CITY-R048.9.1
+  // spec: CITY-WORLD-R048.9.1
   it('grows connected dry road corridors deterministically', () => {
     for (const seed of [42, 99, 20261121]) {
       const graph = generateIslandRoads(seed, [])
@@ -283,7 +284,7 @@ describe('deterministic world generation', () => {
     }
   })
 
-  // spec: OVERSTORY-CITY-R048.9.1
+  // spec: CITY-WORLD-R048.9.1
   it('keeps seeded road corridors clear of the city and regional building sites', () => {
     const seed = 42
     const obstacles = [
@@ -312,7 +313,7 @@ describe('deterministic world generation', () => {
       }
     }
   })
-  // spec: OVERSTORY-CITY-R048.9.1
+  // spec: CITY-WORLD-R048.9.1
   it('accepts a reproducible island seed only in the local sandbox', () => {
     expect(cityWorldSeed('?seed=42', true)).toBe(42)
     expect(cityWorldSeed('?seed=42', false)).toBe(20261120)
@@ -365,7 +366,7 @@ describe('deterministic world generation', () => {
     expect(issues.map((issue) => issue.kind)).toContain('terrain-slope')
   })
 
-  // spec: OVERSTORY-CITY-R048.5.1
+  // spec: CITY-WORLD-R048.5.1
   it('uses one continuous island boundary rather than a rectangular world cutoff', () => {
     const eastCoast = islandCoastPoint(0)
     const southCoast = islandCoastPoint(Math.PI / 2)
@@ -379,7 +380,7 @@ describe('deterministic world generation', () => {
     expect(inWater(0, 0)).toBe(false)
   })
 
-  // spec: OVERSTORY-CITY-R048.9.1
+  // spec: CITY-WORLD-R048.9.1
   it('refuses a river through a foundation even when its center and corners are dry', () => {
     const plot = { x: 24, z: 0, w: 60, d: 8 }
     for (const x of [-6, 54]) {
@@ -414,7 +415,7 @@ describe('deterministic world generation', () => {
     )
   })
 
-  // spec: OVERSTORY-CITY-R048.9.1
+  // spec: CITY-WORLD-R048.9.1
   it('keeps generated rotated buildings on dry ground and clear of one another across seeds', () => {
     for (const seed of [1, 99, 20261121]) {
       const buildings = generateRegionalMassing(seed)
@@ -441,7 +442,7 @@ describe('clearance measures the curve, not the chord (R048.8.1)', () => {
   const curved = { x1: -40, z1: 0, x2: 40, z2: 0, width: 8, curve: 12, id: 'bow' }
   const chord = { x1: -40, z1: 0, x2: 40, z2: 0, width: 8 }
 
-  // spec: OVERSTORY-CITY-R048.8.1
+  // spec: CITY-WORLD-R048.8.1
   it('keeps a point off the real carriageway and lets one through where the chord ran', () => {
     const bowed = sampleRoadCurve(-40, 0, 40, 0, 12, 'bow', 2)
     const mid = bowed[Math.floor(bowed.length / 2)]
@@ -454,7 +455,7 @@ describe('clearance measures the curve, not the chord (R048.8.1)', () => {
     expect(clearsRoad(0, 0, [curved])).toBe(true)
   })
 
-  // spec: OVERSTORY-CITY-R048.8.1
+  // spec: CITY-WORLD-R048.8.1
   it('keeps a whole footprint off the real carriageway', () => {
     const bowed = sampleRoadCurve(-40, 0, 40, 0, 12, 'bow', 2)
     const mid = bowed[Math.floor(bowed.length / 2)]

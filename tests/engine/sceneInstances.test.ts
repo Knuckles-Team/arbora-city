@@ -1,12 +1,12 @@
 /**
  * @file sceneInstances.test.ts
- * @description The per-frame instance writers (OVERSTORY-CITY-R053.1): brake
+ * @description The per-frame instance writers (CITY-WORLD-R053.1): brake
  * lights per car, no allocation per tree, and no rain work while the rain is hidden.
  */
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { fallRain, swayCanopy, writeTrafficInstances } from '../core/render3d/scene'
-import type { TrafficRoute } from '../core/render3d/traffic'
+import { fallRain, swayCanopy, writeTrafficInstances } from '../../src/engine/core/render3d/scene'
+import type { TrafficRoute } from '../../src/engine/core/render3d/traffic'
 
 function route(waitingAt: number | null): TrafficRoute {
   const points = [
@@ -30,7 +30,7 @@ function instanced(count: number): THREE.InstancedMesh {
 }
 
 describe('per-frame instance writers (R053.1)', () => {
-  // spec: OVERSTORY-CITY-R053.1
+  // spec: CITY-WORLD-R053.1
   it('lights the brakes of the car at a stop line and no other', () => {
     const traffic = { body: instanced(3), cabin: instanced(3) }
     writeTrafficInstances(traffic, { routes: [route(null), route(0), route(null)] }, () => 0)
@@ -42,7 +42,7 @@ describe('per-frame instance writers (R053.1)', () => {
     expect(red).toEqual([false, true, false])
   })
 
-  // spec: OVERSTORY-CITY-R053.1, OVERSTORY-CITY-R052
+  // spec: CITY-WORLD-R053.1, CITY-WORLD-R052
   it('sways every canopy with one reused matrix and moves nothing but height', () => {
     const mesh = instanced(4)
     const originalsY = [1, 2, 3, 4]
@@ -56,7 +56,7 @@ describe('per-frame instance writers (R053.1)', () => {
     }
   })
 
-  // spec: OVERSTORY-CITY-R053.1, OVERSTORY-CITY-R053
+  // spec: CITY-WORLD-R053.1, CITY-WORLD-R053
   it('does no rain work while the rain is hidden', () => {
     const rain = instanced(50)
     rain.visible = false

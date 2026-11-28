@@ -1,12 +1,12 @@
 /**
  * @file network.test.ts
- * @description The procedural network solver (OVERSTORY-CITY-R060): roads,
+ * @description The procedural network solver (CITY-TRAFFIC-R001): roads,
  * rail, water routes and walking paths are generated from the seed over the
  * seeded terrain — connected, level-aware and complete against the district
  * tiles; rail and water routes appear only where the terrain provides them;
  * no hand-laid segment survives in the manifest.
  */
-// spec: OVERSTORY-CITY-R060
+// spec: CITY-TRAFFIC-R001
 import { describe, expect, it } from 'vitest'
 import {
   NETWORK_LEVELS,
@@ -15,8 +15,8 @@ import {
   generateNetwork,
   networkServiceDistance,
   type NetworkManifest,
-} from '../core/network'
-import { generateRegionalTiles, isDryFootprint, isRegionalWater } from '../core/worldgen'
+} from '../../src/engine/core/network'
+import { generateRegionalTiles, isDryFootprint, isRegionalWater } from '../../src/engine/core/worldgen'
 
 const SEEDS = [42, 987654] as const
 

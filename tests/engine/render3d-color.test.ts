@@ -1,4 +1,4 @@
-// spec: OVERSTORY-CITY-R031.1
+// spec: CITY-WORLD-R031.1
 import * as THREE from 'three'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
@@ -12,7 +12,7 @@ import {
   waterTexture,
   woodTexture,
   zebraTexture,
-} from '../core/render3d/trimSheet'
+} from '../../src/engine/core/render3d/trimSheet'
 
 describe('city 3D colour management', () => {
   const original = HTMLCanvasElement.prototype.getContext

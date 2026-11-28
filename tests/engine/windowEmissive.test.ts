@@ -1,13 +1,13 @@
 /**
  * @file windowEmissive.test.ts
- * @description The window-emissive resolver (OVERSTORY-CITY-R066): the kit
+ * @description The window-emissive resolver (CITY-WORLD-R066): the kit
  * window geometry remaps onto a per-building occupancy grid (one row per
  * storey, one column per facade bay), the grid resolves from the activity
  * schedule deterministically, redraws are gated on change so the stable
  * object and texture count contract holds, and two buildings of the same
  * function differ at the same instant.
  */
-// spec: OVERSTORY-CITY-R066
+// spec: CITY-WORLD-R066
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import {
@@ -15,7 +15,7 @@ import {
   createWindowEmissive,
   remapWindowUvForOccupancy,
   type NightWindowReport,
-} from '../core/render3d/windowEmissive'
+} from '../../src/engine/core/render3d/windowEmissive'
 
 const H = 3_600
 

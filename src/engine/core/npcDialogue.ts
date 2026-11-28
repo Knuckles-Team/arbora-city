@@ -1,6 +1,6 @@
 /**
  * @file npcDialogue.ts
- * @description Prompt-driven NPC dialogue system (OVERSTORY-CITY-R022).
+ * @description Prompt-driven NPC dialogue system (CITY-WORLD-R022).
  * NPCs that respond to player prompts via LLM integration through Arbora's
  * agents system. The dialogue manager discovers nearby characters, sends
  * their role context + city state to the LLM, parses the structured
@@ -11,7 +11,7 @@
  * sent to the Meristem agent, and the response is parsed for the
  * structured fields (text, emotion, gesture).
  */
-// spec: OVERSTORY-CITY-R022
+// spec: CITY-WORLD-R022
 import { bus, makeEvent } from './events'
 import { world } from './sim'
 import type { CityRenderer, NpcEmotion, NpcGesture, NpcResponse, NpcInfo, NpcDialogueManager } from './types'

@@ -1,12 +1,12 @@
 /**
  * @file assetScale.test.ts
  * @description Dynamic asset scale-out through provenance tracking
- * (OVERSTORY-CITY-R024): the asset scale manager requests new assets
+ * (CITY-KIT-R008): the asset scale manager requests new assets
  * via the provenance pipeline, tracks pending → completed transitions,
  * builds provenance chains, reports accurate stats, returns catalog
  * assets immediately, and rejects invalid descriptions.
  */
-// spec: OVERSTORY-CITY-R024
+// spec: CITY-KIT-R008
 import { describe, expect, it } from 'vitest'
 import {
   createAssetScaleManager,
@@ -22,8 +22,8 @@ import {
   type AssetProvenance as AssetProvenanceType,
   type ScaleStats as ScaleStatsType,
   type AssetCheck as AssetCheckType,
-} from '../core/assetScale'
-import { recordDynamicFamily, clearDynamicFamilies, isDynamicFamily, dynamicFamiliesSet } from '../core/provenance'
+} from '../../src/engine/core/assetScale'
+import { recordDynamicFamily, clearDynamicFamilies, isDynamicFamily, dynamicFamiliesSet } from '../../src/engine/core/provenance'
 import * as THREE from 'three'
 
 // ---- Helpers ---------------------------------------------------------------
@@ -81,7 +81,7 @@ describe('requestAsset (pending)', () => {
     expect(result.requestedAt).toBeLessThanOrEqual(Date.now())
     expect(result.completedAt).toBeNull()
     expect(result.digest).toBe('')
-    expect(result.sourcePath).toMatch(/^scripts\/asset-kit\/stage\d+_generated\.py$/)
+    expect(result.sourcePath).toMatch(/^kit\/stage\d+_generated\.py$/)
   })
 
   it('generates ids by concatenating type and description slugs', () => {
@@ -122,7 +122,7 @@ describe('checkAssetAvailability', () => {
     const desc = buildDescription()
     mgr.requestAsset(desc)
 
-    completeProvisioning('decor.modern-bench', 'abc123', 'scripts/asset-kit/stage05_generated.py')
+    completeProvisioning('decor.modern-bench', 'abc123', 'kit/stage05_generated.py')
 
     const check = mgr.checkAssetAvailability('decor.modern-bench')
     expect(check.available).toBe(true)
@@ -164,7 +164,7 @@ describe('provenance chain tracking', () => {
   it('the chain reflects the completed status after provisioning', () => {
     const mgr = createAssetScaleManager()
     mgr.requestAsset(buildDescription())
-    completeProvisioning('decor.modern-bench', 'def456', 'scripts/asset-kit/stage06_generated.py')
+    completeProvisioning('decor.modern-bench', 'def456', 'kit/stage06_generated.py')
 
     const chain = mgr.getProvenanceChain('decor.modern-bench')
     expect(chain.chain[0]!.status).toBe('completed')
@@ -230,7 +230,7 @@ describe('catalog shortcut (R024: catalog is source of truth)', () => {
     expect(first.status).toBe('pending')
     expect(first.requestedAt).toBe(first.requestedAt)
 
-    completeProvisioning('decor.bench', 'xyz', 'scripts/asset-kit/stage07.py')
+    completeProvisioning('decor.bench', 'xyz', 'kit/stage07.py')
 
     // Re-request: should return the existing completed ticket.
     const second = mgr.requestAsset(desc)
@@ -322,7 +322,7 @@ describe('type compatibility', () => {
       status: 'completed',
       requestedAt: 1000,
       completedAt: 2000,
-      sourcePath: 'scripts/asset-kit/stage01.py',
+      sourcePath: 'kit/stage01.py',
     }
     expect(provenance.status).toBe('completed')
   })
@@ -385,10 +385,10 @@ describe('THREE integration seams', () => {
 
   it('tagDynamicPlacement tags an object with a catalog family', () => {
     const obj = new THREE.Object3D()
-    tagDynamicPlacement(obj, 'building.dynamic-asset', 'scripts/asset-kit/stage05.py')
+    tagDynamicPlacement(obj, 'building.dynamic-asset', 'kit/stage05.py')
     expect(obj.userData.cityProvenance).toEqual({
       familyId: 'building.dynamic-asset',
-      sourceStage: 'scripts/asset-kit/stage05.py',
+      sourceStage: 'kit/stage05.py',
     })
   })
 })
@@ -403,7 +403,7 @@ describe('provisioning lifecycle', () => {
     const before = mgr.checkAssetAvailability('decor.modern-bench')
     expect(before.pending).toBe(true)
     expect(before.asset!.status).toBe('pending')
-    expect(completeProvisioning('decor.modern-bench', 'sha256-hash', 'scripts/asset-kit/stage05.py')).toBe(true)
+    expect(completeProvisioning('decor.modern-bench', 'sha256-hash', 'kit/stage05.py')).toBe(true)
     const after = mgr.checkAssetAvailability('decor.modern-bench')
     expect(after.available).toBe(true)
     expect(after.asset!.status).toBe('completed')

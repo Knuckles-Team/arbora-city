@@ -1,17 +1,18 @@
 /**
  * @file budgets.test.ts
  * @description The load, chunk and audio budgets are a gate
- * (OVERSTORY-CITY-R028 amendment 2026-11-20).
+ * (CITY-PERF-R008 amendment 2026-11-20).
  */
-// spec: OVERSTORY-CITY-R028
+// spec: CITY-PERF-R008
 import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { BUDGETS, chunkBreaches, chunkCost } from '../core/budgets'
-import { BUNDLED_FACTS, type GraphFacts } from '../core/graphFacts'
-import { chunksOf, deriveCity } from '../core/growth'
+import { BUDGETS, chunkBreaches, chunkCost } from '../../src/engine/core/budgets'
+import { BUNDLED_FACTS, type GraphFacts } from '../../src/engine/core/graphFacts'
+import { chunksOf, deriveCity } from '../../src/engine/core/growth'
+import { PUBLIC_DIR, kitBuilt } from '../support/kit'
 
-const ASSETS = join(__dirname, '..', '..', '..', '..', 'public', 'city-assets')
+const ASSETS = join(PUBLIC_DIR, 'city-assets')
 
 function size(dir: string): number {
   return readdirSync(dir).reduce((n, f) => {
@@ -38,7 +39,7 @@ function bigFacts(n: number): GraphFacts {
 }
 
 describe('load_budgets', () => {
-  it('fits the shipped city assets, with the synthesized audio, inside the initial-load budget', () => {
+  it.skipIf(!kitBuilt)('fits the shipped city assets, with the synthesized audio, inside the initial-load budget', () => {
     expect(size(ASSETS)).toBeLessThanOrEqual(BUDGETS.initialLoadBytes)
   })
 

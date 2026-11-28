@@ -1,6 +1,6 @@
 /**
  * @file layout-edit.test.ts
- * @description The layout override document (OVERSTORY-CITY-R032) under the
+ * @description The layout override document (CITY-WORLD-R032) under the
  * same deterministic boot as the simulation: the bound test
  * `override_round_trip` proves two viewers that apply the same stored
  * document to the same derived city serialize identically — moves, roads
@@ -9,10 +9,10 @@
  * rotation; a reset restores the derived placement exactly, and the
  * live city re-routes its walkers and re-joins a moved building's door.
  */
-// spec: OVERSTORY-CITY-R032
+// spec: CITY-WORLD-R032
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { FLEET_SNAPSHOT, fleetToConnectors } from '../core/ecosystem'
-import { bus } from '../core/events'
+import { FLEET_SNAPSHOT, fleetToConnectors } from '../../src/engine/core/ecosystem'
+import { bus } from '../../src/engine/core/events'
 import {
   REFUSAL_TEXT,
   applyDocument,
@@ -23,8 +23,8 @@ import {
   serializeLayout,
   validateDocument,
   validateEdit,
-} from '../core/layoutEdit'
-import { applyLayoutEdit, initSim, rerouteCharacters, resetSim, world } from '../core/sim'
+} from '../../src/engine/core/layoutEdit'
+import { applyLayoutEdit, initSim, rerouteCharacters, resetSim, world } from '../../src/engine/core/sim'
 
 beforeEach(() => {
   bus.reset()
@@ -51,7 +51,7 @@ describe('layout-edit (R032)', () => {
     return { buildingId: b.id, fromPlot, freePlot }
   }
 
-  // spec: OVERSTORY-CITY-R048.9.1
+  // spec: CITY-WORLD-R048.9.1
   it('rejects a bank-straddling connector in both interactive and saved layouts', () => {
     const { buildingId, freePlot } = fixture()
     const graph = derivedRoadGraph()

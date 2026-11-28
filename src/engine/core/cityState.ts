@@ -1,6 +1,6 @@
 /**
  * @file cityState.ts
- * @description The city-state system (OVERSTORY-CITY-R047): the browser
+ * @description The city-state system (CITY-WORLD-R047): the browser
  * hydrates characters from Arbora's revisioned city-state snapshot rather
  * than recreating a private world on refresh. Every viewer of one tenant
  * receives the same AI, NPC and human virtual positions, headings, activity
@@ -15,7 +15,7 @@
  * simulated fallback and never presents client-local movement as shared
  * live state.
  */
-// spec: OVERSTORY-CITY-R047
+// spec: CITY-WORLD-R047
 
 import { mulberry32, DEFAULT_SEED } from './prng'
 

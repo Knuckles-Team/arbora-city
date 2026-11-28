@@ -1,9 +1,9 @@
 /**
  * @file audio.test.ts
- * @description Zoom-layered synthesized audio (OVERSTORY-CITY-R042) and
- * district-based ambient layers (OVERSTORY-CITY-R055).
+ * @description Zoom-layered synthesized audio (CITY-AUDIO-R001) and
+ * district-based ambient layers (CITY-WORLD-R055).
  */
-// spec: OVERSTORY-CITY-R042, OVERSTORY-CITY-R055
+// spec: CITY-AUDIO-R001, CITY-WORLD-R055
 import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
@@ -20,8 +20,9 @@ import {
   mixForDistrict,
   type AudioContextLike,
   type DistrictType,
-} from '../core/audio'
-import { EVENT_TYPES } from '../core/events'
+} from '../../src/engine/core/audio'
+import { EVENT_TYPES } from '../../src/engine/core/events'
+import { PUBLIC_DIR, kitBuilt } from '../support/kit'
 
 function fakeContext(): AudioContextLike & {
   gains: { gain: { value: number; setTargetAtTime: ReturnType<typeof vi.fn> } }[]
@@ -129,14 +130,14 @@ describe('zoom_layers', () => {
     expect(engine.cue('task.done')).toBeNull()
   })
 
-  it('ships no audio file: every sound is synthesized', () => {
+  it.skipIf(!kitBuilt)('ships no audio file: every sound is synthesized', () => {
     const exts = /\.(mp3|ogg|wav|flac|m4a|aac|opus|webm)$/i
     const walk = (dir: string): string[] =>
       readdirSync(dir).flatMap((f) => {
         const p = join(dir, f)
         return statSync(p).isDirectory() ? walk(p) : [p]
       })
-    expect(walk(join(__dirname, '..', '..', '..', '..', 'public', 'city-assets')).filter((p) => exts.test(p))).toEqual(
+    expect(walk(join(PUBLIC_DIR, 'city-assets')).filter((p) => exts.test(p))).toEqual(
       [],
     )
   })
@@ -238,14 +239,14 @@ describe('R055 district layers', () => {
     engine.dispose()
   })
 
-  it('ships no audio file: every sound is synthesized', () => {
+  it.skipIf(!kitBuilt)('ships no audio file: every sound is synthesized', () => {
     const exts = /\.(mp3|ogg|wav|flac|m4a|aac|opus|webm)$/i
     const walk = (dir: string): string[] =>
       readdirSync(dir).flatMap((f) => {
         const p = join(dir, f)
         return statSync(p).isDirectory() ? walk(p) : [p]
       })
-    expect(walk(join(__dirname, '..', '..', '..', '..', 'public', 'city-assets')).filter((p) => exts.test(p))).toEqual(
+    expect(walk(join(PUBLIC_DIR, 'city-assets')).filter((p) => exts.test(p))).toEqual(
       [],
     )
   })

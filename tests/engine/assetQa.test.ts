@@ -1,19 +1,19 @@
 /**
  * @file assetQa.test.ts
  * @description Automated asset QA for the locked city assets
- * (OVERSTORY-CITY-R013/R028): every pinned GLB is parsed from its real
+ * (CITY-PACKAGE-R003.3/R028): every pinned GLB is parsed from its real
  * bytes and checked against the one budgets table — triangles, material
  * count and texture size — so a failing asset never enters the lock. The
  * GLB container is read directly (glTF 2.0 binary layout), no renderer
  * required.
  */
-// spec: OVERSTORY-CITY-R013, OVERSTORY-CITY-R028, OVERSTORY-CITY-R048.1, OVERSTORY-CITY-R048.2, OVERSTORY-CITY-R048.4
+// spec: CITY-PACKAGE-R003.3, CITY-PERF-R008, CITY-WORLD-R048.1, CITY-WORLD-R048.2, CITY-WORLD-R048.4
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { BUDGETS } from '../core/budgets'
+import { BUDGETS } from '../../src/engine/core/budgets'
+import { PUBLIC_DIR, kitBuilt } from '../support/kit'
 
-const PUBLIC_DIR = join(__dirname, '..', '..', '..', '..', 'public')
 
 interface GltfJson {
   meshes?: { primitives?: { indices?: number; attributes: Record<string, number> }[] }[]
@@ -52,7 +52,7 @@ function trianglesOf(g: GltfJson): number {
   return total
 }
 
-describe('asset QA budgets (R013/R028)', () => {
+describe.skipIf(!kitBuilt)('asset QA budgets (R013/R028)', () => {
   it('the budgets table states the per-locked-GLB QA limits', () => {
     expect(BUDGETS.assetTriangles).toBe(4000)
     expect(BUDGETS.assetMaterials).toBe(16)

@@ -1,15 +1,15 @@
 /**
  * @file render2d.test.ts
- * @description The 2D schematic fallback (OVERSTORY-CITY-R015): the same
+ * @description The 2D schematic fallback (CITY-WORLD-R015): the same
  * city graph (plots, reserved-plot names, buildings, characters) reaches
  * the fallback renderer, the WebGL probe selects the renderer, and the
  * renderer exposes the full CityRenderer handle including dispose.
  */
-// spec: OVERSTORY-CITY-R015
+// spec: CITY-WORLD-R015
 import { afterEach, describe, expect, it } from 'vitest'
-import { FLEET_SNAPSHOT, fleetToConnectors } from '../core/ecosystem'
-import { init2D, supportsWebGL } from '../core/render2d'
-import { initSim, resetSim, tickSim, world } from '../core/sim'
+import { FLEET_SNAPSHOT, fleetToConnectors } from '../../src/engine/core/ecosystem'
+import { init2D, supportsWebGL } from '../../src/engine/core/render2d'
+import { initSim, resetSim, tickSim, world } from '../../src/engine/core/sim'
 
 function installRecording2D(): { texts: string[]; rects: number; images: number[][]; restore: () => void } {
   const texts: string[] = []

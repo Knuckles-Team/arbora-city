@@ -1,4 +1,4 @@
-// spec: OVERSTORY-CITY-R048.5.1
+// spec: CITY-WORLD-R048.5.1
 import * as THREE from 'three'
 import { isIslandLand, isRegionalWater, RIVER_HALF_WIDTH, riverCentreAt } from '../worldgen'
 

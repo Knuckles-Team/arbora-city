@@ -1,16 +1,16 @@
 /**
  * @file growth.test.ts
  * @description Edges as roads, the Hall of Records and deterministic seeded
- * growth (OVERSTORY-CITY-R036, R038, R039).
+ * growth (CITY-TRAFFIC-R002, R038, R039).
  */
-// spec: OVERSTORY-CITY-R036, OVERSTORY-CITY-R038, OVERSTORY-CITY-R039
+// spec: CITY-TRAFFIC-R002, CITY-WORLD-R038, CITY-WORLD-R039
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { BUNDLED_FACTS, type GraphFacts } from '../core/graphFacts'
-import { chunksOf, deriveCity, floorsFor, GROWTH_RULES, roadsConnected, spiralCell } from '../core/growth'
-import { hallFor, MAX_FLOORS, planRecall, RECORDS_PER_SHELF } from '../core/hall'
-import { lanesFor, roadFor } from '../core/roadClass'
+import { BUNDLED_FACTS, type GraphFacts } from '../../src/engine/core/graphFacts'
+import { chunksOf, deriveCity, floorsFor, GROWTH_RULES, roadsConnected, spiralCell } from '../../src/engine/core/growth'
+import { hallFor, MAX_FLOORS, planRecall, RECORDS_PER_SHELF } from '../../src/engine/core/hall'
+import { lanesFor, roadFor } from '../../src/engine/core/roadClass'
 
 const SEED = 20261120
 
@@ -79,7 +79,7 @@ describe('determinism', () => {
     spy.mockRestore()
     now.mockRestore()
     for (const f of ['growth.ts', 'hall.ts', 'roadClass.ts', 'editLayer.ts']) {
-      const src = readFileSync(join(__dirname, '../core', f), 'utf8')
+      const src = readFileSync(join(__dirname, '../../src/engine/core', f), 'utf8')
       expect(src.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/Math\.random\(|Date\.now\(|new Date\(/)
     }
   })

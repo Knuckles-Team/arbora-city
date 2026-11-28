@@ -1,13 +1,13 @@
 /**
  * @file assetProvenance.test.ts
  * @description The provenance registry and the live scene audit
- * (OVERSTORY-CITY-R063): every visible mesh in a rendered scene must carry
+ * (CITY-KIT-R007): every visible mesh in a rendered scene must carry
  * a catalog family id or an explicit exempt declaration; the manifest
  * records each live family with its instance count and source stage; and
  * launch-era generated geometry — untagged by any catalog family — is
  * rejected by the audit.
  */
-// spec: OVERSTORY-CITY-R063
+// spec: CITY-KIT-R007
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import {
@@ -19,7 +19,7 @@ import {
   retirePlacement,
   tagExempt,
   tagPlacement,
-} from '../core/provenance'
+} from '../../src/engine/core/provenance'
 
 function mesh(name: string): THREE.Mesh {
   const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial())
@@ -33,7 +33,7 @@ describe('live_scene_audit (R063)', () => {
     const scene = new THREE.Scene()
     const tower = new THREE.Group()
     tower.add(mesh('tower-shell'))
-    tagPlacement(tower, 'building.skyscraper-slab', 'scripts/asset-kit/stage01_buildings.py')
+    tagPlacement(tower, 'building.skyscraper-slab', 'kit/stage01_buildings.py')
     const ground = mesh('terrain')
     tagExempt(ground, 'terrain')
     const water = mesh('water-surface')
@@ -47,7 +47,7 @@ describe('live_scene_audit (R063)', () => {
     expect(audit.issues, 'every visible mesh is a catalog family or an exempt primitive').toEqual([])
     expect(audit.clean).toBe(true)
     expect(provenanceManifest()).toEqual([
-      { familyId: 'building.skyscraper-slab', sourceStage: 'scripts/asset-kit/stage01_buildings.py', instances: 1 },
+      { familyId: 'building.skyscraper-slab', sourceStage: 'kit/stage01_buildings.py', instances: 1 },
     ])
   })
 
@@ -64,7 +64,7 @@ describe('live_scene_audit (R063)', () => {
 
   it('tags inherit down the tree and the manifest counts every placement', () => {
     clearProvenance()
-    const family = { id: 'building.office-tower', source: 'scripts/asset-kit/stage02_civic.py' }
+    const family = { id: 'building.office-tower', source: 'kit/stage02_civic.py' }
     const a = new THREE.Group()
     a.add(mesh('a-floor'))
     tagPlacement(a, family.id, family.source)
@@ -96,17 +96,17 @@ describe('live_scene_audit (R063)', () => {
     const scene = new THREE.Scene()
     const a = new THREE.Group()
     a.add(mesh('a-floor'))
-    tagPlacement(a, 'building.office-tower', 'scripts/asset-kit/stage02_civic.py')
+    tagPlacement(a, 'building.office-tower', 'kit/stage02_civic.py')
     const b = new THREE.Group()
     b.add(mesh('b-floor'))
-    tagPlacement(b, 'building.office-tower', 'scripts/asset-kit/stage02_civic.py')
+    tagPlacement(b, 'building.office-tower', 'kit/stage02_civic.py')
     scene.add(a, b)
 
     expect(provenanceManifest()[0].instances).toBe(2)
     // The record drops by one per retired instance and vanishes at zero.
     retirePlacement(b)
     expect(provenanceManifest()).toEqual([
-      { familyId: 'building.office-tower', sourceStage: 'scripts/asset-kit/stage02_civic.py', instances: 1 },
+      { familyId: 'building.office-tower', sourceStage: 'kit/stage02_civic.py', instances: 1 },
     ])
     retirePlacement(a)
     expect(provenanceManifest()).toEqual([])

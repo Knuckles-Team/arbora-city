@@ -1,16 +1,16 @@
 /**
  * @file labelLayer.ts
  * @description The city's screen-space label layer (OVERSTORY-DESIGN-R012.7 /
- * OVERSTORY-CITY-R031): labels are a 2D canvas overlay driven by the shared
+ * CITY-WORLD-R031): labels are a 2D canvas overlay driven by the shared
  * label resolver — no two visible labels overlap, text never drops below the
  * 12 px floor, and the visible set changes with the semantic-zoom band
  * (city → district signage, district → building names, building →
  * characters and tools). Candidates are projected from the world state by
  * {@link collectLabelCandidates}; the layer projects nothing itself.
  */
-// spec: OVERSTORY-DESIGN-R012.7, OVERSTORY-CITY-R031
+// spec: OVERSTORY-DESIGN-R012.7, CITY-WORLD-R031
 import * as THREE from 'three'
-import { LABEL_SETS, resolveLabelSet, type LabelCandidate, type Viewport, type ZoomBand } from '@/lib/scene3d/labels'
+import { LABEL_SETS, resolveLabelSet, type LabelCandidate, type Viewport, type ZoomBand } from '../../scene3d/labels'
 import { CONNECTOR_DISTRICT, domainOf } from '../ecosystem'
 import { stateColor } from '../encoding'
 import type { world as SimWorld } from '../sim'

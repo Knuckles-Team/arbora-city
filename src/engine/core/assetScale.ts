@@ -1,7 +1,7 @@
 /**
  * @file assetScale.ts
  * @description Dynamic asset scale-out through provenance tracking
- * (OVERSTORY-CITY-R024): when the catalog lacks an asset the city needs,
+ * (CITY-KIT-R008): when the catalog lacks an asset the city needs,
  * this module provisions it on-demand — creating a provisioning ticket
  * (pending), then recording its provenance once Blender generates or an
  * external search discovers it, and finally admitting it into the catalog.
@@ -10,7 +10,7 @@
  *
  * Types are imported from types.ts and re-exported for convenience.
  */
-// spec: OVERSTORY-CITY-R024
+// spec: CITY-KIT-R008
 
 import { epochMs } from './clock'
 import * as THREE from 'three'
@@ -94,7 +94,7 @@ export function createAssetScaleManager() {
           status: 'pending',
           requestedAt: epochMs(),
           completedAt: null,
-          sourcePath: `scripts/asset-kit/stage${getNextSeq()}_generated.py`,
+          sourcePath: `kit/stage${getNextSeq()}_generated.py`,
         }
         PROVISIONING.set(id, ticket)
         PROVISIONING_STATE.set(id, { action: 'pending' })

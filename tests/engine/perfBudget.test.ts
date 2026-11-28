@@ -1,7 +1,7 @@
 /**
  * @file perfBudget.test.ts
  * @description The city's performance budgets as acceptance criteria
- * (OVERSTORY-CITY-R028): the test builds the real scene graph over the
+ * (CITY-PERF-R008): the test builds the real scene graph over the
  * bundled snapshot (R014) — the static city core, the building layer and
  * the character rigs loaded from the real pinned GLB bytes — and measures
  * triangles, draw calls and texture memory from the graph itself; asserted
@@ -9,23 +9,23 @@
  * scene-fidelity harness (R012.9) measures p95 frame time against, not
  * values this unit test can measure (jsdom cannot render frames).
  */
-// spec: OVERSTORY-CITY-R028, OVERSTORY-CITY-R028.2
+// spec: CITY-PERF-R008, CITY-PERF-R008
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { BUDGETS } from '../core/budgets'
-import { clearPins } from '../core/assets'
-import { FLEET_SNAPSHOT, domainOf, fleetToConnectors } from '../core/ecosystem'
-import { bus } from '../core/events'
-import { PLOT_W } from '../core/layout'
-import { createBuildings } from '../core/render3d/buildings'
-import { initCharacters } from '../core/render3d/characters'
-import { buildCityCore } from '../core/render3d/scene'
-import { initSim, resetSim, world } from '../core/sim'
+import { BUDGETS } from '../../src/engine/core/budgets'
+import { clearPins } from '../../src/engine/core/assets'
+import { FLEET_SNAPSHOT, domainOf, fleetToConnectors } from '../../src/engine/core/ecosystem'
+import { bus } from '../../src/engine/core/events'
+import { PLOT_W } from '../../src/engine/core/layout'
+import { createBuildings } from '../../src/engine/core/render3d/buildings'
+import { initCharacters } from '../../src/engine/core/render3d/characters'
+import { buildCityCore } from '../../src/engine/core/render3d/scene'
+import { initSim, resetSim, world } from '../../src/engine/core/sim'
+import { PUBLIC_DIR, kitBuilt } from '../support/kit'
 
-const PUBLIC_DIR = join(__dirname, '..', '..', '..', '..', 'public')
 
 // jsdom's 2D context stub has no working createRadialGradient (it returns
 // undefined) — the streetlamp glow texture needs one. The stand-in records
@@ -300,8 +300,8 @@ describe('performance budgets measured from the real scene graph (R028)', () => 
     api.dispose()
   })
 
-  // spec: OVERSTORY-CITY-R048.6.1
-  it('releases parsed rig resources and per-character skeletons when the layer is replaced', async () => {
+  // spec: CITY-WORLD-R048.6.1
+  it.skipIf(!kitBuilt)('releases parsed rig resources and per-character skeletons when the layer is replaced', async () => {
     initSim(fleetToConnectors(FLEET_SNAPSHOT))
     const scene = new THREE.Scene()
     const geometrySpies: ReturnType<typeof vi.spyOn>[] = []

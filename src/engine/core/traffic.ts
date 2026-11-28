@@ -1,6 +1,6 @@
 /**
  * @file traffic.ts
- * @description Activity becomes traffic (OVERSTORY-CITY-R037). Runs, tool
+ * @description Activity becomes traffic (CITY-MAPPING-R002.7). Runs, tool
  * calls and tasks are vehicles and pedestrians on the derived roads, so
  * density shows throughput. Health shows as signals on the building:
  * lit windows and smoke for normal operation, fire and siren for failure,

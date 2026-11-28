@@ -1,6 +1,6 @@
 /**
  * @file roadClass.ts
- * @description Edges become roads (OVERSTORY-CITY-R036). The class comes
+ * @description Edges become roads (CITY-TRAFFIC-R002). The class comes
  * from the edge kind, the weight and whether the edge crosses a domain
  * boundary; the lane count comes from the weight. The table is declared data.
  */

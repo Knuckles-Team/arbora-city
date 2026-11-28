@@ -1,15 +1,15 @@
 /**
  * @file mapping.test.ts
- * @description The class-to-archetype registry (OVERSTORY-CITY-R035).
+ * @description The class-to-archetype registry (CITY-MAPPING-R001).
  */
-// spec: OVERSTORY-CITY-R035, OVERSTORY-CITY-R048.7
+// spec: CITY-MAPPING-R001, CITY-WORLD-R048.7
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { archetypeFor, ARCHETYPE_REGISTRY, GENERIC_LOT, isMapped } from '../core/mapping'
-import { BUNDLED_FACTS } from '../core/graphFacts'
-import { deriveCity } from '../core/growth'
-import { CORE_LANDMARKS, FLEET_SNAPSHOT } from '../core/ecosystem'
+import { archetypeFor, ARCHETYPE_REGISTRY, GENERIC_LOT, isMapped } from '../../src/engine/core/mapping'
+import { BUNDLED_FACTS } from '../../src/engine/core/graphFacts'
+import { deriveCity } from '../../src/engine/core/growth'
+import { CORE_LANDMARKS, FLEET_SNAPSHOT } from '../../src/engine/core/ecosystem'
 
 describe('registry', () => {
   it('resolves every starting archetype', () => {
@@ -54,7 +54,7 @@ describe('registry', () => {
   })
 
   it('names no business, product or connector in the registry or its module', () => {
-    const src = readFileSync(join(__dirname, '../core/mapping.ts'), 'utf8')
+    const src = readFileSync(join(__dirname, '../../src/engine/core/mapping.ts'), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .toLowerCase()
     const names = [...CORE_LANDMARKS.map((c) => c.name), ...FLEET_SNAPSHOT.map((f) => f.server)]

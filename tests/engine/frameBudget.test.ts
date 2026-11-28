@@ -1,12 +1,12 @@
 /**
  * @file frameBudget.test.ts
- * @description The 120/60 FPS frame budget (OVERSTORY-CITY-R065): the
+ * @description The 120/60 FPS frame budget (CITY-PERF-R008): the
  * monitor measures average, floor and slow frames over the trailing window,
  * and the adaptive quality ladder preserves the floor — sustained floor
  * breaches drop a tier, sustained target attainment promotes one (releasing
  * the override at the top), and neither decision flaps.
  */
-// spec: OVERSTORY-CITY-R065
+// spec: CITY-PERF-R008
 import { describe, expect, it } from 'vitest'
 import {
   BUDGET_WINDOW_MS,
@@ -19,7 +19,7 @@ import {
   initialLadderState,
   stepQualityLadder,
   type FrameBudgetReport,
-} from '../core/frameBudget'
+} from '../../src/engine/core/frameBudget'
 
 /** One synthetic report (the ladder steps on reports, not raw frames). */
 function report(avgFps: number, floorFps: number, frames = 620, slowFrames = 0): FrameBudgetReport {

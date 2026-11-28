@@ -1,7 +1,7 @@
 /**
  * @file graphFacts.ts
  * @description The typed graph facts the city is derived from
- * (OVERSTORY-CITY-R035). The shapes mirror what the served neighbourhood
+ * (CITY-MAPPING-R001). The shapes mirror what the served neighbourhood
  * read returns (R021). The bundled neighbourhood is a labelled simulated
  * fixture with neutral ids: it exists so the derivation is testable and so
  * the city has something honest to show when the served read is absent. It

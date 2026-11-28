@@ -1,7 +1,7 @@
 /**
  * @file cityEntityStore.ts
  * @description Medolla-backed entity store for optimized rendering of
- * thousands of city data points (OVERSTORY-CITY-R047 extension).
+ * thousands of city data points (CITY-WORLD-R047 extension).
  *
  * Uses Medolla's batch operations for rendering:
  * - `eg.graph.GetNodePropertiesBatch` - Batch read of entity properties
@@ -12,7 +12,7 @@
  * This enables rendering 10,000+ characters, vehicles, and buildings
  * at 60 FPS with Medolla's optimized graph operations.
  */
-// spec: OVERSTORY-CITY-R047, OVERSTORY-CITY-R059
+// spec: CITY-WORLD-R047, CITY-WORLD-R059
 
 // ---------------------------------------------------------------------------
 // Types

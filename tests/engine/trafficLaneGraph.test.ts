@@ -1,13 +1,13 @@
 /**
  * @file trafficLaneGraph.test.ts
- * @description The fleet drives the lane graph (OVERSTORY-CITY-R037.1 to R037.3):
+ * @description The fleet drives the lane graph (CITY-MAPPING-R002.7 to R037.3):
  * economy vehicles never move a car, a car never jumps at a corner, routes span
  * many blocks, and a missing leg is an error rather than a chord.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { deriveRoadGraph, type RoadGraph } from '@/lib/scene3d/roads'
+import { deriveRoadGraph, type RoadGraph } from '../../src/engine/scene3d/roads'
 import {
   TrafficRouteError,
   advanceTraffic,
@@ -16,13 +16,13 @@ import {
   mergeEconomyVehiclesIntoFleet,
   sampleTrafficPose,
   vehiclesFromEconomy,
-} from '../core/render3d/traffic'
-import { mulberry32 } from '../core/prng'
+} from '../../src/engine/core/render3d/traffic'
+import { mulberry32 } from '../../src/engine/core/prng'
 
 const GRID = () => deriveRoadGraph([-60, -20, 20, 60], [-60, -20, 20, 60], { segmentWidth: 8, curve: 0.18 })
 
 describe('economy vehicles never move a car (R037.1)', () => {
-  // spec: OVERSTORY-CITY-R037.1
+  // spec: CITY-MAPPING-R002.7
   it('reassigns only when the vehicle set changes and leaves every position alone', () => {
     const fleet = { routes: makeTrafficRoutes(GRID()) }
     const buildings: Record<string, { x: number; z: number; kind: string }> = {}
@@ -46,7 +46,7 @@ describe('economy vehicles never move a car (R037.1)', () => {
     expect(fleet.routes.map((route) => route.motion.distance)).toEqual(before)
   })
 
-  // spec: OVERSTORY-CITY-R037.1
+  // spec: CITY-MAPPING-R002.7
   it('classifies a building kind by whole word, so a storehouse is not a store', () => {
     expect(economyZone('store')).toBe('commercial')
     expect(economyZone('department-store')).toBe('commercial')
@@ -57,7 +57,7 @@ describe('economy vehicles never move a car (R037.1)', () => {
 })
 
 describe('a car never jumps (R037.2)', () => {
-  // spec: OVERSTORY-CITY-R037.2
+  // spec: CITY-MAPPING-R002.7
   it('moves at most speed x dt x 1.1 between frames around every corner of every route', () => {
     const routes = makeTrafficRoutes(GRID())
     expect(routes.length).toBeGreaterThan(0)
@@ -80,7 +80,7 @@ describe('a car never jumps (R037.2)', () => {
     }
   })
 
-  // spec: OVERSTORY-CITY-R037.2
+  // spec: CITY-MAPPING-R002.7
   it('closes every loop on its own first point, not on a jump', () => {
     for (const route of makeTrafficRoutes(GRID())) {
       expect(route.points.at(-1)).toEqual(route.points[0])
@@ -98,12 +98,12 @@ describe('routes come from the lane graph (R037.3)', () => {
     return cells.size
   }
 
-  // spec: OVERSTORY-CITY-R037.3
+  // spec: CITY-MAPPING-R002.7
   it('spans many blocks of the city, not one ring', () => {
     expect(used(GRID())).toBeGreaterThan(24)
   })
 
-  // spec: OVERSTORY-CITY-R037.3
+  // spec: CITY-MAPPING-R002.7
   it('refuses a missing leg with an error instead of drawing a chord across the blocks', () => {
     const node = (id: string, x: number, z: number) => ({ id, x, z, kind: 'intersection' as const })
     const graph: RoadGraph = {
@@ -124,10 +124,10 @@ describe('the city core has no ambient randomness or clock (R014.1)', () => {
       return statSync(path).isDirectory() ? walk(path) : /\.tsx?$/.test(name) ? [path] : []
     })
 
-  // spec: OVERSTORY-CITY-R014.1
-  it('never calls Math.random or Date.now in src/apps/city/core', () => {
+  // spec: CITY-SOURCE-R003
+  it('never calls Math.random or Date.now in src/engine/core', () => {
     const offenders: string[] = []
-    for (const file of walk(join(__dirname, '..', 'core'))) {
+    for (const file of walk(join(__dirname, '..', '..', 'src', 'engine', 'core'))) {
       const code = readFileSync(file, 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/(^|[^:])\/\/.*$/gm, '$1')

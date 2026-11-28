@@ -1,15 +1,15 @@
 /**
  * @file routeGraph.test.ts
  * @description Route graph, lane movement and determinism
- * (OVERSTORY-CITY-R048.3, R048.16): BFS connectivity, deterministic
+ * (CITY-WORLD-R048.3, R048.16): BFS connectivity, deterministic
  * adjacency, lane-aware refusal and multi-step rerouting.
  */
-// spec: OVERSTORY-CITY-R048.3, OVERSTORY-CITY-R048.16
+// spec: CITY-WORLD-R048.3, CITY-WORLD-R048.16
 import { describe, expect, it } from 'vitest'
-import { generateNetwork, NETWORK_LEVELS, type NetworkManifest } from '../core/network'
-import { validateBoatRoute, validateCarRoute, validatePlaneRoute, validateTrainRoute } from '../core/routes'
-import { isDryFootprint } from '../core/worldgen'
-import { AIRFIELD_FOOTPRINT } from '../core/routes'
+import { generateNetwork, NETWORK_LEVELS, type NetworkManifest } from '../../src/engine/core/network'
+import { validateBoatRoute, validateCarRoute, validatePlaneRoute, validateTrainRoute } from '../../src/engine/core/routes'
+import { isDryFootprint } from '../../src/engine/core/worldgen'
+import { AIRFIELD_FOOTPRINT } from '../../src/engine/core/routes'
 
 const SEED = 42
 

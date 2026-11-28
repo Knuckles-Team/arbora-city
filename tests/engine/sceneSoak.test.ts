@@ -7,12 +7,12 @@
  */
 import * as THREE from 'three'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { FLEET_SNAPSHOT, fleetToConnectors } from '../core/ecosystem'
-import { bus, makeEvent } from '../core/events'
-import { createBuildings } from '../core/render3d/buildings'
-import { buildCityCore } from '../core/render3d/scene'
-import { initSim, resetSim, world } from '../core/sim'
-import { generateIslandRoads, isRegionalWater, SEA_LEVEL_M } from '../core/worldgen'
+import { FLEET_SNAPSHOT, fleetToConnectors } from '../../src/engine/core/ecosystem'
+import { bus, makeEvent } from '../../src/engine/core/events'
+import { createBuildings } from '../../src/engine/core/render3d/buildings'
+import { buildCityCore } from '../../src/engine/core/render3d/scene'
+import { initSim, resetSim, world } from '../../src/engine/core/sim'
+import { generateIslandRoads, isRegionalWater, SEA_LEVEL_M } from '../../src/engine/core/worldgen'
 
 beforeAll(() => {
   const original = HTMLCanvasElement.prototype.getContext
@@ -57,7 +57,7 @@ describe('city scene steady state', () => {
     expect(scene.getObjectByName('generated-roadside-props')).toBeUndefined()
   })
 
-  // spec: OVERSTORY-CITY-R048.9.1
+  // spec: CITY-WORLD-R048.9.1
   it('places regional vegetation above the visible water surface', () => {
     const scene = new THREE.Scene()
     const core = buildCityCore(scene)
@@ -76,7 +76,7 @@ describe('city scene steady state', () => {
     core.roads.dispose()
   })
 
-  // spec: OVERSTORY-CITY-R048.9.1
+  // spec: CITY-WORLD-R048.9.1
   it('renders exactly the vegetation positions held in the shared world', () => {
     initSim(fleetToConnectors(FLEET_SNAPSHOT))
     const scene = new THREE.Scene()
@@ -94,7 +94,7 @@ describe('city scene steady state', () => {
     core.roads.dispose()
   })
 
-  // spec: OVERSTORY-CITY-R032
+  // spec: CITY-WORLD-R032
   it('closes the sampled traffic path before its distance wraps', () => {
     const core = buildCityCore(new THREE.Scene())
     for (const route of core.traffic.routes) {
@@ -121,7 +121,7 @@ describe('city scene steady state', () => {
     core.roads.dispose()
   })
 
-  // spec: OVERSTORY-CITY-R048.6.1
+  // spec: CITY-WORLD-R048.6.1
   it('anchors a memory pulse to the current vault and removes it after the effect ends', () => {
     initSim(fleetToConnectors(FLEET_SNAPSHOT))
     const scene = new THREE.Scene()
@@ -137,7 +137,7 @@ describe('city scene steady state', () => {
     buildings.dispose()
   })
 
-  // spec: OVERSTORY-CITY-R048.6.1
+  // spec: CITY-WORLD-R048.6.1
   it('preserves shared marker assets when a construction rig is removed', () => {
     initSim(fleetToConnectors(FLEET_SNAPSHOT))
     const scene = new THREE.Scene()
@@ -159,7 +159,7 @@ describe('city scene steady state', () => {
     material.dispose()
   })
 
-  // spec: OVERSTORY-CITY-R048.6.1
+  // spec: CITY-WORLD-R048.6.1
   it('holds scene-object and texture references steady through ten minutes of idle demo frames', () => {
     initSim(fleetToConnectors(FLEET_SNAPSHOT))
     const scene = new THREE.Scene()

@@ -1,7 +1,7 @@
-// spec: OVERSTORY-CITY-R048.5.1
+// spec: CITY-WORLD-R048.5.1
 import { describe, expect, it } from 'vitest'
-import { createRiverGeometry } from '../core/render3d/river'
-import { isIslandLand, isRegionalWater, RIVER_HALF_WIDTH, riverCentreAt } from '../core/worldgen'
+import { createRiverGeometry } from '../../src/engine/core/render3d/river'
+import { isIslandLand, isRegionalWater, RIVER_HALF_WIDTH, riverCentreAt } from '../../src/engine/core/worldgen'
 
 describe('generated river surface', () => {
   it('tracks the shared river corridor and does not extend into ocean or bay', () => {

@@ -1,20 +1,20 @@
 /**
  * @file npcDialogue.test.ts
- * @description NPC dialogue system (OVERSTORY-CITY-R022): discovery, LLM
+ * @description NPC dialogue system (CITY-WORLD-R022): discovery, LLM
  * prompt generation, emotion/gesture parsing, city context, and the
  * dialogue manager lifecycle. Tests the full pipeline — from finding
  * nearby NPCs through to the structured response — using deterministic
  * simulated LLM calls (no live arbora dependency).
  *
- * spec: OVERSTORY-CITY-R022
+ * spec: CITY-WORLD-R022
  */
-// spec: OVERSTORY-CITY-R022
+// spec: CITY-WORLD-R022
 import { beforeEach, describe, expect, it } from 'vitest'
-import { FLEET_SNAPSHOT, fleetToConnectors } from '../core/ecosystem'
-import { bus, setTimeSource } from '../core/events'
-import { createNpcDialogueManager, parseEmotion, parseGesture } from '../core/npcDialogue'
-import { initSim, resetSim, world } from '../core/sim'
-import type { CityRenderer, NpcResponse } from '../core/types'
+import { FLEET_SNAPSHOT, fleetToConnectors } from '../../src/engine/core/ecosystem'
+import { bus, setTimeSource } from '../../src/engine/core/events'
+import { createNpcDialogueManager, parseEmotion, parseGesture } from '../../src/engine/core/npcDialogue'
+import { initSim, resetSim, world } from '../../src/engine/core/sim'
+import type { CityRenderer, NpcResponse } from '../../src/engine/core/types'
 
 function boot(): void {
   initSim(fleetToConnectors(FLEET_SNAPSHOT))

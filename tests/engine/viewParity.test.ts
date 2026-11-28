@@ -1,13 +1,13 @@
 /**
  * @file viewParity.test.ts
- * @description Projection-parity audit (OVERSTORY-CITY-R077): every entity,
+ * @description Projection-parity audit (CITY-WORLD-R077): every entity,
  * placement, road and water feature in the 3D scene has a 1:1 counterpart in
  * the 2D view at the same world coordinates and state encoding.
  */
-// spec: OVERSTORY-CITY-R077
+// spec: CITY-WORLD-R077
 import { describe, expect, it } from 'vitest'
-import { auditParity } from '../core/viewParity'
-import { world, initSim } from '../core/sim'
+import { auditParity } from '../../src/engine/core/viewParity'
+import { world, initSim } from '../../src/engine/core/sim'
 
 /** Build a minimal world fixture for the parity audit. */
 function buildFixture() {

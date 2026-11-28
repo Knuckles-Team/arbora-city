@@ -1,20 +1,21 @@
 /**
  * @file assets.test.ts
- * @description Pinned asset verification (OVERSTORY-CITY-R013/R016): the
+ * @description Pinned asset verification (CITY-PACKAGE-R003.3/R016): the
  * lockfile is parsed by its Zod schema, every pinned file is verified
  * byte-for-byte (byte count + SHA-256) against the real files under
  * `public/city-assets/`, the pinned byte cache serves one fetch per pin,
  * and the total asset weight stays under the 5 MB budget.
  */
-// spec: OVERSTORY-CITY-R013, OVERSTORY-CITY-R016
+// spec: CITY-PACKAGE-R003.3, OVERSTORY-CITY-R016
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { clearPins, pinBytes, pinnedBytes } from '../core/assets'
-import { assetsLockSchema } from '../schemas'
+import { clearPins, pinBytes, pinnedBytes } from '../../src/engine/core/assets'
+import { assetsLockSchema } from '../../src/source/schemas'
+import { PUBLIC_DIR, kitBuilt } from '../support/kit'
 
-const ASSETS_DIR = join(__dirname, '..', '..', '..', '..', 'public')
+const ASSETS_DIR = join(PUBLIC_DIR)
 
 interface PinSpec {
   source_path: string
@@ -26,6 +27,7 @@ interface PinSpec {
 let lock: { files: Record<string, PinSpec>; license_allowlist: string[] }
 
 beforeAll(() => {
+  if (!kitBuilt) return
   const raw = JSON.parse(readFileSync(join(ASSETS_DIR, 'city-assets', 'assets.lock.json'), 'utf8'))
   const parsed = assetsLockSchema.safeParse(raw)
   expect(parsed.success).toBe(true)
@@ -37,7 +39,7 @@ afterAll(() => {
   clearPins()
 })
 
-describe('lockfile (R013)', () => {
+describe.skipIf(!kitBuilt)('lockfile (R013)', () => {
   it('pins 2 external files (shared rig + marker) plus 12 civilian characters; the kit is tracked per catalog', () => {
     const external = Object.keys(lock.files).filter((p) => !p.startsWith('city-assets/kit/'))
     expect(external).toHaveLength(14)
@@ -103,7 +105,7 @@ describe('lockfile (R013)', () => {
   })
 })
 
-describe('pinned byte cache (R013)', () => {
+describe.skipIf(!kitBuilt)('pinned byte cache (R013)', () => {
   it('serves the verified bytes exactly once per pin', () => {
     const path = 'city-assets/characters/robot-expressive.glb'
     const raw = readFileSync(join(ASSETS_DIR, path))

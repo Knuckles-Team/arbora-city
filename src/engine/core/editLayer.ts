@@ -1,6 +1,6 @@
 /**
  * @file editLayer.ts
- * @description The user edit layer over the derived city (OVERSTORY-CITY-R040,
+ * @description The user edit layer over the derived city (CITY-WORLD-R040,
  * constitution R-G4). The derived layout is the default. Edits are a
  * persistent layer: regrowth respects every pin and grows only around it,
  * and any area resets to its derived form. The layer is a document the

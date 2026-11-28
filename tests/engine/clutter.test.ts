@@ -1,14 +1,14 @@
 /**
  * @file clutter.test.ts
- * @description Lived-in clutter and micro-detail density (OVERSTORY-CITY-R057):
+ * @description Lived-in clutter and micro-detail density (CITY-WORLD-R057):
  * roadside props (shelters, hydrants, lamps) and frontage sites with
  * pedestrian-clearance validation. Every prop is dry, road-cleared,
  * non-overlapping, and per-district density-recipe bounded.
  */
-// spec: OVERSTORY-CITY-R057
+// spec: CITY-WORLD-R057
 import { describe, expect, it } from 'vitest'
-import type { RoadGraph } from '@/lib/scene3d/roads'
-import { generateFrontageSites, generateRoadsideProps, rectsOverlap } from '../core/worldgen'
+import type { RoadGraph } from '../../src/engine/scene3d/roads'
+import { generateFrontageSites, generateRoadsideProps, rectsOverlap } from '../../src/engine/core/worldgen'
 
 describe('roadside props (R057)', () => {
   it('generates props for a connected graph', () => {

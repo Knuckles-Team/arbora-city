@@ -1,7 +1,7 @@
 /**
  * @file activity.ts
- * @description The activity schedule (OVERSTORY-CITY-R050, consumed by the
- * dynamic night windows of OVERSTORY-CITY-R066): occupancy per building
+ * @description The activity schedule (CITY-WORLD-R050, consumed by the
+ * dynamic night windows of CITY-WORLD-R066): occupancy per building
  * function over the in-game day, resolved at frame rate from the seeded
  * clock (R009). Homes at night, offices in working hours, commerce at
  * shopping hours, parks and the waterfront at leisure, and the computing

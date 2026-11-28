@@ -1,15 +1,15 @@
 /**
  * @file types.ts
  * @description Shared shapes between the city renderers and the UI layer
- * (OVERSTORY-CITY-R011/R015/R024). Both renderers expose the same
+ * (CITY-WORLD-R011/R015/R024). Both renderers expose the same
  * {@link CityRenderer} handle so the page and the UI own no view-specific
  * code; the simulation core is the only writer of world state.
  * Includes dynamic asset scale-out types (R024).
  */
-// spec: OVERSTORY-CITY-R011, OVERSTORY-CITY-R015, OVERSTORY-CITY-R024, OVERSTORY-CITY-R021
+// spec: CITY-WORLD-R011, CITY-WORLD-R015, CITY-KIT-R008, CITY-WORLD-R021
 import type * as THREE from 'three'
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import type { RoadGraph } from '@/lib/scene3d/roads'
+import type { RoadGraph } from '../scene3d/roads'
 import type { LayoutEdit, LayoutOverride } from './layoutEdit'
 import type { FrameBudgetView } from './frameBudget'
 import type { NightWindowReport } from './render3d/windowEmissive'
@@ -20,7 +20,7 @@ export interface SelectionHit {
   id: string
 }
 
-/** The four supported camera modes (OVERSTORY-CITY-R019). */
+/** The four supported camera modes (CITY-INTERIORS-R004). */
 export type CameraMode = 'overview' | 'street' | 'first-person' | 'enterable'
 
 /** World-space center and approximate vertical field of view, in metres. */
@@ -113,12 +113,12 @@ export interface CityFidelityCore {
   nightWindows?(): NightWindowReport | null
   /** View-independent diagnostics: average FPS, floor FPS, slow frames (R078). */
   diagnostics?(): CityRenderDiagnostics | null
-  /** The first-person camera (OVERSTORY-CITY-R019); null until FPS mode activates. */
+  /** The first-person camera (CITY-INTERIORS-R004); null until FPS mode activates. */
   firstPersonCamera?(): import('./render3d/firstPerson').FirstPersonCamera | null
 }
 
 /**
- * Dynamic asset scale-out through provenance (OVERSTORY-CITY-R024).  When
+ * Dynamic asset scale-out through provenance (CITY-KIT-R008).  When
  * the catalog lacks an asset the city needs, this module provisions it on
  * demand — creating a ticket (pending), then recording its provenance once
  * Blender generates or an external search discovers it.
@@ -241,7 +241,7 @@ export interface CityActions {
    */
   layoutEdit(edit: LayoutEdit): Promise<{ ok: boolean; reason?: string }>
   /**
-   * Toggle the first-person / enterable camera mode (OVERSTORY-CITY-R019).
+   * Toggle the first-person / enterable camera mode (CITY-INTERIORS-R004).
    * Called when the player presses the "E" key or clicks the "Enter" button.
    */
   toggleFirstPerson(): void
@@ -253,7 +253,7 @@ export interface CityActions {
    */
   medullaLayout?: MedullaLayoutClient
   /**
-   * OVERSTORY-CITY-R022: NPC dialogue. Open the dialogue overlay for an NPC,
+   * CITY-WORLD-R022: NPC dialogue. Open the dialogue overlay for an NPC,
    * send a message, or close the session. The underlying manager handles
    * the LLM call through Arbora.
    */
@@ -281,7 +281,7 @@ export interface LayoutEvent {
 
 /**
  * A published layout — the layout document plus the Arbora-world metadata
- * that turns a local save into a world-change event (OVERSTORY-CITY-R021).
+ * that turns a local save into a world-change event (CITY-WORLD-R021).
  */
 export interface PublishedLayout {
   /** The layout document. */
@@ -299,7 +299,7 @@ export interface PublishedLayout {
 }
 
 /**
- * The Medulla-backed layout client (OVERSTORY-CITY-R021): persistent layout
+ * The Medulla-backed layout client (CITY-WORLD-R021): persistent layout
  * storage through Medulla's KV store, Arbora publish for world-change events,
  * and polling-based change subscription.
  */
@@ -440,7 +440,7 @@ export interface FleetStatusSnapshot {
 }
 
 /**
- * The shape of live data from Arbora (OVERSTORY-CITY-R020).
+ * The shape of live data from Arbora (CITY-SOURCE-R004).
  * This is the state the ecosystem mirror polls for.
  */
 export interface ArboraState {
@@ -479,7 +479,7 @@ export interface EcosystemEvent {
   capturedAt: string
 }
 
-// ---- Avatar presence types (OVERSTORY-CITY-R023) ---------------------------
+// ---- Avatar presence types (CITY-SOURCE-R007) ---------------------------
 
 /**
  * One heartbeat the authenticated visitor publishes to the city-state.
@@ -573,7 +573,7 @@ export interface AvatarPresenceManager {
   disconnect(): void
 }
 
-// ---- NPC Dialogue types (OVERSTORY-CITY-R022) -------------------------------
+// ---- NPC Dialogue types (CITY-WORLD-R022) -------------------------------
 
 /** The kind of emotion the LLM assigns to an NPC response. */
 export type NpcEmotion = 'happy' | 'sad' | 'neutral' | 'inquisitive'
@@ -606,7 +606,7 @@ export interface NpcInfo {
 }
 
 /**
- * The public interface for managing NPC dialogue sessions (OVERSTORY-CITY-R022).
+ * The public interface for managing NPC dialogue sessions (CITY-WORLD-R022).
  * NPCs that can respond to player prompts via LLM integration through
  * Arbora's agents system.
  */

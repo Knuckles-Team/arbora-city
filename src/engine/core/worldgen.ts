@@ -4,9 +4,9 @@
  * engine or noise texture is required to decide whether a road, tree or
  * building may occupy a place.
  */
-import { mulberry32 } from '@/lib/scene3d/generators'
-import { isCitySandbox } from '@/lib/city-sandbox'
-import { sampleRoadCurve, type RoadGraph } from '@/lib/scene3d/roads'
+import { mulberry32 } from '../scene3d/generators'
+import { isCitySandbox } from './sandbox'
+import { sampleRoadCurve, type RoadGraph } from '../scene3d/roads'
 
 export interface WorldRect {
   x: number

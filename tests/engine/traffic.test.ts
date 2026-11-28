@@ -1,13 +1,13 @@
 /**
  * @file traffic.test.ts
- * @description Activity becomes traffic (OVERSTORY-CITY-R037).
+ * @description Activity becomes traffic (CITY-MAPPING-R002.7).
  */
-// spec: OVERSTORY-CITY-R037
+// spec: CITY-MAPPING-R002.7
 import { describe, expect, it } from 'vitest'
-import type { CityEvent } from '../core/events'
-import { BUNDLED_FACTS } from '../core/graphFacts'
-import { deriveCity } from '../core/growth'
-import { MAX_PER_ROAD, trafficFrom } from '../core/traffic'
+import type { CityEvent } from '../../src/engine/core/events'
+import { BUNDLED_FACTS } from '../../src/engine/core/graphFacts'
+import { deriveCity } from '../../src/engine/core/growth'
+import { MAX_PER_ROAD, trafficFrom } from '../../src/engine/core/traffic'
 
 const city = deriveCity(BUNDLED_FACTS, 20261120)
 const ev = (type: string, building: string, provenance: 'simulated' | 'live' = 'simulated'): CityEvent => ({

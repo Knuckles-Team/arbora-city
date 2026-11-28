@@ -1,7 +1,7 @@
 /**
  * @file render2d.ts
  * @description 2D schematic fallback for clients without WebGL
- * (OVERSTORY-CITY-R015). Same city graph, same characters, same events — a
+ * (CITY-WORLD-R015). Same city graph, same characters, same events — a
  * view over the shared world state, never a second system.
  *
  * R096: Economic overlays — RCI demand heatmap, service coverage, congestion,
@@ -14,14 +14,14 @@
  * R112: Zone policy overlay showing zoning type per lot (R112).
  * R113: Service coverage visualization with radius circles (R113).
  *
- * spec: OVERSTORY-CITY-R015, OVERSTORY-CITY-R027, OVERSTORY-CITY-R028.1, OVERSTORY-CITY-R065, OVERSTORY-CITY-R066, OVERSTORY-CITY-R077, OVERSTORY-CITY-R078, OVERSTORY-CITY-R096, OVERSTORY-CITY-R101, OVERSTORY-CITY-R102, OVERSTORY-CITY-R109, OVERSTORY-CITY-R112, OVERSTORY-CITY-R113
+ * spec: CITY-WORLD-R015, CITY-ACCESS-R001.5, CITY-PERF-R008, CITY-PERF-R008, CITY-WORLD-R066, CITY-WORLD-R077, CITY-WORLD-R078, CITY-WORLD-R096, CITY-WORLD-R101, CITY-WORLD-R102, CITY-WORLD-R109, CITY-WORLD-R112, CITY-WORLD-R113
  */
-// spec: OVERSTORY-CITY-R015, OVERSTORY-CITY-R027, OVERSTORY-CITY-R028.1, OVERSTORY-CITY-R065, OVERSTORY-CITY-R066, OVERSTORY-CITY-R077, OVERSTORY-CITY-R078, OVERSTORY-CITY-R096, OVERSTORY-CITY-R101, OVERSTORY-CITY-R102, OVERSTORY-CITY-R109, OVERSTORY-CITY-R112, OVERSTORY-CITY-R113
+// spec: CITY-WORLD-R015, CITY-ACCESS-R001.5, CITY-PERF-R008, CITY-PERF-R008, CITY-WORLD-R066, CITY-WORLD-R077, CITY-WORLD-R078, CITY-WORLD-R096, CITY-WORLD-R101, CITY-WORLD-R102, CITY-WORLD-R109, CITY-WORLD-R112, CITY-WORLD-R113
 import { GROUND_SIZE, PLOT_W } from './layout'
 import { encodingColor, stateColor } from './encoding'
 import { world as simWorld } from './sim'
 import { isRegionalWater } from './worldgen'
-import { sampleRoadCurve, type RoadGraph } from '@/lib/scene3d/roads'
+import { sampleRoadCurve, type RoadGraph } from '../scene3d/roads'
 import { sampleTrafficPose } from './render3d/traffic'
 import type { CityRenderer, CityViewport, SelectionHit } from './types'
 import { TARGET_FRAME_MS } from './frameBudget'
@@ -54,7 +54,7 @@ export interface OverlayApi {
 }
 
 /**
- * WebGL probe (OVERSTORY-CITY-R015): the page mounts the 3D scene only when
+ * WebGL probe (CITY-WORLD-R015): the page mounts the 3D scene only when
  * the client can create a GL context; anything else gets the 2D schematic
  * of the same city graph.
  */

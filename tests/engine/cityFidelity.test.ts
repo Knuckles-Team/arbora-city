@@ -1,6 +1,6 @@
 /**
  * @file cityFidelity.test.ts
- * @description The city's 3D fidelity bar (OVERSTORY-CITY-R031, built on the
+ * @description The city's 3D fidelity bar (CITY-WORLD-R031, built on the
  * shared scene pipeline per OVERSTORY-DESIGN-R012): the test builds the real
  * scene over the bundled snapshot (R014 — the SIMULATED snapshot, no live
  * fleet), then runs the shared fidelity audits over the graph it built:
@@ -22,17 +22,17 @@
  * browser; this unit test is the bound test the pipeline rebuild must clear
  * without a renderer.
  */
-// spec: OVERSTORY-CITY-R031, OVERSTORY-DESIGN-R012.2, OVERSTORY-DESIGN-R012.3, OVERSTORY-DESIGN-R012.7
+// spec: CITY-WORLD-R031, OVERSTORY-DESIGN-R012.2, OVERSTORY-DESIGN-R012.3, OVERSTORY-DESIGN-R012.7
 import * as THREE from 'three'
 import { beforeAll, afterEach, describe, expect, it } from 'vitest'
-import { densityAudit, materialAudit, type DensityBlock, type DressedPlot } from '@/lib/scene3d/audit'
-import { LABEL_SETS, MIN_LABEL_FONT_PX, resolveLabelSet, zoomBandFor, type LabelCandidate } from '@/lib/scene3d/labels'
-import { FLEET_SNAPSHOT, fleetToConnectors } from '../core/ecosystem'
-import { bus } from '../core/events'
-import { createBuildings, dressingForPlot } from '../core/render3d/buildings'
-import { collectLabelCandidates, LABEL_FONT_PX, type CityLabel } from '../core/render3d/labelLayer'
-import { buildCityCore } from '../core/render3d/scene'
-import { initSim, onboardConnector, resetSim, world } from '../core/sim'
+import { densityAudit, materialAudit, type DensityBlock, type DressedPlot } from '../../src/engine/scene3d/audit'
+import { LABEL_SETS, MIN_LABEL_FONT_PX, resolveLabelSet, zoomBandFor, type LabelCandidate } from '../../src/engine/scene3d/labels'
+import { FLEET_SNAPSHOT, fleetToConnectors } from '../../src/engine/core/ecosystem'
+import { bus } from '../../src/engine/core/events'
+import { createBuildings, dressingForPlot } from '../../src/engine/core/render3d/buildings'
+import { collectLabelCandidates, LABEL_FONT_PX, type CityLabel } from '../../src/engine/core/render3d/labelLayer'
+import { buildCityCore } from '../../src/engine/core/render3d/scene'
+import { initSim, onboardConnector, resetSim, world } from '../../src/engine/core/sim'
 
 // jsdom's 2D context stub has no working createRadialGradient (it returns
 // undefined) — the streetlamp glow texture needs one. The stand-in records

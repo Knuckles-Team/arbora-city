@@ -5,7 +5,7 @@
 // (78 plots) west of the main grid hold the full registered fleet catalog
 // (74 servers as of the 2026-11-15 capture) with room to spare. Plots are
 // grouped by business domain (CONNECTOR_DISTRICT) so the district's
-// geography carries meaning (OVERSTORY-CITY-R002).
+// geography carries meaning (CITY-WORLD-R002).
 import { CONNECTOR_DISTRICT } from './ecosystem'
 import { isRegionalWater } from './worldgen'
 

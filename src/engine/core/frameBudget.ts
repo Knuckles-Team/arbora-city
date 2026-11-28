@@ -1,6 +1,6 @@
 /**
  * @file frameBudget.ts
- * @description The 120/60 FPS frame budget (OVERSTORY-CITY-R065): an
+ * @description The 120/60 FPS frame budget (CITY-PERF-R008): an
  * auditable monitor that measures average, floor and slow-frame counts
  * against the budget, and the deterministic adaptive quality ladder that
  * preserves the floor — sustained floor breaches drop one quality tier,
@@ -8,7 +8,7 @@
  * to the measured selection at the top). The debug view (R028.1) reports
  * the monitor's measured figures, so the budget is auditable, not assumed.
  */
-import type { TierName } from '@/lib/scene3d/tiers'
+import type { TierName } from '../scene3d/tiers'
 
 /** The extended frame budget: 120 FPS average target, 60 FPS floor. */
 export const FPS_BUDGET = { targetFps: 120, floorFps: 60 } as const

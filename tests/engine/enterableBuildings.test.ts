@@ -1,16 +1,16 @@
 /**
  * @file enterableBuildings.test.ts
  * @description Tests for the enterable buildings and first-person exterior
- * system (OVERSTORY-CITY-R019): first-person camera initialization,
+ * system (CITY-INTERIORS-R004): first-person camera initialization,
  * movement at 1.75 m above ground, collision detection at building walls,
  * building entry/exit transitions, camera mode transitions, and the
  * enterable mode being visually distinct from overview.
  */
-// spec: OVERSTORY-CITY-R019
+// spec: CITY-INTERIORS-R004
 import { describe, expect, it, beforeEach } from 'vitest'
 import * as THREE from 'three'
-import { createFirstPersonCamera, type CameraMode } from '../core/render3d/firstPerson'
-import { createEnterableBuildingSystem } from '../core/enterBuildings'
+import { createFirstPersonCamera, type CameraMode } from '../../src/engine/core/render3d/firstPerson'
+import { createEnterableBuildingSystem } from '../../src/engine/core/enterBuildings'
 
 // ---- Shared test data ------------------------------------------------------
 

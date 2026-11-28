@@ -20,7 +20,7 @@ import {
   stateToClip,
   travelSpeedFor,
   type RigClips,
-} from '../characters'
+} from '../../../src/engine/scene3d/characters'
 
 /** One synthetic clip: a root position track over `durationS`. */
 function makeClip(name: string, durationS: number, endX = 0): THREE.AnimationClip {

@@ -1,6 +1,6 @@
 /**
  * @file encoding.ts
- * @description The one visual-encoding table for the city (OVERSTORY-CITY-R025).
+ * @description The one visual-encoding table for the city (CITY-WORLD-R025).
  * Each visual property maps to exactly one fact, declared once here; the
  * scene modules (render3d/buildings.ts, render3d/characters.ts, render2d.ts)
  * read this table instead of carrying private copies, and the HUD legend is

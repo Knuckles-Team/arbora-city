@@ -1,7 +1,7 @@
 /**
  * @file labels.ts
  * @description Screen-space labels for 3D scenes (OVERSTORY-DESIGN-R012.7 /
- * OVERSTORY-CITY-R015 amendment): labels sit in screen space with collision
+ * CITY-WORLD-R015 amendment): labels sit in screen space with collision
  * avoidance — no two visible labels overlap and the lower-priority label
  * hides first; text is at least 12 CSS px with a contrast plate; and the
  * label set changes with zoom level (the semantic-zoom ladder: city →
@@ -82,7 +82,7 @@ export function resolveLabelSet(candidates: LabelCandidate[], viewport: Viewport
 }
 
 /**
- * The semantic-zoom ladder (OVERSTORY-CITY-R015 amendment): the camera
+ * The semantic-zoom ladder (CITY-WORLD-R015 amendment): the camera
  * distance bands a 3D scene moves between. The 2D schematic is the city
  * level's accessible twin — it is what the ladder reaches when the scene
  * cannot run at all (context loss, R015).

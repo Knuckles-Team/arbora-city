@@ -1,6 +1,6 @@
 /**
  * @file economy.test.ts
- * @description The city's economic engine (OVERSTORY-CITY-R069–R076).
+ * @description The city's economic engine (CITY-WORLD-R069–R076).
  *
  * R069: economic loop — deterministic seeded ticks, per-district income/expense,
  *   city-wide treasury, tax revenue, budget events in the feed.
@@ -21,9 +21,9 @@
  * R108: foot traffic accumulates at commercial buildings.
  * R110: economic mood modulates character walk speed (0.7-1.2×).
  */
-// spec: OVERSTORY-CITY-R069, OVERSTORY-CITY-R070, OVERSTORY-CITY-R071, OVERSTORY-CITY-R072, OVERSTORY-CITY-R073, OVERSTORY-CITY-R074, OVERSTORY-CITY-R075, OVERSTORY-CITY-R076, OVERSTORY-CITY-R079, OVERSTORY-CITY-R080, OVERSTORY-CITY-R081, OVERSTORY-CITY-R082, OVERSTORY-CITY-R083, OVERSTORY-CITY-R084, OVERSTORY-CITY-R085, OVERSTORY-CITY-R086, OVERSTORY-CITY-R087, OVERSTORY-CITY-R088, OVERSTORY-CITY-R105, OVERSTORY-CITY-R108, OVERSTORY-CITY-R110
+// spec: CITY-WORLD-R069, CITY-WORLD-R070, CITY-WORLD-R071, CITY-WORLD-R072, CITY-WORLD-R073, CITY-WORLD-R074, CITY-WORLD-R075, CITY-WORLD-R076, CITY-WORLD-R079, CITY-WORLD-R080, CITY-WORLD-R081, CITY-WORLD-R082, CITY-WORLD-R083, CITY-WORLD-R084, CITY-WORLD-R085, CITY-WORLD-R086, CITY-WORLD-R087, CITY-WORLD-R088, CITY-TRAFFIC-R006, CITY-WORLD-R108, CITY-WORLD-R110
 import { describe, expect, it } from 'vitest'
-import { mulberry32 } from '../core/prng'
+import { mulberry32 } from '../../src/engine/core/prng'
 import {
   clearEconomy,
   initEconomy,
@@ -46,7 +46,7 @@ import {
   setGoodsPrices,
   getLabourState,
   type DistrictEconomy,
-} from '../core/economy'
+} from '../../src/engine/core/economy'
 
 describe('economic loop (R069)', () => {
   it('a seeded day produces a balanced ledger with income and expense', () => {

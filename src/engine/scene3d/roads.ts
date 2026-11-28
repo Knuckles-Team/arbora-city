@@ -1,7 +1,7 @@
 /**
  * @file roads.ts
  * @description The road network the operator can shape
- * (OVERSTORY-DESIGN-R012.6 / OVERSTORY-CITY-R032): roads are a generated
+ * (OVERSTORY-DESIGN-R012.6 / CITY-WORLD-R032): roads are a generated
  * graph with curved segments and typed intersections (each with crosswalks),
  * derived from the layout; an edit (draw or remove a segment, move or rotate
  * a building) is validated — the graph stays connected and nothing overlaps —

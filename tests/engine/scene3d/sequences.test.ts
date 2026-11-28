@@ -8,7 +8,7 @@
  */
 // spec: OVERSTORY-DESIGN-R012.5
 import { describe, expect, it } from 'vitest'
-import { REDUCED_MOTION_FADE_MS, SEQUENCES, SequenceRunner } from '../sequences'
+import { REDUCED_MOTION_FADE_MS, SEQUENCES, SequenceRunner } from '../../../src/engine/scene3d/sequences'
 
 describe('state-change sequences (R012.5)', () => {
   it('state_changes_animate: each state change runs its declared sequence within 1.5–6 s, can be interrupted, and runs as a crossfade under reduced motion', () => {

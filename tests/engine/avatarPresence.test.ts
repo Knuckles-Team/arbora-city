@@ -1,6 +1,6 @@
 /**
  * @file avatarPresence.test.ts
- * @description Avatar presence system tests (OVERSTORY-CITY-R023).
+ * @description Avatar presence system tests (CITY-SOURCE-R007).
  *
  * Covers:
  * - Avatar manager creation
@@ -12,17 +12,17 @@
  * - Multiple presence updates handled correctly
  * - Avatar position syncs with camera
  */
-// spec: OVERSTORY-CITY-R023
+// spec: CITY-SOURCE-R007
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { bus } from '../core/events'
-import { resetSim, world } from '../core/sim'
+import { bus } from '../../src/engine/core/events'
+import { resetSim, world } from '../../src/engine/core/sim'
 import {
   assignZone,
   createAvatarPresenceManager,
   syncAvatarPosition,
   syncAvatarsToWorld,
   type PresenceUpdate,
-} from '../core/avatarPresence'
+} from '../../src/engine/core/avatarPresence'
 
 // ---- Helpers ---------------------------------------------------------------
 
@@ -507,7 +507,7 @@ describe('live mode routes and body (R047.1)', () => {
     clearAuth()
   })
 
-  // spec: OVERSTORY-CITY-R047.1
+  // spec: CITY-WORLD-R047.1
   it('reads the snapshot route and fences the heartbeat with exactly the host fields', async () => {
     setAuth(true, 'me')
     const calls: { url: string; init?: RequestInit }[] = []

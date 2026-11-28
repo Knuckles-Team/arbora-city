@@ -1,6 +1,6 @@
 /**
  * @file enterBuildings.ts
- * @description Building entry / exit system (OVERSTORY-CITY-R019):
+ * @description Building entry / exit system (CITY-INTERIORS-R004):
  * defines door positions, interior scene info, and the transition logic
  * that moves the player from the street-level city view into a generated
  * building interior.  The interior is a generated room-stage (a small
@@ -10,7 +10,7 @@
  * Every building with rooms has a matching interior.  `canEnterBuilding`
  * is the guard the UI reads before showing the "Enter" affordance.
  */
-// spec: OVERSTORY-CITY-R019
+// spec: CITY-INTERIORS-R004
 import type { Vec2 } from './layout'
 import type { Building } from './sim'
 

@@ -1,4 +1,4 @@
-# OVERSTORY-CITY quickstart
+# CITY-WORLD quickstart
 
 Run from the overstory repository root:
 

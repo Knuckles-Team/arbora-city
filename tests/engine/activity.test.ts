@@ -1,12 +1,12 @@
 /**
  * @file activity.test.ts
- * @description The activity schedule (OVERSTORY-CITY-R050): occupancy
+ * @description The activity schedule (CITY-WORLD-R050): occupancy
  * follows the clock per building function, the per-building window grids
  * resolve from it deterministically, live work lights deterministic cells
  * on top, and quiet mode (no live work) holds the schedule-only grid.
  * Consumed at frame rate by the window-emissive resolver (R066).
  */
-// spec: OVERSTORY-CITY-R050
+// spec: CITY-WORLD-R050
 import { describe, expect, it } from 'vitest'
 import {
   BUILDING_FUNCTIONS,
@@ -18,7 +18,7 @@ import {
   occupancyAt,
   resolveWindows,
   scheduleSlot,
-} from '../core/activity'
+} from '../../src/engine/core/activity'
 
 const H = 3_600
 

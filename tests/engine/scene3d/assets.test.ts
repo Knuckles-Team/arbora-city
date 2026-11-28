@@ -9,11 +9,12 @@
  * archetype vocabulary pins the generator code it is written for.
  */
 // spec: OVERSTORY-DESIGN-R012.8
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { PUBLIC_DIR, kitBuilt } from '../../support/kit'
 import type { BufferGeometry } from 'three'
 import { describe, expect, it } from 'vitest'
-import { ARCHITECTURE, buildingAsset, propAsset, roadTileAsset, type DistrictArchetype } from '../generators'
+import { ARCHITECTURE, buildingAsset, propAsset, roadTileAsset, type DistrictArchetype } from '../../../src/engine/scene3d/generators'
 import {
   ASSET_BUDGETS,
   ARCHETYPE_GUIDE,
@@ -22,9 +23,11 @@ import {
   SCENE_COLORS,
   TEXTURE_BUDGET_BYTES,
   TRIM_SHEET,
-} from '../palette'
+} from '../../../src/engine/scene3d/palette'
 
-const REPO_ROOT = join(__dirname, '..', '..', '..', '..')
+const REPO_ROOT = join(__dirname, '..', '..', '..')
+/** The palette tokens come from the host stylesheet; without one the conformance check has no reference. */
+const hostTokens = existsSync(join(REPO_ROOT, 'src', 'index.css'))
 
 interface ManifestEntry {
   id: string
@@ -42,7 +45,7 @@ interface Manifest {
 }
 
 function loadManifest(): Manifest {
-  return JSON.parse(readFileSync(join(REPO_ROOT, 'public', 'city-assets', 'manifest.json'), 'utf8')) as Manifest
+  return JSON.parse(readFileSync(join(PUBLIC_DIR, 'city-assets', 'manifest.json'), 'utf8')) as Manifest
 }
 
 /** The design tokens (name → hex) from the :root block of src/index.css. */
@@ -74,7 +77,7 @@ function regenerate(entry: ManifestEntry): { geometry: BufferGeometry; triangles
 }
 
 describe('the art direction (R012.8)', () => {
-  it('style_guide_conformance: every locked asset carries a style-guide archetype, palette conformance, and triangle, texture and material budgets within its tier', () => {
+  it.skipIf(!kitBuilt || !hostTokens)('style_guide_conformance: every locked asset carries a style-guide archetype, palette conformance, and triangle, texture and material budgets within its tier', () => {
     const manifest = loadManifest()
     const tokens = designTokens()
 

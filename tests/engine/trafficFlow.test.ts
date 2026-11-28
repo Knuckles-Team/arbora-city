@@ -1,13 +1,13 @@
 /**
  * @file trafficFlow.test.ts
- * @description Traffic flow simulation (OVERSTORY-CITY-R048.16):
+ * @description Traffic flow simulation (CITY-WORLD-R048.16):
  * stop/yield/signals, lane management, deterministic queue buildup,
  * dissipation without visible resets, and per-vehicle gap enforcement.
  * Every vehicle respects the minimum gap, stops at red signals, and
  * resumes motion when the signal turns green — all deterministic under
  * the elapsed simulation clock.
  */
-// spec: OVERSTORY-CITY-R048.16
+// spec: CITY-WORLD-R048.16
 import { describe, expect, it } from 'vitest'
 import {
   advanceTraffic,
@@ -18,8 +18,8 @@ import {
   type TrafficControl,
   type TrafficMotion,
   type TrafficRoute,
-} from '../core/render3d/traffic'
-import type { RoadGraph } from '@/lib/scene3d/roads'
+} from '../../src/engine/core/render3d/traffic'
+import type { RoadGraph } from '../../src/engine/scene3d/roads'
 
 describe('traffic flow simulation (R048.16)', () => {
   it('stops at a red signal using advanceTraffic directly', () => {

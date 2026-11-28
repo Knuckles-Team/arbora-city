@@ -1,10 +1,10 @@
 /**
  * @file activityScheduler.test.ts
- * @description Activity scheduler (OVERSTORY-CITY-R050): deterministic
+ * @description Activity scheduler (CITY-WORLD-R050): deterministic
  * placement by building function, occupancy-driven window emissives,
  * outdoor density, schedule periodicity and cross-function consistency.
  */
-// spec: OVERSTORY-CITY-R050
+// spec: CITY-WORLD-R050
 import { describe, expect, it } from 'vitest'
 import {
   BUILDING_FUNCTIONS,
@@ -15,7 +15,7 @@ import {
   litFraction,
   occupancyAt,
   resolveWindows,
-} from '../core/activity'
+} from '../../src/engine/core/activity'
 
 const H = 3_600
 

@@ -1,6 +1,6 @@
 /**
  * @file prng.ts
- * @description The simulation's only source of randomness (OVERSTORY-CITY-R014).
+ * @description The simulation's only source of randomness (CITY-SOURCE-R003).
  * A single seeded PRNG (mulberry32) drives every random draw the simulation
  * makes, so a run is replayable (R029) and the sim tests can assert exact
  * sequences. `Math.random()` is never called inside the simulation — the PRNG

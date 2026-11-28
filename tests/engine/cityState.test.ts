@@ -1,19 +1,19 @@
 /**
  * @file cityState.test.ts
- * @description Tests for the city-state client (OVERSTORY-CITY-R047).
+ * @description Tests for the city-state client (CITY-WORLD-R047).
  *
  * Verifies: two fresh page models hydrate the same revision and positions;
  * a refresh preserves positions; stale and cross-subject heartbeats refuse;
  * fallback is visibly simulated; and the anonymous route has no write path.
  */
-// spec: OVERSTORY-CITY-R047
+// spec: CITY-WORLD-R047
 import { describe, expect, it, vi } from 'vitest'
 import {
   createCityStateClient,
   type CityStateSnapshot,
   type OutgoingHeartbeat,
   buildSimulatedSnapshot,
-} from '../core/cityState'
+} from '../../src/engine/core/cityState'
 
 describe('city-state client (R047)', () => {
   describe('hydrate', () => {

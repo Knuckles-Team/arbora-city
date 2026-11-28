@@ -1,7 +1,7 @@
 /**
  * @file ui.ts
  * @description Operator UI: top bar, population list, inspector, activity
- * feed and controls (OVERSTORY-CITY-R010/R011/R012). Subscribes to the
+ * feed and controls (CITY-WORLD-R010/R011/R012). Subscribes to the
  * shared event bus; renders world state; owns no state of its own. The page
  * hands in the static DOM handles the layer renders into.
  *
@@ -11,7 +11,7 @@
  * R112: Zoning tool with preview and undo.
  * R114: Treasury projection chart panel.
  *
- * spec: OVERSTORY-CITY-R010, OVERSTORY-CITY-R011, OVERSTORY-CITY-R012, OVERSTORY-CITY-R027, OVERSTORY-CITY-R097, OVERSTORY-CITY-R111, OVERSTORY-CITY-R112, OVERSTORY-CITY-R114
+ * spec: CITY-WORLD-R010, CITY-WORLD-R011, CITY-RUNTIME-R002.3, CITY-ACCESS-R001.5, CITY-WORLD-R097, CITY-WORLD-R111, CITY-WORLD-R112, CITY-WORLD-R114
  */
 import { bus, feedFullySimulated, getMode, type CityEvent } from './events'
 import { legendLines, stateColor } from './encoding'
@@ -23,7 +23,7 @@ import type { world as simWorld } from './sim'
 import type { CityActions, CityRenderer, CityUiElements, SelectionHit } from './types'
 import { DISTRICT_DOMAINS } from './layout'
 import { ARCHETYPES, REFUSAL_TEXT, ROTATIONS, type LayoutEdit, type Rotation } from './layoutEdit'
-import type { DistrictArchetype } from '@/lib/scene3d/generators'
+import type { DistrictArchetype } from '../scene3d/generators'
 
 type World = typeof simWorld
 
@@ -1125,7 +1125,7 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
 
   // Replay events that fired before the UI mounted (asset verification,
   // mode selection, character spawns) — they are in the bus's recent ring,
-  // so the feed starts populated instead of empty (OVERSTORY-CITY-R010).
+  // so the feed starts populated instead of empty (CITY-WORLD-R010).
   for (const evt of bus.recent()) pushFeed(evt)
 
   // Reflect the boot-time mode in the banner (the mode.selected event fired

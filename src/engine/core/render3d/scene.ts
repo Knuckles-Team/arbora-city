@@ -2,19 +2,19 @@
  * @file scene.ts
  * @description The 3D scene core of the Arbora City renderer (part of the
  * render3d/ split, T025), rebuilt on the shared scene pipeline
- * (OVERSTORY-CITY-R031 / OVERSTORY-DESIGN-R012): the pipeline owns the
+ * (CITY-WORLD-R031 / OVERSTORY-DESIGN-R012): the pipeline owns the
  * renderer state (linear lighting, sRGB, ACES tone mapping, PCF shadows),
  * the image-based environment, the one clock-following sun and the quality
  * tiers; this module supplies the real post pipeline (SSAO, bloom, FXAA),
  * the two sky domes, the controls and the static kit-built city geometry
  * (ground, roads, crosswalks, water, shore, pier, ships, houses, parks,
  * streetlamps) plus the day/night ambience. The WebGL context-loss
- * listener lives here (OVERSTORY-CITY-R015): on `webglcontextlost` the page
+ * listener lives here (CITY-WORLD-R015): on `webglcontextlost` the page
  * is notified and falls back to the 2D schematic of the same city graph —
  * never a dead canvas. The facade (render3d.ts) composes this with the
  * buildings, characters, labels and picking layers.
  */
-// spec: OVERSTORY-CITY-R031, OVERSTORY-DESIGN-R012.1
+// spec: CITY-WORLD-R031, OVERSTORY-DESIGN-R012.1
 import { mulberry32 } from '../prng'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -30,9 +30,9 @@ import {
   type PipelineComposer,
   type PipelineRenderer,
   type ScenePipeline,
-} from '@/lib/scene3d/pipeline'
-import { buildingAsset, propAsset } from '@/lib/scene3d/generators'
-import { ARCHETYPE_GUIDE, SCENE_COLORS } from '@/lib/scene3d/palette'
+} from '../../scene3d/pipeline'
+import { buildingAsset, propAsset } from '../../scene3d/generators'
+import { ARCHETYPE_GUIDE, SCENE_COLORS } from '../../scene3d/palette'
 import { BUILDING_POS, GROUND_SIZE, HOUSES, PLOTS, X_ROADS, Z_ROADS } from '../layout'
 import { tagExempt } from '../provenance'
 import {
@@ -50,7 +50,7 @@ import {
 } from '../worldgen'
 import type { world as SimWorld } from '../sim'
 import { derivedRoadGraph } from '../layoutEdit'
-import type { RoadGraph } from '@/lib/scene3d/roads'
+import type { RoadGraph } from '../../scene3d/roads'
 import { createRoads, sampleRoadCurve, type RoadPathSample, type RoadsApi } from './roads'
 import {
   TrafficRouteError,

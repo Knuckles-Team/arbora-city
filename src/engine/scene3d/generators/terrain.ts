@@ -1,6 +1,6 @@
 /**
  * @file terrain.ts
- * @description The seeded terrain generator (OVERSTORY-CITY-R041,
+ * @description The seeded terrain generator (CITY-RENDER-R001,
  * constitution R-G7). Terrain ships as about 1 KB of parameters, not a
  * model: a seeded value-noise heightmap with thermal erosion, built at
  * load time. The same parameters always give the same heightmap.

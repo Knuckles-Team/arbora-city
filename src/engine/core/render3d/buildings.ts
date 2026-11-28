@@ -2,7 +2,7 @@
  * @file buildings.ts
  * @description Building and construction visuals for the 3D city (part of
  * the render3d/ split, T025), rebuilt on the shared scene pipeline
- * (OVERSTORY-CITY-R031): connector buildings are kit-built from the
+ * (CITY-WORLD-R031): connector buildings are kit-built from the
  * building generator (per-district archetype, per-storey window bands),
  * split into a wall geometry and a roof geometry so the two R025 emissive
  * channels — lit windows and error flash — ride their own cloned materials
@@ -14,11 +14,11 @@
  * R101: demand markers draw ghost low-opacity buildings on empty lots.
  * R102: building economic health modulates wall colour/roughness (R102).
  */
-// spec: OVERSTORY-CITY-R031, OVERSTORY-CITY-R025, OVERSTORY-CITY-R066, OVERSTORY-CITY-R101, OVERSTORY-CITY-R102
+// spec: CITY-WORLD-R031, CITY-WORLD-R025, CITY-WORLD-R066, CITY-WORLD-R101, CITY-WORLD-R102
 import * as THREE from 'three'
-import { SequenceRunner } from '@/lib/scene3d/sequences'
-import { ARCHITECTURE, buildingAsset, mulberry32, propAsset, type DistrictArchetype } from '@/lib/scene3d/generators'
-import { SCENE_COLORS, TRIM_SHEET } from '@/lib/scene3d/palette'
+import { SequenceRunner } from '../../scene3d/sequences'
+import { ARCHITECTURE, buildingAsset, mulberry32, propAsset, type DistrictArchetype } from '../../scene3d/generators'
+import { SCENE_COLORS, TRIM_SHEET } from '../../scene3d/palette'
 import { PLOT_W } from '../layout'
 import { domainOf } from '../ecosystem'
 import { encodingColor } from '../encoding'

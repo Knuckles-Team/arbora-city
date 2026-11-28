@@ -1,14 +1,14 @@
 /**
  * @file buildingHealth.test.ts
- * @description Economic-health tint and demand markers (OVERSTORY-CITY-R102.1, R101.1).
+ * @description Economic-health tint and demand markers (CITY-WORLD-R102.1, R101.1).
  */
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { FLEET_SNAPSHOT, fleetToConnectors } from '../core/ecosystem'
-import { demandMarkers, tickEconomy } from '../core/economy'
-import { createBuildings, healthTint } from '../core/render3d/buildings'
-import { buildCityCore, isMesh } from '../core/render3d/scene'
-import { initSim, resetSim, world } from '../core/sim'
+import { FLEET_SNAPSHOT, fleetToConnectors } from '../../src/engine/core/ecosystem'
+import { demandMarkers, tickEconomy } from '../../src/engine/core/economy'
+import { createBuildings, healthTint } from '../../src/engine/core/render3d/buildings'
+import { buildCityCore, isMesh } from '../../src/engine/core/render3d/scene'
+import { initSim, resetSim, world } from '../../src/engine/core/sim'
 
 function wallMaterials(scene: THREE.Scene): THREE.MeshStandardMaterial[] {
   const out: THREE.MeshStandardMaterial[] = []
@@ -22,7 +22,7 @@ function wallMaterials(scene: THREE.Scene): THREE.MeshStandardMaterial[] {
 }
 
 describe('wall tint (R102.1)', () => {
-  // spec: OVERSTORY-CITY-R102.1
+  // spec: CITY-WORLD-R102.1
   it('tints once as a multiplier on the archetype colour and never overwrites per frame', () => {
     resetSim()
     initSim(fleetToConnectors(FLEET_SNAPSHOT))
@@ -57,7 +57,7 @@ describe('wall tint (R102.1)', () => {
 })
 
 describe('demand markers (R101.1)', () => {
-  // spec: OVERSTORY-CITY-R101.1
+  // spec: CITY-WORLD-R101.1
   it('are rebuilt each economy tick, never accumulated', () => {
     resetSim()
     initSim(fleetToConnectors(FLEET_SNAPSHOT))

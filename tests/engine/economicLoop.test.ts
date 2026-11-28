@@ -11,11 +11,11 @@
  * R112: Zoning tool (plot zone selection and preview).
  * R114: Treasury projection (projectTreasury()).
  */
-// spec: OVERSTORY-CITY-R107, OVERSTORY-CITY-R111, OVERSTORY-CITY-R112, OVERSTORY-CITY-R114, OVERSTORY-CITY-R115, OVERSTORY-CITY-R116
+// spec: CITY-TRAFFIC-R007, CITY-WORLD-R111, CITY-WORLD-R112, CITY-WORLD-R114, CITY-PERF-R008, CITY-WORLD-R116
 import { describe, expect, it } from 'vitest'
-import { mulberry32 } from '../core/prng'
-import * as Economy from '../core/economy'
-import { setPlotZone, getPlotZone } from '../core/editLayer'
+import { mulberry32 } from '../../src/engine/core/prng'
+import * as Economy from '../../src/engine/core/economy'
+import { setPlotZone, getPlotZone } from '../../src/engine/core/editLayer'
 
 // ---------------------------------------------------------------------------
 // R116: Closed-loop integration tests

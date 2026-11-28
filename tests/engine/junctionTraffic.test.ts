@@ -1,7 +1,7 @@
-// spec: OVERSTORY-CITY-R032
+// spec: CITY-WORLD-R032
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { createJunctionControls } from '../core/render3d/junctionControls'
+import { createJunctionControls } from '../../src/engine/core/render3d/junctionControls'
 import {
   advanceTraffic,
   followingSpeed,
@@ -9,7 +9,7 @@ import {
   signalIsGreen,
   type TrafficControl,
   type TrafficMotion,
-} from '../core/render3d/traffic'
+} from '../../src/engine/core/render3d/traffic'
 
 function motion(distance: number): TrafficMotion {
   return { distance, waitingAt: null, waited: 0, passed: null }

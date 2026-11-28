@@ -1,6 +1,6 @@
 /**
  * @file replay.ts
- * @description The recorded-action replay driver (OVERSTORY-CITY-R029).
+ * @description The recorded-action replay driver (CITY-RUNTIME-R002.2).
  * Operator actions (dispatch, onboard, approvals) are recorded in the sim
  * with in-game timestamps; this driver re-runs them on a fixed schedule
  * (~300 in-game seconds of city life) against a seeded PRNG (R014), so the

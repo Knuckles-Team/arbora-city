@@ -1,6 +1,6 @@
 /**
  * @file routes.ts
- * @description Route validation over the physical network (OVERSTORY-CITY-R064):
+ * @description Route validation over the physical network (CITY-WORLD-R064):
  * car routes over road lanes with live traffic state, plane routes with
  * takeoff/landing fields and clearance envelopes, train routes on rail
  * corridors with station access, and boat routes across navigable water.

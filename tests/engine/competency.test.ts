@@ -1,27 +1,31 @@
 /**
  * @file competency.test.ts
  * @description The competency questions for the five fun pillars
- * (OVERSTORY-CITY-R045). Each question is answered by an assertion here or
+ * (CITY-WORLD-R045). Each question is answered by an assertion here or
  * in a named bound test, or it is a named playtest with an owner row.
  */
-// spec: OVERSTORY-CITY-R045
-import { existsSync, readFileSync } from 'node:fs'
+// spec: CITY-WORLD-R045
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { COMPETENCY_QUESTIONS } from '../core/competency'
-import { BUNDLED_FACTS } from '../core/graphFacts'
-import { deriveCity } from '../core/growth'
-import { localHour, sunElevation, sunPhase } from '../core/sun'
+import { COMPETENCY_QUESTIONS } from '../../src/engine/core/competency'
+import { BUNDLED_FACTS } from '../../src/engine/core/graphFacts'
+import { deriveCity } from '../../src/engine/core/growth'
+import { localHour, sunElevation, sunPhase } from '../../src/engine/core/sun'
 
-const ROOT = join(__dirname, '..', '..', '..', '..')
+const ROOT = join(__dirname, '..', '..')
 
 describe('competency', () => {
   it('answers every question with a passing bound test or a named playtest', () => {
     expect(COMPETENCY_QUESTIONS).toHaveLength(5)
-    const reqs = readFileSync(join(ROOT, 'specs/arbora-city/requirements.md'), 'utf8')
+    const reqs = readdirSync(join(ROOT, 'specs'))
+      .map((dir) => join(ROOT, 'specs', dir, 'requirements.md'))
+      .filter((file) => existsSync(file))
+      .map((file) => readFileSync(file, 'utf8'))
+      .join('\n')
     for (const q of COMPETENCY_QUESTIONS) {
       if (q.kind === 'playtest') {
-        expect(q.answer).toMatch(/^OVERSTORY-CITY-R\d+/)
+        expect(q.answer).toMatch(/^CITY-[A-Z]+-R\d+/)
         expect(reqs.includes('`' + q.answer + '`'), q.id).toBe(true)
       } else {
         const [file, name] = q.answer.split('::')

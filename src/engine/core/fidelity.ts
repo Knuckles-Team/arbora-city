@@ -1,7 +1,7 @@
 /**
  * @file fidelity.ts
  * @description The city's fidelity test seam (OVERSTORY-DESIGN-R012.9,
- * OVERSTORY-CITY-R031): a small, documented handle the golden-viewpoint
+ * CITY-WORLD-R031): a small, documented handle the golden-viewpoint
  * harness drives through the same seams the UI uses. It places the camera
  * at the declared golden viewpoints, freezes the ambient scene time so a
  * frame is identical on every run, seeks the recorded history through the
@@ -18,8 +18,8 @@ import {
   type DensityBlock,
   type DressedPlot,
   type MaterialAuditResult,
-} from '@/lib/scene3d/audit'
-import { MIN_LABEL_FONT_PX, resolveLabelSet, type LabelCandidate } from '@/lib/scene3d/labels'
+} from '../scene3d/audit'
+import { MIN_LABEL_FONT_PX, resolveLabelSet, type LabelCandidate } from '../scene3d/labels'
 import { HOUSES, PARKS, PLOTS, X_ROADS, Z_ROADS, BUILDING_POS } from './layout'
 import { mulberry32 } from './prng'
 import { auditScene, provenanceManifest, type ProvenanceRecord, type SceneAuditIssue } from './provenance'

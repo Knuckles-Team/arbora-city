@@ -1,13 +1,13 @@
 /**
  * @file colorManaged.test.ts
- * @description Colour-managed 3D contrast (OVERSTORY-CITY-R031.1):
+ * @description Colour-managed 3D contrast (CITY-WORLD-R031.1):
  * texture colour spaces are sRGB, the post pipeline applies output
  * conversion last, bloom is gated on emissive content, and the
  * renderer uses ACES filmic tone mapping. These properties are
  * verified by inspecting the pipeline configuration and texture
  * metadata — no browser rendering required.
  */
-// spec: OVERSTORY-CITY-R031.1
+// spec: CITY-WORLD-R031.1
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 

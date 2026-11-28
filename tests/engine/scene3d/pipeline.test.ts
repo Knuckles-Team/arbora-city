@@ -18,8 +18,8 @@ import {
   type PipelineComposer,
   type PipelineRenderer,
   type PipelineSun,
-} from '../pipeline'
-import { TIER_ORDER, TIERS, keptPasses, selectTier, type PassId, type TierName } from '../tiers'
+} from '../../../src/engine/scene3d/pipeline'
+import { TIER_ORDER, TIERS, keptPasses, selectTier, type PassId, type TierName } from '../../../src/engine/scene3d/tiers'
 
 const ALL_PASSES: PassId[] = ['shadows', 'ao', 'bloom', 'toneMapping', 'environment', 'antialiasing', 'fog', 'sky']
 

@@ -1,21 +1,21 @@
 /**
  * @file roadParcels.test.ts
- * @description Road-first parcel generation (OVERSTORY-CITY-R048.8, R048.9):
+ * @description Road-first parcel generation (CITY-WORLD-R048.8, R048.9):
  * parcels, homes, and building sites are derived from the seeded network,
  * validated against water and road clearance, and reported identically by
  * both 2D and 3D views. Every generated parcel is dry, cleared from roads,
  * non-overlapping, and reachable from a road node.
  */
-// spec: OVERSTORY-CITY-R048, OVERSTORY-CITY-R048.2, OVERSTORY-CITY-R048.3, OVERSTORY-CITY-R048.8, OVERSTORY-CITY-R048.9
+// spec: CITY-WORLD-R048, CITY-WORLD-R048.2, CITY-WORLD-R048.3, CITY-WORLD-R048.8, CITY-WORLD-R048.9
 import { describe, expect, it } from 'vitest'
-import { generateFrontageSites, isDryFootprint, rectsOverlap } from '../core/worldgen'
-import { generateNetwork } from '../core/network'
-import type { RoadGraph } from '@/lib/scene3d/roads'
+import { generateFrontageSites, isDryFootprint, rectsOverlap } from '../../src/engine/core/worldgen'
+import { generateNetwork } from '../../src/engine/core/network'
+import type { RoadGraph } from '../../src/engine/scene3d/roads'
 
 const SEED = 42
 
 /** A sample request for generating frontage parcels. */
-function sampleRequests(): import('../core/worldgen').FrontageRequest[] {
+function sampleRequests(): import('../../src/engine/core/worldgen').FrontageRequest[] {
   return [
     { id: 'small', w: 16, d: 16 }, // small lot
     { id: 'medium', w: 24, d: 16 }, // medium lot

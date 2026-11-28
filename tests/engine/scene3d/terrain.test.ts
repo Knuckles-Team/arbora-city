@@ -1,10 +1,10 @@
 /**
  * @file terrain.test.ts
- * @description The seeded terrain generator (OVERSTORY-CITY-R041).
+ * @description The seeded terrain generator (CITY-RENDER-R001).
  */
-// spec: OVERSTORY-CITY-R041
+// spec: CITY-RENDER-R001
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_TERRAIN, generateTerrain, maxSlope, waterFraction } from '../generators/terrain'
+import { DEFAULT_TERRAIN, generateTerrain, maxSlope, waterFraction } from '../../../src/engine/scene3d/generators/terrain'
 
 describe('terrain', () => {
   it('gives the same heightmap for the same parameters, and another for another seed', () => {

@@ -1,6 +1,6 @@
 /**
  * @file characters.ts
- * @description The character layer for the 3D city (OVERSTORY-CITY-R033,
+ * @description The character layer for the 3D city (CITY-WORLD-R033,
  * built on the shared rig per OVERSTORY-DESIGN-R012.4): every character is
  * a clone of the one pinned shared rig (the borrowed third-party rider
  * roster left the city), skinned on its own cloned skeleton with a
@@ -17,8 +17,8 @@
  */
 import * as THREE from 'three'
 import { clone as cloneRig } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { completeClipSet, createClipBlender, type ClipBlenderApi, type RigClips } from '@/lib/scene3d/characters'
-import { SCENE_COLORS } from '@/lib/scene3d/palette'
+import { completeClipSet, createClipBlender, type ClipBlenderApi, type RigClips } from '../../scene3d/characters'
+import { SCENE_COLORS } from '../../scene3d/palette'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { bus, makeEvent } from '../events'
 import { RIG_PATH, type RoleId } from '../ecosystem'

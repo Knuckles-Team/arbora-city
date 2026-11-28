@@ -1,8 +1,8 @@
-// spec: OVERSTORY-CITY-R032
+// spec: CITY-WORLD-R032
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { FLEET_SNAPSHOT, fleetToConnectors } from '../core/ecosystem'
-import { initSim, resetSim, world } from '../core/sim'
-import { isDryFootprint } from '../core/worldgen'
+import { FLEET_SNAPSHOT, fleetToConnectors } from '../../src/engine/core/ecosystem'
+import { initSim, resetSim, world } from '../../src/engine/core/sim'
+import { isDryFootprint } from '../../src/engine/core/worldgen'
 
 describe('seeded road-first city', () => {
   afterEach(() => {

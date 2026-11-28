@@ -1,6 +1,6 @@
-// spec: OVERSTORY-CITY-R048.6.1
+// spec: CITY-WORLD-R048.6.1
 import { describe, expect, it, vi } from 'vitest'
-import { createAsyncLayerSlot } from '../core/render3d/asyncLayer'
+import { createAsyncLayerSlot } from '../../src/engine/core/render3d/asyncLayer'
 
 function deferred<T>() {
   let resolve!: (value: T) => void

@@ -1,13 +1,13 @@
 /**
  * @file firstPerson.ts
  * @description First-person camera mode for the city exterior
- * (OVERSTORY-CITY-R019): the player walks the city at street level with WASD
+ * (CITY-INTERIORS-R004): the player walks the city at street level with WASD
  * movement, mouse look, grounded physics, jumping, and collision against
  * building footprints.  The system lives behind the existing orbit controls
  * so the overview / street views remain fully usable — this is a fourth
  * camera mode layer on top of the shared THREE.PerspectiveCamera.
  */
-// spec: OVERSTORY-CITY-R019
+// spec: CITY-INTERIORS-R004
 import * as THREE from 'three'
 
 import type { Vec2 } from '../layout'

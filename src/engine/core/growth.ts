@@ -1,6 +1,6 @@
 /**
  * @file growth.ts
- * @description Deterministic seeded growth (OVERSTORY-CITY-R039, constitution
+ * @description Deterministic seeded growth (CITY-WORLD-R039, constitution
  * R-G3). The city is derived from graph facts: zoning by domain, road
  * attachment by edge, height by weight and degree, districts expanding
  * outward along their edges. The same facts and the same seed give the same

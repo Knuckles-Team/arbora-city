@@ -1,19 +1,19 @@
 /**
  * @file ui.test.ts
- * @description The operator UI layer (OVERSTORY-CITY-R010/R027/R029) over a
+ * @description The operator UI layer (CITY-WORLD-R010/R027/R029) over a
  * real DOM: the population list is created once per character and patched
  * in place at the panel refresh (node identity survives the 4 Hz tick, and
  * so does the selection), the inspector patches its dynamic slots instead of
  * rebuilding, and every feed row carries the bus-stamped provenance and
  * replay marks.
  */
-// spec: OVERSTORY-CITY-R010, OVERSTORY-CITY-R027, OVERSTORY-CITY-R029
+// spec: CITY-WORLD-R010, CITY-ACCESS-R001.5, CITY-RUNTIME-R002.2
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { FLEET_SNAPSHOT, fleetToConnectors } from '../core/ecosystem'
-import { bus, injectLive, setReplaying } from '../core/events'
-import { initSim, resetSim, world } from '../core/sim'
-import { initUI } from '../core/ui'
-import type { CityActions, CityRenderer, CityUiElements } from '../core/types'
+import { FLEET_SNAPSHOT, fleetToConnectors } from '../../src/engine/core/ecosystem'
+import { bus, injectLive, setReplaying } from '../../src/engine/core/events'
+import { initSim, resetSim, world } from '../../src/engine/core/sim'
+import { initUI } from '../../src/engine/core/ui'
+import type { CityActions, CityRenderer, CityUiElements } from '../../src/engine/core/types'
 
 function fakeRenderer(): CityRenderer {
   return {

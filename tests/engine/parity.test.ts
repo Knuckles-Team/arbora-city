@@ -1,38 +1,27 @@
 /**
  * @file parity.test.ts
- * @description One system, two views (OVERSTORY-CITY-R043): every city
- * operator tool is classified, and every work action has a web UI route or
- * a recorded gap that names its follow-on row.
+ * @description One system, two views (CITY-WORLD-R043): every work action
+ * has a host route or a recorded gap that names an existing requirement row.
+ * Which routes exist is the host's concern, so the host page tests the route
+ * half; this suite checks the gap rows that live in this repository.
  */
-// spec: OVERSTORY-CITY-R043
+// spec: CITY-WORLD-R043
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
-import { PARITY } from '../core/parity'
-import { createCityTools, type CityToolController } from '../webmcp'
-import { ROUTES } from '@/lib/nav-registry'
+import { describe, expect, it } from 'vitest'
+import { PARITY } from '../../src/engine/core/parity'
 
-const ROOT = join(__dirname, '..', '..', '..', '..')
+const ROOT = join(__dirname, '..', '..')
 
 describe('parity', () => {
-  it('classifies every registered city tool and lists nothing that is not registered', () => {
-    const actions = new Proxy({}, { get: () => vi.fn() }) as never
-    const controller = { actions, readContext: () => ({}) } as unknown as CityToolController
-    const tools = createCityTools(controller).map((t) => t.name.replace('overstory.apps.city.', ''))
-    expect([...tools].sort()).toEqual(PARITY.map((p) => p.action).sort())
-  })
-
-  it('gives every work action a real web UI route or a gap row that exists', () => {
-    const reqs = readFileSync(join(ROOT, 'specs/arbora-city/requirements.md'), 'utf8')
-    const paths = new Set(ROUTES.map((r) => r.path))
+  it('names a gap row that exists for every work action without a host route', () => {
+    const reqs = readFileSync(join(ROOT, 'specs/world/requirements.md'), 'utf8')
     const work = PARITY.filter((p) => p.kind === 'work')
     expect(work.length).toBeGreaterThan(0)
     for (const w of work) {
-      if (w.route) expect(paths.has(w.route), `${w.action} -> ${w.route}`).toBe(true)
-      else {
-        expect(w.gap, `${w.action} needs a named gap`).toMatch(/^OVERSTORY-CITY-R\d+$/)
-        expect(reqs.includes(`\`${w.gap}\``)).toBe(true)
-      }
+      if (w.route) continue
+      expect(w.gap, `${w.action} needs a named gap`).toMatch(/^CITY-WORLD-R\d+$/)
+      expect(reqs.includes(`\`${w.gap}\``)).toBe(true)
     }
   })
 })

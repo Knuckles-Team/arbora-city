@@ -11,10 +11,10 @@
  * swaps the derived grid for the overrides' graph without touching the
  * rest of the scene).
  */
-// spec: OVERSTORY-CITY-R032, OVERSTORY-DESIGN-R012.6
+// spec: CITY-WORLD-R032, OVERSTORY-DESIGN-R012.6
 import * as THREE from 'three'
-import { TRIM_SHEET } from '@/lib/scene3d/palette'
-import { sampleRoadCurve, type RoadGraph } from '@/lib/scene3d/roads'
+import { TRIM_SHEET } from '../../scene3d/palette'
+import { sampleRoadCurve, type RoadGraph } from '../../scene3d/roads'
 import { ROAD_W } from '../layout'
 import { regionalTerrainHeight } from '../worldgen'
 import { sidewalkTexture, trimSheetTexture, zebraTexture } from './trimSheet'
@@ -48,8 +48,8 @@ const ROAD_WIDTH: Record<RoadClass, number> = {
   local: 1.65,
 }
 
-export { sampleRoadCurve } from '@/lib/scene3d/roads'
-export type { RoadPathSample } from '@/lib/scene3d/roads'
+export { sampleRoadCurve } from '../../scene3d/roads'
+export type { RoadPathSample } from '../../scene3d/roads'
 
 function roadClassBetween(a: { x: number; z: number }, b: { x: number; z: number }): RoadClass {
   // The civic north/south spine and east/west waterfront connection are the

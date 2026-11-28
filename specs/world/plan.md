@@ -1,4 +1,4 @@
-# OVERSTORY-CITY — Implementation plan
+# CITY-WORLD — Implementation plan
 
 Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
@@ -41,7 +41,7 @@ src/apps/city/
 ├── routes.ts                the one /apps/city route (lazy element)
 ├── api.ts                   typed client for /api/apps/city/* (fetchValidated)
 ├── schemas.ts               Zod schemas for the host responses
-├── components/CityPage.tsx  page shell: mode decision, asset verify, mount/dispose
+├── src/engine/core/runtime.ts  page shell: mode decision, asset verify, mount/dispose
 ├── core/
 │   ├── ecosystem.ts         fleet→connectors mapping, landmarks, roster, bundled snapshot
 │   ├── layout.ts            geometry: roads, water, 78 plots, houses, parks, path graph
@@ -59,7 +59,7 @@ src/apps/city/
 │   ├── render2d.ts          canvas schematic (2D fallback, city zoom level, a11y view)
 │   └── ui.ts                top bar, population list, inspector, feed, dispatch/onboard, speed
 └── __tests__/               vitest suites (see test-spec.md)
-src/lib/scene3d/             the shared 3D scene pipeline (OVERSTORY-DESIGN-R012):
+src/engine/scene3d/             the shared 3D scene pipeline (OVERSTORY-DESIGN-R012):
 ├── pipeline.ts              filmic tone mapping, HDR/PMREM environment, sun +
 │                            cascaded shadows, SSAO, emissive-only bloom, fog, sky
 ├── tiers.ts                 the three quality tiers, chosen from measured frame time
@@ -348,7 +348,7 @@ rendered channel and the test verifies the scene against the table
 own fleet source and labels the replayed window (finding 2, point 22);
 the performance test builds the real scene graph and measures (point 29).
 
-**The 3D rebuild (R031–R033).** `src/lib/scene3d/` lands as the shared
+**The 3D rebuild (R031–R033).** `src/engine/scene3d/` lands as the shared
 pipeline (filmic tone mapping, pinned HDR environment, sun + cascaded
 shadows, SSAO, emissive-only bloom, fog, sun-driven sky; the three
 quality tiers; the audits), the city's `render3d/` is rebuilt on it, and
@@ -414,7 +414,7 @@ characters move to **one shared humanoid rig** with role encoding:
   `Walking`→walk, `Running`→run, `Punch`→work, `Wave`→talk,
   `Dance`→celebrate, `Death`→fail — and `carry` (a hold-and-move cycle
   with no authored equivalent) is completed by the shared library:
-  `completeClipSet` in `src/lib/scene3d/characters.ts` derives it as a
+  `completeClipSet` in `src/engine/scene3d/characters.ts` derives it as a
   deterministic keyframe layer over the rig's own skeleton rest pose.
   Every character therefore carries the full blended clip set, and a rig
   missing its locomotion core (idle/walk/run) fails loudly, per
@@ -648,7 +648,7 @@ Browser:
 1. `src/App.tsx` mounts the route from the `ROUTES` registry
    (`src/lib/nav-registry.ts`) → `src/apps/city/routes.ts:23`
    (`element: lazy(() => import('./components/CityPage'))`).
-2. `src/apps/city/components/CityPage.tsx:156` fetches
+2. `src/engine/core/runtime.ts:156` fetches
    `GET /api/apps/city/status` and `GET /api/apps/city/fleet` through
    `src/apps/city/api.ts:13` and `api.ts:17` (`fetchValidated`).
 3. On success the page verifies the pinned assets (one fetch each, sha256
@@ -675,7 +675,7 @@ repository (a frozen reference), and no earlier city code existed in-repo.
 
 ## Cross-repo seams
 
-- **Arbora** — the served fleet catalog read (`fleet.catalog.list`), consumed by OVERSTORY-CITY-R003 and whitelisted by OVERSTORY-CITY-R017; the provider row, wire shape and refusal codes are in [contracts/arbora-fleet-catalog.md](contracts/arbora-fleet-catalog.md).
+- **Arbora** — the served fleet catalog read (`fleet.catalog.list`), consumed by OVERSTORY-CITY-R003 and whitelisted by OVERSTORY-CITY-R017 (the host page rows in overstory); the provider row, wire shape and refusal codes are in [contracts/arbora-fleet-catalog.md](contracts/arbora-fleet-catalog.md).
 
 `pipelines` owns the spec standard this spec follows (file set, computed
 states, contract documents); it is a process dependency, not a data seam.

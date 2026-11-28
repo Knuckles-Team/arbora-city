@@ -17,3 +17,4 @@ Each directory follows the [spec standard](https://github.com/Knuckles-Team/pipe
 | [control](control/spec.md) | `CITY-CONTROL` | The city as a control surface: preview, confirm and run through Arbora; missions and the alert level |
 | [audio](audio/spec.md) | `CITY-AUDIO` | Spatial, synthesized city sound: beds, engines, sirens and interface cues |
 | [accessibility](accessibility/spec.md) | `CITY-ACCESS` | Reduced motion, non-colour encodings, captions, screen-reader text and keyboard reach |
+| [world](world/spec.md) | `CITY-WORLD` | The living city: the simulation, layout, districts, characters, economy and the 3D and 2D views |

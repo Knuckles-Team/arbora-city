@@ -1,20 +1,20 @@
 /**
  * @file ecosystem.test.ts
  * @description Fleet-driven connector district and the core landmarks
- * (OVERSTORY-CITY-R002/R004), and the shared-rig cast (OVERSTORY-CITY-R033):
+ * (CITY-WORLD-R002/R004), and the shared-rig cast (CITY-WORLD-R033):
  * the catalog is the Arbora fleet, not a curated list: served packs are
  * built, registered packs are planned plots, and the arbora core is a
  * landmark, never a connector plot.
  */
-// spec: OVERSTORY-CITY-R002, OVERSTORY-CITY-R004, OVERSTORY-CITY-R005, OVERSTORY-CITY-R033, OVERSTORY-CITY-R044
+// spec: CITY-WORLD-R002, CITY-WORLD-R004, CITY-WORLD-R005, CITY-WORLD-R033, CITY-WORLD-R044
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as cloneRig } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { describe, expect, it } from 'vitest'
-import { CLIP_SET, completeClipSet, createClipBlender } from '@/lib/scene3d/characters'
-import { SCENE_COLORS } from '@/lib/scene3d/palette'
+import { CLIP_SET, completeClipSet, createClipBlender } from '../../src/engine/scene3d/characters'
+import { SCENE_COLORS } from '../../src/engine/scene3d/palette'
 import {
   ARBORA_CORE_SERVER,
   CONNECTOR_DISTRICT,
@@ -28,9 +28,10 @@ import {
   domainOf,
   fleetToConnectors,
   type FleetServer,
-} from '../core/ecosystem'
-import { BUILDING_POS, PLOTS } from '../core/layout'
-import { initSim, resetSim, world } from '../core/sim'
+} from '../../src/engine/core/ecosystem'
+import { BUILDING_POS, PLOTS } from '../../src/engine/core/layout'
+import { initSim, resetSim, world } from '../../src/engine/core/sim'
+import { PUBLIC_DIR, kitBuilt } from '../support/kit'
 
 describe('fleet snapshot (SIMULATED source, 2026-11-15 capture)', () => {
   it('carries the full registered catalog: 7 served, 67 registered-unpublished', () => {
@@ -214,9 +215,9 @@ describe('roster (R005/R033)', () => {
     for (const r of ROSTER) expect(r.id, `${r.id} is a pseudonymous id`).toMatch(/^(agent|operator)-\d{2}$/)
   })
 
-  it('cast_encodes_role: every character maps to one rig with the full clip set, and its colour comes from the encoding table for its agent type and role (R033)', async () => {
+  it.skipIf(!kitBuilt)('cast_encodes_role: every character maps to one rig with the full clip set, and its colour comes from the encoding table for its agent type and role (R033)', async () => {
     // The one pinned rig, from its real locked bytes.
-    const buf = readFileSync(join(__dirname, '..', '..', '..', '..', 'public', RIG_PATH))
+    const buf = readFileSync(join(PUBLIC_DIR, RIG_PATH))
     const bytes = new ArrayBuffer(buf.byteLength)
     new Uint8Array(bytes).set(buf)
     const gltf = await new Promise<GLTF>((resolve, reject) => {

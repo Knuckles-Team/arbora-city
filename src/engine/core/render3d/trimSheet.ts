@@ -1,20 +1,20 @@
 /**
  * @file trimSheet.ts
  * @description The shared trim sheet and the city's authored textures
- * (OVERSTORY-CITY-R031 / OVERSTORY-DESIGN-R012.2, R012.10): the 1024×1024
+ * (CITY-WORLD-R031 / OVERSTORY-DESIGN-R012.2, R012.10): the 1024×1024
  * sheet the kit geometry samples (disjoint bands per `TRIM_SHEET`), the two
  * emissive sheets that carry the R025 window and error channels, and the
  * small authored maps (park, water, wood, metal) the static surfaces use.
  * Every colour comes from the style guide's palette
- * (`src/lib/scene3d/palette.ts`) or from the one encoding table — the
+ * (`src/engine/scene3d/palette.ts`) or from the one encoding table — the
  * material audit (R012.2) enforces that no non-marker surface in the scene
  * is flat-colour. Drawing is deterministic (seeded from the kit's PRNG), so
  * the sheet is byte-identical on every boot (R014).
  */
 import * as THREE from 'three'
 import { encodingColor } from '../encoding'
-import { mulberry32 } from '@/lib/scene3d/generators'
-import { SCENE_COLORS, TRIM_SHEET } from '@/lib/scene3d/palette'
+import { mulberry32 } from '../../scene3d/generators'
+import { SCENE_COLORS, TRIM_SHEET } from '../../scene3d/palette'
 
 /** The trim-sheet size in pixels (R012.10's shared sheet, RGBA8). */
 const SIZE = TRIM_SHEET.sizePx

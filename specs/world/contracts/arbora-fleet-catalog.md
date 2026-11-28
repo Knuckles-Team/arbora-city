@@ -6,7 +6,7 @@ Consumer: overstory OVERSTORY-CITY-R003
 This seam is a read. The city host invokes the served fleet catalog
 operation as the bound actor and normalizes the answer to server names,
 served tool counts and pack status; no new arbora operation is required
-and the browser never contacts Arbora directly (OVERSTORY-CITY-R017).
+and the browser never contacts Arbora directly (the host page row R017).
 
 ## Wire shape
 
@@ -51,7 +51,7 @@ the gateway keeps the names whose `server` and `kind` match, bounded at
 twelve.
 
 Response, normalized (what the browser sees through
-`GET /api/apps/city/fleet`; `src/apps/city/schemas.ts`):
+`GET /api/apps/city/fleet`; `src/source/schemas.ts`):
 
 ```json
 {
@@ -86,7 +86,7 @@ catalog drift — the rows are filed in the arbora specs).
 
 - Unreachable engine or absent operation → the host answers 503 with a
   stated reason; the city degrades to `SIMULATED` over the bundled
-  snapshot (OVERSTORY-CITY-R014).
+  snapshot (CITY-SOURCE-R003).
 - Typed refusal from the engine → the refusal code passes through to the
   browser as a 4xx.
 - Unrecognized catalog entries → dropped by the normalization whitelist
@@ -99,7 +99,7 @@ catalog drift — the rows are filed in the arbora specs).
   served `fleet.catalog.list` read) in the repository
   Knuckles-Team/arbora, spec `specs/fleet-catalog-and-tools/`.
 - Consumer: overstory `agent/overstory/apps/city/gateway.py`
-  (`normalize_fleet`, `CityGateway`) and `src/apps/city/schemas.ts`
+  (`normalize_fleet`, `CityGateway`) and `src/source/schemas.ts`
   (Zod shape of the normalized response).
 
 ## Test vectors
@@ -114,13 +114,13 @@ catalog drift — the rows are filed in the arbora specs).
 ## Notes (2026-11-17 review)
 
 - The host cache is keyed by the verified principal and tenant
-  (OVERSTORY-CITY-R003): no caller is ever served another caller's view;
+  (the host page row R003): no caller is ever served another caller's view;
   concurrent cold boots share one in-flight read (single flight) and the
   per-pack fan-out runs concurrently under a cap with a per-call timeout.
 - 2026-11-18 re-review: the wire shape above is the live shape
   (re-verified against the authenticated catalog); the fresh read carries
   an overall 30 s deadline, the catalog read paginates by cursor, and a
-  per-pack tool-read refusal degrades only that pack (OVERSTORY-CITY-R003
+  per-pack tool-read refusal degrades only that pack (the host page row R003
   amendment, T042).
 - The follow-on served layout read (the city-layout row in this
   fleet-catalog spec) extends this catalog seam: it serves the tenant's

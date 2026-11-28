@@ -1,6 +1,6 @@
 /**
  * @file sim.test.ts
- * @description The simulation engine (OVERSTORY-CITY-R002/R005…R012, R014,
+ * @description The simulation engine (CITY-WORLD-R002/R005…R012, R014,
  * R026, R029) under deterministic seeded ticks: the boot population, the
  * guarded state machine, quiet-by-default activity gating, the full task
  * chain within its real-time bound, construction and first-visit bounds, the
@@ -11,13 +11,13 @@
  * replace it with an identically-seeded instance so every bound is
  * reproducible, and they assert `Math.random` is never called in the sim.
  */
-// spec: OVERSTORY-CITY-R002, OVERSTORY-CITY-R005, OVERSTORY-CITY-R006, OVERSTORY-CITY-R007, OVERSTORY-CITY-R008, OVERSTORY-CITY-R009, OVERSTORY-CITY-R011, OVERSTORY-CITY-R012, OVERSTORY-CITY-R014, OVERSTORY-CITY-R026, OVERSTORY-CITY-R029, OVERSTORY-CITY-R107
+// spec: CITY-WORLD-R002, CITY-WORLD-R005, CITY-WORLD-R006, CITY-WORLD-R007, CITY-WORLD-R008, CITY-RENDER-R002.2, CITY-WORLD-R011, CITY-RUNTIME-R002.3, CITY-SOURCE-R003, CITY-WORLD-R026, CITY-RUNTIME-R002.2, CITY-TRAFFIC-R007
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FLEET_SNAPSHOT, connectorsByDomain, fleetToConnectors, type ConnectorDef } from '../core/ecosystem'
-import { EVENT_TYPES, bus, setTimeSource } from '../core/events'
-import { inWater } from '../core/layout'
-import { DEFAULT_SEED, mulberry32 } from '../core/prng'
-import { REPLAY_DEFAULT_DURATION_GAME_S, replayRun } from '../core/replay'
+import { FLEET_SNAPSHOT, connectorsByDomain, fleetToConnectors, type ConnectorDef } from '../../src/engine/core/ecosystem'
+import { EVENT_TYPES, bus, setTimeSource } from '../../src/engine/core/events'
+import { inWater } from '../../src/engine/core/layout'
+import { DEFAULT_SEED, mulberry32 } from '../../src/engine/core/prng'
+import { REPLAY_DEFAULT_DURATION_GAME_S, replayRun } from '../../src/engine/core/replay'
 import {
   AGENT_STATES,
   AGENT_TRANSITIONS,
@@ -38,7 +38,7 @@ import {
   tickSim,
   transition,
   world,
-} from '../core/sim'
+} from '../../src/engine/core/sim'
 
 const STEP = 1 / 30 // real (wall) seconds per tick
 let wall = 0 // wall seconds ticked so far
@@ -242,7 +242,7 @@ describe('state machine (R006)', () => {
 })
 
 describe('quiet by default (R026)', () => {
-  // spec: OVERSTORY-CITY-R026.1
+  // spec: CITY-WORLD-R026.1
   it('boots quiet: no auto-task, no wander, no patrol without an operator action', () => {
     boot()
     expect(world.activity).toBe('quiet')

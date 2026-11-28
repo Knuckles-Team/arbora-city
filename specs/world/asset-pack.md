@@ -1,6 +1,6 @@
 # Arbora City modular asset pack
 
-Review draft, 2026-11-21. Requirements and evidence are tracked under OVERSTORY-CITY-R048.1 through R048.6.
+Review draft, 2026-11-21. Requirements and evidence are tracked under CITY-WORLD-R048.1 through R048.6.
 
 ## Visual target
 

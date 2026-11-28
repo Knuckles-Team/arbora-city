@@ -1,22 +1,25 @@
 /**
  * @file faunaAssets.test.ts
- * @description The fauna asset families of OVERSTORY-CITY-R054 are pinned,
+ * @description The fauna asset families of CITY-WORLD-R054 are pinned,
  * licensed and real GLBs. Behaviour (routes, flocks) is a later row.
  */
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { PUBLIC_DIR, kitBuilt } from '../support/kit'
 
-const ROOT = join(__dirname, '..', '..', '..', '..', 'public')
-const lock = JSON.parse(readFileSync(join(ROOT, 'city-assets', 'assets.lock.json'), 'utf8')) as {
+const ROOT = join(PUBLIC_DIR)
+const lock = (
+  kitBuilt ? JSON.parse(readFileSync(join(ROOT, 'city-assets', 'assets.lock.json'), 'utf8')) : { license_allowlist: [], files: {} }
+) as {
   license_allowlist: string[]
   files: Record<string, { sha256: string; bytes: number; license: string }>
 }
 const FAUNA = ['seagull', 'dog', 'fish'].map((name) => `city-assets/kit/fauna/fauna.${name}.glb`)
 
-describe('fauna asset families (R054)', () => {
-  // spec: OVERSTORY-CITY-R054
+describe.skipIf(!kitBuilt)('fauna asset families (R054)', () => {
+  // spec: CITY-WORLD-R054
   it('pins the fauna families with licence and sha256 and parses them as GLBs', () => {
     for (const path of FAUNA) {
       const pin = lock.files[path]

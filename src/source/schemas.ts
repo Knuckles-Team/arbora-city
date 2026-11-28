@@ -4,7 +4,7 @@
  * and the pinned-asset lockfile. The host answers the strict normalized fleet
  * shape (OVERSTORY-CITY-R003/R017); the browser never sees anything else.
  */
-// spec: OVERSTORY-CITY-R003, OVERSTORY-CITY-R017, OVERSTORY-CITY-R021, OVERSTORY-CITY-R032
+// spec: OVERSTORY-CITY-R003, OVERSTORY-CITY-R017, CITY-WORLD-R021, CITY-WORLD-R032
 import { z } from 'zod'
 
 export const PACK_STATUSES = ['served', 'registered_unpublished'] as const

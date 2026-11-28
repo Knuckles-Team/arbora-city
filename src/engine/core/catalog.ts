@@ -1,7 +1,7 @@
 /**
  * @file catalog.ts
- * @description The versioned kit catalog at runtime (OVERSTORY-CITY-R063,
- * consumed by the catalog renderer of OVERSTORY-CITY-R067): the startup
+ * @description The versioned kit catalog at runtime (CITY-KIT-R007,
+ * consumed by the catalog renderer of CITY-WORLD-R067): the startup
  * verify fetches catalog.json once and installs the pinned-path → family
  * map, so every placed model can carry its catalog family id and source
  * stage as provenance without a render-time fetch. Catalog integrity

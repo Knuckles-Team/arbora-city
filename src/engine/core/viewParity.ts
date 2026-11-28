@@ -1,6 +1,6 @@
 /**
  * @file viewParity.ts
- * @description Projection-parity audit (OVERSTORY-CITY-R077): every entity,
+ * @description Projection-parity audit (CITY-WORLD-R077): every entity,
  * placement, road and water feature present in one view has a 1:1 counterpart
  * in the other view at the same world coordinates and state encoding.
  * Neither view owns geometry or state of its own — every visible fact
@@ -10,7 +10,7 @@
  * entities present in one view but not the other, plus any coordinate or
  * state divergence beyond the configurable tolerance.
  */
-// spec: OVERSTORY-CITY-R077
+// spec: CITY-WORLD-R077
 
 /** One entity in the shared world model. */
 export interface WorldEntity {

@@ -1,13 +1,13 @@
 /**
  * @file cityEntityStore.test.ts
- * @description Tests for the Medolla-backed city entity store (OVERSTORY-CITY-R047).
+ * @description Tests for the Medolla-backed city entity store (CITY-WORLD-R047).
  *
  * Verifies: batch queries, entity retrieval, type filtering, proximity queries,
  * and entity counts with Medolla integration.
  */
-// spec: OVERSTORY-CITY-R047
+// spec: CITY-WORLD-R047
 import { describe, expect, it } from 'vitest'
-import { createCityEntityStore } from '../core/cityEntityStore'
+import { createCityEntityStore } from '../../src/engine/core/cityEntityStore'
 
 describe('city entity store (R047)', () => {
   describe('batchQuery', () => {

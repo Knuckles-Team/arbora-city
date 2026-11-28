@@ -1,7 +1,7 @@
 /**
  * @file roads.test.ts
  * @description The road network the operator can shape
- * (OVERSTORY-DESIGN-R012.6 / OVERSTORY-CITY-R032): the generated graph is
+ * (OVERSTORY-DESIGN-R012.6 / CITY-WORLD-R032): the generated graph is
  * connected, every intersection carries crosswalks, an edit is refused
  * when it disconnects the graph, and an accepted edit persists as a valid
  * network and re-routes traffic. (Storage of the edit as a served layout
@@ -9,17 +9,17 @@
  */
 // spec: OVERSTORY-DESIGN-R012.6
 import { describe, expect, it } from 'vitest'
-import { crosswalksFor, deriveRoadGraph, graphConnected, pathOn, route } from '../roads'
-import type { RoadGraph } from '../roads'
-import { validateRoadEdit } from '../roads'
-import { sampleRoadCurve } from '@/apps/city/core/render3d/roads'
+import { crosswalksFor, deriveRoadGraph, graphConnected, pathOn, route } from '../../../src/engine/scene3d/roads'
+import type { RoadGraph } from '../../../src/engine/scene3d/roads'
+import { validateRoadEdit } from '../../../src/engine/scene3d/roads'
+import { sampleRoadCurve } from '../../../src/engine/core/render3d/roads'
 
 // The bundled fixture grid (the city's layout road grid, in metres).
 const X_ROADS = [-80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30]
 const Z_ROADS = [-60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70]
 
 describe('the road network (R012.6)', () => {
-  // spec: OVERSTORY-CITY-R032
+  // spec: CITY-WORLD-R032
   it('rejects curved roads that meet again beyond their shared junction', () => {
     const horizontal = sampleRoadCurve(0, 0, 20, 0, 1, 'horizontal', 1)
     const vertical = sampleRoadCurve(0, 0, 0, 20, 1, 'vertical', 1)
@@ -41,7 +41,7 @@ describe('the road network (R012.6)', () => {
     ).toEqual({ ok: false, reason: 'overlaps-existing-segment' })
   })
 
-  // spec: OVERSTORY-CITY-R032
+  // spec: CITY-WORLD-R032
   it('rejects a crossing on the bowed part of a curved road', () => {
     const curve = sampleRoadCurve(0, 0, 20, 0, 1, 'curved', 1)
     const midpoint = curve[Math.floor(curve.length / 2)]
@@ -63,7 +63,7 @@ describe('the road network (R012.6)', () => {
     ).toEqual({ ok: false, reason: 'overlaps-existing-segment' })
   })
 
-  // spec: OVERSTORY-DESIGN-R012.6, OVERSTORY-CITY-R032
+  // spec: OVERSTORY-DESIGN-R012.6, CITY-WORLD-R032
   it('rejects crossing and overlapping road corridors but permits shared junctions', () => {
     const graph: RoadGraph = {
       nodes: {

@@ -1,7 +1,7 @@
 /**
  * @file sun.ts
  * @description The sun follows the user's real local time
- * (OVERSTORY-CITY-R041/R045). A pure function of the local hour: the caller
+ * (CITY-RENDER-R001/R045). A pure function of the local hour: the caller
  * injects the time, so tests and replay stay deterministic.
  */
 export type SunPhase = 'night' | 'dawn' | 'day' | 'dusk'

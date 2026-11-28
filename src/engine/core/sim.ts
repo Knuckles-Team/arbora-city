@@ -1,10 +1,10 @@
 // The simulation engine: the only writer of world state. Every state change
-// emits a typed event on the shared bus (OVERSTORY-CITY-R006).
+// emits a typed event on the shared bus (CITY-WORLD-R006).
 //
 // R092: Character population scaling — character count scales with economy.
 // R093: Character economic behaviour — mood, foot traffic, schedule gating.
 //
-// spec: OVERSTORY-CITY-R005, OVERSTORY-CITY-R006, OVERSTORY-CITY-R009, OVERSTORY-CITY-R012, OVERSTORY-CITY-R014, OVERSTORY-CITY-R026, OVERSTORY-CITY-R029, OVERSTORY-CITY-R092, OVERSTORY-CITY-R093, OVERSTORY-CITY-R100
+// spec: CITY-WORLD-R005, CITY-WORLD-R006, CITY-RENDER-R002.2, CITY-RUNTIME-R002.3, CITY-SOURCE-R003, CITY-WORLD-R026, CITY-RUNTIME-R002.2, CITY-WORLD-R092, CITY-WORLD-R093, CITY-WORLD-R100
 //
 /* eslint-disable @typescript-eslint/no-unnecessary-condition */
 //
@@ -32,7 +32,7 @@ import {
   type RoleId,
 } from './ecosystem'
 import { BUILDING_POS, PLOTS, HOUSES, buildingDoor, plotDoor, findPath, type Vec2 } from './layout'
-import { pathOn, type RoadGraph } from '@/lib/scene3d/roads'
+import { pathOn, type RoadGraph } from '../scene3d/roads'
 import {
   makeTrafficRoutes,
   tickTraffic,
@@ -413,7 +413,7 @@ export const world = {
   /** Running commercial foot traffic from employed characters (R093). */
   commercialFootTraffic: 0,
   /**
-   * Current first-person / enterable camera mode (OVERSTORY-CITY-R019).
+   * Current first-person / enterable camera mode (CITY-INTERIORS-R004).
    * `'overview'` and `'street'` mean the orbit-control camera;
    * `'first-person'` means FPS walk mode; `'enterable'` means the
    * interior room-stage.
@@ -755,7 +755,7 @@ function placeConnector(def: ConnectorDef, plot: Plot, prebuilt: boolean): void 
 /**
  * Seed the city from a connector list (fleet read or snapshot). Served packs
  * are built and online; registered-unpublished packs reserve a named plot
- * (OVERSTORY-CITY-R002/R008). Plots are reserved in district-domain order
+ * (CITY-WORLD-R002/R008). Plots are reserved in district-domain order
  * (never catalog order) so each domain is a contiguous block of the district.
  */
 export function initSim(connectors: ConnectorDef[]): void {

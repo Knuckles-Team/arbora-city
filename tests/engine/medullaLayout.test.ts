@@ -1,6 +1,6 @@
 /**
  * @file medullaLayout.test.ts
- * @description Medulla-backed layout persistence (OVERSTORY-CITY-R021).
+ * @description Medulla-backed layout persistence (CITY-WORLD-R021).
  *
  * Tests cover:
  *   - Save/load layout round-trip through Medulla client
@@ -13,7 +13,7 @@
  *   - Delete layout removes from Medulla KV
  *   - List layouts returns tenant layout keys
  */
-// spec: OVERSTORY-CITY-R021
+// spec: CITY-WORLD-R021
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import {
   MedullaLayoutImpl,
@@ -21,19 +21,13 @@ import {
   createMedullaLayoutClient,
   serializeLayout,
   parseLayout,
-} from '../core/medullaLayout'
-import type { LayoutOverride } from '../core/layoutEdit'
-import type { LayoutEvent } from '../core/types'
+} from '../../src/engine/core/medullaLayout'
+import type { LayoutOverride } from '../../src/engine/core/layoutEdit'
+import type { LayoutEvent } from '../../src/engine/core/types'
 
-// ---- Mock the API for publish tests -----------------------------------------
-// vi.mock is hoisted by vitest, so we use vi.hoisted to create mockFn at the
-// top of the test scope, before vi.mock executes its callback.
-const { mockFn } = vi.hoisted(() => ({ mockFn: vi.fn() as ReturnType<typeof vi.fn> }))
+// ---- A mock remote write for publish tests -----------------------------------------
+const { mockFn } = vi.hoisted(() => ({ mockFn: vi.fn<(doc: unknown) => Promise<unknown>>() }))
 
-vi.mock('../api', async () => {
-  const actual = await vi.importActual('../api')
-  return { ...actual, saveCityLayout: mockFn }
-})
 
 // ---- Fixtures ---------------------------------------------------------------
 
@@ -62,7 +56,7 @@ function makeDoc(overrides: Partial<LayoutOverride> = {}): LayoutOverride {
 
 /** Create a client backed by an in-memory MedullaStore. */
 function makeStoreClient(tenant: string): MedullaLayoutImpl {
-  return new MedullaLayoutImpl({ store: makeStore(), tenant })
+  return new MedullaLayoutImpl({ saveRemote: mockFn, store: makeStore(), tenant })
 }
 
 // ---- save/load round-trip ---------------------------------------------------
@@ -250,7 +244,7 @@ describe('medulla-layout publish (R021)', () => {
 
     const store = makeStore()
     const doc = makeDoc()
-    const client = new MedullaLayoutImpl({ store, tenant: 'pub-ok' })
+    const client = new MedullaLayoutImpl({ saveRemote: mockFn, store, tenant: 'pub-ok' })
     try {
       await client.saveLayout(doc)
       const result = await client.publishLayout(doc)
@@ -274,7 +268,7 @@ describe('medulla-layout publish (R021)', () => {
 
     const store = makeStore()
     const doc = makeDoc()
-    const client = new MedullaLayoutImpl({ store, tenant: 'pub-fail' })
+    const client = new MedullaLayoutImpl({ saveRemote: mockFn, store, tenant: 'pub-fail' })
     try {
       await client.saveLayout(doc)
       const result = await client.publishLayout(doc)
@@ -290,7 +284,7 @@ describe('medulla-layout publish (R021)', () => {
 
     const store = makeStore()
     const doc = makeDoc()
-    const client = new MedullaLayoutImpl({ store, tenant: 'pub-event' })
+    const client = new MedullaLayoutImpl({ saveRemote: mockFn, store, tenant: 'pub-event' })
     try {
       await client.saveLayout(doc)
       let firedEvent: LayoutEvent | null = null
@@ -318,7 +312,7 @@ describe('medulla-layout publish (R021)', () => {
 
     const store = makeStore()
     const doc = makeDoc()
-    const client = new MedullaLayoutImpl({ store, tenant: 'pub-no-save' })
+    const client = new MedullaLayoutImpl({ saveRemote: mockFn, store, tenant: 'pub-no-save' })
     try {
       const result = await client.publishLayout(doc)
       expect(result).not.toBeNull()
@@ -558,7 +552,7 @@ describe('medulla-layout key format (R021)', () => {
   })
 
   it('custom layout key is reflected in the Medulla KV key', () => {
-    const client = new MedullaLayoutImpl({ store: makeStore(), tenant: 'my-tenant', key: 'secondary' })
+    const client = new MedullaLayoutImpl({ saveRemote: mockFn, store: makeStore(), tenant: 'my-tenant', key: 'secondary' })
     try {
       const key = client.medullaKey()
       expect(key).toBe('city:layout:my-tenant:secondary')
@@ -583,7 +577,7 @@ describe('medulla-layout integration (R021)', () => {
 
     const store = makeStore()
     const doc = makeDoc()
-    const client = new MedullaLayoutImpl({ store, tenant: 'full' })
+    const client = new MedullaLayoutImpl({ saveRemote: mockFn, store, tenant: 'full' })
     try {
       // 1. Save.
       await client.saveLayout(doc)
@@ -635,7 +629,7 @@ describe('medulla-layout edge cases (R021)', () => {
 
   it('saveLayout with an empty document works', async () => {
     const store = makeStore()
-    const client = new MedullaLayoutImpl({ store, tenant: 'empty-doc' })
+    const client = new MedullaLayoutImpl({ saveRemote: mockFn, store, tenant: 'empty-doc' })
     try {
       const empty: LayoutOverride = {
         version: 1,
@@ -661,7 +655,7 @@ describe('medulla-layout edge cases (R021)', () => {
     mockFn.mockResolvedValue({ version: 1, moves: [], roads: [], styles: [] })
 
     const store = makeStore()
-    const client = new MedullaLayoutImpl({ store, tenant: 'pub-empty' })
+    const client = new MedullaLayoutImpl({ saveRemote: mockFn, store, tenant: 'pub-empty' })
     try {
       const empty: LayoutOverride = {
         version: 1,
@@ -680,7 +674,7 @@ describe('medulla-layout edge cases (R021)', () => {
 
   it('saveLayout with buildings and seed stores them in the layout doc', async () => {
     const store = makeStore()
-    const client = new MedullaLayoutImpl({ store, tenant: 'full' })
+    const client = new MedullaLayoutImpl({ saveRemote: mockFn, store, tenant: 'full' })
     try {
       const fullDoc: LayoutOverride = {
         version: 1,
@@ -708,7 +702,7 @@ describe('medulla-layout edge cases (R021)', () => {
 
   it('the client is safe to call on an already-disposed (reset) instance', async () => {
     const store = makeStore()
-    const client = new MedullaLayoutImpl({ store, tenant: 'reset-safe' })
+    const client = new MedullaLayoutImpl({ saveRemote: mockFn, store, tenant: 'reset-safe' })
     await client.saveLayout(makeDoc())
     client.reset()
     // After reset(), the local state is cleared but the store still has data.

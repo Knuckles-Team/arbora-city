@@ -1,6 +1,6 @@
 /**
  * @file hall.ts
- * @description The Hall of Records growth rule (OVERSTORY-CITY-R038).
+ * @description The Hall of Records growth rule (CITY-WORLD-R038).
  * Memory is a building. New memories add shelves, then wings, then floors,
  * by declared constants. Each modality gets its own wing. The hall reads
  * counts only, never memory content (R017).

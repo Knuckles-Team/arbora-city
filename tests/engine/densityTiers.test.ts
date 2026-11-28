@@ -1,11 +1,11 @@
 /**
  * @file densityTiers.test.ts
- * @description Density and economic tiers (OVERSTORY-CITY-R056, R061):
+ * @description Density and economic tiers (CITY-WORLD-R056, R061):
  * three density tiers (rural, suburban, city-center) with distinct programs,
  * height bounds, spawn density, and fill probability. Same seed → same spawns;
  * different seeds → different counts and programs.
  */
-// spec: OVERSTORY-CITY-R056, OVERSTORY-CITY-R061
+// spec: CITY-WORLD-R056, CITY-WORLD-R061
 import { describe, expect, it } from 'vitest'
 import {
   CITY_CENTRE_PROGRAM,
@@ -18,7 +18,7 @@ import {
   spawnZoneBuildings,
   tierRecipeFor,
   type RegionalZone,
-} from '../core/worldgen'
+} from '../../src/engine/core/worldgen'
 
 describe('density tier recipes (R056/R061)', () => {
   it('civic-core maps to city-center tier with tall buildings', () => {

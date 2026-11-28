@@ -1,23 +1,25 @@
 /**
  * @file identity.test.ts
- * @description Original identity (OVERSTORY-CITY-R046): licensed assets,
+ * @description Original identity (CITY-WORLD-R046): licensed assets,
  * synthesized audio, pseudonymous names, and the interim third-party rig
  * flagged for replacement.
  */
-// spec: OVERSTORY-CITY-R046
+// spec: CITY-WORLD-R046
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ROSTER } from '../core/ecosystem'
+import { PUBLIC_DIR, REPO_ROOT, kitBuilt } from '../support/kit'
+import { ROSTER } from '../../src/engine/core/ecosystem'
 
-const ROOT = join(__dirname, '..', '..', '..', '..')
-const lock = JSON.parse(readFileSync(join(ROOT, 'public/city-assets/assets.lock.json'), 'utf8')) as {
+const lock = (
+  kitBuilt ? JSON.parse(readFileSync(join(PUBLIC_DIR, 'city-assets/assets.lock.json'), 'utf8')) : { license_allowlist: [], files: {} }
+) as {
   license_allowlist: string[]
   files: Record<string, { license: string; source_path: string }>
 }
 
 describe('identity', () => {
-  it('admits only allowlisted licenses, each with a recorded source', () => {
+  it.skipIf(!kitBuilt)('admits only allowlisted licenses, each with a recorded source', () => {
     for (const [p, f] of Object.entries(lock.files)) {
       expect(lock.license_allowlist, p).toContain(f.license)
       expect(f.source_path.length, p).toBeGreaterThan(0)
@@ -32,13 +34,13 @@ describe('identity', () => {
   })
 
   it('synthesizes its audio: the audio module carries no sample reference', () => {
-    const src = readFileSync(join(ROOT, 'src/apps/city/core/audio.ts'), 'utf8')
+    const src = readFileSync(join(REPO_ROOT, 'src/engine/core/audio.ts'), 'utf8')
     expect(src).not.toMatch(/\.(mp3|ogg|wav)['"]/)
     expect(src).not.toMatch(/fetch\(|decodeAudioData/)
   })
 
-  it('flags the interim third-party rig for replacement by a generated rig', () => {
-    const sources = readFileSync(join(ROOT, 'public/city-assets/SOURCES.md'), 'utf8').toLowerCase()
+  it.skipIf(!kitBuilt)('flags the interim third-party rig for replacement by a generated rig', () => {
+    const sources = readFileSync(join(PUBLIC_DIR, 'city-assets/SOURCES.md'), 'utf8').toLowerCase()
     // Non-kit pins: shared rig, marker cube and 12 civilian variants.
     const nonKit = Object.keys(lock.files).filter((p) => !p.startsWith('city-assets/kit/'))
     expect(nonKit).toHaveLength(14)

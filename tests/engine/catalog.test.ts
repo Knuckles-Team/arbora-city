@@ -1,7 +1,7 @@
 /**
  * @file catalog.test.ts
  * @description Catalog/lock integrity for the original city kit
- * (OVERSTORY-CITY-R048.1): every catalog entry matches its lock entry and
+ * (CITY-WORLD-R048.1): every catalog entry matches its lock entry and
  * its real file on disk (digest, byte count), every kit file in the lock
  * has a catalog entry, the catalog covers exactly the GLBs under
  * `public/city-assets/kit/`, and the catalog's measured costs stay inside
@@ -9,17 +9,17 @@
  * section, so this test is the tripwire for a stale catalog or a lock
  * entry that no file backs.
  */
-// spec: OVERSTORY-CITY-R048.1, OVERSTORY-CITY-R048.10, OVERSTORY-CITY-R048.11, OVERSTORY-CITY-R048.12, OVERSTORY-CITY-R048.13, OVERSTORY-CITY-R048.14, OVERSTORY-CITY-R048.15, OVERSTORY-CITY-R051
-// spec: OVERSTORY-CITY-R063, OVERSTORY-CITY-R068
+// spec: CITY-WORLD-R048.1, CITY-WORLD-R048.10, CITY-WORLD-R048.11, CITY-WORLD-R048.12, CITY-WORLD-R048.13, CITY-WORLD-R048.14, CITY-WORLD-R048.15, CITY-WORLD-R051
+// spec: CITY-KIT-R007, CITY-WORLD-R068
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { BUDGETS } from '../core/budgets'
-import { catalogFamily, catalogFamilyCount, clearCatalog, setCatalog } from '../core/catalog'
-import { allowedAssetPath, EXEMPT_NONKIT_PINS } from '../core/provenance'
+import { BUDGETS } from '../../src/engine/core/budgets'
+import { catalogFamily, catalogFamilyCount, clearCatalog, setCatalog } from '../../src/engine/core/catalog'
+import { allowedAssetPath, EXEMPT_NONKIT_PINS } from '../../src/engine/core/provenance'
+import { PUBLIC_DIR, kitBuilt } from '../support/kit'
 
-const PUBLIC_DIR = join(__dirname, '..', '..', '..', '..', 'public')
 const KIT_DIR = join(PUBLIC_DIR, 'city-assets', 'kit')
 
 interface CatalogEntry {
@@ -41,8 +41,10 @@ interface Catalog {
   entries: CatalogEntry[]
 }
 
-const catalog = JSON.parse(readFileSync(join(KIT_DIR, 'catalog.json'), 'utf8')) as Catalog
-const lock = JSON.parse(readFileSync(join(PUBLIC_DIR, 'city-assets', 'assets.lock.json'), 'utf8')) as {
+const catalog = (kitBuilt ? JSON.parse(readFileSync(join(KIT_DIR, 'catalog.json'), 'utf8')) : { version: 0, entries: [] }) as Catalog
+const lock = (
+  kitBuilt ? JSON.parse(readFileSync(join(PUBLIC_DIR, 'city-assets', 'assets.lock.json'), 'utf8')) : { files: {} }
+) as {
   files: Record<string, { source_path: string; sha256: string; bytes: number; license: string }>
 }
 
@@ -60,7 +62,7 @@ function diskKitFiles(): Set<string> {
   return out
 }
 
-describe('catalog integrity (R048.1)', () => {
+describe.skipIf(!kitBuilt)('catalog integrity (R048.1)', () => {
   it('the catalog covers exactly the kit GLBs on disk', () => {
     const onDisk = diskKitFiles()
     const inCatalog = new Set(catalog.entries.map((e) => `city-assets/${e.file}`))
@@ -107,7 +109,7 @@ describe('catalog integrity (R048.1)', () => {
   })
 })
 
-describe('kit_only (R063)', () => {
+describe.skipIf(!kitBuilt)('kit_only (R063)', () => {
   it('every GLB the city loads is pinned in the lock with a matching digest', () => {
     // The load layer serves only startup-verified pinned bytes, and the pins
     // are exactly the lock files — verify every pin against disk, digest
@@ -163,7 +165,7 @@ describe('kit_only (R063)', () => {
   })
 })
 
-describe('the runtime catalog (R063): the provenance registry resolves families by pinned path', () => {
+describe.skipIf(!kitBuilt)('the runtime catalog (R063): the provenance registry resolves families by pinned path', () => {
   it('setCatalog installs the pinned-path to family map and clearCatalog empties it', () => {
     clearCatalog()
     expect(catalogFamilyCount()).toBe(0)
@@ -184,7 +186,7 @@ describe('the runtime catalog (R063): the provenance registry resolves families 
   })
 })
 
-describe('absorbed landmarks (R068): launch-era assets converted to kit families', () => {
+describe.skipIf(!kitBuilt)('absorbed landmarks (R068): launch-era assets converted to kit families', () => {
   it('every kit file on disk has a catalog entry — absorbed landmarks are catalogued', () => {
     // R068: launch-era landmark and interior assets are absorbed into the
     // kit as refined Blender families and registered in the catalog.

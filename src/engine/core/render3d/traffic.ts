@@ -1,5 +1,5 @@
-// spec: OVERSTORY-CITY-R032, OVERSTORY-CITY-R104, OVERSTORY-CITY-R106
-import { route, sampleRoadCurve, type RoadGraph, type RoadPathSample } from '@/lib/scene3d/roads'
+// spec: CITY-WORLD-R032, CITY-TRAFFIC-R006, CITY-WORLD-R106
+import { route, sampleRoadCurve, type RoadGraph, type RoadPathSample } from '../../scene3d/roads'
 
 export interface JunctionApproach {
   nodeId: string

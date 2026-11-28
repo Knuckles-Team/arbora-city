@@ -1,6 +1,6 @@
 /**
  * @file parity.ts
- * @description One system, two views (OVERSTORY-CITY-R043, constitution R-G6).
+ * @description One system, two views (CITY-WORLD-R043, constitution R-G6).
  * Every city WebMCP tool is classified: `view` actions change only how the
  * city is seen and need no web UI twin; `work` actions change the system
  * and must match a web UI route, or name the follow-on row that closes the
@@ -28,9 +28,9 @@ export const PARITY: readonly ParityEntry[] = [
   { action: 'set-activity-mode', kind: 'view' },
   { action: 'scrub', kind: 'view' },
   { action: 'audio', kind: 'view' },
-  { action: 'dispatch', kind: 'work', gap: 'OVERSTORY-CITY-R022' },
-  { action: 'npc-dialogue', kind: 'work', gap: 'OVERSTORY-CITY-R022' },
-  { action: 'npc-nearby', kind: 'work', gap: 'OVERSTORY-CITY-R022' },
+  { action: 'dispatch', kind: 'work', gap: 'CITY-WORLD-R022' },
+  { action: 'npc-dialogue', kind: 'work', gap: 'CITY-WORLD-R022' },
+  { action: 'npc-nearby', kind: 'work', gap: 'CITY-WORLD-R022' },
   { action: 'onboard', kind: 'work', route: '/fleet' },
-  { action: 'layout-edit', kind: 'work', gap: 'OVERSTORY-CITY-R040' },
+  { action: 'layout-edit', kind: 'work', gap: 'CITY-WORLD-R040' },
 ]

@@ -1,4 +1,4 @@
-# OVERSTORY-CITY research
+# CITY-WORLD research
 
 Findings that support decisions in plan.md, in this platform's terms.
 
@@ -43,12 +43,12 @@ In the meantime the lane keeps the provenance intact: one exact source
 commit, per-file sha256 and byte count in
 `public/city-assets/assets.lock.json`, the dataset survey (used and
 rejected) in `public/city-assets/SOURCES.md`, and startup verification of
-every pin in the app (OVERSTORY-CITY-R013). The overstory lane's commit
+every pin in the app (CITY-PACKAGE-R003.3). The overstory lane's commit
 and push are blocked on the upstream gate change landing first.
 
 ## Licensing is a gate, not a note
 
-Question: when the asset scale-out (OVERSTORY-CITY-R024) uses generated
+Question: when the asset scale-out (CITY-KIT-R008) uses generated
 models, whose licence must be checked?
 
 Resolution: not only the hosting repository's. Some 3D-generation model
@@ -56,7 +56,7 @@ licences restrict use by territory or scale, so the generator model's
 terms are part of the asset's provenance. The lockfile therefore carries a
 per-file `license` and a top-level `license_allowlist`; startup
 verification refuses a pin whose license is outside the allowlist
-(OVERSTORY-CITY-R013), and every locked asset passes automated QA against
+(CITY-PACKAGE-R003.3), and every locked asset passes automated QA against
 the stated budgets (triangles ≤ 4000, materials ≤ 16, texture size ≤
 2048 px, bounds) with a rendered turnaround thumbnail on file for human
 review. A failing asset never enters the lock.

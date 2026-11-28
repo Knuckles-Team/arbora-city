@@ -1,8 +1,8 @@
 // The single typed event bus. Every visible behaviour in the city is driven
-// by a event emitted here (OVERSTORY-CITY-R010). Simulation and the live
+// by a event emitted here (CITY-WORLD-R010). Simulation and the live
 // bridge emit the same vocabulary.
 //
-// spec: OVERSTORY-CITY-R010, OVERSTORY-CITY-R029, OVERSTORY-CITY-R100
+// spec: CITY-WORLD-R010, CITY-RUNTIME-R002.2, CITY-WORLD-R100
 //
 // Provenance (R010 amendment): every event carries a `provenance` flag —
 // `simulated` or `live`. In this delivery every event the simulation emits is
@@ -64,7 +64,7 @@ export const EVENT_TYPES = [
   'avatar.zone-change',
   'avatar.disconnected',
   'presence.update',
-  // OVERSTORY-CITY-R022: NPC dialogue events
+  // CITY-WORLD-R022: NPC dialogue events
   'npc.dialogue',
   'npc.dialogue.error',
 ] as const

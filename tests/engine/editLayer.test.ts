@@ -1,8 +1,8 @@
 /**
  * @file editLayer.test.ts
- * @description The user edit layer over the derived city (OVERSTORY-CITY-R040).
+ * @description The user edit layer over the derived city (CITY-WORLD-R040).
  */
-// spec: OVERSTORY-CITY-R040
+// spec: CITY-WORLD-R040
 import { describe, expect, it } from 'vitest'
 import {
   applyEditLayer,
@@ -12,9 +12,9 @@ import {
   resetArea,
   PIN_REFUSAL,
   type EditLayer,
-} from '../core/editLayer'
-import { BUNDLED_FACTS, type GraphFacts } from '../core/graphFacts'
-import { deriveCity } from '../core/growth'
+} from '../../src/engine/core/editLayer'
+import { BUNDLED_FACTS, type GraphFacts } from '../../src/engine/core/graphFacts'
+import { deriveCity } from '../../src/engine/core/growth'
 
 const SEED = 20261120
 const ids = new Set(BUNDLED_FACTS.nodes.map((n) => n.id))

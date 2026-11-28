@@ -1,6 +1,6 @@
 /**
  * @file ecosystemMirror.test.ts
- * @description Live ecosystem mirroring (OVERSTORY-CITY-R020): the mirror
+ * @description Live ecosystem mirroring (CITY-SOURCE-R004): the mirror
  * polls Arbora, diffs state, emits typed events, and applies them to the
  * city simulation. Determinism is tested by feeding identical ArboraState
  * snapshots and asserting identical city state outcomes.
@@ -9,11 +9,11 @@
  * landmark-update, fleet-update. The mirror is deterministic (same
  * ArboraState → same events → same city state).
  */
-// spec: OVERSTORY-CITY-R020
+// spec: CITY-SOURCE-R004
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { FLEET_SNAPSHOT, fleetToConnectors, type ConnectorDef } from '../core/ecosystem'
-import { bus } from '../core/events'
-import { resetSim } from '../core/sim'
+import { FLEET_SNAPSHOT, fleetToConnectors, type ConnectorDef } from '../../src/engine/core/ecosystem'
+import { bus } from '../../src/engine/core/events'
+import { resetSim } from '../../src/engine/core/sim'
 import {
   applyToCity,
   createEcosystemMirror,
@@ -21,8 +21,8 @@ import {
   type ArboraState,
   type EcosystemEvent,
   type MirrorState,
-} from '../core/ecosystemMirror'
-import type { Plot } from '../core/sim'
+} from '../../src/engine/core/ecosystemMirror'
+import type { Plot } from '../../src/engine/core/sim'
 
 // ---- Helpers ------------------------------------------------------------
 
@@ -78,7 +78,7 @@ function buildState(
 
 /** Create a minimal mock city object matching applyToCity's expected shape. */
 function mockCity(): {
-  buildings: Record<string, import('../core/sim').Building>
+  buildings: Record<string, import('../../src/engine/core/sim').Building>
   plots: (Plot & { access?: unknown })[]
   connectors: ConnectorDef[]
   overflow: ConnectorDef[]
@@ -99,7 +99,7 @@ function mockCity(): {
 }
 
 /** Helper to build a mock building with only the needed fields. */
-function mockBuilding(overrides: Partial<import('../core/sim').Building> = {}): import('../core/sim').Building {
+function mockBuilding(overrides: Partial<import('../../src/engine/core/sim').Building> = {}): import('../../src/engine/core/sim').Building {
   return {
     id: 'mock',
     name: 'Mock',

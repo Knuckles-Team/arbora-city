@@ -10,7 +10,7 @@
 // spec: OVERSTORY-DESIGN-R012.2, OVERSTORY-DESIGN-R012.3
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { densityAudit, materialAudit, type DensityBlock, type DressedPlot } from '../audit'
+import { densityAudit, materialAudit, type DensityBlock, type DressedPlot } from '../../../src/engine/scene3d/audit'
 
 describe('material audit (R012.2)', () => {
   function texturedMaterial(): THREE.MeshStandardMaterial {

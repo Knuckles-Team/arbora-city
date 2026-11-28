@@ -1,7 +1,7 @@
 /**
  * @file audio.ts
- * @description Sound that changes with zoom (OVERSTORY-CITY-R042) and
- * district-based ambient layers (OVERSTORY-CITY-R055).
+ * @description Sound that changes with zoom (CITY-AUDIO-R001) and
+ * district-based ambient layers (CITY-WORLD-R055).
  * Ambience is synthesized live: filtered noise and low oscillators, no
  * Ambience is synthesized live: filtered noise and low oscillators, no
  * sample files. The mix crossfades by camera height: city hum and wind
@@ -11,7 +11,7 @@
  * muted and begins only after a user gesture calls `enable()`. The mix is a
  * pure function of the camera, so it is tested without any audio hardware.
  */
-// spec: OVERSTORY-CITY-R042, OVERSTORY-CITY-R055
+// spec: CITY-AUDIO-R001, CITY-WORLD-R055
 import { mulberry32, DEFAULT_SEED, type Prng } from './prng'
 
 export type AudioLayer = 'city' | 'street' | 'room'

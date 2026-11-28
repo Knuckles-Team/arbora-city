@@ -1,6 +1,6 @@
 /**
  * @file render3d.ts
- * @description 3D renderer for Arbora City (OVERSTORY-CITY-R009/R011).
+ * @description 3D renderer for Arbora City (CITY-RENDER-R002.2/R011).
  * The `init3D` facade (T025) composes the render3d/ split: the scene core
  * (scene.ts — including the WebGL context-loss fallback, R015), the building
  * and construction layer (buildings.ts), the character rigs (characters.ts)
@@ -11,15 +11,15 @@
  * Avatar characters (R023) use a special marker mesh rendered on top of
  * the sim character layer.
  */
-// spec: OVERSTORY-CITY-R009, OVERSTORY-CITY-R011, OVERSTORY-CITY-R015, OVERSTORY-CITY-R023, OVERSTORY-CITY-R025, OVERSTORY-CITY-R027, OVERSTORY-CITY-R029, OVERSTORY-CITY-R031, OVERSTORY-CITY-R033
+// spec: CITY-RENDER-R002.2, CITY-WORLD-R011, CITY-WORLD-R015, CITY-SOURCE-R007, CITY-WORLD-R025, CITY-ACCESS-R001.5, CITY-RUNTIME-R002.2, CITY-WORLD-R031, CITY-WORLD-R033
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { zoomBandFor } from '@/lib/scene3d/labels'
-import type { RoadGraph } from '@/lib/scene3d/roads'
+import { zoomBandFor } from '../scene3d/labels'
+import type { RoadGraph } from '../scene3d/roads'
 import { ensurePinned } from './assets'
 import { allowedAssetPath, tagExempt } from './provenance'
 import { FrameBudgetMonitor, initialLadderState, stepQualityLadder, type FrameBudgetView } from './frameBudget'
-import type { TierName } from '@/lib/scene3d/tiers'
+import type { TierName } from '../scene3d/tiers'
 import type { world as simWorld } from './sim'
 import { createCityScene } from './render3d/scene'
 import { createBuildings } from './render3d/buildings'
@@ -52,8 +52,8 @@ export async function init3D(
 
   // Pinned GLBs are served only from the startup-verified byte cache, so
   // each pinned file is fetched exactly once and its bytes are the verified
-  // ones (OVERSTORY-CITY-R013). The path gate closes the set further
-  // (OVERSTORY-CITY-R063): only the catalogued kit and the two exempt
+  // ones (CITY-PACKAGE-R003.3). The path gate closes the set further
+  // (CITY-KIT-R007): only the catalogued kit and the two exempt
   // non-kit pins may load — no external or hard-coded asset reaches the
   // scene. There is no unverified fallback: a kit pin the renderer asks for is
   // fetched and verified on demand, and an unverified pin is rejected at load and the character layer renders its labelled
@@ -124,7 +124,7 @@ export async function init3D(
   // Landmarks + pre-existing buildings.
   buildings.syncBuildings()
 
-  // ---- First-person / enterable system (OVERSTORY-CITY-R019) -------------
+  // ---- First-person / enterable system (CITY-INTERIORS-R004) -------------
   const fpCamera = createFirstPersonCamera()
   fpCamera.attach()
   const enterable = createEnterableBuildingSystem()
@@ -218,7 +218,7 @@ export async function init3D(
     }
     lastFrameNow = frameStart
 
-    // Check for world camera mode changes (OVERSTORY-CITY-R019).
+    // Check for world camera mode changes (CITY-INTERIORS-R004).
     if (world.cameraMode !== lastWorldCameraMode) {
       lastWorldCameraMode = world.cameraMode
       syncCameraMode()
@@ -345,7 +345,7 @@ export async function init3D(
       selectedHit = hit
     },
     enterInterior: (buildingId: string) => {
-      // OVERSTORY-CITY-R019: the enterable system handles building entry.
+      // CITY-INTERIORS-R004: the enterable system handles building entry.
       // If a valid interior exists, transition the world camera mode.
       if (enterable.canEnter(buildingId)) {
         world.cameraMode = 'enterable'

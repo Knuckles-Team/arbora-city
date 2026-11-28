@@ -1,8 +1,8 @@
-// Ecosystem data for Arbora City (OVERSTORY-CITY-R020).
+// Ecosystem data for Arbora City (CITY-SOURCE-R004).
 //
 // The connector catalog is the Arbora fleet (fleet.catalog.list), not a
 // curated list: served packs are online buildings, registered-unpublished
-// packs are planned plots (OVERSTORY-CITY-R002). FLEET_SNAPSHOT is the
+// packs are planned plots (CITY-WORLD-R002). FLEET_SNAPSHOT is the
 // bundled fallback for SIMULATED mode — a capture of the live catalog
 // through `fleet.catalog.list` on 2026-11-15 (75 registered servers: 7
 // served, 67 registered-unpublished, plus the arbora core).
@@ -248,7 +248,7 @@ function title(name: string): string {
     .join(' ')
 }
 
-/** Map a fleet catalog read onto the connector district (OVERSTORY-CITY-R002). */
+/** Map a fleet catalog read onto the connector district (CITY-WORLD-R002). */
 export function fleetToConnectors(fleet: FleetServer[]): ConnectorDef[] {
   return fleet
     .filter((s) => s.server !== ARBORA_CORE_SERVER)

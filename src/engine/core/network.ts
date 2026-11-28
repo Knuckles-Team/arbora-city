@@ -1,13 +1,13 @@
 /**
- * The procedural network solver (OVERSTORY-CITY-R060): roads, rail
+ * The procedural network solver (CITY-TRAFFIC-R001): roads, rail
  * corridors, water routes and walking paths are generated from the seed
  * over the seeded terrain — never laid by hand. Every edge is level-aware
  * (ground, rail, water or walk) and stamped with the generator rule that
  * produced it, so the generated network is the sole source of vehicle,
  * vessel, rail and pedestrian paths.
  */
-import { mulberry32 } from '@/lib/scene3d/generators'
-import type { RoadGraph } from '@/lib/scene3d/roads'
+import { mulberry32 } from '../scene3d/generators'
+import type { RoadGraph } from '../scene3d/roads'
 import {
   CITY_WORLD_SEED,
   generateIslandRoads,

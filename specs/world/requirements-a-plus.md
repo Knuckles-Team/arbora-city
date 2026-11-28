@@ -1,4 +1,4 @@
-# OVERSTORY-CITY A+ — Gap analysis and specification
+# CITY-WORLD A+ — Gap analysis and specification
 
 **Created:** 2026-11-27
 **Purpose:** This document maps the gap between the current B-grade implementation (R001–R100) and an A+ "Cities: Skylines 2 / SimCity-class" experience. Every gap item references an existing requirement row and specifies what additional depth, integration, or polish is needed.

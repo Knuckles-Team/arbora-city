@@ -1,11 +1,11 @@
 /**
  * @file events.test.ts
- * @description The typed event bus (OVERSTORY-CITY-R010): the full
+ * @description The typed event bus (CITY-WORLD-R010): the full
  * vocabulary is accepted, unknown types are counted and dropped, never
  * fatal, the recent ring is bounded, and startup events are replayable
  * when the UI mounts after them.
  */
-// spec: OVERSTORY-CITY-R010
+// spec: CITY-WORLD-R010
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   EVENT_TYPES,
@@ -19,7 +19,7 @@ import {
   setMode,
   setReplaying,
   setTimeSource,
-} from '../core/events'
+} from '../../src/engine/core/events'
 
 afterEach(() => {
   bus.reset()

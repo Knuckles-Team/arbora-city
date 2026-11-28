@@ -1,6 +1,6 @@
 /**
  * @file provenance.ts
- * @description Asset provenance registry (OVERSTORY-CITY-R063). The load
+ * @description Asset provenance registry (CITY-KIT-R007). The load
  * layer serves only the pinned, catalogued kit plus two declared non-kit
  * pins; this registry is what the runtime records on top of that gate —
  * every placed model carries its catalog family id, instance count and
@@ -10,7 +10,7 @@
  * tags its placements here; until then the manifest surfaces exactly what
  * the live scene is and is not made of.
  *
- * OVERSTORY-CITY-R024 (asset scale-out through provenance): dynamically
+ * CITY-KIT-R008 (asset scale-out through provenance): dynamically
  * added assets are admitted through the same provenance tag system — a
  * dynamic asset carries a catalog family id once its provenance chain is
  * complete, and the audit treats it identically to a kit family.
@@ -154,7 +154,7 @@ export function clearProvenance(): void {
   registry.clear()
 }
 
-// ---- Dynamic assets (OVERSTORY-CITY-R024) -----------------------------------
+// ---- Dynamic assets (CITY-KIT-R008) -----------------------------------
 
 /**
  * Tracks which catalog families were admitted dynamically through R024

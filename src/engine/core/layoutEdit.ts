@@ -1,6 +1,6 @@
 /**
  * @file layoutEdit.ts
- * @description The layout overrides an operator persists (OVERSTORY-CITY-R032):
+ * @description The layout overrides an operator persists (CITY-WORLD-R032):
  * one override document — building moves and rotations, drawn or removed
  * road segments, district styles — is the delta over the derived layout.
  * The derived layout stays the default: applying an empty document restores
@@ -10,19 +10,19 @@
  * storage is an authorised write through the city gateway (R021's served
  * layout operation), never browser-local state.
  */
-// spec: OVERSTORY-CITY-R032, OVERSTORY-CITY-R021, OVERSTORY-DESIGN-R012.6
+// spec: CITY-WORLD-R032, CITY-WORLD-R021, OVERSTORY-DESIGN-R012.6
 import {
   deriveRoadGraph,
   validateRoadEdit,
   type RoadEdit,
   type RoadGraph,
   type RoadSegment,
-} from '@/lib/scene3d/roads'
-import type { DistrictArchetype } from '@/lib/scene3d/generators'
+} from '../scene3d/roads'
+import type { DistrictArchetype } from '../scene3d/generators'
 import { DISTRICT_DOMAINS, ROAD_W, X_ROADS, Z_ROADS, plotDoor } from './layout'
 import type { world as SimWorld } from './sim'
 import { CITY_WORLD_SEED, generateIslandRoads, isDryFootprint } from './worldgen'
-import { isCitySandbox } from '@/lib/city-sandbox'
+import { isCitySandbox } from './sandbox'
 
 /** The quarter-turn rotations the layout edit accepts (R032; mirrors schemas.ts). */
 const QUARTER_TURNS = [0, 90, 180, 270] as const

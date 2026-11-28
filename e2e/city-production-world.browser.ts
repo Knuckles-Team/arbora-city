@@ -1,4 +1,4 @@
-// spec: OVERSTORY-CITY-R065, OVERSTORY-CITY-R066, OVERSTORY-CITY-R078, OVERSTORY-CITY-R041.1
+// spec: CITY-PERF-R008, CITY-WORLD-R066, CITY-WORLD-R078, CITY-RENDER-R001
 import { expect, test } from '@playwright/test'
 
 test.describe('Arbora City production world', () => {

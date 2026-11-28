@@ -1,7 +1,7 @@
 /**
  * @file mapping.ts
  * @description The mapping registry: graph class to city archetype
- * (OVERSTORY-CITY-R035, constitution R-G1). The registry is data. No branch
+ * (CITY-MAPPING-R001, constitution R-G1). The registry is data. No branch
  * names a class, a user, a business, a product or a connector, so a new
  * connector or business grows the city with no code change.
  */

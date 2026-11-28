@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// spec: OVERSTORY-CITY-R001.1, OVERSTORY-CITY-R001.2, OVERSTORY-CITY-R001.2.1, OVERSTORY-CITY-R028.1
+// spec: OVERSTORY-CITY-R001.1, OVERSTORY-CITY-R001.2, OVERSTORY-CITY-R001.2.1, CITY-PERF-R008
 test('opens the anonymous demo from the Overstory landing page', async ({ page }) => {
   await page.route('**/auth/session', (route) => route.abort())
   await page.addInitScript(() => {
@@ -49,7 +49,7 @@ test('city renders the core navigation without auth (sandbox posture)', async ({
   await expect(page.getByTestId('city-fps')).toHaveCount(0)
 })
 
-// spec: OVERSTORY-CITY-R028.1
+// spec: CITY-PERF-R008
 test('reports browser FPS and the 60 FPS target when debug is enabled', async ({ page }) => {
   await page.goto('/apps/city?demo=1&debug=1')
   const meter = page.getByTestId('city-fps')
