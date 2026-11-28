@@ -13,7 +13,7 @@ amendments 1–36): full frontend suite `pnpm test` 2958 passed; city suites
 `pnpm typecheck` clean; `pnpm lint` zero errors; `pnpm build` succeeded
 with the chunk report recorded in test-spec.md.
 
-Round 2 (2026-11-18 re-review): R002, R003, R005, R006, R007, R010,
+Round 2: R002, R003, R005, R006, R007, R010,
 R013, R015, R018, R025, R027, R028 and R029 are amended, and R031–R033
 land in the same delivery. Their round-2 evidence is captured in this
 table by the rework commits; the 2026-11-17 evidence above stands for
@@ -33,18 +33,18 @@ the pre-amendment rows.
 | CITY-WORLD-R010 | green | `events.test.ts` describes `vocabulary (R010)`, `provenance (R010)` (simulated default; live stamp, caller cannot spoof; `feedFullySimulated` badge condition), `recent ring (R010)`, clock stamping and mode. |
 | CITY-WORLD-R011 | green | `sim.test.ts` describe `selection API (R011)`; `render2d.test.ts` `init2D` (same selection in the fallback); `CityPage.test.tsx` smoke. |
 | CITY-RUNTIME-R002.3 | green | `sim.test.ts` describe `speed and clock semantics (R012)`; `CityPage.test.tsx` describe `parseSpeedParam (R012)`. |
-| CITY-PACKAGE-R003.3 | green | `assets.test.ts` describes `lockfile (R013)` (18 pins, per-file license inside the allowlist, schema refuses missing license / empty allowlist) and `pinned byte cache (R013)`; `assetQa.test.ts` parses every GLB from its real bytes against the budgets table (18/18 within triangle/material/texture budget, zero embedded images); `CityPage.test.tsx` proves the out-of-allowlist pin is refused before any bytes are fetched; `assets.lock.json` 18/18 verified against on-disk bytes. |
+| CITY-KIT-R007 | green | `assets.test.ts` describes `lockfile (R013)` (18 pins, per-file license inside the allowlist, schema refuses missing license / empty allowlist) and `pinned byte cache (R013)`; `assetQa.test.ts` parses every GLB from its real bytes against the budgets table (18/18 within triangle/material/texture budget, zero embedded images); `CityPage.test.tsx` proves the out-of-allowlist pin is refused before any bytes are fetched; `assets.lock.json` 18/18 verified against on-disk bytes. |
 | CITY-SOURCE-R003 | green | `CityPage.test.tsx` describe `mode decision (R014)` (LIVE; SIMULATED + banner reason; snapshot boot); `sim.test.ts` describe `seeded PRNG (R014)` (single injected PRNG — `Math.random` provably never called in the sim; same seed boots the identical city); host `available`/503 in `test_city_app.py`. |
 | CITY-WORLD-R015 | green | `render2d.test.ts` describes `supportsWebGL probe (R015)` and `init2D (R015)`; `CityPage.test.tsx` describe `WebGL context-loss fallback (R015)` (mid-session loss swaps to the 2D schematic, dead 3D renderer disposed); the `render3d/` split (T025) keeps the context-loss listener in the scene module. |
 | the host page row R016 | green | `pnpm build` chunk report (test-spec.md): 0 scene-library references in the shell chunk; scene library in the on-demand city chunk group (shared with the pre-existing graph 3D views); `assets.test.ts` weight check (< 5 MB). |
 | the host page row R017 | green | `test_city_app.py`: `test_normalize_fleet_drops_unrecognized_entries`, `test_tool_names_are_bounded_at_twelve_per_pack` (bound `# spec: the host page row R017`). |
 | the host page row R018 | green | `CityPage.test.tsx` describe `unmount safety (R018)` (dispose; no rAF afterwards). |
-| CITY-INTERIORS-R004 | specified (follow-on) | Row written; no v1 code by design. Planned test: `sim.test.ts::interiors`. |
-| CITY-SOURCE-R004 | specified (follow-on) | Row written; the `injectLive` seam exists in `events.ts`. Planned test: `events.test.ts::live`. |
-| CITY-WORLD-R021 | specified (follow-on) | Row written; in-repo `layout.ts` remains the authority until the served graph lands. Planned test: `ecosystem.test.ts::layout`. |
-| CITY-WORLD-R022 | specified (follow-on) | Row written; no v1 code by design. Planned test: `CityPage.test.tsx::dialogue`. |
-| CITY-SOURCE-R007 | specified (follow-on) | Row written; no v1 code by design. Planned test: `sim.test.ts::presence`. |
-| CITY-KIT-R008 | specified (follow-on) | Row written; the R013 admission path is the intake. Planned test: `assets.test.ts::scaleout`. |
+| CITY-INTERIORS-R004 | specified | Row written; no v1 code by design. Planned test: `sim.test.ts::interiors`. |
+| CITY-SOURCE-R004 | specified | Row written; the `injectLive` seam exists in `events.ts`. Planned test: `events.test.ts::live`. |
+| CITY-WORLD-R021 | specified | Row written; in-repo `layout.ts` remains the authority until the served graph lands. Planned test: `ecosystem.test.ts::layout`. |
+| CITY-WORLD-R022 | specified | Row written; no v1 code by design. Planned test: `CityPage.test.tsx::dialogue`. |
+| CITY-SOURCE-R007 | specified | Row written; no v1 code by design. Planned test: `sim.test.ts::presence`. |
+| CITY-KIT-R008 | specified | Row written; the R013 admission path is the intake. Planned test: `assets.test.ts::scaleout`. |
 | CITY-WORLD-R025 | green | `encoding.test.ts` describe `encoding table (R025)` (6 channels, one visual = one fact, legend derived from the same table, scene modules read the table not a copy); `CityPage.test.tsx` asserts the rendered legend panel (6 lines). |
 | CITY-WORLD-R026 | green | `sim.test.ts` describe `quiet by default (R026)` (quiet: no auto-task/wander/patrol, AI agents hold position; demo: auto-tasking + motion); `CityPage.test.tsx` describes `activity mode (R026)` (quiet badge default; `?demo=1` boots labelled demo) and `parseDemoParam`. |
 | CITY-ACCESS-R001.5 | green | `CityPage.test.tsx` describe `keyboard accessibility (R027)` (no form-label stats; labelled scrubber; keyboard-reachable population rows; dialog modal with focus management + Escape + focus restore; keyboard-operable 3D/2D toggle that swaps the renderer); `pnpm run lint` — zero `jsx-a11y` errors on the city sources. |

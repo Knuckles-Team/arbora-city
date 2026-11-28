@@ -1,6 +1,6 @@
 // Verified pinned asset bytes, shared between the verifier
 // (components/CityPage.tsx) and the 3D renderer so each pinned file is
-// fetched exactly once (CITY-PACKAGE-R003.3/R016). Generated assets admitted
+// fetched exactly once (CITY-KIT-R007/R016). Generated assets admitted
 // in a later phase are pinned the same way and ride the same cache.
 
 import { FileLoader } from 'three'
@@ -45,7 +45,7 @@ const inFlight = new Map<string, Promise<ArrayBuffer | null>>()
 /**
  * Fetch one pin, verify byte count and SHA-256 against the lockfile, and pin
  * the verified bytes so the renderer reuses them (one fetch per pin,
- * CITY-PACKAGE-R003.3). One retry; a second failure emits `asset.failed`.
+ * CITY-KIT-R007). One retry; a second failure emits `asset.failed`.
  */
 export async function verifyPin(path: string, expected: PinExpectation): Promise<boolean> {
   for (let attempt = 1; attempt <= 2; attempt++) {

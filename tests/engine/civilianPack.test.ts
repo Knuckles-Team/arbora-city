@@ -10,7 +10,7 @@
  * Skin tone, shirt colour, pants colour and build variation give each family
  * a distinct look at street scale.
  */
-// spec: CITY-WORLD-R049, CITY-PACKAGE-R003.3, CITY-KIT-R008
+// spec: CITY-WORLD-R049, CITY-KIT-R007, CITY-KIT-R008
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'

@@ -274,7 +274,7 @@ points are specified as rows or follow-ons:
   (R003).
 - **State machine (plan gap, now v1).** The lifecycle is one declared
   transition table with a single guarded transition function (R006).
-- **Cross-repo owners (plan gap, now specified).** The follow-on rows
+- **Cross-repo owners.** The follow-on rows
   R019–R024 name their owners in the owning repositories: the served
   layout read row in the arbora fleet-catalog spec, the presence-channel
   row and the activity-stream row in the arbora hosted-operations spec,
@@ -300,10 +300,10 @@ points are specified as rows or follow-ons:
   the centre (R002); performance budgets are acceptance criteria checked
   in tests against the bundled snapshot (R028); first-visit tour
   (R030).
-- **Identity (follow-on, now specified).** Real agents map to persistent
+- **Identity.** Real agents map to persistent
   characters through a stable pseudonymous id assigned on the host, never
   the agent's identity — R017 stays intact (R020).
-- **Asset scale-out (follow-on, now specified).** The craft-suite asset
+- **Asset scale-out.** The craft-suite asset
   pipeline is specified in R024: locked style bible and reference sheet,
   fixed per-asset pipeline, kits over one-offs, one shared rigged base
   body, splats for vistas only, governed spend, and automated QA — a
@@ -370,10 +370,10 @@ medulla world-view rows, planned) — stated as such in the PR reply.
 by the owning repository; every row is filed in its owner's spec and the
 `Depends:` lines point at the owner rows:
 
-| Owner | Rows | State (2026-11-18) |
+| Owner | Rows | State |
 |---|---|---|
 | Overstory (this repo) | R001–R018 (v1), R025–R033 (rounds 1–2) | this PR: v1 plus the round-2 rework |
-| Overstory (follow-on) | R019–R024 | specified, no v1 code |
+| Overstory | R019–R024 | specified, no v1 code |
 | Arbora | the `fleet.catalog.list` provider (ARBORA-FLEET-R040) | live; consumed by R003 |
 | Arbora | the served layout read (ARBORA-FLEET-R084) | spec-only in main (`ecaeeda2`); lands with R032's live persistence |
 | Arbora | the presence channel and the activity stream (hosted-operations spec) | spec'd; R020/R023 follow-ons |
@@ -381,7 +381,7 @@ by the owning repository; every row is filed in its owner's spec and the
 | Medulla | the world-view ontology (MEDULLA-WORLD-VIEW-R001/R002/R003) | spec'd, all planned; R021/R032 follow-on |
 | Medulla | the run-trace vocabulary and the prompt assets (orchestration vocabulary) | spec'd; R020/R022 follow-ons |
 | Meristem | the NPC dialogue reply loop | R022 follow-on |
-| Connectors | the craft-suite app tools (CONN-CRAFT-SUITE-API-APPS) | `registered_unpublished`, nothing served; the image-edit operations must land first (2026-11-17 correction); the R012.10 route 2 consumes them |
+| Connectors | the craft-suite app tools (CONN-CRAFT-SUITE-API-APPS) | `registered_unpublished`, nothing served; the image-edit operations must land first; the R012.10 route 2 consumes them |
 | Pipelines | the spec standard | process dependency |
 
 **Fidelity proof (R012.9).** The golden viewpoints and the measured p95
@@ -737,7 +737,7 @@ fact contract and must land before R047 implementation. The existing R041
 generators own visual composition; no presentation requirement belongs in the
 repository constitution.
 
-### 2026-11-21 modular asset pack delivery
+### modular asset pack delivery
 
 The [catalog and assembly contract](asset-pack.md) carries the 16-image audit and proposed launch inventory. Start with a versioned catalog and validation fixtures. Build a vertical slice with a curved block, a fuel station, a reused storefront bay, a shelter and moving vehicles. Include one furnished interior in the slice. Expand recipes after reviewing that composition in day and night.
 
@@ -839,7 +839,7 @@ costs (R076). The human character pack (R049), the activity scheduler
 street life and interiors (R057/R058) were already scoped by the
 living-city amendment and remain follow-on tasks.
 
-#### 2026-11-25 (late): The speed set extends to 0.5×–20× with slow motion
+#### (late): The speed set extends to 0.5×–20× with slow motion
 
 The same review asked that the engine support speed-ups up to 20× and
 slow motion. R012 is amended in place: the speed control exposes the
@@ -859,7 +859,7 @@ bounds the renderer and route rules already assume. A speed change is
 recorded as an operator action, so a replay produces the same in-game
 state regardless of the speed it ran at. Implementation lands in T133.
 
-#### 2026-11-25 (later): The 2D map and the 3D scene are one world
+#### (later): The 2D map and the 3D scene are one world
 
 The same review asked that the 2D map and the 3D scene be fully 1:1
 synchronised — both projecting from the same underlying environment and

@@ -111,7 +111,7 @@ catalog drift — the rows are filed in the arbora specs).
 - Provider: the fleet catalog served tests in the arbora repository
   (catalog list and onboarding hot-path proofs).
 
-## Notes (2026-11-17 review)
+## Notes
 
 - The host cache is keyed by the verified principal and tenant
   (the host page row R003): no caller is ever served another caller's view;

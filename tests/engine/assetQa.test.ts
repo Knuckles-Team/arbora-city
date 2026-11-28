@@ -1,13 +1,13 @@
 /**
  * @file assetQa.test.ts
  * @description Automated asset QA for the locked city assets
- * (CITY-PACKAGE-R003.3/R028): every pinned GLB is parsed from its real
+ * (CITY-KIT-R007/R028): every pinned GLB is parsed from its real
  * bytes and checked against the one budgets table — triangles, material
  * count and texture size — so a failing asset never enters the lock. The
  * GLB container is read directly (glTF 2.0 binary layout), no renderer
  * required.
  */
-// spec: CITY-PACKAGE-R003.3, CITY-PERF-R008, CITY-WORLD-R048.1, CITY-WORLD-R048.2, CITY-WORLD-R048.4
+// spec: CITY-KIT-R007, CITY-PERF-R008, CITY-WORLD-R048.1, CITY-WORLD-R048.2, CITY-WORLD-R048.4
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'

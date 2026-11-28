@@ -52,7 +52,7 @@ export async function init3D(
 
   // Pinned GLBs are served only from the startup-verified byte cache, so
   // each pinned file is fetched exactly once and its bytes are the verified
-  // ones (CITY-PACKAGE-R003.3). The path gate closes the set further
+  // ones (CITY-KIT-R007). The path gate closes the set further
   // (CITY-KIT-R007): only the catalogued kit and the two exempt
   // non-kit pins may load — no external or hard-coded asset reaches the
   // scene. There is no unverified fallback: a kit pin the renderer asks for is

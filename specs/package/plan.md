@@ -80,7 +80,7 @@ The move keeps every `OVERSTORY-CITY` row as `CITY-WORLD-R<n>` except the rows b
 | Old row | Destination |
 |---|---|
 | `OVERSTORY-CITY-R001`, `R001.1`, `R003`, `R016`, `R017`, `R018`, `R034` | host: stays in overstory |
-| `OVERSTORY-CITY-R013` | `CITY-PACKAGE-R003.3` |
+| `OVERSTORY-CITY-R013` | `CITY-KIT-R007` |
 | `OVERSTORY-CITY-R014` | `CITY-SOURCE-R003` |
 | `OVERSTORY-CITY-R019` | `CITY-INTERIORS-R004` |
 | `OVERSTORY-CITY-R020` | `CITY-SOURCE-R004` |
@@ -123,4 +123,3 @@ Host page -> `mountCity` (`src/engine/index.ts`) -> `createCityRuntime` (`src/en
 ## Cross-repo seams
 
 - `PIPE-RELEASE-R033` provides the shared npm lane that `R001.6` and `R003.1` call. Contract: [contracts/pipelines-npm-lane.md](contracts/pipelines-npm-lane.md).
-

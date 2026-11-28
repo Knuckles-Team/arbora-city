@@ -105,10 +105,10 @@ Governing spec: [spec.md](spec.md).
     `license_allowlist`; verifies every pinned file (byte count and sha256,
     18/18); stays under the 5 MB budget; a corrupted pin refuses after one
     retry; a pin with a license outside the allowlist is refused. Bound:
-    `// spec: CITY-PACKAGE-R003.3`.
+    `// spec: CITY-KIT-R007`.
   - describe `pinned byte cache (R013)`: the verified bytes are served
     exactly once per pin; a re-pin replaces the previous bytes.
-    Bound: `// spec: CITY-PACKAGE-R003.3`.
+    Bound: `// spec: CITY-KIT-R007`.
 - `tests/engine/assetQa.test.ts`
   - describe `asset QA (R013/R028)`: parses every pinned GLB and checks the
     budgets from `budgets.ts` — triangles ≤ 4000, materials ≤ 16, texture
@@ -117,7 +117,7 @@ Governing spec: [spec.md](spec.md).
     the lock. Bound: `// spec: CITY-PERF-R008`.
   - describe `render-time gate (R013)`: a refused or hash-mismatched pin
     renders a labelled placeholder; the renderer never fetches
-    unverified bytes. Bound: `// spec: CITY-PACKAGE-R003.3`.
+    unverified bytes. Bound: `// spec: CITY-KIT-R007`.
 - `tests/engine/encoding.test.ts`
   - describe `encoding table (R025)`: each visual channel maps to exactly
     one fact; the legend text is derived from the same table; the scene
@@ -422,7 +422,7 @@ For R015, R027, R048.8 and R048.9, generate at least two different seeds and com
 
 For R048.5, exercise a seeded vessel journey between connected berths across multiple water edges. Sample the entire hull envelope for land, depth, channel width and bridge clearances; refuse a route when any constraint fails. Assert bounded speed, acceleration and turn rate in real time at each simulation speed, no fixed-radius ocean orbit or visible reset, and the same vessel state in 2D and 3D across view switches and supported reconnects. Test a landlocked berth and a too-deep draft without inventing a route.
 
-## Review fixes (2026-11-28)
+## Review fixes
 
 - `CITY-MAPPING-R002.7`: proof — `tests/engine/trafficLaneGraph.test.ts::reassigns only when the vehicle set changes and leaves every position alone`.
 - `CITY-SOURCE-R003`: proof — `tests/engine/trafficLaneGraph.test.ts::never calls Math.random or Date.now in src/engine/core`.
@@ -433,5 +433,5 @@ For R048.5, exercise a seeded vessel journey between connected berths across mul
 - `CITY-WORLD-R102.1`: proof — `tests/engine/buildingHealth.test.ts::tints once as a multiplier on the archetype colour and never overwrites per frame`.
 - `CITY-WORLD-R101.1`: proof — `tests/engine/buildingHealth.test.ts::are rebuilt each economy tick, never accumulated`.
 - `CITY-WORLD-R047.1`: proof — `agent/overstory/__tests__/test_city_presence.py::test_the_heartbeat_sends_exactly_arboras_params`.
-- `CITY-PACKAGE-R003.3`: proof — `tests/engine/CityPage.test.tsx::verifies only the pins the renderer loads at startup; the kit is registered, then verified on demand (R013.1)`.
+- `CITY-KIT-R007`: proof — `tests/engine/CityPage.test.tsx::verifies only the pins the renderer loads at startup; the kit is registered, then verified on demand (R013.1)`.
 - `CITY-WORLD-R048.8.1`: proof — `tests/engine/worldgen.test.ts::keeps a point off the real carriageway and lets one through where the chord ran`.

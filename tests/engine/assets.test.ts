@@ -1,12 +1,12 @@
 /**
  * @file assets.test.ts
- * @description Pinned asset verification (CITY-PACKAGE-R003.3/R016): the
+ * @description Pinned asset verification (CITY-KIT-R007/R016): the
  * lockfile is parsed by its Zod schema, every pinned file is verified
  * byte-for-byte (byte count + SHA-256) against the real files under
  * `public/city-assets/`, the pinned byte cache serves one fetch per pin,
  * and the total asset weight stays under the 5 MB budget.
  */
-// spec: CITY-PACKAGE-R003.3, OVERSTORY-CITY-R016
+// spec: CITY-KIT-R007, OVERSTORY-CITY-R016
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

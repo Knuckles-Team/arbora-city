@@ -48,7 +48,7 @@ The draft sets **66 reusable exterior module families** as the launch target. On
 
 Shared recipes must assemble a rowhouse, detached home, apartment, hotel, office tower, garage and fuel station. Add civic hall, clinic, security station, grocer, bakery/café and waterfront pavilion recipes. The fuel station needs a distinct canopy, pump islands, sign, forecourt, convenience shop and curb-cut connection. Declare these as subassemblies of the architecture, furnishing and marking families. The emergency kit must compose both patrol and ambulance variants. The park recipe must support a play area and court. Marine extensions have their own registry entries outside the 66-family target. Cover cargo, fishing, yacht, kayak, personal watercraft and water-sports markers.
 
-## Extension catalog (2026-11-23 scope expansion)
+## Extension catalog
 
 The launch catalog is a floor, not a cap. The extension catalog below is open: families are added as the city's districts, infrastructure and transport need them, and every family passes the same authoring protocol, budgets and review gates as the launch families (R-G7, R-G10). Family IDs reuse the existing category namespaces; **covered** marks a launch-catalog family that already satisfies an extended request.
 
