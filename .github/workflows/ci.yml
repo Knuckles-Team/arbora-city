@@ -13,6 +13,9 @@ permissions:
 
 jobs:
   npm:
+    permissions:
+      contents: read
+      id-token: write
     uses: Knuckles-Team/pipelines/.github/workflows/npm_pipeline.yml@main
     with:
       node-version: '22'
