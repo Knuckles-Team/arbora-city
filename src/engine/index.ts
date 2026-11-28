@@ -1,0 +1,22 @@
+/**
+ * @file index.ts
+ * @description The public entry of `arbora-city/engine` (CITY-PACKAGE-R001.4).
+ * A host mounts the city with one call and drives it through the handle.
+ */
+import './city.css'
+import { createCityRuntime, type CityHandle, type MountOptions } from './core/runtime'
+
+export type { CityAction } from './core/actions'
+export type {
+  CityHandle,
+  CityQuality,
+  CitySnapshot,
+  ConfirmRequest,
+  MountOptions,
+  PerfSample,
+} from './core/runtime'
+
+/** Mount one city into `container`. The handle's `dispose()` frees every resource. */
+export function mountCity(container: HTMLElement, options: MountOptions): CityHandle {
+  return createCityRuntime(container, options)
+}

@@ -1,0 +1,74 @@
+/**
+ * @file actions.ts
+ * @description `CityAction`: every void method of the `CityActions` seam as a
+ * tagged object, so a host drives the city through one `dispatch` call
+ * (CITY-PACKAGE-R001.4). The two query methods, `npcDialogue` and `npcNearby`,
+ * return values and stay on the seam only.
+ */
+import type { ActivityMode } from './sim'
+import type { LayoutEdit } from './layoutEdit'
+import type { CityActions, SelectionHit } from './types'
+
+export type CityAction =
+  | { type: 'dispatch' }
+  | { type: 'onboard'; connectorId: string }
+  | { type: 'focus'; x: number; z: number }
+  | { type: 'overview' }
+  | { type: 'setSelected'; hit: SelectionHit | null }
+  | { type: 'speed'; value: number }
+  | { type: 'setActivity'; mode: ActivityMode }
+  | { type: 'setView'; view: '3d' | '2d' }
+  | { type: 'scrub'; offsetS: number }
+  | { type: 'setAudio'; on: boolean }
+  | { type: 'enterBuilding'; buildingId: string }
+  | { type: 'exitInterior' }
+  | { type: 'startTour' }
+  | { type: 'layoutEdit'; edit: LayoutEdit }
+  | { type: 'toggleFirstPerson' }
+  | { type: 'openDialogue'; npcId: string }
+  | { type: 'sendDialogue'; npcId: string; message: string }
+  | { type: 'closeDialogue' }
+  | { type: 'confirm'; planRef: string }
+
+/** Apply one action through the seam. `confirm` is handled by the runtime, not the seam. */
+export function applyAction(actions: CityActions, action: Exclude<CityAction, { type: 'confirm' }>): void {
+  switch (action.type) {
+    case 'dispatch':
+      return actions.dispatch()
+    case 'onboard':
+      return actions.onboard(action.connectorId)
+    case 'focus':
+      return actions.focus(action.x, action.z)
+    case 'overview':
+      return actions.overview()
+    case 'setSelected':
+      return actions.setSelected(action.hit)
+    case 'speed':
+      return actions.speed(action.value)
+    case 'setActivity':
+      return actions.setActivity(action.mode)
+    case 'setView':
+      return actions.setView(action.view)
+    case 'scrub':
+      return actions.scrub(action.offsetS)
+    case 'setAudio':
+      return actions.setAudio(action.on)
+    case 'enterBuilding':
+      return actions.enterBuilding(action.buildingId)
+    case 'exitInterior':
+      return actions.exitInterior()
+    case 'startTour':
+      return actions.startTour()
+    case 'layoutEdit':
+      void actions.layoutEdit(action.edit)
+      return
+    case 'toggleFirstPerson':
+      return actions.toggleFirstPerson()
+    case 'openDialogue':
+      return actions.openDialogue(action.npcId)
+    case 'sendDialogue':
+      return actions.sendDialogue(action.npcId, action.message)
+    case 'closeDialogue':
+      return actions.closeDialogue()
+  }
+}
