@@ -13,3 +13,23 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T007 [US2] CITY-PERF-R007 Implement and bind the test for The performance HUD.
 - [ ] T008 [US2] CITY-PERF-R009 Implement and bind the test for Leak monitoring.
 - [ ] T009 [US1] CITY-PERF-R008 Implement and bind the test for Deterministic CI budgets.
+- [ ] T010 [US2] CITY-PERF-R010.1 Implement and bind the test for Per-pass millisecond budgets.
+- [ ] T011 [US2] CITY-PERF-R010.2 Implement and bind the test for Cascaded shadows with distance limits.
+- [ ] T012 [US2] CITY-PERF-R010.3 Implement and bind the test for GPU frame time comes from timestamp queries.
+- [ ] T013 [US2] CITY-PERF-R010.4 Implement and bind the test for Memory budgets per tier.
+- [ ] T014 [US2] CITY-PERF-R010.5 Implement and bind the test for Wiring: the render loop times every pass.
+- [ ] T015 [US2] CITY-PERF-R010.6 Implement and bind the test for Hot-path proof: pass budgets hold on the GPU runner.
+- [ ] T016 [US1] CITY-PERF-R010 Prove the rollup through its child rows: Each render pass has a budget, measured on the GPU (rollup).
+- [ ] T017 [US2] CITY-PERF-R011.1 Implement and bind the test for The HUD shows a pass breakdown.
+- [ ] T018 [US2] CITY-PERF-R011.2 Implement and bind the test for Frame capture to a file.
+- [ ] T019 [US2] CITY-PERF-R011.3 Implement and bind the test for Scene churn leaks nothing.
+- [ ] T020 [US2] CITY-PERF-R011.4 Implement and bind the test for Wiring: debug tools load only when asked.
+- [ ] T021 [US2] CITY-PERF-R011.5 Implement and bind the test for Hot-path proof: capture a frame and churn without leaks.
+- [ ] T022 [US1] CITY-PERF-R011 Prove the rollup through its child rows: Debug tooling shows passes, captures frames and finds leaks (rollup).
+- [ ] T023 [US1] CITY-PERF-R012.1 Implement and bind the test for Seeded island terrain.
+- [ ] T024 [US1] CITY-PERF-R012.2 Implement and bind the test for A worker generation queue.
+- [ ] T025 [US1] CITY-PERF-R012.3 Implement and bind the test for Far-field impostors.
+- [ ] T026 [US1] CITY-PERF-R012.4 Implement and bind the test for Far terrain rings.
+- [ ] T027 [US1] CITY-PERF-R012.5 Implement and bind the test for Wiring: chunks come from the queue.
+- [ ] T028 [US1] CITY-PERF-R012.6 Implement and bind the test for Hot-path proof: fly across the island within budget.
+- [ ] T029 [US1] CITY-PERF-R012 Prove the rollup through its child rows: The city is a large island streamed in chunks (rollup).

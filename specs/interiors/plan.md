@@ -27,6 +27,10 @@ Templates are data. `generateInterior` lays out rooms from a template and seed; 
 - R-V Budgets are gates: pass. Each budget names its test.
 - R-VI Every lifecycle is an explicit machine: pass. Each lifecycle row names its machine, edges and edge test.
 - R-VII Original identity: pass. Every asset comes from a kit script in this repository.
+- R-VIII No combat: pass. No row adds an action.
+- R-IX The city never decides; Arbora authorizes: pass. Interior props show data and write nothing.
+- R-X Demo is never a fallback: pass. No row changes the source.
+- R-XI The simulation is deterministic: pass. Interiors generate from the seed and the building id.
 
 ## Project Structure
 

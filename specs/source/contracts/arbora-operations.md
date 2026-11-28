@@ -8,10 +8,20 @@ Provider: arbora ARBORA-OPS-R915.1
 Provider: arbora ARBORA-OPS-R916.1
 Provider: arbora ARBORA-OPS-R960
 Provider: arbora ARBORA-OPS-R961
+Provider: arbora ARBORA-OPS-R915.2
+Provider: arbora ARBORA-OPS-R007.3
+Provider: arbora ARBORA-FLEET-R015
+Provider: arbora ARBORA-OPS-R918.1
+Provider: arbora ARBORA-OPS-R918.3
+Provider: arbora ARBORA-IDENTITY-R019.7
+Provider: arbora ARBORA-OPS-R022.2.3
+Provider: arbora ARBORA-OPS-R962
 Consumer: arbora-city CITY-SOURCE-R001.3
 Consumer: arbora-city CITY-SOURCE-R002
 Consumer: arbora-city CITY-SOURCE-R004
 Consumer: arbora-city CITY-SOURCE-R007
+Consumer: arbora-city CITY-SOURCE-R007.1
+Consumer: arbora-city CITY-SOURCE-R010
 
 ## Wire shape
 
@@ -21,7 +31,11 @@ The source calls `transport.invoke(op, params)`; the host forwards it to Arbora 
 - `events.list` `{ kinds?: [kind], after_seq?: int, limit?: 1..500 = 200 }` -> `{ events: [{ seq, kind, at, subject?, state?, refusal?, attrs }], next_after_seq }` (`ARBORA-OPS-R960`). Kinds: `admission`, `release_gate`, `ci_gate`, `alert`, `security_audit`, `remediation`, `evolution_proposal`, `a2a_handoff`, `sandbox`, `query`, `decision`.
 - `fleet.city.activity` entries gain `tool`, `server`, `outcome` (`ok` | `refused` | `error`), `duration_ms` and `sandboxed` (`ARBORA-OPS-R916.1`).
 - `inventory.machines.list` `{ limit?: 1..500 = 200, after?: string }` -> `{ machines: [{ id, name, lifecycle, parts: [{ kind, model? }], observations: { disk_used_fraction?, fan_rpm?: [number], temperature_c?, load_1m?, observed_at } }], next? }` (`ARBORA-OPS-R961`).
-- `fleet.city.presence` `{}` -> `{ revision, interval_s, people: [{ id, x, y, heading, at }] }`; `fleet.city.presence.heartbeat` `{ expected_revision, x, y, heading }` (`ARBORA-OPS-R915.1`).
+- `fleet.city.presence` `{}` -> `{ revision, interval_s, fresh, entities: [{ id, kind, x, y, heading, activity_state, target_ref, observed_at, expires_at?, self }] }`; `fleet.city.presence.heartbeat` `{ expected_revision, x, y, heading, activity_state, target_ref }` (`ARBORA-OPS-R915.1`, `ARBORA-OPS-R915.2`). `activity_state` is one of `walking`, `driving`, `flying`, `sailing` and `inside`.
+- Any write accepts the request control `require_plan: true`: the reply is a preview with `plan_ref`; a read refuses `INVALID_ARGUMENT` (`ARBORA-OPS-R007.3`).
+- `fleet.catalog.list` `{ servers: [server], kinds: ['tool'], limit, cursor? }` -> `{ items: [{ id, kind, name, description, server, group, input_schema, schema_fingerprint }], next_cursor? }`; `fleet.call` `{ server, tool, arguments }` -> the tool result (`ARBORA-FLEET-R015`).
+- `approvals.list` `{ state?, gate_class?, approver_role? }` and `approvals.get` `{ id }` -> items `{ id, op, plan_digest, proposer, gate_class, state, expires_at, preview, params }` (`ARBORA-OPS-R918.1`); `approvals.decide` `{ id, decision: 'granted' | 'denied', plan_digest, reason }` (`ARBORA-OPS-R918.3`, `ARBORA-IDENTITY-R019.7`).
+- `evolution.proposals.list` `{ limit?, cursor? }` -> `{ items: [{ id, state, digest }], next_cursor? }` (`ARBORA-OPS-R022.2.3`); `evolution.proposals.decide` `{ proposal_id, decision: 'approve' | 'veto', proposal_digest, reason }` (`ARBORA-OPS-R962`).
 - `fleet.city.layout` returns `{ version, districts, buildings, stale_overrides }` (`ARBORA-FLEET-R084`); `fleet.city.edit_layer.get` and `.put` read and write the tenant's road and zone edits with `base_version` (`ARBORA-FLEET-R087`).
 - `fleet.city.rules` returns the tenant `registry` merged by `CITY-MAPPING-R001.2` (`ARBORA-FLEET-R088`).
 
@@ -34,6 +48,9 @@ Writes return a plan first: `{ plan_ref, summary, expires_at }`; the confirm cal
 - `REVISION_CONFLICT`: the heartbeat revision is stale; the source rereads and retries once.
 - `RATE_LIMITED`: the source drops the heartbeat.
 - `PLAN_EXPIRED`, `PLAN_CONSUMED`: the confirm is refused; the host shows the code.
+- `SELF_APPROVAL`, `PLAN_MISMATCH`, `ALREADY_DECIDED`, `NOT_FOUND`: an approval or proposal decision is refused; the panel shows the code.
+- `TRANSITION_REFUSED`: the proposal is not under review.
+- `INVALID_ARGUMENT`: `require_plan` was sent on a read.
 
 ## Authoritative types
 

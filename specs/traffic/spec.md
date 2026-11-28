@@ -51,11 +51,13 @@ A viewer sees citizens walk to a bus stop and ride when that is faster.
 - **FR-003**: Watertight lane-matched junctions, grade separation and control. Rows: `CITY-TRAFFIC-R003`, `CITY-TRAFFIC-R004`, `CITY-TRAFFIC-R005`.
 - **FR-004**: Lane-following vehicles with real congestion and no jumps. Rows: `CITY-TRAFFIC-R006`.
 - **FR-005**: Multimodal trip planning. Rows: `CITY-TRAFFIC-R007`.
+- **FR-006**: Pedestrians walk a navmesh with hierarchical routing, crowd avoidance and event-driven schedules. Rows: `CITY-TRAFFIC-R008.1`, `CITY-TRAFFIC-R008.2`, `CITY-TRAFFIC-R008.3`, `CITY-TRAFFIC-R008.4`, `CITY-TRAFFIC-R008.5`, `CITY-TRAFFIC-R008.6`.
 
 ## Success Criteria
 
 - **SC-001**: Zero tick displacements exceed the speed bound in the 300 s run. Rows: `CITY-TRAFFIC-R006`.
 - **SC-002**: Zero open boundary edges at any junction. Rows: `CITY-TRAFFIC-R003`.
+- **SC-003**: No two crowd agents closer than 0.6 m. Rows: `CITY-TRAFFIC-R008.3`.
 
 ## Assumptions
 

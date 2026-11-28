@@ -2,7 +2,7 @@
 
 This repository inherits the [organization constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md) version 1.13.1. Every article of that constitution applies here. This file adds only the rules and limits of this repository.
 
-**Inherits**: organization constitution v1.13.1 | **Version**: 1.0.0 | **Ratified**: 2026-11-28 | **Last amended**: 2026-11-28
+**Inherits**: organization constitution v1.13.1 | **Version**: 1.1.0 | **Ratified**: 2026-11-28 | **Last amended**: 2026-11-28
 
 ## Organization standards
 
@@ -68,6 +68,38 @@ The art direction, names, audio and assets are our own. Every kit asset comes fr
 
 **Plan check:** Is every new asset produced by a kit script in this repository?
 
+### R-VIII. No combat
+
+The city represents the Arbora harness. It has no weapon, no attack, no health of a person and no action that harms another entity. Alerts and incidents show the system's state, never a score against the player.
+
+**Enforced by:** `tests/engine/control/noCombat.test.ts::no_action_harms_an_entity` (`CITY-CONTROL-R001.3`).
+
+**Plan check:** Does the change add an action, state or asset whose purpose is to harm an entity?
+
+### R-IX. The city never decides; Arbora authorizes
+
+Every write from the city is an Arbora operation under the signed-in user. It previews first, shows a confirm dialog, and runs only with the returned plan. The city holds no policy, no credential and no approval rule.
+
+**Enforced by:** `tests/engine/control/authorize.test.ts::every_write_previews_and_confirms_through_the_source` (`CITY-CONTROL-R001.3`).
+
+**Plan check:** Does every new write pass through the control action machine and a listed operation?
+
+### R-X. Demo is never a fallback
+
+The demo source runs only when the host injects no transport or asks for it. A failed live read degrades the live city and never swaps in demo data.
+
+**Enforced by:** `tests/source/connection.test.ts::every_edge_and_every_illegal_pair` (`CITY-SOURCE-R003`).
+
+**Plan check:** Does a failure path keep the live source and show the refusal?
+
+### R-XI. The simulation is deterministic
+
+The simulation steps on a fixed tick from a seed and a recorded input log. It reads no wall clock and no unseeded random value. The same seed and log give the same state digest.
+
+**Enforced by:** `tests/engine/runtime/replay.test.ts::seed_and_log_reproduce_every_digest` (`CITY-RUNTIME-R002.2`) and the `simDeterminism` lint block (`CITY-RUNTIME-R002.1`).
+
+**Plan check:** Does the change read a clock or a random source inside a simulation step?
+
 ## Repository limits
 
 | Limit | Value | Source |
@@ -75,5 +107,6 @@ The art direction, names, audio and assets are our own. Every kit asset comes fr
 | Draw calls at the reference camera | 300 or fewer | `src/engine/core/budgets.ts` |
 | Frame time at the reference camera, integrated graphics | 8.3 ms or less (120 frames per second) | `src/engine/core/budgets.ts` |
 | Heap growth after a 10-minute soak | 16 MB or less | `src/engine/core/budgets.ts` |
+| Simulation tick | 20 Hz (50 ms), 3 physics substeps per tick | `src/engine/runtime/constants.ts` |
 
 Amend this file in a reviewed change. State the impact in the pull request. When the organization constitution changes its version, update the **Inherits** line in the same change.

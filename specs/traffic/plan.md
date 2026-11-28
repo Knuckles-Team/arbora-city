@@ -27,6 +27,10 @@ One class table drives geometry, control and flow. The flow step runs each frame
 - R-V Budgets are gates: pass. Each budget names its test.
 - R-VI Every lifecycle is an explicit machine: pass. Each lifecycle row names its machine, edges and edge test.
 - R-VII Original identity: pass. Every asset comes from a kit script in this repository.
+- R-VIII No combat: pass. No row adds an action.
+- R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
+- R-X Demo is never a fallback: pass. The demo timetable runs only under the demo source.
+- R-XI The simulation is deterministic: pass. Crowds sort neighbours by distance, then id; schedules are seeded.
 
 ## Project Structure
 
@@ -38,26 +42,31 @@ src/engine/core/interchanges.ts   (new)
 src/engine/core/junctionControl.ts (new)
 src/engine/core/traffic.ts        (moved)
 src/engine/core/transit.ts        (new)
+src/engine/core/navmesh.ts        (new)
+src/engine/core/hierRoute.ts      (new)
+src/engine/core/crowd.ts          (new)
+src/engine/core/citizenSchedule.ts (new)
+e2e/crowd.browser.ts              (new)
 tests/engine/traffic/             (new)
 ```
 
 ## Phase 0: Research
 
-No unknowns. The car-following constants follow a standard intelligent driver model.
+No unknowns. The car-following constants follow a standard intelligent driver model. Crowd avoidance uses reciprocal velocity obstacles, and routing uses A* on a two-level graph; both are textbook methods with fixed constants in the rows.
 
 ## Phase 1: Design
 
 1. **Owner.** This repository.
 2. **Cohesion.** Class table, geometry and control change together; flow and transit change with the class table only.
 3. **Dependency direction.** Flow depends on the network; the network depends on the class table.
-4. **Interface depth.** `buildRoadNetwork`, `stepTraffic` and `planTrip`. Callers: `deriveCity` and the frame loop.
+4. **Interface depth.** `buildRoadNetwork`, `stepTraffic`, `planTrip`, `hierRoute.find` and `stepCrowd`. Callers: `deriveCity` and `step`; `hierRoute.find` has two call sites: `planTrip` and the mission route of `CITY-CONTROL-R003.1`.
 5. **Special cases.** Every class uses the same junction builder and flow rule.
-6. **State.** none: vehicles have no lifecycle beyond spawn and sink; occupancy is `CITY-AVATAR-R005`.
-7. **Environment.** Environment. The host injects the transport and the kit base URL; the tier, seed and poll interval are `MountOptions` fields with stated defaults. No environment variable exists.
+6. **State.** `CitizenScheduleMachine` (`R008.4`, 5 states, 6 edges). Vehicles have no lifecycle beyond spawn and sink; occupancy is `CITY-AVATAR-R005`.
+7. **Environment.** The host injects the transport and the kit base URL; the tier, seed and poll interval are `MountOptions` fields with stated defaults. No environment variable exists.
 
 ## Phase 2: Task approach
 
-Class table first, then assignment, junctions, interchanges, control, flow and transit.
+Class table first, then assignment, junctions, interchanges, control, flow and transit. Then the navmesh, hierarchical routing, crowds and schedules.
 
 ## Complexity Tracking
 
@@ -65,11 +74,11 @@ none
 
 ## Build contract
 
-Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors, including the network-free rule), `pnpm test`, `pnpm run build`, `pipelines-hook spec-standard`. Organization limits apply to complexity and duplication through the shared npm lane (`PIPE-RELEASE-R033`).
+Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors, including the network-free rule), `pnpm test`, `pnpm run build`, `pnpm run test:e2e -- crowd`, `pipelines-hook spec-standard`. Organization limits apply to complexity and duplication through the shared npm lane (`PIPE-RELEASE-R033`).
 
 ## Production caller chain
 
-`deriveCity` -> `buildRoadNetwork` -> `assignRoadClasses`, `buildJunction`, `gradeSeparate`, `controlFor`. Frame loop -> `stepTraffic` -> `planTrip`.
+`deriveCity` -> `buildRoadNetwork` -> `assignRoadClasses`, `buildJunction`, `gradeSeparate`, `controlFor`. The sim worker -> `step` (`src/engine/runtime/step.ts`) -> `stepTraffic`; `applyEvent` -> `schedule.send` -> `planTrip` -> `hierRoute.find` -> `stepCrowd`. `genQueue` -> `buildNavmesh`.
 
 ## Cross-repo seams
 

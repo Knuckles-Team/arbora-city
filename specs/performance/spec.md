@@ -48,12 +48,17 @@ A maintainer opens the HUD to see draw calls, triangles and heap.
 - **FR-002**: Chunks stream with tier radii and LOD distances. Rows: `CITY-PERF-R003`, `CITY-PERF-R004`.
 - **FR-003**: World generation runs in a worker; lighting is baked with tiers. Rows: `CITY-PERF-R005`, `CITY-PERF-R006`.
 - **FR-004**: A HUD, CI budgets and a leak monitor. Rows: `CITY-PERF-R007`, `CITY-PERF-R008`, `CITY-PERF-R009`.
+- **FR-005**: Each render pass has a GPU-timed budget, with cascaded shadows and memory budgets per tier. Rows: `CITY-PERF-R010.1`, `CITY-PERF-R010.2`, `CITY-PERF-R010.3`, `CITY-PERF-R010.4`, `CITY-PERF-R010.5`, `CITY-PERF-R010.6`.
+- **FR-006**: Debug tooling breaks down passes, captures frames and proves churn leaks nothing. Rows: `CITY-PERF-R011.1`, `CITY-PERF-R011.2`, `CITY-PERF-R011.3`, `CITY-PERF-R011.4`, `CITY-PERF-R011.5`.
+- **FR-007**: The city is an 8 km island of seeded terrain, streamed through a worker queue with far impostors. Rows: `CITY-PERF-R012.1`, `CITY-PERF-R012.2`, `CITY-PERF-R012.3`, `CITY-PERF-R012.4`, `CITY-PERF-R012.5`, `CITY-PERF-R012.6`.
 
 ## Success Criteria
 
 - **SC-001**: At or under 300 draw calls at each reference camera. Rows: `CITY-PERF-R008`.
 - **SC-002**: At or under 16 MB heap growth after a 10-minute soak. Rows: `CITY-PERF-R008`.
 - **SC-003**: p50 frame time at or under 8.3 ms on the GPU runner. Rows: `CITY-PERF-R008`.
+- **SC-004**: Every pass p50 within 110% of its budget on the GPU runner. Rows: `CITY-PERF-R010.6`.
+- **SC-005**: Scene churn returns geometry and texture counts to baseline. Rows: `CITY-PERF-R011.3`.
 
 ## Assumptions
 

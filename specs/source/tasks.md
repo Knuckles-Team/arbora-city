@@ -16,3 +16,11 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T010 [US4] CITY-SOURCE-R007 Implement and bind the test for Presence polls the snapshot and publishes a flat heartbeat.
 - [ ] T011 [US4] CITY-SOURCE-R008 Implement and bind the test for Writes preview first and confirm through the handle.
 - [ ] T012 [US1] CITY-SOURCE-R009 Implement and bind the test for Dispatch from the city starts a real run.
+- [ ] T013 [US4] CITY-SOURCE-R007.1 Implement and bind the test for The heartbeat carries activity, and the snapshot marks the caller.
+- [ ] T014 [US4] CITY-SOURCE-R010.1 Implement and bind the test for The interface gains control methods.
+- [ ] T015 [US4] CITY-SOURCE-R010.2 Implement and bind the test for Each control method maps to one listed operation.
+- [ ] T016 [US4] CITY-SOURCE-R010.3 Implement and bind the test for Every control write asks Arbora for a plan.
+- [ ] T017 [US3] CITY-SOURCE-R010.4 Implement and bind the test for The demo source refuses control.
+- [ ] T018 [US4] CITY-SOURCE-R010.5 Implement and bind the test for Wiring: the runtime exposes the control capability to the controller.
+- [ ] T019 [US4] CITY-SOURCE-R010.6 Implement and bind the test for Hot-path proof: control writes preview, then execute.
+- [ ] T020 [US1] CITY-SOURCE-R010 Prove the rollup through its child rows: The source carries control writes through the plan flow (rollup).

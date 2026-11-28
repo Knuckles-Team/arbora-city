@@ -12,3 +12,8 @@ Each directory follows the [spec standard](https://github.com/Knuckles-Team/pipe
 | [performance](performance/spec.md) | `CITY-PERF` | The 120 frames per second budget and its techniques |
 | [avatar](avatar/spec.md) | `CITY-AVATAR` | Avatar modes, walking, vehicles and input |
 | [interiors](interiors/spec.md) | `CITY-INTERIORS` | The interior kit, templates, look rules and entry |
+| [runtime](runtime/spec.md) | `CITY-RUNTIME` | The fixed-tick simulation worker, snapshot transport, interpolation, replay, clock and saves |
+| [render](render/spec.md) | `CITY-RENDER` | The renderer backends, node materials, sky, light cycle, weather, water, night lights and photo mode |
+| [control](control/spec.md) | `CITY-CONTROL` | The city as a control surface: preview, confirm and run through Arbora; missions and the alert level |
+| [audio](audio/spec.md) | `CITY-AUDIO` | Spatial, synthesized city sound: beds, engines, sirens and interface cues |
+| [accessibility](accessibility/spec.md) | `CITY-ACCESS` | Reduced motion, non-colour encodings, captions, screen-reader text and keyboard reach |

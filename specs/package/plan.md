@@ -27,6 +27,10 @@ The package splits into `src/engine`, `src/source`, `src/embed` and `src/bin`. T
 - R-V Budgets are gates: pass. Each budget names its test.
 - R-VI Every lifecycle is an explicit machine: pass. Each lifecycle row names its machine, edges and edge test.
 - R-VII Original identity: pass. Every asset comes from a kit script in this repository.
+- R-VIII No combat: pass. No row adds an action.
+- R-IX The city never decides; Arbora authorizes: pass. The mount API carries actions to the source; it decides none.
+- R-X Demo is never a fallback: pass. The embed picks the demo source only with no transport or `?source=demo`.
+- R-XI The simulation is deterministic: pass. No row adds simulation state.
 
 ## Project Structure
 
@@ -91,6 +95,12 @@ The move keeps every `OVERSTORY-CITY` row as `CITY-WORLD-R<n>` except the rows b
 | `OVERSTORY-CITY-R063` | `CITY-KIT-R007` |
 | `OVERSTORY-CITY-R095`, `R107` | `CITY-TRAFFIC-R007` |
 | `OVERSTORY-CITY-R104`, `R105` | `CITY-TRAFFIC-R006` |
+| `OVERSTORY-CITY-R009` | `CITY-RENDER-R002.2` |
+| `OVERSTORY-CITY-R012` | `CITY-RUNTIME-R002.3` |
+| `OVERSTORY-CITY-R027` | `CITY-ACCESS-R001.5` |
+| `OVERSTORY-CITY-R029` | `CITY-RUNTIME-R002.2` |
+| `OVERSTORY-CITY-R041` | `CITY-RENDER-R001` |
+| `OVERSTORY-CITY-R042` | `CITY-AUDIO-R001` |
 
 The economy rows `R069` to `R116` move to `CITY-WORLD` unchanged in meaning. In live mode their effects carry the provenance `demo`, because no platform fact drives them.
 

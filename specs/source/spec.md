@@ -67,12 +67,15 @@ A signed-in operator walks the city and saves layout edits. Their presence and e
 - **FR-007**: The demo source labels every element. Rows: `CITY-SOURCE-R006`.
 - **FR-008**: Presence polls at the served interval and publishes a flat fenced heartbeat. Rows: `CITY-SOURCE-R007`.
 - **FR-009**: Writes preview first and confirm through the handle; dispatch starts a real run. Rows: `CITY-SOURCE-R008`, `CITY-SOURCE-R009`.
+- **FR-010**: The heartbeat carries the avatar's activity and the snapshot marks the caller. Rows: `CITY-SOURCE-R007.1`.
+- **FR-011**: The source reads tools, approvals and proposals and writes tool calls and decisions, each under a requested plan. Rows: `CITY-SOURCE-R010.1`, `CITY-SOURCE-R010.2`, `CITY-SOURCE-R010.3`, `CITY-SOURCE-R010.4`, `CITY-SOURCE-R010.5`, `CITY-SOURCE-R010.6`.
 
 ## Success Criteria
 
 - **SC-001**: With zero events for 60 s, zero characters move in live mode. Rows: `CITY-SOURCE-R004`.
 - **SC-002**: The recorded operation set equals `operations.json` exactly. Rows: `CITY-SOURCE-R001.3`.
 - **SC-003**: Every illegal connection pair is refused. Rows: `CITY-SOURCE-R003`.
+- **SC-004**: Zero control writes complete in one call. Rows: `CITY-SOURCE-R010.3`.
 
 ## Assumptions
 

@@ -43,6 +43,9 @@ A host tool or a gamepad drives the same paths as the keyboard.
 
 - A transition request during a tween queues.
 - A gamepad disconnect falls back to keyboard.
+- A refused pointer lock falls back to drag look.
+- A key already bound refuses `BINDING_CONFLICT`.
+- The caller's own presence entity never draws as a remote avatar.
 
 ## Requirements
 
@@ -50,11 +53,17 @@ A host tool or a gamepad drives the same paths as the keyboard.
 - **FR-002**: Walking and vehicles obey their numbers and media. Rows: `CITY-AVATAR-R003`, `CITY-AVATAR-R004`.
 - **FR-003**: Vehicle occupancy is an explicit machine; data vehicles refuse entry. Rows: `CITY-AVATAR-R005`.
 - **FR-004**: All inputs and host actions share one path; position publishes as presence. Rows: `CITY-AVATAR-R006`, `CITY-AVATAR-R007`, `CITY-AVATAR-R008`.
+- **FR-005**: A bounded kinematic physics layer moves people, cars, boats and aircraft and fires triggers. Rows: `CITY-AVATAR-R009.1`, `CITY-AVATAR-R009.2`, `CITY-AVATAR-R009.3`, `CITY-AVATAR-R009.4`, `CITY-AVATAR-R009.5`, `CITY-AVATAR-R009.6`, `CITY-AVATAR-R009.7`, `CITY-AVATAR-R009.8`.
+- **FR-006**: Camera modes cover planning, street, chase, cockpit and cinematic views. Rows: `CITY-AVATAR-R010.1`, `CITY-AVATAR-R010.2`, `CITY-AVATAR-R010.3`, `CITY-AVATAR-R010.4`, `CITY-AVATAR-R010.5`, `CITY-AVATAR-R010.6`.
+- **FR-007**: Other people's avatars and vehicles appear at a bounded rate. Rows: `CITY-AVATAR-R011.1`, `CITY-AVATAR-R011.2`, `CITY-AVATAR-R011.3`.
+- **FR-008**: Pointer lock and a full rebinding table. Rows: `CITY-AVATAR-R012`, `CITY-AVATAR-R013`.
 
 ## Success Criteria
 
 - **SC-001**: Every illegal mode pair is refused. Rows: `CITY-AVATAR-R001`.
 - **SC-002**: No camera jump above the tween bound. Rows: `CITY-AVATAR-R002`.
+- **SC-003**: The avatar never passes through a building box. Rows: `CITY-AVATAR-R009.8`.
+- **SC-004**: No camera position inside a building box. Rows: `CITY-AVATAR-R010.6`.
 
 ## Assumptions
 

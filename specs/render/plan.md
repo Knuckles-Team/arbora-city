@@ -1,0 +1,85 @@
+# CITY-RENDER — Implementation plan
+
+Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
+
+## Summary
+
+`selectBackend` picks WebGPU or WebGL2 once, and one `WebGPURenderer` serves both. `materials.ts` builds node materials from the style file, so each material compiles for either backend. `frameEnvironment` updates sky, light cycle, weather, night lights and water each frame. Photo mode pauses the clock and saves a PNG.
+
+## Technical Context
+
+- **Language/Version**: TypeScript 6.0 (strict) on Node 22
+- **Primary Dependencies**: `three` 0.186 (peer) with `three/webgpu`, `three/tsl` and `three/addons`; dev: `vitest` 5, `@playwright/test` 1.64, `pixelmatch`
+- **Storage**: N/A
+- **Testing**: Vitest suites under `tests/engine/render/`; Playwright projects `webgpu` and `webgl2` running `e2e/render.browser.ts` and `e2e/photo.browser.ts`
+- **Target Platform**: Evergreen browsers with WebGPU or WebGL2, in a worker or on the main thread
+- **Project Type**: library (one npm package with subpath exports)
+- **Performance Goals**: the pass budgets of `CITY-PERF-R010.1`; sky, fog and environment under 0.3 ms; water under 0.8 ms
+- **Constraints**: no raw shader source; no planar or screen-space reflection; weather is scenery
+- **Scale/Scope**: 2 backends, about 10 material classes, 4 weather states, up to 1024 lights in view
+
+## Constitution Check
+
+- R-I The engine shows; the host fetches: pass. No row adds network code.
+- R-II The city is a projection of classes: pass. Materials come from material classes; weather and sky are scenery.
+- R-III Live and demo never mix unlabelled: pass. Demo photos carry the badge.
+- R-IV Generated assets are built, never committed: pass. Shaders are built from node code at run time.
+- R-V Budgets are gates: pass. Each pass has a budget in `CITY-PERF-R010.1`.
+- R-VI Every lifecycle is an explicit machine: pass. `WeatherMachine` and `PhotoModeMachine` have edge tests.
+- R-VII Original identity: pass. Colours come from the style file and the rows.
+- R-VIII No combat: pass. No row adds an action.
+- R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
+- R-X Demo is never a fallback: pass. A missing backend mounts the schematic, not demo data.
+- R-XI The simulation is deterministic: pass. The weather state lives in `SimState` and follows the seed.
+
+## Project Structure
+
+```text
+src/engine/render/backend.ts     (new)
+src/engine/render/materials.ts   (new)
+src/engine/render/scene.ts       (new)
+src/engine/render/sky.ts         (new)
+src/engine/render/lightCycle.ts  (new)
+src/engine/render/weather.ts     (new)
+src/engine/render/water.ts       (new)
+src/engine/render/nightLights.ts (new)
+src/engine/render/photo.ts       (new)
+src/engine/core/waves.ts         (new)
+playwright.config.ts             (new projects webgpu and webgl2)
+tests/engine/render/             (new)
+e2e/render.browser.ts, e2e/photo.browser.ts (new)
+```
+
+## Phase 0: Research
+
+No unknowns. The pinned `three` release provides one renderer with both backends and a node material system that emits WGSL and GLSL from one description, so no command interception layer and no shader language of our own is needed. The wave set and the light-cycle curve are starting defaults; a measurement on the reference camera replaces them.
+
+## Phase 1: Design
+
+1. **Owner.** This repository; `src/engine/render/` owns every rendering concern except budgets.
+2. **Cohesion.** Sky, light cycle and night lights change together with the clock; water changes with the wave table; photo mode changes alone.
+3. **Dependency direction.** Render modules depend on the style, the clock state and `three`; the simulation depends only on `waves.ts`, which depends on nothing.
+4. **Interface depth.** `selectBackend`, `createRenderer`, `buildScene`, `frameEnvironment` and `capturePhoto`. `buildScene` and `frameEnvironment` have two call sites: `src/engine/core/render3d.ts` and `src/engine/runtime/render.worker.ts`. `waveHeight` has two: `src/engine/render/water.ts` (the GPU parameters) and `src/engine/physics/boat.ts`.
+5. **Special cases.** Both backends run one renderer and one material set; the only backend branch is the light path in `nightLights.ts`, which the WebGL2 limit forces.
+6. **State.** `WeatherMachine` (`R002.3`, 4 states, 8 edges) and `PhotoModeMachine` (`R003.1`, 3 states, 4 edges).
+7. **Environment.** The backend override is the query `?renderer=`; no environment variable exists.
+
+## Phase 2: Task approach
+
+Backend and materials first, then the scene builder and its proof, then sky, light cycle, weather, water and night lights, then photo mode.
+
+## Complexity Tracking
+
+none
+
+## Build contract
+
+Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors, including the `nodeMaterialsOnly` block), `pnpm test`, `pnpm run build`, `pnpm run test:e2e -- --project=webgpu --project=webgl2 render photo`, `pipelines-hook spec-standard`. Organization limits apply to complexity and duplication through the shared npm lane (`PIPE-RELEASE-R033`). Backend parity is under 2% differing pixels at threshold 0.1.
+
+## Production caller chain
+
+`createCityRuntime` (`src/engine/core/runtime.ts`) -> `startRenderHost` (`src/engine/runtime/renderHost.ts`) -> `selectBackend` and `createRenderer` (`src/engine/render/backend.ts`) -> `buildScene` (`src/engine/render/scene.ts`) -> each frame `interpolateInto` then `frameEnvironment` -> `updateSky`, `applyLightCycle`, `renderWeather`, `updateNightLights`, the water uniform. `CityHandle.dispatch({ type: 'photoMode' })` -> `src/engine/core/actions.ts` -> `PhotoModeMachine` -> `capturePhoto`. Obsolete path deleted: the `new THREE.WebGLRenderer` call in `render3d.ts`.
+
+## Cross-repo seams
+
+none
