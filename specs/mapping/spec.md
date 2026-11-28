@@ -52,12 +52,14 @@ A tenant administrator overrides one role's form through the Arbora registry.
 - **FR-002**: A connector's role derives from its declared capabilities and superclass closure, never its name. Rows: `CITY-MAPPING-R001.3`, `CITY-MAPPING-R001.4`.
 - **FR-003**: Each platform capability has a named driver and encoding. Rows: `CITY-MAPPING-R002`.
 - **FR-004**: Each role names its form, anchors and priority. Rows: `CITY-MAPPING-R003`.
+- **FR-005**: A coverage manifest derives from the catalog, and the sandbox stack must stand one building per role. Rows: `CITY-MAPPING-R004.1`, `CITY-MAPPING-R004.2`, `CITY-MAPPING-R004.3`.
 
 ## Success Criteria
 
 - **SC-001**: Every fleet connector in the fixture resolves to the role in `data-model.md`. Rows: `CITY-MAPPING-R001.3`.
 - **SC-002**: Zero connector names appear in `src/engine/`. Rows: `CITY-MAPPING-R001.4`.
 - **SC-003**: Every scenery form is listed in the legend as scenery. Rows: `CITY-MAPPING-R002.26`.
+- **SC-004**: 35 of 35 roles resolve on the sandbox stack. Rows: `CITY-MAPPING-R004.3`.
 
 ## Assumptions
 

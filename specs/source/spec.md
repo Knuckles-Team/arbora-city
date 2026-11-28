@@ -69,6 +69,7 @@ A signed-in operator walks the city and saves layout edits. Their presence and e
 - **FR-009**: Writes preview first and confirm through the handle; dispatch starts a real run. Rows: `CITY-SOURCE-R008`, `CITY-SOURCE-R009`.
 - **FR-010**: The heartbeat carries the avatar's activity and the snapshot marks the caller. Rows: `CITY-SOURCE-R007.1`.
 - **FR-011**: The source reads tools, approvals and proposals and writes tool calls and decisions, each under a requested plan. Rows: `CITY-SOURCE-R010.1`, `CITY-SOURCE-R010.2`, `CITY-SOURCE-R010.3`, `CITY-SOURCE-R010.4`, `CITY-SOURCE-R010.5`, `CITY-SOURCE-R010.6`.
+- **FR-012**: A scenario script drives the demo source with timed events, and the bundled set covers every event kind and state. Rows: `CITY-SOURCE-R011.1`, `CITY-SOURCE-R011.2`, `CITY-SOURCE-R011.3`, `CITY-SOURCE-R011.4`, `CITY-SOURCE-R011.5`.
 
 ## Success Criteria
 
@@ -76,6 +77,7 @@ A signed-in operator walks the city and saves layout edits. Their presence and e
 - **SC-002**: The recorded operation set equals `operations.json` exactly. Rows: `CITY-SOURCE-R001.3`.
 - **SC-003**: Every illegal connection pair is refused. Rows: `CITY-SOURCE-R003`.
 - **SC-004**: Zero control writes complete in one call. Rows: `CITY-SOURCE-R010.3`.
+- **SC-005**: Zero event kinds or states of the mapping lack a bundled scenario step. Rows: `CITY-SOURCE-R011.3`.
 
 ## Assumptions
 

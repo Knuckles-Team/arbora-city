@@ -51,6 +51,7 @@ A maintainer opens the HUD to see draw calls, triangles and heap.
 - **FR-005**: Each render pass has a GPU-timed budget, with cascaded shadows and memory budgets per tier. Rows: `CITY-PERF-R010.1`, `CITY-PERF-R010.2`, `CITY-PERF-R010.3`, `CITY-PERF-R010.4`, `CITY-PERF-R010.5`, `CITY-PERF-R010.6`.
 - **FR-006**: Debug tooling breaks down passes, captures frames and proves churn leaks nothing. Rows: `CITY-PERF-R011.1`, `CITY-PERF-R011.2`, `CITY-PERF-R011.3`, `CITY-PERF-R011.4`, `CITY-PERF-R011.5`.
 - **FR-007**: The city is an 8 km island of seeded terrain, streamed through a worker queue with far impostors. Rows: `CITY-PERF-R012.1`, `CITY-PERF-R012.2`, `CITY-PERF-R012.3`, `CITY-PERF-R012.4`, `CITY-PERF-R012.5`, `CITY-PERF-R012.6`.
+- **FR-008**: The Debug section shows tick rate, worker lag, the event tail and the selected entity's mapping. Rows: `CITY-PERF-R011.6`, `CITY-PERF-R011.7`.
 
 ## Success Criteria
 

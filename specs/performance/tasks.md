@@ -33,3 +33,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T027 [US1] CITY-PERF-R012.5 Implement and bind the test for Wiring: chunks come from the queue.
 - [ ] T028 [US1] CITY-PERF-R012.6 Implement and bind the test for Hot-path proof: fly across the island within budget.
 - [ ] T029 [US1] CITY-PERF-R012 Prove the rollup through its child rows: The city is a large island streamed in chunks (rollup).
+- [ ] T030 [US3] CITY-PERF-R011.6 Implement and bind the test for The Debug section shows tick rate, worker lag, the event tail and the selected mapping.
+- [ ] T031 [US3] CITY-PERF-R011.7 Implement and bind the test for Hot-path proof: the Debug section shows live values for a selected building.
