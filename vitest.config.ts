@@ -16,6 +16,9 @@ export default defineConfig({
         },
       },
       {
+        test: { ...common, name: 'source', environment: 'node', include: ['tests/source/**/*.test.ts'] },
+      },
+      {
         test: { ...common, name: 'package', environment: 'node', include: ['tests/package/**/*.test.ts'], testTimeout: 120_000 },
       },
     ],
