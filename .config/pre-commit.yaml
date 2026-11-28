@@ -1,0 +1,44 @@
+# Commit runs the fast gates; push adds the spec, trailer and secret-field gates.
+# `scripts/bootstrap.sh` installs the hooks; hosted CI runs the same checks.
+# A local hook whose tool is missing prints `SKIPPED (<gate>): <reason>` and passes
+# locally, and fails closed (exit 2) when `CI` is set.
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+exclude: ^(pnpm-lock\.yaml)$
+repos:
+- repo: https://github.com/pre-commit/pre-commit-hooks
+  rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
+  hooks:
+  - id: check-added-large-files
+    args: ["--maxkb=2000"]
+  - id: check-yaml
+  - id: check-json
+  - id: check-merge-conflict
+  - id: detect-private-key
+  - id: trailing-whitespace
+  - id: end-of-file-fixer
+- repo: https://github.com/Knuckles-Team/pipelines
+  rev: main # sanctioned first-party exception
+  hooks:
+  - id: spec-standard
+    stages: [pre-commit, pre-push]
+  - id: spec-trailers
+    stages: [pre-push]
+  - id: ste-staged
+    stages: [pre-commit, pre-push]
+  - id: secret-fields
+    stages: [pre-push]
+- repo: local
+  hooks:
+  - id: typecheck
+    name: typecheck (tsc --noEmit)
+    entry: scripts/run-gate.sh typecheck pnpm run typecheck
+    language: system
+    pass_filenames: false
+    files: ^(src|tests|e2e)/|^(package\.json|tsconfig.*\.json|vite.*\.ts|vitest\.config\.ts|eslint\.config\.ts)$
+  - id: lint
+    name: lint (eslint, including the network-free rule)
+    entry: scripts/run-gate.sh lint pnpm run lint
+    language: system
+    pass_filenames: false
+    files: ^(src|tests|e2e)/|^(package\.json|eslint\.config\.ts)$
