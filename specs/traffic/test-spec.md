@@ -18,6 +18,7 @@ Governing spec: [spec.md](spec.md).
 | T-012 | `CITY-TRAFFIC-R008.4` | Unit | Drive each of the 25 state and event pairs; a run start and last-step event for one bound agent; 100 scenery citizens at seed 42. | `tests/engine/traffic/schedule.test.ts::every_edge_and_live_events_drive_agents`: 6 edges hold and 19 pairs raise; a run start sends its agent's citizen to the first building; a bound citizen never enters `Leisure`. |  |
 | T-013 | `CITY-TRAFFIC-R008.5` | Unit | One citizen at `Home` and one `Depart` event. | `tests/engine/traffic/wiring.test.ts::schedule_to_trip_to_crowd`: one `Depart` produces one trip whose walking legs move through `stepCrowd`. |  |
 | T-014 | `CITY-TRAFFIC-R008.6` | Browser | The demo at seed 42; one game morning at speed 4; samples at one controlled crossing. | `e2e/crowd.browser.ts::citizens_commute_and_avoid_each_other`: at least 80% of citizens reach `Working`; no two crowd agents overlap at the crossing. |  |
+| T-015 | `CITY-TRAFFIC-R003.1` | Unit | A fixture graph with a mixed-width 4-arm node and a 3-arm node with one curved arm. | `tests/engine/traffic/roadMesh.test.ts::junction_ring_shares_every_arm_end_edge_and_no_layer_overlaps`: every arm end-edge vertex is in the junction ring; insets are metres of arc length within 0.01 m; no same-layer overlap above 0.0001 m². |  |
 
 ## Negative and boundary cases
 

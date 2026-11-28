@@ -21,7 +21,7 @@ The forms consume the shapes listed in [the source contract](../../source/contra
 | `alert` | `firing`, `resolved` |
 | `security_audit` | `allow`, `warn`, `deny` |
 | `remediation` | `proposed`, `approved`, `applied`, `rejected`, `failed` |
-| `evolution_proposal` | `drafted`, `under_review`, `approved`, `vetoed`, `applied` |
+| `evolution_proposal` | `draft`, `evaluated`, `published`, `champion`, `retired` (the engine revision stages; `attrs.decision` is `approve` or `veto` after a review) |
 | `a2a_handoff` | `sent`, `accepted`, `completed`, `failed`, `rejected` |
 | `sandbox` | `started`, `finished` |
 | `query` | `ok`, `refused`, `error` |

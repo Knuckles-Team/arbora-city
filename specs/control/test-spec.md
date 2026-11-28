@@ -13,7 +13,7 @@ Governing spec: [spec.md](spec.md).
 | T-007 | `CITY-CONTROL-R002` | Unit | The fixture named by the test. | `e2e/control.browser.ts::approve_veto_and_proposal_decide_in_place`: the rollup holds when every child row holds. |  |
 | T-008 | `CITY-CONTROL-R002.1` | Unit | A tool fixture whose schema holds a string, an integer with bounds, a boolean, an enum, a string array, a 2-level object and a `password` field; a 10000-character result. | `tests/engine/control/toolBoard.test.ts::schema_form_secret_fields_and_truncated_result`: a fixture schema with each field kind builds the matching inputs; a `password` field is masked and absent from the log; a 10000-character result shows 4096 characters; `Run` sends one `tool` request. |  |
 | T-009 | `CITY-CONTROL-R002.2` | Unit | An `approvals.list` fixture with one `fleet.call` item, one other item and one item proposed by the caller. | `tests/engine/control/approvals.test.ts::items_stand_at_their_building_and_decide_with_the_digest`: a `fleet.call` item stands at its server's building and another at the city hall; the decide request carries the shown digest; an own item has no `Approve` button; an empty reason refuses before the source. |  |
-| T-010 | `CITY-CONTROL-R002.3` | Unit | An `evolution.proposals.list` fixture with one proposal in each state; the event arrives 2 s after `Done`. | `tests/engine/control/proposals.test.ts::only_under_review_proposals_are_decided_and_effects_wait_for_events`: only the `under_review` row shows buttons; the request carries the digest; no crane appears before the event. |  |
+| T-010 | `CITY-CONTROL-R002.3` | Unit | An `evolution.proposals.list` fixture with one proposal in each state; the event arrives 2 s after `Done`. | `tests/engine/control/proposals.test.ts::only_evaluated_proposals_are_decided_and_effects_wait_for_events`: only the `evaluated` row shows buttons; the request carries the digest; no crane appears before the event. |  |
 | T-011 | `CITY-CONTROL-R002.4` | Unit | One connector building reached by its door trigger and by the inspector; mounts with `capabilities.control` true and false. | `tests/engine/control/wiring.test.ts::triggers_and_inspector_open_the_same_panels`: the trigger and the inspector button open the same panel for one building; the loop starts only with `capabilities.control`. |  |
 | T-012 | `CITY-CONTROL-R002.5` | Browser | The stub transport with two pending approvals and one proposal under review. | `e2e/control.browser.ts::approve_veto_and_proposal_decide_in_place`: the stub records one granted and one denied decision with their digests, and one approved proposal; each sent a preview first. |  |
 | T-013 | `CITY-CONTROL-R003` | Unit | The fixture named by the test. | `e2e/control.browser.ts::follow_a_run_ride_along_and_see_the_alert_level`: the rollup holds when every child row holds. |  |
@@ -30,7 +30,7 @@ Governing spec: [spec.md](spec.md).
 - An expired countdown moves the request to `Expired` and sends no execute call.
 - Every demo action refuses `DEMO_NO_ACTIONS` with zero transport calls.
 - An approval with an empty reason refuses before the source; an own item shows no `Approve` button.
-- A proposal outside `under_review` shows no decision button.
+- A proposal outside stage `evaluated` shows no decision button.
 - Boarding from 4 m refuses; steering while riding changes nothing.
 - Every illegal action and mission pair raises its named error and leaves the state unchanged.
 
