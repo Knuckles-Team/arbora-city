@@ -15,9 +15,23 @@
 // Type imports
 // ---------------------------------------------------------------------------
 
-import type { Building, Character, CityWorld } from './types.js';
-import { CORE_COMPONENTS, CONNECTOR_CATALOG, roleFor } from './ecosystem.js';
-import { WATER_Z, BUILDING_POS } from './layout.js';
+import { BUILDING_POS } from './core/layout';
+
+/** The building an interior is generated for. */
+export interface Building {
+  id: string;
+  kind?: string;
+}
+
+/** A character that can be placed in a room of an interior. */
+export interface Character {
+  roomIndex: number;
+}
+
+/** A door id: `door-<n>` within one interior. */
+export type DoorId = string;
+/** A prop id: `prop-<n>` within one interior. */
+export type PropId = string;
 
 // ---------------------------------------------------------------------------
 // Constants (interior kit dimensions)
@@ -255,7 +269,7 @@ export function generateInterior(building: Building, seed: number): InteriorHand
             id: propId,
             roomId: roomId,
             kind: pdef.kind,
-            data: generatePropData(pdef.kind, rng, building),
+            data: generatePropData(pdef.kind, rng),
             position: {
               x: roomLocalX + 0.5 + rng() * (room.width - 1),
               z: roomLocalZ + 0.5 + rng() * (room.depth - 1),
@@ -310,7 +324,7 @@ export function generateInterior(building: Building, seed: number): InteriorHand
   }
 
   // Generate walls (perimeter)
-  const walls = generateWalls(offsetX, offsetZ, buildingWidth, buildingDepth, rooms, doors, seed);
+  const walls = generateWalls(offsetX, offsetZ, buildingWidth, buildingDepth, rooms);
 
   return {
     buildingId: building.id,
@@ -353,8 +367,6 @@ function generateWalls(
   ox: number, oz: number,
   w: number, d: number,
   rooms: Room[],
-  doors: Door[],
-  seed: number,
 ): WallSegment[] {
   const walls: WallSegment[] = [];
   const segId = `wall-base`;
@@ -401,11 +413,7 @@ function generateWalls(
   });
 
   // Internal partition walls between rooms
-  let prevEndX = 0;
-  let rowStartZ = oz;
-  let rowEndZ = 0;
   for (let i = 0; i < rooms.length; i++) {
-    const room = rooms[i];
     const wallSeg: WallSegment = {
       id: `${segId}-int-${segIdx++}`,
       x1: 0, z1: 0, x2: 0, z2: 0,
@@ -429,7 +437,6 @@ function generateWalls(
 function generatePropData(
   kind: string,
   rng: () => number,
-  building: Building,
 ): Record<string, unknown> {
   switch (kind) {
     case 'bulletin-board': {
@@ -591,10 +598,10 @@ export function exit(): void {
 }
 
 /**
- * Advance the interior state machine by dt seconds.
+ * Advance the interior state machine.
  * Returns the current state.
  */
-export function tick(dt: number): InteriorState {
+export function tick(): InteriorState {
   // State machine:
   // Outside → FadingIn (0.6s) → Inside → FadingOut (0.6s) → Outside
   return {

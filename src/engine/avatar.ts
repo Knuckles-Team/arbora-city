@@ -1,10 +1,15 @@
 // Avatar and vehicle controls for Arbora City.
 // Handles mode transitions, camera control, walking, vehicles, and input.
 
-import { bus, makeEvent } from './events.js';
-import { terrainHeight, inWater, PIER } from './layout.js';
-import { ROSTER } from './ecosystem.js';
-import type { Character, PresenceData } from './types.js';
+import { bus, makeEvent } from './core/events';
+import { inWater } from './core/layout';
+import { terrainHeight } from './core/worldgen';
+
+/** The avatar's published presence: where it stands and what it is doing. */
+export interface PresenceData {
+  avatar: { x: number; z: number; heading: number };
+  state: string;
+}
 
 // ---- Types -------------------------------------------------------------------
 
@@ -47,66 +52,12 @@ const EYE_HEIGHT_STREET = 1.75;
 const EYE_HEIGHT_FIRST_PERSON = 1.65;
 const CAMERA_TWEEN_S = 1.0;          // 1-second transitions
 const WALK_SPEED = 3.5;             // m/s on foot
-const VEHICLE_SPEEDS: Record<VehicleType, number> = {
-  car: 14, van: 12, SUV: 13, bus: 10, taxi: 13,
-  police: 18, ambulance: 16, fire: 17, plane: 40, boat: 8,
-};
-const TURN_SPEED_STREET = 2.5;      // rad/s turning while walking
-const TURN_SPEED_VEHICLE = 1.8;     // rad/s steering a vehicle
 
 // ---- Quat helpers (slerp, from-to) -------------------------------------------
 
 interface Quat { x: number; y: number; z: number; w: number }
 
-function quatFromAxisAngle(ax: number, ay: number, az: number, angle: number): Quat {
-  const s = Math.sin(angle / 2);
-  return { x: ax * s, y: ay * s, z: az * s, w: Math.cos(angle / 2) };
-}
-
 function quatIdentity(): Quat { return { x: 0, y: 0, z: 0, w: 1 }; }
-
-function quatSlerp(a: Quat, b: Quat, t: number): Quat {
-  let cosTheta = a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z;
-  let rA, rB;
-  if (cosTheta < 0) { cosTheta = -cosTheta; rA = -a.w; rB = -a.x; /* ... */ } else { rA = a.w; rB = a.x; }
-  // Simplified: we only need yaw quats, so this is fine
-  const { w, x, y, z } = a;
-  // Full slerp
-  let q: Quat;
-  if (cosTheta >= 1) return { ...a };
-  const isBig = 1 - cosTheta > 1e-6;
-  if (isBig) {
-    const sinTheta = Math.sqrt(1 - cosTheta * cosTheta);
-    const inv = 1 / sinTheta;
-    const theta = Math.atan2(sinTheta, cosTheta);
-    const sA = Math.sin((1 - t) * theta) * inv;
-    const sB = Math.sin(t * theta) * inv;
-    q = { w: w * sA + rA * sB, x: x * sA + (rA) * sB, y: y * sA, z: z * sB };
-  } else {
-    // Linear interpolation fallback
-    const sA = 1 - t, sB = t;
-    q = { w: w * sA + b.w * sB, x: x * sA + b.x * sB, y: y * sA + b.y * sB, z: z * sA + b.z * sB };
-  }
-  return normalizeQuat(q);
-}
-
-function normalizeQuat(q: Quat): Quat {
-  const len = Math.sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
-  if (len === 0) return quatIdentity();
-  return { w: q.w / len, x: q.x / len, y: q.y / len, z: q.z / len };
-}
-
-function quatFromYawPitch(yaw: number, pitch: number): Quat {
-  // Build quaternion from yaw (Y-axis) and pitch (X-axis)
-  const cy = Math.cos(yaw / 2), sy = Math.sin(yaw / 2);
-  const cp = Math.cos(pitch / 2), sp = Math.sin(pitch / 2);
-  return {
-    x: sp * cy,
-    y: 0,
-    z: 0,
-    w: cp * cy,
-  };
-}
 
 // ---- Input management --------------------------------------------------------
 
@@ -166,7 +117,7 @@ export function setMode(mode: AvatarMode): void {
   if (mode === currentMode) return;
   const prev = currentMode;
   currentMode = mode;
-  bus.emit(makeEvent('mode.selected', { mode, from: prev }, `Camera mode: ${mode}`));
+  bus.emit(makeEvent('mode.selected', { mode }, `Camera mode: ${prev} -> ${mode}`));
 }
 
 export function getMode(): AvatarMode { return currentMode; }
@@ -187,17 +138,6 @@ const cameraTween: CameraTween = {
   active: false, startQuat: quatIdentity(), endQuat: quatIdentity(),
   startPitch: 0, endPitch: 0, elapsed: 0, duration: CAMERA_TWEEN_S,
 };
-
-function startCameraTween(yaw: number, pitch: number): void {
-  const targetQuat = quatFromYawPitch(yaw, pitch);
-  cameraTween.active = true;
-  cameraTween.startQuat = quatFromYawPitch(avatarState.heading, avatarState.pitch);
-  cameraTween.endQuat = targetQuat;
-  cameraTween.startPitch = avatarState.pitch;
-  cameraTween.endPitch = pitch;
-  cameraTween.elapsed = 0;
-  cameraTween.duration = CAMERA_TWEEN_S;
-}
 
 function updateCameraTween(dt: number): void {
   if (!cameraTween.active) return;
@@ -258,7 +198,7 @@ export function spawnVehicle(type: VehicleType, x: number, z: number): VehicleEn
     type, x, z, heading: 0, occupancy: 'Parked', speed: 0, wreckTimer: 0,
   };
   vehicles.push(v);
-  bus.emit(makeEvent('character.spawned', { character: `vehicle-${type}-${++vehicleSeq}`, type, x: String(x), z: String(z) }, `${type} parked at ${x.toFixed(0)}, ${z.toFixed(0)}`));
+  bus.emit(makeEvent('character.spawned', { character: `vehicle-${type}-${++vehicleSeq}` }, `${type} parked at ${x.toFixed(0)}, ${z.toFixed(0)}`));
   return v;
 }
 
@@ -330,10 +270,10 @@ export function tick(dt: number): AvatarState {
       tickVehicle(dt);
       break;
     case 'Overview':
-      tickOverview(dt);
+      tickOverview();
       break;
     case 'Interior':
-      tickInterior(dt);
+      tickInterior();
       break;
   }
 
@@ -364,10 +304,6 @@ export function tick(dt: number): AvatarState {
   }
 
   // Publish presence when position changes
-  if (dt > 0) {
-    const prevState = { x: avatarState.position.x, z: avatarState.position.z, heading: avatarState.heading };
-    // Presence emitted on every tick for smooth tracking
-  }
 
   // Vehicle occupancy decay for wrecked vehicles
   for (const v of vehicles) {
@@ -474,7 +410,7 @@ function tickVehicle(dt: number): void {
   }
 }
 
-function tickOverview(dt: number): void {
+function tickOverview(): void {
   // In overview mode, camera orbits at a fixed height. Mouse drag rotates.
   if (inputState.mouseDown) {
     avatarState.heading += inputState.mouseDeltaX * 0.005;
@@ -485,7 +421,7 @@ function tickOverview(dt: number): void {
   avatarState.velocity = 0;
 }
 
-function tickInterior(dt: number): void {
+function tickInterior(): void {
   // Interior: no movement, just look around
   if (inputState.pointerLocked) {
     avatarState.heading += inputState.mouseDeltaX * 0.003;

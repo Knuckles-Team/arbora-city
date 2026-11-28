@@ -17,7 +17,7 @@
  * baseline rather than growing monotonically.
  */
 
-import { bus } from './events.js';
+import { bus } from './core/events';
 
 // ---- Public types ------------------------------------------------------------
 
@@ -85,8 +85,6 @@ export const MAX_DRAW_CALLS = 300;
 /** Target p50 frame time in ms — 1 / 120 fps ≈ 8.33 ms. */
 export const TARGET_FRAME_TIME_MS = 1 / 60 * 1000;
 
-/** Budget for draw-call budget in ms (generous headroom on top of frame time). */
-const DRAW_CALL_BUDGET_MS = 4.0;
 
 /** Soak window in ms — 10 minutes. */
 const SOAK_WINDOW_MS = 10 * 60 * 1000;
@@ -100,8 +98,6 @@ const TICK_RATE_HZ = 20;
 /** Expected worker tick interval in ms (50 ms at 20 Hz). */
 const EXPECTED_TICK_INTERVAL_MS = 1000 / TICK_RATE_HZ;
 
-/** Event tail threshold in ms. */
-const EVENT_TAIL_THRESHOLD_MS = 100;
 
 /** Maximum number of frame time samples to keep for histogram. */
 const HISTOGRAM_CAPACITY = 600; // ~5 seconds at 120 fps
@@ -144,7 +140,7 @@ class TimeHistogram {
  * Returns null when the API is unavailable.
  */
 function readHeapMB(): number | null {
-  const mem = (performance as any).memory;
+  const mem = (performance as unknown as { memory?: { usedJSHeapSize?: unknown; jsHeapSizeLimit?: unknown } }).memory;
   if (mem && typeof mem.usedJSHeapSize === 'number' && typeof mem.jsHeapSizeLimit === 'number') {
     return mem.usedJSHeapSize / (1024 * 1024);
   }
@@ -220,12 +216,10 @@ export function init(): PerfMonitor {
  * Record a single frame. Call every animation-frame.
  *
  * @param dt — wall-clock delta between frames in seconds (Math.min 0.1).
- * @param drawCalls — number of draw calls executed this frame.
  * @param frameTimeMs — total frame duration including GPU render time in ms.
  */
 export function tick(
   dt: number,
-  drawCalls: number,
   frameTimeMs: number
 ): void {
   if (!monitor.initialized) return;
@@ -277,9 +271,10 @@ export function tick(
 }
 
 /**
- * Return a PerfSnapshot reflecting the latest recorded frame.
+ * Return a PerfSnapshot reflecting the latest recorded frame; the caller passes the draw-call
+ * count read from the WebGL context.
  */
-export function getPerf(): PerfSnapshot {
+export function getPerf(drawCalls = 0): PerfSnapshot {
   const hist = monitor.hist;
   const elapsed = monitor.fpsAccum || 1;
   const fps = Math.round(monitor.fpsCount / elapsed);
@@ -294,22 +289,12 @@ export function getPerf(): PerfSnapshot {
 
   return {
     fps,
-    drawCalls: 0, // filled by caller when known; see getPerfWithDrawCalls
+    drawCalls,
     frameTime,
     heapDelta,
     workerLag,
     eventTail,
   };
-}
-
-/**
- * Overloaded getPerf that accepts draw calls so the caller can inject
- * the actual value from the WebGL context.
- */
-export function getPerf(drawCalls: number): PerfSnapshot {
-  const snap = getPerf();
-  snap.drawCalls = drawCalls;
-  return snap;
 }
 
 /**
