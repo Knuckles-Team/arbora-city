@@ -1,1 +1,0 @@
-{"version":3,"file":"asyncLayer.d.ts","sourceRoot":"","sources":["../../../../../src/engine/core/render3d/asyncLayer.ts"],"names":[],"mappings":"AAAA,sFAAsF;AACtF,wBAAgB,oBAAoB,CAAC,CAAC,SAAS;IAAE,OAAO,IAAI,IAAI,CAAA;CAAE,EAAE,OAAO,EAAE,CAAC;aAKtE,OAAO,EAAI,CAAC;IAGV,OAAO,OAAO,MAAM,OAAO,CAAC,CAAC,CAAC,GAAG,OAAO,CAAC,IAAI,CAAC;IAYpD,OAAO,IAAI,IAAI;EAOlB"}

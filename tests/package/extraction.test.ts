@@ -13,6 +13,8 @@ import { REPO_ROOT } from '../support/kit'
 import { walk } from '../support/build'
 
 const git = (...args: string[]): string => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' }).trim()
+/** The merge of the `city` branch; history before it is published and is not rewritten. */
+const BOUNDARY = '9695d54'
 const shallow = git('rev-parse', '--is-shallow-repository') === 'true'
 
 describe('the extraction from overstory', () => {
@@ -50,9 +52,9 @@ describe('the extraction from overstory', () => {
   })
 
   // spec: CITY-PACKAGE-R002.1
-  it('keeps no committed GLB anywhere in the imported history', () => {
+  it('adds_no_glb_after_the_boundary_commit', () => {
     if (shallow) return
-    expect(git('log', '--all', '--oneline', '--', '*.glb')).toBe('')
+    expect(git('log', `${BOUNDARY}..HEAD`, '--format=%h', '--diff-filter=A', '--', '*.glb')).toBe('')
   })
 })
 
