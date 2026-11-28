@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Arbora City</title>
+    <link rel="stylesheet" href="./arbora-city.css" />
+    <style>
+      html,
+      body,
+      #city {
+        height: 100%;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="city"></div>
+    <script type="module" src="./arbora-city.js"></script>
+  </body>
+</html>

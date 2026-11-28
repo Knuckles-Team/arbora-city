@@ -1,0 +1,146 @@
+[
+  {
+    "op": "fleet.catalog.list",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.catalog.search",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.packs.status",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.status",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.connections.state",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.prompts.list",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.resources.list",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.city.layout",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.city.rules",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.city.chunk",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.city.classes",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.city.edit_layer.get",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.city.presence",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.city.activity",
+    "verb": "ask"
+  },
+  {
+    "op": "events.list",
+    "verb": "ask"
+  },
+  {
+    "op": "inventory.machines.list",
+    "verb": "ask"
+  },
+  {
+    "op": "ingest.jobs.list",
+    "verb": "ask"
+  },
+  {
+    "op": "ingest.sources.list",
+    "verb": "ask"
+  },
+  {
+    "op": "ingest.packs.list",
+    "verb": "ask"
+  },
+  {
+    "op": "ingest.drift.list",
+    "verb": "ask"
+  },
+  {
+    "op": "runs.execution_graph",
+    "verb": "ask"
+  },
+  {
+    "op": "runs.events",
+    "verb": "ask"
+  },
+  {
+    "op": "agents.tasks.list",
+    "verb": "ask"
+  },
+  {
+    "op": "agents.tasks.get",
+    "verb": "ask"
+  },
+  {
+    "op": "work.items.list",
+    "verb": "ask"
+  },
+  {
+    "op": "evolution.proposals.list",
+    "verb": "ask"
+  },
+  {
+    "op": "a2a.peer.list",
+    "verb": "ask"
+  },
+  {
+    "op": "query.nl",
+    "verb": "ask"
+  },
+  {
+    "op": "approvals.list",
+    "verb": "ask"
+  },
+  {
+    "op": "approvals.get",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.city.edit_layer.put",
+    "verb": "write"
+  },
+  {
+    "op": "fleet.city.presence.heartbeat",
+    "verb": "write"
+  },
+  {
+    "op": "agents.plan_run",
+    "verb": "write"
+  },
+  {
+    "op": "fleet.call",
+    "verb": "write"
+  },
+  {
+    "op": "approvals.decide",
+    "verb": "write"
+  },
+  {
+    "op": "evolution.proposals.decide",
+    "verb": "write"
+  }
+]

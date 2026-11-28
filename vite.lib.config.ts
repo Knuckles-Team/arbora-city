@@ -1,0 +1,44 @@
+import { chmodSync, copyFileSync, mkdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { defineConfig, type Plugin } from 'vite'
+
+/** Copy the data files the `exports` map points at, and mark the bin executable. */
+function packageFiles(): Plugin {
+  return {
+    name: 'arbora-city-package-files',
+    writeBundle() {
+      mkdirSync(resolve('dist/source'), { recursive: true })
+      copyFileSync(resolve('src/source/operations.json'), resolve('dist/source/operations.json'))
+      chmodSync(resolve('dist/bin/fetch-kit.js'), 0o755)
+    },
+  }
+}
+
+export default defineConfig({
+  publicDir: false,
+  plugins: [packageFiles()],
+  build: {
+    outDir: 'dist',
+    emptyOutDir: false,
+    target: 'es2023',
+    sourcemap: false,
+    minify: false,
+    lib: {
+      entry: {
+        'engine/index': resolve('src/engine/index.ts'),
+        'source/index': resolve('src/source/index.ts'),
+        'bin/fetch-kit': resolve('src/bin/fetch-kit.ts'),
+      },
+      formats: ['es'],
+      cssFileName: 'engine/city',
+    },
+    rollupOptions: {
+      external: [/^three(\/.*)?$/, /^zod(\/.*)?$/, /^node:/],
+      output: {
+        preserveModules: true,
+        preserveModulesRoot: 'src',
+        entryFileNames: '[name].js',
+      },
+    },
+  },
+})
