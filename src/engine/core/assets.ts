@@ -1,12 +1,35 @@
 // Verified pinned asset bytes, shared between the verifier
 // (components/CityPage.tsx) and the 3D renderer so each pinned file is
-// fetched exactly once (OVERSTORY-CITY-R013/R016). Generated assets admitted
+// fetched exactly once (CITY-PACKAGE-R003.3/R016). Generated assets admitted
 // in a later phase are pinned the same way and ride the same cache.
 
+import { FileLoader } from 'three'
 import { bus, makeEvent } from './events'
 
 /** Where the shipped assets are served from; a pin path drops its first segment under it. */
-export const ASSETS_BASE = '/city-assets'
+export let ASSETS_BASE = '/city-assets'
+
+/** Point the engine at the host's kit directory (no trailing slash). */
+export function setAssetsBase(base: string): void {
+  ASSETS_BASE = base.replace(/\/+$/, '')
+}
+
+/** Read one JSON document under the kit directory through the pin fetcher. */
+export async function readAssetJson(relative: string): Promise<unknown> {
+  const buf = await pinFetcher(`${ASSETS_BASE}/${relative}`)
+  return JSON.parse(new TextDecoder().decode(buf)) as unknown
+}
+
+/** Reads the bytes behind one URL; the default goes through three's loader, never a direct network call. */
+export type PinFetcher = (url: string) => Promise<ArrayBuffer>
+
+const loader = new FileLoader().setResponseType('arraybuffer')
+let pinFetcher: PinFetcher = (url) => loader.loadAsync(url) as Promise<ArrayBuffer>
+
+/** Replace how pinned bytes are read (a host with its own asset store, or a test). */
+export function setPinFetcher(fetcher: PinFetcher): void {
+  pinFetcher = fetcher
+}
 
 /** What the lockfile promises about one pinned file. */
 export interface PinExpectation {
@@ -22,12 +45,12 @@ const inFlight = new Map<string, Promise<ArrayBuffer | null>>()
 /**
  * Fetch one pin, verify byte count and SHA-256 against the lockfile, and pin
  * the verified bytes so the renderer reuses them (one fetch per pin,
- * OVERSTORY-CITY-R013). One retry; a second failure emits `asset.failed`.
+ * CITY-PACKAGE-R003.3). One retry; a second failure emits `asset.failed`.
  */
 export async function verifyPin(path: string, expected: PinExpectation): Promise<boolean> {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      const buf = await (await fetch(`${ASSETS_BASE}/${path.split('/').slice(1).join('/')}`)).arrayBuffer()
+      const buf = await pinFetcher(`${ASSETS_BASE}/${path.split('/').slice(1).join('/')}`)
       if (buf.byteLength !== expected.bytes) throw new Error(`size ${buf.byteLength} != ${expected.bytes}`)
       const digest = await crypto.subtle.digest('SHA-256', buf)
       const hash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')

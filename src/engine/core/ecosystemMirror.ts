@@ -1,12 +1,12 @@
 // Live ecosystem mirroring — real-time sync between Arbora's ecosystem state
-// and the city visualisation (OVERSTORY-CITY-R020).
+// and the city visualisation (CITY-SOURCE-R004).
 //
 // The mirror sits on top of the base ecosystem data (CORE_LANDMARKS,
 // CONNECTOR_DISTRICT, fleetToConnectors). Arbora state supersedes base data
 // when present. Changes are queued as deterministic events, replayed
 // identically across runs.
 
-// spec: OVERSTORY-CITY-R020
+// spec: CITY-SOURCE-R004
 
 import { CORE_LANDMARKS, type ConnectorDef } from './ecosystem'
 import { bus, makeEvent } from './events'
@@ -472,7 +472,7 @@ export interface EcosystemMirror {
 
 /**
  * Create a live ecosystem mirror that polls Arbora and mirrors changes
- * into the city simulation (OVERSTORY-CITY-R020).
+ * into the city simulation (CITY-SOURCE-R004).
  *
  * @param options - Configuration for the mirror.
  * @returns An EcosystemMirror instance.
@@ -484,7 +484,7 @@ export function createEcosystemMirror(options: {
   baseConnectors: ConnectorDef[]
   /** Whether to auto-poll (default true). */
   autoPoll?: boolean
-  /** Optional fetch implementation for Arbora API calls. */
+  /** The injected request function for Arbora API calls; without one every request rejects. */
   fetchFn?: typeof fetch
   /** Optional log function for fallback logging. */
   log?: (msg: string) => void
@@ -493,7 +493,7 @@ export function createEcosystemMirror(options: {
     pollIntervalMs = 3000,
     baseConnectors,
     autoPoll: _autoPoll = true,
-    fetchFn = fetch,
+    fetchFn = () => Promise.reject(new Error('no transport is injected')),
     log = console.log,
   } = options
 

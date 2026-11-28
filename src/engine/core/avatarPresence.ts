@@ -1,6 +1,6 @@
 /**
  * @file avatarPresence.ts
- * @description Human visitor presence system for the city (OVERSTORY-CITY-R023).
+ * @description Human visitor presence system for the city (CITY-SOURCE-R007).
  *
  * Manages the authenticated visitor's virtual avatar — publishing heartbeats
  * (position, heading, activity, zone) at a regular interval, subscribing to
@@ -18,7 +18,7 @@
  * The city's sim layer reads the avatar list from `world.avatars` so both
  * renderers can draw them on top of the sim layer.
  */
-// spec: OVERSTORY-CITY-R023
+// spec: CITY-SOURCE-R007
 import { bus, makeEvent } from './events'
 import { world } from './sim'
 import { DEFAULT_SEED, mulberry32, type Prng } from './prng'
@@ -53,6 +53,7 @@ function makeSyntheticVisitor(id: string, rng: Prng, now: number): AvatarState {
 export interface PresenceOptions {
   /** Milliseconds on a monotonic clock. Defaults to the page's performance clock. */
   now?: () => number
+  /** The injected request function; without one every request rejects. */
   fetchImpl?: typeof fetch
 }
 
@@ -136,7 +137,7 @@ interface PresenceState {
 function makePresenceState(options: PresenceOptions): PresenceState {
   return {
     now: options.now ?? (() => performance.now()),
-    fetchImpl: options.fetchImpl ?? ((input, init) => fetch(input, init)),
+    fetchImpl: options.fetchImpl ?? (() => Promise.reject(new Error('no transport is injected'))),
     revision: 0,
     heartbeatTimer: null,
     subscriptions: [],

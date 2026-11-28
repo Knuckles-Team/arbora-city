@@ -4,3 +4,6 @@ dist/
 public/
 node_modules/
 .cache/
+*.log
+.vite/
+*.tsbuildinfo
