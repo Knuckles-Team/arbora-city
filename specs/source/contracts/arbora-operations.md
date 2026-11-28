@@ -22,7 +22,7 @@ The source calls `transport.invoke(op, params)`; the host forwards it to Arbora 
 - `fleet.city.activity` entries gain `tool`, `server`, `outcome` (`ok` | `refused` | `error`), `duration_ms` and `sandboxed` (`ARBORA-OPS-R916.1`).
 - `inventory.machines.list` `{ limit?: 1..500 = 200, after?: string }` -> `{ machines: [{ id, name, lifecycle, parts: [{ kind, model? }], observations: { disk_used_fraction?, fan_rpm?: [number], temperature_c?, load_1m?, observed_at } }], next? }` (`ARBORA-OPS-R961`).
 - `fleet.city.presence` `{}` -> `{ revision, interval_s, people: [{ id, x, y, heading, at }] }`; `fleet.city.presence.heartbeat` `{ expected_revision, x, y, heading }` (`ARBORA-OPS-R915.1`).
-- `fleet.city.edit_layer.get` and `.put` with the pin edits that replace layout overrides (`ARBORA-FLEET-R087`, `ARBORA-FLEET-R084`).
+- `fleet.city.layout` returns `{ version, districts, buildings, stale_overrides }` (`ARBORA-FLEET-R084`); `fleet.city.edit_layer.get` and `.put` read and write the tenant's road and zone edits with `base_version` (`ARBORA-FLEET-R087`).
 - `fleet.city.rules` returns the tenant `registry` merged by `CITY-MAPPING-R001.2` (`ARBORA-FLEET-R088`).
 
 Writes return a plan first: `{ plan_ref, summary, expires_at }`; the confirm call resends the params with `plan_ref` and `execute: true`.

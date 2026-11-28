@@ -6,7 +6,7 @@ Consumer: arbora-city CITY-PACKAGE-R003.1
 
 ## Wire shape
 
-The consumer calls the reusable workflow `Knuckles-Team/pipelines/.github/workflows/npm-package.yml@main` with these inputs:
+The consumer calls the reusable workflow `Knuckles-Team/pipelines/.github/workflows/npm_pipeline.yml@main` with `secrets: inherit` and these inputs:
 
 | Input | Type | Value in this repository |
 |---|---|---|
