@@ -29,6 +29,7 @@ Governing spec: [spec.md](spec.md).
 | T-023 | `CITY-KIT-R014.9` | Unit | The built catalog. | `tests/kit/catalog.test.ts::families_r014_9`: every family id of the row is in the catalog with the row's category and passes validation. |  |
 | T-024 | `CITY-KIT-R015` | Unit | Read the skill files. | `tests/kit/skill.test.ts::skill_routes_review_through_arbora`: the skill names `fleet.call` and `blender-connector`; it holds no `mcp-for-blender` command and no `opencode.json` reference. |  |
 | T-025 | `CITY-KIT-R016` | Unit | The built kit. | `tests/kit/catalog.test.ts::catalog_and_lock_agree_with_the_files`: every catalog file exists with the locked digest and size; no file is unlisted. |  |
+| T-026 | `CITY-KIT-R017` | Unit | The world of `CITY_WORLD_SEED` and one shore fixture footprint. | `tests/engine/worldgen/seating.test.ts::buildings_are_dry_on_the_rendered_ground_and_seated_on_plinths`: the placement height equals the rendered mesh; the shore fixture fails the dry check; every building is dry at every corner and sits on a plinth from `lowY - 0.1` m to `highY + 0.15` m. |  |
 
 ## Negative and boundary cases
 

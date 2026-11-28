@@ -29,3 +29,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T023 [US1] CITY-KIT-R014.9 Implement and bind the test for Shoreline families.
 - [ ] T024 [US1] CITY-KIT-R014 Prove the rollup through its child rows: The family catalogue covers the whole city (rollup).
 - [ ] T025 [US3] CITY-KIT-R015 Implement and bind the test for The kit skill routes review through Arbora.
+- [ ] T026 [US1] CITY-KIT-R017 Implement and bind the test for Buildings stand on dry ground, seated at the lowest corner on a plinth.
