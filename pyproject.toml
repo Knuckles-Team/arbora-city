@@ -1,0 +1,4 @@
+[tool.pipelines_hooks.spec_trailers]
+imported_history = [
+  { merge = "9f1ea44b020a3babd26d03e7e5068c11ab3f4d21", parent = "10ec8fd8e13406d9ebb989cbf4e464ef001927a3", source = "Knuckles-Team/overstory" },
+]
