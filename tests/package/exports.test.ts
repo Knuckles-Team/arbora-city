@@ -18,7 +18,7 @@ describe('package manifest', () => {
   // spec: CITY-PACKAGE-R001.1
   it('declares the package, the exact exports map and the dependency split', () => {
     expect(manifest).toMatchObject({
-      name: 'arbora-city',
+      name: '@knuckles-team/arbora-city',
       type: 'module',
       sideEffects: ['**/*.css'],
       files: ['dist'],
@@ -70,16 +70,16 @@ describe('the packed tarball', () => {
 
       const project = join(work, 'project')
       const modules = join(project, 'node_modules')
-      const target = join(modules, 'arbora-city')
+      const target = join(modules, '@knuckles-team', 'arbora-city')
       mkdirSync(target, { recursive: true })
       execFileSync('tar', ['-xzf', join(work, filename), '-C', target, '--strip-components=1'])
       for (const peer of ['three', 'zod']) symlinkSync(join(REPO_ROOT, 'node_modules', peer), join(modules, peer), 'dir')
       writeFileSync(join(project, 'package.json'), '{"type":"module"}')
       const probe = `
         const subpaths = ['engine','engine/city.css','source','source/operations.json','embed','embed/index.html','kit.json']
-        const resolved = subpaths.map((s) => import.meta.resolve('arbora-city/' + s))
+        const resolved = subpaths.map((s) => import.meta.resolve('@knuckles-team/arbora-city/' + s))
         let refusal = ''
-        try { import.meta.resolve('arbora-city/engine/core/sim') } catch (e) { refusal = e.code }
+        try { import.meta.resolve('@knuckles-team/arbora-city/engine/core/sim') } catch (e) { refusal = e.code }
         console.log(JSON.stringify({ resolved, refusal }))`
       writeFileSync(join(project, 'probe.mjs'), probe)
       const result = JSON.parse(execFileSync('node', ['probe.mjs'], { cwd: project, encoding: 'utf8' })) as {
@@ -91,7 +91,7 @@ describe('the packed tarball', () => {
       expect(result.refusal).toBe('ERR_PACKAGE_PATH_NOT_EXPORTED')
 
       // The engine entry loads from the installed tree: the bare `three` import resolves to the peer.
-      writeFileSync(join(project, 'load.mjs'), "const m = await import('arbora-city/source'); console.log(typeof m.createDemoSource)")
+      writeFileSync(join(project, 'load.mjs'), "const m = await import('@knuckles-team/arbora-city/source'); console.log(typeof m.createDemoSource)")
       expect(execFileSync('node', ['load.mjs'], { cwd: project, encoding: 'utf8' }).trim()).toBe('function')
       cpSync(join(target, 'dist', 'source', 'operations.json'), join(work, 'ops.json'))
       expect(walk(join(target, 'dist', 'bin'))).toEqual(['fetch-kit.js'])

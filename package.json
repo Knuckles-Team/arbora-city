@@ -1,5 +1,5 @@
 {
-  "name": "arbora-city",
+  "name": "@knuckles-team/arbora-city",
   "version": "0.1.0",
   "description": "The Arbora City engine, data contract and embeddable page.",
   "license": "MIT",
@@ -15,6 +15,10 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "engines": {
     "node": ">=22"
   },

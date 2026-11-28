@@ -6,7 +6,7 @@ Consumer: arbora-city CITY-PACKAGE-R003.1
 
 ## Wire shape
 
-The consumer calls the reusable workflow `Knuckles-Team/pipelines/.github/workflows/npm_pipeline.yml@main` with `secrets: inherit` and these inputs:
+The consumer calls the reusable workflow `Knuckles-Team/pipelines/.github/workflows/npm_pipeline.yml@main` with `secrets: NPM_TOKEN: ${{ secrets.NPM_TOKEN }}`, `id-token: write` on the calling job, and these inputs:
 
 | Input | Type | Value in this repository |
 |---|---|---|
@@ -17,9 +17,9 @@ The consumer calls the reusable workflow `Knuckles-Team/pipelines/.github/workfl
 | `test` | string | `pnpm test` |
 | `build` | string | `pnpm run build` |
 | `publish` | boolean | `false` in `ci.yml`; `true` in `release.yml` |
-| `pre-publish` | string | `node scripts/pack-kit.mjs` in `release.yml`; empty in `ci.yml` |
+| `pre-publish` | string | empty |
 
-With `publish: true` on a `v*` tag, the lane checks that the tag equals `v` plus the `package.json` version, runs every gate, runs `pre-publish`, then runs `npm publish --provenance --access public`.
+With `publish: true` on a `v*` tag, the lane checks that the tag equals `v` plus the `package.json` version, runs every gate, runs `pre-publish`, then publishes with provenance. `NPM_TOKEN` publishes the package's first release only, and the lane then registers the trusted publisher when the registry allows it. Every later release publishes by trusted publishing with the token empty (`PIPE-RELEASE-R033.2` to `R033.4`). The trusted publisher is this repository with the workflow file `release.yml`.
 
 ## Refusal codes
 
@@ -33,4 +33,4 @@ The input schema is the `on.workflow_call.inputs` block of the provider workflow
 
 ## Test vectors
 
-`tests/package/ci.test.ts` in this repository parses both workflows and asserts the inputs above. The provider tests its workflow under `PIPE-RELEASE-R033`.
+`tests/package/release.test.ts` in this repository parses the release workflow and asserts the inputs above. The provider tests its workflow under `PIPE-RELEASE-R033`.

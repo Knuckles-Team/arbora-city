@@ -6,13 +6,13 @@ This repository holds the city engine and its asset kit. Host applications embed
 
 ## Packages
 
-One npm package, `arbora-city`, with three entry points:
+One npm package, `@knuckles-team/arbora-city`, with three entry points:
 
 | Entry point | Content |
 |---|---|
-| `arbora-city/engine` | The simulation core, layout, roads, world generation, the 3D and 2D renderers and the visual encoding table. Pure TypeScript. `three` is a peer dependency. |
-| `arbora-city/source` | The `CitySource` interface, the zod schemas of every payload, the Arbora-backed source over an injected transport, and the labelled demo source. It holds no network code. |
-| `arbora-city/embed` | A prebuilt ES module and an `index.html` page for hosts that embed a web view. |
+| `@knuckles-team/arbora-city/engine` | The simulation core, layout, roads, world generation, the 3D and 2D renderers and the visual encoding table. Pure TypeScript. `three` is a peer dependency. |
+| `@knuckles-team/arbora-city/source` | The `CitySource` interface, the zod schemas of every payload, the Arbora-backed source over an injected transport, and the labelled demo source. It holds no network code. |
+| `@knuckles-team/arbora-city/embed` | A prebuilt ES module and an `index.html` page for hosts that embed a web view. |
 
 The asset kit (GLB models, the catalog and `assets.lock.json`) is a versioned release artifact. Hosts fetch it at build time with the `arbora-city-kit` command and verify each file by SHA-256. No host commits the kit.
 

@@ -23,7 +23,7 @@ Governing spec: [spec.md](spec.md).
 
 ## Negative and boundary cases
 
-- An import of `arbora-city/engine` from a host with no `three` installed fails at install time with the unmet peer dependency, never at run time.
+- An import of `@knuckles-team/arbora-city/engine` from a host with no `three` installed fails at install time with the unmet peer dependency, never at run time.
 - A `fetch`, `WebSocket`, `EventSource` or `XMLHttpRequest` reference in `src/engine/` or `src/source/` fails `pnpm run lint`.
 - The extraction refuses to finish while `git ls-files '*.glb'` lists any file.
 - `arbora-city-kit` exits 3 on a tarball digest mismatch and on a file digest mismatch, and leaves no partial output directory.

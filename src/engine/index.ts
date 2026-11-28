@@ -1,6 +1,6 @@
 /**
  * @file index.ts
- * @description The public entry of `arbora-city/engine` (CITY-PACKAGE-R001.4).
+ * @description The public entry of `@knuckles-team/arbora-city/engine` (CITY-PACKAGE-R001.4).
  * A host mounts the city with one call and drives it through the handle.
  */
 import './city.css'

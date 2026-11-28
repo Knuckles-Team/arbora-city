@@ -11,18 +11,18 @@ References: [ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/bl
 
 ## Outcome
 
-A host adds one dependency, `arbora-city`, and gets the city engine, the data contract and an embeddable page. A host build step fetches the kit and verifies every file. The city code, its tests, its specs and its kit scripts live in this repository with their history.
+A host adds one dependency, `@knuckles-team/arbora-city`, and gets the city engine, the data contract and an embeddable page. A host build step fetches the kit and verifies every file. The city code, its tests, its specs and its kit scripts live in this repository with their history.
 
 ## User Scenarios & Testing
 
 ### User Story 1 - A host embeds the city with one dependency (Priority: P1)
 
-A frontend developer adds `arbora-city`, mounts the engine in a page and passes a data source. They need one import path per concern and no copy of the engine.
+A frontend developer adds `@knuckles-team/arbora-city`, mounts the engine in a page and passes a data source. They need one import path per concern and no copy of the engine.
 
 **Acceptance Scenarios**:
 
-1. **Given** a host with `three` installed, **When** it imports `mountCity` from `arbora-city/engine`, **Then** the city renders and `dispose()` frees every GPU resource.
-2. **Given** a host imports `arbora-city/engine/core/sim`, **When** the bundler resolves it, **Then** resolution fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+1. **Given** a host with `three` installed, **When** it imports `mountCity` from `@knuckles-team/arbora-city/engine`, **Then** the city renders and `dispose()` frees every GPU resource.
+2. **Given** a host imports `@knuckles-team/arbora-city/engine/core/sim`, **When** the bundler resolves it, **Then** resolution fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
 
 ### User Story 2 - The city leaves overstory with its history (Priority: P1)
 
@@ -77,7 +77,7 @@ A desktop host loads a prebuilt page in a web view and injects its transport.
 
 ## Assumptions
 
-- The npm name `arbora-city` is free and the organization publishes it unscoped.
+- The npm name `@knuckles-team/arbora-city` is in the organization's scope, which the organization owns, and the package publishes as public.
 - Overstory keeps the page shell, navigation, WebMCP tools and its Python gateway (`OVERSTORY-CITYHOST-R001`).
 - The extraction runs after the city procedural asset pack lands on overstory `main`.
 
