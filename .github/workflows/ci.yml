@@ -1,27 +1,45 @@
 name: CI
 
+# One workflow runs every repository gate (CITY-PACKAGE-R001.6): the shared npm
+# lane of pipelines runs the four package gates, and the repository jobs follow.
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  verify:
-    name: Verify
-    runs-on: ubuntu-latest
+  npm:
+    permissions:
+      contents: read
+      id-token: write
+    uses: Knuckles-Team/pipelines/.github/workflows/npm_pipeline.yml@main
+    with:
+      node-version: '22'
+      package-manager: pnpm
+      typecheck: pnpm run typecheck
+      lint: pnpm run lint
+      test: pnpm test
+      build: pnpm run build
+      publish: false
+    secrets: inherit
+
+  kit-artifacts-untracked:
+    name: kit-artifacts-untracked
+    runs-on: self-hosted
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 20
-
-      - name: Run test/verify.mjs (Node)
-        run: node test/verify.mjs
-        timeout-minutes: 10
-
-      - name: Kit validation
-        run: node scripts/kit-validate.mjs
+          persist-credentials: false
+      - name: No generated artifact is tracked
+        run: |
+          set -euo pipefail
+          tracked="$(git ls-files '*.glb' 'build/*' 'dist/*' 'public/*')"
+          if [ -n "$tracked" ]; then
+            echo "Generated artifacts are tracked:" >&2
+            echo "$tracked" >&2
+            exit 1
+          fi

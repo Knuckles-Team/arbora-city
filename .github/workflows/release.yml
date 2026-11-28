@@ -1,32 +1,28 @@
 name: Release
 
+# A pushed v* tag publishes the package through the shared npm lane (CITY-PACKAGE-R003.1). The lane runs
+# every gate first, so a tag on a red commit publishes nothing. The token publishes the first release only;
+# every later release publishes by trusted publishing (PIPE-RELEASE-R033.2 to R033.4).
 on:
   push:
-    tags:
-      - "v*"
+    tags: ['v*']
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
-  publish:
-    name: Publish
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          registry-url: "https://registry.npmjs.org"
-
-      - name: Install dependencies
-        run: npm ci --ignore-scripts || true
-
-      - name: Publish to npm
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+  npm:
+    permissions:
+      contents: read
+      id-token: write
+    uses: Knuckles-Team/pipelines/.github/workflows/npm_pipeline.yml@main
+    with:
+      node-version: '22'
+      package-manager: pnpm
+      typecheck: pnpm run typecheck
+      lint: pnpm run lint
+      test: pnpm test
+      build: pnpm run build
+      publish: true
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
