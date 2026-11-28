@@ -39,6 +39,10 @@ try {
 }
 
 // 2. Bundle with available bundler
+const srcEntry = join(SRC_DIR, "source", "index.ts");
+const jsEntry = join(ROOT, "js", "source.js");
+const distEntry = join(DIST, "source", "index.js");
+
 let bundleSrc = null;
 let jsSrc = null;
 

@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "buildTime": "2026-11-28T21:31:59.750Z",
+  "modules": [
+    {
+      "name": "assets",
+      "path": "js/assets.js",
+      "size": 448
+    },
+    {
+      "name": "ecosystem",
+      "path": "js/ecosystem.js",
+      "size": 9436
+    },
+    {
+      "name": "events",
+      "path": "js/events.js",
+      "size": 3185
+    },
+    {
+      "name": "layout",
+      "path": "js/layout.js",
+      "size": 4644
+    },
+    {
+      "name": "main",
+      "path": "js/main.js",
+      "size": 4446
+    },
+    {
+      "name": "render2d",
+      "path": "js/render2d.js",
+      "size": 7697
+    },
+    {
+      "name": "render3d",
+      "path": "js/render3d.js",
+      "size": 46331
+    },
+    {
+      "name": "sim",
+      "path": "js/sim.js",
+      "size": 24145
+    },
+    {
+      "name": "ui",
+      "path": "js/ui.js",
+      "size": 13528
+    }
+  ],
+  "totalModules": 9,
+  "engineBundle": {
+    "path": "engine/bundle.js",
+    "size": 82856
+  },
+  "engineFiles": [
+    {
+      "name": "bundle",
+      "path": "engine/bundle.js",
+      "size": 82856
+    }
+  ]
+}

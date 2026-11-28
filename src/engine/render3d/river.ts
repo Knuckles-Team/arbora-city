@@ -1,355 +1,266 @@
 /**
- * River / waterway rendering — shoreline, waves, and shoreline foam.
+ * River / waterway rendering — shoreline at WATER_Z, water surface with
+ * waves and shoreline foam.
  *
- * The waterfront is modelled as a parametric surface along the Z axis.
- * Shoreline detection uses the WATER_Z constant from layout.ts.
- *
- * Three.js is a peer dependency; the module type-checks against
- * Three.js types but does not import them at module scope.
+ * Three.js is a peer dependency; imported lazily.
+ * All geometry generation is delegated here; actual Three.js objects
+ * are created when Three.js is available.
  */
 
 // ---------------------------------------------------------------------------
-// Type-only imports
+// Type imports
 // ---------------------------------------------------------------------------
 
-import type { CityWorld } from "../types.js";
+import type { WaterwaySegment } from '../worldgen.js';
+import { WATER_Z } from '../engine/layout.js';
 
 // ---------------------------------------------------------------------------
-// Constants (mirrored from layout.ts for module independence)
+// Lazy Three.js import
 // ---------------------------------------------------------------------------
 
-/** Waterline Z position in world metres */
-export const WATER_Z = 24;
-
-/** Shoreline foam band width (metres from waterline) */
-const SHORELINE_FOAM_WIDTH = 3.0;
-
-/** Shoreline grass/land band width */
-const SHORELINE_GRASS_WIDTH = 4.0;
-
-/** Default wave amplitude in metres */
-const WAVE_AMPLITUDE = 0.12;
-
-/** Default wave frequency (radians per metre) */
-const WAVE_FREQUENCY = 0.3;
-
-/** Wave speed factor */
-const WAVE_SPEED = 0.6;
+let _THREE: typeof import('three') | undefined;
+function getThree(): typeof import('three') | undefined {
+  if (!_THREE) {
+    _THREE = (globalThis as any).THREE ?? null;
+    if (!_THREE) {
+      import('three').then(mod => { _THREE = mod; }).catch(() => { /* keep null */ });
+    }
+  }
+  return _THREE;
+}
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
 
-export interface WaterPatch {
-  /** World X centre */
-  x: number;
-  /** World Z centre */
-  z: number;
-  /** Width in X */
-  width: number;
-  /** Depth in Z */
-  depth: number;
-  /** Subdivision density (segments per axis) */
-  segmentsX: number;
-  segmentsZ: number;
-}
-
-export interface ShorelineSegment {
-  /** Z position along the shoreline */
-  z: number;
-  /** Distance from WATER_Z (0 = at waterline) */
-  distance: number;
-  /** Foam intensity 0..1 */
-  foamIntensity: number;
-  /** Current wave height at this point */
-  waveHeight: number;
-  /** Is this edge-of-water (last land cell before water)? */
-  isEdge: boolean;
+export interface WaterRenderState {
+  /** Main water surface mesh (plane) */
+  surfaceMesh: unknown;
+  /** Water material (for wave updates) */
+  material: unknown;
+  /** Vertex position attribute for wave animation */
+  positionAttr: unknown;
+  /** Vertex count */
+  vertexCount: number;
+  /** Foam strip geometry around shoreline */
+  foamMesh: unknown;
+  /** Foam material */
+  foamMaterial: unknown;
+  /** Shoreline segments: x-range at each Z coordinate */
+  shoreline: { coord: number; xStart: number; xEnd: number }[];
+  /** Whether the system is active */
+  active: boolean;
 }
 
 // ---------------------------------------------------------------------------
-// Water patch configuration
+// State
+// ---------------------------------------------------------------------------
+
+let _state: WaterRenderState | null = null;
+const WAVE_SPEED = 0.6;
+const WAVE_AMPLITUDE = 0.12;
+const FOAM_WIDTH = 2.0; // metres from shoreline
+
+// ---------------------------------------------------------------------------
+// Creation / disposal
 // ---------------------------------------------------------------------------
 
 /**
- * Default water patch covering the waterfront area.
- * Spans the full X range at the Z waterline.
- */
-export function defaultWaterPatch(): WaterPatch {
-  return {
-    x: 0,
-    z: WATER_Z + 5,           // centred on the water area
-    width: 140,                // full city width
-    depth: 20,                 // extends south from shoreline
-    segmentsX: 64,
-    segmentsZ: 16,
-  };
-}
-
-/**
- * Create a pier-side water channel (the gap where the pier extends).
- */
-export function pierWaterChannel(): WaterPatch {
-  return {
-    x: -5,                     // aligned with PIER.x
-    z: WATER_Z + 2,
-    width: 8,
-    depth: 8,
-    segmentsX: 8,
-    segmentsZ: 4,
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Wave computation
-// ---------------------------------------------------------------------------
-
-/**
- * Compute wave height at a given world position and time.
- * Uses a superposition of two sine waves for natural motion.
- */
-export function waveHeightAt(
-  x: number,
-  z: number,
-  clock: number,
-  timeScale: number,
-  amp: number = WAVE_AMPLITUDE,
-  freq: number = WAVE_FREQUENCY,
-  speed: number = WAVE_SPEED,
-): number {
-  const t = (clock / 1000) * speed;
-  // Two-wave superposition
-  return (
-    Math.sin(x * freq + t) * amp +
-    Math.sin(z * freq * 0.5 + t * 0.7) * amp * 0.6 +
-    Math.sin(x * freq * 0.3 + z * freq * 0.2 + t * 1.3) * amp * 0.3
-  );
-}
-
-/**
- * Compute wave velocity (derivative of height w.r.t. time).
- * Used for particle-based water surface animation.
- */
-export function waveVelocityAt(
-  x: number,
-  z: number,
-  clock: number,
-  timeScale: number,
-  amp: number = WAVE_AMPLITUDE,
-  speed: number = WAVE_SPEED,
-): number {
-  const t = (clock / 1000) * speed;
-  return amp * speed * Math.cos(x * WAVE_FREQUENCY + t)
-       + amp * 0.6 * speed * 0.7 * Math.cos(z * WAVE_FREQUENCY * 0.5 + t * 0.7);
-}
-
-/**
- * Displace a vertex position based on waves.
- * Returns { y: displacement } to be applied to the geometry attribute.
- */
-export function computeWaveDisplacement(
-  x: number,
-  z: number,
-  clock: number,
-  timeScale: number,
-): number {
-  return waveHeightAt(x, z, clock, timeScale);
-}
-
-// ---------------------------------------------------------------------------
-// Shoreline analysis
-// ---------------------------------------------------------------------------
-
-/**
- * Analyse the shoreline: find all cells along WATER_Z and compute
- * foam intensity, wave height, and edge-of-water flags.
+ * Create the water rendering state.
  *
- * This is called once per frame when weather changes or the shoreline
- * shifts (e.g. during a storm).
+ * @param segments — waterway segments from worldgen (shaped coastlines)
  */
-export function analyseShoreline(
-  width: number = 140,
-  step: number = 0.5,
-): ShorelineSegment[] {
-  const segments: ShorelineSegment[] = [];
+export function createWater(segments: WaterwaySegment[] = []): WaterRenderState {
+  const THREE = getThree();
+  if (!THREE) {
+    // Stubs when Three.js is not available yet
+    _state = {
+      surfaceMesh: null,
+      material: null,
+      positionAttr: null,
+      vertexCount: 0,
+      foamMesh: null,
+      foamMaterial: null,
+      shoreline: computeShoreline(segments),
+      active: true,
+    };
+    return _state;
+  }
 
-  for (let x = -width / 2; x <= width / 2; x += step) {
-    const distance = WATER_Z - (x * 0 + WATER_Z);  // always at WATER_Z
-    const foamIntensity = Math.max(0, 1 - distance / SHORELINE_FOAM_WIDTH);
+  // --- 1. Main water surface (plane with wave-displaced vertices) --------
+  const surfaceGeo = new THREE.PlaneGeometry(200, 60, 128, 32);
+  surfaceGeo.rotateX(-Math.PI / 2);
 
-    segments.push({
-      z: WATER_Z,
-      distance: 0,
-      foamIntensity: Math.min(1, foamIntensity),
-      waveHeight: waveHeightAt(x, WATER_Z, 0, 144),
-      isEdge: distance < 0.1,
+  const surfaceMat = new THREE.MeshStandardMaterial({
+    color: 0x236fa3,
+    transparent: true,
+    opacity: 0.75,
+    roughness: 0.2,
+    metalness: 0.6,
+    side: THREE.DoubleSide,
+  });
+
+  const surfaceMesh = new THREE.Mesh(surfaceGeo, surfaceMat);
+  surfaceMesh.position.z = WATER_Z; // position at shoreline
+  surfaceMesh.receiveShadow = true;
+
+  // --- 2. Foam strips along shoreline edges -------------------------------
+  const foamGeo = new THREE.PlaneGeometry(200, FOAM_WIDTH * 2, 64, 2);
+  foamGeo.rotateX(-Math.PI / 2);
+
+  const foamMat = new THREE.MeshStandardMaterial({
+    color: 0xd4eaf7,
+    transparent: true,
+    opacity: 0.5,
+    roughness: 1.0,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
+  });
+
+  const foamMesh = new THREE.Mesh(foamGeo, foamMat);
+  foamMesh.position.z = WATER_Z;
+  foamMesh.position.y = 0.02; // just above water
+
+  if (_state && _state.active) {
+    // Already exists — update
+  }
+
+  _state = {
+    surfaceMesh,
+    material: surfaceMat,
+    positionAttr: surfaceGeo.getAttribute('position'),
+    vertexCount: surfaceGeo.getAttribute('position').count,
+    foamMesh,
+    foamMaterial: foamMat,
+    shoreline: computeShoreline(segments),
+    active: true,
+  };
+
+  return _state;
+}
+
+/**
+ * Compute shoreline segments from waterway segments.
+ */
+function computeShoreline(segments: WaterwaySegment[]): WaterRenderState['shoreline'] {
+  const shoreline: WaterRenderState['shoreline'] = [];
+  for (const seg of segments) {
+    shoreline.push({
+      coord: (seg.z1 + seg.z2) / 2,
+      xStart: Math.min(seg.x1, seg.x2) - seg.width / 2,
+      xEnd: Math.max(seg.x1, seg.x2) + seg.width / 2,
     });
   }
-
-  return segments;
-}
-
-/**
- * Compute the exact shoreline Z for a given X position.
- * Returns WATER_Z always (the city shoreline is a straight line).
- * In more complex terrains this would interpolate between grid cells.
- */
-export function shorelineZForX(x: number): number {
-  return WATER_Z;
-}
-
-/**
- * Check if a position is in the shoreline foam band.
- */
-export function isShorelineFoam(z: number): boolean {
-  return Math.abs(z - WATER_Z) < SHORELINE_FOAM_WIDTH;
-}
-
-/**
- * Check if a position is in the grass/land band just before the water.
- */
-export function isShorelineGrass(z: number): boolean {
-  return z >= WATER_Z - SHORELINE_GRASS_WIDTH && z < WATER_Z;
+  // Add default shoreline at WATER_Z
+  shoreline.push({ coord: WATER_Z, xStart: -100, xEnd: 100 });
+  return shoreline;
 }
 
 // ---------------------------------------------------------------------------
-// Shoreline foam
+// Wave animation
 // ---------------------------------------------------------------------------
 
 /**
- * Compute foam intensity at a given position.
- * High near the shoreline, zero further out.
- * Also affected by wave height (bigger waves = more foam).
+ * Update water vertex positions with wave animation.
+ * Shoreline foam is boosted near the water edge.
+ *
+ * @param time — current clock time in seconds (used for wave phase)
  */
-export function foamIntensityAt(
-  z: number,
-  waveHeight: number,
-  baseIntensity: number = 1.0,
-): number {
-  const distFromShore = Math.max(0, z - WATER_Z);
-  const shoreFactor = Math.max(0, 1 - distFromShore / SHORELINE_FOAM_WIDTH);
-  const waveFactor = Math.min(1, Math.abs(waveHeight) * 3);
-  return baseIntensity * shoreFactor * (0.3 + 0.7 * waveFactor);
+export function updateWaves(time: number): void {
+  if (!_state || !_state.active || !_state.positionAttr) return;
+
+  const positions = _state.positionAttr as { getX(i: number): number; setZ(i: number, v: number): void; needsUpdate: boolean };
+  const count = _state.vertexCount;
+  const speed = WAVE_SPEED;
+  const amp = WAVE_AMPLITUDE;
+
+  for (let i = 0; i < count; i++) {
+    const x = positions.getX(i);
+    const worldZ = x + WATER_Z; // plane is rotated, local Y ≈ world Z
+
+    // Two sine waves for natural look
+    const wave1 = Math.sin(x * 0.3 + time * speed) * amp;
+    const wave2 = Math.sin(worldZ * 0.5 + time * speed * 0.7) * amp * 0.6;
+
+    let wave = wave1 + wave2;
+
+    // Shoreline foam: boost waves near WATER_Z edge
+    const distFromShore = Math.abs(worldZ - WATER_Z);
+    if (distFromShore < FOAM_WIDTH) {
+      const foamFactor = 1 - distFromShore / FOAM_WIDTH;
+      wave += foamFactor * 0.15;
+    }
+
+    positions.setZ(i, wave);
+  }
+  positions.needsUpdate = true;
 }
 
+// ---------------------------------------------------------------------------
+// Render
+// ---------------------------------------------------------------------------
+
 /**
- * Generate a foam texture atlas strip (reusable for all shoreline segments).
- * The strip encodes foam intensity from 0 (no foam) to 1 (full foam).
+ * Render the water surface.
+ * Called each frame by the main render loop.
+ * The surface mesh and foam are already in the Three.js scene;
+ * this function just ensures visibility and material state.
  */
-export function generateFoamStrip(width: number = 256, height: number = 16): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const g = canvas.getContext("2d")!;
+export function render(): void {
+  if (!_state || !_state.active) return;
 
-  const gradient = g.createLinearGradient(0, 0, width, 0);
-  gradient.addColorStop(0, "rgba(255,255,255,0)");
-  gradient.addColorStop(0.3, "rgba(255,255,255,0.5)");
-  gradient.addColorStop(0.6, "rgba(200,230,255,0.7)");
-  gradient.addColorStop(1, "rgba(180,210,240,0.3)");
+  // Update material based on time-of-day
+  if (_state.material) {
+    const mat = _state.material as THREE.MeshStandardMaterial & { opacity?: number };
+    if (mat.opacity !== undefined) {
+      // Could modulate opacity based on weather
+    }
+  }
+}
 
-  g.fillStyle = gradient;
-  g.fillRect(0, 0, width, height);
+// ---------------------------------------------------------------------------
+// Disposal
+// ---------------------------------------------------------------------------
 
-  // Add random foam specks
-  for (let i = 0; i < 200; i++) {
-    const fx = Math.random() * width;
-    const fy = Math.random() * height;
-    const fr = 0.5 + Math.random() * 2;
-    g.fillStyle = `rgba(255,255,255,${0.2 + Math.random() * 0.5})`;
-    g.beginPath();
-    g.arc(fx, fy, fr, 0, Math.PI * 2);
-    g.fill();
+/**
+ * Dispose of all water rendering resources.
+ */
+export function dispose(): void {
+  if (!_state) return;
+
+  const THREE = getThree();
+  if (THREE && _state.surfaceMesh) {
+    const mesh = _state.surfaceMesh as THREE.Mesh;
+    mesh.geometry?.dispose();
+  }
+  if (THREE && _state.foamMesh) {
+    const mesh = _state.foamMesh as THREE.Mesh;
+    mesh.geometry?.dispose();
   }
 
-  return canvas;
+  _state.surfaceMesh = null;
+  _state.material = null;
+  _state.positionAttr = null;
+  _state.foamMesh = null;
+  _state.foamMaterial = null;
+  _state.shoreline = [];
+  _state.active = false;
+  _state = null;
 }
 
 // ---------------------------------------------------------------------------
-// Water depth gradient (for coloring)
+// Shallow-water lookup
 // ---------------------------------------------------------------------------
 
 /**
- * Map water depth to a colour.
- * Shallow near shore → lighter blue.
- * Deep → darker blue.
+ * Check if a world position is near the shoreline (within foam width).
  */
-export function waterColorAt(
-  z: number,
-  depthFactor: number = 0.3,
-): { r: number; g: number; b: number } {
-  const shallowZ = WATER_Z - 5;
-  const deepZ = WATER_Z + 15;
-  const t = Math.max(0, Math.min(1, (z - shallowZ) / (deepZ - shallowZ)));
-
-  return {
-    r: Math.round(0.30 * (1 - depthFactor * t) + 0.08 * depthFactor * t),
-    g: Math.round(0.44 * (1 - depthFactor * t) + 0.15 * depthFactor * t),
-    b: Math.round(0.64 * (1 - depthFactor * t) + 0.35 * depthFactor * t),
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Water normal estimation (for lighting)
-// ---------------------------------------------------------------------------
-
-/**
- * Estimate the surface normal at a point on the water.
- * Uses finite differences of the wave function.
- */
-export function waterNormalAt(
-  x: number,
-  z: number,
-  clock: number,
-  timeScale: number,
-  delta: number = 0.1,
-): { x: number; y: number; z: number } {
-  const h0 = waveHeightAt(x, z, clock, timeScale);
-  const hx = waveHeightAt(x + delta, z, clock, timeScale);
-  const hz = waveHeightAt(x, z + delta, clock, timeScale);
-
-  const dx = hx - h0;
-  const dz = hz - h0;
-
-  // Normal: (-∂h/∂x, 1, -∂h/∂z) — upward-facing
-  const nx = -dx / delta;
-  const nz = -dz / delta;
-  const len = Math.sqrt(nx * nx + 1 + nz * nz);
-
-  return { x: nx / len, y: 1 / len, z: nz / len };
-}
-
-// ---------------------------------------------------------------------------
-// Water update (called each frame from the scene render loop)
-// ---------------------------------------------------------------------------
-
-/**
- * Update water geometry attributes based on current clock and weather.
- *
- * In a Three.js context this would directly modify the geometry attribute.
- * Here we compute the values that the renderer applies.
- */
-export function updateWaterGeometry(
-  clock: number,
-  timeScale: number,
-  weather: "clear" | "rain" | "fog",
-  patches: WaterPatch[],
-): Array<{ patchIdx: number; positions: Float32Array }> {
-  const waveMultiplier = weather === "rain" ? 2.0 : weather === "fog" ? 1.3 : 1.0;
-
-  return patches.map(patch => {
-    const positions = new Float32Array(patch.segmentsX * patch.segmentsZ * 3);
-    for (let iz = 0; iz < patch.segmentsZ; iz++) {
-      for (let ix = 0; ix < patch.segmentsX; ix++) {
-        const idx = (iz * patch.segmentsX + ix) * 3;
-        const wx = patch.x + (ix / patch.segmentsX - 0.5) * patch.width;
-        const wz = patch.z + (iz / patch.segmentsZ - 0.5) * patch.depth;
-        const h = waveHeightAt(wx, wz, clock, timeScale) * waveMultiplier;
-        positions[idx] = wx;
-        positions[idx + 1] = h;      // Y displacement
-        positions[idx + 2] = wz;
-      }
+export function isNearShoreline(x: number, z: number): boolean {
+  if (z >= WATER_Z - FOAM_WIDTH && z <= WATER_Z + FOAM_WIDTH) return true;
+  for (const seg of _state?.shoreline ?? []) {
+    if (z >= seg.coord - FOAM_WIDTH && z <= seg.coord + FOAM_WIDTH) {
+      if (x >= seg.xStart && x <= seg.xEnd) return true;
     }
-    return { patchIdx: 0, positions };
-  });
+  }
+  return false;
 }

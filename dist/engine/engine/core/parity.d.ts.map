@@ -1,0 +1,1 @@
+{"version":3,"file":"parity.d.ts","sourceRoot":"","sources":["../../../../src/engine/core/parity.ts"],"names":[],"mappings":"AAAA;;;;;;;GAOG;AACH,MAAM,WAAW,WAAW;IAC1B,oEAAoE;IACpE,MAAM,EAAE,MAAM,CAAA;IACd,IAAI,EAAE,MAAM,GAAG,MAAM,CAAA;IACrB,oEAAoE;IACpE,KAAK,CAAC,EAAE,MAAM,CAAA;IACd,yEAAyE;IACzE,GAAG,CAAC,EAAE,MAAM,CAAA;CACb;AAED,eAAO,MAAM,MAAM,EAAE,SAAS,WAAW,EAiBxC,CAAA"}

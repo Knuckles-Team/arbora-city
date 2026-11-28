@@ -1,0 +1,351 @@
+{
+  "version": "1.0",
+  "generated": "2026-11-28T21:31:59.757Z",
+  "characters": [
+    {
+      "id": "the-mayor",
+      "name": "Knuckles",
+      "kind": "human",
+      "hue": 0.02
+    },
+    {
+      "id": "officer-meter",
+      "name": "Officer Meter",
+      "kind": "human",
+      "hue": 0.07
+    },
+    {
+      "id": "pivot",
+      "name": "Nightshift",
+      "kind": "human",
+      "hue": 0.12
+    },
+    {
+      "id": "chad-speedwell",
+      "name": "Chad Speedwell",
+      "kind": "ai",
+      "hue": 0.05
+    },
+    {
+      "id": "deacon-vane",
+      "name": "Deacon Vane",
+      "kind": "ai",
+      "hue": 0.11
+    },
+    {
+      "id": "dial-up",
+      "name": "Dial-Up",
+      "kind": "ai",
+      "hue": 0.17
+    },
+    {
+      "id": "kevin-from-accounting",
+      "name": "Kevin (Accounting)",
+      "kind": "ai",
+      "hue": 0.23
+    },
+    {
+      "id": "mother-rust",
+      "name": "Mother Rust",
+      "kind": "ai",
+      "hue": 0.29
+    },
+    {
+      "id": "sgt-pruitt",
+      "name": "Sgt. Pruitt",
+      "kind": "ai",
+      "hue": 0.35
+    },
+    {
+      "id": "tammy-two-stroke",
+      "name": "Tammy Two-Stroke",
+      "kind": "ai",
+      "hue": 0.09
+    },
+    {
+      "id": "trooper-dalrymple",
+      "name": "Trooper Dalrymple",
+      "kind": "ai",
+      "hue": 0.21
+    },
+    {
+      "id": "player",
+      "name": "The Rookie",
+      "kind": "ai",
+      "hue": 0.31
+    },
+    {
+      "id": "mara-vale",
+      "name": "Mara Vale",
+      "kind": "ai",
+      "hue": 0.41
+    },
+    {
+      "id": "deputy-lindqvist",
+      "name": "Deputy Lindqvist",
+      "kind": "ai",
+      "hue": 0.47
+    },
+    {
+      "id": "juniper-moss",
+      "name": "Juniper Moss",
+      "kind": "ai",
+      "hue": 0.53
+    },
+    {
+      "id": "old-growth",
+      "name": "Old Growth",
+      "kind": "ai",
+      "hue": 0.15
+    },
+    {
+      "id": "gripman-gus",
+      "name": "Gripman Gus",
+      "kind": "ai",
+      "hue": 0.38
+    }
+  ],
+  "connectors": [
+    {
+      "id": "sql-mcp",
+      "name": "Query Forge",
+      "repo": "sql-mcp",
+      "archetype": "tower",
+      "color": "#5b8def",
+      "live": true
+    },
+    {
+      "id": "mealie-mcp",
+      "name": "The Diner",
+      "repo": "mealie-mcp",
+      "archetype": "diner",
+      "color": "#ffb35c",
+      "live": true
+    },
+    {
+      "id": "dockerhub-mcp",
+      "name": "Harbor Registry",
+      "repo": "dockerhub-api",
+      "archetype": "containers",
+      "color": "#4d9de0",
+      "live": true
+    },
+    {
+      "id": "audio-transcriber",
+      "name": "Listening Booth",
+      "repo": "audio-transcriber",
+      "archetype": "booth",
+      "color": "#8f7bd8",
+      "live": true
+    },
+    {
+      "id": "vector-mcp",
+      "name": "Vector Hall",
+      "repo": "vector-mcp",
+      "archetype": "tower",
+      "color": "#9a6bff",
+      "live": true
+    },
+    {
+      "id": "scholarx",
+      "name": "Observatory",
+      "repo": "scholarx",
+      "archetype": "books",
+      "color": "#6fa86f",
+      "live": true
+    },
+    {
+      "id": "container-manager-mcp",
+      "name": "Container Yard",
+      "repo": "container-manager-mcp",
+      "archetype": "containers",
+      "color": "#4d9de0",
+      "live": false
+    },
+    {
+      "id": "searxng-mcp",
+      "name": "Search Kiosk",
+      "repo": "searxng-mcp",
+      "archetype": "kiosk",
+      "color": "#5ec8d8",
+      "live": false
+    },
+    {
+      "id": "tunnel-manager",
+      "name": "Boring Works",
+      "repo": "tunnel-manager",
+      "archetype": "tower",
+      "color": "#7d8ca3",
+      "live": false
+    },
+    {
+      "id": "systems-manager",
+      "name": "Patch Depot",
+      "repo": "systems-manager",
+      "archetype": "depot",
+      "color": "#d86f5e",
+      "live": false
+    },
+    {
+      "id": "archivebox-api",
+      "name": "Museum",
+      "repo": "archivebox-api",
+      "archetype": "books",
+      "color": "#b08968",
+      "live": false
+    },
+    {
+      "id": "objectstore-mcp",
+      "name": "Storage Silo",
+      "repo": "objectstore-mcp",
+      "archetype": "tanks",
+      "color": "#6a8caf",
+      "live": false
+    },
+    {
+      "id": "jellyfin-mcp",
+      "name": "Cinema",
+      "repo": "jellyfin-mcp",
+      "archetype": "screen",
+      "color": "#c25b8e",
+      "live": false
+    },
+    {
+      "id": "arr-mcp",
+      "name": "Broadcast",
+      "repo": "arr-mcp",
+      "archetype": "antenna",
+      "color": "#d8845e",
+      "live": false
+    },
+    {
+      "id": "home-assistant-agent",
+      "name": "Smart House",
+      "repo": "home-assistant-agent",
+      "archetype": "house",
+      "color": "#77c2a8",
+      "live": false
+    },
+    {
+      "id": "uptime-kuma-agent",
+      "name": "Watchtower",
+      "repo": "uptime-kuma-agent",
+      "archetype": "tower",
+      "color": "#66d0a0",
+      "live": false
+    },
+    {
+      "id": "adguard-home-agent",
+      "name": "Filter Gate",
+      "repo": "adguard-home-agent",
+      "archetype": "gate",
+      "color": "#5e9c8f",
+      "live": false
+    },
+    {
+      "id": "qbittorrent-agent",
+      "name": "Downlink",
+      "repo": "qbittorrent-agent",
+      "archetype": "containers",
+      "color": "#5e7fd8",
+      "live": false
+    },
+    {
+      "id": "langfuse-agent",
+      "name": "Tracery",
+      "repo": "langfuse-agent",
+      "archetype": "screen",
+      "color": "#8f6fd8",
+      "live": false
+    },
+    {
+      "id": "firefly-iii-mcp",
+      "name": "Ledger",
+      "repo": "firefly-iii-mcp",
+      "archetype": "books",
+      "color": "#6faf5e",
+      "live": false
+    },
+    {
+      "id": "pulselink-mcp",
+      "name": "Pulse Wire",
+      "repo": "pulselink-mcp",
+      "archetype": "antenna",
+      "color": "#d86f9e",
+      "live": false
+    },
+    {
+      "id": "cloudflare-mcp",
+      "name": "Edge Tower",
+      "repo": "cloudflare-mcp",
+      "archetype": "tower",
+      "color": "#f5a623",
+      "live": false
+    },
+    {
+      "id": "technitium-dns-mcp",
+      "name": "Registry of Names",
+      "repo": "technitium-dns-mcp",
+      "archetype": "kiosk",
+      "color": "#5e88c2",
+      "live": false
+    },
+    {
+      "id": "paperless-ngx-mcp",
+      "name": "Document Archive",
+      "repo": "paperless-ngx-mcp",
+      "archetype": "books",
+      "color": "#a38f6f",
+      "live": false
+    }
+  ],
+  "coreBuildings": [
+    {
+      "id": "arbora",
+      "name": "Arbora",
+      "kind": "gate",
+      "color": "#5ea0ff"
+    },
+    {
+      "id": "medulla",
+      "name": "Medulla",
+      "kind": "vault",
+      "color": "#a06bff"
+    },
+    {
+      "id": "meristem",
+      "name": "Meristem",
+      "kind": "works",
+      "color": "#ff7847"
+    },
+    {
+      "id": "overstory",
+      "name": "Overstory",
+      "kind": "tower",
+      "color": "#37d0c3"
+    },
+    {
+      "id": "tuig",
+      "name": "Tuig",
+      "kind": "kiosk",
+      "color": "#ffc94d"
+    },
+    {
+      "id": "axil",
+      "name": "Axil",
+      "kind": "pavilion",
+      "color": "#ff6f9c"
+    },
+    {
+      "id": "scion",
+      "name": "Scion SDK",
+      "kind": "dock",
+      "color": "#7fd06f"
+    }
+  ],
+  "stats": {
+    "totalCharacters": 17,
+    "totalConnectors": 24,
+    "totalCoreBuildings": 7
+  }
+}

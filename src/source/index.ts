@@ -7,6 +7,19 @@ export interface ArboraTransport {
   invoke(op: string, params?: Record<string, unknown>): Promise<{ result?: unknown; error?: string }>;
 }
 
+// ---- TransportError -----------------------------------------------------------
+
+export class TransportError extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+    public readonly details?: string,
+  ) {
+    super(message);
+    this.name = 'TransportError';
+  }
+}
+
 // ---- CitySource interface implementation ----------------------------------
 
 class CitySourceBase implements CitySource {

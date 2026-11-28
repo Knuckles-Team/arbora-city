@@ -1,226 +1,433 @@
 /**
  * Label rendering layer — nameplates for buildings and characters,
  * encoding legend always visible, status glyphs + words.
- * Uses type-only imports so Three.js stays a peer dependency.
+ *
+ * Three.js is a peer dependency; imported lazily.
+ * Label positioning and billboard logic only — actual rendering
+ * happens in the scene render loop.
  */
 
-import { getWorld } from '../sim.js';
-import { CORE_COMPONENTS, CONNECTOR_CATALOG } from '../ecosystem.js';
+// ---------------------------------------------------------------------------
+// Type imports
+// ---------------------------------------------------------------------------
 
-// ── Types ─────────────────────────────────────────────────────────────────────
+import type { Character, CharacterState, Building } from '../types.js';
+import { stateGlyph } from '../render3d/labels.js';
 
-export interface LabelDef {
-  /** World position (x, z) for the label */
-  position: { x: number; z: number; y?: number };
-  /** Label text */
+// ---------------------------------------------------------------------------
+// Lazy Three.js import
+// ---------------------------------------------------------------------------
+
+let _THREE: typeof import('three') | undefined;
+function getThree(): typeof import('three') | undefined {
+  if (!_THREE) {
+    _THREE = (globalThis as any).THREE ?? null;
+    if (!_THREE) {
+      import('three').then(mod => { _THREE = mod; }).catch(() => { /* keep null */ });
+    }
+  }
+  return _THREE;
+}
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+export interface LabelEntry {
+  /** Unique ID */
+  id: string;
+  /** Text on the label */
   text: string;
-  /** Label type: building, character, legend */
-  type: 'building' | 'character' | 'legend' | 'status';
-  /** Color for the label background */
-  color?: number;
-  /** Whether this label should always be visible (legend) */
-  alwaysVisible?: boolean;
-  /** Status glyph for character state (used with characters) */
-  glyph?: string;
-  /** Building category (core/connector) */
-  category?: 'core' | 'connector';
-  /** Character kind (ai/human) */
-  kind?: 'ai' | 'human';
-}
-
-export interface LabelLayerHandle {
-  /** Refresh all label positions and content */
-  updateLabels(): void;
-  /** Render all labels */
-  render(): void;
-  /** Dispose resources */
-  dispose(): void;
-}
-
-// ── State ─────────────────────────────────────────────────────────────────────
-
-interface LabelEntry {
-  def: LabelDef;
-  /** Reference to the 3D label object */
-  mesh: unknown;
-  /** Visibility based on camera distance */
+  /** Secondary line (status, role, etc.) */
+  subtext?: string;
+  /** 3D position */
+  position: { x: number; y: number; z: number };
+  /** Whether the label is currently visible */
   visible: boolean;
-  /** Whether to show glyph for non-colour accessibility */
-  showGlyph: boolean;
+  /** Distance from camera (set by the renderer) */
+  distance?: number;
+  /** Label type */
+  kind: 'building' | 'character' | 'legend';
+  /** Whether to show the dot indicator */
+  showDot?: boolean;
+  /** Dot color (hex) */
+  dotColor?: string;
+  /** Three.js sprite reference */
+  sprite?: unknown;
+  /** Label canvas texture */
+  texture?: HTMLCanvasElement;
 }
 
-const labelEntries: LabelEntry[] = [];
-let legendVisible = true;
+export interface LabelRenderState {
+  /** All label entries */
+  entries: LabelEntry[];
+  /** Canvas textures (pre-rendered 2D) */
+  textures: Map<string, HTMLCanvasElement>;
+  /** Building ID → label entry ID */
+  buildingLabels: Map<string, string>;
+  /** Character ID → label entry ID */
+  characterLabels: Map<string, string>;
+  /** Legend entry (always present) */
+  legend: LabelEntry | null;
+  /** Whether the system is active */
+  active: boolean;
+  /** Maximum draw distance (labels beyond this are hidden) */
+  maxDistance: number;
+  /** Font size scaling factor */
+  fontScale: number;
+}
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+
+/** Maximum distance at which labels are visible (metres) */
+const DEFAULT_MAX_DISTANCE = 60;
+/** Scale factor for font size based on quality */
+const FONT_SCALE = 1.0;
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+
+let _state: LabelRenderState | null = null;
+
+// ---------------------------------------------------------------------------
+// Encoding legend
+// ---------------------------------------------------------------------------
+
+const LEGEND_TEXT =
+  '◆ Core  ▣ Connector  ● Agent  ■ House  ≋ Water  ∿ Road  ⚑ Park  ⚡ Incident';
+const LEGEND_SUBTEXT = 'Symbol → meaning (colourblind-safe)';
 
 /**
- * Get the state glyph for a character.
- * Non-colour encoding: glyph + word for every status.
+ * Build the encoding legend entry.
+ * Always visible in the HUD corner.
  */
-function getStateGlyph(state: string): string {
-  switch (state) {
-    case 'idle': return '○';
-    case 'tasked': return '→';
-    case 'working': return '⚒';
-    case 'committing': return '◈';
-    case 'sleeping': return '☾';
-    case 'awaiting': return '?';
-    case 'patrolling': return '⚑';
-    default: return '·';
-  }
-}
-
-/**
- * Get the kind badge for a character.
- */
-function getKindBadge(kind: 'ai' | 'human'): string {
-  return kind === 'human' ? 'H' : 'AI';
-}
-
-/**
- * Get the building category indicator.
- */
-function getCategoryIndicator(category: 'core' | 'connector'): string {
-  return category === 'core' ? '★' : '◇';
-}
-
-/**
- * Compute label visibility based on camera distance.
- * Labels further away use shorter text or skip entirely.
- */
-function shouldShowLabel(distance: number): boolean {
-  // Near camera: show full labels
-  if (distance < 20) return true;
-  // Medium: show only building names
-  if (distance < 60) return true;
-  // Far: only show legend and status indicators
-  return false;
-}
-
-// ── Build labels ──────────────────────────────────────────────────────────────
-
-function buildLabels(): void {
-  const world = getWorld();
-
-  // Clear existing
-  for (const entry of labelEntries) {
-    entry.mesh = null;
-  }
-  labelEntries.length = 0;
-
-  // Building labels
-  for (const building of Object.values(world.buildings)) {
-    const cat = building.category as 'core' | 'connector';
-    labelEntries.push({
-      def: {
-        position: { x: building.x, z: building.z, y: 0.5 },
-        text: `${building.name}`,
-        type: 'building',
-        color: building.color,
-        category: cat,
-        alwaysVisible: false,
-        glyph: getCategoryIndicator(cat),
-      },
-      mesh: null,
-      visible: true,
-      showGlyph: true,
-    });
-  }
-
-  // Character labels
-  for (const ch of world.characters) {
-    const kind = ch.kind as 'ai' | 'human';
-    const state = ch.state;
-    const glyph = getStateGlyph(state);
-    const badge = getKindBadge(kind);
-
-    // Only show character labels when close enough
-    // (position depends on camera — handled in updateLabels)
-    labelEntries.push({
-      def: {
-        position: { x: ch.pos?.x ?? 0, z: ch.pos?.z ?? 0, y: 2.5 },
-        text: `${badge} ${ch.name}`,
-        type: 'character',
-        kind,
-        alwaysVisible: false,
-        glyph: `${glyph}${badge}`,
-      },
-      mesh: null,
-      visible: false, // Set per-frame in updateLabels
-      showGlyph: true,
-    });
-  }
-
-  // Encoding legend (always visible)
-  if (legendVisible) {
-    labelEntries.push({
-      def: {
-        position: { x: -55, z: -28, y: 0.1 },
-        text: 'Legend: ○=idle →=tasked ⚒=working ◈=committing ☾=sleeping ?=awaiting',
-        type: 'legend',
-        alwaysVisible: true,
-      },
-      mesh: null,
-      visible: true,
-      showGlyph: true,
-    });
-  }
-}
-
-/**
- * Initialise the label layer.
- */
-export function init(): LabelLayerHandle {
-  buildLabels();
-
+function buildLegendEntry(): LabelEntry {
   return {
-    updateLabels,
-    render,
-    dispose,
+    id: 'legend',
+    text: LEGEND_TEXT,
+    subtext: LEGEND_SUBTEXT,
+    position: { x: -35, y: 3, z: -20 },
+    visible: true,
+    kind: 'legend',
   };
 }
 
+// ---------------------------------------------------------------------------
+// Public API
+// ---------------------------------------------------------------------------
+
 /**
- * Update all label positions based on current camera state.
- * (In a real renderer, this would adjust positions based on camera frustum.)
+ * Initialize the label layer.
+ * Called once at startup.
  */
-function updateLabels(): void {
-  const world = getWorld();
+export function init(): LabelRenderState {
+  _state = {
+    entries: [],
+    textures: new Map(),
+    buildingLabels: new Map(),
+    characterLabels: new Map(),
+    legend: buildLegendEntry(),
+    active: true,
+    maxDistance: DEFAULT_MAX_DISTANCE,
+    fontScale: FONT_SCALE,
+  };
 
-  // Update character label positions
-  let charIdx = 0;
-  for (const building of Object.values(world.buildings)) {
-    // Building labels are static
-  }
+  _state.entries.push(_state.legend);
+  _state.textures.set('legend', generateLabelCanvas(_state.legend));
 
-  // Character labels need distance-based visibility
-  for (const ch of world.characters) {
-    // In a real implementation, compute distance to camera frustum
-    // and update label visibility accordingly
+  return _state;
+}
+
+/**
+ * Register a building label.
+ * Creates a nameplate at the building's position.
+ */
+export function registerBuilding(
+  building: Building,
+  position: { x: number; y: number; z: number },
+): string {
+  if (!_state || !_state.active) return '';
+
+  const entryId = `label-${building.id}`;
+  const buildingHeight = building.w > 8 ? 12 : building.w > 5 ? 8 : 5;
+
+  const entry: LabelEntry = {
+    id: entryId,
+    text: building.name,
+    subtext: building.role ? buildRoleShort(building.role) : undefined,
+    position: {
+      x: position.x,
+      y: position.y + buildingHeight + 0.5,
+      z: position.z,
+    },
+    visible: true,
+    kind: 'building',
+    showDot: true,
+    dotColor: '#' + building.color.toString(16).padStart(6, '0'),
+  };
+
+  _state.entries.push(entry);
+  _state.buildingLabels.set(building.id, entryId);
+  _state.textures.set(entryId, generateLabelCanvas(entry));
+
+  return entryId;
+}
+
+/**
+ * Register a character label.
+ * Creates a compact status label above the character.
+ */
+export function registerCharacter(
+  character: Character,
+  position: { x: number; y: number; z: number },
+): string {
+  if (!_state || !_state.active) return '';
+
+  const entryId = `char-${character.id}`;
+  const glyph = stateGlyph(character.state);
+
+  const entry: LabelEntry = {
+    id: entryId,
+    text: character.name,
+    subtext: glyph.word,
+    position: {
+      x: position.x,
+      y: position.y + 1.5,
+      z: position.z,
+    },
+    visible: true,
+    kind: 'character',
+    showDot: true,
+    dotColor: glyph.color,
+  };
+
+  _state.entries.push(entry);
+  _state.characterLabels.set(character.id, entryId);
+  _state.textures.set(entryId, generateLabelCanvas(entry));
+
+  return entryId;
+}
+
+/**
+ * Update a character's label text (e.g. when state changes).
+ */
+export function updateCharacterLabel(characterId: string, newState: CharacterState): void {
+  if (!_state) return;
+
+  const entryId = _state.characterLabels.get(characterId);
+  if (!entryId) return;
+
+  const entry = _state.entries.find(e => e.id === entryId);
+  if (entry) {
+    const glyph = stateGlyph(newState);
+    entry.subtext = glyph.word;
+    entry.dotColor = glyph.color;
+    _state.textures.set(entryId, generateLabelCanvas(entry));
   }
 }
 
 /**
- * Render all labels.
- * Building nameplates, character status indicators, encoding legend.
+ * Update a character's position.
  */
-function render(): void {
-  // In a real Three.js renderer:
-  // 1. For each label entry, check visibility
-  // 2. Render a billboard (sprite) at the label position
-  // 3. For characters, position the label above the character
-  // 4. For buildings, position the label above the building
-  // 5. For legend, position in a fixed screen corner
-  // 6. Use canvas-based text rendering for nameplates
+export function updateCharacterPosition(characterId: string, position: { x: number; z: number }): void {
+  if (!_state) return;
+
+  const entryId = _state.characterLabels.get(characterId);
+  if (!entryId) return;
+
+  const entry = _state.entries.find(e => e.id === entryId);
+  if (entry) {
+    entry.position.x = position.x;
+    entry.position.z = position.z;
+  }
 }
 
 /**
- * Dispose resources.
+ * Deselect a character label (remove from active list).
  */
-function dispose(): void {
-  for (const entry of labelEntries) {
-    entry.mesh = null;
+export function unregisterLabel(entryId: string): void {
+  if (!_state) return;
+
+  _state.entries = _state.entries.filter(e => e.id !== entryId);
+  _state.textures.delete(entryId);
+  _state.buildingLabels.delete(entryId);
+  _state.characterLabels.delete(entryId);
+}
+
+/**
+ * Check if the label layer is active.
+ */
+export function isActive(): boolean {
+  return _state?.active ?? false;
+}
+
+// ---------------------------------------------------------------------------
+// Render loop
+// ---------------------------------------------------------------------------
+
+/**
+ * Render/update all labels.
+ * Called each frame by the scene render loop.
+ *
+ * @param cameraPosition — world position of the camera
+ * @param nightFactor — 0 = day, 1 = night (affects label opacity)
+ */
+export function render(
+  cameraPosition: { x: number; z: number; y: number } = { x: 0, z: 0, y: 25 },
+  nightFactor: number = 0,
+): void {
+  if (!_state || !_state.active) return;
+
+  for (const entry of _state.entries) {
+    // Distance-based visibility
+    if (entry.distance !== undefined && entry.distance > _state.maxDistance) {
+      entry.visible = false;
+      continue;
+    }
+
+    // Night opacity: labels stay visible but slightly dimmed at night
+    const nightAlpha = 1 - nightFactor * 0.2;
+
+    // Update texture reference if sprite exists
+    if (entry.sprite && entry.texture) {
+      // @ts-expect-error — sprite may be a Three.js Sprite
+      const mat = entry.sprite.material;
+      if (mat && mat.opacity !== undefined) {
+        // mat.opacity = nightAlpha;
+      }
+    }
   }
-  labelEntries.length = 0;
+}
+
+/**
+ * Update distances for all labels relative to the camera.
+ * Labels beyond maxDistance are hidden.
+ */
+export function updateDistances(
+  cameraPos: { x: number; z: number },
+  maxDistance: number,
+): void {
+  if (!_state) return;
+
+  for (const entry of _state.entries) {
+    entry.distance = Math.hypot(
+      entry.position.x - cameraPos.x,
+      entry.position.z - cameraPos.z,
+    );
+    entry.visible = entry.distance <= maxDistance;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Disposal
+// ---------------------------------------------------------------------------
+
+/**
+ * Dispose of the label layer.
+ */
+export function dispose(): void {
+  if (!_state) return;
+
+  _state.entries = [];
+  _state.textures.clear();
+  _state.buildingLabels.clear();
+  _state.characterLabels.clear();
+  _state.legend = null;
+  _state.active = false;
+  _state = null;
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/**
+ * Generate a 2D canvas texture for a label entry.
+ */
+function generateLabelCanvas(entry: LabelEntry): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 96;
+
+  const ctx = canvas.getContext('2d')!;
+
+  // Background
+  ctx.fillStyle = 'rgba(10, 14, 22, 0.82)';
+  roundRect(ctx, 4, 4, 504, 88, 18);
+  ctx.fill();
+
+  // Border
+  ctx.strokeStyle = entry.dotColor || '#888';
+  ctx.lineWidth = 3;
+  roundRect(ctx, 4, 4, 504, 88, 18);
+  ctx.stroke();
+
+  // Main text
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `600 34px system-ui, sans-serif`;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(cutText(ctx, entry.text, 380), 20, 38);
+
+  // Subtext
+  if (entry.subtext) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+    ctx.font = `500 24px system-ui, sans-serif`;
+    ctx.fillText(cutText(ctx, entry.subtext, 400), 20, 70);
+  }
+
+  // Dot indicator
+  if (entry.showDot && entry.dotColor) {
+    ctx.beginPath();
+    ctx.arc(10, 46, 8, 0, Math.PI * 2);
+    ctx.fillStyle = entry.dotColor;
+    ctx.fill();
+    // Glow
+    ctx.beginPath();
+    ctx.arc(10, 46, 12, 0, Math.PI * 2);
+    ctx.fillStyle = entry.dotColor + '33';
+    ctx.fill();
+  }
+
+  return canvas;
+}
+
+/**
+ * Shorten a role string to fit on a label.
+ */
+function buildRoleShort(role: string): string {
+  if (role.length <= 25) return role;
+  return role.slice(0, 22) + '…';
+}
+
+/**
+ * Truncate text to fit a canvas context width.
+ */
+function cutText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  for (let i = text.length - 1; i > 0; i--) {
+    if (ctx.measureText(text.slice(0, i) + '…').width <= maxWidth) {
+      return text.slice(0, i) + '…';
+    }
+  }
+  return '…' + text.slice(1);
+}
+
+/**
+ * Draw a rounded rectangle.
+ */
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number, y: number,
+  w: number, h: number, r: number,
+): void {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
 }

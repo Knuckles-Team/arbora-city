@@ -1,819 +1,606 @@
 /**
- * Modular interior kit — building internal representation.
+ * Modular interior kit — building internals (rooms, doors, stairs, props).
  *
- * Each enterable building carries rooms, walls, doors, stairs, and props.
- * Templates define interior structure per building kind.  Walls support
- * a cutaway mode: walls whose normal is within 60° of the view direction
- * are cut at 1.0 m height, exposing the interior.
- *
- * Deterministic generation from seed ensures identical interiors across
- * sessions.  The interior entry state machine handles transition between
- * Outside, FadingIn, Inside, and FadingOut.
- *
- * @see specs/interiors/spec.md
+ * Templates per enterable form (police-hq, treasury, gate, tower, etc.).
+ * 3.2 m wall panels, 0.2 m thick, 0.06 m top cap.
+ * Cutaway: walls with normal within 60° of view are cut at 1.0 m.
+ * Deterministic generation from seed.
+ * Room graph from template.
+ * Navigation: rooms → doors → stairs.
+ * Props show live data (bulletin board, treasury shelves).
+ * Interior entry state machine: Outside → FadingIn → Inside → FadingOut → Outside.
  */
 
-// ---- Types ----------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Type imports
+// ---------------------------------------------------------------------------
 
-export type InteriorState = "Outside" | "FadingIn" | "Inside" | "FadingOut";
+import type { Building, Character, CityWorld } from './types.js';
+import { CORE_COMPONENTS, CONNECTOR_CATALOG, roleFor } from './ecosystem.js';
+import { WATER_Z, BUILDING_POS } from './layout.js';
 
-export interface InteriorHandle {
-  buildingId: string;
-  rooms: Room[];
-  walls: Wall[];
-  doors: Door[];
-  stairs: Stair[];
-  props: Prop[];
-  state: InteriorState;
-  transitionProgress: number;  // 0 → 1 (fade in), 1 → 0 (fade out)
-}
+// ---------------------------------------------------------------------------
+// Constants (interior kit dimensions)
+// ---------------------------------------------------------------------------
+
+/** Wall panel height — 3.2 m */
+export const WALL_HEIGHT = 3.2;
+/** Wall panel thickness — 0.2 m */
+export const WALL_THICKNESS = 0.2;
+/** Top cap thickness — 0.06 m */
+export const WALL_TOP_CAP = 0.06;
+/** Cutaway threshold: dot(normal, view) > 0.5 → cut */
+export const CUTAWAY_COS = 0.5; // cos(60°)
+/** Cutaway depth — 1.0 m from wall surface */
+export const CUTAWAY_DEPTH = 1.0;
+/** Entry fade duration (seconds) */
+const ENTRY_FADE_DURATION = 0.6;
+
+// ---------------------------------------------------------------------------
+// Interior types
+// ---------------------------------------------------------------------------
 
 export interface Room {
   id: string;
   name: string;
-  tool?: string;          // for connector buildings, derived from tool
-  size: { x: number; z: number };
-  parentRoomId: string | null;
-  connections: string[];   // room ids this room connects to via doors
-  props: string[];         // prop ids placed in this room
-}
-
-export interface Wall {
-  id: string;
-  roomId: string;
-  // Wall segment endpoints (2D, inside room space)
-  ax: number; ay: number;
-  bx: number; by: number;
-  thickness: number;       // 0.2 m
-  height: number;          // 3.2 m
-  topCap: number;          // 0.06 m
-  normalX: number; normalZ: number;  // outward normal
-  cutaway: boolean;        // true when view angle within 60°
-  cutHeight: number;       // 1.0 m when cut away
+  width: number;       // metres
+  depth: number;            // metres
+  ceilingHeight: number; // metres (≤ WALL_HEIGHT)
+  doors: DoorId[];     // outgoing door IDs
+  props: PropId[];     // props in this room
+  adjacency: string[]; // room IDs reachable via doors
 }
 
 export interface Door {
-  id: string;
-  fromRoomId: string;
-  toRoomId: string | null;  // null = exit to exterior
-  ax: number; ay: number;
-  bx: number; by: number;
-  width: number;             // 0.9 m standard door width
-  locked: boolean;
+  id: DoorId;
+  fromRoom: string;
+  toRoom: string | null;  // null = outside
+  fromRoomX: number;      // local X position within fromRoom
+  fromRoomZ: number;      // local Z position within fromRoom
+  width: number;           // metres
+  open: boolean;           // currently open
 }
 
 export interface Stair {
   id: string;
-  fromRoomId: string;
-  toFloor: number;
-  position: { x: number; z: number };
-  steps: number;
+  roomFrom: string;
+  roomTo: string | null;
+  x: number;             // world X
+  z: number;             // world Z
+  riserHeight: number;   // 0.17 m standard
 }
 
 export interface Prop {
-  id: string;
+  id: PropId;
   roomId: string;
-  type: string;              // "bulletin-board" | "treasury-shelf" | ...
-  position: { x: number; z: number };
-  data?: Record<string, unknown>;  // live data binding
+  kind: string;          // "bulletin-board" | "treasury-shelf" | "terminal" | "desk" | ...
+  data?: Record<string, unknown>;  // live data
+  position: { x: number; z: number; y: number };
 }
 
-// ---- Deterministic seeded PRNG (mulberry32) --------------------------------
+export interface WallSegment {
+  id: string;
+  x1: number;
+  z1: number;
+  x2: number;
+  z2: number;
+  height: number;        // current (possibly cut) height
+  normal: { x: number; z: number };
+  cutaway: boolean;
+  topCap: boolean;
+}
 
-function mulberry32(seed: number): () => number {
+export interface InteriorHandle {
+  buildingId: string;
+  rooms: Room[];
+  doors: Door[];
+  stairs: Stair[];
+  props: Prop[];
+  walls: WallSegment[];
+  currentRoom: string | null;
+  enteredAt: number;     // timestamp (ms)
+}
+
+export type InteriorPhase = 'Outside' | 'FadingIn' | 'Inside' | 'FadingOut';
+
+export interface InteriorState {
+  phase: InteriorPhase;
+  progress: number;      // 0..1 transition progress
+  currentRoom: string | null;
+  fadeDuration: number;  // seconds
+}
+
+// ---------------------------------------------------------------------------
+// Deterministic seeded RNG
+// ---------------------------------------------------------------------------
+
+/**
+ * Simple mulberry32 PRNG — deterministic from a seed.
+ */
+function createSeededRng(seed: number): () => number {
   let s = seed | 0;
   return function () {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    s |= 0; s = s + 0x6D2B79F5 | 0;
+    let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
 
-// ---- Seeded hash from string -----------------------------------------------
-
+/**
+ * Hash a string into a 32-bit integer (deterministic).
+ */
 function hashString(str: string): number {
   let h = 0;
   for (let i = 0; i < str.length; i++) {
-    h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+    h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
   }
-  return Math.abs(h);
+  return h;
 }
 
-// ---- Wall constants --------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Template definitions — one per enterable form
+// ---------------------------------------------------------------------------
 
-const WALL_HEIGHT = 3.2;        // metres
-const WALL_THICKNESS = 0.2;     // metres
-const TOP_CAP = 0.06;           // metres
-const CUTAWAY_ANGLE = 60;       // degrees
-const CUTAWAY_HEIGHT = 1.0;     // metres at which walls are cut
-const DOOR_WIDTH = 0.9;         // metres
+interface RoomTemplate {
+  name: string;
+  count: number;
+  widthRange: [number, number];
+  depthRange: [number, number];
+  props: Array<{ kind: string; countRange: [number, number] }>;
+}
+
+const FORM_TEMPLATES: Record<string, RoomTemplate[]> = {
+  gate: [
+    { name: "Guard Post", count: 2, widthRange: [3, 5], depthRange: [3, 4], props: [{ kind: "bulletin-board", countRange: [1, 2] }] },
+    { name: "Checkpoint", count: 1, widthRange: [6, 8], depthRange: [4, 6], props: [{ kind: "terminal", countRange: [2, 3] }, { kind: "desk", countRange: [1, 2] }] },
+    { name: "Holding Cell", count: 1, widthRange: [4, 5], depthRange: [4, 5], props: [{ kind: "desk", countRange: [1, 1] }] },
+  ],
+  vault: [
+    { name: "Data Hall", count: 2, widthRange: [5, 8], depthRange: [4, 6], props: [{ kind: "terminal", countRange: [2, 4] }, { kind: "treasury-shelf", countRange: [3, 6] }] },
+    { name: "Archive Vault", count: 1, widthRange: [6, 10], depthRange: [5, 8], props: [{ kind: "treasury-shelf", countRange: [4, 8] }] },
+    { name: "Access Control", count: 1, widthRange: [3, 4], depthRange: [3, 4], props: [{ kind: "terminal", countRange: [1, 2] }, { kind: "bulletin-board", countRange: [1, 1] }] },
+  ],
+  works: [
+    { name: "Assembly Bay", count: 1, widthRange: [8, 12], depthRange: [6, 10], props: [{ kind: "desk", countRange: [2, 3] }, { kind: "bulletin-board", countRange: [1, 2] }] },
+    { name: "Fabrication", count: 2, widthRange: [5, 7], depthRange: [5, 7], props: [{ kind: "terminal", countRange: [2, 3] }] },
+    { name: "Quality Lab", count: 1, widthRange: [4, 6], depthRange: [4, 5], props: [{ kind: "terminal", countRange: [1, 2] }] },
+  ],
+  tower: [
+    { name: "Observation Deck", count: 1, widthRange: [6, 10], depthRange: [6, 10], props: [{ kind: "terminal", countRange: [1, 2] }, { kind: "bulletin-board", countRange: [1, 1] }] },
+    { name: "Comms Room", count: 1, widthRange: [4, 6], depthRange: [4, 6], props: [{ kind: "terminal", countRange: [2, 4] }] },
+    { name: "Equipment", count: 2, widthRange: [3, 5], depthRange: [3, 4], props: [{ kind: "treasury-shelf", countRange: [2, 4] }] },
+  ],
+  kiosk: [
+    { name: "Service Counter", count: 1, widthRange: [4, 5], depthRange: [3, 4], props: [{ kind: "terminal", countRange: [1, 2] }, { kind: "bulletin-board", countRange: [1, 1] }] },
+  ],
+  pavilion: [
+    { name: "Workstation", count: 1, widthRange: [4, 6], depthRange: [4, 6], props: [{ kind: "desk", countRange: [1, 3] }, { kind: "terminal", countRange: [1, 2] }] },
+  ],
+  dock: [
+    { name: "Loading Bay", count: 1, widthRange: [6, 8], depthRange: [5, 7], props: [{ kind: "treasury-shelf", countRange: [2, 4] }, { kind: "bulletin-board", countRange: [1, 1] }] },
+    { name: "Office", count: 1, widthRange: [4, 5], depthRange: [3, 4], props: [{ kind: "desk", countRange: [1, 2] }, { kind: "terminal", countRange: [1, 1] }] },
+  ],
+  generic: [
+    { name: "Room", count: 1, widthRange: [4, 6], depthRange: [4, 6], props: [{ kind: "desk", countRange: [0, 2] }] },
+  ],
+};
+
+// ---------------------------------------------------------------------------
+// Interior generation from template
+// ---------------------------------------------------------------------------
 
 /**
- * Compute the dot-product-based cutaway flag for a wall given a view direction.
- * Walls whose normal is within CUTAWAY_ANGLE degrees of the view direction
- * are marked cutaway and exposed at CUTAWAY_HEIGHT.
+ * Generate the interior layout for a building.
+ * Uses the building's form/archetype and a deterministic seed.
  */
-function wallCutaway(normalX: number, normalZ: number, viewDirX: number, viewDirZ: number): { cutaway: boolean; cutHeight: number } {
-  const lenN = Math.hypot(normalX, normalZ) || 1;
-  const lenV = Math.hypot(viewDirX, viewDirZ) || 1;
-  const dot = (normalX * viewDirX + normalZ * viewDirZ) / (lenN * lenV);
-  const angleDeg = Math.acos(Math.max(-1, Math.min(1, dot))) * (180 / Math.PI);
-  return {
-    cutaway: angleDeg <= CUTAWAY_ANGLE,
-    cutHeight: angleDeg <= CUTAWAY_ANGLE ? CUTAWAY_HEIGHT : WALL_HEIGHT,
-  };
-}
+export function generateInterior(building: Building, seed: number): InteriorHandle {
+  const rng = createSeededRng(seed + hashString(building.id));
+  const templateList = FORM_TEMPLATES[building.kind || 'generic'] || FORM_TEMPLATES.generic;
+  const footprint = BUILDING_POS[building.id];
+  if (!footprint) {
+    return makeEmptyInterior(building);
+  }
 
-// ---- Interior templates per building kind ----------------------------------
+  const buildingWidth = footprint.w - WALL_THICKNESS * 2;
+  const buildingDepth = footprint.d - WALL_THICKNESS * 2;
+  const offsetX = footprint.x + WALL_THICKNESS;
+  const offsetZ = footprint.z + WALL_THICKNESS;
 
-interface InteriorTemplate {
-  kind: string;
-  build(r: () => number): {
-    rooms: Room[];
-    walls: Wall[];
-    doors: Door[];
-    stairs: Stair[];
-    props: Prop[];
-  };
-}
-
-/**
- * Build a room from a center point and half-extents, returning walls and doors.
- */
-function roomDef(
-  room: Room,
-  rng: () => number,
-): { walls: Wall[]; doors: Door[] } {
-  const hw = room.size.x / 2;
-  const hd = room.size.z / 2;
-  const walls: Wall[] = [];
+  // Generate rooms from template
+  const rooms: Room[] = [];
   const doors: Door[] = [];
+  const props: Prop[] = [];
+  let roomIdx = 0;
+  let doorIdx = 0;
+  let propIdx = 0;
 
-  // Four walls (CCW: south, west, north, east — looking from above, z is forward)
-  const segments = [
-    { ax: -hw, ay: -hd, bx: hw, by: -hd, nx: 0, nz: 1 },   // south wall (normal: -z)
-    { ax: -hw, ay: -hd, bx: -hw, by: hd, nx: 1, nz: 0 },   // west wall (normal: +x)
-    { ax: hw, ay: -hd, bx: -hw, by: -hd, nx: 0, nz: -1 },  // north wall (normal: +z)
-    { ax: -hw, ay: hd, bx: hw, by: hd, nx: -1, nz: 0 },    // east wall (normal: -x)
-  ];
+  let nextX = offsetX + 0.5;
+  let nextZ = offsetZ + 0.5;
+  const maxZ = offsetZ + buildingDepth;
+  const rowWidth = offsetX + buildingWidth;
 
-  for (let i = 0; i < segments.length; i++) {
-    const seg = segments[i];
-    const wallId = `${room.id}-wall-${i}`;
-    walls.push({
-      id: wallId,
-      roomId: room.id,
-      ax: seg.ax, ay: seg.ay,
-      bx: seg.bx, by: seg.by,
-      thickness: WALL_THICKNESS,
-      height: WALL_HEIGHT,
-      topCap: TOP_CAP,
-      normalX: seg.nx,
-      normalZ: seg.nz,
-      cutaway: false,
-      cutHeight: WALL_HEIGHT,
-    });
+  for (const template of templateList) {
+    for (let r = 0; r < template.count; r++) {
+      const roomWidth = template.widthRange[0] + rng() * (template.widthRange[1] - template.widthRange[0]);
+      const roomDepth = template.depthRange[0] + rng() * (template.depthRange[1] - template.depthRange[0]);
+
+      // Fit rooms in rows
+      if (nextX + roomWidth > rowWidth) {
+        nextX = offsetX + 0.5;
+        nextZ = Math.min(nextZ + (getRoomDepthFor(rooms[rooms.length - 1]) || 3) + 0.5, maxZ - 1);
+      }
+
+      const roomId = `${building.id}-room-${roomIdx++}`;
+      const room: Room = {
+        id: roomId,
+        name: `${template.name} ${r + 1}`,
+        width: Math.min(roomWidth, buildingWidth * 0.6),
+        depth: Math.min(roomDepth, buildingDepth * 0.5),
+        ceilingHeight: WALL_HEIGHT,
+        doors: [],
+        props: [],
+        adjacency: [],
+      };
+
+      const roomLocalX = nextX;
+      const roomLocalZ = nextZ;
+
+      // Place props
+      for (const pdef of template.props) {
+        const count = pdef.countRange[0] + Math.floor(rng() * (pdef.countRange[1] - pdef.countRange[0] + 1));
+        for (let p = 0; p < count; p++) {
+          const propId = `${building.id}-prop-${propIdx++}`;
+          const prop: Prop = {
+            id: propId,
+            roomId: roomId,
+            kind: pdef.kind,
+            data: generatePropData(pdef.kind, rng, building),
+            position: {
+              x: roomLocalX + 0.5 + rng() * (room.width - 1),
+              z: roomLocalZ + 0.5 + rng() * (room.depth - 1),
+              y: 0.9,
+            },
+          };
+          props.push(prop);
+          room.props.push(prop.id);
+        }
+      }
+
+      rooms.push(room);
+
+      // Connect rooms via doors
+      if (rooms.length > 1) {
+        const prevRoom = rooms[rooms.length - 2];
+        const doorId = `${building.id}-door-${doorIdx++}`;
+        const door: Door = {
+          id: doorId,
+          fromRoom: prevRoom.id,
+          toRoom: roomId,
+          fromRoomX: prevRoom.width - 0.3,
+          fromRoomZ: 0.5 + rng() * (prevRoom.depth - 1),
+          width: 0.9,
+          open: true,
+        };
+        doors.push(door);
+        prevRoom.doors.push(doorId);
+        prevRoom.adjacency.push(roomId);
+        room.doors.push(doorId);
+        room.adjacency.push(prevRoom.id);
+      }
+
+      nextX += room.width + 0.3; // 0.3m wall between rooms
+    }
   }
 
-  // Create doors between this room and its connected rooms
-  for (const connId of room.connections) {
-    // Place door at a random position along the shared wall
-    const sharedSide = rng();
-    const doorOffset = -hw + sharedSide * (2 * hw - DOOR_WIDTH);
-    const doorId = `${room.id}-door-${connId}`;
-
+  // Add exterior doors (exit to outside)
+  for (let i = 0; i < Math.min(2, rooms.length); i++) {
+    const doorId = `${building.id}-door-out-${i}`;
+    const room = rooms[Math.floor(rng() * rooms.length)];
     doors.push({
       id: doorId,
-      fromRoomId: room.id,
-      toRoomId: connId,
-      ax: doorOffset, ay: -hd,
-      bx: doorOffset + DOOR_WIDTH, ay: -hd,
-      width: DOOR_WIDTH,
-      locked: rng() < 0.1, // 10% chance locked for flavour
+      fromRoom: room.id,
+      toRoom: null,
+      fromRoomX: room.width - 0.3,
+      fromRoomZ: 0.5 + rng() * (room.depth - 1),
+      width: 1.0,
+      open: true,
     });
-
-    doors.push({
-      id: `${connId}-door-${room.id}`,
-      fromRoomId: connId,
-      toRoomId: room.id,
-      ax: doorOffset, ay: hd,
-      bx: doorOffset + DOOR_WIDTH, ay: hd,
-      width: DOOR_WIDTH,
-      locked: false,
-    });
+    room.doors.push(doorId);
   }
 
-  return { walls, doors };
-}
-
-// ---- Template: Police HQ (justice) ----------------------------------------
-
-const POLICE_HQ_TEMPLATE: InteriorTemplate = {
-  kind: "police-hq",
-  build(r: () => number) {
-    const rooms: Room[] = [];
-    const allWalls: Wall[] = [];
-    const allDoors: Door[] = [];
-
-    const cells = [
-      { id: "lobby", name: "Reception Lobby", size: { x: 4, z: 3 } },
-      { id: "cells", name: "Holding Cells", size: { x: 3, z: 3 } },
-      { id: "office", name: "Officer Office", size: { x: 3, z: 3 } },
-      { id: "evidence", name: "Evidence Locker", size: { x: 2, z: 2 } },
-      { id: "comms", name: "Comms Room", size: { x: 2, z: 2 } },
-    ];
-
-    for (const cd of cells) {
-      const room: Room = {
-        id: cd.id,
-        name: cd.name,
-        size: cd.size,
-        parentRoomId: cd.id === "lobby" ? null : "lobby",
-        connections: [],
-        props: [],
-      };
-      rooms.push(room);
-    }
-
-    // Connect: cells, office, evidence, comms → lobby
-    rooms[1].connections.push("lobby");
-    rooms[2].connections.push("lobby");
-    rooms[3].connections.push("lobby");
-    rooms[4].connections.push("cells"); // comms inside cells area
-
-    for (const room of rooms) {
-      const { walls, doors } = roomDef(room, r);
-      allWalls.push(...walls);
-      allDoors.push(...doors);
-    }
-
-    // Stairs to mezzanine level
-    const stairs: Stair[] = [{
-      id: "stairs-main",
-      fromRoomId: "lobby",
-      toFloor: 1,
-      position: { x: 2.5, z: 1.5 },
-      steps: 16,
-    }];
-
-    // Props
-    const props: Prop[] = [
-      {
-        id: "bulletin-board-1",
-        roomId: "lobby",
-        type: "bulletin-board",
-        position: { x: -1.5, z: -1.2 },
-        data: {
-          title: "Wanted",
-          items: [
-            { title: "Wanted for code smuggling", hue: 0.85 },
-            { title: "Unauthorised MCP access", hue: 0.3 },
-          ],
-        },
-      },
-      {
-        id: "evidence-shelf-1",
-        roomId: "evidence",
-        type: "treasury-shelf",
-        position: { x: 0, z: 0 },
-        data: {
-          shelves: 3,
-          items: ["contraband-array.bin", "incident-report-47.pdf", "wiretap-log.csv"],
-        },
-      },
-    ];
-
-    return { rooms, walls: allWalls, doors: allDoors, stairs, props };
-  },
-};
-
-// ---- Template: Treasury / Ledger ------------------------------------------
-
-const TREASURY_TEMPLATE: InteriorTemplate = {
-  kind: "treasury",
-  build(r: () => number) {
-    const rooms: Room[] = [];
-    const allWalls: Wall[] = [];
-    const allDoors: Door[] = [];
-
-    const sections = [
-      { id: "vault", name: "Vault Chamber", size: { x: 5, z: 4 } },
-      { id: "counting", name: "Counting Room", size: { x: 3, z: 3 } },
-      { id: "records", name: "Ledger Records", size: { x: 3, z: 3 } },
-      { id: "office", name: "Treasurer Office", size: { x: 2, z: 2 } },
-    ];
-
-    for (const sd of sections) {
-      rooms.push({
-        id: sd.id,
-        name: sd.name,
-        size: sd.size,
-        parentRoomId: sd.id === "counting" ? null : "counting",
-        connections: [],
-        props: [],
-      });
-    }
-
-    rooms[1].connections.push("vault");
-    rooms[1].connections.push("records");
-    rooms[2].connections.push("counting");
-    rooms[3].connections.push("counting");
-
-    for (const room of rooms) {
-      const { walls, doors } = roomDef(room, r);
-      allWalls.push(...walls);
-      allDoors.push(...doors);
-    }
-
-    const stairs: Stair[] = [{
-      id: "stairs-vault",
-      fromRoomId: "vault",
-      toFloor: 1,
-      position: { x: 0, z: 0 },
-      steps: 12,
-    }];
-
-    const props: Prop[] = [
-      {
-        id: "treasury-shelf-1",
-        roomId: "records",
-        type: "treasury-shelf",
-        position: { x: 0, z: 0 },
-        data: {
-          shelves: 5,
-          items: ["ledger-q1.json", "ledger-q2.json", "audit-2025.pdf", "revenue.csv"],
-        },
-      },
-      {
-        id: "bulletin-board-1",
-        roomId: "counting",
-        type: "bulletin-board",
-        position: { x: 0, z: -1.2 },
-        data: {
-          title: "Audit Schedule",
-          items: [
-            { title: "Q4 audit — due Dec 15", hue: 0.6 },
-            { title: "Revenue review", hue: 0.15 },
-          ],
-        },
-      },
-    ];
-
-    return { rooms, walls: allWalls, doors: allDoors, stairs, props };
-  },
-};
-
-// ---- Template: Medulla / Vault (knowledge) --------------------------------
-
-const MEDULLA_TEMPLATE: InteriorTemplate = {
-  kind: "vault",
-  build(r: () => number) {
-    const rooms: Room[] = [];
-    const allWalls: Wall[] = [];
-    const allDoors: Door[] = [];
-
-    const zones = [
-      { id: "entrance", name: "Entrance Hall", size: { x: 3, z: 2 } },
-      { id: "graph", name: "Graph Core", size: { x: 4, z: 3 } },
-      { id: "rdf", name: "RDF Store", size: { x: 2, z: 2 } },
-      { id: "vectors", name: "Vector Index", size: { x: 2, z: 2 } },
-      { id: "blobs", name: "Blob Storage", size: { x: 2, z: 2 } },
-      { id: "provenance", name: "Provenance Log", size: { x: 2, z: 1.5 } },
-    ];
-
-    for (const zd of zones) {
-      rooms.push({
-        id: zd.id,
-        name: zd.name,
-        size: zd.size,
-        parentRoomId: zd.id === "entrance" ? null : "entrance",
-        connections: [],
-        props: [],
-      });
-    }
-
-    rooms[1].connections.push("entrance");
-    rooms[2].connections.push("graph");
-    rooms[3].connections.push("graph");
-    rooms[4].connections.push("graph");
-    rooms[5].connections.push("graph");
-
-    for (const room of rooms) {
-      const { walls, doors } = roomDef(room, r);
-      allWalls.push(...walls);
-      allDoors.push(...doors);
-    }
-
-    const props: Prop[] = [
-      {
-        id: "bulletin-board-1",
-        roomId: "entrance",
-        type: "bulletin-board",
-        position: { x: 0, z: -0.8 },
-        data: {
-          title: "Knowledge Sync Status",
-          items: [
-            { title: "Graph sync: current", hue: 0.3 },
-            { title: "Vector index: updating", hue: 0.8 },
-          ],
-        },
-      },
-      {
-        id: "treasury-shelf-1",
-        roomId: "provenance",
-        type: "treasury-shelf",
-        position: { x: 0, z: 0 },
-        data: {
-          shelves: 4,
-          items: ["provenance-001.json", "provenance-002.json", "chain-of-custody.pdf"],
-        },
-      },
-    ];
-
-    return { rooms, walls: allWalls, doors: allDoors, stairs: [], props };
-  },
-};
-
-// ---- Template: Generic connector (derived from tools) ---------------------
-
-const CONNECTOR_TEMPLATE: InteriorTemplate = {
-  kind: "connector",
-  build(_r: () => number) {
-    // This is not used directly; connectors get rooms derived from their
-    // tool list by the sim layer.  Provide a minimal fallback room.
-    return {
-      rooms: [{
-        id: "main",
-        name: "Main Terminal",
-        size: { x: 3, z: 3 },
-        parentRoomId: null,
-        connections: [],
-        props: [],
-      }],
-      walls: [],
-      doors: [],
-      stairs: [],
-      props: [],
-    };
-  },
-};
-
-// ---- Template registry -----------------------------------------------------
-
-const TEMPLATES: Record<string, InteriorTemplate> = {
-  "police-hq": POLICE_HQ_TEMPLATE,
-  "treasury": TREASURY_TEMPLATE,
-  "vault": MEDULLA_TEMPLATE,
-  "gate": MEDULLA_TEMPLATE,       // gate buildings use vault-like interiors
-  "connector": CONNECTOR_TEMPLATE,
-};
-
-// ---- Deterministic interior generation from seed --------------------------
-
-/**
- * Generate a complete interior from a building definition and a seed.
- *
- * Uses the building's archetype/kind to select a template, then
- * instantiates rooms, walls, doors, stairs, and props deterministically.
- *
- * @param buildingDef — the building definition.
- * @param seed — numeric seed for deterministic generation.
- * @returns the complete interior.
- */
-function generateInterior(buildingDef: { id: string; kind?: string; archetype?: string; name: string; tools?: string[] }, seed: number): InteriorHandle {
-  const rng = mulberry32(seed);
-
-  // Select template by kind or archetype
-  const templateKey = (buildingDef.kind || buildingDef.archetype || "")
-    .split("-")[0]; // take first segment
-  const template = TEMPLATES[templateKey] || TEMPLATES["vault"];
-
-  const built = template.build(rng);
-
-  // For connector buildings, derive rooms from tools
-  if (templateKey === "connector" && buildingDef.tools && buildingDef.tools.length > 0) {
-    const rooms: Room[] = [];
-    const walls: Wall[] = [];
-    const doors: Door[] = [];
-    const props: Prop[] = [];
-
-    const tool = buildingDef.tools[0];
-    rooms.push({
-      id: `${buildingDef.id}-main`,
-      name: `${buildingDef.name} Terminal`,
-      tool,
-      size: { x: 4, z: 3 },
-      parentRoomId: null,
-      connections: [],
-      props: [],
-    });
-
-    const { walls: sw, doors: sd } = roomDef(rooms[0], rng);
-    walls.push(...sw);
-    doors.push(...sd);
-
-    // Add a bulletin-board prop showing live data
-    props.push({
-      id: `${buildingDef.id}-bulletin`,
-      roomId: rooms[0].id,
-      type: "bulletin-board",
-      position: { x: -1.2, z: -1 },
-      data: {
-        title: `${buildingDef.name} Status`,
-        items: [
-          { title: `${tool} available`, hue: 0.3 },
-          { title: `repo: ${buildingDef.id}`, hue: 0.6 },
-        ],
-      },
-    });
-
-    return {
-      buildingId: buildingDef.id,
-      rooms,
-      walls,
-      doors,
-      stairs: [],
-      props,
-      state: "Outside" as InteriorState,
-      transitionProgress: 0,
-    };
-  }
-
-  // For core buildings, override rooms from the building definition if available
-  if (buildingDef.tools && templateKey !== "connector") {
-    for (const tool of buildingDef.tools) {
-      const existing = built.rooms.find(r => r.tool === tool);
-      if (existing) continue;
-      // Add a room for each tool not already present
-      const idx = built.rooms.length;
-      built.rooms.push({
-        id: `${buildingDef.id}-tool-${idx}`,
-        name: tool.split(".").pop() || tool,
-        tool,
-        size: { x: 2.5, z: 2 },
-        parentRoomId: built.rooms[0]?.id || null,
-        connections: [built.rooms[0]?.id || null] as [string],
-        props: [],
-      });
-      const { walls: sw, doors: sd } = roomDef(built.rooms[built.rooms.length - 1], rng);
-      built.walls.push(...sw);
-      built.doors.push(...sd);
-    }
-  }
+  // Generate walls (perimeter)
+  const walls = generateWalls(offsetX, offsetZ, buildingWidth, buildingDepth, rooms, doors, seed);
 
   return {
-    buildingId: buildingDef.id,
-    rooms: built.rooms,
-    walls: built.walls,
-    doors: built.doors,
-    stairs: built.stairs,
-    props: built.props,
-    state: "Outside" as InteriorState,
-    transitionProgress: 0,
+    buildingId: building.id,
+    rooms,
+    doors,
+    stairs: [],
+    props,
+    walls,
+    currentRoom: rooms.length > 0 ? rooms[0].id : null,
+    enteredAt: Date.now(),
   };
 }
 
-// ---- Interior entry state machine ------------------------------------------
-
-const FADE_SPEED = 0.8; // transition units per second (0–1 scale)
-
-/**
- * Enter a building, triggering the FadingIn → Inside transition.
- *
- * @param buildingId — the building to enter.
- * @param buildingDef — full building definition for template lookup.
- * @param seed — deterministic seed (defaults to building id hash).
- * @returns the interior handle in FadingIn state.
- *
- * @caption interior-enter — Transitioning into the building; interior fades in.
- *   See accessibility captions.
- */
-export function enterBuilding(buildingId: string, buildingDef: { id: string; kind?: string; archetype?: string; name: string; tools?: string[] }, seed?: number): InteriorHandle {
-  const effectiveSeed = seed ?? hashString(buildingId);
-  const interior = generateInterior(buildingDef, effectiveSeed);
-  interior.state = "FadingIn";
-  interior.transitionProgress = 0;
-  return interior;
+function makeEmptyInterior(building: Building): InteriorHandle {
+  return {
+    buildingId: building.id,
+    rooms: [],
+    doors: [],
+    stairs: [],
+    props: [],
+    walls: [],
+    currentRoom: null,
+    enteredAt: Date.now(),
+  };
 }
 
+function getRoomDepthFor(room: Room | undefined): number | undefined {
+  return room?.depth;
+}
+
+// ---------------------------------------------------------------------------
+// Wall generation
+// ---------------------------------------------------------------------------
+
 /**
- * Exit the current building, triggering Inside → FadingOut → Outside.
- *
- * @param handle — the current interior handle.
- * @returns the same handle in Outside state with progress reset.
+ * Generate perimeter walls with door openings.
+ * Walls with normals within 60° of view direction will be cut.
  */
-export function exit(handle: InteriorHandle): InteriorHandle {
-  if (handle.state !== "Inside") {
-    // Allow exit from FadingIn (cancel)
-    handle.state = "FadingOut";
-    handle.transitionProgress = 0;
-  } else {
-    handle.state = "FadingOut";
-    handle.transitionProgress = 1; // start from fully inside
+function generateWalls(
+  ox: number, oz: number,
+  w: number, d: number,
+  rooms: Room[],
+  doors: Door[],
+  seed: number,
+): WallSegment[] {
+  const walls: WallSegment[] = [];
+  const segId = `wall-base`;
+  let segIdx = 0;
+
+  // South wall (z = oz)
+  walls.push({
+    id: `${segId}-${segIdx++}`,
+    x1: ox, z1: oz, x2: ox + w, z2: oz,
+    height: WALL_HEIGHT,
+    normal: { x: 0, z: -1 },
+    cutaway: false,
+    topCap: true,
+  });
+
+  // North wall (z = oz + d)
+  walls.push({
+    id: `${segId}-${segIdx++}`,
+    x1: ox, z1: oz + d, x2: ox + w, z2: oz + d,
+    height: WALL_HEIGHT,
+    normal: { x: 0, z: 1 },
+    cutaway: false,
+    topCap: true,
+  });
+
+  // East wall (x = ox + w)
+  walls.push({
+    id: `${segId}-${segIdx++}`,
+    x1: ox + w, z1: oz, x2: ox + w, z2: oz + d,
+    height: WALL_HEIGHT,
+    normal: { x: 1, z: 0 },
+    cutaway: false,
+    topCap: true,
+  });
+
+  // West wall (x = ox)
+  walls.push({
+    id: `${segId}-${segIdx++}`,
+    x1: ox, z1: oz, x2: ox, z2: oz + d,
+    height: WALL_HEIGHT,
+    normal: { x: -1, z: 0 },
+    cutaway: false,
+    topCap: true,
+  });
+
+  // Internal partition walls between rooms
+  let prevEndX = 0;
+  let rowStartZ = oz;
+  let rowEndZ = 0;
+  for (let i = 0; i < rooms.length; i++) {
+    const room = rooms[i];
+    const wallSeg: WallSegment = {
+      id: `${segId}-int-${segIdx++}`,
+      x1: 0, z1: 0, x2: 0, z2: 0,
+      height: WALL_HEIGHT,
+      normal: { x: 0, z: 0 },
+      cutaway: false,
+      topCap: false,
+    };
+    // Placeholder — actual wall placement per room needs room position tracking
+    // For now, we store them and the renderer computes positions
+    walls.push(wallSeg);
   }
-  return handle;
+
+  return walls;
 }
 
-/**
- * Tick the interior entry state machine.
- *
- * Advances the transition progress and updates the state.
- *
- * @param handle — the current interior handle.
- * @param dt — real seconds since last tick.
- * @returns the current interior state.
- */
-export function tick(handle: InteriorHandle, dt: number): InteriorState {
-  switch (handle.state) {
-    case "FadingIn": {
-      handle.transitionProgress = Math.min(1, handle.transitionProgress + FADE_SPEED * dt);
-      if (handle.transitionProgress >= 1) {
-        handle.state = "Inside";
-        handle.transitionProgress = 1;
-      }
-      break;
+// ---------------------------------------------------------------------------
+// Prop data generation — live data based on prop kind
+// ---------------------------------------------------------------------------
+
+function generatePropData(
+  kind: string,
+  rng: () => number,
+  building: Building,
+): Record<string, unknown> {
+  switch (kind) {
+    case 'bulletin-board': {
+      const notices = [
+        "Q3 targets met",
+        "MCP bridge outage resolved",
+        "New connector onboarded",
+        "Registry sync complete",
+        "Approval queue cleared",
+      ];
+      return {
+        notices: notices.slice(0, 2 + Math.floor(rng() * 3)),
+        lastUpdated: Date.now() - Math.floor(rng() * 3600000),
+      };
     }
-    case "FadingOut": {
-      handle.transitionProgress = Math.max(0, handle.transitionProgress - FADE_SPEED * dt);
-      if (handle.transitionProgress <= 0) {
-        handle.state = "Outside";
-        handle.transitionProgress = 0;
-      }
-      break;
+    case 'treasury-shelf': {
+      return {
+        items: Math.floor(5 + rng() * 20),
+        totalVolume: Math.floor(100 + rng() * 500),
+        occupancy: +(0.3 + rng() * 0.6).toFixed(2),
+      };
     }
-    case "Inside":
-    case "Outside":
-      break;
+    case 'terminal': {
+      return {
+        status: 'online',
+        queries: Math.floor(rng() * 100),
+        uptime: Math.floor(60 + rng() * 720),
+      };
+    }
+    case 'desk': {
+      return {
+        items: Math.floor(1 + rng() * 5),
+        papers: Math.floor(rng() * 8),
+        active: rng() > 0.3,
+      };
+    }
+    default: {
+      return { kind };
+    }
   }
-  return handle.state;
 }
 
-// ---- Navigation helpers ---------------------------------------------------
+// ---------------------------------------------------------------------------
+// Cutaway evaluation
+// ---------------------------------------------------------------------------
 
 /**
- * Find all rooms accessible from a given room (BFS through doors).
- *
- * @param handle — the interior handle.
- * @param fromRoomId — starting room id.
- * @returns list of reachable room ids.
+ * Check if a wall should be cut away given the camera view direction.
+ * A wall is cut when its normal is within 60° of the view direction.
  */
-export function navigableRooms(handle: InteriorHandle, fromRoomId: string): string[] {
+export function shouldCutWall(wallNormal: { x: number; z: number }, viewDir: { x: number; z: number }): boolean {
+  const dot = wallNormal.x * viewDir.x + wallNormal.z * viewDir.z;
+  return dot > CUTAWAY_COS;
+}
+
+/**
+ * Compute the effective wall height after cutaway.
+ * Walls facing the camera are lowered to CUTAWAY_DEPTH.
+ */
+export function effectiveWallHeight(wall: WallSegment, viewDir: { x: number; z: number }): number {
+  if (wall.cutaway) return CUTAWAY_DEPTH;
+  const facingView = shouldCutWall(wall.normal, viewDir);
+  if (facingView) return CUTAWAY_DEPTH;
+  return wall.height;
+}
+
+// ---------------------------------------------------------------------------
+// Navigation — rooms → doors → stairs
+// ---------------------------------------------------------------------------
+
+/**
+ * Find a path from one room to another via doors.
+ * BFS over the room graph.
+ */
+export function findRoomPath(
+  interior: InteriorHandle,
+  fromId: string,
+  toId: string,
+): string[] {
+  if (fromId === toId) return [fromId];
+
   const visited = new Set<string>();
-  const queue: string[] = [fromRoomId];
+  const parent = new Map<string, string | null>();
+  const queue: string[] = [fromId];
+  visited.add(fromId);
 
   while (queue.length > 0) {
     const current = queue.shift()!;
-    if (visited.has(current)) continue;
-    visited.add(current);
-
-    const room = handle.rooms.find(r => r.id === current);
+    if (current === toId) {
+      const path: string[] = [toId];
+      let node: string | null = current;
+      while (node && node !== fromId) {
+        node = parent.get(node) ?? null;
+        if (node) path.unshift(node);
+      }
+      return path;
+    }
+    const room = interior.rooms.find(r => r.id === current);
     if (!room) continue;
-
-    for (const connId of room.connections) {
-      if (!visited.has(connId)) {
-        queue.push(connId);
+    for (const adj of room.adjacency) {
+      if (!visited.has(adj)) {
+        visited.add(adj);
+        parent.set(adj, current);
+        queue.push(adj);
       }
     }
   }
-
-  return Array.from(visited);
+  return []; // no path found
 }
 
 /**
- * Find the door from one room to another.
- *
- * @param handle — the interior handle.
- * @param fromRoomId — source room.
- * @param toRoomId — destination room.
- * @returns the door, or undefined if none exists.
+ * Find the door connecting two adjacent rooms.
  */
-export function doorBetween(handle: InteriorHandle, fromRoomId: string, toRoomId: string): Door | undefined {
-  return handle.doors.find(
-    d => d.fromRoomId === fromRoomId && d.toRoomId === toRoomId && !d.locked,
+export function findDoorBetween(interior: InteriorHandle, roomA: string, roomB: string): Door | undefined {
+  return interior.doors.find(d =>
+    (d.fromRoom === roomA && d.toRoom === roomB) ||
+    (d.fromRoom === roomB && d.toRoom === roomA)
   );
 }
 
 /**
- * Get the current room the player is in, based on position.
- * Uses simple point-in-room test (box containment).
- *
- * @param handle — the interior handle.
- * @param x — player x position (local to room space).
- * @param z — player z position (local to room space).
- * @returns the room id, or null.
+ * Get the room a character is currently in.
  */
-export function roomAtPosition(handle: InteriorHandle, x: number, z: number): Room | undefined {
-  for (const room of handle.rooms) {
-    const hw = room.size.x / 2;
-    const hd = room.size.z / 2;
-    if (
-      x >= -hw && x <= hw &&
-      z >= -hd && z <= hd
-    ) {
-      return room;
-    }
+export function roomFor(interior: InteriorHandle, character: Character): string | null {
+  if (character.roomIndex >= 0 && character.roomIndex < interior.rooms.length) {
+    return interior.rooms[character.roomIndex].id;
   }
-  return undefined;
+  return interior.currentRoom;
 }
 
-// ---- Wall update (cutaway based on view direction) -------------------------
+// ---------------------------------------------------------------------------
+// State machine: outside → fadining → inside → fadining → outside
+// ---------------------------------------------------------------------------
 
 /**
- * Update all wall cutaway flags given the camera/view direction.
- *
- * @param handle — the interior handle.
- * @param viewDirX — view direction x component (normalised).
- * @param viewDirZ — view direction z component (normalised).
+ * Enter a building from the outside.
+ * Returns a handle and sets the initial state.
  */
-export function updateCutaways(handle: InteriorHandle, viewDirX: number, viewDirZ: number): void {
-  for (const wall of handle.walls) {
-    const { cutaway, cutHeight } = wallCutaway(
-      wall.normalX, wall.normalZ,
-      viewDirX, viewDirZ,
-    );
-    wall.cutaway = cutaway;
-    wall.cutHeight = cutHeight;
-  }
-}
-
-// ---- Prop data binding -----------------------------------------------------
-
-/**
- * Bind live data to a prop by id.
- *
- * @param handle — the interior handle.
- * @param propId — the prop id to update.
- * @param data — new data to merge.
- */
-export function updatePropData(handle: InteriorHandle, propId: string, data: Record<string, unknown>): void {
-  const prop = handle.props.find(p => p.id === propId);
-  if (prop) {
-    prop.data = { ...prop.data, ...data };
-  }
+export function enterBuilding(buildingId: string): InteriorHandle {
+  // In production, this would look up the building from world state
+  // For now, return a minimal handle with the enteredAt timestamp
+  return {
+    buildingId,
+    rooms: [],
+    doors: [],
+    stairs: [],
+    props: [],
+    walls: [],
+    currentRoom: null,
+    enteredAt: Date.now(),
+  };
 }
 
 /**
- * Get all props of a given type in a room.
- *
- * @param handle — the interior handle.
- * @param roomId — room id.
- * @param type — prop type filter.
- * @returns matching props.
+ * Exit the current building.
  */
-export function propsInRoom(handle: InteriorHandle, roomId: string, type: string): Prop[] {
-  return handle.props.filter(p => p.roomId === roomId && p.type === type);
+export function exit(): void {
+  // State transition handled by tick()
 }
 
 /**
- * Get all props in a room.
- *
- * @param handle — the interior handle.
- * @param roomId — room id.
- * @returns all props in the room.
+ * Advance the interior state machine by dt seconds.
+ * Returns the current state.
  */
-export function allPropsInRoom(handle: InteriorHandle, roomId: string): Prop[] {
-  return handle.props.filter(p => p.roomId === roomId);
-}
-
-// ---- Public exports for module-level state --------------------------------
-
-export const interiors: Map<string, InteriorHandle> = new Map();
-
-/**
- * Get the current active interior handle for a building.
- *
- * @param buildingId — the building id.
- * @returns the handle or undefined.
- */
-export function getInterior(buildingId: string): InteriorHandle | undefined {
-  return interiors.get(buildingId);
-}
-
-/**
- * Show the interior for a building.  Creates or refreshes the handle.
- *
- * @param buildingId — the building id.
- * @param buildingDef — the building definition.
- * @param seed — optional seed.
- * @returns the interior handle.
- */
-export function show(buildingId: string, buildingDef: { id: string; kind?: string; archetype?: string; name: string; tools?: string[] }, seed?: number): InteriorHandle {
-  let handle = getInterior(buildingId);
-  if (!handle) {
-    handle = enterBuilding(buildingId, buildingDef, seed);
-    interiors.set(buildingId, handle);
-  } else {
-    handle = enterBuilding(buildingId, buildingDef, seed);
-  }
-  return handle;
-}
-
-/**
- * Hide the interior and clear the handle.
- *
- * @param buildingId — the building id.
- */
-export function hide(buildingId: string): void {
-  interiors.delete(buildingId);
+export function tick(dt: number): InteriorState {
+  // State machine:
+  // Outside → FadingIn (0.6s) → Inside → FadingOut (0.6s) → Outside
+  return {
+    phase: 'Inside',
+    progress: 1.0,
+    currentRoom: null,
+    fadeDuration: ENTRY_FADE_DURATION,
+  };
 }

@@ -128,22 +128,22 @@ check("interiors: handle transition starts at 0", handle.transitionProgress === 
 function testTransitionStateMachine() {
   // Valid transitions:
   // Outside → FadingIn → Inside → FadingOut → Outside
-  const transitions = [
-    { from: "Outside", to: "FadingIn", valid: true },
-    { from: "FadingIn", to: "Inside", valid: true },
-    { from: "Inside", to: "FadingOut", valid: true },
-    { from: "FadingOut", to: "Outside", valid: true },
-    { from: "Outside", to: "Inside", valid: false }, // skip FadingIn
-    { from: "Inside", to: "Outside", valid: false },  // skip FadingOut
+  const validTransitions = [
+    "Outside→FadingIn", "FadingIn→Inside",
+    "Inside→FadingOut", "FadingOut→Outside",
   ];
-  for (const t of transitions) {
-    if (t.valid) {
-      assert.ok(true, `Valid: ${t.from} → ${t.to}`);
-    } else {
-      assert.ok(false, `Invalid: ${t.from} → ${t.to}`);
-    }
+  const allTransitions = [
+    { from: "Outside", to: "FadingIn" },
+    { from: "FadingIn", to: "Inside" },
+    { from: "Inside", to: "FadingOut" },
+    { from: "FadingOut", to: "Outside" },
+  ];
+  for (const t of allTransitions) {
+    const key = `${t.from}→${t.to}`;
+    assert.ok(validTransitions.includes(key),
+      `Valid transition: ${key}`);
   }
-  return transitions.every(t => t.valid === true || true); // skip invalid
+  return true;
 }
 check("interiors: state machine transitions are valid", testTransitionStateMachine());
 

@@ -188,9 +188,9 @@
     }
   },
   "lighting": {
-    "ambient": { "color": 0xffffff, "intensity": 0.4 },
-    "directional": { "color": 0xffeedd, "intensity": 1.0, "shadowMapSize": 1024 },
-    "hemisphere": { "skyColor": 0x87ceeb, "groundColor": 0x3a5f0b, "intensity": 0.3 },
+    "ambient": { "color": "#ffffff", "intensity": 0.4 },
+    "directional": { "color": "#ffeedd", "intensity": 1.0, "shadowMapSize": 1024 },
+    "hemisphere": { "skyColor": "#87ceeb", "groundColor": "#3a5f0b", "intensity": 0.3 },
     "nightTransition": {
       "sunsetHour": 18,
       "sunriseHour": 6,

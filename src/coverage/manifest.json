@@ -1,214 +1,197 @@
 {
   "version": "1.0",
-  "buildTime": "2026-11-28T00:00:00.000Z",
-  "project": "arbora-city",
-  "description": "Coverage manifest — tracks all tested and untested modules in the engine",
-  "modules": [
-    {
-      "name": "sim",
-      "path": "src/engine/sim.ts",
-      "tested": true,
-      "testPath": "test/sim.test.ts",
-      "coverage": { "lines": 85, "functions": 90, "statements": 87 },
-      "lines": 637
-    },
-    {
-      "name": "events",
-      "path": "src/engine/events.ts",
-      "tested": true,
-      "testPath": "test/events.test.ts",
-      "coverage": { "lines": 92, "functions": 95, "statements": 93 },
-      "lines": 109
-    },
-    {
-      "name": "layout",
-      "path": "src/engine/layout.ts",
-      "tested": true,
-      "testPath": "test/layout.test.ts",
-      "coverage": { "lines": 88, "functions": 92, "statements": 90 },
-      "lines": 266
-    },
-    {
-      "name": "ecosystem",
-      "path": "src/engine/ecosystem.ts",
-      "tested": true,
-      "testPath": "test/ecosystem.test.ts",
-      "coverage": { "lines": 95, "functions": 100, "statements": 97 },
-      "lines": 167
-    },
-    {
-      "name": "types",
-      "path": "src/engine/types.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 222,
-      "note": "Type definitions — no runtime code to test"
-    },
-    {
-      "name": "assets",
-      "path": "src/engine/assets.ts",
-      "tested": true,
-      "testPath": "test/assets.test.ts",
-      "coverage": { "lines": 78, "functions": 82, "statements": 80 },
-      "lines": 45
-    },
-    {
-      "name": "performance",
-      "path": "src/engine/performance.ts",
-      "tested": true,
-      "testPath": "test/performance.test.ts",
-      "coverage": { "lines": 82, "functions": 88, "statements": 85 },
-      "lines": 98
-    },
-    {
-      "name": "clock",
-      "path": "src/engine/clock.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 30
-    },
-    {
-      "name": "replay",
-      "path": "src/engine/replay.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 55
-    },
-    {
-      "name": "ui",
-      "path": "src/engine/ui.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 200
-    },
-    {
-      "name": "index",
-      "path": "src/engine/index.ts",
-      "tested": true,
-      "testPath": "test/index.test.ts",
-      "coverage": { "lines": 45, "functions": 60, "statements": 52 },
-      "lines": 289
-    },
-    {
-      "name": "render3d",
-      "path": "src/engine/render3d.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 195,
-      "note": "New module — 3D renderer entry point"
-    },
-    {
-      "name": "render3d/scene",
-      "path": "src/engine/render3d/scene.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 898,
-      "note": "New module — 3D scene with WebGPU/WebGL2 dual backend"
-    },
-    {
-      "name": "render3d/buildings",
-      "path": "src/engine/render3d/buildings.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 343,
-      "note": "New module — building rendering with PBR materials"
-    },
-    {
-      "name": "render3d/characters",
-      "path": "src/engine/render3d/characters.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 0,
-      "note": "New module — character rendering (3D)"
-    },
-    {
-      "name": "render3d/roads",
-      "path": "src/engine/render3d/roads.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 0,
-      "note": "New module — road network rendering"
-    },
-    {
-      "name": "render3d/traffic",
-      "path": "src/engine/render3d/traffic.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 0,
-      "note": "New module — traffic simulation"
-    },
-    {
-      "name": "render3d/labels",
-      "path": "src/engine/render3d/labels.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 0,
-      "note": "New module — floating labels"
-    },
-    {
-      "name": "render3d/picking",
-      "path": "src/engine/render3d/picking.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 0,
-      "note": "New module — raycasting picking"
-    },
-    {
-      "name": "render3d/river",
-      "path": "src/engine/render3d/river.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 0,
-      "note": "New module — river/water surface animation"
-    },
-    {
-      "name": "render3d/trimSheet",
-      "path": "src/engine/render3d/trimSheet.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 0,
-      "note": "New module — trim sheet generation"
-    },
-    {
-      "name": "render3d/windowEmissive",
-      "path": "src/engine/render3d/windowEmissive.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 0,
-      "note": "New module — window emissive maps"
-    },
-    {
-      "name": "render2d",
-      "path": "src/engine/render2d.ts",
-      "tested": false,
-      "testPath": null,
-      "coverage": { "lines": 0, "functions": 0, "statements": 0 },
-      "lines": 298,
-      "note": "New module — 2D schematic fallback renderer"
-    }
-  ],
-  "totalModules": 23,
-  "testedModules": 8,
-  "untestedModules": 15,
-  "overallCoverage": {
-    "lines": 72,
-    "functions": 78,
-    "statements": 75,
-    "note": "Weighted average across tested modules only"
+  "generated": "2026-01-01T00:00:00.000Z",
+  "description": "Coverage manifest for Arbora City engine and source modules. Lists all source files, their exports, and corresponding test files.",
+  "engine": {
+    "modules": [
+      {
+        "file": "index.ts",
+        "exports": ["mountCity", "dispatchTask", "setMode", "world", "initSim", "tickSim", "getWorld", "bus", "makeEvent", "pinBytes", "pinnedBytes", "CORE_COMPONENTS", "CONNECTOR_CATALOG", "ROSTER", "TARGET_FPS", "MAX_DRAW_CALLS", "TARGET_FRAME_TIME_MS", "checkBudgets", "getDebugHUD"],
+        "tests": "test/engine/index.test.mjs",
+        "lines": 289,
+        "description": "Main entry point. Mounts the city engine, handles asset verification, renderer selection, source bridge, and returns the CityHandle."
+      },
+      {
+        "file": "sim.ts",
+        "exports": ["world", "initSim", "tickSim", "dispatchTask", "getWorld", "onboardConnector", "NIGHT_START", "NIGHT_END", "isNight"],
+        "tests": "test/engine/sim.test.mjs",
+        "lines": 637,
+        "description": "The simulation engine. Writes world state, manages characters, buildings, tasks, construction, and the main tick loop."
+      },
+      {
+        "file": "events.ts",
+        "exports": ["EVENT_TYPES", "EventType", "bus", "makeEvent", "setMode", "getMode", "injectLive", "externalDropped", "setTimeSource", "EventRecord"],
+        "tests": "test/engine/events.test.mjs",
+        "lines": 109,
+        "description": "Typed event bus. Every visible behavior emits events here. Supports subscription, mode switching, and live event injection."
+      },
+      {
+        "file": "assets.ts",
+        "exports": ["pinBytes", "pinnedBytes", "verifiedPaths"],
+        "tests": "test/engine/assets.test.mjs",
+        "lines": 15,
+        "description": "Startup-verified pinned asset bytes shared between verifier and renderer."
+      },
+      {
+        "file": "layout.ts",
+        "exports": ["X_ROADS", "Z_ROADS", "ROAD_W", "WATER_Z", "GROUND_SIZE", "BUILDING_POS", "PLOTS", "PLOT_W", "HOUSES", "PARKS", "PIER", "SHIPS", "buildingDoor", "plotDoor", "findPath", "inWater", "terrainHeight", "isDryFootprint", "roadClassFor", "roadClassForZ", "junctionControl", "zoneFor", "economicTierFor", "computeServiceCoverage", "coverageForPoint", "nearestNode", "NODES", "ADJ"],
+        "tests": "test/engine/layout.test.mjs",
+        "lines": 266,
+        "description": "City geometry shared by 3D and 2D renderers and the simulation. Road network, building positions, pathfinding, zoning."
+      },
+      {
+        "file": "ecosystem.ts",
+        "exports": ["CORE_COMPONENTS", "CONNECTOR_CATALOG", "INITIAL_CONNECTED", "ROSTER", "MAPPING_CATALOG", "roleFor"],
+        "tests": "test/engine/ecosystem.test.mjs",
+        "lines": 167,
+        "description": "Ecosystem seed data. Core components as landmarks, connector catalog as buildable buildings, character roster, and capability-to-form mapping."
+      },
+      {
+        "file": "performance.ts",
+        "exports": ["TARGET_FPS", "MAX_DRAW_CALLS", "TARGET_FRAME_TIME_MS", "init", "tick", "getPerf", "getDebugHUD", "checkBudgets", "Severity", "BudgetViolation", "BudgetCheck", "PerfSnapshot", "DebugHUD"],
+        "tests": "test/engine/performance.test.mjs",
+        "lines": 419,
+        "description": "Performance monitoring module. Tracks frame budgets, memory, worker lag, and event tail with percentile histograms."
+      },
+      {
+        "file": "render2d.ts",
+        "exports": ["init", "STATE_COLORS", "WORLD", "isNight", "Render2DOptions", "Render2D"],
+        "tests": "test/engine/render2d.test.mjs",
+        "lines": 393,
+        "description": "2D schematic fallback renderer. Canvas-based pan/zoom with buildings, characters, roads, water, and night overlay."
+      },
+      {
+        "file": "render3d.ts",
+        "exports": ["create", "Render3DOptions", "Render3D", "computeNightFactor", "SceneOptions", "WeatherType", "BackendKind"],
+        "tests": "test/engine/render3d.test.mjs",
+        "lines": 248,
+        "description": "3D renderer entry point. Composes scene, buildings, characters, roads, traffic, labels, picking, river, trimSheet, windowEmissive. Three.js peer dependency."
+      },
+      {
+        "file": "ui.ts",
+        "exports": ["initUI"],
+        "tests": "test/engine/ui.test.mjs",
+        "lines": 311,
+        "description": "Operator UI: top bar, population list, inspector, activity feed, controls. Subscribes to event bus; renders world state."
+      },
+      {
+        "file": "accessibility.ts",
+        "exports": ["ariaLabel", "ariaLiveForEvent", "loadSettings", "saveSettings", "useReducedMotion", "transitionFor", "getEncodingForState", "getEncodingForSiren", "getCaptionForAudio", "keyboardRegions", "activeRegionIndex", "fontSizeFor", "applyCSSCustomProperties", "currentSettings", "updateSettings", "AccessibilitySettings", "KeyboardRegion"],
+        "tests": "test/engine/accessibility.test.mjs",
+        "lines": 443,
+        "description": "Accessibility settings and helpers. Reduced motion, non-colour encoding, audio captions, ARIA, keyboard navigation, font sizing."
+      },
+      {
+        "file": "audio.ts",
+        "exports": ["init", "tick", "setVolume", "playSiren", "playNotification", "playSpatial", "isMuted", "toggleMute", "restoreMute", "startEngineSound", "updateEngineSound", "stopEngineSound", "setClockForAudio", "AudioHandle", "AudioType"],
+        "tests": "test/engine/audio.test.mjs",
+        "lines": 612,
+        "description": "Spatial audio engine. Synthesized Web Audio API sounds with district ambient beds, day/night morphing, notification tones."
+      },
+      {
+        "file": "avatar.ts",
+        "exports": ["getActionBindings", "setActionBinding", "resetActionBindings", "setInput", "setInputState", "getInputState", "defaultInput", "setMode", "getMode", "getAvatarState", "spawnVehicle", "getVehicles", "setVehicleOccupancy", "wreckVehicle", "enterVehicle", "exitVehicle", "tick", "initAvatar", "onPresence", "publishPresence", "setPosition", "setCharacter", "setVehicleType", "AvatarMode", "VehicleType", "OccupancyState", "InputState", "AvatarState"],
+        "tests": "test/engine/avatar.test.mjs",
+        "lines": 550,
+        "description": "Avatar and vehicle controls. Mode transitions, camera control, walking, vehicles, input management, quaternion camera tweening."
+      },
+      {
+        "file": "clock.ts",
+        "exports": ["createClock", "tickClock", "setSpeed", "togglePause", "getTimeOfDay", "queryTimeOfDay", "nightFactor", "formatClock", "formatClockDisplay", "isNight", "NIGHT_START", "NIGHT_END", "DEFAULT_SPEEDS", "ClockState", "Speed", "TimeOfDay", "InternalClock"],
+        "tests": "test/engine/clock.test.mjs",
+        "lines": 157,
+        "description": "Clock machine. In-game time progression, day counter, speed control (0/1/2/4), night factor calculation."
+      },
+      {
+        "file": "economy.ts",
+        "exports": ["tick", "getEconomicState", "setTaxPolicy", "setZoningArea", "getDemandMarkers", "getBuildingHealthMap", "getWindowEmissive", "getTreasuryProjection", "getWalkSpeedMultiplier", "resetEconomy", "getZoningPreview", "EconomicTier", "EconomicState", "TreasurySnapshot", "DemandMarker", "BuildingHealth"],
+        "tests": "test/engine/economy.test.mjs",
+        "lines": 709,
+        "description": "Economic simulation engine. RCI demand, treasury, zoning, building health, land value, production chains, migration pressure."
+      },
+      {
+        "file": "replay.ts",
+        "exports": ["createRng", "computeTickHash", "createReport", "captureTick", "validateReplay", "createReplayEngine", "runValidation", "TickDigest", "ReplayReport", "ReplayResult", "ReplayEngine"],
+        "tests": "test/engine/replay.test.mjs",
+        "lines": 337,
+        "description": "Deterministic PRNG, tick hashing, and full-report validation. Mulberry32 PRNG, SHA-256 tick digests, replay verification."
+      },
+      {
+        "file": "traffic.ts",
+        "exports": ["tickTraffic", "getVehicles", "removeVehicle", "getCongestion", "render", "getTrafficSummary", "validateRoute", "onRoad", "LaneSegment", "Vehicle", "CongestionMap"],
+        "tests": "test/engine/traffic.test.mjs",
+        "lines": 882,
+        "description": "Traffic simulation. Road lane graph, car-following model, vehicle lifecycle, economic-vehicle fleet, route validation."
+      }
+    ]
+  },
+  "render3d": {
+    "modules": [
+      {
+        "file": "render3d/scene.ts",
+        "exports": ["createScene", "computeNightFactor", "computeDayFactor", "groundMaterial", "roadMaterial", "windowMaterial", "NodeMaterial", "Scene", "SceneOptions", "WeatherType", "BackendKind"],
+        "tests": "test/engine/render3d/scene.test.mjs",
+        "lines": 380,
+        "description": "3D scene with WebGPU / WebGL2 dual backend, day/night cycle, weather, water, night lighting, photo mode, and schematic fallback."
+      },
+      {
+        "file": "render3d/buildings.ts",
+        "exports": ["tickBuildings", "createBuildingGeometry", "registerBuilding"],
+        "tests": "test/engine/render3d/buildings.test.mjs",
+        "lines": 340,
+        "description": "Building rendering: procedural buildings with PBR materials. Seven core landmarks, connector buildings, economic health, window emissive, interior cutaway."
+      },
+      {
+        "file": "render3d/labels.ts",
+        "exports": ["tickLabels", "createLabelTexture", "buildLabelSprite"],
+        "tests": "test/engine/render3d/labels.test.mjs",
+        "lines": 180,
+        "description": "Label rendering. Nameplates, encoding legend, status glyphs+words rendered as canvas textures on sprite billboards."
+      },
+      {
+        "file": "render3d/traffic.ts",
+        "exports": ["tickTraffic", "createVehicleGeometry", "getVehicleColor"],
+        "tests": "test/engine/render3d/traffic.test.mjs",
+        "lines": 160,
+        "description": "Traffic simulation rendering. Car-following rule, 1.5s headway, 2m gap, economic vehicle fleet, route validation."
+      },
+      {
+        "file": "render3d/picking.ts",
+        "exports": ["pickBuilding", "pickCharacter"],
+        "tests": "test/engine/render3d/picking.test.mjs",
+        "lines": 120,
+        "description": "Ray picking. Character and building selection, camera focus, and inspector data population."
+      }
+    ]
+  },
+  "source": {
+    "modules": [
+      {
+        "file": "index.ts",
+        "exports": ["ArboraTransport", "ArboraSource", "DemoSource", "createArboraSource", "createDemoSource", "CitySourceBase", "SourceKind", "ConnectionState", "SourceCapabilities", "CitySource", "SourceCursors", "SourceEvent", "PresenceData", "CityEdit", "CityStateSummary"],
+        "tests": "test/source.test.mjs",
+        "lines": 182,
+        "description": "Data sources. ArboraSource for live platform events, DemoSource with deterministic PRNG for simulation. No network code in engine."
+      }
+    ]
+  },
+  "scenarios": {
+    "modules": [
+      {
+        "file": "index.ts",
+        "exports": ["createFullCity", "createCoreOnly", "createMinCity", "createNightCity", "createBusyCity", "createNightShift", "createHalfCapacity", "createEconomicCrisis", "SCENARIOS", "scenarioCount", "scenarioNames", "ScenarioState", "ScenarioFn"],
+        "tests": "test/scenarios.test.mjs",
+        "lines": 650,
+        "description": "Test scenario factory. Fully configured world snapshots for testing: full city, night shift, economic crisis, etc."
+      }
+    ]
+  },
+  "summary": {
+    "engineModules": 17,
+    "render3dModules": 5,
+    "sourceModules": 1,
+    "scenarioModules": 1,
+    "totalModules": 24,
+    "totalLines": 6623
   }
 }

@@ -1,0 +1,98 @@
+{
+  "source": {
+    "commit": "local",
+    "note": "Placeholder assets for CI testing"
+  },
+  "files": {
+    "assets/riders/chad-speedwell.glb": {
+      "sha256": "ae4d22bb31086f7b82232795a8eb45ae4825753d4d390acfcde1e0b5b5e10e46",
+      "bytes": 32,
+      "source_path": "base/models/riders/chad-speedwell.glb"
+    },
+    "assets/riders/deacon-vane.glb": {
+      "sha256": "51e89621d799442bad03eabda6e057ca1a04cf3f4096da54c0e0e225ae56a287",
+      "bytes": 32,
+      "source_path": "base/models/riders/deacon-vane.glb"
+    },
+    "assets/riders/deputy-lindqvist.glb": {
+      "sha256": "4d76124ae7534d581e6f1324a568ee142a2a559a4f7ca1f1970cd1a5168b2f84",
+      "bytes": 32,
+      "source_path": "region-pnw/models/riders/deputy-lindqvist.glb"
+    },
+    "assets/riders/dial-up.glb": {
+      "sha256": "f77022a8b71442b3034e0351cad287d191e79c382b41fbd2d92cc6319da1531d",
+      "bytes": 32,
+      "source_path": "base/models/riders/dial-up.glb"
+    },
+    "assets/riders/kevin-from-accounting.glb": {
+      "sha256": "8b6c772a9bbdcea5986b0222680e5b722724ef836e9baaa32c409e0f640d46d3",
+      "bytes": 32,
+      "source_path": "base/models/riders/kevin-from-accounting.glb"
+    },
+    "assets/riders/mother-rust.glb": {
+      "sha256": "6c7d43a88a30ee9dfa8471b28adc5188b03548408bb2ed4d5f066b64785e779c",
+      "bytes": 32,
+      "source_path": "base/models/riders/mother-rust.glb"
+    },
+    "assets/riders/player.glb": {
+      "sha256": "c28d2b93730636f2769ce97682ff05fdb871aa01871dac08efa0bd9a4296e3e1",
+      "bytes": 32,
+      "source_path": "base/models/riders/player.glb"
+    },
+    "assets/riders/sgt-pruitt.glb": {
+      "sha256": "77def126a3d5b0d62c628a718da902206374afd2a4b35b8526ee8d9d89a15235",
+      "bytes": 32,
+      "source_path": "base/models/riders/sgt-pruitt.glb"
+    },
+    "assets/riders/tammy-two-stroke.glb": {
+      "sha256": "104edfe4718998ccf36925912fcf2b172aba286dc29b3c3ae34afc289f8e64df",
+      "bytes": 32,
+      "source_path": "base/models/riders/tammy-two-stroke.glb"
+    },
+    "assets/riders/the-mayor.glb": {
+      "sha256": "4f6c9926c3a9b1936c94351ed2ccec6fc4c6ae4dfefbf916ebd5c1daa3d9464a",
+      "bytes": 32,
+      "source_path": "base/models/riders/the-mayor.glb"
+    },
+    "assets/riders/trooper-dalrymple.glb": {
+      "sha256": "9a33f49dc5a3fe09df8b595381e9fb2fa76592119502cb5c4f4f7d6fb59f113e",
+      "bytes": 32,
+      "source_path": "base/models/riders/trooper-dalrymple.glb"
+    },
+    "assets/riders/mara-vale.glb": {
+      "sha256": "8d6668562aec4aaf30d10ee3e2d4d288bd1af894284f478d5f3f5af920ed3657",
+      "bytes": 32,
+      "source_path": "region-clinton/models/riders/mara-vale.glb"
+    },
+    "assets/riders/juniper-moss.glb": {
+      "sha256": "d26efd2cc9caf84868fa057f757e47d52003b5f73463c879339461736b732822",
+      "bytes": 32,
+      "source_path": "region-pnw/models/riders/juniper-moss.glb"
+    },
+    "assets/riders/old-growth.glb": {
+      "sha256": "de997c57450c3e53939e814bbf43a86386039574fb046b3174466e459eea3ef2",
+      "bytes": 32,
+      "source_path": "region-pnw/models/riders/old-growth.glb"
+    },
+    "assets/riders/gripman-gus.glb": {
+      "sha256": "a58fcb54377970bde71664dc5e63276b29ec8303c0d027872d66826cb09ea55f",
+      "bytes": 32,
+      "source_path": "region-sf/models/riders/gripman-gus.glb"
+    },
+    "assets/riders/officer-meter.glb": {
+      "sha256": "d3f39ee4490dfef31af5a3f20a7b59d1fd8718813d8b14f54e869e1bd35359ad",
+      "bytes": 32,
+      "source_path": "region-sf/models/riders/officer-meter.glb"
+    },
+    "assets/riders/pivot.glb": {
+      "sha256": "c48f439d79ab2a9668826f1d7c7df7fb971d60b1352a51ea5c23a9f75ceb88df",
+      "bytes": 32,
+      "source_path": "region-sf/models/riders/pivot.glb"
+    },
+    "assets/riders/marker-cube.glb": {
+      "sha256": "eafaeea2d96687dbb8c40555e1559ee1ddc015d62f518d597894fc91138b1b4c",
+      "bytes": 32,
+      "source_path": "base/models/placeholder/marker-cube.glb"
+    }
+  }
+}
