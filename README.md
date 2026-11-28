@@ -1,167 +1,188 @@
 # Arbora City
 
-A browser city-builder that renders the Knuckles-Team governed agent platform
-as a living low-poly city:
+<p align="center">
+  <img src="docs/assets/brands/arbora-city-logo-v1.png" alt="Arbora City." width="176">
+</p>
 
-- every **AI agent** and **human operator** is a walking low-poly character;
-- every **core platform component** (seven of them) is a landmark building
-  with a nameplate and internal locations (rooms);
-- every **ecosystem connector** (twenty-four) is a buildable district building
-  — onboarding one constructs it on an empty plot, crane included;
-- every visible motion is driven by **typed events** in the platform's
-  operation vocabulary (task assign, travel, tool call, tool result, knowledge
-  commit, memory compact, connector join, approval).
+<p align="center">
+  <strong>Explore the Arbora ecosystem as a living, interactive city.</strong><br>
+  <sub>Procedural island. Agents and connectors. 3D and 2D. Embeddable engine.</sub>
+</p>
 
-With no live endpoint configured the city runs a **deterministic simulation**
-that emits the identical event vocabulary, and the UI marks the mode as
-`SIMULATED`. The city is a view over the platform — never a second source of
-truth.
+<p align="center">
 
-## Quickstart
+[![npm version](https://img.shields.io/npm/v/%40knuckles-team%2Farbora-city)](https://www.npmjs.com/package/@knuckles-team/arbora-city)
+[![Specifications](https://img.shields.io/badge/docs-specifications-526cff)](specs/README.md)
+[![GitHub license](https://img.shields.io/github/license/Knuckles-Team/arbora-city)](LICENSE)
+[![Build](https://github.com/Knuckles-Team/arbora-city/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Knuckles-Team/arbora-city/actions/workflows/ci.yml)
+[![GitHub Repo stars](https://img.shields.io/github/stars/Knuckles-Team/arbora-city)](https://github.com/Knuckles-Team/arbora-city/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/Knuckles-Team/arbora-city)](https://github.com/Knuckles-Team/arbora-city/forks)
+[![GitHub contributors](https://img.shields.io/github/contributors/Knuckles-Team/arbora-city)](https://github.com/Knuckles-Team/arbora-city/graphs/contributors)
+[![GitHub last commit](https://img.shields.io/github/last-commit/Knuckles-Team/arbora-city)](https://github.com/Knuckles-Team/arbora-city/commits/main)
+[![GitHub pull requests](https://img.shields.io/github/issues-pr/Knuckles-Team/arbora-city)](https://github.com/Knuckles-Team/arbora-city/pulls)
+[![GitHub closed pull requests](https://img.shields.io/github/issues-pr-closed/Knuckles-Team/arbora-city)](https://github.com/Knuckles-Team/arbora-city/pulls?q=is%3Apr+is%3Aclosed)
+[![GitHub issues](https://img.shields.io/github/issues/Knuckles-Team/arbora-city)](https://github.com/Knuckles-Team/arbora-city/issues)
+[![GitHub top language](https://img.shields.io/github/languages/top/Knuckles-Team/arbora-city)](https://github.com/Knuckles-Team/arbora-city)
+[![GitHub language count](https://img.shields.io/github/languages/count/Knuckles-Team/arbora-city)](https://github.com/Knuckles-Team/arbora-city)
+[![GitHub repo size](https://img.shields.io/github/repo-size/Knuckles-Team/arbora-city)](https://github.com/Knuckles-Team/arbora-city)
+[![GitHub repo file count](https://img.shields.io/github/directory-file-count/Knuckles-Team/arbora-city)](https://github.com/Knuckles-Team/arbora-city)
+[![npm downloads](https://img.shields.io/npm/dm/%40knuckles-team%2Farbora-city)](https://www.npmjs.com/package/@knuckles-team/arbora-city)
+[![npm license](https://img.shields.io/npm/l/%40knuckles-team%2Farbora-city)](LICENSE)
 
-No build step: static ES modules, Three.js r170 from a CDN import map.
+</p>
 
-```bash
-cd arbora-city
-python3 -m http.server 8321        # any static file server works
-# open http://127.0.0.1:8321
-```
+<p align="center">
+  <a href="#overview">Overview</a>.
+  <a href="#key-capabilities">Capabilities</a>.
+  <a href="#quick-start">Quick start</a>.
+  <a href="specs/README.md">Specifications</a>.
+  <a href="#development">Development</a>
+</p>
 
-URL parameters:
+## Overview
 
-| Param | Meaning |
+Arbora City presents an agent platform as a city. Connectors become buildings,
+agents and operators appear as characters, and events can drive visible activity.
+The engine supports a seeded island, roads, buildings and a shared city model
+shown through 3D and 2D views. A host mounts the city and uses a
+[`CitySource`](src/source/citySource.ts); the engine does not open its own
+platform connection.
+
+The bundled source offers a labelled simulation for exploration. It is not a
+live platform feed. The host-facing contract is in place. The Arbora-backed
+source and asset-kit fetcher are not yet available.
+See [Current status](#current-status) before integrating it.
+
+## Key capabilities
+
+| Capability | What it provides |
 |---|---|
-| `?speed=0\|1\|2\|4` | Initial speed (pause, 1×, 2×, 4×); the UI speed buttons sync with it |
-| `?live=1` | Opt into live mode (phase 1 — requires the workspace host to serve `/city/stream`) |
+| Seeded city | Island and road generation, placements, landmarks and a modular asset catalog |
+| Living simulation | Connector districts, simulated characters, tasks and a provenance-labelled activity feed |
+| City views | A 3D scene and 2D schematic, selection, camera controls and a WebGL fallback |
+| Movement and traffic | Road and water routes, ambient vehicles and character movement |
+| Embeddable runtime | `mountCity`, an action and event handle, performance diagnostics and explicit disposal |
+| Host data boundary | A typed `CitySource`, payload schemas and an injected transport contract |
 
-WebGL-capable browsers get the 3D city; anything else falls back to a 2D
-schematic of the same city graph, same characters, same events
-(ACITY-R017).
+The [world tasks](specs/world/tasks.md) and individual [specifications](specs/README.md)
+track remaining implementation and validation. A specification is a requirement,
+not evidence that a feature has shipped.
 
-## What you can do
+## Packages
 
-- **Dispatch** — a human operator assigns a task to an idle agent; watch the
-  full lifecycle chain (assign → travel → tool call → result → knowledge
-  commit → idle) stream through the activity feed.
-- **Onboard** — pick any of the twenty-four catalog connectors. Construction
-  streams on an empty plot with milestone events every 25 %, the building
-  completes with a nameplate and rooms, and agents start visiting its tools.
-- **Inspect** — click a character or a building: the camera focuses, the
-  selection highlights, and the inspector shows kind, state, current task,
-  context budget, mood, and recent events (plus the building's rooms).
-- **Time** — pause / 1× / 2× / 4×. One in-game day is ten real minutes at 1×;
-  at night agents go home, windows light up, and no new tasks are assigned.
+The npm package is [`@knuckles-team/arbora-city`](https://www.npmjs.com/package/@knuckles-team/arbora-city).
+`three` is a peer dependency. Node.js 22 or later is required for development.
+
+| Entry point | Contents |
+|---|---|
+| `@knuckles-team/arbora-city/engine` | City mount API, simulation, generation and renderers |
+| `@knuckles-team/arbora-city/engine/city.css` | Styles for the mounted city shell |
+| `@knuckles-team/arbora-city/source` | Source contract, schemas and demo source |
+| `@knuckles-team/arbora-city/embed` | Prebuilt embed module and page |
 
 ## Architecture
 
-```
-index.html
-├── css/style.css            theme, panels, feed, modal
-├── js/ecosystem.js          seed data: 7 core components, 24-connector
-│                           catalog, 17-rider roster, live-fleet snapshot
-├── js/layout.js             geometry: roads, water, 24 connector plots,
-│                           doors, path graph (shared by both renderers)
-├── js/assets.js             verified-byte asset cache — each pinned file is
-│                           fetched exactly once
-├── js/events.js             single typed event bus + vocabulary +
-│                           live-bridge hook
-├── js/sim.js                world state machine (the only writer of world
-│                           state): agents, humans, tasks, context budgets,
-│                           approvals, incidents, day/night
-├── js/render3d.js           Three.js scene: landmarks, construction,
-│                           characters, day/night lighting, selection
-├── js/render2d.js           canvas schematic fallback
-├── js/ui.js                 top bar, population list, inspector, feed,
-│                           dispatch/onboard controls, catalog modal, speed
-└── js/main.js               bootstrap: lockfile verify → sim → renderer →
-                             animation loop
+```mermaid
+flowchart LR
+  A[Host application] -->|source and kit URL| C[Arbora City engine]
+  S[CitySource] -->|fleet and layout| C
+  C --> V[3D scene and 2D schematic]
+  C --> H[Actions, events and diagnostics]
+  D[Labelled demo source] --> S
+  P[Arbora-backed source: planned] -.-> S
 ```
 
-`sim.js` is the only writer of world state; every state change emits a typed
-event on the single bus; the renderers and the UI subscribe. The 2D fallback
-reuses the identical `layout.js` graph and `sim.js` — it is a view, not a
-second system.
+Arbora City owns its simulation, visual mapping, source contract and asset-kit
+recipes. [Arbora](https://github.com/Knuckles-Team/arbora) owns the platform
+boundary; [Medulla](https://github.com/Knuckles-Team/medulla) owns durable
+knowledge and city-state storage. Hosts such as
+[Overstory](https://github.com/Knuckles-Team/overstory) own their page shell,
+navigation and WebMCP integration. See [AGENTS.md](AGENTS.md) for the full
+repository boundary.
 
-**Time model.** The in-game clock runs at a fixed `timeScale` (144×: one
-in-game day is ten real minutes at 1×) while character actions — walking,
-tool calls, construction, task cadence — are paced in *real* seconds, so
-motion reads naturally. The speed control multiplies clock and action timers
-together.
+## Quick start
 
-**Startup verification.** Every file in `assets.lock.json` is fetched once,
-checked against its SHA-256 and byte count, and the verified bytes are reused
-by the 3D renderer (`GLTFLoader.parse`) — a pinned asset costs exactly one
-request. A fetch or hash failure emits a typed `asset.failed` event after one
-retry and renders the placeholder character; the event ring replays startup
-state to the UI, so failures are visible in the feed from the first frame.
+Install the package and its Three.js peer:
 
-## Assets & provenance
+```bash
+npm install @knuckles-team/arbora-city three
+```
 
-Eighteen pinned GLBs (17 riders + placeholder marker cube, **528 KB total**)
-from the MIT-licensed Hugging Face dataset
-[`joshuasundance/throttlebrawl-assets`](https://huggingface.co/datasets/joshuasundance/throttlebrawl-assets),
-pinned at commit `cf7ac1f31de6`, with per-file SHA-256 and byte count in
-[`assets.lock.json`](assets.lock.json). Full provenance — the HF collection
-surveyed, the datasets rejected and why, and the live platform data sources —
-is recorded in [`SOURCES.md`](SOURCES.md).
+A host with a served, compatible asset kit can mount the demo source:
 
-Phase 3 will admit generated facade/sign art from the craft-suite generation
-pipeline (268 ArtCraft operations, 62 image-generation) through new lockfile
-entries with the same commit/hash/bytes verification.
+```ts
+import { mountCity } from '@knuckles-team/arbora-city/engine'
+import '@knuckles-team/arbora-city/engine/city.css'
+import { createDemoSource } from '@knuckles-team/arbora-city/source'
 
-## Verification
+const container = document.getElementById('city')
+if (!container) throw new Error('Missing #city container')
 
-| Harness | Scope | Result |
-|---|---|---|
-| `node test/verify.mjs` | SC-001…SC-005 under deterministic ticks, live-bridge vocabulary, event hygiene | **21/21 PASS** |
-| Headless Chrome over CDP (real time) | 3D boot counts, dispatch → feed, character inspector, onboarding → construction → 7/24, full in-game day at 4×, 2D fallback under `--disable-webgl` | **18/18 PASS** |
+const city = mountCity(container, {
+  source: createDemoSource(),
+  kitBaseUrl: '/city-kit',
+  seed: 42,
+})
 
-Per-requirement and per-success-criterion evidence:
-[`specs/arbora-city/checklists/requirements.md`](specs/arbora-city/checklists/requirements.md).
+// When the host removes the city:
+// city.dispose()
+```
 
-Screenshots from the passing browser run: `screenshots/v3d-boot.png`,
-`screenshots/v3d-selected.png`, `screenshots/v3d-construction.png`,
-`screenshots/v3d-day2.png` (night: street lamps, lit windows, sleep events),
-`screenshots/v2d-fallback.png` (2D schematic).
+Give the container an explicit height. The kit URL must serve the catalog,
+lockfile and assets expected by the runtime. Kit fetching and packaging are
+still in progress; the `arbora-city-kit` command currently reports that
+fetching is unavailable. Asset verification failures are surfaced by the city.
+See the [kit recipes](kit/README.md) and [package requirements](specs/package/requirements.md).
 
-> Note on tooling: this headless Chrome build's `--virtual-time-budget`
-> fast-forward never fires `requestAnimationFrame` (probe: 0 frames, timers
-> normal), so browser verification runs in **real time** over CDP — a full
-> in-game day at 4× takes ~2.5 real minutes.
+## Current status
 
-## Live bridge & mount contracts
+- The embed page runs the labelled demo when no host transport is present or
+  when `?source=demo` is selected. This revision reports an error if a host
+  transport is present because the Arbora-backed source is not yet included.
+- The demo source does not persist edits or accept writes. A source failure is
+  shown as an error rather than silently replaced with demo data.
+- `src/engine/` also holds a second, flat set of modules (simulation, economy,
+  traffic, world generation, 3D rendering helpers, scenarios) added in one large
+  change. They are not yet wired into the package entry point, do not yet pass
+  `pnpm run typecheck` or `pnpm run lint`, and the build does not yet succeed
+  with them present. Treat them as unverified drafts until the gates are green.
+  The embed page's own inline script reads `?speed=` and `?live=`; those
+  parameters are not part of the packaged embed contract.
+- The asset kit has Blender authoring recipes; the automated kit fetch and
+  release path are not yet complete. Generated GLBs are not stored in this repo.
+- Road, water, visual-quality and performance work is ongoing. The frame-rate
+  targets in the specifications are goals, not a verified guarantee on every
+  device. Browser and kit validation jobs are not yet part of the shared CI lane.
 
-**Phase 1 — live mode.** The workspace FastAPI host (the same one that serves
-the operator workspace) proxies the platform event stream
-(`runs.events` replay + outbox) to a same-origin `/city/stream` (SSE, one JSON
-event per line, same vocabulary; unknown types are counted, never fatal).
-Credentials never reach the browser — the host delegates through the gateway
-with the operator's verified context. The source is decided once at boot
-(`?live=1` opts in) and the active source is shown in the UI badge.
+## Development
 
-**Phase 2 — mount.** The workspace adds one lazy route `/city` for this app.
-Static assets are served under `/city/assets/**` (CDN in phase 4);
-`assets.lock.json` travels with them and is verified on load. Route unmount
-stops all timers and sockets — no background polling (ACITY-R014).
+```bash
+git clone https://github.com/Knuckles-Team/arbora-city.git
+cd arbora-city
+pnpm install --frozen-lockfile
+pnpm run typecheck
+pnpm run lint
+pnpm test
+pnpm run build
+```
 
-See [plan.md](specs/arbora-city/plan.md) for the full contract text and the
-high-concurrency stack strategy: client-rendered scenes + event push, no
-per-user server state, stateless autoscaled pods, CDN-cached assets — one
-stateless pod sustains ≥1,000 concurrent viewers at <25 KB/s total.
+The build produces engine, source and embed outputs in `dist/`. Asset authoring
+and its conventions are described in [kit/README.md](kit/README.md).
+The current package scripts do not yet include automated `kit:build`,
+`kit:validate` or `test:e2e` commands.
 
-## Spec-driven trail
+## Documentation
 
-- **Constitution** — [`.specify/memory/constitution.md`](.specify/memory/constitution.md)
-- **Spec** — requirements `ACITY-R001…R019`, success criteria `SC-001…SC-005`,
-  edge cases, data model: [`specs/arbora-city/spec.md`](specs/arbora-city/spec.md)
-- **Plan** — architecture, stack strategy, event vocabulary, contracts:
-  [`specs/arbora-city/plan.md`](specs/arbora-city/plan.md)
-- **Tasks** — `T001…T014`, all complete: [`specs/arbora-city/tasks.md`](specs/arbora-city/tasks.md)
-- **Requirements checklist** — per-requirement + per-SC evidence:
-  [`specs/arbora-city/checklists/requirements.md`](specs/arbora-city/checklists/requirements.md)
+- [Specifications](specs/README.md) — requirements, plans, tests and tasks by domain.
+- [World generation and entry](specs/world/generation-and-entry.md) — island, placement and view requirements.
+- [Asset kit](kit/README.md) — Blender scripts, catalog and authoring conventions.
+- [Repository guidance](AGENTS.md) — ownership, boundaries and development rules.
+
+## Contributing
+
+Issues and pull requests are welcome. Review [AGENTS.md](AGENTS.md) and the
+relevant [specification](specs/README.md) before making changes.
 
 ## License
 
-Code: MIT (the Knuckles-Team ecosystem convention). Vendored character assets:
-MIT © the throttlebrawl contributors — see [SOURCES.md](SOURCES.md) §1.1.
-Three.js: MIT (CDN).
+Licensed under the [MIT License](LICENSE).
