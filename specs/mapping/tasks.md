@@ -72,3 +72,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T066 [US2] CITY-MAPPING-R003.34 Implement and bind the test for The `university` role.
 - [ ] T067 [US2] CITY-MAPPING-R003.35 Implement and bind the test for The `maintenance-depot` role.
 - [ ] T068 [US2] CITY-MAPPING-R003 Prove the rollup through its child rows: Every connector has a role (rollup).
+- [ ] T069 [US2] CITY-MAPPING-R004 Prove the rollup through its child rows: The sandbox stack stands one building per role (rollup).
+- [ ] T070 [US2] CITY-MAPPING-R004.1 Implement and bind the test for The coverage manifest derives from the catalog.
+- [ ] T071 [US2] CITY-MAPPING-R004.2 Implement and bind the test for Wiring: the build publishes the coverage manifest.
+- [ ] T072 [US2] CITY-MAPPING-R004.3 Implement and bind the test for Hot-path proof: the sandbox stack resolves every role.

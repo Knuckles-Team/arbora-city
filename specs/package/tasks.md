@@ -20,3 +20,9 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T014 [US3] CITY-PACKAGE-R003.2 Implement and bind the test for The release builds and attaches a reproducible kit artifact.
 - [ ] T015 [US3] CITY-PACKAGE-R003.3 Implement and bind the test for Hosts fetch and verify the kit at build time.
 - [ ] T016 [US3] CITY-PACKAGE-R003 Prove the rollup through its child rows: A tag publishes the package and the kit (rollup).
+- [ ] T017 [US5] CITY-PACKAGE-R004 Prove the rollup through its child rows: A local development path runs the city on the demo source with every scenario and a debug view (rollup).
+- [ ] T018 [US5] CITY-PACKAGE-R004.1 Implement and bind the test for `pnpm dev` serves the embed page on loopback with hot reload.
+- [ ] T019 [US5] CITY-PACKAGE-R004.2 Implement and bind the test for URL parameters select the seed, scenario, speed, time, quality and source.
+- [ ] T020 [US5] CITY-PACKAGE-R004.3 Implement and bind the test for Wiring: the embed page applies the parsed query to the mount.
+- [ ] T021 [US5] CITY-PACKAGE-R004.4 Implement and bind the test for The browser suite loads any scenario through one helper.
+- [ ] T022 [US5] CITY-PACKAGE-R004.5 Implement and bind the test for Hot-path proof: the dev server serves a scenario and the debug view shows it.

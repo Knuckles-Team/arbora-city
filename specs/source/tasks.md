@@ -24,3 +24,9 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T018 [US4] CITY-SOURCE-R010.5 Implement and bind the test for Wiring: the runtime exposes the control capability to the controller.
 - [ ] T019 [US4] CITY-SOURCE-R010.6 Implement and bind the test for Hot-path proof: control writes preview, then execute.
 - [ ] T020 [US1] CITY-SOURCE-R010 Prove the rollup through its child rows: The source carries control writes through the plan flow (rollup).
+- [ ] T021 [US3] CITY-SOURCE-R011 Prove the rollup through its child rows: Scenario scripts drive the demo source with timed events (rollup).
+- [ ] T022 [US3] CITY-SOURCE-R011.1 Implement and bind the test for A scenario is a JSON document of timed steps.
+- [ ] T023 [US3] CITY-SOURCE-R011.2 Implement and bind the test for The scenario player is an explicit state machine on the simulation clock.
+- [ ] T024 [US3] CITY-SOURCE-R011.3 Implement and bind the test for The bundled scenarios cover every event kind and state the mapping names.
+- [ ] T025 [US3] CITY-SOURCE-R011.4 Implement and bind the test for Wiring: the build ships the scenarios and their schema.
+- [ ] T026 [US3] CITY-SOURCE-R011.5 Implement and bind the test for Hot-path proof: every bundled scenario plays in the browser and shows its forms.

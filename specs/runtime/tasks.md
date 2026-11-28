@@ -25,3 +25,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T019 [US4] CITY-RUNTIME-R003.4 Implement and bind the test for Wiring: the handle actions reach the save module.
 - [ ] T020 [US4] CITY-RUNTIME-R003.5 Implement and bind the test for Hot-path proof: a saved demo city and a reloaded live city come back whole.
 - [ ] T021 [US1] CITY-RUNTIME-R003 Prove the rollup through its child rows: The whole city state saves and loads (rollup).
+- [ ] T022 [US2] CITY-RUNTIME-R002.7 Implement and bind the test for The page records a long run and replays a bundle.

@@ -67,6 +67,7 @@ An operator saves a demo city and loads it later. A live operator reloads the pa
 - **FR-005**: One clock machine owns pause, speed and time of day, tied to the event clock in live mode. Rows: `CITY-RUNTIME-R002.3`.
 - **FR-006**: The demo saves its whole state; the live city loads from platform facts. Rows: `CITY-RUNTIME-R003.1`, `CITY-RUNTIME-R003.2`, `CITY-RUNTIME-R003.3`, `CITY-RUNTIME-R003.4`.
 - **FR-007**: Each rollup has a served browser proof. Rows: `CITY-RUNTIME-R001.7`, `CITY-RUNTIME-R002.6`, `CITY-RUNTIME-R003.5`.
+- **FR-008**: The embed page records a long run and replays a bundle. Rows: `CITY-RUNTIME-R002.7`.
 
 ## Success Criteria
 

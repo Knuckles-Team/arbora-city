@@ -33,6 +33,8 @@ Governing spec: [spec.md](spec.md).
 | T-027 | `CITY-PERF-R012.4` | Unit | One far chunk built from the seed 42 heightfield. | `tests/engine/perf/terrainRings.test.ts::far_chunks_use_17_by_17`: a far chunk mesh has 289 vertices; its height at shared samples equals the full chunk. |  |
 | T-028 | `CITY-PERF-R012.5` | Unit | A camera move that carries one chunk across the load radius. | `tests/engine/perf/wiring.test.ts::chunks_move_between_near_and_far`: a chunk crossing the radius moves from full to ring and impostor; no chunk is generated on the main thread. |  |
 | T-029 | `CITY-PERF-R012.6` | Browser | The demo at seed 42; a coast-to-coast flight at 300 m and 120 m/s. | `e2e/perf.browser.ts::fly_across_the_island_within_budget`: draw calls stay at or under 300; memory stays within the `medium` budget; no frame waits on generation. |  |
+| T-030 | `CITY-PERF-R011.6` | Unit | A runtime with the demo source, the `outage` scenario and a fake frame clock. | `tests/engine/perf/debug.test.ts::debug_sample_reports_rate_lag_tail_and_selected_mapping`: a 5 s run at 20 Hz reports 20 plus or minus 1 ticks per second; 25 events leave the newest 20; a selected building reports its class, role key and form id; the HUD values equal `getDebug()`; no attribute value appears. |  |
+| T-031 | `CITY-PERF-R011.7` | Browser | The dev server, the `outage` scenario at speed 1, one selection. | `e2e/perf.browser.ts::debug_section_shows_live_values_for_a_selected_building`: the section shows a tick rate near 20, a finite worker lag, an event tail that ends with the newest alert, and the role key and form id of the selected building. |  |
 
 ## Negative and boundary cases
 
