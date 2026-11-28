@@ -1,0 +1,218 @@
+{
+  "version": "1.0",
+  "description": "Asset style definitions for Arbora City buildings, characters, and environment",
+  "categories": {
+    "building": {
+      "archetypes": {
+        "gate": {
+          "label": "Gate",
+          "description": "Entrance structure with arch — represents a boundary or gateway component",
+          "dimensions": { "width": 14, "depth": 14, "height": 12 },
+          "color": "#5ea0ff",
+          "roofStyle": "arch",
+          "details": ["towers", "gate_arch", "pillars"],
+          "materials": {
+            "body": { "roughness": 0.7, "metalness": 0.1 },
+            "trim": { "roughness": 0.5, "metalness": 0.3, "color": "#ffffff" }
+          },
+          "windowDensity": 0.6,
+          "emissiveEnabled": true
+        },
+        "vault": {
+          "label": "Vault",
+          "description": "Hexagonal base with sphere and halo — represents a knowledge vault or reasoning engine",
+          "dimensions": { "width": 9, "depth": 9, "height": 10 },
+          "color": "#a06bff",
+          "roofStyle": "dome",
+          "details": ["hexagonal_base", "sphere", "halo", "rings"],
+          "materials": {
+            "body": { "roughness": 0.4, "metalness": 0.6 },
+            "glow": { "roughness": 0.0, "metalness": 0.0, "color": "#ffffff" }
+          },
+          "windowDensity": 0.3,
+          "emissiveEnabled": true
+        },
+        "works": {
+          "label": "Works",
+          "description": "Factory building with sawtooth roof and crane — represents an agent runtime or works",
+          "dimensions": { "width": 10, "depth": 8, "height": 9 },
+          "color": "#ff7847",
+          "roofStyle": "sawtooth",
+          "details": ["chimney", "crane", "loading_dock"],
+          "materials": {
+            "body": { "roughness": 0.85, "metalness": 0.3 },
+            "metal": { "roughness": 0.4, "metalness": 0.7 }
+          },
+          "windowDensity": 0.5,
+          "emissiveEnabled": true
+        },
+        "tower": {
+          "label": "Tower",
+          "description": "Glass tower with crown and antenna — represents a browser or tower service",
+          "dimensions": { "width": 7, "depth": 7, "height": 24 },
+          "color": "#37d0c3",
+          "roofStyle": "spire",
+          "details": ["glass_facade", "crown", "antenna", "blinking_tip"],
+          "materials": {
+            "glass": { "roughness": 0.1, "metalness": 0.8, "transparent": true, "opacity": 0.7 },
+            "frame": { "roughness": 0.5, "metalness": 0.9 }
+          },
+          "windowDensity": 0.9,
+          "emissiveEnabled": true
+        },
+        "kiosk": {
+          "label": "Kiosk",
+          "description": "Compact terminal structure with screen — represents a terminal or kiosk service",
+          "dimensions": { "width": 5, "depth": 5, "height": 5 },
+          "color": "#ffc94d",
+          "roofStyle": "flat",
+          "details": ["screen_panel", "display"],
+          "materials": {
+            "body": { "roughness": 0.6, "metalness": 0.2 },
+            "screen": { "roughness": 0.1, "metalness": 0.0, "color": "#00ffcc" }
+          },
+          "windowDensity": 0.8,
+          "emissiveEnabled": true
+        },
+        "pavilion": {
+          "label": "Pavilion",
+          "description": "Open platform with canopy and posts — represents a desktop cockpit or pavilion",
+          "dimensions": { "width": 6, "depth": 6, "height": 4 },
+          "color": "#ff6f9c",
+          "roofStyle": "canopy",
+          "details": ["posts", "canopy", "desk", "screens"],
+          "materials": {
+            "posts": { "roughness": 0.5, "metalness": 0.4 },
+            "canopy": { "roughness": 0.8, "metalness": 0.0 }
+          },
+          "windowDensity": 0.0,
+          "emissiveEnabled": false
+        },
+        "dock": {
+          "label": "Dock",
+          "description": "Waterfront platform with posts and roof — represents a bridge or dock service",
+          "dimensions": { "width": 8, "depth": 6, "height": 5 },
+          "color": "#7fd06f",
+          "roofStyle": "flat",
+          "details": ["platform", "posts", "roof", "crates"],
+          "materials": {
+            "wood": { "roughness": 0.9, "metalness": 0.0 },
+            "roof": { "roughness": 0.6, "metalness": 0.2 }
+          },
+          "windowDensity": 0.0,
+          "emissiveEnabled": false
+        },
+        "generic": {
+          "label": "Generic",
+          "description": "Default connector building — rectangular prism with basic fenestration",
+          "dimensions": { "width": 7, "depth": 7, "height": 6 },
+          "color": "#8a94a8",
+          "roofStyle": "flat",
+          "details": [],
+          "materials": {
+            "body": { "roughness": 0.75, "metalness": 0.1 }
+          },
+          "windowDensity": 0.4,
+          "emissiveEnabled": true
+        }
+      }
+    },
+    "character": {
+      "archetypes": {
+        "ai": {
+          "label": "AI Agent",
+          "description": "Autonomous agent character rendered as a colored circle with outline",
+          "shape": "circle",
+          "size": 3,
+          "outlineColor": "#ffffff",
+          "outlineWidth": 1.5,
+          "animated": true,
+          "animations": ["idle_bob", "walk_cycle", "work_pulse"]
+        },
+        "human": {
+          "label": "Human Operator",
+          "description": "Human operator character rendered with a gold fill and white outline",
+          "shape": "circle",
+          "size": 4,
+          "outlineColor": "#ffffff",
+          "outlineWidth": 2,
+          "animated": true,
+          "animations": ["idle_bob", "walk_cycle", "inspect"]
+        }
+      }
+    },
+    "environment": {
+      "archetypes": {
+        "ground": {
+          "label": "Ground",
+          "dimensions": { "width": 200, "depth": 200, "height": 0.1 },
+          "color": "#5a7247",
+          "materials": { "roughness": 0.95, "metalness": 0.0 }
+        },
+        "water": {
+          "label": "Water",
+          "dimensions": { "width": 200, "depth": 50, "height": 0.05 },
+          "color": "#236fa3",
+          "transparent": true,
+          "opacity": 0.75,
+          "materials": { "roughness": 0.2, "metalness": 0.6 }
+        },
+        "road": {
+          "label": "Road",
+          "dimensions": { "width": 2.6, "depth": 200, "height": 0.02 },
+          "color": "#444444",
+          "materials": { "roughness": 0.85, "metalness": 0.0 }
+        },
+        "pier": {
+          "label": "Pier",
+          "dimensions": { "width": 2.4, "depth": 7, "height": 0.3 },
+          "color": "#8a6f4d",
+          "materials": { "roughness": 0.9, "metalness": 0.0 }
+        },
+        "tree": {
+          "label": "Tree",
+          "dimensions": { "radius": 2.5, "height": 5 },
+          "color": "#4a8f3c",
+          "materials": { "roughness": 0.8, "metalness": 0.0 }
+        },
+        "street_lamp": {
+          "label": "Street Lamp",
+          "dimensions": { "pole": { "radius": 0.05, "height": 1.5 }, "bulb": { "radius": 0.08 } },
+          "color": "#ffdd88",
+          "materials": {
+            "pole": { "color": "#333333", "roughness": 0.6, "metalness": 0.4 },
+            "bulb": { "color": "#ffdd88", "emissive": true }
+          }
+        }
+      }
+    }
+  },
+  "lighting": {
+    "ambient": { "color": 0xffffff, "intensity": 0.4 },
+    "directional": { "color": 0xffeedd, "intensity": 1.0, "shadowMapSize": 1024 },
+    "hemisphere": { "skyColor": 0x87ceeb, "groundColor": 0x3a5f0b, "intensity": 0.3 },
+    "nightTransition": {
+      "sunsetHour": 18,
+      "sunriseHour": 6,
+      "skyDay": "#87ceeb",
+      "skyNight": "#0a0a2e",
+      "sunColorDay": "#fff4c4",
+      "sunColorNight": "#ff8844"
+    }
+  },
+  "weather": {
+    "rain": {
+      "particleCount": { "low": 2000, "medium": 8000, "high": 20000 },
+      "particleColor": "#aabbcc",
+      "particleSize": 0.15,
+      "opacity": 0.5,
+      "velocity": 0.5
+    },
+    "fog": {
+      "fogColor": "#87ceeb",
+      "near": 40,
+      "far": 120,
+      "fogNight": { "near": 10, "far": 35 }
+    }
+  }
+}

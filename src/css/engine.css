@@ -1,0 +1,1117 @@
+/**
+ * Arbora City — engine CSS.
+ *
+ * Production-quality stylesheet covering the full city engine surface:
+ *   - city container & root variables
+ *   - top bar (brand, clock, stats, speed controls, badges)
+ *   - pop list (population rows, chips, context bars)
+ *   - inspector (building/character details, rooms, tools, events)
+ *   - activity feed (event rows, timestamps, provenance chips)
+ *   - controls (dispatch, onboard, overview buttons)
+ *   - modal / catalog (building selection dialog)
+ *   - building visual styles (outlines, annotations)
+ *   - accessibility (focus-visible, reduced-motion)
+ *   - dark mode (light theme via `prefers-color-scheme` / `data-theme`)
+ */
+
+/* ======================================================================
+   Design tokens & layout root
+   ====================================================================== */
+
+.city-engine {
+  --ce-bg: #0c1018;
+  --ce-panel: rgba(16, 21, 32, 0.92);
+  --ce-panel-border: rgba(90, 120, 160, 0.25);
+  --ce-text: #dce4f0;
+  --ce-text-dim: #8a97ab;
+  --ce-accent: #37d0c3;
+  --ce-accent-2: #7fd06f;
+  --ce-gold: #ffd166;
+  --ce-danger: #ff5e5e;
+  --ce-building-core: #5ea0ff;
+  --ce-building-connector: #c7a24a;
+  --ce-night-overlay: rgba(10, 16, 38, 0.35);
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ce-bg);
+  color: var(--ce-text);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.city-engine * {
+  box-sizing: border-box;
+}
+
+/* ======================================================================
+   Top bar
+   ====================================================================== */
+
+.ce-topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 54px;
+  padding: 0 14px;
+  background: var(--ce-panel);
+  border-bottom: 1px solid var(--ce-panel-border);
+  flex: 0 0 auto;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.ce-brand {
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  font-size: 14px;
+  color: var(--ce-accent);
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.ce-brand-sub {
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  font-size: 9.5px;
+  color: var(--ce-text-dim);
+}
+
+.ce-clock {
+  font-variant-numeric: tabular-nums;
+  color: var(--ce-text);
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.ce-stats {
+  display: flex;
+  gap: 14px;
+  margin-left: auto;
+  flex-wrap: nowrap;
+}
+
+.ce-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+  min-width: 60px;
+}
+
+.ce-stat-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ce-text-dim);
+}
+
+.ce-stat-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+/* Speed controls */
+.ce-speed {
+  display: flex;
+  gap: 4px;
+}
+
+.ce-speed-btn {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ce-text);
+  border: 1px solid var(--ce-panel-border);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.ce-speed-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ce-speed-btn.active {
+  background: var(--ce-accent);
+  color: #06201d;
+  border-color: var(--ce-accent);
+  font-weight: 700;
+}
+
+/* Badges */
+.ce-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.ce-badge.sim {
+  color: var(--ce-accent);
+  border-color: var(--ce-accent);
+  background: rgba(55, 208, 195, 0.1);
+}
+
+.ce-badge.live {
+  color: var(--ce-accent-2);
+  border-color: var(--ce-accent-2);
+  background: rgba(127, 208, 111, 0.12);
+}
+
+.ce-badge.small {
+  font-size: 8.5px;
+  padding: 1px 6px;
+  vertical-align: middle;
+}
+
+.ce-badge.quiet {
+  color: var(--ce-text-dim);
+  border-color: var(--ce-text-dim);
+  background: rgba(138, 151, 171, 0.1);
+}
+
+.ce-badge.demo {
+  color: var(--ce-gold);
+  border-color: var(--ce-gold);
+  background: rgba(255, 209, 102, 0.12);
+}
+
+/* FPS indicator */
+.ce-fps {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--ce-text-dim);
+}
+
+.ce-fps[data-budget='below'] {
+  color: var(--ce-gold);
+}
+
+/* ======================================================================
+   Stage — main layout with side panels
+   ====================================================================== */
+
+.ce-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ce-left,
+.ce-right {
+  background: var(--ce-panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ce-left {
+  width: 232px;
+  border-right: 1px solid var(--ce-panel-border);
+  flex-shrink: 0;
+}
+
+.ce-right {
+  width: 292px;
+  border-left: 1px solid var(--ce-panel-border);
+  flex-shrink: 0;
+}
+
+.ce-left h2,
+.ce-feed h2,
+.ce-legend h2 {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ce-text-dim);
+  border-bottom: 1px solid var(--ce-panel-border);
+}
+
+/* Canvas holder */
+.ce-holder {
+  flex: 1 1 auto;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ce-holder canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ce-booting {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ce-text-dim);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  background: var(--ce-panel);
+}
+
+/* ======================================================================
+   Population list
+   ====================================================================== */
+
+.ce-pop-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.ce-pop-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.ce-pop-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ce-pop-row.selected {
+  background: rgba(55, 208, 195, 0.14);
+}
+
+.ce-pop-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.ce-pop-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.ce-chip {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 1.5px 5px;
+  border-radius: 4px;
+  flex: 0 0 auto;
+}
+
+.ce-chip.ai {
+  color: var(--ce-accent);
+  background: rgba(55, 208, 195, 0.12);
+}
+
+.ce-chip.human {
+  color: var(--ce-gold);
+  background: rgba(255, 209, 102, 0.14);
+}
+
+.ce-chip.tasked { color: var(--ce-accent); background: rgba(55, 208, 195, 0.12); }
+.ce-chip.working { color: var(--ce-gold); background: rgba(255, 209, 102, 0.14); }
+.ce-chip.idle { color: var(--ce-text-dim); background: rgba(138, 151, 171, 0.1); }
+.ce-chip.sleeping { color: #4a5568; background: rgba(74, 85, 104, 0.15); }
+
+/* Context bar */
+.ce-ctxbar {
+  width: 34px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.ce-ctxbar span {
+  display: block;
+  height: 100%;
+  background: var(--ce-accent);
+  transition: width 0.3s ease;
+}
+
+.ce-ctxbar.big {
+  width: 100%;
+  height: 6px;
+  margin: 6px 0 10px;
+}
+
+.ce-ctxbar.build span {
+  background: #c7a24a;
+}
+
+/* ======================================================================
+   Inspector (right panel)
+   ====================================================================== */
+
+.ce-inspector {
+  padding: 14px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.ce-inspector h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ce-inspector h4 {
+  margin: 14px 0 6px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ce-text-dim);
+}
+
+.ce-inspector p {
+  margin: 0 0 8px;
+  color: var(--ce-text-dim);
+  line-height: 1.45;
+}
+
+.ce-role {
+  font-size: 12px !important;
+}
+
+.ce-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.07);
+}
+
+.ce-kv span {
+  color: var(--ce-text-dim);
+}
+
+.ce-kv-val {
+  font-variant-numeric: tabular-nums;
+}
+
+.ce-monospace {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+
+.ce-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ce-tool {
+  font-family: ui-monospace, monospace;
+  font-size: 10.5px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--ce-panel-border);
+  padding: 2px 6px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.ce-rooms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.ce-room {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--ce-panel-border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ce-room-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.ce-evt-mini {
+  font-size: 11px;
+  padding: 3px 0;
+  color: var(--ce-text-dim);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ce-chip-evt {
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+}
+
+.ce-empty p {
+  line-height: 1.5;
+}
+
+.ce-hint {
+  padding-left: 16px;
+  color: var(--ce-text-dim);
+  line-height: 1.7;
+}
+
+.ce-repo-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--ce-accent);
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ce-accent);
+}
+
+.ce-repo-link:hover {
+  text-decoration: underline;
+}
+
+/* ======================================================================
+   Activity feed
+   ====================================================================== */
+
+.ce-feed {
+  flex: 0 0 148px;
+  background: var(--ce-panel);
+  border-top: 1px solid var(--ce-panel-border);
+  overflow-y: auto;
+  padding: 6px 10px;
+}
+
+.ce-feed-item {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 2.5px 0;
+  font-size: 11.5px;
+  animation: ce-feed-in 0.25s ease;
+}
+
+@keyframes ce-feed-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; }
+}
+
+.ce-feed-time {
+  color: var(--ce-text-dim);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  flex: 0 0 40px;
+}
+
+.ce-feed-item .ce-chip-evt {
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 0 5px;
+  font-size: 10px;
+  flex: 0 0 auto;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ce-feed-text {
+  color: var(--ce-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Provenance chips */
+.ce-prov-chip {
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  flex: 0 0 auto;
+}
+
+.ce-prov-chip.sim {
+  color: var(--ce-text-dim);
+  border-color: var(--ce-text-dim);
+  opacity: 0.7;
+}
+
+.ce-prov-chip.live {
+  color: #3ddc84;
+  border-color: #3ddc84;
+}
+
+.ce-prov-chip.replay {
+  color: #5ec8d8;
+  border-color: #5ec8d8;
+}
+
+/* ======================================================================
+   Controls overlay
+   ====================================================================== */
+
+.ce-controls {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+  flex-wrap: wrap;
+}
+
+.ce-btn {
+  background: var(--ce-accent);
+  color: #06201d;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  font-family: inherit;
+  transition: filter 0.12s ease;
+}
+
+.ce-btn:hover {
+  filter: brightness(1.1);
+}
+
+.ce-btn:active {
+  filter: brightness(0.95);
+}
+
+.ce-btn.ghost {
+  background: rgba(16, 21, 32, 0.85);
+  color: var(--ce-text);
+  border: 1px solid var(--ce-panel-border);
+  box-shadow: none;
+}
+
+.ce-btn:disabled {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ce-text-dim);
+  cursor: default;
+  filter: none;
+}
+
+.ce-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(16, 21, 32, 0.88);
+  border: 1px solid var(--ce-panel-border);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 11.5px;
+  color: var(--ce-text-dim);
+  z-index: 5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ce-banner.hidden {
+  display: none;
+}
+
+/* ======================================================================
+   Modal / catalog
+   ====================================================================== */
+
+.ce-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 8, 14, 0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  backdrop-filter: blur(2px);
+}
+
+.ce-modal-backdrop.open {
+  display: flex;
+}
+
+.ce-modal {
+  width: min(860px, 92vw);
+  max-height: 84vh;
+  background: var(--ce-panel);
+  border: 1px solid var(--ce-panel-border);
+  border-radius: 14px;
+  padding: 18px;
+  overflow-y: auto;
+  backdrop-filter: blur(8px);
+}
+
+.ce-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ce-modal-head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.ce-modal-sub {
+  color: var(--ce-text-dim);
+  margin: 6px 0 14px;
+}
+
+.ce-ghost {
+  background: none;
+  border: 1px solid var(--ce-panel-border);
+  color: var(--ce-text);
+  border-radius: 7px;
+  padding: 5px 12px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.ce-ghost:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ce-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.ce-catalog-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--ce-panel-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ce-c-name {
+  font-weight: 700;
+  font-size: 13px;
+  border-left: 3px solid;
+  padding-left: 8px;
+}
+
+.ce-c-blurb {
+  color: var(--ce-text-dim);
+  font-size: 11.5px;
+}
+
+.ce-c-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.ce-c-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+}
+
+.ce-c-status {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ce-c-status.online {
+  color: var(--ce-accent-2);
+}
+
+.ce-c-status.building {
+  color: var(--ce-building-connector);
+}
+
+.ce-c-status.queued {
+  color: var(--ce-text-dim);
+}
+
+.ce-build-btn {
+  background: var(--ce-accent);
+  color: #06201d;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-weight: 700;
+  font-size: 11.5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.ce-build-btn:disabled {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ce-text-dim);
+  cursor: default;
+}
+
+/* ======================================================================
+   Legend
+   ====================================================================== */
+
+.ce-legend {
+  background: var(--ce-panel);
+  border-top: 1px solid var(--ce-panel-border);
+  padding-bottom: 12px;
+}
+
+.ce-legend-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px 0;
+}
+
+.ce-legend-line {
+  font-size: 11px;
+  color: var(--ce-text-dim);
+  line-height: 1.4;
+}
+
+.ce-legend-line::before {
+  content: '— ';
+  color: var(--ce-accent);
+}
+
+/* ======================================================================
+   Replay scrubber
+   ====================================================================== */
+
+.ce-scrub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(16, 21, 32, 0.85);
+  border: 1px solid var(--ce-panel-border);
+  border-radius: 8px;
+  padding: 5px 10px;
+}
+
+.ce-scrub-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ce-text-dim);
+}
+
+.ce-scrub-input {
+  width: 140px;
+  accent-color: var(--ce-accent);
+}
+
+.ce-scrub-readout {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--ce-text-dim);
+  min-width: 96px;
+}
+
+/* ======================================================================
+   Tour / onboarding
+   ====================================================================== */
+
+.ce-tour {
+  position: fixed;
+  bottom: 24px;
+  left: 260px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.ce-tour-card {
+  pointer-events: auto;
+  width: 300px;
+  background: var(--ce-panel);
+  border: 1px solid var(--ce-accent);
+  border-radius: 12px;
+  padding: 14px 16px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+.ce-tour-card h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--ce-accent);
+}
+
+.ce-tour-card p {
+  margin: 0 0 12px;
+  color: var(--ce-text-dim);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ce-tour-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ======================================================================
+   Dialogue / NPC conversation overlay
+   ====================================================================== */
+
+.ce-dialogue-overlay {
+  position: fixed;
+  right: 310px;
+  bottom: 14px;
+  z-index: 55;
+  pointer-events: auto;
+}
+
+.ce-dialogue-panel {
+  width: 380px;
+  max-height: 420px;
+  background: var(--ce-panel);
+  border: 1px solid var(--ce-accent);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+.ce-dialogue-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ce-panel-border);
+  background: rgba(55, 208, 195, 0.06);
+}
+
+.ce-dialogue-npc-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ce-accent);
+}
+
+.ce-dialogue-npc-role {
+  font-size: 10.5px;
+  color: var(--ce-text-dim);
+}
+
+.ce-dialogue-response {
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ce-text);
+  overflow-y: auto;
+  flex: 1;
+  min-height: 60px;
+  max-height: 200px;
+  border-bottom: 1px solid var(--ce-panel-border);
+}
+
+.ce-dialogue-emotion {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.ce-dialogue-input {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+}
+
+.ce-dialogue-input-field {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--ce-panel-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--ce-text);
+  font-size: 12.5px;
+  outline: none;
+  font-family: inherit;
+}
+
+.ce-dialogue-input-field:focus {
+  border-color: var(--ce-accent);
+}
+
+.ce-dialogue-input-field:disabled {
+  opacity: 0.5;
+}
+
+.ce-dialogue-input-field::placeholder {
+  color: var(--ce-text-dim);
+}
+
+/* ======================================================================
+   Building visual styles (for 2D schematic / overlay elements)
+   ====================================================================== */
+
+.ce-building-core {
+  border-color: var(--ce-building-core);
+}
+
+.ce-building-connector {
+  border-color: var(--ce-building-connector);
+}
+
+.ce-building-flash {
+  animation: ce-building-flash-pulse 0.4s ease infinite alternate;
+}
+
+@keyframes ce-building-flash-pulse {
+  from { box-shadow: inset 0 0 0 2px rgba(255, 94, 94, 0.5); }
+  to { box-shadow: inset 0 0 0 2px rgba(255, 94, 94, 0); }
+}
+
+/* ======================================================================
+   Accessibility
+   ====================================================================== */
+
+/* Visible focus on every interactive element */
+.city-engine :focus-visible {
+  outline: 2px solid var(--ce-accent);
+  outline-offset: 1px;
+}
+
+.ce-pop-row:focus-visible {
+  background: rgba(55, 208, 195, 0.14);
+}
+
+/* Screen-reader-only text */
+.ce-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ======================================================================
+   Reduced motion
+   ====================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .ce-feed-item {
+    animation: none;
+  }
+
+  .ce-pop-row {
+    transition: none;
+  }
+}
+
+/* ======================================================================
+   Light / dark mode
+   ====================================================================== */
+
+/* Light theme via data attribute */
+.city-engine[data-theme='light'] {
+  --ce-bg: #f5f5f0;
+  --ce-panel: rgba(245, 245, 240, 0.95);
+  --ce-panel-border: rgba(100, 100, 120, 0.15);
+  --ce-text: #1a1e28;
+  --ce-text-dim: #5a6378;
+  --ce-accent: #1a9e91;
+  --ce-accent-2: #5a9e4f;
+  --ce-gold: #c49a20;
+  --ce-danger: #cc3333;
+  --ce-night-overlay: rgba(20, 28, 58, 0.15);
+}
+
+.city-engine[data-theme='light'] .ce-panel {
+  background: var(--ce-panel);
+}
+
+/* Auto-detect via prefers-color-scheme */
+@media (prefers-color-scheme: light) {
+  .city-engine:not([data-theme='dark']) {
+    --ce-bg: #f5f5f0;
+    --ce-panel: rgba(245, 245, 240, 0.95);
+    --ce-panel-border: rgba(100, 100, 120, 0.15);
+    --ce-text: #1a1e28;
+    --ce-text-dim: #5a6378;
+    --ce-accent: #1a9e91;
+    --ce-accent-2: #5a9e4f;
+    --ce-gold: #c49a20;
+    --ce-danger: #cc3333;
+  }
+}
+
+/* ======================================================================
+   Responsive — narrow screens
+   ====================================================================== */
+
+@media (max-width: 768px) {
+  .ce-left {
+    width: 180px;
+  }
+
+  .ce-right {
+    width: 220px;
+  }
+
+  .ce-stats {
+    display: none;
+  }
+
+  .ce-brand-sub {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .ce-left,
+  .ce-right {
+    display: none;
+  }
+}

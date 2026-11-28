@@ -1,0 +1,120 @@
+{
+  "version": "1.0",
+  "description": "Asset family definitions — groups of related assets that are loaded, shared, and versioned together",
+  "families": [
+    {
+      "id": "buildings-core",
+      "label": "Core Buildings",
+      "description": "Textures, geometry, and materials for the 7 core landmark buildings",
+      "members": [
+        { "id": "gate", "type": "building", "archetype": "gate", "color": "#5ea0ff", "source": "archetype:gate" },
+        { "id": "vault", "type": "building", "archetype": "vault", "color": "#a06bff", "source": "archetype:vault" },
+        { "id": "works", "type": "building", "archetype": "works", "color": "#ff7847", "source": "archetype:works" },
+        { "id": "tower", "type": "building", "archetype": "tower", "color": "#37d0c3", "source": "archetype:tower" },
+        { "id": "kiosk", "type": "building", "archetype": "kiosk", "color": "#ffc94d", "source": "archetype:kiosk" },
+        { "id": "pavilion", "type": "building", "archetype": "pavilion", "color": "#ff6f9c", "source": "archetype:pavilion" },
+        { "id": "dock", "type": "building", "archetype": "dock", "color": "#7fd06f", "source": "archetype:dock" }
+      ],
+      "dependencies": ["trim-sheet", "window-emissive"],
+      "loadingOrder": 1
+    },
+    {
+      "id": "buildings-connector",
+      "label": "Connector Buildings",
+      "description": "Procedural connector building textures and geometry generated at runtime from archetype",
+      "members": [
+        { "id": "tower-generic", "type": "building", "archetype": "tower", "color": "#5b8def", "source": "archetype:tower" },
+        { "id": "diner", "type": "building", "archetype": "generic", "color": "#ffb35c", "source": "archetype:generic" },
+        { "id": "containers", "type": "building", "archetype": "generic", "color": "#4d9de0", "source": "archetype:generic" },
+        { "id": "booth", "type": "building", "archetype": "generic", "color": "#8f7bd8", "source": "archetype:generic" },
+        { "id": "books", "type": "building", "archetype": "generic", "color": "#6fa86f", "source": "archetype:generic" },
+        { "id": "depot", "type": "building", "archetype": "generic", "color": "#d86f5e", "source": "archetype:generic" },
+        { "id": "tanks", "type": "building", "archetype": "generic", "color": "#6a8caf", "source": "archetype:generic" },
+        { "id": "screen", "type": "building", "archetype": "generic", "color": "#c25b8e", "source": "archetype:generic" },
+        { "id": "antenna", "type": "building", "archetype": "generic", "color": "#d8845e", "source": "archetype:generic" },
+        { "id": "house", "type": "building", "archetype": "generic", "color": "#77c2a8", "source": "archetype:generic" }
+      ],
+      "dependencies": ["trim-sheet", "window-emissive"],
+      "loadingOrder": 2
+    },
+    {
+      "id": "characters",
+      "label": "Character Assets",
+      "description": "Character rendering: colored circles for 2D, low-poly meshes for 3D",
+      "members": [
+        { "id": "human", "type": "character", "shape": "circle", "fill": "#ffd166", "outline": "#ffffff", "outlineWidth": 1.5, "size": 4 },
+        { "id": "ai", "type": "character", "shape": "circle", "fill": null, "outline": "#ffffff", "outlineWidth": 1, "size": 3 }
+      ],
+      "dependencies": [],
+      "loadingOrder": 1
+    },
+    {
+      "id": "environment",
+      "label": "Environment",
+      "description": "Roads, water, ground, pier, trees, street lamps",
+      "members": [
+        { "id": "ground", "type": "environment", "archetype": "ground", "color": "#5a7247" },
+        { "id": "water", "type": "environment", "archetype": "water", "color": "#236fa3", "animated": true },
+        { "id": "roads", "type": "environment", "archetype": "road", "color": "#444444" },
+        { "id": "pier", "type": "environment", "archetype": "pier", "color": "#8a6f4d" },
+        { "id": "trees", "type": "environment", "archetype": "tree", "color": "#4a8f3c" },
+        { "id": "street-lamps", "type": "environment", "archetype": "street_lamp", "color": "#ffdd88" }
+      ],
+      "dependencies": [],
+      "loadingOrder": 0
+    },
+    {
+      "id": "trim-sheet",
+      "label": "Trim Sheet",
+      "description": "Procedural building texture atlas generated at runtime — windows, doors, accent bands",
+      "members": [
+        { "id": "facade", "type": "texture", "format": "canvas", "width": 128, "height": 192, "channels": ["base", "emissive"] },
+        { "id": "nameplate", "type": "texture", "format": "canvas", "width": 512, "height": 96, "channels": ["base"] }
+      ],
+      "dependencies": [],
+      "loadingOrder": 0,
+      "note": "Generated at runtime per-building; this family tracks the generation pipeline"
+    },
+    {
+      "id": "window-emissive",
+      "label": "Window Emissive Maps",
+      "description": "Emissive maps for window lights — lit at night based on building occupancy",
+      "members": [
+        { "id": "windows-lit", "type": "texture", "format": "canvas", "width": 128, "height": 192, "channels": ["emissive"] }
+      ],
+      "dependencies": ["trim-sheet"],
+      "loadingOrder": 0,
+      "note": "Generated at runtime; updated each frame based on night factor and occupancy"
+    },
+    {
+      "id": "weather",
+      "label": "Weather Effects",
+      "description": "Rain particles, fog volumes, and environmental overlays",
+      "members": [
+        { "id": "rain-particles", "type": "particle-system", "count": { "low": 2000, "medium": 8000, "high": 20000 } },
+        { "id": "fog-volume", "type": "volumetric", "shader": "fog" }
+      ],
+      "dependencies": [],
+      "loadingOrder": 0
+    },
+    {
+      "id": "ui-assets",
+      "label": "UI Assets",
+      "description": "Icons, sprites, and visual elements for the engine UI",
+      "members": [
+        { "id": "badge-sim", "type": "badge", "style": "simulated", "color": "#37d0c3" },
+        { "id": "badge-live", "type": "badge", "style": "live", "color": "#7fd06f" },
+        { "id": "status-dot", "type": "sprite", "shape": "circle", "sizes": [4, 8] },
+        { "id": "context-bar", "type": "sprite", "shape": "bar", "height": 4 }
+      ],
+      "dependencies": [],
+      "loadingOrder": 0
+    }
+  ],
+  "loading": {
+    "strategy": "ordered",
+    "concurrency": 4,
+    "retryAttempts": 2,
+    "timeoutMs": 30000
+  }
+}

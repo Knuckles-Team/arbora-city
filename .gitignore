@@ -1,9 +1,28 @@
-specs/*/status.json
-build/
-dist/
-public/
+# Dependencies (none — no build step)
 node_modules/
-.cache/
+
+# Generated artifacts
+*.db
 *.log
-.vite/
+*.tmp
+*.orig
+*.rej
+*.bak
 *.tsbuildinfo
+
+# Scratch dirs (agent tools)
+.agent/
+.agents/
+.agent_data/
+.tmp/
+.hypothesis/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*.swo

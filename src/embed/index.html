@@ -1,25 +1,314 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'"
-    />
-    <title>Arbora City</title>
-    <link rel="stylesheet" href="./arbora-city.css" />
-    <style>
-      html,
-      body,
-      #city {
-        height: 100%;
-        margin: 0;
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=responsive">
+  <title>Arbora City — embed</title>
+  <meta name="description" content="An embeddable 3D city visualization of the Arbora agent platform.">
+
+  <!-- Security -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src data: blob:;">
+
+  <!-- Theme (respects prefers-color-scheme unless ?theme= specified) -->
+  <meta name="theme-color" content="#0c1018">
+
+  <style>
+    /* ---- Embedded page reset & base ---- */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #0c1018;
+      color: #dce4f0;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 13px;
+    }
+
+    /* Loading state */
+    #embed-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 10;
+      background: #0c1018;
+      transition: opacity 0.4s ease;
+    }
+
+    #embed-loading.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .embed-spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(55, 208, 195, 0.2);
+      border-top-color: #37d0c3;
+      border-radius: 50%;
+      animation: embed-spin 0.8s linear infinite;
+    }
+
+    @keyframes embed-spin { to { transform: rotate(360deg); } }
+
+    .embed-loading-text {
+      font-size: 12px;
+      color: #8a97ab;
+      letter-spacing: 0.05em;
+    }
+
+    /* Error state */
+    #embed-error {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 20;
+      background: #0c1018;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #embed-error.visible { display: flex; }
+
+    #embed-error h2 { margin: 0; color: #ff5e5e; font-size: 16px; }
+    #embed-error p { margin: 0; color: #8a97ab; font-size: 13px; max-width: 400px; }
+
+    /* Skip link for accessibility */
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: #37d0c3;
+      color: #06201d;
+      padding: 8px 16px;
+      z-index: 1000;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 0 0 4px 0;
+    }
+
+    .skip-link:focus {
+      top: 0;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      .embed-loading-text { font-size: 11px; }
+    }
+  </style>
+
+  <!-- Import map: Three.js (peer dependency, injected at runtime) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Accessibility: skip navigation -->
+  <a href="#city-container" class="skip-link">Skip to city view</a>
+
+  <!-- Loading indicator -->
+  <div id="embed-loading" role="status" aria-live="polite">
+    <div class="embed-spinner"></div>
+    <span class="embed-loading-text">Loading city…</span>
+  </div>
+
+  <!-- Error placeholder -->
+  <div id="embed-error" role="alert">
+    <h2>City unavailable</h2>
+    <p id="embed-error-msg">The city engine failed to initialize. Check the console for details.</p>
+  </div>
+
+  <!-- City mount container -->
+  <main id="city-container" style="position:absolute;inset:0;" role="application" aria-label="Arbora City visualization">
+  </main>
+
+  <!-- City engine module -->
+  <script type="module">
+    // -------------------------------------------------------------------
+    // Query parameter parsing
+    // -------------------------------------------------------------------
+    function getParams() {
+      const params = new URLSearchParams(location.search);
+      return {
+        /** Simulation speed: 0=paused, 1=normal, 2=fast, 4=ultra */
+        speed: parseFloat(params.get('speed') || '1'),
+        /** Quality preset */
+        quality: ['low', 'medium', 'high'].includes(params.get('quality'))
+          ? params.get('quality') : 'medium',
+        /** Theme: 'dark' | 'light' | 'auto' */
+        theme: ['dark', 'light', 'auto'].includes(params.get('theme'))
+          ? params.get('theme') : 'dark',
+        /** Reduced motion preference */
+        reducedMotion: params.get('reduced-motion') === 'true',
+        /** Renderer: '3d' | '2d' | 'auto' */
+        renderer: ['3d', '2d', 'auto'].includes(params.get('renderer'))
+          ? params.get('renderer') : 'auto',
+        /** Initial focus position (x,z) */
+        focusX: parseFloat(params.get('focus-x')) || 0,
+        /** Initial focus position (z) */
+        focusZ: parseFloat(params.get('focus-z')) || 0,
+        /** Auto-fit to container */
+        responsive: params.get('responsive') !== 'false',
+      };
+    }
+
+    // -------------------------------------------------------------------
+    // Theme handling
+    // -------------------------------------------------------------------
+    function applyTheme(theme) {
+      const root = document.documentElement;
+      if (theme === 'auto') {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        root.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+      } else {
+        root.setAttribute('data-theme', theme);
       }
-    </style>
-  </head>
-  <body>
-    <div id="city"></div>
-    <script type="module" src="./arbora-city.js"></script>
-  </body>
+      // Update theme-color meta
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.content = theme === 'dark' ? '#0c1018' : '#f5f5f0';
+      }
+    }
+
+    // -------------------------------------------------------------------
+    // Resize handling
+    // -------------------------------------------------------------------
+    let handle = null;
+
+    function setupResize(container, cityHandle) {
+      if (!container || !cityHandle) return;
+
+      const ro = new ResizeObserver(() => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w > 0 && h > 0) {
+          cityHandle.onResize?.(w, h);
+        }
+      });
+      ro.observe(container);
+
+      // Also handle window resize for embeds inside iframes
+      window.addEventListener('resize', () => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w > 0 && h > 0) {
+          cityHandle.onResize?.(w, h);
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------
+    // Main init
+    // -------------------------------------------------------------------
+    async function main() {
+      const params = getParams();
+
+      // Apply theme
+      applyTheme(params.theme);
+
+      const container = document.getElementById('city-container');
+      const loadingEl = document.getElementById('embed-loading');
+      const errorEl = document.getElementById('embed-error');
+      const errorMsg = document.getElementById('embed-error-msg');
+
+      try {
+        // Dynamically import the city engine module
+        // The path can be overridden via ?module= query param
+        const moduleUrl = new URL(
+          params.module || '/js/main.js',
+          location.href
+        );
+
+        const city = await import(moduleUrl.href);
+        const mountCity = city.default || city.mountCity;
+
+        if (typeof mountCity !== 'function') {
+          throw new Error('mountCity function not found in city module');
+        }
+
+        // Mount the city engine
+        handle = mountCity(container, {
+          source: {
+            kind: 'demo',
+            capabilities: { events: true, presence: false, control: false },
+            close() { /* no-op for embed mode */ },
+            async events() { return []; },
+            async presence() { return { avatar: { x: 0, z: 0, heading: 0 }, state: 'idle' }; },
+            async saveEdits() { /* no-op */ },
+            async planRun() { /* no-op */ },
+            async heartbeat() { /* no-op */ },
+            async state() { return { clock: 0, day: 1, characters: 0, buildings: 0, tasks: 0 }; },
+            async acceptHeartbeat() { /* no-op */ },
+          },
+          quality: params.quality,
+          reducedMotion: params.reducedMotion,
+        });
+
+        // Apply speed control
+        if (handle && typeof handle.speed === 'function') {
+          handle.speed(params.speed);
+        }
+
+        // Focus on initial position if specified
+        if (params.focusX || params.focusZ) {
+          handle.focus(params.focusX, params.focusZ);
+        } else {
+          handle.overview();
+        }
+
+        // Setup resize handling
+        setupResize(container, handle);
+
+        // Expose public API on window for external control
+        window.ArboracCityEmbed = {
+          /** @type {import('../src/engine/types.js').CityHandle | null} */
+          handle,
+          /** Set simulation speed */
+          setSpeed(v) { if (handle?.speed) handle.speed(v); },
+          /** Focus camera on a world position */
+          focus(x, z) { if (handle?.focus) handle.focus(x, z); },
+          /** Reset camera to overview */
+          overview() { if (handle?.overview) handle.overview(); },
+          /** Set selected character or building */
+          setSelected(hit) { if (handle?.setSelected) handle.setSelected(hit); },
+          /** Get current world state */
+          getState() { return handle?.getState ? handle.getState() : null; },
+          /** Get performance data */
+          getPerf() { return handle?.getPerf ? handle.getPerf() : null; },
+          /** Query parameters (read-only) */
+          params,
+        };
+
+        // Hide loading, show city
+        loadingEl.classList.add('hidden');
+        setTimeout(() => { loadingEl.remove(); }, 500);
+
+      } catch (err) {
+        console.error('[arbora-city] embed failed:', err);
+        errorMsg.textContent = err.message || 'The city engine failed to initialize.';
+        errorEl.classList.add('visible');
+        loadingEl.classList.add('hidden');
+      }
+    }
+
+    // Start loading
+    main();
+  </script>
+</body>
 </html>
