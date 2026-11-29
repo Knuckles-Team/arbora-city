@@ -1470,3 +1470,54 @@ export function auditManifest(seed: number, manifest: WorldManifest): ManifestAu
   }
   return issues
 }
+
+// ---- Determinism fingerprint and generation report ------------------------
+
+/** One generation must fit one 60 fps frame. */
+export const GENERATION_BUDGET_MS = 16.67
+
+/**
+ * A short deterministic fingerprint of a generated world: the same seed and
+ * placements give the same string, so two runs can be compared at a glance.
+ */
+export function worldHash(manifest: WorldManifest): string {
+  let text = String(manifest.seed)
+  for (const p of manifest.placements) {
+    text += `${p.id}:${p.x}:${p.z}:${p.h}`
+  }
+  let hash = 0
+  for (let i = 0; i < text.length; i++) {
+    hash = ((hash << 5) - hash + text.charCodeAt(i)) | 0
+  }
+  return hash.toString(36)
+}
+
+/** True when one generation took no longer than one 60 fps frame. */
+export function meetsPerformanceTarget(generationTimeMs: number): boolean {
+  return generationTimeMs < GENERATION_BUDGET_MS
+}
+
+/** What one generation produced and whether it met the frame budget. */
+export interface GenerationReport {
+  generationTimeMs: number
+  buildingsGenerated: number
+  vegetationElements: number
+  roadSegments: number
+  meetsTarget: boolean
+  /** The rate one generation per frame would hold, capped at 60. */
+  fpsEstimate: number
+}
+
+/** The generation report of a world and the time its generation took. */
+export function getGenerationReport(manifest: WorldManifest, generationTimeMs: number): GenerationReport {
+  const count = (kind: WorldPlacement['kind']) => manifest.placements.filter((p) => p.kind === kind).length
+  const fps = generationTimeMs > 0 ? 1000 / generationTimeMs : Infinity
+  return {
+    generationTimeMs,
+    buildingsGenerated: count('building'),
+    vegetationElements: count('vegetation'),
+    roadSegments: count('road'),
+    meetsTarget: meetsPerformanceTarget(generationTimeMs),
+    fpsEstimate: Math.min(fps, 60),
+  }
+}
