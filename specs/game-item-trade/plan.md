@@ -1,0 +1,45 @@
+# GAME-ITEMS-TRADE — Implementation plan
+
+Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
+
+## Summary
+
+Item trade system manages player-to-player item trading. The system handles trade initiation, trade confirmation, and trade completion with inventory update.
+
+## Technical Context
+
+- **Language/Version**: TypeScript 5.4+.
+- **Primary Dependencies**: NPC trade. Player inventory.
+- **Storage**: In-memory item state.
+- **Testing**: Vitest contract tests.
+- **Target Platform**: Web browser.
+- **Project Type**: Item subsystem.
+- **Performance Goals**: Trade within two seconds.
+- **Constraints**: Simple trade at MVP.
+- **Scale/Scope**: Two players trading.
+
+## Project Structure
+
+```
+src/items/trade/
+├── initiate.ts         # Trade initiation (new)
+├── confirm.ts          # Trade confirmation (new)
+├── complete.ts         # Trade completion (new)
+└── index.ts            # Public API (new)
+```
+
+## Complexity Tracking
+
+None.
+
+## Build contract
+
+Item trade must compile. Completion must work.
+
+## Production caller chain
+
+Entry: `src/items/trade/initiate.ts`. Used by items.
+
+## Cross-repo seams
+
+None.

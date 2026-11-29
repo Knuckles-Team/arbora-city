@@ -1,0 +1,45 @@
+# GAME-WEAPONS-KILLFEED-TEXT — Implementation plan
+
+Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
+
+## Summary
+
+Killfeed text system manages custom killfeed entries. The system handles custom killfeed text per kill type, killfeed icon display, and killfeed color coding.
+
+## Technical Context
+
+- **Language/Version**: TypeScript 5.4+.
+- **Primary Dependencies**: Weapons. HUD killfeed.
+- **Storage**: In-memory weapon state.
+- **Testing**: Vitest contract tests.
+- **Target Platform**: Web browser.
+- **Project Type**: Weapon subsystem.
+- **Performance Goals**: Display within one hundred milliseconds.
+- **Constraints**: Simple text at MVP.
+- **Scale/Scope**: All kills show in killfeed.
+
+## Project Structure
+
+```
+src/weapons/killfeed-text/
+├── text.ts             # Killfeed text (new)
+├── icon.ts             # Killfeed icon (new)
+├── color.ts            # Killfeed coloring (new)
+└── index.ts            # Public API (new)
+```
+
+## Complexity Tracking
+
+None.
+
+## Build contract
+
+Killfeed text must compile. Display must work.
+
+## Production caller chain
+
+Entry: `src/weapons/killfeed-text/text.ts`. Used by weapons.
+
+## Cross-repo seams
+
+None.

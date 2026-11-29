@@ -1,0 +1,46 @@
+# GAME-WEAPONS-JAM — Implementation plan
+
+Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
+
+## Summary
+
+Jam system manages weapon malfunction. The system handles jam chance per weapon, jam state management, and jam clearing procedure.
+
+## Technical Context
+
+- **Language/Version**: TypeScript 5.4+.
+- **Primary Dependencies**: Weapons. Animations.
+- **Storage**: In-memory weapon state.
+- **Testing**: Vitest contract tests.
+- **Target Platform**: Web browser.
+- **Project Type**: Weapon subsystem.
+- **Performance Goals**: Jam check within one second.
+- **Constraints**: Simple jam at MVP. No complex malfunctions.
+- **Scale/Scope**: Select weapons can jam.
+
+## Project Structure
+
+```
+src/weapons/jam/
+├── check.ts              # Jam check (new)
+├── jam.ts                # Jam state (new)
+├── clear.ts              # Jam clearing (new)
+├── block.ts              # Fire blocking (new)
+└── index.ts              # Public API (new)
+```
+
+## Complexity Tracking
+
+None.
+
+## Build contract
+
+Jam must compile. Clearing must work.
+
+## Production caller chain
+
+Entry: `src/weapons/jam/check.ts`. Used by weapons.
+
+## Cross-repo seams
+
+None.

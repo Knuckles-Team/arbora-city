@@ -1,0 +1,45 @@
+# GAME-ITEMS-EQUIP-SLOT — Implementation plan
+
+Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
+
+## Summary
+
+Equip slot system manages item equipment slots. The system handles slot assignment per item type, slot switching, and slot validity checking.
+
+## Technical Context
+
+- **Language/Version**: TypeScript 5.4+.
+- **Primary Dependencies**: Items. Player inventory.
+- **Storage**: In-memory item state.
+- **Testing**: Vitest contract tests.
+- **Target Platform**: Web browser.
+- **Project Type**: Item subsystem.
+- **Performance Goals**: Switch within one hundred milliseconds.
+- **Constraints**: Simple slots at MVP.
+- **Scale/Scope**: Up to ten equipment slots.
+
+## Project Structure
+
+```
+src/items/equip-slot/
+├── assign.ts           # Slot assignment (new)
+├── switch.ts           # Slot switching (new)
+├── validate.ts         # Slot validation (new)
+└── index.ts            # Public API (new)
+```
+
+## Complexity Tracking
+
+None.
+
+## Build contract
+
+Equip slot must compile. Validation must work.
+
+## Production caller chain
+
+Entry: `src/items/equip-slot/assign.ts`. Used by items.
+
+## Cross-repo seams
+
+None.

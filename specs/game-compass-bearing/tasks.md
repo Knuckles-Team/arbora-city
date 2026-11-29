@@ -1,0 +1,10 @@
+# GAME-COMPASS-BEARING — Implementation tasks
+
+Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
+
+Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`.
+`[P]` marks parallel. `[US1]` names user story. Order producer first.
+
+- [ ] T001 [P] [US1] GAME-COMPASS-BEARING-R001 Create `number.ts` with number.
+- [ ] T002 [P] [US1] GAME-COMPASS-BEARING-R002 Create `direction.ts` with direction.
+- [ ] T003 [P] [US1] GAME-COMPASS-BEARING-R003 Create `objective.ts` with objective.
