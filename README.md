@@ -186,3 +186,8 @@ relevant [specification](specs/README.md) before making changes.
 ## License
 
 Licensed under the [MIT License](LICENSE).
+
+## Game
+
+The city is an open-ended game built on the one engine in `src/engine/core/`: its specs are `specs/game-*/`, its
+source `src/game/<domain>/` and its tests `tests/game/<domain>/`.

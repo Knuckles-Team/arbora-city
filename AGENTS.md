@@ -55,3 +55,9 @@ Use Conventional Commits. Put `Spec: <row IDs>` directly above the `Co-Authored-
 ## Public text
 
 This repository is public. Files, commits and pull requests name no internal host, private domain, private repository or local path.
+
+## Game
+
+The city is an open-ended game. Its specs live under `specs/game-*/` with the `GAME-` prefix, its source under
+`src/game/<domain>/` and its tests under `tests/game/<domain>/`. It runs in the normal typecheck, lint and test
+runs and extends the one engine in `src/engine/core/`; it has no engine of its own.
