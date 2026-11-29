@@ -40,6 +40,7 @@
 import { mulberry32, type Prng } from './prng'
 import { bus, makeEvent } from './events'
 import { world } from './sim'
+import { PLOTS } from './layout'
 
 // ---------------------------------------------------------------------------
 // R101 — Demand markers
@@ -2605,6 +2606,7 @@ export function clearEconomy(): void {
   characterScale = 1.0
   characterBehaviourLog = []
   trafficDensityPerPlot = new Map<number, number>()
+  taxPolicy = 1
 }
 
 /**
@@ -2618,4 +2620,155 @@ function findPlotForConstruction(cs: ConstructionState): number {
     }
   }
   return -1
+}
+
+// ===========================================================================
+// Controls and read-outs for the interface layer
+// ===========================================================================
+
+/** Lowest and highest tax policy multiplier. */
+export const MIN_TAX_POLICY = 0.1
+export const MAX_TAX_POLICY = 2.0
+
+/** Walk speed multiplier at the lowest and the highest economic mood. */
+const MOOD_SPEED_MIN = 0.7
+const MOOD_SPEED_MAX = 1.2
+
+/** Tax policy multiplier over the base rate (0.5 = cut, 1 = normal, 1.5 = high). */
+let taxPolicy = 1
+
+/** Occupancy share of a building by its lifecycle state. */
+const OCCUPANCY_BY_STATE: Record<string, number> = {
+  vacant: 0,
+  construction: 0.3,
+  new: 0.6,
+  mature: 1,
+  declining: 0.4,
+  abandoned: 0,
+}
+
+/** What the interface needs to draw one building's health. */
+export interface BuildingHealth {
+  health: number
+  occupancy: number
+  roughness: number
+}
+
+/** The economy as the interface reads it in one call. */
+export interface EconomicState {
+  treasury: number
+  treasuryProjection: number[]
+  rciDemand: DemandValues
+  mood: number
+  taxPolicy: number
+  servicesCoverage: number
+}
+
+/**
+ * Set the tax policy multiplier. Every zone's rate becomes the base rate times
+ * the policy, through the same clamped, recorded path as {@link setTaxRate}.
+ */
+export function setTaxPolicy(policy: number): void {
+  taxPolicy = Math.max(MIN_TAX_POLICY, Math.min(MAX_TAX_POLICY, policy))
+  for (const zone of ['residential', 'commercial', 'industrial'] as const) {
+    setTaxRate(zone, TAX_RATE * taxPolicy)
+  }
+}
+
+/** The current tax policy multiplier. */
+export function getTaxPolicy(): number {
+  return taxPolicy
+}
+
+/** Demand markers on empty lots (R101), as a copy the caller may keep. */
+export function getDemandMarkers(): DemandMarker[] {
+  return demandMarkers.map((m) => ({ ...m }))
+}
+
+/** Health, occupancy and roughness of every building, keyed by building id. */
+export function getBuildingHealthMap(): Record<string, BuildingHealth> {
+  const map: Record<string, BuildingHealth> = {}
+  for (const b of Object.values(world.buildings)) {
+    map[b.id] = {
+      health: b.economicHealth ?? 0.5,
+      occupancy: OCCUPANCY_BY_STATE[b.occupancyState ?? 'mature'] ?? 1,
+      roughness: 1 - Math.min(1, b.fresh / 900),
+    }
+  }
+  return map
+}
+
+/** Projected treasury for the next ten economic ticks (the chart series). */
+export function getTreasuryProjection(): number[] {
+  return projectTreasury(10).slice(1)
+}
+
+/** Mean service coverage over the districts, or 0 when there are none. */
+function averageServiceCoverage(): number {
+  if (districts.size === 0) return 0
+  let sum = 0
+  for (const d of districts.values()) sum += d.serviceCoverage
+  return sum / districts.size
+}
+
+/** Economic mood in 0..1: treasury, service coverage and building health. */
+function computeMood(): number {
+  const buildings = Object.values(world.buildings)
+  const health = buildings.length
+    ? buildings.reduce((s, b) => s + (b.economicHealth ?? 0.5), 0) / buildings.length
+    : 0.5
+  return Math.min(1, treasury / 20000) * 0.4 + averageServiceCoverage() * 0.3 + health * 0.3
+}
+
+/** Walk speed multiplier from economic mood: 0.7x at the lowest, 1.2x at the highest. */
+export function getWalkSpeedMultiplier(): number {
+  return MOOD_SPEED_MIN + (MOOD_SPEED_MAX - MOOD_SPEED_MIN) * computeMood()
+}
+
+/** Ghost preview of what the zoning brush would touch at (x, z) within a radius. */
+export function getZoningPreview(
+  x: number,
+  z: number,
+  radius: number,
+): {
+  center: { x: number; z: number }
+  radius: number
+  currentZones: { plotIndex: number; zoneType: ZoneType }[]
+  affectedPlots: { x: number; z: number }[]
+} {
+  const currentZones: { plotIndex: number; zoneType: ZoneType }[] = []
+  const affectedPlots: { x: number; z: number }[] = []
+  PLOTS.forEach((p, i) => {
+    if (Math.hypot(p.x - x, p.z - z) <= radius) {
+      affectedPlots.push({ x: p.x, z: p.z })
+      currentZones.push({ plotIndex: i, zoneType: zoneForPlotIndex(i) })
+    }
+  })
+  return { center: { x, z }, radius, currentZones, affectedPlots }
+}
+
+/** The whole economy for the interface in one snapshot. */
+export function getEconomicState(): EconomicState {
+  const rci: DemandValues = { residential: 0, commercial: 0, industrial: 0 }
+  const counts = { residential: 0, commercial: 0, industrial: 0 }
+  for (const d of districts.values()) {
+    rci[d.zone] += d.demand[d.zone]
+    counts[d.zone]++
+  }
+  for (const z of ['residential', 'commercial', 'industrial'] as const) {
+    if (counts[z] > 0) rci[z] /= counts[z]
+  }
+  return {
+    treasury,
+    treasuryProjection: getTreasuryProjection(),
+    rciDemand: rci,
+    mood: computeMood(),
+    taxPolicy,
+    servicesCoverage: averageServiceCoverage(),
+  }
+}
+
+/** Reset the economy and the tax policy to their initial state. */
+export function resetEconomy(): void {
+  clearEconomy()
 }
