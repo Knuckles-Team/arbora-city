@@ -1,0 +1,8 @@
+{
+  "id": "GAME-SPACE-VEHICLE-COURIER",
+  "title": "Courier spacecraft with 5-20 tons mass, Medium speed, 20-50 cargo, 2-4 crew",
+  "component": "Courier Class",
+  "state": "planned",
+  "rows": 6,
+  "created": "2026-11-29T00:00:00Z"
+}

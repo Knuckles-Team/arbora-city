@@ -1,0 +1,8 @@
+{
+  "id": "GAME-UNIVERSE-ECO-MARKET",
+  "title": "Market price simulation with supply, demand, and fluctuation",
+  "component": "Market Prices",
+  "state": "planned",
+  "rows": 5,
+  "created": "2026-11-29T00:00:00Z"
+}

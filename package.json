@@ -44,7 +44,10 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "build": "rm -rf dist && tsc -p tsconfig.build.json --emitDeclarationOnly && vite build -c vite.lib.config.ts && vite build -c vite.embed.config.ts"
+    "build": "rm -rf dist && tsc -p tsconfig.build.json --emitDeclarationOnly && vite build -c vite.lib.config.ts && vite build -c vite.embed.config.ts",
+    "typecheck:game": "tsc --noEmit -p tsconfig.json",
+    "lint:game": "eslint src/game/ --ext .ts",
+    "test:game": "vitest run tests/game-*"
   },
   "peerDependencies": {
     "three": "^0.186.1"

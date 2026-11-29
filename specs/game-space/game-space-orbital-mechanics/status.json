@@ -1,0 +1,8 @@
+{
+  "id": "GAME-SPACE-ORBITAL-MECHANICS",
+  "title": "Orbital transfer with Hohmann, gravity assists, and orbital maneuvers",
+  "component": "Orbital Transfer",
+  "state": "planned",
+  "rows": 5,
+  "created": "2026-11-29T00:00:00Z"
+}

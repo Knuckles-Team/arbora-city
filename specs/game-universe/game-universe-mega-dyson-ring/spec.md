@@ -1,0 +1,65 @@
+# GAME_UNIVERSE_MEGA_DYSON_RING — Dyson ring around star for solar energy collection
+
+Owner: game. Cross-repo IDs: none.
+Public provenance: none.
+
+## Delivery mapping
+
+Component: Dyson Ring
+Depends-on: [GAME-UNIVERSE-MEGA-ORBITAL-ELEVATOR]
+References: none.
+
+## User Scenarios & Testing
+
+### User Story 1 — building a Dyson ring around a star. (Priority: P1)
+
+The system dyson ring collects solar energy..
+
+**Acceptance Scenarios**:
+
+1. **Given** the system is initialized, **When** define universe-mega-dyson-ring structure., **Then** the system defines universe-mega-dyson-ring megastructure..
+2. **Given** the system is initialized, **When** perform construction., **Then** the system performs megastructure construction..
+3. **Given** the system is initialized, **When** validate integrity., **Then** the system validates structural integrity..
+4. **Given** the system is initialized, **When** maintain structure., **Then** the system maintains megastructure..
+5. **Given** unexpected condition, **When** system handles it, **Then** error gracefully.
+
+## Requirements
+
+- **FR-001**: Define universe-mega-dyson-ring structure.. Rows: `GAME-UNIVERSE-MEGA-DYSON-RING-R001`.
+- **FR-002**: Perform construction.. Rows: `GAME-UNIVERSE-MEGA-DYSON-RING-R002`.
+- **FR-003**: Validate integrity.. Rows: `GAME-UNIVERSE-MEGA-DYSON-RING-R003`.
+- **FR-004**: Maintain structure.. Rows: `GAME-UNIVERSE-MEGA-DYSON-RING-R004`.
+- **FR-005**: Handle damage.. Rows: `GAME-UNIVERSE-MEGA-DYSON-RING-R005`.
+
+## Success Criteria
+
+- **SC-001**: Define universe-mega-dyson-ring structure.. Rows: `GAME-UNIVERSE-MEGA-DYSON-RING-R001.1`.
+- **SC-002**: Perform construction.. Rows: `GAME-UNIVERSE-MEGA-DYSON-RING-R002.1`.
+- **SC-003**: Validate integrity.. Rows: `GAME-UNIVERSE-MEGA-DYSON-RING-R003.1`.
+
+## Assumptions
+
+No external service dependencies at MVP.
+The system operates within the game runtime.
+
+## Why a new spec
+
+This spec owns GAME-UNIVERSE-MEGA-DYSON-RING capability. No existing spec owns this behavior.
+
+## Scope and interfaces
+
+Owned behavior: Dyson ring collects solar energy..
+Dependencies: See Depends-on declarations above.
+Non-goals: Any capability not listed in the Requirements section.
+
+## Traceability
+
+| Label | Rows | Design section | Test ID | Evidence |
+|---|---|---|---|---|
+| FR-001 | GAME-UNIVERSE-MEGA-DYSON-RING-R001 | Section 1 | T-1001 |  |
+| FR-002 | GAME-UNIVERSE-MEGA-DYSON-RING-R002 | Section 2 | T-1002 |  |
+| FR-003 | GAME-UNIVERSE-MEGA-DYSON-RING-R003 | Section 3 | T-1003 |  |
+| FR-004 | GAME-UNIVERSE-MEGA-DYSON-RING-R004 | Section 4 | T-1004 |  |
+| FR-005 | GAME-UNIVERSE-MEGA-DYSON-RING-R005 | Section 5 | T-1005 |  |
+
+A question that blocks a row carries the marker [NEEDS CLARIFICATION: <question>] in this file.

@@ -1,0 +1,8 @@
+{
+  "id": "GAME-SPACE-MINING-REFINING",
+  "title": "Resource refining from raw ore to ingots and components",
+  "component": "Refining",
+  "state": "planned",
+  "rows": 5,
+  "created": "2026-11-29T00:00:00Z"
+}

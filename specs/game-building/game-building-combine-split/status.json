@@ -1,0 +1,8 @@
+{
+  "id": "GAME-BUILDING-COMBINE-SPLIT",
+  "title": "Piece combining into single piece and splitting into pieces",
+  "component": "Combine/Split",
+  "state": "planned",
+  "rows": 4,
+  "created": "2026-11-29T00:00:00Z"
+}

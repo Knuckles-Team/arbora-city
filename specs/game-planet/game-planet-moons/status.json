@@ -1,0 +1,8 @@
+{
+  "id": "GAME-PLANET-MOONS",
+  "title": "Moon system generation with orbit and tidal effects",
+  "component": "Moon System",
+  "state": "planned",
+  "rows": 5,
+  "created": "2026-11-29T00:00:00Z"
+}

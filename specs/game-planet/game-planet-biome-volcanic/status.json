@@ -1,0 +1,8 @@
+{
+  "id": "GAME-PLANET-BIOME-VOLCANIC",
+  "title": "Volcanic biome generation with flora and fauna",
+  "component": "Volcanic Biome",
+  "state": "planned",
+  "rows": 5,
+  "created": "2026-11-29T00:00:00Z"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "GAME-PLANET-TYPE-TIDAL_LOCKED",
+  "title": "Tidally Locked planet type definitions with gravity, atmosphere, and resources",
+  "component": "Tidally Locked Type",
+  "state": "planned",
+  "rows": 6,
+  "created": "2026-11-29T00:00:00Z"
+}

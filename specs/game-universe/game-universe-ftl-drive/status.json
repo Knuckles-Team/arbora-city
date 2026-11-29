@@ -1,0 +1,8 @@
+{
+  "id": "GAME-UNIVERSE-FTL-DRIVE",
+  "title": "Ship-based FTL with fuel cost, travel time, and navigation",
+  "component": "FTL Drive",
+  "state": "planned",
+  "rows": 5,
+  "created": "2026-11-29T00:00:00Z"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "GAME-STAR-TYPE-A",
+  "title": "A-type star with color White, temperature 7500-10000K, Medium lifespan",
+  "component": "A Star",
+  "state": "planned",
+  "rows": 6,
+  "created": "2026-11-29T00:00:00Z"
+}

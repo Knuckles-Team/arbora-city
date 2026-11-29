@@ -1,0 +1,8 @@
+{
+  "id": "GAME-PLANET-TYPE-LAVA_WORLD",
+  "title": "Lava World planet type definitions with gravity, atmosphere, and resources",
+  "component": "Lava World Type",
+  "state": "planned",
+  "rows": 6,
+  "created": "2026-11-29T00:00:00Z"
+}

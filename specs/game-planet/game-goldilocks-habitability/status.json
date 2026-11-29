@@ -1,0 +1,8 @@
+{
+  "id": "GAME-GOLDILOCKS-HABITABILITY",
+  "title": "Planet habitability score from 0 to 1",
+  "component": "Habitability Score",
+  "state": "planned",
+  "rows": 5,
+  "created": "2026-11-29T00:00:00Z"
+}

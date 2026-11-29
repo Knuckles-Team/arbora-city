@@ -1,0 +1,23 @@
+// GAME-GAMEMODE-VOTE-MAP — Vote map public API
+// GAME-GAMEMODE-VOTE-MAP-R001 through GAME-GAMEMODE-VOTE-MAP-R003
+
+export {
+  presentOptions,
+  getVoteOptions,
+  getLeadingMap,
+  clearVoteState,
+  type MapOption,
+  type VoteMapState,
+} from './options';
+
+export {
+  collectVote,
+  getVoteCount,
+  getAllVotes,
+} from './collect';
+
+export {
+  changeMap,
+  hasMajority,
+  type MapChangeResult,
+} from './change';

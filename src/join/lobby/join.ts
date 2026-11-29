@@ -1,0 +1,123 @@
+// <GAME-JOIN-LOBBY-R004>-R004
+// <GAME-JOIN-LOBBY-R005>-R005
+
+import type { Lobby, LobbyJoinResult, LobbyState } from '../../types/join.js';
+import { LobbyState as LobbyStateEnum } from '../../types/join.js';
+import { getLobby, listLobbies } from './create.js';
+import { setLobbyPassword, verifyLobbyPassword } from './password.js';
+
+// In-memory store mirror for code lookup
+const _lobbyStore: Map<string, Lobby> = new Map();
+
+/**
+ * Join a lobby by its alphanumeric code.
+ * @param lobbyCode - The lobby join code.
+ * @param playerId - The player attempting to join.
+ * @param playerName - The player's display name.
+ * @param password - Optional password for password-protected lobbies.
+ * @returns The join result.
+ */
+export function joinByCode(
+  lobbyCode: string,
+  playerId: string,
+  playerName: string,
+  password?: string,
+): LobbyJoinResult {
+  // Find the lobby by code
+  const lobby = findLobbyByCode(lobbyCode);
+  if (!lobby) {
+    return { success: false, error: 'Lobby not found' };
+  }
+
+  // Check lobby state
+  if (lobby.state !== LobbyStateEnum.Open) {
+    return { success: false, error: `Lobby is ${lobby.state}` };
+  }
+
+  // Check capacity
+  if (lobby.currentPlayers >= lobby.maxPlayers) {
+    return { success: false, error: 'Lobby is full' };
+  }
+
+  // Check password
+  if (lobby.passwordRequired) {
+    if (!password) {
+      return { success: false, error: 'Password required', requiredPassword: true };
+    }
+    if (!verifyLobbyPassword(lobby.lobbyId, password)) {
+      return { success: false, error: 'Incorrect password' };
+    }
+  }
+
+  // TODO: Actually add the player to the lobby members list
+  lobby.currentPlayers += 1;
+  lobby.updatedAt = Date.now();
+
+  return { success: true, lobby };
+}
+
+/**
+ * Join a lobby by its link.
+ * The link encodes both the lobby ID and the code.
+ * @param link - The lobby join link (game://join/<id>?code=<code>).
+ * @param playerId - The player attempting to join.
+ * @param playerName - The player's display name.
+ * @param password - Optional password for password-protected lobbies.
+ * @returns The join result.
+ */
+export function joinByLink(
+  link: string,
+  playerId: string,
+  playerName: string,
+  password?: string,
+): LobbyJoinResult {
+  try {
+    const parsed = parseLobbyLink(link);
+    if (!parsed) {
+      return { success: false, error: 'Invalid lobby link format' };
+    }
+    return joinByCode(parsed.code, playerId, playerName, password);
+  } catch {
+    return { success: false, error: 'Failed to parse lobby link' };
+  }
+}
+
+/**
+ * Parse a lobby link into its components.
+ * @param link - The lobby join link.
+ * @returns The parsed lobby ID and code, or undefined.
+ */
+function parseLobbyLink(link: string): { lobbyId: string; code: string } | undefined {
+  const prefix = 'game://join/';
+  if (!link.startsWith(prefix)) {
+    return undefined;
+  }
+
+  const afterPrefix = link.substring(prefix.length);
+  const queryIndex = afterPrefix.indexOf('?code=');
+  if (queryIndex === -1) {
+    return undefined;
+  }
+
+  const lobbyId = afterPrefix.substring(0, queryIndex);
+  const code = afterPrefix.substring(queryIndex + 6);
+  if (!lobbyId || !code) {
+    return undefined;
+  }
+
+  return { lobbyId, code };
+}
+
+/**
+ * Find a lobby by its alphanumeric code by searching all lobbies.
+ * @param code - The lobby code.
+ * @returns The matching lobby or undefined.
+ */
+function findLobbyByCode(code: string): Lobby | undefined {
+  for (const lobby of listLobbies()) {
+    if (lobby.code === code) {
+      return lobby;
+    }
+  }
+  return undefined;
+}

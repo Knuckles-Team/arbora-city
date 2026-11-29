@@ -1,0 +1,8 @@
+{
+  "id": "GAME-BUILDING-UNDO-REDO",
+  "title": "Build history with unlimited undo and redo",
+  "component": "Building History",
+  "state": "planned",
+  "rows": 4,
+  "created": "2026-11-29T00:00:00Z"
+}

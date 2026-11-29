@@ -1,0 +1,8 @@
+{
+  "id": "GAME-SPACE-VEHICLE-FREIGHTER",
+  "title": "Freighter spacecraft with 20-200 tons mass, Medium speed, 50-500 cargo, 4-10 crew",
+  "component": "Freighter Class",
+  "state": "planned",
+  "rows": 6,
+  "created": "2026-11-29T00:00:00Z"
+}

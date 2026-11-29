@@ -1,0 +1,8 @@
+{
+  "id": "GAME-PLANET-BIOME-WETLAND",
+  "title": "Wetland biome generation with flora and fauna",
+  "component": "Wetland Biome",
+  "state": "planned",
+  "rows": 5,
+  "created": "2026-11-29T00:00:00Z"
+}

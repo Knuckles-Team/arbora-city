@@ -7,3 +7,9 @@ node_modules/
 *.log
 .vite/
 *.tsbuildinfo
+
+# Game specs (merged from game repository)
+# specs/game-*
+
+# Game source (merged from game repository)
+# src/game/

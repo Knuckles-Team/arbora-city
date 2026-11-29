@@ -1,0 +1,8 @@
+{
+  "id": "GAME-SPACE-MINING-CORE",
+  "title": "Core space mining system with asteroid and planetary mining",
+  "component": "Space Mining Core",
+  "state": "planned",
+  "rows": 5,
+  "created": "2026-11-29T00:00:00Z"
+}
