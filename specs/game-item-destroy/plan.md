@@ -27,7 +27,7 @@ Item destruction system manages destroying items. The system handles item destru
 ## Project Structure
 
 ```
-src/items/destroy/
+src/game/items/destroy/
 ├── destroy.ts          # Item destruction (new)
 ├── confirm.ts          # Destroy confirmation (new)
 ├── effect.ts           # Destruction effect (new)
@@ -44,7 +44,7 @@ Item destroy must compile. Effects must work.
 
 ## Production caller chain
 
-Entry: `src/items/destroy/destroy.ts`. Used by items.
+Entry: `src/game/items/destroy/destroy.ts`. Used by items.
 
 ## Cross-repo seams
 

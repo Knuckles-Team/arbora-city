@@ -27,7 +27,7 @@ Traffic system manages road traffic. The system handles traffic generation, vehi
 ## Project Structure
 
 ```
-src/city/traffic/
+src/game/city/traffic/
 ├── generate.ts           # Traffic generation (new)
 ├── flow.ts               # Vehicle flow (new)
 ├── intersection.ts       # Intersections (new)
@@ -47,7 +47,7 @@ Traffic must compile. Flow must be smooth.
 
 ## Production caller chain
 
-Entry: `src/city/traffic/generate.ts`. Traffic used by city simulation.
+Entry: `src/game/city/traffic/generate.ts`. Traffic used by city simulation.
 
 ## Cross-repo seams
 

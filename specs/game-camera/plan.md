@@ -27,7 +27,7 @@ Camera system manages the 3D view. The system handles first-person view, third-p
 ## Project Structure
 
 ```
-src/camera/
+src/game/camera/
 ├── fpv.ts                # First-person view (new)
 ├── tpv.ts                # Third-person view (new)
 ├── fov.ts                # FOV adjustment (new)
@@ -49,7 +49,7 @@ Camera must compile. Three.js camera must be managed correctly.
 
 ## Production caller chain
 
-Entry: `src/camera/fpv.ts`. Called from FPS controls and game engine.
+Entry: `src/game/camera/fpv.ts`. Called from FPS controls and game engine.
 
 ## Cross-repo seams
 

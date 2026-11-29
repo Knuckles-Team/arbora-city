@@ -27,7 +27,7 @@ Task types system manages NPC task definitions. The system handles task type def
 ## Project Structure
 
 ```
-src/npc/task-types/
+src/game/npc/task-types/
 ├── define.ts           # Task definition (new)
 ├── assign.ts           # Task assignment (new)
 ├── track.ts            # Task tracking (new)
@@ -44,7 +44,7 @@ Task types must compile. Assignment must work.
 
 ## Production caller chain
 
-Entry: `src/npc/task-types/define.ts`. Used by NPC tasks.
+Entry: `src/game/npc/task-types/define.ts`. Used by NPC tasks.
 
 ## Cross-repo seams
 

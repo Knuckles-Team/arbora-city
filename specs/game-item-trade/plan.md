@@ -27,7 +27,7 @@ Item trade system manages player-to-player item trading. The system handles trad
 ## Project Structure
 
 ```
-src/items/trade/
+src/game/items/trade/
 ├── initiate.ts         # Trade initiation (new)
 ├── confirm.ts          # Trade confirmation (new)
 ├── complete.ts         # Trade completion (new)
@@ -44,7 +44,7 @@ Item trade must compile. Completion must work.
 
 ## Production caller chain
 
-Entry: `src/items/trade/initiate.ts`. Used by items.
+Entry: `src/game/items/trade/initiate.ts`. Used by items.
 
 ## Cross-repo seams
 

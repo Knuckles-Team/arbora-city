@@ -27,7 +27,7 @@ Video settings system manages video configuration. The system handles resolution
 ## Project Structure
 
 ```
-src/ui/settings/video/
+src/game/ui/settings/video/
 ├── resolution.ts         # Resolution (new)
 ├── quality.ts            # Quality preset (new)
 ├── fullscreen.ts         # Fullscreen toggle (new)
@@ -46,7 +46,7 @@ Video settings must compile. Changes must apply.
 
 ## Production caller chain
 
-Entry: `src/ui/settings/video/resolution.ts`. Used by video settings.
+Entry: `src/game/ui/settings/video/resolution.ts`. Used by video settings.
 
 ## Cross-repo seams
 

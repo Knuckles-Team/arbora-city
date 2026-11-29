@@ -27,7 +27,7 @@ Call for help system manages NPC distress calls. The system handles distress sou
 ## Project Structure
 
 ```
-src/npc/call-help/
+src/game/npc/call-help/
 ├── play.ts               # Distress sound (new)
 ├── target.ts             # NPC targeting (new)
 ├── spawn.ts              # Reinforcement spawn (new)
@@ -44,7 +44,7 @@ Call for help must compile. Response must work.
 
 ## Production caller chain
 
-Entry: `src/npc/call-help/play.ts`. Used by NPC AI.
+Entry: `src/game/npc/call-help/play.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

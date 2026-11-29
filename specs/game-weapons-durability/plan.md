@@ -27,7 +27,7 @@ Durability system manages weapon wear and tear. The system handles durability tr
 ## Project Structure
 
 ```
-src/weapons/durability/
+src/game/weapons/durability/
 ├── track.ts              # Durability tracking (new)
 ├── decrease.ts           # Durability decrease (new)
 ├── display.ts            # Durability display (new)
@@ -45,7 +45,7 @@ Durability must compile. Tracking must be accurate.
 
 ## Production caller chain
 
-Entry: `src/weapons/durability/track.ts`. Used by weapons.
+Entry: `src/game/weapons/durability/track.ts`. Used by weapons.
 
 ## Cross-repo seams
 

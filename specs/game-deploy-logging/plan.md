@@ -27,7 +27,7 @@ Logging system manages server logs. The system handles log generation, log level
 ## Project Structure
 
 ```
-src/deploy/logging/
+src/game/deploy/logging/
 ├── write.ts              # Log writing (new)
 ├── level.ts              # Log level (new)
 ├── search.ts             # Search (new)
@@ -47,7 +47,7 @@ Logging must compile. Writes must be fast.
 
 ## Production caller chain
 
-Entry: `src/deploy/logging/write.ts`. Used by deploy automation.
+Entry: `src/game/deploy/logging/write.ts`. Used by deploy automation.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Helicopter system manages all helicopter-type vehicles. The system handles helic
 ## Project Structure
 
 ```
-src/vehicles/helicopters/
+src/game/vehicles/helicopters/
 ├── define.ts             # Heli definition (new)
 ├── enter.ts              # Heli entry (new)
 ├── takeoff.ts            # Heli takeoff (new)
@@ -47,7 +47,7 @@ Helicopters must compile. Flight must be controllable.
 
 ## Production caller chain
 
-Entry: `src/vehicles/helicopters/define.ts`. Used by vehicle system.
+Entry: `src/game/vehicles/helicopters/define.ts`. Used by vehicle system.
 
 ## Cross-repo seams
 

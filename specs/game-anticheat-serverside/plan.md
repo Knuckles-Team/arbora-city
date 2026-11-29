@@ -27,7 +27,7 @@ Server-side anti-cheat manages server authority. The system handles server-side 
 ## Project Structure
 
 ```
-src/anticheat/server/
+src/game/anticheat/server/
 ├── position.ts           # Position validation (new)
 ├── damage.ts             # Damage validation (new)
 ├── verify.ts             # Verification (new)
@@ -45,7 +45,7 @@ Anti-cheat must compile. Validation must be fast.
 
 ## Production caller chain
 
-Entry: `src/anticheat/server/position.ts`. Used by multiplayer servers.
+Entry: `src/game/anticheat/server/position.ts`. Used by multiplayer servers.
 
 ## Cross-repo seams
 

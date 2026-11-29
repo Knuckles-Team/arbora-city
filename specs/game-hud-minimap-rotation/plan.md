@@ -27,7 +27,7 @@ Minimap rotation system manages map rotation. The system handles north-up mode t
 ## Project Structure
 
 ```
-src/hud/minimap-rotation/
+src/game/hud/minimap-rotation/
 ├── northup.ts          # North-up mode (new)
 ├── heading.ts          # Heading rotation (new)
 ├── animate.ts          # Rotation animation (new)
@@ -44,7 +44,7 @@ Minimap rotation must compile. Rotation must be smooth.
 
 ## Production caller chain
 
-Entry: `src/hud/minimap-rotation/northup.ts`. Used by minimap.
+Entry: `src/game/hud/minimap-rotation/northup.ts`. Used by minimap.
 
 ## Cross-repo seams
 

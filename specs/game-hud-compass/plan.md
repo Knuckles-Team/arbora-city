@@ -27,7 +27,7 @@ Compass system manages the compass display. The system handles compass rendering
 ## Project Structure
 
 ```
-src/hud/compass/
+src/game/hud/compass/
 ├── render.ts             # Rendering (new)
 ├── directions.ts         # Directions (new)
 ├── heading.ts            # Heading update (new)
@@ -45,7 +45,7 @@ Compass must compile. Updates must be smooth.
 
 ## Production caller chain
 
-Entry: `src/hud/compass/render.ts`. Used by HUD system.
+Entry: `src/game/hud/compass/render.ts`. Used by HUD system.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Server list filter system manages server list filtering. The system handles filt
 ## Project Structure
 
 ```
-src/serverlist/filters/
+src/game/serverlist/filters/
 ├── playercount.ts        # Player count filter (new)
 ├── gamemode.ts           # Game mode filter (new)
 ├── search.ts             # Search (new)
@@ -46,7 +46,7 @@ Filters must compile. Results must be accurate.
 
 ## Production caller chain
 
-Entry: `src/serverlist/filters/playercount.ts`. Used by server list.
+Entry: `src/game/serverlist/filters/playercount.ts`. Used by server list.
 
 ## Cross-repo seams
 

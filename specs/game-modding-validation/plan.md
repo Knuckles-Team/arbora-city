@@ -27,7 +27,7 @@ Mod validation system manages mod file integrity. The system handles mod file fo
 ## Project Structure
 
 ```
-src/modding/validation/
+src/game/modding/validation/
 ├── format.ts             # Format validation (new)
 ├── security.ts           # Security check (new)
 ├── version.ts            # Version check (new)
@@ -44,7 +44,7 @@ Validation must compile. Security must be enforced.
 
 ## Production caller chain
 
-Entry: `src/modding/validation/format.ts`. Used by modding.
+Entry: `src/game/modding/validation/format.ts`. Used by modding.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Vignette system manages the vignette post-processing effect. The system handles 
 ## Project Structure
 
 ```
-src/rendering/vignette/
+src/game/rendering/vignette/
 ├── intensity.ts          # Vignette intensity (new)
 ├── color.ts              # Vignette color (new)
 ├── style.ts              # Vignette style (new)
@@ -44,7 +44,7 @@ Vignette must compile. Effect must be smooth.
 
 ## Production caller chain
 
-Entry: `src/rendering/vignette/intensity.ts`. Used by rendering FX.
+Entry: `src/game/rendering/vignette/intensity.ts`. Used by rendering FX.
 
 ## Cross-repo seams
 

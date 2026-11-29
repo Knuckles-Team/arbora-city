@@ -27,7 +27,7 @@ Avatar system manages player character appearance. The system handles avatar par
 ## Project Structure
 
 ```
-src/player/avatar/
+src/game/player/avatar/
 ├── parts.ts              # Avatar parts (new)
 ├── colors.ts             # Avatar colors (new)
 ├── preview.ts            # 3D preview (new)
@@ -45,7 +45,7 @@ Avatar must compile. Customization must work.
 
 ## Production caller chain
 
-Entry: `src/player/avatar/parts.ts`. Used by player profiles.
+Entry: `src/game/player/avatar/parts.ts`. Used by player profiles.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Vote map system manages map change votes. The system handles map options present
 ## Project Structure
 
 ```
-src/gamemode/vote-map/
+src/game/gamemode/vote-map/
 ├── options.ts            # Map options (new)
 ├── collect.ts            # Vote collection (new)
 ├── change.ts             # Map change (new)
@@ -44,7 +44,7 @@ Vote map must compile. Map change must work.
 
 ## Production caller chain
 
-Entry: `src/gamemode/vote-map/options.ts`. Used by voting.
+Entry: `src/game/gamemode/vote-map/options.ts`. Used by voting.
 
 ## Cross-repo seams
 

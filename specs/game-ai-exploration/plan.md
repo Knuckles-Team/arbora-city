@@ -27,7 +27,7 @@ AI exploration system manages AI city exploration. The system handles exploratio
 ## Project Structure
 
 ```
-src/ai/exploration/
+src/game/ai/exploration/
 ├── explore.ts            # Exploration (new)
 ├── discover.ts           # Area discovery (new)
 ├── track.ts              # Coverage tracking (new)
@@ -45,7 +45,7 @@ Exploration must compile. Discovery must work.
 
 ## Production caller chain
 
-Entry: `src/ai/exploration/explore.ts`. Used by AI play.
+Entry: `src/game/ai/exploration/explore.ts`. Used by AI play.
 
 ## Cross-repo seams
 

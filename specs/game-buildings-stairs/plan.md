@@ -27,7 +27,7 @@ Staircase and elevator system manages vertical movement within buildings. The sy
 ## Project Structure
 
 ```
-src/buildings/stairs/
+src/game/buildings/stairs/
 ├── generate.ts           # Stair generation (new)
 ├── elevators.ts          # Elevator placement (new)
 ├── navigate.ts           # Stair navigation (new)
@@ -47,7 +47,7 @@ Stairs must compile. Floor transitions must work.
 
 ## Production caller chain
 
-Entry: `src/buildings/stairs/generate.ts`. Called from city buildings.
+Entry: `src/game/buildings/stairs/generate.ts`. Called from city buildings.
 
 ## Cross-repo seams
 

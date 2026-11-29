@@ -27,7 +27,7 @@ Wealth system tracks player net worth. The system handles asset valuation, liabi
 ## Project Structure
 
 ```
-src/economy/wealth/
+src/game/economy/wealth/
 ├── calc.ts               # Net worth calc (new)
 ├── assets.ts             # Asset tracking (new)
 ├── liabilities.ts        # Liability tracking (new)
@@ -45,7 +45,7 @@ Wealth must compile. Calculations must be accurate.
 
 ## Production caller chain
 
-Entry: `src/economy/wealth/calc.ts`. Used by economy currency.
+Entry: `src/game/economy/wealth/calc.ts`. Used by economy currency.
 
 ## Cross-repo seams
 

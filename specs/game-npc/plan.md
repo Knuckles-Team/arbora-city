@@ -27,7 +27,7 @@ Npc spec — basic implementation.
 ## Project Structure
 
 ```
-src/npc/
+src/game/npc/
 ├── index.ts
 └── ...
 ```
@@ -42,7 +42,7 @@ All pieces must compile.
 
 ## Production caller chain
 
-Entry: src/npc/index.ts.
+Entry: src/game/npc/index.ts.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Pause menu system manages the pause menu. The system handles pause trigger, menu
 ## Project Structure
 
 ```
-src/ui/pause/
+src/game/ui/pause/
 ├── trigger.ts            # Pause trigger (new)
 ├── resume.ts             # Resume (new)
 ├── savequit.ts           # Save and quit (new)
@@ -46,7 +46,7 @@ UI must compile. Pause must work.
 
 ## Production caller chain
 
-Entry: `src/ui/pause/trigger.ts`. Used by UI system.
+Entry: `src/game/ui/pause/trigger.ts`. Used by UI system.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Multiplexer routes MCP tool calls, composes cross-tool workflows, and executes i
 ## Project Structure
 
 ```
-src/mcp/multiplexer/
+src/game/mcp/multiplexer/
 ├── router.ts           # Tool routing (new)
 ├── composer.ts         # Tool composition (new)
 ├── parallel.ts         # Parallel execution (new)
@@ -44,7 +44,7 @@ Multiplexer must compile. Routing and parallel execution must work.
 
 ## Production caller chain
 
-Entry: `src/mcp/multiplexer/router.ts`. Used by mcp-webmcp and external MCP clients.
+Entry: `src/game/mcp/multiplexer/router.ts`. Used by mcp-webmcp and external MCP clients.
 
 ## Cross-repo seams
 

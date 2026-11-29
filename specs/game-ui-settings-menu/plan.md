@@ -27,7 +27,7 @@ Settings menu system manages the settings UI. The system handles settings naviga
 ## Project Structure
 
 ```
-src/ui/settings/
+src/game/ui/settings/
 ├── show.ts               # Showing (new)
 ├── navigate.ts           # Navigation (new)
 ├── save.ts               # Saving (new)
@@ -46,7 +46,7 @@ UI must compile. Settings must save correctly.
 
 ## Production caller chain
 
-Entry: `src/ui/settings/show.ts`. Used by UI system.
+Entry: `src/game/ui/settings/show.ts`. Used by UI system.
 
 ## Cross-repo seams
 

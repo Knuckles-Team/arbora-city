@@ -27,7 +27,7 @@ Quick play lets players jump into a game instantly. The system selects the best 
 ## Project Structure
 
 ```
-src/join/quickplay/
+src/game/join/quickplay/
 ├── start.ts              # Quick play start (new)
 ├── select.ts             # Best server selection (new)
 ├── connect.ts            # Quick play connect (new)
@@ -47,7 +47,7 @@ Quick play must compile. Server selection must be efficient.
 
 ## Production caller chain
 
-Entry: `src/join/quickplay/start.ts`. Player clicks quick play.
+Entry: `src/game/join/quickplay/start.ts`. Player clicks quick play.
 
 ## Cross-repo seams
 

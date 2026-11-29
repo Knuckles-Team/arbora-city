@@ -27,7 +27,7 @@ AI players simulation supports up to 512 AI-driven players in a single game sess
 ## Project Structure
 
 ```
-src/scale/ai-players/
+src/game/scale/ai-players/
 ├── create.ts             # AI player creation (new)
 ├── spawn.ts              # AI player spawn (new)
 ├── move.ts               # AI movement (new)
@@ -56,7 +56,7 @@ AI players must compile. 512 concurrent AI simulations must be performant.
 
 ## Production caller chain
 
-Entry: `src/scale/ai-players/create.ts`. AI player manager creates and simulates.
+Entry: `src/game/scale/ai-players/create.ts`. AI player manager creates and simulates.
 
 ## Cross-repo seams
 

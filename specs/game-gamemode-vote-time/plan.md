@@ -27,7 +27,7 @@ Vote time system manages time limit extension votes. The system handles time lim
 ## Project Structure
 
 ```
-src/gamemode/vote-time/
+src/game/gamemode/vote-time/
 ├── initiate.ts           # Vote initiation (new)
 ├── options.ts            # Time options (new)
 ├── update.ts             # Time update (new)
@@ -44,7 +44,7 @@ Vote time must compile. Update must work.
 
 ## Production caller chain
 
-Entry: `src/gamemode/vote-time/initiate.ts`. Used by voting.
+Entry: `src/game/gamemode/vote-time/initiate.ts`. Used by voting.
 
 ## Cross-repo seams
 

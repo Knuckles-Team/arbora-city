@@ -27,7 +27,7 @@ Visibility system manages NPC render visibility. The system handles NPC draw dis
 ## Project Structure
 
 ```
-src/npc/visibility/
+src/game/npc/visibility/
 ├── distance.ts           # Draw distance (new)
 ├── lod.ts                # LOD visibility (new)
 ├── cull.ts               # Occlusion culling (new)
@@ -45,7 +45,7 @@ Visibility must compile. Culling must be accurate.
 
 ## Production caller chain
 
-Entry: `src/npc/visibility/distance.ts`. Used by NPC AI.
+Entry: `src/game/npc/visibility/distance.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

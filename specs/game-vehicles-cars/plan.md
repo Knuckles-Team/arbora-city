@@ -27,7 +27,7 @@ Car system manages all car-type vehicles. The system handles car types, car phys
 ## Project Structure
 
 ```
-src/vehicles/cars/
+src/game/vehicles/cars/
 ├── define.ts             # Car definition (new)
 ├── enter.ts              # Car entry (new)
 ├── drive.ts              # Car driving (new)
@@ -47,7 +47,7 @@ Cars must compile. Physics must feel right.
 
 ## Production caller chain
 
-Entry: `src/vehicles/cars/define.ts`. Used by vehicle system.
+Entry: `src/game/vehicles/cars/define.ts`. Used by vehicle system.
 
 ## Cross-repo seams
 

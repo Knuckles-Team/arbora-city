@@ -27,7 +27,7 @@ Item search system manages item lookup. The system handles name-based search, ty
 ## Project Structure
 
 ```
-src/items/search/
+src/game/items/search/
 ├── name.ts             # Name search (new)
 ├── type.ts             # Type search (new)
 ├── results.ts          # Search results (new)
@@ -44,7 +44,7 @@ Item search must compile. Results must be accurate.
 
 ## Production caller chain
 
-Entry: `src/items/search/name.ts`. Used by items.
+Entry: `src/game/items/search/name.ts`. Used by items.
 
 ## Cross-repo seams
 

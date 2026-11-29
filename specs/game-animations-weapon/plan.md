@@ -27,7 +27,7 @@ Weapon animation system manages all weapon-related animations. The system handle
 ## Project Structure
 
 ```
-src/animations/weapon/
+src/game/animations/weapon/
 ├── sway.ts               # Weapon sway (new)
 ├── draw.ts               # Weapon draw (new)
 ├── fire.ts               # Weapon fire (new)
@@ -49,7 +49,7 @@ Animations must compile. Sync must be precise.
 
 ## Production caller chain
 
-Entry: `src/animations/weapon/sway.ts`. Called from FPS shooting.
+Entry: `src/game/animations/weapon/sway.ts`. Called from FPS shooting.
 
 ## Cross-repo seams
 

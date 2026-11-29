@@ -27,7 +27,7 @@ Scale monitoring tracks the health and performance of all meshed servers. The sy
 ## Project Structure
 
 ```
-src/scale/monitoring/
+src/game/scale/monitoring/
 ├── cpu.ts                # CPU metrics (new)
 ├── memory.ts             # Memory metrics (new)
 ├── network.ts            # Network metrics (new)
@@ -51,7 +51,7 @@ Monitoring must compile. Metrics collection must not impact gameplay.
 
 ## Production caller chain
 
-Entry: `src/scale/monitoring/cpu.ts`. Monitor collects metrics from all servers.
+Entry: `src/game/scale/monitoring/cpu.ts`. Monitor collects metrics from all servers.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Construction system manages construction zones. The system handles construction 
 ## Project Structure
 
 ```
-src/city/construction/
+src/game/city/construction/
 ├── place.ts              # Zone placement (new)
 ├── vehicles.ts           # Vehicle placement (new)
 ├── close.ts              # Road closure (new)
@@ -46,7 +46,7 @@ Construction must compile. Roads must close correctly.
 
 ## Production caller chain
 
-Entry: `src/city/construction/place.ts`. Used by city roads.
+Entry: `src/game/city/construction/place.ts`. Used by city roads.
 
 ## Cross-repo seams
 

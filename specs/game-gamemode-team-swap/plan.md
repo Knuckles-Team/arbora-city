@@ -27,7 +27,7 @@ Team swap system manages mid-match team swapping. The system handles player team
 ## Project Structure
 
 ```
-src/gamemode/team-swap/
+src/game/gamemode/team-swap/
 ├── request.ts            # Swap request (new)
 ├── rebalance.ts          # Team rebalance (new)
 ├── confirm.ts            # Confirmation (new)
@@ -45,7 +45,7 @@ Swap must compile. Rebalance must be fair.
 
 ## Production caller chain
 
-Entry: `src/gamemode/team-swap/request.ts`. Used by game modes.
+Entry: `src/game/gamemode/team-swap/request.ts`. Used by game modes.
 
 ## Cross-repo seams
 

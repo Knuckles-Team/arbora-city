@@ -27,7 +27,7 @@ Tutorial skip system manages skipping and restarting tutorials. The system handl
 ## Project Structure
 
 ```
-src/tutorial/skip/
+src/game/tutorial/skip/
 ├── display.ts            # Skip display (new)
 ├── persist.ts            # Skip persistence (new)
 ├── restart.ts            # Tutorial restart (new)
@@ -44,7 +44,7 @@ Tutorial skip must compile. Persistence must work.
 
 ## Production caller chain
 
-Entry: `src/tutorial/skip/display.ts`. Used by tutorial.
+Entry: `src/game/tutorial/skip/display.ts`. Used by tutorial.
 
 ## Cross-repo seams
 

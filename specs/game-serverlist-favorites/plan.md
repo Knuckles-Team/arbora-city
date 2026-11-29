@@ -27,7 +27,7 @@ Favorites system manages favorite servers. The system handles adding favorites, 
 ## Project Structure
 
 ```
-src/serverlist/favorites/
+src/game/serverlist/favorites/
 ├── add.ts                # Adding (new)
 ├── remove.ts             # Removing (new)
 ├── display.ts            # Display (new)
@@ -45,7 +45,7 @@ Favorites must compile. Management must work.
 
 ## Production caller chain
 
-Entry: `src/serverlist/favorites/add.ts`. Used by server list.
+Entry: `src/game/serverlist/favorites/add.ts`. Used by server list.
 
 ## Cross-repo seams
 

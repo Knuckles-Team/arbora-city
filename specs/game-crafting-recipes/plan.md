@@ -27,7 +27,7 @@ Recipe system defines all crafting recipes. The system handles recipe definition
 ## Project Structure
 
 ```
-src/crafting/recipes/
+src/game/crafting/recipes/
 ├── define.ts             # Recipe definition (new)
 ├── check.ts              # Ingredient check (new)
 ├── query.ts              # Recipe query (new)
@@ -49,7 +49,7 @@ Recipes must compile. Lookup must be efficient.
 
 ## Production caller chain
 
-Entry: `src/crafting/recipes/define.ts`. Recipe definitions used by crafting engine.
+Entry: `src/game/crafting/recipes/define.ts`. Recipe definitions used by crafting engine.
 
 ## Cross-repo seams
 

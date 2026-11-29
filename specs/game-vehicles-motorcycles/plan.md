@@ -27,7 +27,7 @@ Motorcycle system manages all motorcycle-type vehicles. The system handles motor
 ## Project Structure
 
 ```
-src/vehicles/motorcycles/
+src/game/vehicles/motorcycles/
 ├── define.ts             # Moto definition (new)
 ├── enter.ts              # Moto entry (new)
 ├── lean.ts               # Motorcycle lean (new)
@@ -45,7 +45,7 @@ Motorcycles must compile. Lean physics must be stable.
 
 ## Production caller chain
 
-Entry: `src/vehicles/motorcycles/define.ts`. Used by vehicle system.
+Entry: `src/game/vehicles/motorcycles/define.ts`. Used by vehicle system.
 
 ## Cross-repo seams
 

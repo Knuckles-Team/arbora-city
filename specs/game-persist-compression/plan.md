@@ -27,7 +27,7 @@ Compression system manages save file size reduction. The system handles data com
 ## Project Structure
 
 ```
-src/persist/compression/
+src/game/persist/compression/
 ├── compress.ts           # Data compression (new)
 ├── level.ts              # Compression level (new)
 ├── decompress.ts         # Data decompression (new)
@@ -44,7 +44,7 @@ Compression must compile. Data integrity must be maintained.
 
 ## Production caller chain
 
-Entry: `src/persist/compression/compress.ts`. Used by persistence.
+Entry: `src/game/persist/compression/compress.ts`. Used by persistence.
 
 ## Cross-repo seams
 

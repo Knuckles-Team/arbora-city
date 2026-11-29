@@ -27,7 +27,7 @@ Cloud storage synchronizes game data to and from cloud servers. The system handl
 ## Project Structure
 
 ```
-src/cloud/
+src/game/cloud/
 ├── upload.ts             # Upload (new)
 ├── download.ts           # Download (new)
 ├── sync.ts               # Bidirectional sync (new)
@@ -49,7 +49,7 @@ Cloud storage must compile. API calls must handle network errors.
 
 ## Production caller chain
 
-Entry: `src/cloud/sync.ts`. Called from persistence layer.
+Entry: `src/game/cloud/sync.ts`. Called from persistence layer.
 
 ## Cross-repo seams
 

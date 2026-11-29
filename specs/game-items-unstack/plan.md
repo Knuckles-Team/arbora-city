@@ -27,7 +27,7 @@ Unstack system manages splitting item stacks. The system handles stack splitting
 ## Project Structure
 
 ```
-src/items/unstack/
+src/game/items/unstack/
 ├── split.ts            # Stack splitting (new)
 ├── confirm.ts          # Split confirmation (new)
 ├── remove.ts           # Stack removal (new)
@@ -44,7 +44,7 @@ Unstack must compile. Splitting must work.
 
 ## Production caller chain
 
-Entry: `src/items/unstack/split.ts`. Used by items.
+Entry: `src/game/items/unstack/split.ts`. Used by items.
 
 ## Cross-repo seams
 

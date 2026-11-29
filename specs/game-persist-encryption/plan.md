@@ -27,7 +27,7 @@ Encryption system manages save file data protection. The system handles save fil
 ## Project Structure
 
 ```
-src/persist/encryption/
+src/game/persist/encryption/
 ├── encrypt.ts            # Data encryption (new)
 ├── decrypt.ts            # Data decryption (new)
 ├── keys.ts               # Key management (new)
@@ -44,7 +44,7 @@ Encryption must compile. Keys must be secure.
 
 ## Production caller chain
 
-Entry: `src/persist/encryption/encrypt.ts`. Used by persistence.
+Entry: `src/game/persist/encryption/encrypt.ts`. Used by persistence.
 
 ## Cross-repo seams
 

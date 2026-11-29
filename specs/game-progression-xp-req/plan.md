@@ -27,7 +27,7 @@ XP requirements system manages XP needed per level. The system handles XP requir
 ## Project Structure
 
 ```
-src/progression/xp-req/
+src/game/progression/xp-req/
 ├── define.ts             # XP definition (new)
 ├── scale.ts              # XP scaling (new)
 ├── multiplier.ts         # XP multiplier (new)
@@ -44,7 +44,7 @@ XP requirements must compile. Scaling must be consistent.
 
 ## Production caller chain
 
-Entry: `src/progression/xp-req/define.ts`. Used by progression.
+Entry: `src/game/progression/xp-req/define.ts`. Used by progression.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Chat system manages in-game chat. The system handles chat display, chat input, c
 ## Project Structure
 
 ```
-src/hud/chat/
+src/game/hud/chat/
 ├── display.ts            # Chat display (new)
 ├── input.ts              # Chat input (new)
 ├── send.ts               # Chat send (new)
@@ -49,7 +49,7 @@ Chat must compile. Messages must display correctly.
 
 ## Production caller chain
 
-Entry: `src/hud/chat/display.ts`. Chat used by HUD system.
+Entry: `src/game/hud/chat/display.ts`. Chat used by HUD system.
 
 ## Cross-repo seams
 

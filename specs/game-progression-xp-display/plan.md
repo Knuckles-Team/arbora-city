@@ -27,7 +27,7 @@ XP display system manages player XP visualization. The system handles XP bar ren
 ## Project Structure
 
 ```
-src/progression/xp-display/
+src/game/progression/xp-display/
 ├── bar.ts                # XP bar rendering (new)
 ├── gain.ts               # XP gain notification (new)
 ├── levelup.ts            # Level-up effect (new)
@@ -46,7 +46,7 @@ XP display must compile. Effects must be smooth.
 
 ## Production caller chain
 
-Entry: `src/progression/xp-display/bar.ts`. Used by progression.
+Entry: `src/game/progression/xp-display/bar.ts`. Used by progression.
 
 ## Cross-repo seams
 

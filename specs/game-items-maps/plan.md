@@ -27,7 +27,7 @@ Map system manages map items. The system handles map types, map display on HUD, 
 ## Project Structure
 
 ```
-src/items/maps/
+src/game/items/maps/
 ├── define.ts             # Map definition (new)
 ├── open.ts               # Map opening (new)
 ├── player.ts             # Player position (new)
@@ -47,7 +47,7 @@ Maps must compile. Display must be clear.
 
 ## Production caller chain
 
-Entry: `src/items/maps/define.ts`. Used by player inventory.
+Entry: `src/game/items/maps/define.ts`. Used by player inventory.
 
 ## Cross-repo seams
 

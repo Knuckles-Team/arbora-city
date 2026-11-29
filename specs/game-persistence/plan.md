@@ -27,7 +27,7 @@ Local data persistence stores and loads game data using IndexedDB and localStora
 ## Project Structure
 
 ```
-src/persistence/
+src/game/persistence/
 ├── save.ts               # Save operation (new)
 ├── load.ts               # Load operation (new)
 ├── version.ts            # Data versioning (new)
@@ -49,7 +49,7 @@ Persistence must compile. IndexedDB operations must handle browser compatibility
 
 ## Production caller chain
 
-Entry: `src/persistence/save.ts`. Called from game engine and UI.
+Entry: `src/game/persistence/save.ts`. Called from game engine and UI.
 
 ## Cross-repo seams
 

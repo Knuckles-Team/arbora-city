@@ -27,7 +27,7 @@ Backup system manages server data backup. The system handles backup scheduling, 
 ## Project Structure
 
 ```
-src/deploy/backup/
+src/game/deploy/backup/
 ├── schedule.ts           # Scheduling (new)
 ├── execute.ts            # Execution (new)
 ├── store.ts              # Storage (new)
@@ -47,7 +47,7 @@ Backup must compile. Data must be consistent.
 
 ## Production caller chain
 
-Entry: `src/deploy/backup/schedule.ts`. Used by deploy automation.
+Entry: `src/game/deploy/backup/schedule.ts`. Used by deploy automation.
 
 ## Cross-repo seams
 

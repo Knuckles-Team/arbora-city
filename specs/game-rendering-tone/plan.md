@@ -27,7 +27,7 @@ Tone mapping system manages HDR-to-LDR conversion. The system handles tone mappi
 ## Project Structure
 
 ```
-src/rendering/tone/
+src/game/rendering/tone/
 ├── type.ts               # Tone mapping type (new)
 ├── exposure.ts           # Exposure adjustment (new)
 ├── pipeline.ts           # HDR pipeline (new)
@@ -44,7 +44,7 @@ Tone mapping must compile. Rendering must be smooth.
 
 ## Production caller chain
 
-Entry: `src/rendering/tone/type.ts`. Used by rendering FX.
+Entry: `src/game/rendering/tone/type.ts`. Used by rendering FX.
 
 ## Cross-repo seams
 

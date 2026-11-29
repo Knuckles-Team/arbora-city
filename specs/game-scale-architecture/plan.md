@@ -27,7 +27,7 @@ Scale architecture enables the game to support 512 human players plus 512 AI pla
 ## Project Structure
 
 ```
-src/scale/
+src/game/scale/
 ├── mesh.ts               # Server mesh (new)
 ├── shard.ts              # City sharding (new)
 ├── route.ts              # Player routing (new)
@@ -53,7 +53,7 @@ Scale architecture must compile. Message bus must deliver within fifty milliseco
 
 ## Production caller chain
 
-Entry: `src/scale/mesh.ts`. Server mesh is the core of 1024-player support.
+Entry: `src/game/scale/mesh.ts`. Server mesh is the core of 1024-player support.
 
 ## Cross-repo seams
 

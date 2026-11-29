@@ -27,7 +27,7 @@ Wanted level system manages wanted level state. The system handles wanted level 
 ## Project Structure
 
 ```
-src/mechanics/wanted/
+src/game/mechanics/wanted/
 ├── set.ts                # Wanted set (new)
 ├── stars.ts              # Star display (new)
 ├── spawn.ts              # Wanted NPC spawn (new)
@@ -47,7 +47,7 @@ Wanted must compile. Display must be clear.
 
 ## Production caller chain
 
-Entry: `src/mechanics/wanted/set.ts`. Used by game mechanics.
+Entry: `src/game/mechanics/wanted/set.ts`. Used by game mechanics.
 
 ## Cross-repo seams
 

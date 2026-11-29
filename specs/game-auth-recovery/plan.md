@@ -27,7 +27,7 @@ Account recovery allows players to regain access to their account through email 
 ## Project Structure
 
 ```
-src/auth/recovery/
+src/game/auth/recovery/
 ├── reset.ts              # Password reset (new)
 ├── verify.ts             # Email verification (new)
 ├── recovery.ts           # Recovery emails (new)
@@ -48,7 +48,7 @@ Recovery code must compile. Email templates must be validated.
 
 ## Production caller chain
 
-Entry: `src/auth/recovery/reset.ts`. Called from login and account settings.
+Entry: `src/game/auth/recovery/reset.ts`. Called from login and account settings.
 
 ## Cross-repo seams
 

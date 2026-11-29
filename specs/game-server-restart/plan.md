@@ -27,7 +27,7 @@ Restart system manages server restarts. The system handles restart command execu
 ## Project Structure
 
 ```
-src/server/restart/
+src/game/server/restart/
 ├── execute.ts            # Restart execution (new)
 ├── countdown.ts          # Restart countdown (new)
 ├── save.ts               # State save (new)
@@ -44,7 +44,7 @@ Restart must compile. State save must work.
 
 ## Production caller chain
 
-Entry: `src/server/restart/execute.ts`. Used by server management.
+Entry: `src/game/server/restart/execute.ts`. Used by server management.
 
 ## Cross-repo seams
 

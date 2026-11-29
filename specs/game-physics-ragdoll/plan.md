@@ -27,7 +27,7 @@ Ragdoll system manages character ragdoll physics on death. The system handles ra
 ## Project Structure
 
 ```
-src/physics/ragdoll/
+src/game/physics/ragdoll/
 ├── activate.ts           # Ragdoll activation (new)
 ├── limits.ts             # Joint limits (new)
 ├── forces.ts             # Ragdoll forces (new)
@@ -46,7 +46,7 @@ Ragdoll must compile. Joints must be stable.
 
 ## Production caller chain
 
-Entry: `src/physics/ragdoll/activate.ts`. Ragdoll used by damage system.
+Entry: `src/game/physics/ragdoll/activate.ts`. Ragdoll used by damage system.
 
 ## Cross-repo seams
 

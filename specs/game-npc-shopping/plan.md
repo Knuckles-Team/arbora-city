@@ -27,7 +27,7 @@ NPC shopping system manages NPC shopping behavior. The system handles shop visit
 ## Project Structure
 
 ```
-src/npc/shopping/
+src/game/npc/shopping/
 ├── visit.ts              # Shop visit (new)
 ├── browse.ts             # Shop browsing (new)
 ├── buy.ts                # Shop purchase (new)
@@ -47,7 +47,7 @@ Shopping must compile. Money flow must be correct.
 
 ## Production caller chain
 
-Entry: `src/npc/shopping/visit.ts`. Shopping used by NPC AI.
+Entry: `src/game/npc/shopping/visit.ts`. Shopping used by NPC AI.
 
 ## Cross-repo seams
 

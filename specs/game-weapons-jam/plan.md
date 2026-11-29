@@ -27,7 +27,7 @@ Jam system manages weapon malfunction. The system handles jam chance per weapon,
 ## Project Structure
 
 ```
-src/weapons/jam/
+src/game/weapons/jam/
 ├── check.ts              # Jam check (new)
 ├── jam.ts                # Jam state (new)
 ├── clear.ts              # Jam clearing (new)
@@ -45,7 +45,7 @@ Jam must compile. Clearing must work.
 
 ## Production caller chain
 
-Entry: `src/weapons/jam/check.ts`. Used by weapons.
+Entry: `src/game/weapons/jam/check.ts`. Used by weapons.
 
 ## Cross-repo seams
 

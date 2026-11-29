@@ -27,7 +27,7 @@ Lighting system manages all world lighting. The system handles global lighting, 
 ## Project Structure
 
 ```
-src/environment/lighting/
+src/game/environment/lighting/
 ├── global.ts             # Global lighting (new)
 ├── ambient.ts            # Ambient lighting (new)
 ├── point.ts              # Point light (new)
@@ -48,7 +48,7 @@ Lighting must compile. Updates must be smooth.
 
 ## Production caller chain
 
-Entry: `src/environment/lighting/global.ts`. Lighting used by renderer.
+Entry: `src/game/environment/lighting/global.ts`. Lighting used by renderer.
 
 ## Cross-repo seams
 

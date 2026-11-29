@@ -27,7 +27,7 @@ Rendering effects system manages post-processing effects. The system handles blo
 ## Project Structure
 
 ```
-src/rendering/fx/
+src/game/rendering/fx/
 ├── bloom.ts              # Bloom effect (new)
 ├── blur.ts               # Motion blur (new)
 ├── dof.ts                # Depth of field (new)
@@ -49,7 +49,7 @@ Effects must compile. Post-processing must be performant.
 
 ## Production caller chain
 
-Entry: `src/rendering/fx/bloom.ts`. Effect pipeline combines all effects.
+Entry: `src/game/rendering/fx/bloom.ts`. Effect pipeline combines all effects.
 
 ## Cross-repo seams
 

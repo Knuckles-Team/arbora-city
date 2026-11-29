@@ -27,7 +27,7 @@ Boat system manages all boat-type vehicles. The system handles boat types, water
 ## Project Structure
 
 ```
-src/vehicles/boats/
+src/game/vehicles/boats/
 ├── define.ts             # Boat definition (new)
 ├── enter.ts              # Boat entry (new)
 ├── exit.ts               # Boat exit (new)
@@ -49,7 +49,7 @@ Boats must compile. Water physics must feel right.
 
 ## Production caller chain
 
-Entry: `src/vehicles/boats/define.ts`. Boat definitions used by vehicle system.
+Entry: `src/game/vehicles/boats/define.ts`. Boat definitions used by vehicle system.
 
 ## Cross-repo seams
 

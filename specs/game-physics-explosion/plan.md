@@ -27,7 +27,7 @@ Explosion physics system manages explosion effects. The system handles blast rad
 ## Project Structure
 
 ```
-src/physics/explosion/
+src/game/physics/explosion/
 ├── radius.ts             # Blast radius (new)
 ├── force.ts              # Force application (new)
 ├── damage.ts             # Explosion damage (new)
@@ -46,7 +46,7 @@ Explosion must compile. Forces must be correct.
 
 ## Production caller chain
 
-Entry: `src/physics/explosion/radius.ts`. Used by explosive weapons.
+Entry: `src/game/physics/explosion/radius.ts`. Used by explosive weapons.
 
 ## Cross-repo seams
 

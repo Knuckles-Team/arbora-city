@@ -27,7 +27,7 @@ Reconnection system manages reconnection after disconnect. The system handles re
 ## Project Structure
 
 ```
-src/networking/reconnect/
+src/game/networking/reconnect/
 ├── initiate.ts           # Initiation (new)
 ├── backoff.ts            # Backoff (new)
 ├── queue.ts              # Event queue (new)
@@ -45,7 +45,7 @@ Reconnection must compile. Sync must be accurate.
 
 ## Production caller chain
 
-Entry: `src/networking/reconnect/initiate.ts`. Used by connection state.
+Entry: `src/game/networking/reconnect/initiate.ts`. Used by connection state.
 
 ## Cross-repo seams
 

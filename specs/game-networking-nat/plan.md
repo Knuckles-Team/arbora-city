@@ -27,7 +27,7 @@ NAT traversal enables direct peer-to-peer connections between players behind NAT
 ## Project Structure
 
 ```
-src/networking/nat/
+src/game/networking/nat/
 ├── stun.ts               # IP discovery (new)
 ├── gather.ts             # Candidate gathering (new)
 ├── offer.ts              # Offer creation (new)
@@ -49,7 +49,7 @@ NAT traversal must compile. ICE protocol must be implemented correctly.
 
 ## Production caller chain
 
-Entry: `src/networking/nat/stun.ts`. Called from multiplayer matchmaking.
+Entry: `src/game/networking/nat/stun.ts`. Called from multiplayer matchmaking.
 
 ## Cross-repo seams
 

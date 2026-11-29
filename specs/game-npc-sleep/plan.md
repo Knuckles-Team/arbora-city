@@ -27,7 +27,7 @@ NPC sleep system manages NPC rest cycles. The system handles sleep schedules, be
 ## Project Structure
 
 ```
-src/npc/sleep/
+src/game/npc/sleep/
 ├── assign.ts             # Bedroom assignment (new)
 ├── sleep.ts              # Sleep initiation (new)
 ├── animate.ts            # Sleep animation (new)
@@ -47,7 +47,7 @@ Sleep must compile. Navigation must work.
 
 ## Production caller chain
 
-Entry: `src/npc/sleep/assign.ts`. Sleep used by NPC AI.
+Entry: `src/game/npc/sleep/assign.ts`. Sleep used by NPC AI.
 
 ## Cross-repo seams
 

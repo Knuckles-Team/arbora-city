@@ -16,6 +16,9 @@ export default defineConfig({
         },
       },
       {
+        test: { ...common, name: 'game', environment: 'jsdom', include: ['tests/game/**/*.test.ts'], setupFiles: ['./tests/setup.ts'], environmentOptions: { jsdom: { url: 'http://localhost' } } },
+      },
+      {
         test: { ...common, name: 'source', environment: 'node', include: ['tests/source/**/*.test.ts'] },
       },
       {

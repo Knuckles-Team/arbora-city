@@ -27,7 +27,7 @@ Reputation system manages NPC trust. The system handles trust levels per NPC, re
 ## Project Structure
 
 ```
-src/npc/reputation/
+src/game/npc/reputation/
 ├── define.ts             # Trust definition (new)
 ├── increase.ts           # Trust increase (new)
 ├── decrease.ts           # Trust decrease (new)
@@ -46,7 +46,7 @@ Reputation must compile. Effects must work.
 
 ## Production caller chain
 
-Entry: `src/npc/reputation/define.ts`. Used by NPC AI.
+Entry: `src/game/npc/reputation/define.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

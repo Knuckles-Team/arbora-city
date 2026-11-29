@@ -27,7 +27,7 @@ The audio module initializes from the assets directory, plays a city ambience tr
 ## Project Structure
 
 ```
-src/audio/
+src/game/audio/
 ├── init.ts               # Asset loading and buffer pool (new)
 ├── ambient.ts            # City ambience loop (new)
 ├── effects.ts            # Gunshot sound effect (new)
@@ -72,7 +72,7 @@ Each audio module must have a corresponding test file. Audio modules must not im
 
 ## Production caller chain
 
-The entry point is `src/audio/init.ts`. It is called from the engine bootstrap (GAME-PLATFORM-R001). The bootstrap initializes the audio context, loads the buffers, and starts the ambience track. The hostile action handler (GAME-MECHANICS-R002) calls the gunshot effect. The vehicle entry handler (GAME-MECHANICS-R005) calls the engine sound.
+The entry point is `src/game/audio/init.ts`. It is called from the engine bootstrap (GAME-PLATFORM-R001). The bootstrap initializes the audio context, loads the buffers, and starts the ambience track. The hostile action handler (GAME-MECHANICS-R002) calls the gunshot effect. The vehicle entry handler (GAME-MECHANICS-R005) calls the engine sound.
 
 ## Cross-repo seams
 

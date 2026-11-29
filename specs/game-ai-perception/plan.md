@@ -27,7 +27,7 @@ AI perception system manages NPC perception. The system handles AI vision, AI he
 ## Project Structure
 
 ```
-src/ai/perception/
+src/game/ai/perception/
 ├── visual.ts             # Visual detection (new)
 ├── auditory.ts           # Auditory detection (new)
 ├── range.ts              # Perception range (new)
@@ -46,7 +46,7 @@ Perception must compile. Detection must be accurate.
 
 ## Production caller chain
 
-Entry: `src/ai/perception/visual.ts`. Used by AI play.
+Entry: `src/game/ai/perception/visual.ts`. Used by AI play.
 
 ## Cross-repo seams
 

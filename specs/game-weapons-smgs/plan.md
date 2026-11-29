@@ -27,7 +27,7 @@ SMG system manages all submachine gun-type weapons. The system handles SMG damag
 ## Project Structure
 
 ```
-src/weapons/smgs/
+src/game/weapons/smgs/
 ├── define.ts             # SMG definition (new)
 ├── switch.ts             # SMG switch (new)
 ├── fire.ts               # SMG fire (new)
@@ -46,7 +46,7 @@ SMGs must compile. Ballistics must be deterministic.
 
 ## Production caller chain
 
-Entry: `src/weapons/smgs/define.ts`. Weapon definitions used by FPS shooting.
+Entry: `src/game/weapons/smgs/define.ts`. Weapon definitions used by FPS shooting.
 
 ## Cross-repo seams
 

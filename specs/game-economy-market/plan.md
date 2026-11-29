@@ -27,7 +27,7 @@ Market system manages dynamic pricing based on supply and demand. The system han
 ## Project Structure
 
 ```
-src/economy/market/
+src/game/economy/market/
 ├── price.ts              # Price calculation (new)
 ├── supply.ts             # Supply update (new)
 ├── demand.ts             # Demand update (new)
@@ -49,7 +49,7 @@ Market must compile. Price calculations must be stable.
 
 ## Production caller chain
 
-Entry: `src/economy/market/price.ts`. Called from shop system.
+Entry: `src/game/economy/market/price.ts`. Called from shop system.
 
 ## Cross-repo seams
 

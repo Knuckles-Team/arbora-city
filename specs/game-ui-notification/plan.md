@@ -27,7 +27,7 @@ Notification system manages on-screen notifications. The system handles notifica
 ## Project Structure
 
 ```
-src/ui/notification/
+src/game/ui/notification/
 ├── create.ts             # Notification creation (new)
 ├── display.ts            # Notification display (new)
 ├── queue.ts              # Queue management (new)
@@ -46,7 +46,7 @@ Notifications must compile. Display must be clear.
 
 ## Production caller chain
 
-Entry: `src/ui/notification/create.ts`. Used by UI.
+Entry: `src/game/ui/notification/create.ts`. Used by UI.
 
 ## Cross-repo seams
 

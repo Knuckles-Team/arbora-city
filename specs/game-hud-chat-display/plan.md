@@ -27,7 +27,7 @@ Chat display system manages chat message presentation. The system handles chat m
 ## Project Structure
 
 ```
-src/hud/chat-display/
+src/game/hud/chat-display/
 ├── render.ts             # Message rendering (new)
 ├── format.ts             # Source formatting (new)
 ├── history.ts            # History storage (new)
@@ -45,7 +45,7 @@ Chat display must compile. Formatting must work.
 
 ## Production caller chain
 
-Entry: `src/hud/chat-display/render.ts`. Used by HUD.
+Entry: `src/game/hud/chat-display/render.ts`. Used by HUD.
 
 ## Cross-repo seams
 

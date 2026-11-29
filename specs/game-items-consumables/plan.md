@@ -27,7 +27,7 @@ Consumable system manages all consumable items. The system handles consumable de
 ## Project Structure
 
 ```
-src/items/consumables/
+src/game/items/consumables/
 ├── define.ts             # Consumable definition (new)
 ├── use.ts                # Consumable usage (new)
 ├── duration.ts           # Buff duration (new)
@@ -46,7 +46,7 @@ Consumables must compile. Buffs must expire correctly.
 
 ## Production caller chain
 
-Entry: `src/items/consumables/define.ts`. Used by player stats.
+Entry: `src/game/items/consumables/define.ts`. Used by player stats.
 
 ## Cross-repo seams
 

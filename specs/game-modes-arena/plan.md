@@ -27,7 +27,7 @@ Arena mode implements fast-paced arena combat. The system handles arena layouts,
 ## Project Structure
 
 ```
-src/modes/arena/
+src/game/modes/arena/
 ├── load.ts               # Arena loading (new)
 ├── spawn.ts              # Arena spawn (new)
 ├── weapons.ts            # Weapon spawn (new)
@@ -47,7 +47,7 @@ Arena must compile. Map loading must work.
 
 ## Production caller chain
 
-Entry: `src/modes/arena/load.ts`. Arena mode used by multiplayer sessions.
+Entry: `src/game/modes/arena/load.ts`. Arena mode used by multiplayer sessions.
 
 ## Cross-repo seams
 

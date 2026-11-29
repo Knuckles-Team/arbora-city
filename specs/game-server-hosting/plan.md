@@ -27,7 +27,7 @@ Server hosting enables players and administrators to create, configure, and mana
 ## Project Structure
 
 ```
-src/server/
+src/game/server/
 ├── hosting.ts              # Server creation (new)
 ├── provisioning.ts         # Auto-provisioning (new)
 ├── cloud.ts                # Cloud deployment (new)
@@ -55,7 +55,7 @@ Server hosting must compile and run on Linux and Windows. Port configuration mus
 
 ## Production caller chain
 
-Entry: `src/server/hosting.ts`. Called from game settings (GAME-SETTINGS), multiplayer sessions (GAME-MULTIPLAYER-SESSIONS), and server browsing (GAME-SERVER-BROWSING).
+Entry: `src/game/server/hosting.ts`. Called from game settings (GAME-SETTINGS), multiplayer sessions (GAME-MULTIPLAYER-SESSIONS), and server browsing (GAME-SERVER-BROWSING).
 
 ## Cross-repo seams
 

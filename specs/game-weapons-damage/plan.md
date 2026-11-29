@@ -27,7 +27,7 @@ Damage system manages all damage types, health, armor, hit zones, and death for 
 ## Project Structure
 
 ```
-src/weapons/damage/
+src/game/weapons/damage/
 ├── apply.ts              # Damage application (new)
 ├── health.ts             # Health reduction (new)
 ├── armor.ts              # Armor mitigation (new)
@@ -48,7 +48,7 @@ Damage must compile. Health system must be consistent.
 
 ## Production caller chain
 
-Entry: `src/weapons/damage/apply.ts`. Called by FPS shooting.
+Entry: `src/game/weapons/damage/apply.ts`. Called by FPS shooting.
 
 ## Cross-repo seams
 

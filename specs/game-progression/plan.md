@@ -27,7 +27,7 @@ Progression system tracks player experience and level. The system handles XP gai
 ## Project Structure
 
 ```
-src/progression/
+src/game/progression/
 ├── award.ts              # XP awarding (new)
 ├── calculate.ts          # Level calculation (new)
 ├── levelup.ts            # Level-up event (new)
@@ -49,7 +49,7 @@ Progression must compile. Level calculations must be accurate.
 
 ## Production caller chain
 
-Entry: `src/progression/award.ts`. Called from game engine after actions.
+Entry: `src/game/progression/award.ts`. Called from game engine after actions.
 
 ## Cross-repo seams
 

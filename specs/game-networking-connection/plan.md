@@ -27,7 +27,7 @@ Connection state system manages network connections. The system handles connecti
 ## Project Structure
 
 ```
-src/networking/connection/
+src/game/networking/connection/
 ├── state.ts              # State (new)
 ├── lost.ts               # Lost (new)
 ├── restored.ts           # Restored (new)
@@ -46,7 +46,7 @@ Connection must compile. State must be accurate.
 
 ## Production caller chain
 
-Entry: `src/networking/connection/state.ts`. Used by networking.
+Entry: `src/game/networking/connection/state.ts`. Used by networking.
 
 ## Cross-repo seams
 

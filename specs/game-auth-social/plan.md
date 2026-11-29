@@ -27,7 +27,7 @@ OAuth integration allows players to sign in using social identity providers. The
 ## Project Structure
 
 ```
-src/auth/social/
+src/game/auth/social/
 ├── oauth.ts              # OAuth flow (new)
 ├── callback.ts           # Callback handling (new)
 ├── mapping.ts            # Identity mapping (new)
@@ -49,7 +49,7 @@ OAuth code must compile. Provider integration must follow OAuth 2.0 spec.
 
 ## Production caller chain
 
-Entry: `src/auth/social/oauth.ts`. Called from login screen.
+Entry: `src/game/auth/social/oauth.ts`. Called from login screen.
 
 ## Cross-repo seams
 

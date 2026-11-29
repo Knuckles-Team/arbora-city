@@ -27,7 +27,7 @@ Spatialization system manages 3D audio positioning. The system handles spatial s
 ## Project Structure
 
 ```
-src/audio/spatialize/
+src/game/audio/spatialize/
 ├── position.ts           # 3D positioning (new)
 ├── distance.ts           # Distance attenuation (new)
 ├── doppler.ts            # Doppler shift (new)
@@ -44,7 +44,7 @@ Spatialization must compile. Positioning must work.
 
 ## Production caller chain
 
-Entry: `src/audio/spatialize/position.ts`. Used by spatial audio.
+Entry: `src/game/audio/spatialize/position.ts`. Used by spatial audio.
 
 ## Cross-repo seams
 

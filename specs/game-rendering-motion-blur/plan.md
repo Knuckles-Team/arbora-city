@@ -27,7 +27,7 @@ Motion blur system manages the motion blur post-processing effect. The system ha
 ## Project Structure
 
 ```
-src/rendering/motion-blur/
+src/game/rendering/motion-blur/
 ├── intensity.ts          # Blur intensity (new)
 ├── vector.ts             # Motion vectors (new)
 ├── render.ts             # Blur rendering (new)
@@ -44,7 +44,7 @@ Motion blur must compile. Rendering must be smooth.
 
 ## Production caller chain
 
-Entry: `src/rendering/motion-blur/intensity.ts`. Used by rendering FX.
+Entry: `src/game/rendering/motion-blur/intensity.ts`. Used by rendering FX.
 
 ## Cross-repo seams
 

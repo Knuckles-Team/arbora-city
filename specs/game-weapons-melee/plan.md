@@ -27,7 +27,7 @@ Melee system manages all melee weapons. The system handles melee types, melee co
 ## Project Structure
 
 ```
-src/weapons/melee/
+src/game/weapons/melee/
 ├── define.ts             # Melee definition (new)
 ├── switch.ts             # Melee switch (new)
 ├── swing.ts              # Melee swing (new)
@@ -49,7 +49,7 @@ Melee must compile. Hit detection must be accurate.
 
 ## Production caller chain
 
-Entry: `src/weapons/melee/define.ts`. Used by FPS shooting.
+Entry: `src/game/weapons/melee/define.ts`. Used by FPS shooting.
 
 ## Cross-repo seams
 

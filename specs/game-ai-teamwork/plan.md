@@ -27,7 +27,7 @@ AI teamwork system manages AI team behavior. The system handles team formation, 
 ## Project Structure
 
 ```
-src/ai/teamwork/
+src/game/ai/teamwork/
 ├── formation.ts          # Team formation (new)
 ├── coordinate.ts         # Movement coordination (new)
 ├── tactical.ts           # Tactical calls (new)
@@ -45,7 +45,7 @@ Teamwork must compile. Coordination must work.
 
 ## Production caller chain
 
-Entry: `src/ai/teamwork/formation.ts`. Used by AI multiplayer.
+Entry: `src/game/ai/teamwork/formation.ts`. Used by AI multiplayer.
 
 ## Cross-repo seams
 

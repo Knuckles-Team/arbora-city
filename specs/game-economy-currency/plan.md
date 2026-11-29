@@ -27,7 +27,7 @@ Currency system manages player money. The system handles currency types, wallet 
 ## Project Structure
 
 ```
-src/economy/currency/
+src/game/economy/currency/
 ├── create.ts             # Wallet creation (new)
 ├── query.ts              # Balance query (new)
 ├── add.ts                # Money addition (new)
@@ -49,7 +49,7 @@ Currency must compile. Balance calculations must be accurate.
 
 ## Production caller chain
 
-Entry: `src/economy/currency/create.ts`. Wallet system used by shop and economy.
+Entry: `src/game/economy/currency/create.ts`. Wallet system used by shop and economy.
 
 ## Cross-repo seams
 

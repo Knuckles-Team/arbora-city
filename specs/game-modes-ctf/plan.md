@@ -27,7 +27,7 @@ Capture the flag mode implements CTF gameplay. The system handles flag pickup, f
 ## Project Structure
 
 ```
-src/modes/ctf/
+src/game/modes/ctf/
 ├── start.ts              # Mode start (new)
 ├── place.ts              # Flag placement (new)
 ├── pickup.ts             # Flag pickup (new)
@@ -49,7 +49,7 @@ CTF must compile. Flag mechanics must work.
 
 ## Production caller chain
 
-Entry: `src/modes/ctf/start.ts`. CTF mode used by multiplayer sessions.
+Entry: `src/game/modes/ctf/start.ts`. CTF mode used by multiplayer sessions.
 
 ## Cross-repo seams
 

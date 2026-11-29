@@ -27,7 +27,7 @@ Drainage system manages city water drainage. The system handles storm drain plac
 ## Project Structure
 
 ```
-src/city/drainage/
+src/game/city/drainage/
 ├── place.ts              # Storm drain placement (new)
 ├── drainage.ts           # Drainage simulation (new)
 ├── flood.ts              # Flooding detection (new)
@@ -45,7 +45,7 @@ Drainage must compile. Flooding must be visible.
 
 ## Production caller chain
 
-Entry: `src/city/drainage/place.ts`. Used by city water.
+Entry: `src/game/city/drainage/place.ts`. Used by city water.
 
 ## Cross-repo seams
 

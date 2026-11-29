@@ -27,7 +27,7 @@ Activity tracking system manages player activity events. The system handles acti
 ## Project Structure
 
 ```
-src/telemetry/activity/
+src/game/telemetry/activity/
 ├── capture.ts            # Event capture (new)
 ├── categorize.ts         # Categorization (new)
 ├── aggregate.ts          # Aggregation (new)
@@ -44,7 +44,7 @@ Activity tracking must compile. Capture must be fast.
 
 ## Production caller chain
 
-Entry: `src/telemetry/activity/capture.ts`. Used by telemetry.
+Entry: `src/game/telemetry/activity/capture.ts`. Used by telemetry.
 
 ## Cross-repo seams
 

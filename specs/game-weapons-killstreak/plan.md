@@ -27,7 +27,7 @@ Killstreak system tracks consecutive kills. The system handles killstreak counte
 ## Project Structure
 
 ```
-src/weapons/killstreak/
+src/game/weapons/killstreak/
 ├── count.ts            # Killstreak counting (new)
 ├── multiplier.ts       # Streak multiplier (new)
 ├── reward.ts           # Streak reward (new)
@@ -44,7 +44,7 @@ Killstreak must compile. Counting must be accurate.
 
 ## Production caller chain
 
-Entry: `src/weapons/killstreak/count.ts`. Used by weapons.
+Entry: `src/game/weapons/killstreak/count.ts`. Used by weapons.
 
 ## Cross-repo seams
 

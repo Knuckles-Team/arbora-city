@@ -27,7 +27,7 @@ Law enforcement system manages NPC law enforcement. The system handles law enfor
 ## Project Structure
 
 ```
-src/mechanics/law-enforcement/
+src/game/mechanics/law-enforcement/
 ├── define.ts             # Types defined (new)
 ├── dispatch.ts           # Dispatch (new)
 ├── coordinate.ts         # Coordination (new)
@@ -46,7 +46,7 @@ Law enforcement must compile. Coordination must work.
 
 ## Production caller chain
 
-Entry: `src/mechanics/law-enforcement/define.ts`. Used by wanted levels.
+Entry: `src/game/mechanics/law-enforcement/define.ts`. Used by wanted levels.
 
 ## Cross-repo seams
 

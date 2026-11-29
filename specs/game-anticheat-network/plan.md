@@ -27,7 +27,7 @@ Network anticheat system manages network traffic analysis. The system handles pa
 ## Project Structure
 
 ```
-src/anticheat/network/
+src/game/anticheat/network/
 ├── validate.ts           # Packet validation (new)
 ├── ratelimit.ts          # Rate limiting (new)
 ├── anomaly.ts            # Anomaly detection (new)
@@ -45,7 +45,7 @@ Network anticheat must compile. Checks must be fast.
 
 ## Production caller chain
 
-Entry: `src/anticheat/network/validate.ts`. Used by anticheat.
+Entry: `src/game/anticheat/network/validate.ts`. Used by anticheat.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Gravity system manages gravity and velocity. The system handles gravitational fo
 ## Project Structure
 
 ```
-src/physics/gravity/
+src/game/physics/gravity/
 ├── apply.ts              # Gravity application (new)
 ├── integrate.ts          # Velocity integration (new)
 ├── drag.ts               # Drag application (new)
@@ -49,7 +49,7 @@ Physics must compile. Integration must be stable.
 
 ## Production caller chain
 
-Entry: `src/physics/gravity/apply.ts`. Physics system used by game mechanics.
+Entry: `src/game/physics/gravity/apply.ts`. Physics system used by game mechanics.
 
 ## Cross-repo seams
 

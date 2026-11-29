@@ -27,7 +27,7 @@ Reload system manages all weapon reload mechanics. The system handles reload tim
 ## Project Structure
 
 ```
-src/weapons/reload/
+src/game/weapons/reload/
 ├── start.ts              # Reload start (new)
 ├── interrupt.ts          # Reload interrupt (new)
 ├── quick.ts              # Quick reload (new)
@@ -49,7 +49,7 @@ Reload must compile. Animation state must be accurate.
 
 ## Production caller chain
 
-Entry: `src/weapons/reload/start.ts`. Called by FPS shooting.
+Entry: `src/game/weapons/reload/start.ts`. Called by FPS shooting.
 
 ## Cross-repo seams
 

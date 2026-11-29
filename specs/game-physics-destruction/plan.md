@@ -27,7 +27,7 @@ Destruction system manages destructible objects. The system handles object break
 ## Project Structure
 
 ```
-src/physics/destruction/
+src/game/physics/destruction/
 ├── define.ts             # Destruction definition (new)
 ├── damage.ts             # Object damage (new)
 ├── break.ts              # Object breakage (new)
@@ -46,7 +46,7 @@ Destruction must compile. Debris must be performant.
 
 ## Production caller chain
 
-Entry: `src/physics/destruction/define.ts`. Destruction used by explosive weapons.
+Entry: `src/game/physics/destruction/define.ts`. Destruction used by explosive weapons.
 
 ## Cross-repo seams
 

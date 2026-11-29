@@ -27,7 +27,7 @@ Anti-aliasing system manages edge smoothing. The system handles AA type selectio
 ## Project Structure
 
 ```
-src/rendering/anti-alias/
+src/game/rendering/anti-alias/
 ├── type.ts               # AA type selection (new)
 ├── apply.ts              # AA application (new)
 ├── monitor.ts            # Performance monitoring (new)
@@ -44,7 +44,7 @@ Anti-aliasing must compile. Rendering must be smooth.
 
 ## Production caller chain
 
-Entry: `src/rendering/anti-alias/type.ts`. Used by rendering FX.
+Entry: `src/game/rendering/anti-alias/type.ts`. Used by rendering FX.
 
 ## Cross-repo seams
 

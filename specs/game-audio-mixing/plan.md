@@ -27,7 +27,7 @@ Mixing system manages audio mixing. The system handles channel mixing, volume en
 ## Project Structure
 
 ```
-src/audio/mixing/
+src/game/audio/mixing/
 ├── mix.ts                # Channel mixing (new)
 ├── envelope.ts           # Volume envelope (new)
 ├── duck.ts               # Ducking (new)
@@ -46,7 +46,7 @@ Mixing must compile. Ducking must be smooth.
 
 ## Production caller chain
 
-Entry: `src/audio/mixing/mix.ts`. Used by audio system.
+Entry: `src/game/audio/mixing/mix.ts`. Used by audio system.
 
 ## Cross-repo seams
 

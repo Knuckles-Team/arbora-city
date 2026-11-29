@@ -27,7 +27,7 @@ Join authentication secures the server join system. The system handles player au
 ## Project Structure
 
 ```
-src/join/auth/
+src/game/join/auth/
 ├── auth.ts               # Join auth (new)
 ├── ratelimit.ts          # Join rate limiting (new)
 ├── token.ts              # Token validation (new)
@@ -49,7 +49,7 @@ Join auth must compile. Encryption must use TLS.
 
 ## Production caller chain
 
-Entry: `src/join/auth/auth.ts`. Authentication on every join.
+Entry: `src/game/join/auth/auth.ts`. Authentication on every join.
 
 ## Cross-repo seams
 

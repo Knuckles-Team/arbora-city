@@ -27,7 +27,7 @@ Combat dialogue system manages NPC combat speech. The system handles alert calls
 ## Project Structure
 
 ```
-src/npc/dialogue/combat/
+src/game/npc/dialogue/combat/
 ├── alert.ts              # Combat alert (new)
 ├── attack.ts             # Attack command (new)
 ├── retreat.ts            # Retreat call (new)
@@ -47,7 +47,7 @@ Dialogue must compile. Speech must be clear.
 
 ## Production caller chain
 
-Entry: `src/npc/dialogue/combat/alert.ts`. Used by NPC AI.
+Entry: `src/game/npc/dialogue/combat/alert.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

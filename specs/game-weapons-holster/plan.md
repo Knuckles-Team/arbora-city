@@ -27,7 +27,7 @@ Weapon holster system manages holstering weapons. The system handles holstering 
 ## Project Structure
 
 ```
-src/weapons/holster/
+src/game/weapons/holster/
 ├── holster.ts            # Holstering (new)
 ├── swap.ts               # Quick swap (new)
 ├── anim.ts               # Holster animation (new)
@@ -45,7 +45,7 @@ Holster must compile. Swapping must be fast.
 
 ## Production caller chain
 
-Entry: `src/weapons/holster/holster.ts`. Used by weapons.
+Entry: `src/game/weapons/holster/holster.ts`. Used by weapons.
 
 ## Cross-repo seams
 

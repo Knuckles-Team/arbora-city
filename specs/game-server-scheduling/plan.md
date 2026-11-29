@@ -27,7 +27,7 @@ Scheduling manages recurring server events, maintenance windows, auto-restarts, 
 ## Project Structure
 
 ```
-src/server/scheduling/
+src/game/server/scheduling/
 ├── scheduler.ts            # Task management (new)
 ├── history.ts              # Execution history (new)
 └── index.ts                # Public API (new)
@@ -43,7 +43,7 @@ Scheduler must compile. Cron expressions must parse correctly.
 
 ## Production caller chain
 
-Entry: `src/server/scheduling/scheduler.ts`. Called from admin panel.
+Entry: `src/game/server/scheduling/scheduler.ts`. Called from admin panel.
 
 ## Cross-repo seams
 

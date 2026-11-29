@@ -27,7 +27,7 @@ AI decision system manages NPC decision making. The system handles decision tree
 ## Project Structure
 
 ```
-src/ai/decision/
+src/game/ai/decision/
 ├── evaluate.ts           # Evaluation (new)
 ├── choose.ts             # Choice (new)
 ├── prioritize.ts         # Prioritization (new)
@@ -46,7 +46,7 @@ Decision must compile. Choices must be correct.
 
 ## Production caller chain
 
-Entry: `src/ai/decision/evaluate.ts`. Used by AI play.
+Entry: `src/game/ai/decision/evaluate.ts`. Used by AI play.
 
 ## Cross-repo seams
 

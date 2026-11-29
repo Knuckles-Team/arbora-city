@@ -27,7 +27,7 @@ Pause system manages audio pause/resume. The system handles pausing all audio, r
 ## Project Structure
 
 ```
-src/audio/pause/
+src/game/audio/pause/
 ├── pause.ts              # Audio pausing (new)
 ├── resume.ts             # Audio resuming (new)
 ├── state.ts              # Pause state (new)
@@ -44,7 +44,7 @@ Audio pause must compile. Resume must work.
 
 ## Production caller chain
 
-Entry: `src/audio/pause/pause.ts`. Used by audio.
+Entry: `src/game/audio/pause/pause.ts`. Used by audio.
 
 ## Cross-repo seams
 

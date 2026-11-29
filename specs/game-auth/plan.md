@@ -27,7 +27,7 @@ Player authentication via credentials, tokens, and session management. The syste
 ## Project Structure
 
 ```
-src/auth/
+src/game/auth/
 ├── auth.ts               # Token generation (new)
 ├── register.ts           # Account creation (new)
 ├── refresh.ts            # Token refresh (new)
@@ -49,7 +49,7 @@ Authentication code must compile. Token generation must produce secure tokens.
 
 ## Production caller chain
 
-Entry: `src/auth/auth.ts`. Called from login screen UI and multiplayer session join.
+Entry: `src/game/auth/auth.ts`. Called from login screen UI and multiplayer session join.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Crosshair system manages the on-screen crosshair. The system handles crosshair r
 ## Project Structure
 
 ```
-src/hud/crosshair/
+src/game/hud/crosshair/
 ├── render.ts             # Crosshair rendering (new)
 ├── style.ts              # Style selection (new)
 ├── gap.ts                # Gap adjustment (new)
@@ -46,7 +46,7 @@ Crosshair must compile. Rendering must be smooth.
 
 ## Production caller chain
 
-Entry: `src/hud/crosshair/render.ts`. Used by HUD.
+Entry: `src/game/hud/crosshair/render.ts`. Used by HUD.
 
 ## Cross-repo seams
 

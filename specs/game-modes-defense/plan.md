@@ -27,7 +27,7 @@ Defense mode implements base defense gameplay. The system handles wave-based ene
 ## Project Structure
 
 ```
-src/modes/defense/
+src/game/modes/defense/
 ├── start.ts              # Defense start (new)
 ├── base.ts               # Base definition (new)
 ├── wave.ts               # Enemy spawn (new)
@@ -47,7 +47,7 @@ Defense must compile. Waves must spawn correctly.
 
 ## Production caller chain
 
-Entry: `src/modes/defense/start.ts`. Used by multiplayer sessions.
+Entry: `src/game/modes/defense/start.ts`. Used by multiplayer sessions.
 
 ## Cross-repo seams
 

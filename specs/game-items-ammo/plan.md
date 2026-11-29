@@ -27,7 +27,7 @@ Ammunition system manages all ammo types. The system handles ammo type definitio
 ## Project Structure
 
 ```
-src/items/ammo/
+src/game/items/ammo/
 ├── define.ts             # Ammo definition (new)
 ├── pickup.ts             # Ammo pickup (new)
 ├── consume.ts            # Ammo consumption (new)
@@ -46,7 +46,7 @@ Ammo must compile. Consumption must match weapon fire.
 
 ## Production caller chain
 
-Entry: `src/items/ammo/define.ts`. Used by weapon systems.
+Entry: `src/game/items/ammo/define.ts`. Used by weapon systems.
 
 ## Cross-repo seams
 

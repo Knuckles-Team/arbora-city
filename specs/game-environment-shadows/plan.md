@@ -27,7 +27,7 @@ Shadows system manages shadow rendering. The system handles shadow casting per o
 ## Project Structure
 
 ```
-src/environment/shadows/
+src/game/environment/shadows/
 ├── cast.ts               # Shadow casting (new)
 ├── softness.ts           # Shadow softness (new)
 ├── distance.ts           # Shadow distance (new)
@@ -44,7 +44,7 @@ Shadows must compile. Rendering must be smooth.
 
 ## Production caller chain
 
-Entry: `src/environment/shadows/cast.ts`. Used by lighting.
+Entry: `src/game/environment/shadows/cast.ts`. Used by lighting.
 
 ## Cross-repo seams
 

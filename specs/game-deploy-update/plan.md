@@ -27,7 +27,7 @@ Update system manages server updates. The system handles patch detection, versio
 ## Project Structure
 
 ```
-src/deploy/update/
+src/game/deploy/update/
 ├── check.ts              # Update check (new)
 ├── download.ts           # Download (new)
 ├── apply.ts              # Application (new)
@@ -47,7 +47,7 @@ Updates must compile. Patches must be applied cleanly.
 
 ## Production caller chain
 
-Entry: `src/deploy/update/check.ts`. Used by deploy automation.
+Entry: `src/game/deploy/update/check.ts`. Used by deploy automation.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Bandwidth optimization system optimizes network messages. The system handles del
 ## Project Structure
 
 ```
-src/networking/bandwidth-opt/
+src/game/networking/bandwidth-opt/
 ├── compress.ts           # Compression (new)
 ├── delta.ts              # Delta (new)
 ├── batch.ts              # Batching (new)
@@ -46,7 +46,7 @@ Optimization must compile. Speed must be high.
 
 ## Production caller chain
 
-Entry: `src/networking/bandwidth-opt/compress.ts`. Used by networking.
+Entry: `src/game/networking/bandwidth-opt/compress.ts`. Used by networking.
 
 ## Cross-repo seams
 

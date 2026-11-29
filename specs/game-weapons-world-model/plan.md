@@ -27,7 +27,7 @@ World model system manages weapon rendering in the world. The system handles wor
 ## Project Structure
 
 ```
-src/weapons/world-model/
+src/game/weapons/world-model/
 ├── render.ts             # Weapon model rendering (new)
 ├── aiming.ts             # Aiming model (new)
 ├── idle.ts               # Idle animation (new)
@@ -45,7 +45,7 @@ World model must compile. Rendering must be smooth.
 
 ## Production caller chain
 
-Entry: `src/weapons/world-model/render.ts`. Used by weapons.
+Entry: `src/game/weapons/world-model/render.ts`. Used by weapons.
 
 ## Cross-repo seams
 

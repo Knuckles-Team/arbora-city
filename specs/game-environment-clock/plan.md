@@ -27,7 +27,7 @@ Clock system manages the in-game timekeeping. The system handles clock tick adva
 ## Project Structure
 
 ```
-src/environment/clock/
+src/game/environment/clock/
 ├── tick.ts             # Clock ticking (new)
 ├── progress.ts         # Time progression (new)
 ├── event.ts            # Time-based event (new)
@@ -44,7 +44,7 @@ Clock must compile. Events must trigger.
 
 ## Production caller chain
 
-Entry: `src/environment/clock/tick.ts`. Used by time.
+Entry: `src/game/environment/clock/tick.ts`. Used by time.
 
 ## Cross-repo seams
 

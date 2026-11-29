@@ -27,7 +27,7 @@ Faction system manages NPC factions. The system handles faction types, faction m
 ## Project Structure
 
 ```
-src/npc/faction/
+src/game/npc/faction/
 ├── define.ts             # Faction definition (new)
 ├── assign.ts             # NPC assignment (new)
 ├── relationship.ts       # Relationship (new)
@@ -46,7 +46,7 @@ Factions must compile. Relationships must work.
 
 ## Production caller chain
 
-Entry: `src/npc/faction/define.ts`. Used by NPC AI.
+Entry: `src/game/npc/faction/define.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

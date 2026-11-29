@@ -27,7 +27,7 @@ NAT punchthrough system manages NAT traversal. The system handles NAT type detec
 ## Project Structure
 
 ```
-src/networking/nat-punch/
+src/game/networking/nat-punch/
 ├── detect.ts             # NAT detection (new)
 ├── punch.ts              # Punchthrough (new)
 ├── hole.ts               # Holepunching (new)
@@ -44,7 +44,7 @@ NAT punchthrough must compile. Connection must work.
 
 ## Production caller chain
 
-Entry: `src/networking/nat-punch/detect.ts`. Used by networking.
+Entry: `src/game/networking/nat-punch/detect.ts`. Used by networking.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Gamepad support extends input handling to game controllers. The system handles g
 ## Project Structure
 
 ```
-src/input/gamepad/
+src/game/input/gamepad/
 ├── detect.ts             # Gamepad detection (new)
 ├── mapping.ts            # Gamepad mapping (new)
 ├── analog.ts             # Analog reading (new)
@@ -49,7 +49,7 @@ Gamepad must compile. Gamepad API must be used correctly.
 
 ## Production caller chain
 
-Entry: `src/input/gamepad/detect.ts`. Called from input system.
+Entry: `src/game/input/gamepad/detect.ts`. Called from input system.
 
 ## Cross-repo seams
 

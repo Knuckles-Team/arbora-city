@@ -27,7 +27,7 @@ Notification types system manages different notification categories. The system 
 ## Project Structure
 
 ```
-src/hud/notifications-types/
+src/game/hud/notifications-types/
 ├── classify.ts         # Notification classification (new)
 ├── icon.ts             # Type-specific icon (new)
 ├── priority.ts         # Priority ordering (new)
@@ -44,7 +44,7 @@ Notification types must compile. Priority must work.
 
 ## Production caller chain
 
-Entry: `src/hud/notifications-types/classify.ts`. Used by HUD.
+Entry: `src/game/hud/notifications-types/classify.ts`. Used by HUD.
 
 ## Cross-repo seams
 

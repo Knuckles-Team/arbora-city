@@ -27,7 +27,7 @@ Interior types system manages room types within buildings. The system handles ro
 ## Project Structure
 
 ```
-src/buildings/interior-types/
+src/game/buildings/interior-types/
 ├── define.ts             # Room type definition (new)
 ├── connect.ts            # Room connection (new)
 ├── furnish.ts            # Room furnishing (new)
@@ -45,7 +45,7 @@ Types must compile. Connections must work.
 
 ## Production caller chain
 
-Entry: `src/buildings/interior-types/define.ts`. Used by interiors.
+Entry: `src/game/buildings/interior-types/define.ts`. Used by interiors.
 
 ## Cross-repo seams
 

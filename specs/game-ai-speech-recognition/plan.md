@@ -27,7 +27,7 @@ Speech recognition system processes voice input. The system handles speech captu
 ## Project Structure
 
 ```
-src/ai/speech-recognition/
+src/game/ai/speech-recognition/
 ├── capture.ts            # Capture (new)
 ├── convert.ts            # Conversion (new)
 ├── match.ts              # Matching (new)
@@ -47,7 +47,7 @@ Speech must compile. Recognition must be accurate.
 
 ## Production caller chain
 
-Entry: `src/ai/speech-recognition/capture.ts`. Used by AI MCP.
+Entry: `src/game/ai/speech-recognition/capture.ts`. Used by AI MCP.
 
 ## Cross-repo seams
 

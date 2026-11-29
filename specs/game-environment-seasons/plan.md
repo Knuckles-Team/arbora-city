@@ -27,7 +27,7 @@ Season system manages seasonal changes. The system handles spring, summer, autum
 ## Project Structure
 
 ```
-src/environment/seasons/
+src/game/environment/seasons/
 ├── spring.ts             # Spring season (new)
 ├── summer.ts             # Summer season (new)
 ├── autumn.ts             # Autumn season (new)
@@ -48,7 +48,7 @@ Seasons must compile. Transitions must be smooth.
 
 ## Production caller chain
 
-Entry: `src/environment/seasons/spring.ts`. Season system used by world.
+Entry: `src/game/environment/seasons/spring.ts`. Season system used by world.
 
 ## Cross-repo seams
 

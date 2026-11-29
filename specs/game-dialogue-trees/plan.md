@@ -27,7 +27,7 @@ Dialogue tree system manages NPC conversation trees. The system handles node def
 ## Project Structure
 
 ```
-src/dialogue/
+src/game/dialogue/
 ├── define.ts             # Dialogue definition (new)
 ├── start.ts              # Dialogue start (new)
 ├── choices.ts            # Choice presentation (new)
@@ -49,7 +49,7 @@ Dialogue must compile. Branches must follow correctly.
 
 ## Production caller chain
 
-Entry: `src/dialogue/define.ts`. Dialogue definitions used by NPC interaction.
+Entry: `src/game/dialogue/define.ts`. Dialogue definitions used by NPC interaction.
 
 ## Cross-repo seams
 

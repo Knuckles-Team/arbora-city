@@ -27,7 +27,7 @@ Combo system tracks consecutive hits within a time window. The system handles co
 ## Project Structure
 
 ```
-src/weapons/combo/
+src/game/weapons/combo/
 ├── start.ts            # Combo start (new)
 ├── extend.ts           # Combo extension (new)
 ├── bonus.ts            # Combo bonus (new)
@@ -45,7 +45,7 @@ Combo must compile. Counting must work.
 
 ## Production caller chain
 
-Entry: `src/weapons/combo/start.ts`. Used by weapons.
+Entry: `src/game/weapons/combo/start.ts`. Used by weapons.
 
 ## Cross-repo seams
 

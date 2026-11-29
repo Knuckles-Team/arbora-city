@@ -27,7 +27,7 @@ Fire mode system manages weapon fire modes. The system handles fire mode definit
 ## Project Structure
 
 ```
-src/weapons/firemode/
+src/game/weapons/firemode/
 ├── define.ts             # Fire mode definition (new)
 ├── cycle.ts              # Mode cycling (new)
 ├── display.ts            # Mode display (new)
@@ -45,7 +45,7 @@ Fire modes must compile. Cycling must work.
 
 ## Production caller chain
 
-Entry: `src/weapons/firemode/define.ts`. Used by weapons.
+Entry: `src/game/weapons/firemode/define.ts`. Used by weapons.
 
 ## Cross-repo seams
 

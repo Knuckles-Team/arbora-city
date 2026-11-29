@@ -27,7 +27,7 @@ Weapon pickup system manages picking up weapons. The system handles proximity de
 ## Project Structure
 
 ```
-src/weapons/pickup/
+src/game/weapons/pickup/
 ├── proximity.ts          # Proximity detection (new)
 ├── prompt.ts             # Pickup prompt (new)
 ├── transfer.ts           # Inventory transfer (new)
@@ -45,7 +45,7 @@ Pickup must compile. Proximity must work.
 
 ## Production caller chain
 
-Entry: `src/weapons/pickup/proximity.ts`. Used by weapons.
+Entry: `src/game/weapons/pickup/proximity.ts`. Used by weapons.
 
 ## Cross-repo seams
 

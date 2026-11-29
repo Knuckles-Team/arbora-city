@@ -27,7 +27,7 @@ Reaction system manages NPC responses in dialogue. The system handles mood track
 ## Project Structure
 
 ```
-src/dialogue/reactions/
+src/game/dialogue/reactions/
 ├── mood.ts               # Mood tracking (new)
 ├── select.ts             # Reaction selection (new)
 ├── modify.ts             # Mood modification (new)
@@ -49,7 +49,7 @@ Reactions must compile. Mood system must be consistent.
 
 ## Production caller chain
 
-Entry: `src/dialogue/reactions/mood.ts`. Mood tracking used by all NPC dialogue.
+Entry: `src/game/dialogue/reactions/mood.ts`. Mood tracking used by all NPC dialogue.
 
 ## Cross-repo seams
 

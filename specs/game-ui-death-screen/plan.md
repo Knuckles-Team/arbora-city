@@ -27,7 +27,7 @@ Death screen system manages the death UI. The system handles death screen displa
 ## Project Structure
 
 ```
-src/ui/death/
+src/game/ui/death/
 ├── show.ts               # Showing (new)
 ├── stats.ts              # Death stats (new)
 ├── respawn.ts            # Respawn option (new)
@@ -46,7 +46,7 @@ Death screen must compile. Options must work.
 
 ## Production caller chain
 
-Entry: `src/ui/death/show.ts`. Used by UI system.
+Entry: `src/game/ui/death/show.ts`. Used by UI system.
 
 ## Cross-repo seams
 

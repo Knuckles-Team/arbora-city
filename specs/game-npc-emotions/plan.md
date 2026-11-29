@@ -27,7 +27,7 @@ Emotion system manages NPC emotional display. The system handles emotion states,
 ## Project Structure
 
 ```
-src/npc/emotions/
+src/game/npc/emotions/
 ├── set.ts                # Emotion setting (new)
 ├── anim.ts               # Emotion animation (new)
 ├── transition.ts         # Emotion transition (new)
@@ -46,7 +46,7 @@ Emotions must compile. Animations must sync.
 
 ## Production caller chain
 
-Entry: `src/npc/emotions/set.ts`. Used by NPC AI.
+Entry: `src/game/npc/emotions/set.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

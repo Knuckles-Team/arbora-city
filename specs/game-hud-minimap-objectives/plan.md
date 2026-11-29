@@ -27,7 +27,7 @@ Minimap objective system manages objective markers. The system handles waypoint 
 ## Project Structure
 
 ```
-src/hud/minimap/objectives/
+src/game/hud/minimap/objectives/
 ├── place.ts              # Waypoint placement (new)
 ├── navigate.ts           # Navigation (new)
 ├── progress.ts           # Progress display (new)
@@ -45,7 +45,7 @@ Objectives must compile. Navigation must work.
 
 ## Production caller chain
 
-Entry: `src/hud/minimap/objectives/place.ts`. Used by minimap.
+Entry: `src/game/hud/minimap/objectives/place.ts`. Used by minimap.
 
 ## Cross-repo seams
 

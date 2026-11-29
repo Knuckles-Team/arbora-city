@@ -27,7 +27,7 @@ Message bus is the communication backbone of the server mesh. It routes messages
 ## Project Structure
 
 ```
-src/scale/bus/
+src/game/scale/bus/
 ├── publish.ts            # Message publish (new)
 ├── subscribe.ts          # Topic subscription (new)
 ├── receive.ts            # Message receive (new)
@@ -51,7 +51,7 @@ Message bus must compile. Delivery within fifty milliseconds.
 
 ## Production caller chain
 
-Entry: `src/scale/bus/publish.ts`. All inter-server communication goes through the bus.
+Entry: `src/game/scale/bus/publish.ts`. All inter-server communication goes through the bus.
 
 ## Cross-repo seams
 

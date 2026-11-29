@@ -27,7 +27,7 @@ Input system handles all keyboard, mouse, and gamepad input. The system handles 
 ## Project Structure
 
 ```
-src/input/
+src/game/input/
 ├── mapping.ts            # Key mapping (new)
 ├── state.ts              # Input state (new)
 ├── configure.ts          # Input config (new)
@@ -47,7 +47,7 @@ Input must compile. Key events must be handled in the browser event loop.
 
 ## Production caller chain
 
-Entry: `src/input/mapping.ts`. Called from FPS controls and UI.
+Entry: `src/game/input/mapping.ts`. Called from FPS controls and UI.
 
 ## Cross-repo seams
 

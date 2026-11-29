@@ -27,7 +27,7 @@ Stamina system manages player stamina. The system handles stamina depletion on a
 ## Project Structure
 
 ```
-src/player/stamina/
+src/game/player/stamina/
 ├── deplete.ts            # Stamina depletion (new)
 ├── regen.ts              # Stamina regeneration (new)
 ├── check.ts              # Availability check (new)
@@ -45,7 +45,7 @@ Stamina must compile. Bar must be accurate.
 
 ## Production caller chain
 
-Entry: `src/player/stamina/deplete.ts`. Used by mechanics.
+Entry: `src/game/player/stamina/deplete.ts`. Used by mechanics.
 
 ## Cross-repo seams
 

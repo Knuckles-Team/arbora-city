@@ -27,7 +27,7 @@ Key system manages all keys in the game. The system handles key types, key picku
 ## Project Structure
 
 ```
-src/items/keys/
+src/game/items/keys/
 ├── define.ts             # Key definition (new)
 ├── pickup.ts             # Key pickup (new)
 ├── use.ts                # Key usage (new)
@@ -47,7 +47,7 @@ Keys must compile. Unlocks must work.
 
 ## Production caller chain
 
-Entry: `src/items/keys/define.ts`. Used by building doors.
+Entry: `src/game/items/keys/define.ts`. Used by building doors.
 
 ## Cross-repo seams
 

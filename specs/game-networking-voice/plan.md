@@ -27,7 +27,7 @@ Voice chat enables real-time voice communication between players. The system sup
 ## Project Structure
 
 ```
-src/networking/voice/
+src/game/networking/voice/
 ├── stream.ts             # WebRTC stream (new)
 ├── channel.ts            # Voice channels (new)
 ├── ptt.ts                # Push-to-talk (new)
@@ -49,7 +49,7 @@ Voice chat must compile. WebRTC must be supported by target browsers.
 
 ## Production caller chain
 
-Entry: `src/networking/voice/stream.ts`. Called from multiplayer session.
+Entry: `src/game/networking/voice/stream.ts`. Called from multiplayer session.
 
 ## Cross-repo seams
 

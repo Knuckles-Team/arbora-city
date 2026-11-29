@@ -27,7 +27,7 @@ Auction system manages item auctions. The system handles auction creation, bid p
 ## Project Structure
 
 ```
-src/economy/auctions/
+src/game/economy/auctions/
 ├── create.ts             # Auction creation (new)
 ├── bid.ts                # Bid placement (new)
 ├── timer.ts              # Auction timer (new)
@@ -47,7 +47,7 @@ Auctions must compile. Bidding must be fair.
 
 ## Production caller chain
 
-Entry: `src/economy/auctions/create.ts`. Used by economy system.
+Entry: `src/game/economy/auctions/create.ts`. Used by economy system.
 
 ## Cross-repo seams
 

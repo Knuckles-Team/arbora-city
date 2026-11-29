@@ -27,7 +27,7 @@ Shop system manages all in-game shops. The system handles shop types, inventory 
 ## Project Structure
 
 ```
-src/economy/shops/
+src/game/economy/shops/
 ├── define.ts             # Shop definition (new)
 ├── place.ts              # Shop placement (new)
 ├── buy.ts                # Shop purchase (new)
@@ -49,7 +49,7 @@ Shops must compile. Transactions must be consistent.
 
 ## Production caller chain
 
-Entry: `src/economy/shops/define.ts`. Shop definitions used by game world.
+Entry: `src/game/economy/shops/define.ts`. Shop definitions used by game world.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Race mode implements racing gameplay. The system handles checkpoints, lap timing
 ## Project Structure
 
 ```
-src/modes/race/
+src/game/modes/race/
 ├── start.ts              # Race start (new)
 ├── checkpoints.ts        # Checkpoints (new)
 ├── lap.ts                # Lap timing (new)
@@ -47,7 +47,7 @@ Race must compile. Timing must be accurate.
 
 ## Production caller chain
 
-Entry: `src/modes/race/start.ts`. Used by multiplayer sessions.
+Entry: `src/game/modes/race/start.ts`. Used by multiplayer sessions.
 
 ## Cross-repo seams
 

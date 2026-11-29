@@ -27,7 +27,7 @@ Name tag system manages NPC name display. The system handles name tag rendering,
 ## Project Structure
 
 ```
-src/npc/name-tag/
+src/game/npc/name-tag/
 ├── render.ts             # Name tag rendering (new)
 ├── cull.ts               # Distance culling (new)
 ├── style.ts              # Style customization (new)
@@ -45,7 +45,7 @@ Name tags must compile. Rendering must be smooth.
 
 ## Production caller chain
 
-Entry: `src/npc/name-tag/render.ts`. Used by NPC visibility.
+Entry: `src/game/npc/name-tag/render.ts`. Used by NPC visibility.
 
 ## Cross-repo seams
 

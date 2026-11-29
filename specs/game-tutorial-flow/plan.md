@@ -27,7 +27,7 @@ Tutorial flow system manages the tutorial sequence. The system handles tutorial 
 ## Project Structure
 
 ```
-src/tutorial/flow/
+src/game/tutorial/flow/
 ├── define.ts             # Step definition (new)
 ├── progress.ts           # Step progression (new)
 ├── branch.ts             # Tutorial branching (new)
@@ -44,7 +44,7 @@ Tutorial flow must compile. Progression must work.
 
 ## Production caller chain
 
-Entry: `src/tutorial/flow/define.ts`. Used by tutorial.
+Entry: `src/game/tutorial/flow/define.ts`. Used by tutorial.
 
 ## Cross-repo seams
 

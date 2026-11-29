@@ -27,7 +27,7 @@ Particle physics system manages individual particle physics. The system handles 
 ## Project Structure
 
 ```
-src/physics/particle/
+src/game/physics/particle/
 ├── position.ts           # Position update (new)
 ├── collision.ts          # Collision detection (new)
 ├── forces.ts             # Force application (new)
@@ -45,7 +45,7 @@ Particle physics must compile. Performance must be high.
 
 ## Production caller chain
 
-Entry: `src/physics/particle/position.ts`. Used by rendering particles.
+Entry: `src/game/physics/particle/position.ts`. Used by rendering particles.
 
 ## Cross-repo seams
 

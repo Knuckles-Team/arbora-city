@@ -27,7 +27,7 @@ Spawn types system manages different NPC spawn behaviors. The system handles spa
 ## Project Structure
 
 ```
-src/npc/spawn-types/
+src/game/npc/spawn-types/
 ├── define.ts             # Spawn point definition (new)
 ├── assign.ts             # Spawn type assignment (new)
 ├── rate.ts               # Spawn rate limit (new)
@@ -45,7 +45,7 @@ Spawn types must compile. Rate limiting must work.
 
 ## Production caller chain
 
-Entry: `src/npc/spawn-types/define.ts`. Used by spawning.
+Entry: `src/game/npc/spawn-types/define.ts`. Used by spawning.
 
 ## Cross-repo seams
 

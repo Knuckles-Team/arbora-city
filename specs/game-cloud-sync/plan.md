@@ -27,7 +27,7 @@ Cloud sync system manages cloud save synchronization. The system handles sync tr
 ## Project Structure
 
 ```
-src/cloud/sync/
+src/game/cloud/sync/
 ├── trigger.ts            # Sync trigger (new)
 ├── upload.ts             # Upload (new)
 ├── download.ts           # Download (new)
@@ -46,7 +46,7 @@ Sync must compile. Data must be consistent.
 
 ## Production caller chain
 
-Entry: `src/cloud/sync/trigger.ts`. Used by cloud storage.
+Entry: `src/game/cloud/sync/trigger.ts`. Used by cloud storage.
 
 ## Cross-repo seams
 

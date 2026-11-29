@@ -27,7 +27,7 @@ Sniper system manages all sniper rifle-type weapons. The system handles scope me
 ## Project Structure
 
 ```
-src/weapons/snipers/
+src/game/weapons/snipers/
 ├── define.ts             # Sniper definition (new)
 ├── switch.ts             # Sniper switch (new)
 ├── fire.ts               # Sniper fire (new)
@@ -49,7 +49,7 @@ Snipers must compile. Scope mechanics must work with camera system.
 
 ## Production caller chain
 
-Entry: `src/weapons/snipers/define.ts`. Weapon definitions used by FPS shooting.
+Entry: `src/game/weapons/snipers/define.ts`. Weapon definitions used by FPS shooting.
 
 ## Cross-repo seams
 

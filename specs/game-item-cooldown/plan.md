@@ -27,7 +27,7 @@ Cooldown system manages item use cooldowns. The system handles cooldown period d
 ## Project Structure
 
 ```
-src/items/cooldown/
+src/game/items/cooldown/
 ├── set.ts              # Cooldown setting (new)
 ├── display.ts          # Cooldown display (new)
 ├── interrupt.ts        # Cooldown interrupt (new)
@@ -44,7 +44,7 @@ Cooldown must compile. Timer must work.
 
 ## Production caller chain
 
-Entry: `src/items/cooldown/set.ts`. Used by items.
+Entry: `src/game/items/cooldown/set.ts`. Used by items.
 
 ## Cross-repo seams
 

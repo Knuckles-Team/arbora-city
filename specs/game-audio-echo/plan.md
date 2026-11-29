@@ -27,7 +27,7 @@ Echo system manages echo effects. The system handles delay time, echo repeats, f
 ## Project Structure
 
 ```
-src/audio/echo/
+src/game/audio/echo/
 ├── define.ts             # Echo definition (new)
 ├── delay.ts              # Delay time (new)
 ├── repeats.ts            # Echo repeats (new)
@@ -46,7 +46,7 @@ Echo must compile. Repeats must be clean.
 
 ## Production caller chain
 
-Entry: `src/audio/echo/define.ts`. Used by audio system.
+Entry: `src/game/audio/echo/define.ts`. Used by audio system.
 
 ## Cross-repo seams
 

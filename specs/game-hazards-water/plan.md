@@ -27,7 +27,7 @@ Water hazard system manages water in the world. The system handles water zones, 
 ## Project Structure
 
 ```
-src/hazards/water/
+src/game/hazards/water/
 ├── define.ts             # Water definition (new)
 ├── drown.ts              # Drowning (new)
 ├── damage.ts             # Drowning damage (new)
@@ -47,7 +47,7 @@ Water must compile. Drowning must feel fair.
 
 ## Production caller chain
 
-Entry: `src/hazards/water/define.ts`. Water hazard used by environment.
+Entry: `src/game/hazards/water/define.ts`. Water hazard used by environment.
 
 ## Cross-repo seams
 

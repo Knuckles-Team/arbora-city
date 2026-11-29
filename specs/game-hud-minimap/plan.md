@@ -27,7 +27,7 @@ HUD minimap system manages the minimap display. The system handles minimap rende
 ## Project Structure
 
 ```
-src/hud/minimap/
+src/game/hud/minimap/
 ├── render.ts             # Minimap render (new)
 ├── player.ts             # Player icon (new)
 ├── npcs.ts               # NPC icons (new)
@@ -47,7 +47,7 @@ Minimap must compile. Updates must be smooth.
 
 ## Production caller chain
 
-Entry: `src/hud/minimap/render.ts`. HUD system used by all HUD elements.
+Entry: `src/game/hud/minimap/render.ts`. HUD system used by all HUD elements.
 
 ## Cross-repo seams
 

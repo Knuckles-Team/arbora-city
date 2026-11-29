@@ -27,7 +27,7 @@ Fire hazard system manages fire in the world. The system handles fire placement,
 ## Project Structure
 
 ```
-src/hazards/fire/
+src/game/hazards/fire/
 ├── place.ts              # Fire placement (new)
 ├── spread.ts             # Fire spread (new)
 ├── damage.ts             # Fire damage (new)
@@ -47,7 +47,7 @@ Fire must compile. Spread must be correct.
 
 ## Production caller chain
 
-Entry: `src/hazards/fire/place.ts`. Fire hazard used by environment.
+Entry: `src/game/hazards/fire/place.ts`. Fire hazard used by environment.
 
 ## Cross-repo seams
 

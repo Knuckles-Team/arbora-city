@@ -27,7 +27,7 @@ AO system manages ambient occlusion rendering. The system handles AO type select
 ## Project Structure
 
 ```
-src/environment/ao/
+src/game/environment/ao/
 ├── type.ts               # AO type (new)
 ├── strength.ts           # AO strength (new)
 ├── update.ts             # AO update (new)
@@ -44,7 +44,7 @@ AO must compile. Rendering must be smooth.
 
 ## Production caller chain
 
-Entry: `src/environment/ao/type.ts`. Used by lighting.
+Entry: `src/game/environment/ao/type.ts`. Used by lighting.
 
 ## Cross-repo seams
 

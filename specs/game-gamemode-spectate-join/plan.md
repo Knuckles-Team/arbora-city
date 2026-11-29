@@ -27,7 +27,7 @@ Spectate join system manages spectator entry into a match. The system handles sp
 ## Project Structure
 
 ```
-src/gamemode/spectate-join/
+src/game/gamemode/spectate-join/
 ├── join.ts               # Spectator join (new)
 ├── list.ts               # Spectator list (new)
 ├── switch.ts             # Target switching (new)
@@ -45,7 +45,7 @@ Join must compile. Camera switching must work.
 
 ## Production caller chain
 
-Entry: `src/gamemode/spectate-join/join.ts`. Used by spectate.
+Entry: `src/game/gamemode/spectate-join/join.ts`. Used by spectate.
 
 ## Cross-repo seams
 

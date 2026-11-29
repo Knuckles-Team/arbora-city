@@ -27,7 +27,7 @@ Kill count system tracks kills per weapon. The system handles kill counting per 
 ## Project Structure
 
 ```
-src/weapons/kill-count/
+src/game/weapons/kill-count/
 ├── count.ts            # Kill counting (new)
 ├── store.ts            # Stats storage (new)
 ├── display.ts          # Kill display (new)
@@ -44,7 +44,7 @@ Kill count must compile. Stats must be accurate.
 
 ## Production caller chain
 
-Entry: `src/weapons/kill-count/count.ts`. Used by weapons.
+Entry: `src/game/weapons/kill-count/count.ts`. Used by weapons.
 
 ## Cross-repo seams
 

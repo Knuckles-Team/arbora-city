@@ -27,7 +27,7 @@ Game server panel provides a web-based dashboard for managing game servers. The 
 ## Project Structure
 
 ```
-src/deploy/panel/
+src/game/deploy/panel/
 ├── dashboard.ts          # Server dashboard (new)
 ├── controls.ts           # Server controls (new)
 ├── monitor.ts            # Real-time monitoring (new)
@@ -47,7 +47,7 @@ Panel must compile. Dashboard must load quickly.
 
 ## Production caller chain
 
-Entry: `src/deploy/panel/dashboard.ts`. Web panel is the server management UI.
+Entry: `src/game/deploy/panel/dashboard.ts`. Web panel is the server management UI.
 
 ## Cross-repo seams
 

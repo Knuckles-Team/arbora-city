@@ -27,7 +27,7 @@ Ping display system manages the ping indicator on the HUD. The system handles pi
 ## Project Structure
 
 ```
-src/hud/ping-display/
+src/game/hud/ping-display/
 ├── value.ts              # Ping value (new)
 ├── color.ts              # Ping coloring (new)
 ├── icon.ts               # Ping icon (new)
@@ -44,7 +44,7 @@ Ping display must compile. Coloring must be accurate.
 
 ## Production caller chain
 
-Entry: `src/hud/ping-display/value.ts`. Used by HUD.
+Entry: `src/game/hud/ping-display/value.ts`. Used by HUD.
 
 ## Cross-repo seams
 

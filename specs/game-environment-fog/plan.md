@@ -27,7 +27,7 @@ Fog system manages atmospheric fog. The system handles fog types, fog density, f
 ## Project Structure
 
 ```
-src/environment/fog/
+src/game/environment/fog/
 ├── type.ts               # Fog type (new)
 ├── density.ts            # Fog density (new)
 ├── distance.ts           # Fog distance (new)
@@ -45,7 +45,7 @@ Fog must compile. Rendering must be smooth.
 
 ## Production caller chain
 
-Entry: `src/environment/fog/type.ts`. Used by environment lighting.
+Entry: `src/game/environment/fog/type.ts`. Used by environment lighting.
 
 ## Cross-repo seams
 

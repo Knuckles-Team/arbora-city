@@ -27,7 +27,7 @@ Free-for-all mode implements FFA gameplay. The system handles player vs player s
 ## Project Structure
 
 ```
-src/modes/ffa/
+src/game/modes/ffa/
 ├── start.ts              # Mode start (new)
 ├── kills.ts              # Kill tracking (new)
 ├── deaths.ts             # Death tracking (new)
@@ -49,7 +49,7 @@ FFA must compile. Scoring must be accurate.
 
 ## Production caller chain
 
-Entry: `src/modes/ffa/start.ts`. FFA mode used by multiplayer sessions.
+Entry: `src/game/modes/ffa/start.ts`. FFA mode used by multiplayer sessions.
 
 ## Cross-repo seams
 

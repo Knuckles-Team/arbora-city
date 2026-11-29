@@ -27,7 +27,7 @@ Time speed system manages the in-game time progression rate. The system handles 
 ## Project Structure
 
 ```
-src/environment/time-speed/
+src/game/environment/time-speed/
 ├── speed.ts            # Time speed (new)
 ├── ratio.ts            # Day/night ratio (new)
 ├── accelerate.ts       # Acceleration (new)
@@ -44,7 +44,7 @@ Time speed must compile. Cycle must work.
 
 ## Production caller chain
 
-Entry: `src/environment/time-speed/speed.ts`. Used by time.
+Entry: `src/game/environment/time-speed/speed.ts`. Used by time.
 
 ## Cross-repo seams
 

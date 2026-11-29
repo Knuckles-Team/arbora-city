@@ -27,7 +27,7 @@ Version check system manages save file versioning. The system handles save file 
 ## Project Structure
 
 ```
-src/save/version-check/
+src/game/save/version-check/
 ├── detect.ts             # Version detection (new)
 ├── mismatch.ts           # Mismatch handling (new)
 ├── upgrade.ts            # Version upgrade (new)
@@ -44,7 +44,7 @@ Version check must compile. Upgrade must be safe.
 
 ## Production caller chain
 
-Entry: `src/save/version-check/detect.ts`. Used by cloud versioning.
+Entry: `src/game/save/version-check/detect.ts`. Used by cloud versioning.
 
 ## Cross-repo seams
 

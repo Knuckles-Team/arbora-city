@@ -27,7 +27,7 @@ Time system manages the day-night cycle. The system handles time progression, su
 ## Project Structure
 
 ```
-src/weather/time/
+src/game/weather/time/
 ├── progress.ts           # Time progression (new)
 ├── sunrise.ts            # Sunrise rendering (new)
 ├── sunset.ts             # Sunset rendering (new)
@@ -49,7 +49,7 @@ Time must compile. Lighting must update smoothly.
 
 ## Production caller chain
 
-Entry: `src/weather/time/progress.ts`. Time controller updates all time-related systems.
+Entry: `src/game/weather/time/progress.ts`. Time controller updates all time-related systems.
 
 ## Cross-repo seams
 

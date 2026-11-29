@@ -27,7 +27,7 @@ Dodge system manages dodge roll behavior. The system handles dodge roll input de
 ## Project Structure
 
 ```
-src/player/dodge/
+src/game/player/dodge/
 ├── input.ts              # Input detection (new)
 ├── anim.ts               # Dodge animation (new)
 ├── invincible.ts         # Invincibility (new)
@@ -45,7 +45,7 @@ Dodge must compile. Animation must sync.
 
 ## Production caller chain
 
-Entry: `src/player/dodge/input.ts`. Used by mechanics.
+Entry: `src/game/player/dodge/input.ts`. Used by mechanics.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ NPC trade system manages trading with NPCs. The system handles trade menu displa
 ## Project Structure
 
 ```
-src/npc/trade/
+src/game/npc/trade/
 ├── open.ts               # Trade menu open (new)
 ├── select.ts             # Item selection (new)
 ├── price.ts              # Price calculation (new)
@@ -46,7 +46,7 @@ Trade must compile. Pricing must be correct.
 
 ## Production caller chain
 
-Entry: `src/npc/trade/open.ts`. Used by NPC AI.
+Entry: `src/game/npc/trade/open.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

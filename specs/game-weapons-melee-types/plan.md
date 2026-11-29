@@ -27,7 +27,7 @@ Melee types system manages melee weapon variety. The system handles knife types,
 ## Project Structure
 
 ```
-src/weapons/melee/types/
+src/game/weapons/melee/types/
 ├── knife.ts              # Knife (new)
 ├── bat.ts                # Bat (new)
 ├── pipe.ts               # Pipe (new)
@@ -45,7 +45,7 @@ Types must compile. Definitions must be correct.
 
 ## Production caller chain
 
-Entry: `src/weapons/melee/types/knife.ts`. Used by melee weapons.
+Entry: `src/game/weapons/melee/types/knife.ts`. Used by melee weapons.
 
 ## Cross-repo seams
 

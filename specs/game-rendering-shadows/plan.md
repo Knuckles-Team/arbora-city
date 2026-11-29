@@ -27,7 +27,7 @@ Shadow system manages all shadow rendering. The system handles shadow map genera
 ## Project Structure
 
 ```
-src/rendering/shadows/
+src/game/rendering/shadows/
 ├── generate.ts           # Shadow map generation (new)
 ├── cascades.ts           # Shadow cascades (new)
 ├── filter.ts             # Shadow filtering (new)
@@ -49,7 +49,7 @@ Shadows must compile. Performance must be optimized.
 
 ## Production caller chain
 
-Entry: `src/rendering/shadows/generate.ts`. Shadow system used by renderer.
+Entry: `src/game/rendering/shadows/generate.ts`. Shadow system used by renderer.
 
 ## Cross-repo seams
 

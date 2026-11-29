@@ -27,7 +27,7 @@ Swing system manages melee weapon attacks. The system handles swing animation pl
 ## Project Structure
 
 ```
-src/weapons/swing/
+src/game/weapons/swing/
 ├── anim.ts               # Swing animation (new)
 ├── hit.ts                # Hit detection (new)
 ├── area.ts               # Damage area (new)
@@ -45,7 +45,7 @@ Swing must compile. Detection must work.
 
 ## Production caller chain
 
-Entry: `src/weapons/swing/anim.ts`. Used by melee weapons.
+Entry: `src/game/weapons/swing/anim.ts`. Used by melee weapons.
 
 ## Cross-repo seams
 

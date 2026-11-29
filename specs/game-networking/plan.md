@@ -27,7 +27,7 @@ Core network protocol defines message types, serialization, and reliable deliver
 ## Project Structure
 
 ```
-src/networking/
+src/game/networking/
 ├── connection.ts         # Connection init (new)
 ├── serialize.ts          # Message serialization (new)
 ├── deserialize.ts        # Message deserialization (new)
@@ -51,7 +51,7 @@ Networking code must compile. Serialization must handle all message types.
 
 ## Production caller chain
 
-Entry: `src/networking/connection.ts`. Called from multiplayer system.
+Entry: `src/game/networking/connection.ts`. Called from multiplayer system.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Tutorial system manages onboarding. The system handles tutorial steps, step prog
 ## Project Structure
 
 ```
-src/tutorial/core/
+src/game/tutorial/core/
 ├── start.ts              # Tutorial start (new)
 ├── show.ts               # Tutorial step (new)
 ├── advance.ts            # Tutorial advance (new)
@@ -49,7 +49,7 @@ Tutorial must compile. Steps must advance correctly.
 
 ## Production caller chain
 
-Entry: `src/tutorial/core/start.ts`. Tutorial system used by onboarding.
+Entry: `src/game/tutorial/core/start.ts`. Tutorial system used by onboarding.
 
 ## Cross-repo seams
 

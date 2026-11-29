@@ -27,7 +27,7 @@ Shell ejection system manages weapon shell casings. The system handles shell eje
 ## Project Structure
 
 ```
-src/weapons/shell/
+src/game/weapons/shell/
 ├── eject.ts              # Shell ejection (new)
 ├── physics.ts            # Shell physics (new)
 ├── land.ts               # Shell landing (new)
@@ -45,7 +45,7 @@ Shell must compile. Physics must work.
 
 ## Production caller chain
 
-Entry: `src/weapons/shell/eject.ts`. Used by weapon damage.
+Entry: `src/game/weapons/shell/eject.ts`. Used by weapon damage.
 
 ## Cross-repo seams
 

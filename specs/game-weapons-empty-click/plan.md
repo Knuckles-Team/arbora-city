@@ -27,7 +27,7 @@ Empty click system manages firing when the magazine is empty. The system handles
 ## Project Structure
 
 ```
-src/weapons/empty-click/
+src/game/weapons/empty-click/
 ├── detect.ts             # Empty detection (new)
 ├── click.ts              # Click sound (new)
 ├── prevent.ts            # Firing prevention (new)
@@ -44,7 +44,7 @@ Empty click must compile. Sound must play.
 
 ## Production caller chain
 
-Entry: `src/weapons/empty-click/detect.ts`. Used by weapons.
+Entry: `src/game/weapons/empty-click/detect.ts`. Used by weapons.
 
 ## Cross-repo seams
 

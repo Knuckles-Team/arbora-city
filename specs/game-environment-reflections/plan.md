@@ -27,7 +27,7 @@ Reflections system manages environment reflections. The system handles reflectio
 ## Project Structure
 
 ```
-src/environment/reflections/
+src/game/environment/reflections/
 ├── type.ts               # Reflection type (new)
 ├── quality.ts            # Reflection quality (new)
 ├── cubemap.ts            # Cube map generation (new)
@@ -44,7 +44,7 @@ Reflections must compile. Rendering must be smooth.
 
 ## Production caller chain
 
-Entry: `src/environment/reflections/type.ts`. Used by lighting.
+Entry: `src/game/environment/reflections/type.ts`. Used by lighting.
 
 ## Cross-repo seams
 

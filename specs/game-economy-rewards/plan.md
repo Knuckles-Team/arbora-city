@@ -27,7 +27,7 @@ Reward system manages all in-game rewards. The system handles reward calculation
 ## Project Structure
 
 ```
-src/economy/rewards/
+src/game/economy/rewards/
 ├── define.ts             # Reward definition (new)
 ├── roll.ts               # Reward roll (new)
 ├── currency.ts           # Currency reward (new)
@@ -49,7 +49,7 @@ Rewards must compile. Calculations must be deterministic.
 
 ## Production caller chain
 
-Entry: `src/economy/rewards/define.ts`. Called from missions and progression.
+Entry: `src/game/economy/rewards/define.ts`. Called from missions and progression.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ AI weapon selection system manages AI weapon choices. The system handles weapon 
 ## Project Structure
 
 ```
-src/ai/weapon-select/
+src/game/ai/weapon-select/
 ├── select.ts             # Weapon selection (new)
 ├── range.ts              # Range preference (new)
 ├── switch.ts             # Weapon switching (new)
@@ -45,7 +45,7 @@ Selection must compile. Switching must work.
 
 ## Production caller chain
 
-Entry: `src/ai/weapon-select/select.ts`. Used by AI play.
+Entry: `src/game/ai/weapon-select/select.ts`. Used by AI play.
 
 ## Cross-repo seams
 

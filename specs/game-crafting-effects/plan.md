@@ -27,7 +27,7 @@ Crafting effects system manages item effects from crafting. The system handles e
 ## Project Structure
 
 ```
-src/crafting/effects/
+src/game/crafting/effects/
 ├── define.ts             # Effect definition (new)
 ├── duration.ts           # Duration setting (new)
 ├── stack.ts              # Stacking rules (new)
@@ -45,7 +45,7 @@ Effects must compile. Stacking must be correct.
 
 ## Production caller chain
 
-Entry: `src/crafting/effects/define.ts`. Used by crafting engine.
+Entry: `src/game/crafting/effects/define.ts`. Used by crafting engine.
 
 ## Cross-repo seams
 

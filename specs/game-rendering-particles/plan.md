@@ -27,7 +27,7 @@ Particle system manages all particle effects. The system handles particle type g
 ## Project Structure
 
 ```
-src/rendering/particles/
+src/game/rendering/particles/
 ├── define.ts             # Particle definition (new)
 ├── spawn.ts              # Particle spawn (new)
 ├── update.ts             # Particle update (new)
@@ -49,7 +49,7 @@ Particles must compile. Rendering must be performant.
 
 ## Production caller chain
 
-Entry: `src/rendering/particles/define.ts`. Particle system used by effects.
+Entry: `src/game/rendering/particles/define.ts`. Particle system used by effects.
 
 ## Cross-repo seams
 

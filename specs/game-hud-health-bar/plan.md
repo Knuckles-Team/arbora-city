@@ -27,7 +27,7 @@ HUD health system manages the health bar display. The system handles health bar 
 ## Project Structure
 
 ```
-src/hud/health/
+src/game/hud/health/
 ├── render.ts             # Health render (new)
 ├── update.ts             # Health update (new)
 ├── color.ts              # Health color (new)
@@ -47,7 +47,7 @@ HUD must compile. Updates must be smooth.
 
 ## Production caller chain
 
-Entry: `src/hud/health/render.ts`. HUD system used by all HUD elements.
+Entry: `src/game/hud/health/render.ts`. HUD system used by all HUD elements.
 
 ## Cross-repo seams
 

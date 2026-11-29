@@ -27,7 +27,7 @@ MCP core provides the server host, tool registration registry, JSON schema gener
 ## Project Structure
 
 ```
-src/mcp/core/
+src/game/mcp/core/
 ├── server.ts           # MCP server host (new)
 ├── registry.ts         # Tool registration (new)
 ├── schema.ts           # JSON schema generation (new)
@@ -45,7 +45,7 @@ MCP core must compile. Tool registration and JSON-RPC handling must work.
 
 ## Production caller chain
 
-Entry: `src/mcp/core/server.ts`. Used by mcp-multiplexer and mcp-webmcp.
+Entry: `src/game/mcp/core/server.ts`. Used by mcp-multiplexer and mcp-webmcp.
 
 ## Cross-repo seams
 

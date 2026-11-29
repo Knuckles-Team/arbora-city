@@ -27,7 +27,7 @@ Time display system manages the in-game clock UI. The system handles clock rende
 ## Project Structure
 
 ```
-src/environment/time-display/
+src/game/environment/time-display/
 ├── display.ts          # Clock display (new)
 ├── format.ts           # Clock format (new)
 ├── position.ts         # Clock position (new)
@@ -44,7 +44,7 @@ Time display must compile. Clock must work.
 
 ## Production caller chain
 
-Entry: `src/environment/time-display/display.ts`. Used by time.
+Entry: `src/game/environment/time-display/display.ts`. Used by time.
 
 ## Cross-repo seams
 

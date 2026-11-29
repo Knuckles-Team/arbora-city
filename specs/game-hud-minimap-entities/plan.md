@@ -27,7 +27,7 @@ Minimap entity system manages entity icons. The system handles entity type icons
 ## Project Structure
 
 ```
-src/hud/minimap/entities/
+src/game/hud/minimap/entities/
 ├── player.ts             # Player icon (new)
 ├── npcs.ts               # NPC icons (new)
 ├── vehicles.ts           # Vehicle icons (new)
@@ -46,7 +46,7 @@ Entities must compile. Icons must be clear.
 
 ## Production caller chain
 
-Entry: `src/hud/minimap/entities/player.ts`. Used by minimap.
+Entry: `src/game/hud/minimap/entities/player.ts`. Used by minimap.
 
 ## Cross-repo seams
 

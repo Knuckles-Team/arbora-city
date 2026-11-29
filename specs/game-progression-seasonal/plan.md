@@ -27,7 +27,7 @@ Seasonal progression system manages seasonal content. The system handles seasona
 ## Project Structure
 
 ```
-src/progression/seasonal/
+src/game/progression/seasonal/
 ├── define.ts             # Definition (new)
 ├── unlock.ts             # Unlock (new)
 ├── track.ts              # Tracking (new)
@@ -46,7 +46,7 @@ Seasonal must compile. Content must be relevant.
 
 ## Production caller chain
 
-Entry: `src/progression/seasonal/define.ts`. Used by progression.
+Entry: `src/game/progression/seasonal/define.ts`. Used by progression.
 
 ## Cross-repo seams
 

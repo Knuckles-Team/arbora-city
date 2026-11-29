@@ -27,7 +27,7 @@ Recoil system manages weapon recoil. The system handles recoil force application
 ## Project Structure
 
 ```
-src/weapons/recoil/
+src/game/weapons/recoil/
 ├── force.ts              # Recoil force (new)
 ├── pattern.ts            # Recoil pattern (new)
 ├── recover.ts            # Recovery (new)
@@ -45,7 +45,7 @@ Recoil must compile. Camera must be smooth.
 
 ## Production caller chain
 
-Entry: `src/weapons/recoil/force.ts`. Used by weapons damage.
+Entry: `src/game/weapons/recoil/force.ts`. Used by weapons damage.
 
 ## Cross-repo seams
 

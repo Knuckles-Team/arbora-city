@@ -27,7 +27,7 @@ Latency compensation masks network latency through client prediction and server 
 ## Project Structure
 
 ```
-src/networking/latency/
+src/game/networking/latency/
 ├── predict.ts            # Local prediction (new)
 ├── reconcile.ts          # State reconciliation (new)
 ├── rollback.ts           # State rollback (new)
@@ -48,7 +48,7 @@ Latency compensation must compile. Rollback must be deterministic.
 
 ## Production caller chain
 
-Entry: `src/networking/latency/predict.ts`. Called from game simulation.
+Entry: `src/game/networking/latency/predict.ts`. Called from game simulation.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Combat alert system manages NPC awareness of combat. The system handles combat a
 ## Project Structure
 
 ```
-src/npc/combat-alert/
+src/game/npc/combat-alert/
 ├── trigger.ts            # Alert trigger (new)
 ├── broadcast.ts          # Alert broadcast (new)
 ├── respond.ts            # Alert response (new)
@@ -44,7 +44,7 @@ Combat alert must compile. Broadcasting must work.
 
 ## Production caller chain
 
-Entry: `src/npc/combat-alert/trigger.ts`. Used by NPC AI.
+Entry: `src/game/npc/combat-alert/trigger.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

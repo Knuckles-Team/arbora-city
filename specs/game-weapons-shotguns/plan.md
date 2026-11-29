@@ -27,7 +27,7 @@ Shotgun system manages all shotgun-type weapons. The system handles shotgun pell
 ## Project Structure
 
 ```
-src/weapons/shotguns/
+src/game/weapons/shotguns/
 ├── define.ts             # Shotgun definition (new)
 ├── switch.ts             # Shotgun switch (new)
 ├── fire.ts               # Shotgun fire (new)
@@ -47,7 +47,7 @@ Shotguns must compile. Pellet ballistics must be deterministic.
 
 ## Production caller chain
 
-Entry: `src/weapons/shotguns/define.ts`. Weapon definitions used by FPS shooting.
+Entry: `src/game/weapons/shotguns/define.ts`. Weapon definitions used by FPS shooting.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Battle royale mode implements BR gameplay. The system handles zone shrinking, lo
 ## Project Structure
 
 ```
-src/modes/battle-royale/
+src/game/modes/battle-royale/
 ├── start.ts              # BR start (new)
 ├── zone.ts               # Zone spawning (new)
 ├── shrink.ts             # Zone shrinking (new)
@@ -49,7 +49,7 @@ BR must compile. Zone mechanics must work.
 
 ## Production caller chain
 
-Entry: `src/modes/battle-royale/start.ts`. BR mode used by multiplayer.
+Entry: `src/game/modes/battle-royale/start.ts`. BR mode used by multiplayer.
 
 ## Cross-repo seams
 

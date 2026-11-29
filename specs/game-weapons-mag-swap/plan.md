@@ -27,7 +27,7 @@ Magazine swap system manages reloading animation. The system handles magazine sw
 ## Project Structure
 
 ```
-src/weapons/mag-swap/
+src/game/weapons/mag-swap/
 ├── start.ts              # Swap start (new)
 ├── progress.ts           # Swap progress (new)
 ├── interrupt.ts          # Swap interrupt (new)
@@ -45,7 +45,7 @@ Mag swap must compile. Animation must work.
 
 ## Production caller chain
 
-Entry: `src/weapons/mag-swap/start.ts`. Used by magazine.
+Entry: `src/game/weapons/mag-swap/start.ts`. Used by magazine.
 
 ## Cross-repo seams
 

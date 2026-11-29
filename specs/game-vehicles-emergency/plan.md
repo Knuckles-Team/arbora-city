@@ -27,7 +27,7 @@ Emergency vehicle system manages police and ambulance vehicles. The system handl
 ## Project Structure
 
 ```
-src/vehicles/emergency/
+src/game/vehicles/emergency/
 ├── define.ts             # Definition (new)
 ├── siren.ts              # Siren sound (new)
 ├── deploy.ts             # Deployment (new)
@@ -46,7 +46,7 @@ Emergency must compile. Response must be timely.
 
 ## Production caller chain
 
-Entry: `src/vehicles/emergency/define.ts`. Used by vehicle system.
+Entry: `src/game/vehicles/emergency/define.ts`. Used by vehicle system.
 
 ## Cross-repo seams
 

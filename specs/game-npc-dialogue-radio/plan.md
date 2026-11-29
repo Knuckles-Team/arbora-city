@@ -27,7 +27,7 @@ Radio system manages NPC radio communications. The system handles radio chatter 
 ## Project Structure
 
 ```
-src/npc/dialogue/radio/
+src/game/npc/dialogue/radio/
 ├── define.ts             # Radio definition (new)
 ├── chatter.ts            # Chatter (new)
 ├── message.ts            # Message (new)
@@ -47,7 +47,7 @@ Radio must compile. Chatter must be clear.
 
 ## Production caller chain
 
-Entry: `src/npc/dialogue/radio/define.ts`. Used by NPC AI.
+Entry: `src/game/npc/dialogue/radio/define.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

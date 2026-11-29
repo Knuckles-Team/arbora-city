@@ -27,7 +27,7 @@ The UI module renders HTML overlays on top of the WebGL canvas. The main menu ha
 ## Project Structure
 
 ```
-src/ui/
+src/game/ui/
 ├── main-menu.ts          # Main menu overlay (new)
 ├── stars.ts              # Wanted star HUD (new)
 ├── minimap.ts            # Minimap canvas (new)
@@ -76,7 +76,7 @@ Each UI module must have a corresponding test file. UI modules must not import r
 
 ## Production caller chain
 
-The entry point is `src/ui/dom.ts`. It is called from the engine bootstrap (GAME-PLATFORM-R001). The bootstrap creates the overlay container and initializes all UI components. The wanted level system (GAME-MECHANICS-R001) updates the stars component. The mission system (GAME-MECHANICS-R007) updates the mission text component.
+The entry point is `src/game/ui/dom.ts`. It is called from the engine bootstrap (GAME-PLATFORM-R001). The bootstrap creates the overlay container and initializes all UI components. The wanted level system (GAME-MECHANICS-R001) updates the stars component. The mission system (GAME-MECHANICS-R007) updates the mission text component.
 
 ## Cross-repo seams
 

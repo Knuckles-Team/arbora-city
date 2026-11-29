@@ -27,7 +27,7 @@ Save conflict system manages save file conflicts. The system handles conflict de
 ## Project Structure
 
 ```
-src/save/conflicts/
+src/game/save/conflicts/
 ├── detect.ts             # Conflict detection (new)
 ├── resolve.ts            # Conflict resolution (new)
 ├── log.ts                # Conflict logging (new)
@@ -44,7 +44,7 @@ Conflicts must compile. Resolution must be consistent.
 
 ## Production caller chain
 
-Entry: `src/save/conflicts/detect.ts`. Used by cloud sync.
+Entry: `src/game/save/conflicts/detect.ts`. Used by cloud sync.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Weather gameplay impact system manages weather effects on gameplay. The system h
 ## Project Structure
 
 ```
-src/weather/impact-game/
+src/game/weather/impact-game/
 ├── rain-traction.ts      # Rain traction (new)
 ├── fog-vis.ts            # Fog visibility (new)
 ├── snow-slow.ts          # Snow slow (new)
@@ -46,7 +46,7 @@ Impact must compile. Effects must be consistent.
 
 ## Production caller chain
 
-Entry: `src/weather/impact-game/rain-traction.ts`. Used by weather system.
+Entry: `src/game/weather/impact-game/rain-traction.ts`. Used by weather system.
 
 ## Cross-repo seams
 

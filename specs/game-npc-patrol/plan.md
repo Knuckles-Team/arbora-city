@@ -27,7 +27,7 @@ Patrol system manages NPC patrol behavior. The system handles patrol route defin
 ## Project Structure
 
 ```
-src/npc/patrol/
+src/game/npc/patrol/
 ├── define.ts             # Route definition (new)
 ├── navigate.ts           # Navigation (new)
 ├── pause.ts              # Pausing (new)
@@ -46,7 +46,7 @@ Patrol must compile. Navigation must work.
 
 ## Production caller chain
 
-Entry: `src/npc/patrol/define.ts`. Used by NPC AI.
+Entry: `src/game/npc/patrol/define.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

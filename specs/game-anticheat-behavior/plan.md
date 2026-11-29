@@ -27,7 +27,7 @@ Behavior analysis system monitors player behavior. The system handles behavior p
 ## Project Structure
 
 ```
-src/anticheat/behavior/
+src/game/anticheat/behavior/
 ├── track.ts              # Behavior tracking (new)
 ├── check.ts              # Threshold check (new)
 ├── flag.ts               # Suspicious flag (new)
@@ -45,7 +45,7 @@ Behavior anticheat must compile. Tracking must be accurate.
 
 ## Production caller chain
 
-Entry: `src/anticheat/behavior/track.ts`. Used by anticheat.
+Entry: `src/game/anticheat/behavior/track.ts`. Used by anticheat.
 
 ## Cross-repo seams
 

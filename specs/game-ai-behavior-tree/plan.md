@@ -27,7 +27,7 @@ Behavior tree system manages AI behavior trees. The system handles behavior tree
 ## Project Structure
 
 ```
-src/ai/behavior-tree/
+src/game/ai/behavior-tree/
 ├── define.ts             # Tree definition (new)
 ├── tick.ts               # Tree tick (new)
 ├── run.ts                # Node run (new)
@@ -47,7 +47,7 @@ Behavior tree must compile. Execution must be fast.
 
 ## Production caller chain
 
-Entry: `src/ai/behavior-tree/tick.ts`. Used by MCP NPC.
+Entry: `src/game/ai/behavior-tree/tick.ts`. Used by MCP NPC.
 
 ## Cross-repo seams
 

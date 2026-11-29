@@ -27,7 +27,7 @@ AI mission system manages AI participation in missions. The system handles missi
 ## Project Structure
 
 ```
-src/ai/mission/
+src/game/ai/mission/
 ├── assign.ts             # Assignment (new)
 ├── track.ts              # Tracking (new)
 ├── complete.ts           # Objective completion (new)
@@ -46,7 +46,7 @@ Mission must compile. Tracking must work.
 
 ## Production caller chain
 
-Entry: `src/ai/mission/assign.ts`. Used by AI play.
+Entry: `src/game/ai/mission/assign.ts`. Used by AI play.
 
 ## Cross-repo seams
 

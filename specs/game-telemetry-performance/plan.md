@@ -27,7 +27,7 @@ Performance profiling system tracks game performance metrics. The system handles
 ## Project Structure
 
 ```
-src/telemetry/performance/
+src/game/telemetry/performance/
 ├── fps.ts                # FPS tracking (new)
 ├── frametime.ts          # Frame time tracking (new)
 ├── memory.ts             # Memory tracking (new)
@@ -44,7 +44,7 @@ Profiling must compile. Metrics must be accurate.
 
 ## Production caller chain
 
-Entry: `src/telemetry/performance/fps.ts`. Used by telemetry.
+Entry: `src/game/telemetry/performance/fps.ts`. Used by telemetry.
 
 ## Cross-repo seams
 

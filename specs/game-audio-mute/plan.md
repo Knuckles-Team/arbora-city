@@ -27,7 +27,7 @@ Mute system manages audio mute state. The system handles mute toggle, mute state
 ## Project Structure
 
 ```
-src/audio/mute/
+src/game/audio/mute/
 ├── toggle.ts             # Mute toggle (new)
 ├── persist.ts            # Mute persistence (new)
 ├── indicator.ts          # Mute indicator (new)
@@ -44,7 +44,7 @@ Audio mute must compile. Indicator must show.
 
 ## Production caller chain
 
-Entry: `src/audio/mute/toggle.ts`. Used by audio.
+Entry: `src/game/audio/mute/toggle.ts`. Used by audio.
 
 ## Cross-repo seams
 

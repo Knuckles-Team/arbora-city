@@ -27,7 +27,7 @@ Power system manages the city power grid. The system handles power generation, p
 ## Project Structure
 
 ```
-src/city/power/
+src/game/city/power/
 ├── generate.ts           # Power generation (new)
 ├── distribute.ts         # Power distribution (new)
 ├── blackout.ts           # Blackout trigger (new)
@@ -47,7 +47,7 @@ Power must compile. Outages must affect lighting.
 
 ## Production caller chain
 
-Entry: `src/city/power/generate.ts`. Power used by city simulation.
+Entry: `src/game/city/power/generate.ts`. Power used by city simulation.
 
 ## Cross-repo seams
 

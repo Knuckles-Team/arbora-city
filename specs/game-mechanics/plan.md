@@ -27,7 +27,7 @@ The game mechanics module tracks the wanted level, spawns police and fleeing civ
 ## Project Structure
 
 ```
-src/mechanics/
+src/game/mechanics/
 ├── wanted.ts             # Wanted level state machine (new)
 ├── hostile.ts            # Civilian hit detection (new)
 ├── npcs.ts               # Police NPC spawn (new)
@@ -78,7 +78,7 @@ Each mechanics module must have a corresponding test file. Modules must not impo
 
 ## Production caller chain
 
-The entry point is `src/mechanics/index.ts`. It is called from the engine bootstrap (GAME-PLATFORM-R001). The bootstrap creates the wanted level system, the vehicle system, and the mission system. The simulation worker reads the wanted state each tick. The FPS module calls the hostile handler on raycast. The UI module reads the wanted state for the radar display.
+The entry point is `src/game/mechanics/index.ts`. It is called from the engine bootstrap (GAME-PLATFORM-R001). The bootstrap creates the wanted level system, the vehicle system, and the mission system. The simulation worker reads the wanted state each tick. The FPS module calls the hostile handler on raycast. The UI module reads the wanted state for the radar display.
 
 ## Cross-repo seams
 

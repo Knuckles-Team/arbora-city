@@ -27,7 +27,7 @@ Two-factor authentication adds a second verification layer. The system supports 
 ## Project Structure
 
 ```
-src/auth/2fa/
+src/game/auth/2fa/
 ├── enable.ts             # 2FA setup (new)
 ├── verify.ts             # Code verification (new)
 ├── recovery.ts           # Recovery codes (new)
@@ -47,7 +47,7 @@ None.
 
 ## Production caller chain
 
-Entry: `src/auth/2fa/enable.ts`. Called from account settings.
+Entry: `src/game/auth/2fa/enable.ts`. Called from account settings.
 
 ## Cross-repo seams
 

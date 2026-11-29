@@ -27,7 +27,7 @@ Bullet type system manages different bullet types. The system handles bullet mat
 ## Project Structure
 
 ```
-src/weapons/bullets/
+src/game/weapons/bullets/
 ├── define.ts             # Bullet definition (new)
 ├── create.ts             # Projectile creation (new)
 ├── effect.ts             # Bullet effect (new)
@@ -46,7 +46,7 @@ Bullets must compile. Effects must be visible.
 
 ## Production caller chain
 
-Entry: `src/weapons/bullets/define.ts`. Used by ballistics.
+Entry: `src/game/weapons/bullets/define.ts`. Used by ballistics.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Character animation system manages movement and action animations. The system ha
 ## Project Structure
 
 ```
-src/animations/character/
+src/game/animations/character/
 ├── walk.ts               # Walk animation (new)
 ├── run.ts                # Run animation (new)
 ├── jump.ts               # Jump animation (new)
@@ -49,7 +49,7 @@ Animations must compile. Locomotion must feel natural.
 
 ## Production caller chain
 
-Entry: `src/animations/character/walk.ts`. Called from character controller.
+Entry: `src/game/animations/character/walk.ts`. Called from character controller.
 
 ## Cross-repo seams
 

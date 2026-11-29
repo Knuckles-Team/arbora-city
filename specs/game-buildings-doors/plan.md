@@ -27,7 +27,7 @@ Door system manages all building doors. The system handles door opening, closing
 ## Project Structure
 
 ```
-src/buildings/doors/
+src/game/buildings/doors/
 ├── open.ts               # Door opening (new)
 ├── close.ts              # Door closing (new)
 ├── lock.ts               # Door locking (new)
@@ -49,7 +49,7 @@ Doors must compile. Door state must be consistent.
 
 ## Production caller chain
 
-Entry: `src/buildings/doors/open.ts`. Called from building interiors.
+Entry: `src/game/buildings/doors/open.ts`. Called from building interiors.
 
 ## Cross-repo seams
 

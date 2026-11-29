@@ -27,7 +27,7 @@ Bandwidth management optimizes network usage through compression, delta encoding
 ## Project Structure
 
 ```
-src/networking/bandwidth/
+src/game/networking/bandwidth/
 ├── delta.ts              # Delta encoding (new)
 ├── compress.ts           # Compression (new)
 ├── decompress.ts         # Decompression (new)
@@ -49,7 +49,7 @@ Bandwidth management must compile. Compression must be lossless for game state.
 
 ## Production caller chain
 
-Entry: `src/networking/bandwidth/delta.ts`. Called from game simulation.
+Entry: `src/game/networking/bandwidth/delta.ts`. Called from game simulation.
 
 ## Cross-repo seams
 

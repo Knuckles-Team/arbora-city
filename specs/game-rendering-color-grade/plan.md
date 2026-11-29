@@ -27,7 +27,7 @@ Color grading system manages post-processing color output. The system handles LU
 ## Project Structure
 
 ```
-src/rendering/color-grade/
+src/game/rendering/color-grade/
 ├── lut.ts                # Color LUT (new)
 ├── intensity.ts          # Color intensity (new)
 ├── scene.ts              # Scene color (new)
@@ -44,7 +44,7 @@ Color grading must compile. Rendering must be smooth.
 
 ## Production caller chain
 
-Entry: `src/rendering/color-grade/lut.ts`. Used by rendering FX.
+Entry: `src/game/rendering/color-grade/lut.ts`. Used by rendering FX.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ NPC memory system manages NPC memories. The system handles memory storage, memor
 ## Project Structure
 
 ```
-src/npc/memory/
+src/game/npc/memory/
 ├── store.ts              # Memory storage (new)
 ├── retrieve.ts           # Memory retrieval (new)
 ├── decay.ts              # Memory decay (new)
@@ -47,7 +47,7 @@ Memory must compile. Retrieval must be fast.
 
 ## Production caller chain
 
-Entry: `src/npc/memory/store.ts`. Memory used by NPC AI.
+Entry: `src/game/npc/memory/store.ts`. Memory used by NPC AI.
 
 ## Cross-repo seams
 

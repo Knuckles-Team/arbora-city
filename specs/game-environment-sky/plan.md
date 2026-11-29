@@ -27,7 +27,7 @@ Sky system manages the sky rendering. The system handles skybox changes, sky col
 ## Project Structure
 
 ```
-src/environment/sky/
+src/game/environment/sky/
 ├── skybox.ts             # Skybox (new)
 ├── colors.ts             # Sky colors (new)
 ├── sun.ts                # Sun position (new)
@@ -46,7 +46,7 @@ Sky must compile. Transitions must be smooth.
 
 ## Production caller chain
 
-Entry: `src/environment/sky/skybox.ts`. Used by world system.
+Entry: `src/game/environment/sky/skybox.ts`. Used by world system.
 
 ## Cross-repo seams
 

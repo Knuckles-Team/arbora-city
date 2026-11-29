@@ -27,7 +27,7 @@ Server rules system manages game rules. The system handles rule definitions, rul
 ## Project Structure
 
 ```
-src/server/rules/
+src/game/server/rules/
 ├── define.ts             # Rule definition (new)
 ├── enforce.ts            # Rule enforcement (new)
 ├── customize.ts          # Rule customization (new)
@@ -45,7 +45,7 @@ Rules must compile. Enforcement must be consistent.
 
 ## Production caller chain
 
-Entry: `src/server/rules/define.ts`. Used by server management.
+Entry: `src/game/server/rules/define.ts`. Used by server management.
 
 ## Cross-repo seams
 

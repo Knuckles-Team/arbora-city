@@ -27,7 +27,7 @@ Special recipes system manages unique crafting recipes. The system handles recip
 ## Project Structure
 
 ```
-src/crafting/recipes-special/
+src/game/crafting/recipes-special/
 ├── define.ts             # Recipe definition (new)
 ├── discover.ts           # Discovery (new)
 ├── check.ts              # Requirements check (new)
@@ -45,7 +45,7 @@ Recipes must compile. Crafting must work.
 
 ## Production caller chain
 
-Entry: `src/crafting/recipes-special/define.ts`. Used by crafting engine.
+Entry: `src/game/crafting/recipes-special/define.ts`. Used by crafting engine.
 
 ## Cross-repo seams
 

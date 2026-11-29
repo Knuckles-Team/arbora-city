@@ -27,7 +27,7 @@ NPC inventory system manages NPC carried items. The system handles NPC item list
 ## Project Structure
 
 ```
-src/npc/inventory/
+src/game/npc/inventory/
 ├── equip.ts              # Equipping (new)
 ├── drop.ts               # Dropping (new)
 ├── loot.ts               # Looting (new)
@@ -46,7 +46,7 @@ Inventory must compile. Loot must work.
 
 ## Production caller chain
 
-Entry: `src/npc/inventory/equip.ts`. Used by NPC AI.
+Entry: `src/game/npc/inventory/equip.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

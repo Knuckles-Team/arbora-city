@@ -27,7 +27,7 @@ Crafting categories system organizes recipes. The system handles category defini
 ## Project Structure
 
 ```
-src/crafting/categories/
+src/game/crafting/categories/
 ├── define.ts             # Category definition (new)
 ├── assign.ts             # Assignment (new)
 ├── filter.ts             # Filtering (new)
@@ -45,7 +45,7 @@ Categories must compile. Filtering must work.
 
 ## Production caller chain
 
-Entry: `src/crafting/categories/define.ts`. Used by crafting engine.
+Entry: `src/game/crafting/categories/define.ts`. Used by crafting engine.
 
 ## Cross-repo seams
 

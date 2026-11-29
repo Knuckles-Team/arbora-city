@@ -27,7 +27,7 @@ Black market system manages illegal trade. The system handles black market shop 
 ## Project Structure
 
 ```
-src/economy/blackmarket/
+src/game/economy/blackmarket/
 ├── define.ts             # Shop definition (new)
 ├── sell.ts               # Illegal sale (new)
 ├── buy.ts                # Restricted purchase (new)
@@ -47,7 +47,7 @@ Black market must compile. Wanted levels must be consistent.
 
 ## Production caller chain
 
-Entry: `src/economy/blackmarket/define.ts`. Used by economy system.
+Entry: `src/game/economy/blackmarket/define.ts`. Used by economy system.
 
 ## Cross-repo seams
 

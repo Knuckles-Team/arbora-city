@@ -27,7 +27,7 @@ Deploy templates provide pre-configured server setups. The system includes game 
 ## Project Structure
 
 ```
-src/deploy/templates/
+src/game/deploy/templates/
 ├── define.ts             # Template definition (new)
 ├── select.ts             # Template selection (new)
 ├── customize.ts          # Customization (new)
@@ -47,7 +47,7 @@ Templates must compile. Deploy from template must work.
 
 ## Production caller chain
 
-Entry: `src/deploy/templates/define.ts`. Called from deploy automation.
+Entry: `src/game/deploy/templates/define.ts`. Called from deploy automation.
 
 ## Cross-repo seams
 

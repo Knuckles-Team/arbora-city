@@ -27,7 +27,7 @@ Loan system manages player loans. The system handles loan application, loan appr
 ## Project Structure
 
 ```
-src/economy/loans/
+src/game/economy/loans/
 ├── apply.ts              # Application (new)
 ├── approve.ts            # Approval (new)
 ├── interest.ts           # Interest calculation (new)
@@ -45,7 +45,7 @@ Loans must compile. Interest must be accurate.
 
 ## Production caller chain
 
-Entry: `src/economy/loans/apply.ts`. Used by economy.
+Entry: `src/game/economy/loans/apply.ts`. Used by economy.
 
 ## Cross-repo seams
 

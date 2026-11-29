@@ -27,7 +27,7 @@ Ai spec — basic implementation.
 ## Project Structure
 
 ```
-src/ai/
+src/game/ai/
 ├── index.ts
 └── ...
 ```
@@ -42,7 +42,7 @@ All pieces must compile.
 
 ## Production caller chain
 
-Entry: src/ai/index.ts.
+Entry: src/game/ai/index.ts.
 
 ## Cross-repo seams
 

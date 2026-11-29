@@ -27,7 +27,7 @@ IP join system enables direct connection to game servers by IP address, like cla
 ## Project Structure
 
 ```
-src/join/ip/
+src/game/join/ip/
 ├── enter.ts              # IP entry (new)
 ├── connect.ts            # IP connect (new)
 ├── validate.ts           # IP validation (new)
@@ -51,7 +51,7 @@ IP join must compile. NAT punch-through must work for common NAT types.
 
 ## Production caller chain
 
-Entry: `src/join/ip/connect.ts`. Player enters IP, system connects.
+Entry: `src/game/join/ip/connect.ts`. Player enters IP, system connects.
 
 ## Cross-repo seams
 

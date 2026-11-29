@@ -27,7 +27,7 @@ Notification system manages in-game notifications. The system handles notificati
 ## Project Structure
 
 ```
-src/hud/notifications/
+src/game/hud/notifications/
 ├── show.ts               # Notification display (new)
 ├── dismiss.ts            # Dismissal (new)
 ├── autodismiss.ts        # Auto-dismiss (new)
@@ -47,7 +47,7 @@ Notifications must compile. Display must be clear.
 
 ## Production caller chain
 
-Entry: `src/hud/notifications/show.ts`. Notifications used by HUD system.
+Entry: `src/game/hud/notifications/show.ts`. Notifications used by HUD system.
 
 ## Cross-repo seams
 

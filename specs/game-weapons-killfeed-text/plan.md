@@ -27,7 +27,7 @@ Killfeed text system manages custom killfeed entries. The system handles custom 
 ## Project Structure
 
 ```
-src/weapons/killfeed-text/
+src/game/weapons/killfeed-text/
 ├── text.ts             # Killfeed text (new)
 ├── icon.ts             # Killfeed icon (new)
 ├── color.ts            # Killfeed coloring (new)
@@ -44,7 +44,7 @@ Killfeed text must compile. Display must work.
 
 ## Production caller chain
 
-Entry: `src/weapons/killfeed-text/text.ts`. Used by weapons.
+Entry: `src/game/weapons/killfeed-text/text.ts`. Used by weapons.
 
 ## Cross-repo seams
 

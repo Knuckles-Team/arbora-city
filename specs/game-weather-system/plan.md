@@ -27,7 +27,7 @@ Weather system manages all weather conditions. The system handles weather type g
 ## Project Structure
 
 ```
-src/weather/
+src/game/weather/
 ├── clear.ts              # Clear weather (new)
 ├── cloudy.ts             # Cloudy weather (new)
 ├── rain.ts               # Rain weather (new)
@@ -51,7 +51,7 @@ Weather must compile. Visual effects must work with renderer.
 
 ## Production caller chain
 
-Entry: `src/weather/clear.ts`. Weather controller manages all weather.
+Entry: `src/game/weather/clear.ts`. Weather controller manages all weather.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ LOD system manages level of detail for rendered objects. The system handles LOD 
 ## Project Structure
 
 ```
-src/rendering/lod/
+src/game/rendering/lod/
 ├── define.ts             # LOD definition (new)
 ├── switch.ts             # LOD switching (new)
 ├── distances.ts          # Distance settings (new)
@@ -45,7 +45,7 @@ LOD must compile. Switching must be smooth.
 
 ## Production caller chain
 
-Entry: `src/rendering/lod/define.ts`. Used by world system.
+Entry: `src/game/rendering/lod/define.ts`. Used by world system.
 
 ## Cross-repo seams
 

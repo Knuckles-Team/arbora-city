@@ -27,7 +27,7 @@ Telemetry system collects and reports game metrics. The system handles metrics c
 ## Project Structure
 
 ```
-src/telemetry/core/
+src/game/telemetry/core/
 ├── framerate.ts          # Framerate collection (new)
 ├── memory.ts             # Memory collection (new)
 ├── latency.ts            # Latency collection (new)
@@ -49,7 +49,7 @@ Telemetry must compile. Data must be accurate.
 
 ## Production caller chain
 
-Entry: `src/telemetry/core/framerate.ts`. Telemetry used by analytics system.
+Entry: `src/game/telemetry/core/framerate.ts`. Telemetry used by analytics system.
 
 ## Cross-repo seams
 

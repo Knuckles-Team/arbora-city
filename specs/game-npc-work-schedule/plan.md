@@ -27,7 +27,7 @@ NPC schedule system manages daily routines for NPCs. The system handles work sch
 ## Project Structure
 
 ```
-src/npc/schedule/
+src/game/npc/schedule/
 ├── define.ts             # Schedule definition (new)
 ├── work.ts               # Work location (new)
 ├── navigate.ts           # Schedule navigation (new)
@@ -47,7 +47,7 @@ Schedule must compile. Navigation must work.
 
 ## Production caller chain
 
-Entry: `src/npc/schedule/define.ts`. Schedule used by NPC AI.
+Entry: `src/game/npc/schedule/define.ts`. Schedule used by NPC AI.
 
 ## Cross-repo seams
 

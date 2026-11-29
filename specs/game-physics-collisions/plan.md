@@ -27,7 +27,7 @@ Collision system manages all collision detection and response. The system handle
 ## Project Structure
 
 ```
-src/physics/collisions/
+src/game/physics/collisions/
 ├── create.ts             # Collision creation (new)
 ├── detect.ts             # Collision detection (new)
 ├── resolve.ts            # Collision resolution (new)
@@ -49,7 +49,7 @@ Collisions must compile. Detection must be fast.
 
 ## Production caller chain
 
-Entry: `src/physics/collisions/create.ts`. Collision system used by game mechanics.
+Entry: `src/game/physics/collisions/create.ts`. Collision system used by game mechanics.
 
 ## Cross-repo seams
 

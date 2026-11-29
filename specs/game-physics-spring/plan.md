@@ -27,7 +27,7 @@ Spring physics system manages spring-based physics. The system handles spring st
 ## Project Structure
 
 ```
-src/physics/spring/
+src/game/physics/spring/
 ├── create.ts             # Spring creation (new)
 ├── stiffness.ts          # Stiffness setting (new)
 ├── damping.ts            # Damping setting (new)
@@ -45,7 +45,7 @@ Spring must compile. Physics must be stable.
 
 ## Production caller chain
 
-Entry: `src/physics/spring/create.ts`. Used by physics engine.
+Entry: `src/game/physics/spring/create.ts`. Used by physics engine.
 
 ## Cross-repo seams
 

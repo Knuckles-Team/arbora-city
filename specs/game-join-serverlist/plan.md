@@ -27,7 +27,7 @@ Server list provides a public directory of game servers. Players browse, filter,
 ## Project Structure
 
 ```
-src/join/serverlist/
+src/game/join/serverlist/
 ├── query.ts              # Server list query (new)
 ├── filter.ts             # Server filtering (new)
 ├── sort.ts               # Server sorting (new)
@@ -49,7 +49,7 @@ Server list must compile. Querying must be efficient.
 
 ## Production caller chain
 
-Entry: `src/join/serverlist/query.ts`. Player queries and connects.
+Entry: `src/game/join/serverlist/query.ts`. Player queries and connects.
 
 ## Cross-repo seams
 

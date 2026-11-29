@@ -27,7 +27,7 @@ Survival mode implements wave-based survival gameplay. The system handles wave g
 ## Project Structure
 
 ```
-src/modes/survival/
+src/game/modes/survival/
 ├── start.ts              # Mode start (new)
 ├── wave.ts               # Wave spawning (new)
 ├── difficulty.ts         # Difficulty increase (new)
@@ -49,7 +49,7 @@ Survival must compile. Wave system must work.
 
 ## Production caller chain
 
-Entry: `src/modes/survival/start.ts`. Survival mode used by multiplayer sessions.
+Entry: `src/game/modes/survival/start.ts`. Survival mode used by multiplayer sessions.
 
 ## Cross-repo seams
 

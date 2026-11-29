@@ -27,7 +27,7 @@ Metrics system monitors server health. The system handles CPU monitoring, memory
 ## Project Structure
 
 ```
-src/deploy/metrics/
+src/game/deploy/metrics/
 ├── cpu.ts                # CPU collection (new)
 ├── memory.ts             # Memory collection (new)
 ├── players.ts            # Player collection (new)
@@ -47,7 +47,7 @@ Metrics must compile. Updates must be timely.
 
 ## Production caller chain
 
-Entry: `src/deploy/metrics/cpu.ts`. Used by deploy automation.
+Entry: `src/game/deploy/metrics/cpu.ts`. Used by deploy automation.
 
 ## Cross-repo seams
 

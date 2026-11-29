@@ -27,7 +27,7 @@ Audio routing system manages audio channel assignment. The system handles audio 
 ## Project Structure
 
 ```
-src/audio/routing/
+src/game/audio/routing/
 ├── define.ts             # Audio group definition (new)
 ├── route.ts              # Sound routing (new)
 ├── priority.ts           # Group priority (new)
@@ -44,7 +44,7 @@ Audio routing must compile. Grouping must work.
 
 ## Production caller chain
 
-Entry: `src/audio/routing/define.ts`. Used by audio.
+Entry: `src/game/audio/routing/define.ts`. Used by audio.
 
 ## Cross-repo seams
 

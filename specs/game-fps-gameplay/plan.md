@@ -27,7 +27,7 @@ The FPS module captures mouse input with the Pointer Lock API and translates key
 ## Project Structure
 
 ```
-src/input/
+src/game/input/
 ├── fps.ts              # Pointer lock, event setup (new)
 ├── movement.ts         # WASD delta movement (new)
 ├── rotation.ts         # Mouse rotation, pitch clamp (new)
@@ -78,7 +78,7 @@ Each input module must have a corresponding test file. Input modules must not im
 
 ## Production caller chain
 
-The entry point is `src/input/fps.ts`. It is called from the engine bootstrap (GAME-PLATFORM-R001). The bootstrap registers event listeners that mutate the input state. The render loop reads the state to update the camera. The simulation reads the state to update the player model position.
+The entry point is `src/game/input/fps.ts`. It is called from the engine bootstrap (GAME-PLATFORM-R001). The bootstrap registers event listeners that mutate the input state. The render loop reads the state to update the camera. The simulation reads the state to update the player model position.
 
 ## Cross-repo seams
 

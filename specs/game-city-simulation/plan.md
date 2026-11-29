@@ -27,14 +27,14 @@ The simulation module creates a 512 by 512 tile map with terrain, roads, and zon
 ## Project Structure
 
 ```
-src/simulation/
+src/game/simulation/
 ├── city-map.ts           # Tile map creation (new)
 ├── terrain.ts            # Noise-based elevation (new)
 ├── roads.ts              # Grid road placement (new)
 ├── zones.ts              # Zone assignment (new)
 ├── citizens.ts           # Citizen pool and movement (new)
 └── simulation-loop.ts    # Main tick function (new)
-src/types/
+src/game/types/
 └── tile.ts               # Tile type definition (new)
 ```
 
@@ -81,7 +81,7 @@ Each simulation module must have a corresponding test file under `tests/`. The s
 
 ## Production caller chain
 
-The entry point is `src/simulation/simulation-loop.ts`. The worker thread calls `simulateTick()` every one hundred milliseconds. The tick function calls `city-map.ts`, `terrain.ts`, `roads.ts`, `zones.ts`, and `citizens.ts` in order. The result is a state object that the worker sends to the main thread via the message port.
+The entry point is `src/game/simulation/simulation-loop.ts`. The worker thread calls `simulateTick()` every one hundred milliseconds. The tick function calls `city-map.ts`, `terrain.ts`, `roads.ts`, `zones.ts`, and `citizens.ts` in order. The result is a state object that the worker sends to the main thread via the message port.
 
 ## Cross-repo seams
 

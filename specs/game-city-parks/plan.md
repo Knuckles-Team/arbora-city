@@ -27,7 +27,7 @@ Park system manages city parks. The system handles park placement, park objects,
 ## Project Structure
 
 ```
-src/city/parks/
+src/game/city/parks/
 ├── place.ts              # Park placement (new)
 ├── objects.ts            # Park objects (new)
 ├── activities.ts         # Activities (new)
@@ -46,7 +46,7 @@ Parks must compile. Objects must be placed.
 
 ## Production caller chain
 
-Entry: `src/city/parks/place.ts`. Used by city tilemap.
+Entry: `src/game/city/parks/place.ts`. Used by city tilemap.
 
 ## Cross-repo seams
 

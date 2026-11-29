@@ -27,7 +27,7 @@ Interior system manages all building interiors. The system handles room generati
 ## Project Structure
 
 ```
-src/buildings/interiors/
+src/game/buildings/interiors/
 ├── rooms.ts              # Room generation (new)
 ├── navigate.ts           # Interior navigation (new)
 ├── furniture.ts          # Furniture placement (new)
@@ -49,7 +49,7 @@ Interiors must compile. Navigation must work within rooms.
 
 ## Production caller chain
 
-Entry: `src/buildings/interiors/rooms.ts`. Called from city buildings.
+Entry: `src/game/buildings/interiors/rooms.ts`. Called from city buildings.
 
 ## Cross-repo seams
 

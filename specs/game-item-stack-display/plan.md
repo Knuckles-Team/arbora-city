@@ -27,7 +27,7 @@ Stack display system manages item stack counts in the HUD. The system handles st
 ## Project Structure
 
 ```
-src/items/stack-display/
+src/game/items/stack-display/
 ├── count.ts            # Stack count (new)
 ├── position.ts         # Stack position (new)
 ├── warn.ts             # Overflow warning (new)
@@ -44,7 +44,7 @@ Stack display must compile. Counting must work.
 
 ## Production caller chain
 
-Entry: `src/items/stack-display/count.ts`. Used by items.
+Entry: `src/game/items/stack-display/count.ts`. Used by items.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Bow system manages all bow-type weapons. The system handles bow types, arrow phy
 ## Project Structure
 
 ```
-src/weapons/bows/
+src/game/weapons/bows/
 ├── define.ts             # Bow definition (new)
 ├── draw.ts               # Bow draw (new)
 ├── release.ts            # Arrow release (new)
@@ -48,7 +48,7 @@ Bows must compile. Arrow physics must be correct.
 
 ## Production caller chain
 
-Entry: `src/weapons/bows/define.ts`. Used by FPS shooting.
+Entry: `src/game/weapons/bows/define.ts`. Used by FPS shooting.
 
 ## Cross-repo seams
 

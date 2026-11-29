@@ -27,7 +27,7 @@ Rifle system manages all assault rifle-type weapons. The system handles rifle da
 ## Project Structure
 
 ```
-src/weapons/rifles/
+src/game/weapons/rifles/
 ├── define.ts             # Rifle definition (new)
 ├── switch.ts             # Rifle switch (new)
 ├── fire.ts               # Rifle fire (new)
@@ -46,7 +46,7 @@ Rifles must compile. Ballistics must be deterministic.
 
 ## Production caller chain
 
-Entry: `src/weapons/rifles/define.ts`. Weapon definitions used by FPS shooting.
+Entry: `src/game/weapons/rifles/define.ts`. Weapon definitions used by FPS shooting.
 
 ## Cross-repo seams
 

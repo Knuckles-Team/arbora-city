@@ -27,7 +27,7 @@ NPC task system manages NPC tasks. The system handles task assignment, task exec
 ## Project Structure
 
 ```
-src/npc/tasks/
+src/game/npc/tasks/
 ├── assign.ts             # Task assignment (new)
 ├── execute.ts            # Task execution (new)
 ├── complete.ts           # Task completion (new)
@@ -47,7 +47,7 @@ Tasks must compile. Execution must be correct.
 
 ## Production caller chain
 
-Entry: `src/npc/tasks/assign.ts`. Tasks used by NPC AI.
+Entry: `src/game/npc/tasks/assign.ts`. Tasks used by NPC AI.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Loading screen system manages the loading UI. The system handles loading screen 
 ## Project Structure
 
 ```
-src/ui/loading/
+src/game/ui/loading/
 ├── show.ts               # Showing (new)
 ├── progress.ts           # Progress (new)
 ├── tip.ts                # Tip display (new)
@@ -45,7 +45,7 @@ Loading must compile. Progress must be accurate.
 
 ## Production caller chain
 
-Entry: `src/ui/loading/show.ts`. Used by UI system.
+Entry: `src/game/ui/loading/show.ts`. Used by UI system.
 
 ## Cross-repo seams
 

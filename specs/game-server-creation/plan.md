@@ -27,7 +27,7 @@ Server creation provides a wizard for creating game servers with preset configur
 ## Project Structure
 
 ```
-src/server/creation/
+src/game/server/creation/
 ├── wizard.ts               # Wizard flow (new)
 ├── templates.ts            # Templates (new)
 ├── config-form.ts          # Config form (new)
@@ -48,7 +48,7 @@ Creation UI must compile. Template selection must work.
 
 ## Production caller chain
 
-Entry: `src/server/creation/wizard.ts`. Called from server management UI.
+Entry: `src/game/server/creation/wizard.ts`. Called from server management UI.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Ambient dialogue system manages NPC background conversations. The system handles
 ## Project Structure
 
 ```
-src/dialogue/ambient/
+src/game/dialogue/ambient/
 ├── define.ts             # Definition (new)
 ├── play.ts               # Play (new)
 ├── nearby.ts             # Nearby conversation (new)
@@ -46,7 +46,7 @@ Dialogue must compile. Chatter must be natural.
 
 ## Production caller chain
 
-Entry: `src/dialogue/ambient/define.ts`. Used by NPC AI.
+Entry: `src/game/dialogue/ambient/define.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

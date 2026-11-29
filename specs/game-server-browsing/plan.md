@@ -27,7 +27,7 @@ Server browsing lets players discover and connect to game servers. Features incl
 ## Project Structure
 
 ```
-src/server/browsing/
+src/game/server/browsing/
 ├── browser.ts              # Server listing (new)
 ├── filter.ts               # Filtering (new)
 ├── search.ts               # Search (new)
@@ -49,7 +49,7 @@ Server browser must compile. Browsing and filtering must work.
 
 ## Production caller chain
 
-Entry: `src/server/browsing/browser.ts`. Called from the main menu.
+Entry: `src/game/server/browsing/browser.ts`. Called from the main menu.
 
 ## Cross-repo seams
 

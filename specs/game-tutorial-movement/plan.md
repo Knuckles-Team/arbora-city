@@ -27,7 +27,7 @@ Tutorial system for core movement. The system handles WASD movement tutorial, ca
 ## Project Structure
 
 ```
-src/tutorial/movement/
+src/game/tutorial/movement/
 ├── wasd.ts               # WASD tutorial (new)
 ├── mouse.ts              # Mouse tutorial (new)
 ├── sprint.ts             # Sprint tutorial (new)
@@ -47,7 +47,7 @@ Tutorial must compile. Feedback must be clear.
 
 ## Production caller chain
 
-Entry: `src/tutorial/movement/wasd.ts`. Movement tutorial used by onboarding.
+Entry: `src/game/tutorial/movement/wasd.ts`. Movement tutorial used by onboarding.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Session security protects against brute-force attacks, credential stuffing, and 
 ## Project Structure
 
 ```
-src/auth/security/
+src/game/auth/security/
 ├── ratelimit.ts          # Rate limiting (new)
 ├── lock.ts               # Account lock (new)
 ├── detect.ts             # Attack detection (new)
@@ -49,7 +49,7 @@ Security code must compile. Rate limiting must be configurable.
 
 ## Production caller chain
 
-Entry: `src/auth/security/ratelimit.ts`. Called from auth module on every login attempt.
+Entry: `src/game/auth/security/ratelimit.ts`. Called from auth module on every login attempt.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ AI cover system manages AI cover behavior. The system handles cover detection, c
 ## Project Structure
 
 ```
-src/ai/cover/
+src/game/ai/cover/
 ├── detect.ts             # Cover detection (new)
 ├── choose.ts             # Cover choice (new)
 ├── move.ts               # Cover movement (new)
@@ -46,7 +46,7 @@ Cover must compile. Movement must be smooth.
 
 ## Production caller chain
 
-Entry: `src/ai/cover/detect.ts`. Used by AI combat.
+Entry: `src/game/ai/cover/detect.ts`. Used by AI combat.
 
 ## Cross-repo seams
 

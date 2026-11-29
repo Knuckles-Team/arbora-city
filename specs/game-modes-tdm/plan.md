@@ -27,7 +27,7 @@ Team deathmatch mode implements TDM gameplay. The system handles team assignment
 ## Project Structure
 
 ```
-src/modes/tdm/
+src/game/modes/tdm/
 ├── start.ts              # Mode start (new)
 ├── assign.ts             # Team assignment (new)
 ├── kills.ts              # Team kill tracking (new)
@@ -49,7 +49,7 @@ TDM must compile. Teams must be assigned correctly.
 
 ## Production caller chain
 
-Entry: `src/modes/tdm/start.ts`. TDM mode used by multiplayer sessions.
+Entry: `src/game/modes/tdm/start.ts`. TDM mode used by multiplayer sessions.
 
 ## Cross-repo seams
 

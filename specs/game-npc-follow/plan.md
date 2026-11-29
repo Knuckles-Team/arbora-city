@@ -27,7 +27,7 @@ Follow system manages NPC follow behavior. The system handles follow commands, f
 ## Project Structure
 
 ```
-src/npc/follow/
+src/game/npc/follow/
 ├── command.ts            # Follow command (new)
 ├── distance.ts           # Follow distance (new)
 ├── stop.ts               # Stop following (new)
@@ -46,7 +46,7 @@ Follow must compile. Commands must work.
 
 ## Production caller chain
 
-Entry: `src/npc/follow/command.ts`. Used by NPC AI.
+Entry: `src/game/npc/follow/command.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

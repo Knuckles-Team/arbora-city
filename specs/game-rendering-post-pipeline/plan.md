@@ -27,7 +27,7 @@ Post-processing pipeline system manages the render pipeline. The system handles 
 ## Project Structure
 
 ```
-src/rendering/post-pipeline/
+src/game/rendering/post-pipeline/
 ├── order.ts              # Pipeline order (new)
 ├── configure.ts          # Pipeline configuration (new)
 ├── toggle.ts             # Pipeline toggle (new)
@@ -45,7 +45,7 @@ Pipeline must compile. Effects must render correctly.
 
 ## Production caller chain
 
-Entry: `src/rendering/post-pipeline/order.ts`. Used by rendering FX.
+Entry: `src/game/rendering/post-pipeline/order.ts`. Used by rendering FX.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Lag compensation system handles network latency. The system handles server-side 
 ## Project Structure
 
 ```
-src/networking/lagcomp/
+src/game/networking/lagcomp/
 ├── rewind.ts             # State rewind (new)
 ├── hit.ts                # Hit correction (new)
 ├── aim.ts                # Aim correction (new)
@@ -46,7 +46,7 @@ Lag comp must compile. Rewind must be accurate.
 
 ## Production caller chain
 
-Entry: `src/networking/lagcomp/rewind.ts`. Used by multiplayer sessions.
+Entry: `src/game/networking/lagcomp/rewind.ts`. Used by multiplayer sessions.
 
 ## Cross-repo seams
 

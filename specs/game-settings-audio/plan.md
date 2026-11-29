@@ -27,7 +27,7 @@ Audio settings system manages all audio options. The system handles master volum
 ## Project Structure
 
 ```
-src/settings/audio/
+src/game/settings/audio/
 ├── master.ts             # Master volume (new)
 ├── music.ts              # Music volume (new)
 ├── sfx.ts                # SFX volume (new)
@@ -49,7 +49,7 @@ Settings must compile. Volume changes must be immediate.
 
 ## Production caller chain
 
-Entry: `src/settings/audio/master.ts`. Audio settings used by settings panel.
+Entry: `src/game/settings/audio/master.ts`. Audio settings used by settings panel.
 
 ## Cross-repo seams
 

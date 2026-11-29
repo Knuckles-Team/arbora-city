@@ -27,7 +27,7 @@ Self-hosting enables players to run their own game servers on their hardware. Th
 ## Project Structure
 
 ```
-src/deploy/selfhost/
+src/game/deploy/selfhost/
 ├── compose.ts            # Docker Compose (new)
 ├── start.ts              # Self-host start (new)
 ├── stop.ts               # Self-host stop (new)
@@ -49,7 +49,7 @@ Self-hosting must compile. Docker Compose must work on all platforms.
 
 ## Production caller chain
 
-Entry: `src/deploy/selfhost/compose.ts`. Called from self-host UI.
+Entry: `src/game/deploy/selfhost/compose.ts`. Called from self-host UI.
 
 ## Cross-repo seams
 

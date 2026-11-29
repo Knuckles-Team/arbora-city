@@ -27,7 +27,7 @@ Lobby join system enables connection via lobby-based sessions. Players create a 
 ## Project Structure
 
 ```
-src/join/lobby/
+src/game/join/lobby/
 ├── create.ts             # Lobby creation (new)
 ├── share.ts              # Lobby sharing (new)
 ├── join.ts               # Lobby join (new)
@@ -49,7 +49,7 @@ Lobby join must compile. Lobby codes must be unique.
 
 ## Production caller chain
 
-Entry: `src/join/lobby/create.ts`. Player creates lobby, shares code.
+Entry: `src/game/join/lobby/create.ts`. Player creates lobby, shares code.
 
 ## Cross-repo seams
 

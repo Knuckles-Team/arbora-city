@@ -27,7 +27,7 @@ Bloom system manages bloom post-processing. The system handles bloom intensity, 
 ## Project Structure
 
 ```
-src/rendering/bloom/
+src/game/rendering/bloom/
 ├── intensity.ts          # Bloom intensity (new)
 ├── threshold.ts          # Bloom threshold (new)
 ├── color.ts              # Bloom color (new)
@@ -45,7 +45,7 @@ Bloom must compile. Rendering must be smooth.
 
 ## Production caller chain
 
-Entry: `src/rendering/bloom/intensity.ts`. Used by rendering FX.
+Entry: `src/game/rendering/bloom/intensity.ts`. Used by rendering FX.
 
 ## Cross-repo seams
 

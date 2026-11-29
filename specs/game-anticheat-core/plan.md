@@ -27,7 +27,7 @@ Anti-cheat system manages client integrity and cheat detection. The system handl
 ## Project Structure
 
 ```
-src/anticheat/core/
+src/game/anticheat/core/
 ├── validate.ts           # Input validation (new)
 ├── speed.ts              # Speed check (new)
 ├── hit.ts                # Hit timing (new)
@@ -47,7 +47,7 @@ Anti-cheat must compile. Detection must be fair.
 
 ## Production caller chain
 
-Entry: `src/anticheat/core/validate.ts`. Anti-cheat used by server validation.
+Entry: `src/game/anticheat/core/validate.ts`. Anti-cheat used by server validation.
 
 ## Cross-repo seams
 

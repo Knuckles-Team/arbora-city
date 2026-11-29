@@ -27,7 +27,7 @@ Debris system manages environmental debris. The system handles debris type defin
 ## Project Structure
 
 ```
-src/environment/debris/
+src/game/environment/debris/
 ├── define.ts             # Debris type (new)
 ├── place.ts              # Debris placement (new)
 ├── anim.ts               # Debris animation (new)
@@ -45,7 +45,7 @@ Debris must compile. Animation must be smooth.
 
 ## Production caller chain
 
-Entry: `src/environment/debris/define.ts`. Used by environment.
+Entry: `src/game/environment/debris/define.ts`. Used by environment.
 
 ## Cross-repo seams
 

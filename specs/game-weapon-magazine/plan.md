@@ -27,7 +27,7 @@ Magazine system manages weapon magazines. The system handles magazine capacity, 
 ## Project Structure
 
 ```
-src/weapons/magazine/
+src/game/weapons/magazine/
 ├── define.ts             # Capacity definition (new)
 ├── track.ts              # Ammo tracking (new)
 ├── hud.ts                # HUD display (new)
@@ -45,7 +45,7 @@ Magazine must compile. Tracking must be accurate.
 
 ## Production caller chain
 
-Entry: `src/weapons/magazine/define.ts`. Used by weapons.
+Entry: `src/game/weapons/magazine/define.ts`. Used by weapons.
 
 ## Cross-repo seams
 

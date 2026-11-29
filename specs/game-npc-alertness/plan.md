@@ -27,7 +27,7 @@ Alertness system manages NPC alert states. The system handles alert levels, stat
 ## Project Structure
 
 ```
-src/npc/alertness/
+src/game/npc/alertness/
 ├── calm.ts               # Calm state (new)
 ├── alert.ts              # Alert state (new)
 ├── suspicious.ts         # Suspicious state (new)
@@ -46,7 +46,7 @@ Alertness must compile. Transitions must work.
 
 ## Production caller chain
 
-Entry: `src/npc/alertness/calm.ts`. Used by NPC AI.
+Entry: `src/game/npc/alertness/calm.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Water physics system manages water interaction. The system handles buoyancy forc
 ## Project Structure
 
 ```
-src/physics/water/
+src/game/physics/water/
 ├── buoyancy.ts           # Buoyancy (new)
 ├── drag.ts               # Water drag (new)
 ├── waves.ts              # Waves (new)
@@ -46,7 +46,7 @@ Water must compile. Buoyancy must be stable.
 
 ## Production caller chain
 
-Entry: `src/physics/water/buoyancy.ts`. Used by physics engine.
+Entry: `src/game/physics/water/buoyancy.ts`. Used by physics engine.
 
 ## Cross-repo seams
 

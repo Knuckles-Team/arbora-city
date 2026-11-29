@@ -27,7 +27,7 @@ Cloud versioning system manages save versions. The system handles save versionin
 ## Project Structure
 
 ```
-src/cloud/versioning/
+src/game/cloud/versioning/
 ├── version.ts            # Versioning (new)
 ├── rollback.ts           # Rollback (new)
 ├── migrate.ts            # Migration (new)
@@ -45,7 +45,7 @@ Versioning must compile. Rollback must work.
 
 ## Production caller chain
 
-Entry: `src/cloud/versioning/version.ts`. Used by cloud storage.
+Entry: `src/game/cloud/versioning/version.ts`. Used by cloud storage.
 
 ## Cross-repo seams
 

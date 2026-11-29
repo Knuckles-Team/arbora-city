@@ -27,7 +27,7 @@ Save/load system manages game saving and loading. The system handles save slots,
 ## Project Structure
 
 ```
-src/save/
+src/game/save/
 ├── create.ts             # Slot creation (new)
 ├── save.ts               # Game save (new)
 ├── load.ts               # Game load (new)
@@ -49,7 +49,7 @@ Save must compile. Data must be consistent.
 
 ## Production caller chain
 
-Entry: `src/save/create.ts`. Save system used by persistence layer.
+Entry: `src/game/save/create.ts`. Save system used by persistence layer.
 
 ## Cross-repo seams
 

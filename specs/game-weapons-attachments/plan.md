@@ -27,7 +27,7 @@ Attachment system manages all weapon attachments. The system handles attachment 
 ## Project Structure
 
 ```
-src/weapons/attachments/
+src/game/weapons/attachments/
 ├── define.ts             # Attachment definition (new)
 ├── equip.ts              # Attachment equipping (new)
 ├── unequip.ts            # Attachment removal (new)
@@ -49,7 +49,7 @@ Attachments must compile. Compatibility must be validated.
 
 ## Production caller chain
 
-Entry: `src/weapons/attachments/define.ts`. Used by all weapon types.
+Entry: `src/game/weapons/attachments/define.ts`. Used by all weapon types.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Cloud deployment integrates with cloud providers (AWS, GCP, Azure, DigitalOcean)
 ## Project Structure
 
 ```
-src/deploy/cloud/
+src/game/deploy/cloud/
 ├── connect.ts            # Cloud connect (new)
 ├── create.ts             # Cloud instance (new)
 ├── install.ts            # Server install (new)
@@ -49,7 +49,7 @@ Cloud deployment must compile. Provider integration must follow API specs.
 
 ## Production caller chain
 
-Entry: `src/deploy/cloud/connect.ts`. Called from deploy automation.
+Entry: `src/game/deploy/cloud/connect.ts`. Called from deploy automation.
 
 ## Cross-repo seams
 

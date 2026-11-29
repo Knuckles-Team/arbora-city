@@ -27,7 +27,7 @@ Occlusion system manages how sound is blocked or muffled. The system handles occ
 ## Project Structure
 
 ```
-src/audio/occlusion/
+src/game/audio/occlusion/
 ├── detect.ts             # Occlusion detection (new)
 ├── attenuate.ts          # Volume attenuation (new)
 ├── muffle.ts             # High frequency muffling (new)
@@ -44,7 +44,7 @@ Occlusion must compile. Attenuation must be smooth.
 
 ## Production caller chain
 
-Entry: `src/audio/occlusion/detect.ts`. Used by spatial audio.
+Entry: `src/game/audio/occlusion/detect.ts`. Used by spatial audio.
 
 ## Cross-repo seams
 

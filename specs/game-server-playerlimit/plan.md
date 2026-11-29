@@ -27,7 +27,7 @@ Player limit system manages server capacity. The system handles player limit enf
 ## Project Structure
 
 ```
-src/server/playerlimit/
+src/game/server/playerlimit/
 ├── enforce.ts            # Limit enforcement (new)
 ├── queue.ts              # Queue management (new)
 ├── notify.ts             # Full server notification (new)
@@ -44,7 +44,7 @@ Player limit must compile. Queue must work.
 
 ## Production caller chain
 
-Entry: `src/server/playerlimit/enforce.ts`. Used by server management.
+Entry: `src/game/server/playerlimit/enforce.ts`. Used by server management.
 
 ## Cross-repo seams
 

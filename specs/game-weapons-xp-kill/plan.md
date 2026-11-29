@@ -27,7 +27,7 @@ Kill XP system manages XP rewards for weapon kills. The system handles XP award 
 ## Project Structure
 
 ```
-src/weapons/kill-xp/
+src/game/weapons/kill-xp/
 ├── award.ts            # XP awarding (new)
 ├── display.ts          # XP display (new)
 ├── accumulate.ts       # XP accumulation (new)
@@ -44,7 +44,7 @@ Kill XP must compile. Awards must be accurate.
 
 ## Production caller chain
 
-Entry: `src/weapons/kill-xp/award.ts`. Used by weapons.
+Entry: `src/game/weapons/kill-xp/award.ts`. Used by weapons.
 
 ## Cross-repo seams
 

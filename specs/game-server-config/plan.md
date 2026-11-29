@@ -27,7 +27,7 @@ Server config system manages server configuration. The system handles configurat
 ## Project Structure
 
 ```
-src/server/config/
+src/game/server/config/
 ├── load.ts               # Config loading (new)
 ├── validate.ts           # Config validation (new)
 ├── default.ts            # Defaults (new)
@@ -45,7 +45,7 @@ Config must compile. Validation must be thorough.
 
 ## Production caller chain
 
-Entry: `src/server/config/load.ts`. Used by server hosting.
+Entry: `src/game/server/config/load.ts`. Used by server hosting.
 
 ## Cross-repo seams
 

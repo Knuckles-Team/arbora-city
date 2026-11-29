@@ -27,7 +27,7 @@ Auto backup system manages automatic save backups. The system handles backup cre
 ## Project Structure
 
 ```
-src/save/autobackup/
+src/game/save/autobackup/
 ├── create.ts             # Backup creation (new)
 ├── schedule.ts           # Backup scheduling (new)
 ├── retain.ts             # Retention policy (new)
@@ -44,7 +44,7 @@ Auto backup must compile. Scheduling must work.
 
 ## Production caller chain
 
-Entry: `src/save/autobackup/create.ts`. Used by save/load.
+Entry: `src/game/save/autobackup/create.ts`. Used by save/load.
 
 ## Cross-repo seams
 

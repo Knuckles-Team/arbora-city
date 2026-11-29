@@ -27,7 +27,7 @@ Lobby creation system manages lobby setup. The system handles lobby creation, lo
 ## Project Structure
 
 ```
-src/lobby/create/
+src/game/lobby/create/
 ├── create.ts             # Creation (new)
 ├── name.ts               # Name setting (new)
 ├── limit.ts              # Player limit (new)
@@ -47,7 +47,7 @@ Creation must compile. Code must be unique.
 
 ## Production caller chain
 
-Entry: `src/lobby/create/create.ts`. Used by lobby system.
+Entry: `src/game/lobby/create/create.ts`. Used by lobby system.
 
 ## Cross-repo seams
 

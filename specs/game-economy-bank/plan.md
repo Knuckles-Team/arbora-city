@@ -27,7 +27,7 @@ Bank system manages player bank accounts. The system handles bank account creati
 ## Project Structure
 
 ```
-src/economy/bank/
+src/game/economy/bank/
 ├── create.ts             # Account creation (new)
 ├── deposit.ts            # Depositing (new)
 ├── withdraw.ts           # Withdrawal (new)
@@ -45,7 +45,7 @@ Bank must compile. Balance must be accurate.
 
 ## Production caller chain
 
-Entry: `src/economy/bank/create.ts`. Used by economy shops.
+Entry: `src/game/economy/bank/create.ts`. Used by economy shops.
 
 ## Cross-repo seams
 

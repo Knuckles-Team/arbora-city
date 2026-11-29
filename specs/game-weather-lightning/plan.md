@@ -27,7 +27,7 @@ Lightning system manages lightning strikes during storms. The system handles lig
 ## Project Structure
 
 ```
-src/weather/lightning/
+src/game/weather/lightning/
 ├── strike.ts             # Lightning generation (new)
 ├── thunder.ts            # Thunder sound (new)
 ├── flash.ts              # Sky flash (new)
@@ -47,7 +47,7 @@ Lightning must compile. Visual effects must be fast.
 
 ## Production caller chain
 
-Entry: `src/weather/lightning/strike.ts`. Called from weather system.
+Entry: `src/game/weather/lightning/strike.ts`. Called from weather system.
 
 ## Cross-repo seams
 

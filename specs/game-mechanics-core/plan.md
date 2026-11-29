@@ -27,7 +27,7 @@ Core game mechanics define the fundamental rules and state management. The syste
 ## Project Structure
 
 ```
-src/mechanics/
+src/game/mechanics/
 ├── state.ts              # Game state (new)
 ├── update.ts             # Game update (new)
 ├── pause.ts              # Game pause (new)
@@ -49,7 +49,7 @@ Core mechanics must compile. Game state must be serializable.
 
 ## Production caller chain
 
-Entry: `src/mechanics/state.ts`. Called from main game loop.
+Entry: `src/game/mechanics/state.ts`. Called from main game loop.
 
 ## Cross-repo seams
 

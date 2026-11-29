@@ -27,7 +27,7 @@ MOTD system manages the message of the day. The system handles MOTD display to c
 ## Project Structure
 
 ```
-src/server/motd/
+src/game/server/motd/
 ├── display.ts            # MOTD display (new)
 ├── persist.ts            # MOTD persistence (new)
 ├── rotate.ts             # MOTD rotation (new)
@@ -44,7 +44,7 @@ MOTD must compile. Persistence must work.
 
 ## Production caller chain
 
-Entry: `src/server/motd/display.ts`. Used by server management.
+Entry: `src/game/server/motd/display.ts`. Used by server management.
 
 ## Cross-repo seams
 

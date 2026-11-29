@@ -27,7 +27,7 @@ Street light system manages street lighting. The system handles street light pla
 ## Project Structure
 
 ```
-src/city/streetlights/
+src/game/city/streetlights/
 ├── place.ts              # Street light placement (new)
 ├── define.ts             # Light type definition (new)
 ├── toggle.ts             # Light toggle (new)
@@ -46,7 +46,7 @@ Street lights must compile. Toggling must work.
 
 ## Production caller chain
 
-Entry: `src/city/streetlights/place.ts`. Used by city roads.
+Entry: `src/game/city/streetlights/place.ts`. Used by city roads.
 
 ## Cross-repo seams
 

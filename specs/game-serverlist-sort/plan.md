@@ -27,7 +27,7 @@ Server list sort system manages server list sorting. The system handles sort opt
 ## Project Structure
 
 ```
-src/serverlist/sort/
+src/game/serverlist/sort/
 ├── playercount.ts        # Player count sort (new)
 ├── ping.ts               # Ping sort (new)
 ├── rating.ts             # Rating sort (new)
@@ -46,7 +46,7 @@ Sort must compile. Results must be correct.
 
 ## Production caller chain
 
-Entry: `src/serverlist/sort/playercount.ts`. Used by server list.
+Entry: `src/game/serverlist/sort/playercount.ts`. Used by server list.
 
 ## Cross-repo seams
 

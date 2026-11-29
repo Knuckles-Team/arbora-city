@@ -27,7 +27,7 @@ MCP gameplay exposes all FPS controls—movement, shooting, camera, crouch, jump
 ## Project Structure
 
 ```
-src/mcp/gameplay/
+src/game/mcp/gameplay/
 ├── movement.ts         # WASD movement tool (new)
 ├── shooting.ts         # Weapon fire tool (new)
 ├── camera.ts           # Camera control tool (new)
@@ -45,7 +45,7 @@ Gameplay MCP must compile. Tool registration and execution must work.
 
 ## Production caller chain
 
-Entry: `src/mcp/gameplay/movement.ts`. Used by mcp-multiplexer and mcp-webmcp.
+Entry: `src/game/mcp/gameplay/movement.ts`. Used by mcp-multiplexer and mcp-webmcp.
 
 ## Cross-repo seams
 

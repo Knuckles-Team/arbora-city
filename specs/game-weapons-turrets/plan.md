@@ -27,7 +27,7 @@ Turret system manages turret-type weapons. The system handles turret types, turr
 ## Project Structure
 
 ```
-src/weapons/turrets/
+src/game/weapons/turrets/
 ├── deploy.ts             # Deployment (new)
 ├── aim.ts                # Aiming (new)
 ├── fire.ts               # Firing (new)
@@ -46,7 +46,7 @@ Turrets must compile. Aiming must work.
 
 ## Production caller chain
 
-Entry: `src/weapons/turrets/deploy.ts`. Used by weapons system.
+Entry: `src/game/weapons/turrets/deploy.ts`. Used by weapons system.
 
 ## Cross-repo seams
 

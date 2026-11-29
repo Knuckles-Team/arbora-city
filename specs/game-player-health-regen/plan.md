@@ -27,7 +27,7 @@ Health regeneration system manages healing over time. The system handles health 
 ## Project Structure
 
 ```
-src/player/health-regen/
+src/game/player/health-regen/
 ├── rate.ts               # Regen rate (new)
 ├── start.ts              # Starting (new)
 ├── pause.ts              # Pausing (new)
@@ -45,7 +45,7 @@ Health regen must compile. Rate must be accurate.
 
 ## Production caller chain
 
-Entry: `src/player/health-regen/rate.ts`. Used by mechanics.
+Entry: `src/game/player/health-regen/rate.ts`. Used by mechanics.
 
 ## Cross-repo seams
 

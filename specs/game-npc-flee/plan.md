@@ -27,7 +27,7 @@ Flee system manages NPC fleeing behavior. The system handles flee trigger condit
 ## Project Structure
 
 ```
-src/npc/flee/
+src/game/npc/flee/
 ├── trigger.ts            # Flee trigger (new)
 ├── path.ts               # Flee path (new)
 ├── destination.ts        # Flee destination (new)
@@ -45,7 +45,7 @@ NPC flee must compile. Pathfinding must work.
 
 ## Production caller chain
 
-Entry: `src/npc/flee/trigger.ts`. Used by NPC AI.
+Entry: `src/game/npc/flee/trigger.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

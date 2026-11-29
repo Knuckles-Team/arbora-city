@@ -27,7 +27,7 @@ Voice activation system manages push-to-talk and voice-activated transmission. T
 ## Project Structure
 
 ```
-src/networking/voice-activation/
+src/game/networking/voice-activation/
 ├── type.ts               # Activation type (new)
 ├── threshold.ts          # Sensitivity threshold (new)
 ├── toggle.ts             # Toggle activation (new)
@@ -44,7 +44,7 @@ Voice activation must compile. Sensitivity must work.
 
 ## Production caller chain
 
-Entry: `src/networking/voice-activation/type.ts`. Used by voice chat.
+Entry: `src/game/networking/voice-activation/type.ts`. Used by voice chat.
 
 ## Cross-repo seams
 

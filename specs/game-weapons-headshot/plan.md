@@ -27,7 +27,7 @@ Headshot system manages headshot detection and effects. The system handles heads
 ## Project Structure
 
 ```
-src/weapons/headshot/
+src/game/weapons/headshot/
 ├── detect.ts           # Headshot detection (new)
 ├── multiplier.ts       # Damage multiplier (new)
 ├── marker.ts           # Headshot marker (new)
@@ -44,7 +44,7 @@ Headshot must compile. Detection must work.
 
 ## Production caller chain
 
-Entry: `src/weapons/headshot/detect.ts`. Used by damage.
+Entry: `src/game/weapons/headshot/detect.ts`. Used by damage.
 
 ## Cross-repo seams
 

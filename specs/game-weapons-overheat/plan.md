@@ -27,7 +27,7 @@ Overheat system manages weapon temperature. The system handles heat generation p
 ## Project Structure
 
 ```
-src/weapons/overheat/
+src/game/weapons/overheat/
 ├── increase.ts           # Heat increase (new)
 ├── decrease.ts           # Heat decrease (new)
 ├── gauge.ts              # Heat gauge (new)
@@ -46,7 +46,7 @@ Overheat must compile. Heat gauge must be accurate.
 
 ## Production caller chain
 
-Entry: `src/weapons/overheat/increase.ts`. Used by weapon damage.
+Entry: `src/game/weapons/overheat/increase.ts`. Used by weapon damage.
 
 ## Cross-repo seams
 

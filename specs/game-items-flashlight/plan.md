@@ -27,7 +27,7 @@ Flashlight system manages the flashlight item. The system handles flashlight tog
 ## Project Structure
 
 ```
-src/items/flashlight/
+src/game/items/flashlight/
 ├── toggle.ts             # Flashlight toggle (new)
 ├── light.ts              # Flashlight light (new)
 ├── drain.ts              # Battery drain (new)
@@ -45,7 +45,7 @@ Flashlight must compile. Light must be effective.
 
 ## Production caller chain
 
-Entry: `src/items/flashlight/toggle.ts`. Used by player inventory.
+Entry: `src/game/items/flashlight/toggle.ts`. Used by player inventory.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Checkpoint system manages game checkpoints. The system handles checkpoint creati
 ## Project Structure
 
 ```
-src/save/checkpoints/
+src/game/save/checkpoints/
 ├── create.ts             # Creation (new)
 ├── load.ts               # Loading (new)
 ├── marker.ts             # Map marker (new)
@@ -45,7 +45,7 @@ Checkpoints must compile. Loading must work.
 
 ## Production caller chain
 
-Entry: `src/save/checkpoints/create.ts`. Used by save/load.
+Entry: `src/game/save/checkpoints/create.ts`. Used by save/load.
 
 ## Cross-repo seams
 

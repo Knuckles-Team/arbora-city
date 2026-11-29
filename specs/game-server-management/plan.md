@@ -27,7 +27,7 @@ Server management provides administrative tools including a control panel, serve
 ## Project Structure
 
 ```
-src/server/management/
+src/game/server/management/
 ├── auth.ts                 # Admin auth (new)
 ├── server-list.ts          # Server list (new)
 ├── commands.ts             # Commands (new)
@@ -51,7 +51,7 @@ Admin management must compile. Commands must be validated before execution.
 
 ## Production caller chain
 
-Entry: `src/server/management/auth.ts`. Called from admin panel UI.
+Entry: `src/game/server/management/auth.ts`. Called from admin panel UI.
 
 ## Cross-repo seams
 

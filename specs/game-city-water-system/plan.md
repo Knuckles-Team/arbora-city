@@ -27,7 +27,7 @@ Water system manages water bodies in the city. The system handles river generati
 ## Project Structure
 
 ```
-src/city/water/
+src/game/city/water/
 ├── river.ts              # River generation (new)
 ├── lake.ts               # Lake placement (new)
 ├── flow.ts               # Water flow (new)
@@ -46,7 +46,7 @@ Water must compile. Flow must be smooth.
 
 ## Production caller chain
 
-Entry: `src/city/water/river.ts`. Used by city tilemap.
+Entry: `src/game/city/water/river.ts`. Used by city tilemap.
 
 ## Cross-repo seams
 

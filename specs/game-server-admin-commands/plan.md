@@ -27,7 +27,7 @@ Admin commands system manages server administration. The system handles admin co
 ## Project Structure
 
 ```
-src/server/admin-commands/
+src/game/server/admin-commands/
 ├── define.ts             # Command definition (new)
 ├── check.ts              # Permission check (new)
 ├── execute.ts            # Command execution (new)
@@ -45,7 +45,7 @@ Commands must compile. Permissions must be enforced.
 
 ## Production caller chain
 
-Entry: `src/server/admin-commands/define.ts`. Used by server management.
+Entry: `src/game/server/admin-commands/define.ts`. Used by server management.
 
 ## Cross-repo seams
 

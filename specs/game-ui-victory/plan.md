@@ -27,7 +27,7 @@ Victory screen system manages end-of-match UI. The system handles victory screen
 ## Project Structure
 
 ```
-src/ui/victory/
+src/game/ui/victory/
 ├── show.ts               # Showing (new)
 ├── results.ts            # Match results (new)
 ├── player-stats.ts       # Player stats (new)
@@ -46,7 +46,7 @@ Victory screen must compile. Options must work.
 
 ## Production caller chain
 
-Entry: `src/ui/victory/show.ts`. Used by UI system.
+Entry: `src/game/ui/victory/show.ts`. Used by UI system.
 
 ## Cross-repo seams
 

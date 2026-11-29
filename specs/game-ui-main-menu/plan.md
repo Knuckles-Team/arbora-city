@@ -27,7 +27,7 @@ Main menu system manages the main menu. The system handles menu navigation, menu
 ## Project Structure
 
 ```
-src/ui/main-menu/
+src/game/ui/main-menu/
 ├── show.ts               # Showing (new)
 ├── navigate.ts           # Navigation (new)
 ├── click.ts              # Click handling (new)
@@ -47,7 +47,7 @@ UI must compile. Navigation must be smooth.
 
 ## Production caller chain
 
-Entry: `src/ui/main-menu/show.ts`. Used by UI system.
+Entry: `src/game/ui/main-menu/show.ts`. Used by UI system.
 
 ## Cross-repo seams
 

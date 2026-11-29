@@ -27,7 +27,7 @@ Routine system manages NPC daily routines. The system handles routine definition
 ## Project Structure
 
 ```
-src/npc/routines/
+src/game/npc/routines/
 ├── define.ts             # Routine definition (new)
 ├── execute.ts            # Routine execution (new)
 ├── schedule.ts           # Time scheduling (new)
@@ -46,7 +46,7 @@ Routines must compile. Execution must work.
 
 ## Production caller chain
 
-Entry: `src/npc/routines/define.ts`. Used by NPC AI.
+Entry: `src/game/npc/routines/define.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

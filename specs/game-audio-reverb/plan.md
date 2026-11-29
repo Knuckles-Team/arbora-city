@@ -27,7 +27,7 @@ Reverb system manages acoustic reverb. The system handles reverb type definition
 ## Project Structure
 
 ```
-src/audio/reverb/
+src/game/audio/reverb/
 ├── define.ts             # Reverb definition (new)
 ├── apply.ts              # Reverb application (new)
 ├── decay.ts              # Decay adjustment (new)
@@ -47,7 +47,7 @@ Reverb must compile. Transitions must be smooth.
 
 ## Production caller chain
 
-Entry: `src/audio/reverb/define.ts`. Used by audio system.
+Entry: `src/game/audio/reverb/define.ts`. Used by audio system.
 
 ## Cross-repo seams
 

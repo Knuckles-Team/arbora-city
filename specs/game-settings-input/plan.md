@@ -27,7 +27,7 @@ Input settings system manages all input options. The system handles key binding 
 ## Project Structure
 
 ```
-src/settings/input/
+src/game/settings/input/
 ├── configure.ts          # Key binding (new)
 ├── sensitivity.ts        # Mouse sensitivity (new)
 ├── deadzone.ts           # Dead zone (new)
@@ -47,7 +47,7 @@ Settings must compile. Key binds must update immediately.
 
 ## Production caller chain
 
-Entry: `src/settings/input/configure.ts`. Input settings used by settings panel.
+Entry: `src/game/settings/input/configure.ts`. Input settings used by settings panel.
 
 ## Cross-repo seams
 

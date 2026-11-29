@@ -27,7 +27,7 @@ Killfeed system manages the kill feed display. The system handles kill feed entr
 ## Project Structure
 
 ```
-src/hud/killfeed/
+src/game/hud/killfeed/
 ├── create.ts             # Entry creation (new)
 ├── display.ts            # Display (new)
 ├── fade.ts               # Entry fading (new)
@@ -45,7 +45,7 @@ Killfeed must compile. Fading must be smooth.
 
 ## Production caller chain
 
-Entry: `src/hud/killfeed/create.ts`. Used by HUD.
+Entry: `src/game/hud/killfeed/create.ts`. Used by HUD.
 
 ## Cross-repo seams
 

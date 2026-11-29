@@ -27,7 +27,7 @@ Crafting engine executes crafting operations. The system handles craft execution
 ## Project Structure
 
 ```
-src/crafting/engine/
+src/game/crafting/engine/
 ├── start.ts              # Craft start (new)
 ├── progress.ts           # Craft progress (new)
 ├── complete.ts           # Craft completion (new)
@@ -49,7 +49,7 @@ Crafting must compile. State management must be consistent.
 
 ## Production caller chain
 
-Entry: `src/crafting/engine/start.ts`. Called from crafting UI.
+Entry: `src/game/crafting/engine/start.ts`. Called from crafting UI.
 
 ## Cross-repo seams
 

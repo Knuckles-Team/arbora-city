@@ -27,7 +27,7 @@ Level-up system manages level-up rewards. The system handles level-up reward cal
 ## Project Structure
 
 ```
-src/progression/levelup/
+src/game/progression/levelup/
 ├── check.ts              # Level check (new)
 ├── grant.ts              # Reward granting (new)
 ├── bonus.ts              # Bonus application (new)
@@ -46,7 +46,7 @@ Level-up must compile. Rewards must be consistent.
 
 ## Production caller chain
 
-Entry: `src/progression/levelup/check.ts`. Used by progression.
+Entry: `src/game/progression/levelup/check.ts`. Used by progression.
 
 ## Cross-repo seams
 

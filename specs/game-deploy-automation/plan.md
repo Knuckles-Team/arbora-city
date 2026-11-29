@@ -27,7 +27,7 @@ One-click deploy automates the entire server deployment pipeline. A single click
 ## Project Structure
 
 ```
-src/deploy/
+src/game/deploy/
 ├── deploy.ts             # One-click deploy (new)
 ├── build.ts              # Container build (new)
 ├── push.ts               # Registry push (new)
@@ -51,7 +51,7 @@ Deploy automation must compile. One-click deploy must work end-to-end.
 
 ## Production caller chain
 
-Entry: `src/deploy/deploy.ts`. The deploy tool is the operator's interface.
+Entry: `src/game/deploy/deploy.ts`. The deploy tool is the operator's interface.
 
 ## Cross-repo seams
 

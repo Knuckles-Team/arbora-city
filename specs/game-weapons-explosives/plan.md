@@ -27,7 +27,7 @@ Explosive system manages grenades, rocket launchers, and other explosive weapons
 ## Project Structure
 
 ```
-src/weapons/explosives/
+src/game/weapons/explosives/
 ├── hand.ts               # Hand grenade (new)
 ├── frag.ts               # Frag grenade (new)
 ├── rocket.ts             # Rocket launch (new)
@@ -49,7 +49,7 @@ Explosives must compile. Blast damage must be area-based.
 
 ## Production caller chain
 
-Entry: `src/weapons/explosives/frag.ts`. Weapon definitions used by FPS shooting.
+Entry: `src/game/weapons/explosives/frag.ts`. Weapon definitions used by FPS shooting.
 
 ## Cross-repo seams
 

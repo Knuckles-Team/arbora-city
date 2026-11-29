@@ -27,7 +27,7 @@ Item animation system manages item use animations. The system handles use animat
 ## Project Structure
 
 ```
-src/items/use-anim/
+src/game/items/use-anim/
 ├── define.ts           # Animation definition (new)
 ├── trigger.ts          # Animation trigger (new)
 ├── cancel.ts           # Animation cancel (new)
@@ -44,7 +44,7 @@ Item animation must compile. Trigger must work.
 
 ## Production caller chain
 
-Entry: `src/items/use-anim/define.ts`. Used by items.
+Entry: `src/game/items/use-anim/define.ts`. Used by items.
 
 ## Cross-repo seams
 

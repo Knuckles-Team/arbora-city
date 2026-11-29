@@ -27,7 +27,7 @@ Modding API system manages the modding interface. The system handles mod API hoo
 ## Project Structure
 
 ```
-src/modding/api/
+src/game/modding/api/
 ├── hooks.ts              # API hooks (new)
 ├── execute.ts            # Code execution (new)
 ├── access.ts             # Data access (new)
@@ -45,7 +45,7 @@ API must compile. Hooks must be secure.
 
 ## Production caller chain
 
-Entry: `src/modding/api/hooks.ts`. Used by modding.
+Entry: `src/game/modding/api/hooks.ts`. Used by modding.
 
 ## Cross-repo seams
 

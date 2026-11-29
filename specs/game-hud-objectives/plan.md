@@ -27,7 +27,7 @@ Objective display system manages mission objective text and progress. The system
 ## Project Structure
 
 ```
-src/hud/objectives/
+src/game/hud/objectives/
 ├── text.ts               # Objective text (new)
 ├── progress.ts           # Progress bar (new)
 ├── icon.ts               # Objective icon (new)
@@ -46,7 +46,7 @@ Objectives must compile. Display must be clear.
 
 ## Production caller chain
 
-Entry: `src/hud/objectives/text.ts`. Used by HUD.
+Entry: `src/game/hud/objectives/text.ts`. Used by HUD.
 
 ## Cross-repo seams
 

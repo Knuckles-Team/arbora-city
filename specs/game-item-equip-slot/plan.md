@@ -27,7 +27,7 @@ Equip slot system manages item equipment slots. The system handles slot assignme
 ## Project Structure
 
 ```
-src/items/equip-slot/
+src/game/items/equip-slot/
 ├── assign.ts           # Slot assignment (new)
 ├── switch.ts           # Slot switching (new)
 ├── validate.ts         # Slot validation (new)
@@ -44,7 +44,7 @@ Equip slot must compile. Validation must work.
 
 ## Production caller chain
 
-Entry: `src/items/equip-slot/assign.ts`. Used by items.
+Entry: `src/game/items/equip-slot/assign.ts`. Used by items.
 
 ## Cross-repo seams
 

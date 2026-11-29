@@ -27,7 +27,7 @@ Scoreboard system manages the scoreboard UI. The system handles scoreboard displ
 ## Project Structure
 
 ```
-src/hud/scoreboard/
+src/game/hud/scoreboard/
 ├── toggle.ts             # Scoreboard toggle (new)
 ├── stats.ts              # Player stats (new)
 ├── sort.ts               # Sorting (new)
@@ -45,7 +45,7 @@ Scoreboard must compile. Display must be clear.
 
 ## Production caller chain
 
-Entry: `src/hud/scoreboard/toggle.ts`. Used by HUD.
+Entry: `src/game/hud/scoreboard/toggle.ts`. Used by HUD.
 
 ## Cross-repo seams
 

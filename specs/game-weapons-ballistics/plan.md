@@ -27,7 +27,7 @@ Ballistics system handles bullet physics for all weapon types. The system handle
 ## Project Structure
 
 ```
-src/weapons/ballistics/
+src/game/weapons/ballistics/
 ├── trajectory.ts         # Trajectory calculation (new)
 ├── drop.ts               # Bullet drop (new)
 ├── falloff.ts            # Damage falloff (new)
@@ -49,7 +49,7 @@ Ballistics must compile. Calculations must be fast.
 
 ## Production caller chain
 
-Entry: `src/weapons/ballistics/trajectory.ts`. Called by FPS shooting.
+Entry: `src/game/weapons/ballistics/trajectory.ts`. Called by FPS shooting.
 
 ## Cross-repo seams
 

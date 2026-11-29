@@ -27,7 +27,7 @@ Health system manages all health-related items. The system handles health pack t
 ## Project Structure
 
 ```
-src/items/health/
+src/game/items/health/
 ├── define.ts             # Health definition (new)
 ├── use.ts                # Health usage (new)
 ├── regen.ts              # Health regen (new)
@@ -46,7 +46,7 @@ Health must compile. Regeneration must be smooth.
 
 ## Production caller chain
 
-Entry: `src/items/health/define.ts`. Used by player stats.
+Entry: `src/game/items/health/define.ts`. Used by player stats.
 
 ## Cross-repo seams
 

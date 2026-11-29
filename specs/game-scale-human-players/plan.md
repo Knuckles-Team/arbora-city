@@ -27,7 +27,7 @@ Human player system manages 512 concurrent human players per game instance. The 
 ## Project Structure
 
 ```
-src/scale/human-players/
+src/game/scale/human-players/
 ├── connect.ts            # Human connection (new)
 ├── spawn.ts              # Human spawn (new)
 ├── sync.ts               # Position sync (new)
@@ -53,7 +53,7 @@ Human players must compile. Sync must be efficient for 512 players.
 
 ## Production caller chain
 
-Entry: `src/scale/human-players/connect.ts`. Player manager handles connections.
+Entry: `src/game/scale/human-players/connect.ts`. Player manager handles connections.
 
 ## Cross-repo seams
 

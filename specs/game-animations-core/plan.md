@@ -27,7 +27,7 @@ Animation system manages all character animations. The system handles animation 
 ## Project Structure
 
 ```
-src/animations/core/
+src/game/animations/core/
 ├── play.ts               # Animation play (new)
 ├── stop.ts               # Animation stop (new)
 ├── blend.ts              # Animation blend (new)
@@ -49,7 +49,7 @@ Animations must compile. Transitions must be smooth.
 
 ## Production caller chain
 
-Entry: `src/animations/core/play.ts`. Called from character controller.
+Entry: `src/game/animations/core/play.ts`. Called from character controller.
 
 ## Cross-repo seams
 

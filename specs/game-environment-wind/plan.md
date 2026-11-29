@@ -27,7 +27,7 @@ Wind system manages environmental wind. The system handles wind strength simulat
 ## Project Structure
 
 ```
-src/environment/wind/
+src/game/environment/wind/
 ├── strength.ts           # Wind strength (new)
 ├── visuals.ts            # Visual effects (new)
 ├── audio.ts              # Wind audio (new)
@@ -45,7 +45,7 @@ Wind must compile. Effects must be smooth.
 
 ## Production caller chain
 
-Entry: `src/environment/wind/strength.ts`. Used by environment.
+Entry: `src/game/environment/wind/strength.ts`. Used by environment.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Match timer system manages game timing. The system handles match timer start, ti
 ## Project Structure
 
 ```
-src/gamemode/timer/
+src/game/gamemode/timer/
 ├── start.ts              # Timer start (new)
 ├── display.ts            # Timer display (new)
 ├── event.ts              # Time-based event (new)
@@ -45,7 +45,7 @@ Timer must compile. Display must be accurate.
 
 ## Production caller chain
 
-Entry: `src/gamemode/timer/start.ts`. Used by mechanics.
+Entry: `src/game/gamemode/timer/start.ts`. Used by mechanics.
 
 ## Cross-repo seams
 

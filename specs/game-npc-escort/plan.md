@@ -27,7 +27,7 @@ Escort system manages NPC escort behavior. The system handles escort pathfinding
 ## Project Structure
 
 ```
-src/npc/escort/
+src/game/npc/escort/
 ├── assign.ts             # Assignment (new)
 ├── follow.ts             # Following (new)
 ├── path.ts               # Pathfinding (new)
@@ -46,7 +46,7 @@ Escort must compile. Following must work.
 
 ## Production caller chain
 
-Entry: `src/npc/escort/assign.ts`. Used by NPC AI.
+Entry: `src/game/npc/escort/assign.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

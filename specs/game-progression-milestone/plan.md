@@ -27,7 +27,7 @@ Milestone system manages player achievement milestones. The system handles miles
 ## Project Structure
 
 ```
-src/progression/milestone/
+src/game/progression/milestone/
 ├── define.ts             # Milestone definition (new)
 ├── track.ts              # Progress tracking (new)
 ├── grant.ts              # Reward granting (new)
@@ -45,7 +45,7 @@ Milestone must compile. Tracking must work.
 
 ## Production caller chain
 
-Entry: `src/progression/milestone/define.ts`. Used by milestones.
+Entry: `src/game/progression/milestone/define.ts`. Used by milestones.
 
 ## Cross-repo seams
 

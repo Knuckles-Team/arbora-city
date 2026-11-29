@@ -27,7 +27,7 @@ Pistol system manages all pistol-type weapons. The system handles pistol damage,
 ## Project Structure
 
 ```
-src/weapons/pistols/
+src/game/weapons/pistols/
 ├── define.ts             # Pistol definition (new)
 ├── switch.ts             # Pistol switch (new)
 ├── fire.ts               # Pistol fire (new)
@@ -46,7 +46,7 @@ Pistols must compile. Ballistics must be deterministic.
 
 ## Production caller chain
 
-Entry: `src/weapons/pistols/define.ts`. Weapon definitions used by FPS shooting.
+Entry: `src/game/weapons/pistols/define.ts`. Weapon definitions used by FPS shooting.
 
 ## Cross-repo seams
 

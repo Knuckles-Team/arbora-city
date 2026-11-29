@@ -27,7 +27,7 @@ Vote kick system manages player vote kicks. The system handles vote kick initiat
 ## Project Structure
 
 ```
-src/gamemode/vote-kick/
+src/game/gamemode/vote-kick/
 ├── initiate.ts           # Vote initiation (new)
 ├── display.ts            # Vote display (new)
 ├── resolve.ts            # Vote resolution (new)
@@ -44,7 +44,7 @@ Vote kick must compile. Results must be accurate.
 
 ## Production caller chain
 
-Entry: `src/gamemode/vote-kick/initiate.ts`. Used by voting.
+Entry: `src/game/gamemode/vote-kick/initiate.ts`. Used by voting.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Choice system manages dialogue choices. The system handles choice types (dialogu
 ## Project Structure
 
 ```
-src/dialogue/choices/
+src/game/dialogue/choices/
 ├── define.ts             # Choice definition (new)
 ├── show.ts               # Available choices (new)
 ├── evaluate.ts           # Condition evaluation (new)
@@ -49,7 +49,7 @@ Choices must compile. Conditions must be evaluated correctly.
 
 ## Production caller chain
 
-Entry: `src/dialogue/choices/define.ts`. Choice definitions used by dialogue system.
+Entry: `src/game/dialogue/choices/define.ts`. Choice definitions used by dialogue system.
 
 ## Cross-repo seams
 

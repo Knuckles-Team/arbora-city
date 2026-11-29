@@ -27,7 +27,7 @@ Daily progression system manages daily content. The system handles daily challen
 ## Project Structure
 
 ```
-src/progression/daily/
+src/game/progression/daily/
 ├── generate.ts           # Generation (new)
 ├── track.ts              # Tracking (new)
 ├── complete.ts           # Completion (new)
@@ -47,7 +47,7 @@ Daily must compile. Challenges must be fresh.
 
 ## Production caller chain
 
-Entry: `src/progression/daily/generate.ts`. Used by progression.
+Entry: `src/game/progression/daily/generate.ts`. Used by progression.
 
 ## Cross-repo seams
 

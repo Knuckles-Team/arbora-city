@@ -27,7 +27,7 @@ King of the hill mode implements KOTH gameplay. The system handles hill spawn, c
 ## Project Structure
 
 ```
-src/modes/king-of-hill/
+src/game/modes/king-of-hill/
 ├── start.ts              # KOTH start (new)
 ├── hill.ts               # Hill definition (new)
 ├── capture.ts            # Hill capture (new)
@@ -48,7 +48,7 @@ KOTH must compile. Capture must work.
 
 ## Production caller chain
 
-Entry: `src/modes/king-of-hill/start.ts`. KOTH mode used by multiplayer.
+Entry: `src/game/modes/king-of-hill/start.ts`. KOTH mode used by multiplayer.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ Damage indicator system manages damage feedback on the HUD. The system handles d
 ## Project Structure
 
 ```
-src/hud/damage-indicator/
+src/game/hud/damage-indicator/
 ├── flash.ts              # Damage flash (new)
 ├── direction.ts          # Direction indicator (new)
 ├── health.ts             # Health bar update (new)
@@ -45,7 +45,7 @@ Damage indicator must compile. Flash must be smooth.
 
 ## Production caller chain
 
-Entry: `src/hud/damage-indicator/flash.ts`. Used by HUD.
+Entry: `src/game/hud/damage-indicator/flash.ts`. Used by HUD.
 
 ## Cross-repo seams
 

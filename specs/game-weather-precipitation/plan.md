@@ -27,7 +27,7 @@ Precipitation system manages rain and snow particle effects. The system handles 
 ## Project Structure
 
 ```
-src/weather/precipitation/
+src/game/weather/precipitation/
 ├── rain-particles.ts     # Rain generation (new)
 ├── snow-particles.ts     # Snow generation (new)
 ├── physics.ts            # Particle physics (new)
@@ -49,7 +49,7 @@ Precipitation must compile. Rendering must be performant.
 
 ## Production caller chain
 
-Entry: `src/weather/precipitation/rain-particles.ts`. Called from weather system.
+Entry: `src/game/weather/precipitation/rain-particles.ts`. Called from weather system.
 
 ## Cross-repo seams
 

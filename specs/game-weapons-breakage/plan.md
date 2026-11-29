@@ -27,7 +27,7 @@ Breakage system handles weapon destruction when durability reaches zero. The sys
 ## Project Structure
 
 ```
-src/weapons/breakage/
+src/game/weapons/breakage/
 ├── trigger.ts            # Breakage trigger (new)
 ├── replace.ts            # Replacement (new)
 ├── repair.ts             # Repair (new)
@@ -44,7 +44,7 @@ Breakage must compile. Replacement must work.
 
 ## Production caller chain
 
-Entry: `src/weapons/breakage/trigger.ts`. Used by durability.
+Entry: `src/game/weapons/breakage/trigger.ts`. Used by durability.
 
 ## Cross-repo seams
 

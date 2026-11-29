@@ -27,7 +27,7 @@ Gossip system manages NPC social gossip. The system handles gossip generation ba
 ## Project Structure
 
 ```
-src/npc/gossip/
+src/game/npc/gossip/
 ├── generate.ts           # Gossip generation (new)
 ├── distribute.ts         # Gossip distribution (new)
 ├── reputation.ts         # Reputation modification (new)
@@ -45,7 +45,7 @@ Gossip must compile. Distribution must work.
 
 ## Production caller chain
 
-Entry: `src/npc/gossip/generate.ts`. Used by NPC AI.
+Entry: `src/game/npc/gossip/generate.ts`. Used by NPC AI.
 
 ## Cross-repo seams
 

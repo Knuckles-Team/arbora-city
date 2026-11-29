@@ -27,7 +27,7 @@ Rank display system manages player rank visualization. The system handles rank b
 ## Project Structure
 
 ```
-src/progression/rank-display/
+src/game/progression/rank-display/
 ├── badge.ts              # Rank badge (new)
 ├── progress.ts           # Rank progress (new)
 ├── name.ts               # Rank name (new)
@@ -44,7 +44,7 @@ Rank display must compile. Rendering must be smooth.
 
 ## Production caller chain
 
-Entry: `src/progression/rank-display/badge.ts`. Used by rank tiers.
+Entry: `src/game/progression/rank-display/badge.ts`. Used by rank tiers.
 
 ## Cross-repo seams
 

@@ -27,7 +27,7 @@ DOF system manages depth of field post-processing. The system handles blur based
 ## Project Structure
 
 ```
-src/rendering/depth-focus/
+src/game/rendering/depth-focus/
 ├── focal.ts              # Focal distance (new)
 ├── aperture.ts           # Aperture setting (new)
 ├── blur.ts               # Depth blur (new)
@@ -44,7 +44,7 @@ DOF must compile. Blurring must be smooth.
 
 ## Production caller chain
 
-Entry: `src/rendering/depth-focus/focal.ts`. Used by rendering FX.
+Entry: `src/game/rendering/depth-focus/focal.ts`. Used by rendering FX.
 
 ## Cross-repo seams
 

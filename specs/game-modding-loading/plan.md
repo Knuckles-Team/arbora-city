@@ -27,7 +27,7 @@ Mod loading system manages mod file loading. The system handles mod file discove
 ## Project Structure
 
 ```
-src/modding/loading/
+src/game/modding/loading/
 ├── discover.ts           # Mod discovery (new)
 ├── resolve.ts            # Dependency resolution (new)
 ├── order.ts              # Load ordering (new)
@@ -45,7 +45,7 @@ Mod loading must compile. Dependencies must resolve.
 
 ## Production caller chain
 
-Entry: `src/modding/loading/discover.ts`. Used by modding.
+Entry: `src/game/modding/loading/discover.ts`. Used by modding.
 
 ## Cross-repo seams
 

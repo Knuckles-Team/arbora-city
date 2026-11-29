@@ -27,7 +27,7 @@ Mission system manages game missions. The system handles mission creation, objec
 ## Project Structure
 
 ```
-src/missions/
+src/game/missions/
 ├── create.ts             # Mission creation (new)
 ├── accept.ts             # Mission acceptance (new)
 ├── track.ts              # Objective tracking (new)
@@ -49,7 +49,7 @@ Missions must compile. Objectives must be checkable.
 
 ## Production caller chain
 
-Entry: `src/missions/create.ts`. Called from mission UI.
+Entry: `src/game/missions/create.ts`. Called from mission UI.
 
 ## Cross-repo seams
 
