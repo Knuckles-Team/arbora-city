@@ -11,6 +11,7 @@ Consumer: arbora-city CITY-MAPPING-R002
 Provider: arbora ARBORA-DEPLOY-R019
 Provider: arbora ARBORA-FLEET-R085
 Provider: arbora ARBORA-RELEASE-R003
+Provider: arbora ARBORA-OPS-R977
 Consumer: arbora-city CITY-MAPPING-R002.10
 Consumer: arbora-city CITY-MAPPING-R002.11
 Consumer: arbora-city CITY-MAPPING-R002.12

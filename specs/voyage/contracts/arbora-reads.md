@@ -21,6 +21,10 @@ Provider: arbora ARBORA-OPS-R022.2.2
 Provider: arbora ARBORA-OPS-R035
 Provider: arbora ARBORA-OPS-R042.4
 Provider: arbora ARBORA-RELEASE-R003.4.1
+Provider: arbora ARBORA-OPS-R964
+Provider: arbora ARBORA-OPS-R974
+Provider: arbora ARBORA-OPS-R975
+Provider: arbora ARBORA-OPS-R976
 Consumer: arbora-city CITY-VOYAGE-R001.1
 Consumer: arbora-city CITY-VOYAGE-R002.1
 Consumer: arbora-city CITY-VOYAGE-R002.2
@@ -36,6 +40,7 @@ Consumer: arbora-city CITY-VOYAGE-R005.3
 Consumer: arbora-city CITY-VOYAGE-R006.1
 Consumer: arbora-city CITY-VOYAGE-R006.3
 Consumer: arbora-city CITY-VOYAGE-R006.4
+Consumer: arbora-city CITY-VOYAGE-R002.4
 
 ## Wire shape
 
@@ -49,7 +54,7 @@ The forms consume the shapes of [the source contract](../../source/contracts/arb
 | `query` | `ok`, `refused`, `error` |
 | `release_gate` | `pending`, `running`, `passed`, `failed`, `waived` |
 
-Unserved reads, each marked in the requirements: tenant provisioning state, the token budget and cost fields of a run, the tenant of an A2A peer, the cited sources and coverage block of a query event.
+Added reads are served by `ARBORA-OPS-R964` (tenant provisioning), `ARBORA-OPS-R974` (run budget and usage), `ARBORA-OPS-R975` (peer tenant) and `ARBORA-OPS-R976` (cited sources and coverage of a query event).
 
 ## Refusal codes
 

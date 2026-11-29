@@ -48,7 +48,7 @@ tests/engine/universe/*.test.ts    (new)
 
 ## Phase 0: Research
 
-Open reads are the clarification markers of `R001.2`, `R002.5`, `R003.1`, `R003.5`, `R003.6`, `R004.1`, `R004.3` and `R004.4`. Each form degrades to a stated unknown state until the owning arbora row serves its read.
+No unknowns. Each read is served by the arbora rows `ARBORA-OPS-R963`, `ARBORA-OPS-R964` and `ARBORA-OPS-R965`.
 
 ## Phase 1: Design
 
@@ -78,4 +78,4 @@ Gates: `pnpm run typecheck`, `pnpm run lint`, `pnpm test`, `pnpm run build`, `pi
 
 ## Cross-repo seams
 
-- `ARBORA-OPS-R961`, `ARBORA-OPS-R024.5`, `ARBORA-FLEET-R088`, `ARBORA-FLEET-R090`, `ARBORA-OPS-R020.6.7`, `ARBORA-OPS-R020.4` and `ARBORA-OPS-R960` provide the data. Contract: [contracts/arbora-reads.md](contracts/arbora-reads.md).
+- `ARBORA-OPS-R961`, `ARBORA-OPS-R963`, `ARBORA-OPS-R964`, `ARBORA-OPS-R965`, `ARBORA-FLEET-R088`, `ARBORA-FLEET-R090`, `ARBORA-OPS-R020.6.7`, `ARBORA-OPS-R020.4` and `ARBORA-OPS-R960` provide the data. Contract: [contracts/arbora-reads.md](contracts/arbora-reads.md).

@@ -13,6 +13,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - **Storage**: N/A: the engine keeps no durable state
 - **Testing**: Vitest suites under `tests/engine/agents/`
 - **Project Type**: library
+- **Target Platform**: Evergreen browsers with WebGL 2 and module workers; embedded web views of desktop hosts
 - **Performance Goals**: `deriveRoster` for 1000 agents in under 10 ms; 200 rigs inside the budget of `CITY-PERF`
 - **Constraints**: no agent or pack name in engine code; the city writes no memory
 - **Scale/Scope**: 21 rows over 12 new source files
@@ -50,7 +51,7 @@ tests/fixtures/arbora/*.json     (new)
 
 ## Phase 0: Research
 
-The Arbora operations were read from the served specifications. Several links are not served yet and stay marked in the rows.
+No unknowns. The Arbora operations were read from the served specifications, and each added field is served by an arbora row cited in the requirements.
 
 ## Phase 1: Design
 

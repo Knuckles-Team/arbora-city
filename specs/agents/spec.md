@@ -62,7 +62,7 @@ A visitor must not take a background pedestrian for a working agent.
 ## Assumptions
 
 - `ARBORA-OPS-R912` serves the agent library and `ARBORA-OPS-R023` serves the task reads.
-- Open points stay marked `[NEEDS CLARIFICATION]` in the rows: the agent-to-pack link, the schedule-to-agent link and state field, the per-agent memory namespace, the per-agent evaluation operation and the task read fields.
+- Every read the rows need is cited by its owning arbora row: the agent pack link, the schedule fields, the task record, the memory namespace and the per-agent evaluation score.
 
 ## Why a new spec
 

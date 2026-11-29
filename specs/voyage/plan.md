@@ -45,7 +45,7 @@ tests/engine/voyage/*.test.ts    (new)
 
 ## Phase 0: Research
 
-Open reads are the clarification markers of `R002.4`, `R003.1`, `R004.2` and `R004.3`. Each form degrades to a stated unknown state.
+No unknowns. Each read is served by `ARBORA-OPS-R964`, `ARBORA-OPS-R974`, `ARBORA-OPS-R975` and `ARBORA-OPS-R976`.
 
 ## Phase 1: Design
 

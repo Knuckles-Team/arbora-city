@@ -10,7 +10,7 @@ Filled before landing from `.specify/templates/checklist-template.md`.
 
 ## Requirement completeness
 
-- [ ] No `[NEEDS CLARIFICATION: ...]` marker remains (rows carry them; each names the missing Arbora operation or field)
+- [x] No `[NEEDS CLARIFICATION: ...]` marker remains
 - [x] Each row is testable and unambiguous
 - [x] Each `SC-` criterion is measurable and technology-agnostic
 - [x] Acceptance scenarios cover each story

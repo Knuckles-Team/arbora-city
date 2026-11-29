@@ -64,7 +64,7 @@ A caller previews a plan, sees the ship on the pad and confirms it.
 
 ## Assumptions
 
-- Arbora serves the reads of `contracts/arbora-reads.md`; an unserved read carries a clarification marker and the form degrades to its stated unknown state.
+- Arbora serves the reads of `contracts/arbora-reads.md`; each row cites the arbora row that serves its read, and a form degrades to its stated unknown state when a read is refused.
 - Bodies (planets, moons, stations) come from `CITY-UNIVERSE`.
 
 ## Why a new spec

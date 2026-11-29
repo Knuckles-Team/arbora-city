@@ -13,6 +13,9 @@ Consumer: arbora-city CITY-UNIVERSE-R003
 Consumer: arbora-city CITY-UNIVERSE-R004
 Provider: arbora ARBORA-DEPLOY-R001
 Provider: arbora ARBORA-OPS-R020.6.8
+Provider: arbora ARBORA-OPS-R963
+Provider: arbora ARBORA-OPS-R964
+Provider: arbora ARBORA-OPS-R965
 Consumer: arbora-city CITY-UNIVERSE-R002.1
 Consumer: arbora-city CITY-UNIVERSE-R002.2
 Consumer: arbora-city CITY-UNIVERSE-R002.3
@@ -24,6 +27,10 @@ Consumer: arbora-city CITY-UNIVERSE-R004.1
 Consumer: arbora-city CITY-UNIVERSE-R004.2
 Consumer: arbora-city CITY-UNIVERSE-R004.3
 Consumer: arbora-city CITY-UNIVERSE-R004.4
+Consumer: arbora-city CITY-UNIVERSE-R002.5
+Consumer: arbora-city CITY-UNIVERSE-R003.2
+Consumer: arbora-city CITY-UNIVERSE-R003.3
+Consumer: arbora-city CITY-UNIVERSE-R003.6
 
 ## Wire shape
 
@@ -35,7 +42,7 @@ The universe consumes the shapes of [the source contract](../../source/contracts
 | `inventory.machines.list` | `parts[].kind` (`accelerator` counted), `lifecycle`, `observations.load_1m`, `temperature_c`, `observed_at` | `ARBORA-OPS-R961` |
 | `ingest.packs.list` | one pack per declaring connector, `pack_id` the server, state `active` or `error` | `ARBORA-OPS-R020.6.7` |
 
-Unserved reads, each marked in the requirements: core count and memory per machine, site or control-plane membership, per-tenant node and class counts, tenant service-objective state, tenant provisioning state, accelerator utilisation, the commons graph IRI.
+Added reads are served by `ARBORA-OPS-R963` (machine capacity and site), `ARBORA-OPS-R964` (tenant graphs, commons flag, lifecycle, provisioning, objective state and host machines) and `ARBORA-OPS-R965` (node counts by owning module). Accelerator utilisation, hosted models and merge-train position are not drawn.
 
 ## Refusal codes
 

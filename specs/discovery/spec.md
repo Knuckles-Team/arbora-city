@@ -58,7 +58,7 @@ A visitor must be able to tell a survey marker that means something from one tha
 ## Assumptions
 
 - `ARBORA-OPS-R020.6.2` serves the source list and status; `ARBORA-OPS-R020.4` serves drift records.
-- Open points stay marked `[NEEDS CLARIFICATION]` in the rows: the `find` event, the node owner field, the sync interval, the job state vocabulary, a submission list read, the drift class vocabulary, a document quarantine read and the connector desired-status read.
+- Every read the rows need is cited by its owning arbora row, and a few points are decided in the rows: the finds the city draws, the fixed freshness buckets and the lack of a per-source sync interval.
 
 ## Why a new spec
 

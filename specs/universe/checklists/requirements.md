@@ -10,7 +10,7 @@ Filled before landing from `.specify/templates/checklist-template.md`.
 
 ## Requirement completeness
 
-- [ ] Each `[NEEDS CLARIFICATION: ...]` marker is resolved by its owning arbora row (open: R001.2, R002.5, R003.1, R003.5, R003.6, R004.1, R004.3, R004.4)
+- [x] No `[NEEDS CLARIFICATION: ...]` marker remains
 - [x] Each row is testable and unambiguous
 - [x] Each `SC-` criterion is measurable and technology-agnostic
 - [x] Acceptance scenarios cover each story

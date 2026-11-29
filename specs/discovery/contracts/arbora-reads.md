@@ -20,6 +20,10 @@ Provider: medulla MEDULLA-INGEST-WORKER-R003.10
 Provider: medulla MEDULLA-INGEST-WORKER-R003.11
 Provider: medulla MEDULLA-TYPED-PACKS-R710
 Provider: medulla MEDULLA-TYPED-PACKS-R806
+Provider: arbora ARBORA-OPS-R970
+Provider: arbora ARBORA-OPS-R971
+Provider: arbora ARBORA-OPS-R972
+Provider: arbora ARBORA-OPS-R973
 Consumer: arbora-city CITY-DISCOVERY-R001.1
 Consumer: arbora-city CITY-DISCOVERY-R001.2
 Consumer: arbora-city CITY-DISCOVERY-R002.2
@@ -29,6 +33,9 @@ Consumer: arbora-city CITY-DISCOVERY-R003.4
 Consumer: arbora-city CITY-DISCOVERY-R004.2
 Consumer: arbora-city CITY-DISCOVERY-R004.4
 Consumer: arbora-city CITY-DISCOVERY-R004.5
+Consumer: arbora-city CITY-DISCOVERY-R001.3
+Consumer: arbora-city CITY-DISCOVERY-R003.2
+Consumer: arbora-city CITY-DISCOVERY-R002.3
 
 ## Wire shape
 

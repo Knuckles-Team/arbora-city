@@ -1,12 +1,12 @@
 # CITY-UNIVERSE — The ecosystem as a universe: machines, tenants and packs as stars, planets and moons
 
-Owner: arbora-city. Cross-repo IDs: `ARBORA-OPS-R961` (machines), `ARBORA-OPS-R024.5` (tenants), `ARBORA-FLEET-R088` (tenant registry), `ARBORA-FLEET-R090` (connector classes), `ARBORA-OPS-R020.6.7` (packs), `ARBORA-OPS-R020.4` (drift), `ARBORA-OPS-R960` (observer events).
+Owner: arbora-city. Cross-repo IDs: `ARBORA-OPS-R961` (machines), `ARBORA-OPS-R964` (tenant graphs), `ARBORA-OPS-R965` (module counts), `ARBORA-OPS-R963` (machine capacity and site), `ARBORA-FLEET-R088` (tenant registry), `ARBORA-FLEET-R090` (connector classes), `ARBORA-OPS-R020.6.7` (packs), `ARBORA-OPS-R020.4` (drift), `ARBORA-OPS-R960` (observer events).
 Public provenance: this specification. All required detail is below.
 
 ## Delivery mapping
 
 Component: Arbora City universe view
-Depends-on: CITY-MAPPING-R001, CITY-SOURCE-R001, ARBORA-OPS-R961, ARBORA-OPS-R024.5
+Depends-on: CITY-MAPPING-R001, CITY-SOURCE-R001, ARBORA-OPS-R961, ARBORA-OPS-R963, ARBORA-OPS-R964, ARBORA-OPS-R965
 
 ## Outcome
 
@@ -63,7 +63,7 @@ A viewer selects a star, then a planet, then a served surface, and lands in that
 
 ## Assumptions
 
-- Arbora serves the reads of `contracts/arbora-reads.md`; where a read is not served yet, the row carries a clarification marker and the form degrades to its stated unknown state.
+- Arbora serves the reads of `contracts/arbora-reads.md`; each row cites the arbora row that serves its read, and a form degrades to its stated unknown state when a read is refused.
 - The kit family catalogue (`CITY-KIT`) owns the star, planet and moon models; this spec names their keys only.
 
 ## Why a new spec

@@ -13,6 +13,7 @@ Four pure modules in `src/engine/discovery/` turn served reads into survey, bay,
 - **Storage**: N/A: the fog set lives in the page and is not stored
 - **Testing**: Vitest suites under `tests/engine/discovery/`
 - **Project Type**: library
+- **Target Platform**: Evergreen browsers with WebGL 2 and module workers; embedded web views of desktop hosts
 - **Performance Goals**: all discovery modules together under 1 ms per snapshot for 200 sources and 100 drift records
 - **Constraints**: no connector name in engine code; no payload shown
 - **Scale/Scope**: 24 rows over 9 new source files
@@ -45,7 +46,7 @@ tests/engine/discovery/*.test.ts  (new)
 
 ## Phase 0: Research
 
-The operations were read from the served specifications. The unserved reads stay marked in the rows.
+No unknowns. The operations were read from the served specifications, and each added field is served by an arbora row cited in the requirements.
 
 ## Phase 1: Design
 
