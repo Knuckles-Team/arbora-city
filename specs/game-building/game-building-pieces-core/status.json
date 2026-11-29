@@ -1,8 +1,0 @@
-{
-  "id": "GAME-BUILDING-PIECES-CORE",
-  "title": "Modular piece definitions, connection types, and piece registry",
-  "component": "Piece Registry",
-  "state": "planned",
-  "rows": 6,
-  "created": "2026-11-29T00:00:00Z"
-}

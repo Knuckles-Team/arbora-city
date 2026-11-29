@@ -1,8 +1,0 @@
-{
-  "id": "GAME-SPACE-DOCKING",
-  "title": "Space station docking with velocity matching and alignment",
-  "component": "Docking System",
-  "state": "planned",
-  "rows": 5,
-  "created": "2026-11-29T00:00:00Z"
-}

@@ -1,8 +1,0 @@
-{
-  "id": "GAME-STAR-SYSTEM-ASTEROID-BELTS",
-  "title": "Asteroid belt generation with density, composition, and location",
-  "component": "Asteroid Belts",
-  "state": "planned",
-  "rows": 5,
-  "created": "2026-11-29T00:00:00Z"
-}

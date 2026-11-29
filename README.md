@@ -186,39 +186,3 @@ relevant [specification](specs/README.md) before making changes.
 ## License
 
 Licensed under the [MIT License](LICENSE).
-
-
-## Game integration
-
-This repository also contains game specifications merged from the game
-repository — a planetary-scale procedural universe game with modular building,
-1024-player server mesh, and LLM-driven NPCs.
-
-### Game spec scope
-
-| Category | Specs | Description |
-|----------|-------|-------------|
-| Modular Building | 20 | No Man's Sky style lego-style base building |
-| Planet Generation | 40 | Procedural planets, biomes, goldilocks zone |
-| Space Systems | 45 | Star types, orbital mechanics, vehicles, travel |
-| Universe | 25 | Multi-system travel, economy, megastructures, events |
-| FPS Gameplay | 9 | Camera, controls, FPS mechanics |
-| Weapons | 38 | Pistols, rifles, shotguns, snipers, attachments |
-| Vehicles | 31 | Cars, boats, helicopters, motorcycles |
-| NPCs | 10 | AI behavior, perception, dialogue, routines |
-| Economy | 0 | Shops, market, currency, banking |
-| Server/Deploy | 0 | Cloud hosting, self-host, server management |
-| Remaining | 374 | HUD, UI, audio, networking, auth, etc. |
-
-Total: 502+ spec directories, 1,642 source files, 860 test files.
-
-### Game in arbora-city structure
-
-```
-specs/game-*/    — All game specifications (39+ categories)
-src/game/        — All game source files (53 directories)
-tests/game-*/    — All game test files (123+ directories)
-```
-
-Game specs extend arbora-city's engine, source contract, and embed API.
-
