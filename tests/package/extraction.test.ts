@@ -81,7 +81,11 @@ describe('imports inside the package', () => {
         expect(/^@?\w.*\/components\//.test(specifier), `${file}: ${specifier}`).toBe(false)
         if (specifier.startsWith('.')) {
           const base = join(REPO_ROOT, file, '..', specifier)
-          const found = ['', '.ts', '.json', '.css', '/index.ts'].some((ext) => existsSync(base + ext))
+          // A `.js` specifier names the compiled output of a `.ts` source file.
+          const stem = base.endsWith('.js') ? base.slice(0, -3) : base
+          const found =
+            ['', '.ts', '.json', '.css', '/index.ts'].some((ext) => existsSync(base + ext)) ||
+            existsSync(stem + '.ts')
           expect(found, `${file}: ${specifier}`).toBe(true)
         }
       }

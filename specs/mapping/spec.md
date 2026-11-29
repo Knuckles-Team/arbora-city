@@ -50,7 +50,7 @@ A tenant administrator overrides one role's form through the Arbora registry.
 
 - **FR-001**: One catalog file maps classes, capabilities and streams to forms, with tenant overrides. Rows: `CITY-MAPPING-R001.1`, `CITY-MAPPING-R001.2`.
 - **FR-002**: A connector's role derives from its declared capabilities and superclass closure, never its name. Rows: `CITY-MAPPING-R001.3`, `CITY-MAPPING-R001.4`.
-- **FR-003**: Each platform capability has a named driver and encoding. Rows: `CITY-MAPPING-R002`.
+- **FR-003**: Each platform capability has a named driver and encoding, including universe events and news. Rows: `CITY-MAPPING-R002`, `CITY-MAPPING-R002.27` to `CITY-MAPPING-R002.31`.
 - **FR-004**: Each role names its form, anchors and priority. Rows: `CITY-MAPPING-R003`.
 - **FR-005**: A coverage manifest derives from the catalog, and the sandbox stack must stand one building per role. Rows: `CITY-MAPPING-R004.1`, `CITY-MAPPING-R004.2`, `CITY-MAPPING-R004.3`.
 
@@ -73,4 +73,3 @@ Overstory's `OVERSTORY-CITY-R035` describes a mapping registry but keys it partl
 ## Scope and interfaces
 
 Owned: the catalog, its schema, tenant merge, role derivation, the no-name rule, each capability form and each role. Not owned: the reads and events (arbora, medulla), the connector classes (each connector), the kit families (`CITY-KIT`).
-

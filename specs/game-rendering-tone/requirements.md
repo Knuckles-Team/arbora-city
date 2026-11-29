@@ -1,0 +1,11 @@
+# GAME-RENDERING-TONE — Requirements
+
+Governing spec: [spec.md](spec.md).
+
+Each row is one requirement. A child row `.n` is one verifiable part of its parent row. A row names the file it touches, its caller chain, its Shape sentence, the test that proves it as `path::name`, and its `Depends:` clause.
+
+| ID | Requirement | Acceptance |
+|---|---|---|
+| `GAME-RENDERING-TONE-R001` | **Select tone mapping type.** The game selects the tone mapping algorithm. Caller chain: `src/game/rendering/index.ts` -> `src/game/rendering/tone/index.ts` -> `src/game/rendering/tone/type.ts` -> `selectToneMappingType()`. Shape: `src/game/rendering/tone/type.ts` exports `ToneMappingType`, `ToneMappingType`, `ToneMappingConfig`, `selectToneMappingType`, `getToneMappingType`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/rendering-tone/test-001.test.ts::Tone mapping type should select Reinhard tone mapping` (unit): the row holds when this case passes. |
+| `GAME-RENDERING-TONE-R002` | **Adjust exposure.** The game adjusts the exposure value. Caller chain: `src/game/rendering/index.ts` -> `src/game/rendering/tone/index.ts` -> `src/game/rendering/tone/exposure.ts` -> `adjustExposure()`. Shape: `src/game/rendering/tone/exposure.ts` exports `ExposureConfig`, `adjustExposure`, `getExposure`, `applyExposure`, `applyExposureToBuffer`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/rendering-tone/test-002.test.ts::Exposure should adjust exposure` (unit): the row holds when this case passes. |
+| `GAME-RENDERING-TONE-R003` | **Integrate HDR pipeline.** The game integrates HDR rendering into the pipeline. Caller chain: `src/game/rendering/index.ts` -> `src/game/rendering/tone/index.ts` -> `src/game/rendering/tone/pipeline.ts` -> `processHDRBuffer()`. Shape: `src/game/rendering/tone/pipeline.ts` exports `HDRFormat`, `HDRFormat`, `HDRPipelineConfig`, `processHDRBuffer`, `applyConfiguredToneMapping`; it reuses `applyToneMapping` from `src/game/rendering/tone/type.ts`. Depends: GAME-RENDERING-TONE-R001, GAME-RENDERING-TONE-R002. | `tests/game/rendering-tone/test-003.test.ts::HDR pipeline should process HDR buffer` (unit): the row holds when this case passes. |

@@ -1,0 +1,11 @@
+# GAME-SERVER-PLAYERLIMIT — Requirements
+
+Governing spec: [spec.md](spec.md).
+
+Each row is one requirement. A child row `.n` is one verifiable part of its parent row. A row names the file it touches, its caller chain, its Shape sentence, the test that proves it as `path::name`, and its `Depends:` clause.
+
+| ID | Requirement | Acceptance |
+|---|---|---|
+| `GAME-SERVER-PLAYERLIMIT-R001` | **Enforce player limit.** The game prevents joining when the server is full. Caller chain: `src/game/server/server/index.ts`. Shape: `src/game/server/server/index.ts`, `src/game/server/server/playerlimit/enforce.ts`, `src/game/server/server/playerlimit/index.ts`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/server-playerlimit/index.test.ts::enforce_player_limit` (planned, unit): the row holds when this case passes. |
+| `GAME-SERVER-PLAYERLIMIT-R002` | **Manage player queue.** The game manages a queue of waiting players. Caller chain: `src/game/server/server/playerlimit/enforce.ts` -> `PlayerLimitManager`; no production importer yet, so the owning change wires it from `src/game/server/server/playerlimit/index.ts` (planned). Shape: `src/game/server/server/playerlimit/enforce.ts`, `src/game/server/server/playerlimit/index.ts`, `src/game/server/server/playerlimit/queue.ts` exports `QueueEntry`, `PlayerLimitManager`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/server-playerlimit/enforce.test.ts::manage_player_queue` (planned, unit): the row holds when this case passes. |
+| `GAME-SERVER-PLAYERLIMIT-R003` | **Notify full server.** The game notifies a player that the server is full. Caller chain: `src/game/server/server/playerlimit/enforce.ts` -> `PlayerLimitManager`; no production importer yet, so the owning change wires it from `src/game/server/server/playerlimit/index.ts` (planned). Shape: `src/game/server/server/playerlimit/enforce.ts`, `src/game/server/server/playerlimit/index.ts`, `src/game/server/server/playerlimit/notify.ts` exports `QueueEntry`, `PlayerLimitManager`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/server-playerlimit/enforce.test.ts::notify_full_server` (planned, unit): the row holds when this case passes. |

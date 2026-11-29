@@ -1,0 +1,12 @@
+# GAME-HUD-KILLFEED — Requirements
+
+Governing spec: [spec.md](spec.md).
+
+Each row is one requirement. A child row `.n` is one verifiable part of its parent row. A row names the file it touches, its caller chain, its Shape sentence, the test that proves it as `path::name`, and its `Depends:` clause.
+
+| ID | Requirement | Acceptance |
+|---|---|---|
+| `GAME-HUD-KILLFEED-R001` | **Create kill feed entry.** The game creates a new kill feed entry. Caller chain: `src/game/hud/index.ts` -> `src/game/hud/killfeed/create.ts` -> `createKillfeedEntry()`. Shape: `src/game/hud/killfeed/create.ts`, `src/game/hud/types.ts` exports `KillfeedEntryOptions`, `createKillfeedEntry`, `createKillfeedEntries`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/hud-objectives/test-001.test.ts::Display objective text renders objective text` (unit): the row holds when this case passes. |
+| `GAME-HUD-KILLFEED-R002` | **Display kill feed.** The game displays the kill feed on screen. Caller chain: `src/game/hud/index.ts` -> `src/game/hud/killfeed/display.ts` -> `displayKillfeed()`. Shape: `src/game/hud/killfeed/display.ts` exports `KillfeedDisplayOptions`, `displayKillfeed`, `getRecentKillfeed`; it holds the behaviour in one module and reuses no helper from another module. Depends: GAME-HUD-KILLFEED-R001. | `tests/game/hud-killfeed/display.test.ts::display_kill_feed` (planned, unit): the row holds when this case passes. |
+| `GAME-HUD-KILLFEED-R003` | **Fade kill feed entry.** The game fades a kill feed entry over time. Caller chain: `src/game/hud/index.ts` -> `src/game/hud/killfeed/fade.ts` -> `fadeKillfeedEntry()`. Shape: `src/game/hud/killfeed/fade.ts` exports `FadeOptions`, `fadeKillfeedEntry`, `fadeAllKillfeedEntries`; it holds the behaviour in one module and reuses no helper from another module. Depends: GAME-HUD-KILLFEED-R001. | `tests/game/hud-killfeed/fade.test.ts::fade_kill_feed_entry` (planned, unit): the row holds when this case passes. |
+| `GAME-HUD-KILLFEED-R004` | **Remove killed entry.** The game removes a kill feed entry after fade completes. Caller chain: `src/game/hud/index.ts` -> `src/game/hud/killfeed/remove.ts` -> `removeKilledEntry()`. Shape: `src/game/hud/killfeed/remove.ts` exports `removeKilledEntry`, `cleanupFadedEntries`, `removeFaded`; it holds the behaviour in one module and reuses no helper from another module. Depends: GAME-HUD-KILLFEED-R001. | `tests/game/hud-killfeed/remove.test.ts::remove_killed_entry` (planned, unit): the row holds when this case passes. |

@@ -1,0 +1,12 @@
+# GAME-PLAYER-STAMINA — Requirements
+
+Governing spec: [spec.md](spec.md).
+
+Each row is one requirement. A child row `.n` is one verifiable part of its parent row. A row names the file it touches, its caller chain, its Shape sentence, the test that proves it as `path::name`, and its `Depends:` clause.
+
+| ID | Requirement | Acceptance |
+|---|---|---|
+| `GAME-PLAYER-STAMINA-R001` | **Deplete stamina.** The game reduces stamina for an action. Caller chain: `src/game/player/index.ts` -> `src/game/player/stamina.ts` -> `depleteStamina()`. Shape: `src/game/player/stamina.ts` exports `depleteStamina`, `getStamina`, `getMaxStamina`, `regenStamina`, `hasEnoughStamina`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/player-stamina/stamina.test.ts::deplete_stamina` (planned, unit): the row holds when this case passes. |
+| `GAME-PLAYER-STAMINA-R002` | **Regenerate stamina.** The game regenerates stamina over time. Caller chain: `src/game/player/index.ts` -> `src/game/player/stamina.ts` -> `depleteStamina()`. Shape: `src/game/player/stamina.ts` exports `depleteStamina`, `getStamina`, `getMaxStamina`, `regenStamina`, `hasEnoughStamina`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/player-stamina/stamina.test.ts::regenerate_stamina` (planned, unit): the row holds when this case passes. |
+| `GAME-PLAYER-STAMINA-R003` | **Check stamina available.** The game checks if stamina is available for an action. Caller chain: `src/game/player/index.ts` -> `src/game/player/stamina.ts` -> `depleteStamina()`. Shape: `src/game/player/stamina.ts` exports `depleteStamina`, `getStamina`, `getMaxStamina`, `regenStamina`, `hasEnoughStamina`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/player-stamina/stamina.test.ts::check_stamina_available` (planned, unit): the row holds when this case passes. |
+| `GAME-PLAYER-STAMINA-R004` | **Display stamina bar.** The game displays the stamina bar on the HUD. Caller chain: `src/game/player/index.ts` -> `src/game/player/stamina.ts` -> `depleteStamina()`. Shape: `src/game/player/stamina.ts` exports `depleteStamina`, `getStamina`, `getMaxStamina`, `regenStamina`, `hasEnoughStamina`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/player-stamina/stamina.test.ts::display_stamina_bar` (planned, unit): the row holds when this case passes. |

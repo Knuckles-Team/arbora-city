@@ -5,7 +5,7 @@ Governing spec: [spec.md](spec.md).
 | Test ID | Requirement | Level | Setup and input | Expected observation | Evidence |
 |---|---|---|---|---|---|
 | T-001 | `CITY-MAPPING-R001` | Unit | The fixture named by the test. | `tests/engine/mapping.test.ts::catalog_loads_and_resolves_every_entry`: the rollup holds when every child row holds. |  |
-| T-002 | `CITY-MAPPING-R001.1` | Unit | Load the shipped catalog. | `tests/engine/mapping.test.ts::catalog_loads_and_resolves_every_entry`: the catalog parses; it holds 35 roles, 26 capabilities and the scenery list; every form id exists in the kit catalog of `CITY-KIT-R016`. |  |
+| T-002 | `CITY-MAPPING-R001.1` | Unit | Load the shipped catalog. | `tests/engine/mapping.test.ts::catalog_loads_and_resolves_every_entry`: the catalog parses; it holds 35 roles, 31 capabilities and the scenery list; every form id exists in the kit catalog of `CITY-KIT-R016`. |  |
 | T-003 | `CITY-MAPPING-R001.2` | Unit | Two tenant entries: one valid override, one with form `spaceport`. | `tests/engine/mapping.test.ts::tenant_entries_override_by_key_and_unknown_forms_refuse`: the valid override wins; the unknown form raises `UNKNOWN_FORM` and the catalog default stays. |  |
 | T-004 | `CITY-MAPPING-R001.3` | Unit | `tests/fixtures/fleet-classes.json` (planned; the owning change adds it) built from the connector table in `data-model.md`. | `tests/engine/mapping.test.ts::every_fleet_connector_resolves_its_role`: each connector resolves to the role the table names; a connector with an empty closure resolves to the generic lot. |  |
 | T-005 | `CITY-MAPPING-R001.4` | Unit | The shipped source tree. | `tests/engine/mapping.test.ts::no_connector_names_in_engine`: no match; a planted `if (server === 'jellyfin-mcp')` in a fixture copy fails the test. |  |
@@ -73,9 +73,14 @@ Governing spec: [spec.md](spec.md).
 | T-067 | `CITY-MAPPING-R003.34` | Unit | One synthetic connector whose closure holds one anchor of the role. | `tests/engine/mapping/roles.test.ts::role_university`: `roleFor` returns the role, and the building uses the role's form family. |  |
 | T-068 | `CITY-MAPPING-R003.35` | Unit | One synthetic connector whose closure holds one anchor of the role. | `tests/engine/mapping/roles.test.ts::role_maintenance_depot`: `roleFor` returns the role, and the building uses the role's form family. |  |
 | T-069 | `CITY-MAPPING-R004` | Unit | The fixture named by the test. | `tests/sandbox/roles.sandbox.test.ts::sandbox_fleet_resolves_every_role`: the rollup holds when every child row holds. |  |
-| T-070 | `CITY-MAPPING-R004.1` | Unit | The bundled catalog. | `tests/engine/mapping/coverage.test.ts::manifest_lists_every_role_capability_and_stream_kind_deterministically`: the manifest holds 35 roles, 26 capabilities and the stream kinds of the catalog; two builds give equal bytes; no entry holds a connector name. |  |
+| T-070 | `CITY-MAPPING-R004.1` | Unit | The bundled catalog. | `tests/engine/mapping/coverage.test.ts::manifest_lists_every_role_capability_and_stream_kind_deterministically`: the manifest holds 35 roles, 31 capabilities and the stream kinds of the catalog; two builds give equal bytes; no entry holds a connector name. |  |
 | T-071 | `CITY-MAPPING-R004.2` | Integration | A clean `pnpm run build` and `pnpm pack`. | `tests/package/buildData.test.ts::build_publishes_the_coverage_manifest`: `dist/mapping/coverage.json` exists after the build and equals `buildCoverage` output; the packed tarball resolves `./mapping/coverage.json`; no coverage file is tracked. |  |
 | T-072 | `CITY-MAPPING-R004.3` | Served | A sandbox stack from `arbora-sandbox up` with the fixture fleet onboarded. | `tests/sandbox/roles.sandbox.test.ts::sandbox_fleet_resolves_every_role`: 35 of 35 role keys have a connector; every capability anchor resolves; a non-loopback URL refuses `SANDBOX_URL_NOT_LOOPBACK` before any call. |  |
+| T-073 | `CITY-MAPPING-R002.27` | Unit | A stub source that yields `release_gate` events in each state. | `tests/engine/mapping/capabilities.test.ts::release_festival`: the scene graph shows the form and encoding the row states for each driver state. |  |
+| T-074 | `CITY-MAPPING-R002.28` | Unit | A stub source that yields incident records of each severity, then `resolved`. | `tests/engine/mapping/capabilities.test.ts::incident_disaster`: the scene graph shows the form and encoding the row states for each driver state. |  |
+| T-075 | `CITY-MAPPING-R002.29` | Unit | A stub source that yields `deny` events from two principals. | `tests/engine/mapping/capabilities.test.ts::intrusion_pirates`: the scene graph shows the form and encoding the row states for each driver state. |  |
+| T-076 | `CITY-MAPPING-R002.30` | Unit | A stub source that yields 60 events in 1 s, then an unknown kind and a secret attribute. | `tests/engine/mapping/capabilities.test.ts::news_ticker_event_stream`: the scene graph shows the form and encoding the row states for each driver state. |  |
+| T-077 | `CITY-MAPPING-R002.31` | Unit | A stub alert level that steps 0, 2, 4, 1. | `tests/engine/mapping/capabilities.test.ts::weather_follows_alert_level`: the scene graph shows the form and encoding the row states for each driver state. |  |
 
 ## Negative and boundary cases
 
@@ -88,4 +93,3 @@ Governing spec: [spec.md](spec.md).
 ## Quality and release proof
 
 `pnpm test -- tests/engine/mapping` runs every row. `tests/engine/mapping.test.ts::no_connector_names_in_engine` scans `src/engine/` against the connector name list in `tests/fixtures/fleet-catalog.json` (planned; the owning change adds it) and fails on any match.
-

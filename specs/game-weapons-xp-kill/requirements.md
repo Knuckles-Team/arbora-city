@@ -1,0 +1,11 @@
+# GAME-WEAPONS-KILL-XP — Requirements
+
+Governing spec: [spec.md](spec.md).
+
+Each row is one requirement. A child row `.n` is one verifiable part of its parent row. A row names the file it touches, its caller chain, its Shape sentence, the test that proves it as `path::name`, and its `Depends:` clause.
+
+| ID | Requirement | Acceptance |
+|---|---|---|
+| `GAME-WEAPONS-KILL-XP-R001` | **Award kill XP.** The game awards XP for a weapon kill. Caller chain: `src/game/weapons/weapons/index.ts` -> `src/game/weapons/weapons/kill-xp/index.ts` -> `src/game/weapons/weapons/kill-xp/award.ts` -> `awardKillXp()`. Shape: `src/game/weapons/weapons/kill-xp/award.ts`, `src/game/weapons/weapons/types.ts` exports `awardKillXp`, `displayXpGain`, `accumulateWeaponXp`, `getWeaponXp`, `getWeaponLevel`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/weapons-xp-kill/award.test.ts::award_kill_xp` (planned, unit): the row holds when this case passes. |
+| `GAME-WEAPONS-KILL-XP-R002` | **Display kill XP.** The game displays XP gain notification on kill. Caller chain: `src/game/weapons/weapons/index.ts` -> `src/game/weapons/weapons/kill-xp/index.ts` -> `src/game/weapons/weapons/kill-xp/award.ts` -> `awardKillXp()`. Shape: `src/game/weapons/weapons/kill-xp/award.ts`, `src/game/weapons/weapons/kill-xp/display.ts` exports `awardKillXp`, `displayXpGain`, `accumulateWeaponXp`, `getWeaponXp`, `getWeaponLevel`; it holds the behaviour in one module and reuses no helper from another module. Depends: GAME-WEAPONS-KILL-XP-R001. | `tests/game/weapons-xp-kill/award.test.ts::display_kill_xp` (planned, unit): the row holds when this case passes. |
+| `GAME-WEAPONS-KILL-XP-R003` | **Accumulate weapon XP.** The game accumulates XP toward weapon progression. Caller chain: `src/game/weapons/weapons/index.ts` -> `src/game/weapons/weapons/kill-xp/index.ts` -> `src/game/weapons/weapons/kill-xp/accumulate.ts` -> `accumulateXp()`. Shape: `src/game/weapons/weapons/kill-xp/accumulate.ts`, `src/game/weapons/weapons/kill-xp/award.ts` exports `accumulateXp`; it reuses `accumulateWeaponXp` from `src/game/weapons/weapons/kill-xp/award.ts`. Depends: GAME-WEAPONS-KILL-XP-R001, GAME-WEAPONS-KILL-XP-R002. | `tests/game/weapons-xp-kill/accumulate.test.ts::accumulate_weapon_xp` (planned, unit): the row holds when this case passes. |

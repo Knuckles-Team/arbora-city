@@ -1,0 +1,11 @@
+# GAME-AUDIO-OCCLUSION — Requirements
+
+Governing spec: [spec.md](spec.md).
+
+Each row is one requirement. A child row `.n` is one verifiable part of its parent row. A row names the file it touches, its caller chain, its Shape sentence, the test that proves it as `path::name`, and its `Depends:` clause.
+
+| ID | Requirement | Acceptance |
+|---|---|---|
+| `GAME-AUDIO-OCCLUSION-R001` | **Detect occlusion.** The game detects occlusion between a sound and listener. Caller chain: `src/game/audio/index.ts` -> `src/game/audio/occlusion/index.ts` -> `src/game/audio/occlusion/detect.ts` -> `addOcclusion()`. Shape: `src/game/audio/occlusion/detect.ts` exports `OcclusionHit`, `addOcclusion`, `detectOcclusion`, `clearOcclusions`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/audio-occlusion/test-001.test.ts::T-1001: detectOcclusion should detect occlusion when surface is present` (unit): the row holds when this case passes. |
+| `GAME-AUDIO-OCCLUSION-R002` | **Apply occlusion attenuation.** The game reduces volume through occluded surfaces. Caller chain: `src/game/audio/index.ts` -> `src/game/audio/occlusion/index.ts` -> `src/game/audio/occlusion/attenuate.ts` -> `applyAttenuation()`. Shape: `src/game/audio/occlusion/attenuate.ts` exports `applyAttenuation`, `calculateAttenuation`; it reuses `detectOcclusion` from `src/game/audio/occlusion/detect.ts`. Depends: GAME-AUDIO-OCCLUSION-R001. | `tests/game/audio-occlusion/attenuate.test.ts::apply_occlusion_attenuation` (planned, unit): the row holds when this case passes. |
+| `GAME-AUDIO-OCCLUSION-R003` | **Apply occlusion muffling.** The game muffles high frequencies through walls. Caller chain: `src/game/audio/index.ts` -> `src/game/audio/occlusion/index.ts` -> `src/game/audio/occlusion/muffle.ts` -> `applyMuffle()`. Shape: `src/game/audio/occlusion/muffle.ts` exports `applyMuffle`, `applyMuffleToGain`; it reuses `detectOcclusion` from `src/game/audio/occlusion/detect.ts`. Depends: GAME-AUDIO-OCCLUSION-R001. | `tests/game/audio-occlusion/test-003.test.ts::T-1003: applyMuffle should return ok true with occlusion (muffling applied)` (integration): the row holds when this case passes. |

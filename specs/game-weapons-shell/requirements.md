@@ -1,0 +1,12 @@
+# GAME-WEAPONS-SHELL — Requirements
+
+Governing spec: [spec.md](spec.md).
+
+Each row is one requirement. A child row `.n` is one verifiable part of its parent row. A row names the file it touches, its caller chain, its Shape sentence, the test that proves it as `path::name`, and its `Depends:` clause.
+
+| ID | Requirement | Acceptance |
+|---|---|---|
+| `GAME-WEAPONS-SHELL-R001` | **Eject shell on fire.** The game ejects a shell casing when a weapon fires. Caller chain: `src/game/weapons/index.ts` -> `src/game/weapons/eject.ts` (planned). Shape: `src/game/weapons/eject.ts` (planned); it exports one function for this row, `eject_shell_on_fire`, and reuses the shared helpers in `src/game/weapons/` that exist when the owning change lands. Depends: none. | `tests/game/weapons-shell/eject.test.ts::eject_shell_on_fire` (planned, unit): the row holds when this case passes. |
+| `GAME-WEAPONS-SHELL-R002` | **Apply shell physics.** The game applies physics to an ejected shell. Caller chain: `src/game/weapons/index.ts` -> `src/game/weapons/physics.ts` (planned). Shape: `src/game/weapons/physics.ts` (planned); it exports one function for this row, `apply_shell_physics`, and reuses the shared helpers in `src/game/weapons/` that exist when the owning change lands. Depends: none. | `tests/game/weapons-shell/physics.test.ts::apply_shell_physics` (planned, unit): the row holds when this case passes. |
+| `GAME-WEAPONS-SHELL-R003` | **Land shell.** The game detects when a shell lands on a surface. Caller chain: `src/game/weapons/index.ts` -> `src/game/weapons/land.ts` (planned). Shape: `src/game/weapons/land.ts` (planned); it exports one function for this row, `land_shell`, and reuses the shared helpers in `src/game/weapons/` that exist when the owning change lands. Depends: none. | `tests/game/weapons-shell/land.test.ts::land_shell` (planned, unit): the row holds when this case passes. |
+| `GAME-WEAPONS-SHELL-R004` | **Pick up shell.** The game allows picking up a shell casing. Caller chain: `src/game/weapons/index.ts` -> `src/game/weapons/pickup.ts` (planned). Shape: `src/game/weapons/pickup.ts` (planned); it exports one function for this row, `pick_up_shell`, and reuses the shared helpers in `src/game/weapons/` that exist when the owning change lands. Depends: none. | `tests/game/weapons-shell/pickup.test.ts::pick_up_shell` (planned, unit): the row holds when this case passes. |

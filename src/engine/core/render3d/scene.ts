@@ -214,6 +214,21 @@ export function nightFactor(clock: number): number {
   return Math.max(0, Math.min(1, (-elev + 0.06) * 3))
 }
 
+/**
+ * The day/night factor on the fixed schedule: dusk from 18:00 to midnight eases
+ * to full night, midnight to 06:00 eases back, and the rest of the day is 0.
+ * {@link nightFactor} follows the sun's elevation instead.
+ */
+export function computeNightFactor(clock: number): number {
+  const day = 24 * 3600
+  const sunset = 18 * 3600
+  const sunrise = 6 * 3600
+  const smooth = (t: number) => t * t * (3 - 2 * t)
+  if (clock >= sunset && clock <= day) return smooth((clock - sunset) / (day - sunset))
+  if (clock >= 0 && clock <= sunrise) return 1 - smooth(clock / sunrise)
+  return 0
+}
+
 export interface CityScene {
   scene: THREE.Scene
   renderer: THREE.WebGLRenderer

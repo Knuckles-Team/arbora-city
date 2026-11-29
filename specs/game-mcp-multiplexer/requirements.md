@@ -1,0 +1,11 @@
+# GAME-MCP-MULTIPLEXER — Requirements
+
+Governing spec: [spec.md](spec.md).
+
+Each row is one requirement. A child row `.n` is one verifiable part of its parent row. A row names the file it touches, its caller chain, its Shape sentence, the test that proves it as `path::name`, and its `Depends:` clause.
+
+| ID | Requirement | Acceptance |
+|---|---|---|
+| `GAME-MCP-MULTIPLEXER-R001` | **Route MCP tool calls to correct module.** The game routes incoming MCP tool calls to the appropriate module handler. Caller chain: `src/game/mcp/multiplexer/index.ts` -> `src/game/mcp/multiplexer/router.ts` -> `createRouter()`. Shape: `src/game/mcp/multiplexer/router.ts` exports `createRouter`, `routeTool`, `routeRequest`, `addRoute`, `removeRoute`; it reuses `createRegistry` from `src/game/mcp/core/registry.ts`. Depends: none. | `tests/game/mcp-multiplexer/router.test.ts::route_mcp_tool_calls_to_correct_module` (planned, unit): the row holds when this case passes. |
+| `GAME-MCP-MULTIPLEXER-R002` | **Compose multiple MCP tools into a workflow.** The game chains multiple MCP tool calls with dependency resolution. Caller chain: `src/game/mcp/multiplexer/index.ts` -> `src/game/mcp/multiplexer/composer.ts` -> `createWorkflow()`. Shape: `src/game/mcp/multiplexer/composer.ts` exports `createWorkflow`, `validateWorkflow`, `resolveExecutionOrder`, `executeWorkflow`, `resolveReferences`; it reuses `createRegistry` from `src/game/mcp/core/registry.ts`. Depends: none. | `tests/game/mcp-multiplexer/composer.test.ts::compose_multiple_mcp_tools_into_a_workflow` (planned, unit): the row holds when this case passes. |
+| `GAME-MCP-MULTIPLEXER-R003` | **Execute independent tools in parallel.** The game runs independent tool calls concurrently for performance. Caller chain: `src/game/mcp/multiplexer/index.ts` -> `src/game/mcp/multiplexer/parallel.ts` -> `identifyParallelBatches()`. Shape: `src/game/mcp/multiplexer/parallel.ts` exports `MAX_PARALLEL_CALLS`, `identifyParallelBatches`, `executeBatch`, `executeParallel`, `canRunInParallel`; it reuses `getTool` from `src/game/mcp/core/registry.ts`. Depends: none. | `tests/game/mcp-multiplexer/parallel.test.ts::execute_independent_tools_in_parallel` (planned, unit): the row holds when this case passes. |

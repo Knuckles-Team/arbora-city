@@ -1,0 +1,12 @@
+# GAME-WEAPONS-HOLSTER — Requirements
+
+Governing spec: [spec.md](spec.md).
+
+Each row is one requirement. A child row `.n` is one verifiable part of its parent row. A row names the file it touches, its caller chain, its Shape sentence, the test that proves it as `path::name`, and its `Depends:` clause.
+
+| ID | Requirement | Acceptance |
+|---|---|---|
+| `GAME-WEAPONS-HOLSTER-R001` | **Holster current weapon.** The game holsters the currently held weapon. Caller chain: `src/game/weapons/index.ts` -> `src/game/weapons/holster.ts` (planned). Shape: `src/game/weapons/holster.ts` (planned); it exports one function for this row, `holster_current_weapon`, and reuses the shared helpers in `src/game/weapons/` that exist when the owning change lands. Depends: none. | `tests/game/weapons-holster/holster.test.ts::holster_current_weapon` (planned, unit): the row holds when this case passes. |
+| `GAME-WEAPONS-HOLSTER-R002` | **Quick swap weapons.** The game quickly swaps between two weapons. Caller chain: `src/game/weapons/index.ts` -> `src/game/weapons/swap.ts` (planned). Shape: `src/game/weapons/swap.ts` (planned); it exports one function for this row, `quick_swap_weapons`, and reuses the shared helpers in `src/game/weapons/` that exist when the owning change lands. Depends: none. | `tests/game/weapons-holster/swap.test.ts::quick_swap_weapons` (planned, unit): the row holds when this case passes. |
+| `GAME-WEAPONS-HOLSTER-R003` | **Play holster animation.** The game plays a holster animation. Caller chain: `src/game/weapons/index.ts` -> `src/game/weapons/anim.ts` (planned). Shape: `src/game/weapons/anim.ts` (planned); it exports one function for this row, `play_holster_animation`, and reuses the shared helpers in `src/game/weapons/` that exist when the owning change lands. Depends: none. | `tests/game/weapons-holster/anim.test.ts::play_holster_animation` (planned, unit): the row holds when this case passes. |
+| `GAME-WEAPONS-HOLSTER-R004` | **Display holstered weapon.** The game shows the holstered weapon on the HUD. Caller chain: `src/game/weapons/index.ts` -> `src/game/weapons/display.ts` (planned). Shape: `src/game/weapons/display.ts` (planned); it exports one function for this row, `display_holstered_weapon`, and reuses the shared helpers in `src/game/weapons/` that exist when the owning change lands. Depends: none. | `tests/game/weapons-holster/display.test.ts::display_holstered_weapon` (planned, unit): the row holds when this case passes. |

@@ -1,0 +1,12 @@
+# GAME-MODDING-API — Requirements
+
+Governing spec: [spec.md](spec.md).
+
+Each row is one requirement. A child row `.n` is one verifiable part of its parent row. A row names the file it touches, its caller chain, its Shape sentence, the test that proves it as `path::name`, and its `Depends:` clause.
+
+| ID | Requirement | Acceptance |
+|---|---|---|
+| `GAME-MODDING-API-R001` | **Define API hooks.** The game defines modding API hooks. Caller chain: `src/game/modding/api/index.ts` -> `src/game/modding/api/hooks.ts` -> `registerSyncHook()`. Shape: `src/game/modding/api/hooks.ts` exports `ModHook`, `ModContext`, `registerSyncHook`, `registerAsyncHook`, `triggerHooks`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/modding-api/hooks.test.ts::define_api_hooks` (planned, unit): the row holds when this case passes. |
+| `GAME-MODDING-API-R002` | **Execute mod code.** The game executes mod code through the API. Caller chain: `src/game/modding/api/index.ts` -> `src/game/modding/api/execute.ts` -> `executeCode()`. Shape: `src/game/modding/api/execute.ts` exports `ExecuteResult`, `SandboxContext`, `executeCode`; it reuses `triggerHooks` from `src/game/modding/api/hooks.ts`. Depends: GAME-MODDING-API-R001. | `tests/game/modding-api/execute.test.ts::execute_mod_code` (planned, unit): the row holds when this case passes. |
+| `GAME-MODDING-API-R003` | **Grant data access.** The game grants mod data access permissions. Caller chain: `src/game/modding/api/index.ts` -> `src/game/modding/api/access.ts` -> `grantAccess()`. Shape: `src/game/modding/api/access.ts`, `src/game/modding/api/execute.ts` exports `PermissionLevel`, `AccessRule`, `grantAccess`, `hasAccess`, `getAccessRules`; it holds the behaviour in one module and reuses no helper from another module. Depends: GAME-MODDING-API-R001. | `tests/game/modding-api/access.test.ts::grant_data_access` (planned, unit): the row holds when this case passes. |
+| `GAME-MODDING-API-R004` | **Emit mod events.** The game emits events that mods can subscribe to. Caller chain: `src/game/modding/api/index.ts` -> `src/game/modding/api/events.ts` -> `emitEvent()`. Shape: `src/game/modding/api/events.ts` exports `ModEvent`, `emitEvent`, `subscribe`, `getEventLog`; it holds the behaviour in one module and reuses no helper from another module. Depends: none. | `tests/game/modding-api/events.test.ts::emit_mod_events` (planned, unit): the row holds when this case passes. |

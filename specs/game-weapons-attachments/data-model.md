@@ -1,0 +1,44 @@
+# GAME-WEAPONS-ATTACHMENTS — Data model
+
+Types this spec's rows add or use, by the file that owns them.
+
+- `AttachmentRegistry` (interface) in `src/game/weapons/weapons/attachments/define.ts`.
+- `AttachmentEngine` (class) in `src/game/weapons/weapons/attachments/define.ts`.
+- `HitZone` (type) in `src/game/weapons/weapons/types.ts`.
+- `DamageType` (type) in `src/game/weapons/weapons/types.ts`.
+- `FireMode` (type) in `src/game/weapons/weapons/types.ts`.
+- `WeaponState` (type) in `src/game/weapons/weapons/types.ts`.
+- `WeaponDefinition` (interface) in `src/game/weapons/weapons/types.ts`.
+- `WeaponInstance` (interface) in `src/game/weapons/weapons/types.ts`.
+- `WeaponAttachment` (interface) in `src/game/weapons/weapons/types.ts`.
+- `BulletProjectile` (interface) in `src/game/weapons/weapons/types.ts`.
+- `ArrowState` (interface) in `src/game/weapons/weapons/types.ts`.
+- `ReloadState` (interface) in `src/game/weapons/weapons/types.ts`.
+- `WeaponTypeId` (type) in `src/game/weapons/weapons/types.ts`.
+- `AttachmentId` (type) in `src/game/weapons/weapons/types.ts`.
+- `MagazineTypeId` (type) in `src/game/weapons/weapons/types.ts`.
+- `WeaponRarity` (type) in `src/game/weapons/weapons/types.ts`.
+- `KillfeedKillType` (type) in `src/game/weapons/weapons/types.ts`.
+- `KillColorType` (type) in `src/game/weapons/weapons/types.ts`.
+- `AttachmentModifier` (interface) in `src/game/weapons/weapons/types.ts`.
+- `AttachmentDef` (interface) in `src/game/weapons/weapons/types.ts`.
+- `WeaponType` (type) in `src/game/weapons/weapons/types.ts`.
+- `AttachmentSlot` (type) in `src/game/weapons/weapons/types.ts`.
+- `WeaponDef` (interface) in `src/game/weapons/weapons/types.ts`.
+- `WeaponStateNew` (interface) in `src/game/weapons/weapons/types.ts`.
+- `MagazineState` (interface) in `src/game/weapons/weapons/types.ts`.
+- `ComboState` (interface) in `src/game/weapons/weapons/types.ts`.
+- `KillCountState` (interface) in `src/game/weapons/weapons/types.ts`.
+- `KillstreakState` (interface) in `src/game/weapons/weapons/types.ts`.
+- `KillXpState` (interface) in `src/game/weapons/weapons/types.ts`.
+- `KillfeedEntry` (interface) in `src/game/weapons/weapons/types.ts`.
+- `KillfeedTextConfig` (interface) in `src/game/weapons/weapons/types.ts`.
+- `BallisticsResult` (interface) in `src/game/weapons/weapons/types.ts`.
+- `TurretDeployState` (interface) in `src/game/weapons/weapons/types.ts`.
+- `BowDrawState` (interface) in `src/game/weapons/weapons/types.ts`.
+- `ExplosionState` (interface) in `src/game/weapons/weapons/types.ts`.
+- `MeleeSwingState` (interface) in `src/game/weapons/weapons/types.ts`.
+- `WeaponSwitchState` (interface) in `src/game/weapons/weapons/types.ts`.
+- `ReloadStateNew` (interface) in `src/game/weapons/weapons/types.ts`.
+- Every record is plain data owned by `src/game/weapons/weapons/attachments/`; no other module mutates it.
+- A record is created by the row that defines it and read by the rows that depend on it.
