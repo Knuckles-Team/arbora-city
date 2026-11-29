@@ -168,3 +168,14 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [x] T184 [US5] CITY-WORLD-R101.1 Clear the markers at the start of each economy tick; delete the dead ghost layer. Bound: `tests/engine/buildingHealth.test.ts::are rebuilt each economy tick, never accumulated`.
 - [x] T185 [US5] CITY-WORLD-R047.1 Contract-exact heartbeat, simulated_at snapshot, 503, polling client. Bound: `agent/overstory/__tests__/test_city_presence.py::test_the_heartbeat_sends_exactly_arboras_params`.
 - [x] T187 [US5] CITY-WORLD-R048.8.1 Curve-aware clearance with spans from the network solver. Bound: `tests/engine/worldgen.test.ts::keeps a point off the real carriageway and lets one through where the chord ran`.
+
+## Economy and city services (planned)
+
+- [ ] T190 [US5] CITY-WORLD-R069.1 Currency is real cost. Bound: `tests/engine/realCost.test.ts::real_cost_scales_groups_to_credits`.
+- [ ] T191 [US5] CITY-WORLD-R069.2 The payments ledger is the bank vault ledger. Bound: `tests/engine/realCost.test.ts::payments_ledger_stacks_and_carts`.
+- [ ] T192 [US5] CITY-WORLD-R069.3 Markets are the exchange district's stalls. Bound: `tests/engine/markets.test.ts::stalls_by_class_with_trend_arrows`.
+- [ ] T193 [US5] CITY-WORLD-R069.4 Trade routes are recurring flows between connectors. Bound: `tests/engine/tradeRoutes.test.ts::routes_from_ordered_calls`.
+- [ ] T194 [US5] CITY-WORLD-R081.1 The power grid is compute load per machine. Bound: `tests/engine/utilities.test.ts::power_grid_brownout_and_recovery`.
+- [ ] T195 [US5] CITY-WORLD-R081.2 Water is data-flow volume. Bound: `tests/engine/utilities.test.ts::water_speed_follows_call_rate`.
+- [ ] T196 [US5] CITY-WORLD-R076.1 Construction sites are work in progress. Bound: `tests/engine/economy.test.ts::work_sites_cap_cranes_and_book_once`.
+- [ ] T197 [US5] CITY-WORLD-R117 Parks and streetlights are scenery and are marked. Bound: `tests/engine/scenery.test.ts::parks_and_streetlights_never_follow_data`.

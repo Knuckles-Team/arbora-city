@@ -18,3 +18,7 @@ Each directory follows the [spec standard](https://github.com/Knuckles-Team/pipe
 | [audio](audio/spec.md) | `CITY-AUDIO` | Spatial, synthesized city sound: beds, engines, sirens and interface cues |
 | [accessibility](accessibility/spec.md) | `CITY-ACCESS` | Reduced motion, non-colour encodings, captions, screen-reader text and keyboard reach |
 | [world](world/spec.md) | `CITY-WORLD` | The living city: the simulation, layout, districts, characters, economy and the 3D and 2D views |
+| [universe](universe/spec.md) | `CITY-UNIVERSE` | The universe around the city: star systems, planets, megastructures, each drawn from the machines, tenants and capabilities of the ecosystem |
+| [voyage](voyage/spec.md) | `CITY-VOYAGE` | Ships, gates, docking and fuel: work in flight, routes between places, admission at the door and the run budget |
+| [agents](agents/spec.md) | `CITY-AGENTS` | The inhabitants are the registered agents: routines, current task, memory and speech from their real runs |
+| [discovery](discovery/spec.md) | `CITY-DISCOVERY` | Exploration, mining, refining and anomalies: search, ingestion, assimilation and quarantined records |

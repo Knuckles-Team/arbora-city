@@ -8,6 +8,32 @@ Provider: arbora ARBORA-OPS-R961
 Consumer: arbora-city CITY-MAPPING-R001.2
 Consumer: arbora-city CITY-MAPPING-R001.3
 Consumer: arbora-city CITY-MAPPING-R002
+Provider: arbora ARBORA-DEPLOY-R019
+Provider: arbora ARBORA-FLEET-R085
+Provider: arbora ARBORA-RELEASE-R003
+Consumer: arbora-city CITY-MAPPING-R002.10
+Consumer: arbora-city CITY-MAPPING-R002.11
+Consumer: arbora-city CITY-MAPPING-R002.12
+Consumer: arbora-city CITY-MAPPING-R002.13
+Consumer: arbora-city CITY-MAPPING-R002.14
+Consumer: arbora-city CITY-MAPPING-R002.15
+Consumer: arbora-city CITY-MAPPING-R002.17
+Consumer: arbora-city CITY-MAPPING-R002.18
+Consumer: arbora-city CITY-MAPPING-R002.19
+Consumer: arbora-city CITY-MAPPING-R002.20
+Consumer: arbora-city CITY-MAPPING-R002.22
+Consumer: arbora-city CITY-MAPPING-R002.23
+Consumer: arbora-city CITY-MAPPING-R002.25
+Consumer: arbora-city CITY-MAPPING-R002.27
+Consumer: arbora-city CITY-MAPPING-R002.28
+Consumer: arbora-city CITY-MAPPING-R002.29
+Consumer: arbora-city CITY-MAPPING-R002.30
+Consumer: arbora-city CITY-MAPPING-R002.5
+Consumer: arbora-city CITY-MAPPING-R002.6
+Consumer: arbora-city CITY-MAPPING-R002.7
+Consumer: arbora-city CITY-MAPPING-R002.8
+Consumer: arbora-city CITY-MAPPING-R002.9
+Consumer: arbora-city CITY-MAPPING-R004.3
 
 ## Wire shape
 

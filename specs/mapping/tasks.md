@@ -76,3 +76,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T070 [US2] CITY-MAPPING-R004.1 Implement and bind the test for The coverage manifest derives from the catalog.
 - [ ] T071 [US2] CITY-MAPPING-R004.2 Implement and bind the test for Wiring: the build publishes the coverage manifest.
 - [ ] T072 [US2] CITY-MAPPING-R004.3 Implement and bind the test for Hot-path proof: the sandbox stack resolves every role.
+- [ ] T073 [US1] CITY-MAPPING-R002.27 Implement and bind the test for Releases are festivals.
+- [ ] T074 [US1] CITY-MAPPING-R002.28 Implement and bind the test for Incidents are natural disasters.
+- [ ] T075 [US1] CITY-MAPPING-R002.29 Implement and bind the test for Security intrusions are pirates.
+- [ ] T076 [US1] CITY-MAPPING-R002.30 Implement and bind the test for The news ticker is the Arbora event stream.
+- [ ] T077 [US1] CITY-MAPPING-R002.31 Implement and bind the test for Weather follows the alert level.

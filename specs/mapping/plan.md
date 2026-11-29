@@ -16,7 +16,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - **Project Type**: library (one npm package with subpath exports) plus a build-time kit pipeline
 - **Performance Goals**: `roleFor` for 200 connectors in under 5 ms
 - **Constraints**: no connector name in engine code or the catalog
-- **Scale/Scope**: 35 roles, 26 capability forms, about 90 connectors
+- **Scale/Scope**: 35 roles, 31 capability forms, about 90 connectors
 
 ## Constitution Check
 

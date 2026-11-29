@@ -435,3 +435,14 @@ For R048.5, exercise a seeded vessel journey between connected berths across mul
 - `CITY-WORLD-R047.1`: proof — `agent/overstory/__tests__/test_city_presence.py::test_the_heartbeat_sends_exactly_arboras_params`.
 - `CITY-KIT-R007`: proof — `tests/engine/CityPage.test.tsx::verifies only the pins the renderer loads at startup; the kit is registered, then verified on demand (R013.1)`.
 - `CITY-WORLD-R048.8.1`: proof — `tests/engine/worldgen.test.ts::keeps a point off the real carriageway and lets one through where the chord ran`.
+
+## Economy and city services (planned)
+
+- `CITY-WORLD-R069.1`: proof (unit) — `tests/engine/realCost.test.ts::real_cost_scales_groups_to_credits`.
+- `CITY-WORLD-R069.2`: proof (unit) — `tests/engine/realCost.test.ts::payments_ledger_stacks_and_carts`.
+- `CITY-WORLD-R069.3`: proof (unit) — `tests/engine/markets.test.ts::stalls_by_class_with_trend_arrows`.
+- `CITY-WORLD-R069.4`: proof (unit) — `tests/engine/tradeRoutes.test.ts::routes_from_ordered_calls`.
+- `CITY-WORLD-R081.1`: proof (unit) — `tests/engine/utilities.test.ts::power_grid_brownout_and_recovery`.
+- `CITY-WORLD-R081.2`: proof (unit) — `tests/engine/utilities.test.ts::water_speed_follows_call_rate`.
+- `CITY-WORLD-R076.1`: proof (unit) — `tests/engine/economy.test.ts::work_sites_cap_cranes_and_book_once`.
+- `CITY-WORLD-R117`: proof (unit) — `tests/engine/scenery.test.ts::parks_and_streetlights_never_follow_data`.
