@@ -2,19 +2,19 @@
 
 This design extends the [modular asset pack](asset-pack.md). R035–R040 govern semantic mapping, graph relationships, traffic, memory, growth and operator edits. R048.7 and R048.8 define the corresponding asset and placement requirements.
 
-## Specialized places
+## Specialized places (landmark exteriors)
 
-Each landmark has its own exterior silhouette, street frontage and room program. Recipe keys map to capabilities through the existing registry. Assets use shared construction sockets and named specialty modules. The catalog counts the specialty modules separately from the 66 base exterior families.
+Each landmark has its own exterior silhouette and street frontage. Interior room detail is defined by the [interiors spec](../interiors/spec.md) and its [requirements](../interiors/requirements.md) — one template per landmark with rooms, sockets, furniture and live data bindings.
 
-| Place | Exterior pieces and placement | Interior pieces and interactions |
+| Place | Exterior pieces and placement | Interior rooms (see interiors spec) |
 | --- | --- | --- |
-| Arbora gateway | Civic square, covered arrival portal, checkpoint bays and directory canopy. Put its entrance on a public collector with links to civic and service districts. | Admission counters, registry directories, protocol service desks and a hosting gallery. Show admitted service or catalog facts when available. |
-| Medulla Hall of Records | Recessed archive portal, reading-room skylights, archive wing and stack-floor modules. Give the public entrance a quiet plaza and separate service frontage. | Catalog desk, graph table, RDF and SQL study bays, document shelves, vector drawers, media cabinets, time-series gallery and evidence/provenance alcove. Map recall to a clerk route and archive expansion to R038. |
-| Meristem run works | Repeating workshop bays, dispatch canopy and branching circulation courts. Give the campus pedestrian and service access. | Run-loop floor, context workstations, fan-out bays, sandbox booths, replay theater and trace wall. Show stage transitions from the existing run projection. |
-| Overstory exchange | Terraced operator building with glazed galleries, shaded forum and a plaza connected to the gateway. | Conversations booths, approvals desk, tool-activity board and graph gallery. Reach existing workspace views through admitted actions. |
-| Scion interchange | Loading canopy, transfer platforms and service yard. Use a quay module only where the parcel has navigable waterfront. | Identity checkpoint, discovery directory, sync conveyor, replay station and write-back counter. Show transfer state from the existing connector contract. |
-| Tuig terminal kiosk | Compact shaded kiosk facing a sidewalk, plaza or transit stop. | Terminal desks, session indicator and REST status boards. |
-| Axil cockpit pavilion | Smaller operator pavilion with a shaded entry and direct pedestrian access. | Specialist desks, embedded terminal bays and approvals room. |
+| Arbora gateway | Civic square, covered arrival portal, checkpoint bays and directory canopy. Put its entrance on a public collector with links to civic and service districts. | Admission Hall, Registry, Protocol Service, Hosting Gallery — see `CITY-INTERIORS-R002`. |
+| Medulla Hall of Records | Recessed archive portal, reading-room skylights, archive wing and stack-floor modules. Give the public entrance a quiet plaza and separate service frontage. | Catalog Desk, Graph Table Room, RDF Study Bay, SQL Study Bay, Document Shelves, Vector Drawers, Media Cabinets, Time-Series Gallery, Evidence/Provenance Alcove — see `CITY-INTERIORS-R003`. |
+| Meristem run works | Repeating workshop bays, dispatch canopy and branching circulation courts. Give the campus pedestrian and service access. | Run-Loop Floor, Context Workstations, Fan-Out Bays, Sandbox Booths, Replay Theater, Trace Wall — see `CITY-INTERIORS-R004`. |
+| Overstory exchange | Terraced operator building with glazed galleries, shaded forum and a plaza connected to the gateway. | Conversations Booths, Approvals Desk, Tool-Activity Board, Graph Gallery — see `CITY-INTERIORS-R005`. |
+| Scion interchange | Loading canopy, transfer platforms and service yard. Use a quay module only where the parcel has navigable waterfront. | Identity Checkpoint, Discovery Directory, Sync Conveyor, Replay Station, Write-Back Counter — see `CITY-INTERIORS-R006`. |
+| Tuig terminal kiosk | Compact shaded kiosk facing a sidewalk, plaza or transit stop. | Terminal Desks, Session Indicator, REST Status Board — see `CITY-INTERIORS-R007`. |
+| Axil cockpit pavilion | Smaller operator pavilion with a shaded entry and direct pedestrian access. | Specialist Desks, Embedded Terminal Bays, Approvals Room — see `CITY-INTERIORS-R007`. |
 
 Medulla's rooms represent kinds of storage, queries and evidence. The scene must derive displayed counts and events from fields admitted for the current view. Real placement, size or activity must never imply an unpublished or private record. A missing provider field has an unavailable state. The demo uses labeled synthetic memory. Reuse its shelf, drawer and catalog modules across wings while preserving each modality's distinct furnishing and readable label.
 
@@ -22,17 +22,15 @@ Medulla's rooms represent kinds of storage, queries and evidence. The scene must
 
 Select a recipe by admitted connector category and capabilities. Connector ID supplies stable variation and placement identity. Apply a generic service storefront when category is unknown. A registered, unpublished connector can show a reserved plot or construction state. Its placeholder must preserve the connector's lifecycle and must not depict served activity.
 
-| Family | Outside | Inside and access |
+| Family | Outside | Inside and access (interiors spec) |
 | --- | --- | --- |
-| Communications and schedules | Post or dispatch hall with queues, signs and curb loading | Sorting stations, messaging booths and timetable wall. Place at neighborhood centers or transit corridors. |
-| Documents and storage | Archive storefront or depot with loading bay | Intake, archive shelves, scanning desks and loading aisle. Use a service entrance on larger lots. |
-| Data and analytics | Data utility hall with service panels and rooftop cooling | Rack aisles, query room and display tables. Use an authorized activity indicator in the relevant room. |
-| Development and operations | Fabrication workshop with roller doors and delivery yard | Workbench, build bays and run status board. Align loading access to a service street. |
-| Media | Studio with a lit marqueelike entrance and soundstage volume | Edit desks, production floor and equipment storage. Keep public and loading paths distinct. |
-| Security | Civic inspection station with controlled service frontage | Reception, review workstations and evidence lockers. Present only admitted facts about approvals and audits. |
-| Home, commerce and general services | Small shop, civic counter or service garage | Reception and capability-specific room. Use placards for details the admitted catalog establishes. |
-
-Each recipe declares exterior modules, room graph, semantic slots, required frontage types, public and service portals, and a minimum parcel envelope. A venue may contribute multiple buildings when it needs distinct entrances or servicing. Keep stable identity across phase changes, relocations, LODs and exterior/interior transitions. Selection and WebMCP must resolve the same place and room identifiers.
+| Communications and schedules | Post or dispatch hall with queues, signs and curb loading | Sorting stations, messaging booths, timetable wall (≥ 3 rooms) — see `CITY-INTERIORS-R016`. |
+| Documents and storage | Archive storefront or depot with loading bay | Intake, archive shelves, scanning desks, loading aisle — see `CITY-INTERIORS-R016`. |
+| Data and analytics | Data utility hall with service panels and rooftop cooling | Rack aisles, query room, display tables — see `CITY-INTERIORS-R016`. |
+| Development and operations | Fabrication workshop with roller doors and delivery yard | Workbench, build bays, run status board — see `CITY-INTERIORS-R016`. |
+| Media | Studio with a lit marqueelike entrance and soundstage volume | Edit desks, production floor, equipment storage — see `CITY-INTERIORS-R016`. |
+| Security | Civic inspection station with controlled service frontage | Reception, review workstations, evidence lockers — see `CITY-INTERIORS-R016`. |
+| Home, commerce and general services | Small shop, civic counter or service garage | Reception and capability-specific room — see `CITY-INTERIORS-R016`. |
 
 ## Road data and ownership
 

@@ -1,26 +1,58 @@
-# CITY-INTERIORS — Test specification
+# CITY-INTERIORS — Test Specification
 
-Governing spec: [spec.md](spec.md).
+Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
-| Test ID | Requirement | Level | Setup and input | Expected observation | Evidence |
-|---|---|---|---|---|---|
-| T-001 | `CITY-INTERIORS-R001` | Unit | The built catalog. | `tests/kit/catalog.test.ts::interior_pieces_on_the_grid`: every `interior.*` family is present, on the grid, and inside the `interior` budget. |  |
-| T-002 | `CITY-INTERIORS-R002` | Unit | The mapping catalog forms marked enterable. | `tests/engine/interiors/templates.test.ts::every_enterable_form_has_a_template`: each enterable form has a template; each template's furniture families exist in the kit. |  |
-| T-003 | `CITY-INTERIORS-R003` | Unit | Generate and render each template at seed 42. | `tests/engine/interiors/look.test.ts::cutaway_density_clearance_and_sign`: facing walls are cut at 1.0 m; density is at least 1 per 4 m2; no overlap; every door reaches every room centre with 0.9 m clearance; the sign text equals the form label. |  |
-| T-004 | `CITY-INTERIORS-R004` | Unit | Generate twice for one building; generate for buildings of 3.2, 6.4 and 12 m. | `tests/engine/interiors/generate.test.ts::deterministic_floors_and_rooms`: identical interiors for the same seed; 1, 2 and 3 floors. |  |
-| T-005 | `CITY-INTERIORS-R005` | Unit | A 3-floor interior; a path from a top-floor room to a ground-floor door. | `tests/engine/interiors/nav.test.ts::paths_across_floors_and_exit_by_any_door`: the path uses the stairs; reaching the door sends `ExitBuilding`. |  |
-| T-006 | `CITY-INTERIORS-R006` | Unit | A stub source with 3 audit events, then a failed read. | `tests/engine/interiors/data.test.ts::props_follow_source_and_show_empty_states`: the board shows 3 cards, then the empty state. |  |
-| T-007 | `CITY-INTERIORS-R007` | Unit | All 12 state and event pairs; one building with no template. | `tests/engine/interiors/entry.test.ts::every_edge_and_no_entry`: 4 edges hold; 8 pairs raise `IllegalInteriorTransition`; the building shows `No entry`. |  |
+## Unit Tests
 
-## Negative and boundary cases
+### `tests/engine/interiors/templates.test.ts`
+- `arbora_gateway`: 4 rooms, Admission Hall 20×15, 3 counters, 4 benches, 80 m² total
+- `medulla_hall`: 9 rooms, Catalog Desk 10×6, Graph Table 15×10, each room has sockets
+- `meristem_workshop`: 6 rooms, Run-Loop 30×20, 4 workstations, sockets on all rooms
+- `overstory_exchange`: 4 rooms, Graph Gallery 25×15, board has network socket
+- `scion_interchange`: 5 rooms, Identity Checkpoint 10×6, all rooms have sockets
+- `tuig_terminal`: 3 rooms, Terminal Desks 15×8
+- `axil_cockpit`: 3 rooms, Specialist Desks 20×12
+- 7 connector recipe templates, each with ≥ 2 rooms, connected room graph, all rooms have sockets
 
-- A footprint too small for its template's required rooms yields a single-room interior with the template's front room only.
-- Two furniture pieces whose boxes overlap fail the placement test.
-- A door with no 0.9 m clear path to every room centre fails the walkway test.
-- An interior prop that shows data shows an honest empty state when its read is empty or failed.
-- `EnterBuilding` on a building with no interior shows `No entry` and keeps the mode.
+### `tests/engine/interiors/generate.test.ts`
+- `deterministic`: same building + same seed = identical interior
+- `single_floor`: 1-storey building generates one floor
+- `two_floors`: 2-storey building generates two floors with half furniture count
+- `three_floors`: 3-storey building generates three floors with descending counts
+- `height_cutoff`: 3.2 m per floor, capped at 3
 
-## Quality and release proof
+### `tests/engine/interiors/look.test.ts`
+- `cutaway_walls`: walls facing within 60° of view are cut at 1.0 m
+- `density`: at least 1 furniture piece per 4 m²
+- `no_overlap`: no two pieces overlap
+- `walkway`: every door reaches every room centre with 0.9 m clearance
+- `sign_text`: front desk sign equals the form label from the mapping catalog
 
-`pnpm test -- tests/engine/interiors` covers every row. `e2e/golden.browser.ts` renders one cutaway per template at the top-down camera of `CITY-KIT-R012`.
+### `tests/engine/interiors/entry.test.ts`
+- `valid_transitions`: Outside → FadingIn → Inside → FadingOut → Outside
+- `illegal_transitions`: 8 pairs raise IllegalInteriorTransition
+- `no_entry`: building without template refuses Enter with "No entry"
+- `unpublished_connector`: planned plot shows "No entry"
 
+### `tests/engine/interiors/nav.test.ts`
+- `cross_floors`: path uses stairs to reach upper floor
+- `exit_by_any_door`: reaching any exterior door sends ExitBuilding
+- `collision`: 0.3 m walker radius respects walls and ceilings
+
+### `tests/engine/interiors/data.test.ts`
+- `medulla_data`: 3 memory events → 3 items on graph table display
+- `empty_state`: failed read → empty state (not error message)
+- `connector_props`: communications connector shows routes; data connector shows queries
+- `connector_empty_state`: failed read → empty state
+
+## Browser Tests
+
+### `e2e/interiors.browser.ts`
+- Select Medulla landmark → enter → fade runs → cutaway renders with 9 rooms
+- Navigate through rooms using arrow keys
+- Walk to exterior door → exitBuilding event fires
+- Props show live data from the event source
+- Props show empty state when data read fails
+- Select a planned connector → enter → "No entry"
+- Select a served connector → enter → reception room renders
+- Multi-storey building: navigate up/down via stairs

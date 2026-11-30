@@ -4,7 +4,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 ## Summary
 
-Templates are data. `generateInterior` lays out rooms from a template and seed; `renderInterior` applies the cutaway.
+Templates are data. `generateInterior` lays out rooms from a template and seed; `renderInterior` applies the cutaway. The interiors spec now owns 18 rows: 7 landmark templates, 7 connector recipe templates, cutaway rules, deterministic generation, navigation, live data props, and the entry state machine.
 
 ## Technical Context
 
@@ -16,7 +16,7 @@ Templates are data. `generateInterior` lays out rooms from a template and seed; 
 - **Project Type**: library (one npm package with subpath exports) plus a build-time kit pipeline
 - **Performance Goals**: generate and render an interior under 50 ms
 - **Constraints**: no secret value on any prop
-- **Scale/Scope**: 14 templates
+- **Scale/Scope**: 14 templates (7 landmarks + 7 connector recipes)
 
 ## Constitution Check
 
@@ -43,6 +43,8 @@ src/engine/interiors/render.ts     (new)
 src/engine/interiors/nav.ts        (kept work in progress)
 src/engine/interiors/data.ts       (new)
 src/engine/interiors/entry.ts      (new)
+tests/engine/interiors/            (new)
+e2e/interiors.browser.ts           (new)
 ```
 
 ## Phase 0: Research
@@ -55,9 +57,9 @@ No unknowns.
 2. **Cohesion.** Templates and the kit change together; look rules change with the renderer.
 3. **Dependency direction.** Interiors depend on the kit catalog and `CitySource`; the avatar depends on the entry machine.
 4. **Interface depth.** `enterBuilding`. Caller: the avatar controller.
-5. **Special cases.** Every template uses one generator and one renderer.
-6. **State.** `InteriorEntryMachine` (`R007`).
-7. **Environment.** Environment. The host injects the transport and the kit base URL; the tier, seed and poll interval are `MountOptions` fields with stated defaults. No environment variable exists.
+5. **Special cases.** Every template uses one generator and one renderer. Connector interiors are simpler (one floor).
+6. **State.** `InteriorEntryMachine` (`R015`).
+7. **Environment.** The host injects the transport and the kit base URL; the tier, seed and poll interval are `MountOptions` fields with stated defaults. No environment variable exists.
 
 ## Phase 2: Task approach
 
@@ -78,4 +80,3 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 ## Cross-repo seams
 
 none
-
