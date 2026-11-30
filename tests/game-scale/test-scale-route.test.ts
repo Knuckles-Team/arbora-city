@@ -1,10 +1,10 @@
 // spec: GAME-SCALE-ARCHITECTURE-R003
 import { describe, it, expect, vi } from 'vitest';
-import { PlayerRouter, RoutingResult } from '../../src/scale/route.ts';
-import { Mesh } from '../../src/scale/mesh.ts';
-import { Bus } from '../../src/scale/bus.ts';
-import { Monitor } from '../../src/scale/monitor.ts';
-import type { MeshCallbacks } from '../../src/scale/mesh.ts';
+import { PlayerRouter, RoutingResult } from '../../src/scale/route';
+import { Mesh } from '../../src/scale/mesh';
+import { Bus } from '../../src/scale/bus';
+import { Monitor } from '../../src/scale/monitor';
+import type { MeshCallbacks } from '../../src/scale/mesh';
 
 describe('PlayerRouter', () => {
   let mesh: Mesh;

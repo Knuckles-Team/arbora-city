@@ -7,8 +7,8 @@ describe('GAME-NPC-ROUTINES-R003 — Routine scheduling by time', () => {
   });
 
   it('should schedule routine activities by time', async () => {
-    const { defineDailyRoutine } = await import('../../src/npc/routines/define.ts');
-    const { scheduleRoutineTime } = await import('../../src/npc/routines/schedule.ts');
+    const { defineDailyRoutine } = await import('../../src/npc/routines/define');
+    const { scheduleRoutineTime } = await import('../../src/npc/routines/schedule');
 
     const steps = [
       { id: 'wake', action: 'wake up', durationSeconds: 60 },
@@ -24,7 +24,7 @@ describe('GAME-NPC-ROUTINES-R003 — Routine scheduling by time', () => {
   });
 
   it('should return idle for NPC without routine', async () => {
-    const { scheduleRoutineTime } = await import('../../src/npc/routines/schedule.ts');
+    const { scheduleRoutineTime } = await import('../../src/npc/routines/schedule');
 
     const result = scheduleRoutineTime('npc-no', 12);
     expect(result.scheduledAction).toBe('idle');
@@ -32,8 +32,8 @@ describe('GAME-NPC-ROUTINES-R003 — Routine scheduling by time', () => {
   });
 
   it('should round-robin through steps', async () => {
-    const { defineDailyRoutine } = await import('../../src/npc/routines/define.ts');
-    const { scheduleRoutineTime } = await import('../../src/npc/routines/schedule.ts');
+    const { defineDailyRoutine } = await import('../../src/npc/routines/define');
+    const { scheduleRoutineTime } = await import('../../src/npc/routines/schedule');
 
     const steps = [
       { id: 's1', action: 'action-1', durationSeconds: 60 },
@@ -47,8 +47,8 @@ describe('GAME-NPC-ROUTINES-R003 — Routine scheduling by time', () => {
   });
 
   it('should include next action time', async () => {
-    const { defineDailyRoutine } = await import('../../src/npc/routines/define.ts');
-    const { scheduleRoutineTime } = await import('../../src/npc/routines/schedule.ts');
+    const { defineDailyRoutine } = await import('../../src/npc/routines/define');
+    const { scheduleRoutineTime } = await import('../../src/npc/routines/schedule');
 
     const steps = [
       { id: 's1', action: 'a', durationSeconds: 60 },
@@ -67,8 +67,8 @@ describe('GAME-NPC-ROUTINES-R004 — Routine randomization', () => {
   });
 
   it('should randomize routine steps order', async () => {
-    const { defineDailyRoutine, getRoutine } = await import('../../src/npc/routines/define.ts');
-    const { randomizeRoutine } = await import('../../src/npc/routines/randomize.ts');
+    const { defineDailyRoutine, getRoutine } = await import('../../src/npc/routines/define');
+    const { randomizeRoutine } = await import('../../src/npc/routines/randomize');
 
     const steps = [
       { id: 's1', action: 'a', durationSeconds: 60 },
@@ -83,15 +83,15 @@ describe('GAME-NPC-ROUTINES-R004 — Routine randomization', () => {
   });
 
   it('should return 0 shuffled count for non-existent NPC', async () => {
-    const { randomizeRoutine } = await import('../../src/npc/routines/randomize.ts');
+    const { randomizeRoutine } = await import('../../src/npc/routines/randomize');
 
     const result = randomizeRoutine('npc-nope');
     expect(result.shuffledCount).toBe(0);
   });
 
   it('should create a randomized routine from template', async () => {
-    const { getRoutine } = await import('../../src/npc/routines/define.ts');
-    const { randomizeFromTemplate } = await import('../../src/npc/routines/randomize.ts');
+    const { getRoutine } = await import('../../src/npc/routines/define');
+    const { randomizeFromTemplate } = await import('../../src/npc/routines/randomize');
 
     const templateSteps = [
       { id: 't1', action: 'template-a', durationSeconds: 60 },

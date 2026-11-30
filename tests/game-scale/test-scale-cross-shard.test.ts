@@ -1,11 +1,11 @@
 // spec: GAME-SCALE-ARCHITECTURE-R005
 import { describe, it, expect, vi } from 'vitest';
-import { CrossShardHandler, CrossShardTransfer } from '../../src/scale/cross-shard.ts';
-import { Mesh } from '../../src/scale/mesh.ts';
-import { Bus } from '../../src/scale/bus.ts';
-import { Monitor } from '../../src/scale/monitor.ts';
-import { StateSync } from '../../src/scale/sync.ts';
-import type { MeshCallbacks } from '../../src/scale/mesh.ts';
+import { CrossShardHandler, CrossShardTransfer } from '../../src/scale/cross-shard';
+import { Mesh } from '../../src/scale/mesh';
+import { Bus } from '../../src/scale/bus';
+import { Monitor } from '../../src/scale/monitor';
+import { StateSync } from '../../src/scale/sync';
+import type { MeshCallbacks } from '../../src/scale/mesh';
 
 describe('CrossShardHandler', () => {
   let mesh: Mesh;

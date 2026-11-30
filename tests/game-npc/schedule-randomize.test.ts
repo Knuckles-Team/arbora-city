@@ -7,8 +7,8 @@ describe('GAME-NPC-SCHEDULE-R006 — Randomize schedule', () => {
   });
 
   it('should randomize an NPC schedule', async () => {
-    const { defineSchedule } = await import('../../src/npc/schedule/define.ts');
-    const { randomizeSchedule, ScheduleTemplate } = await import('../../src/npc/schedule/randomize.ts');
+    const { defineSchedule } = await import('../../src/npc/schedule/define');
+    const { randomizeSchedule, ScheduleTemplate } = await import('../../src/npc/schedule/randomize');
 
     defineSchedule('npc-rand-sched', [
       { id: 'e1', timeRange: { startHour: 0, endHour: 23 }, activity: 'original', locationX: 0, locationY: 0, repeat: false },
@@ -20,7 +20,7 @@ describe('GAME-NPC-SCHEDULE-R006 — Randomize schedule', () => {
   });
 
   it('should return zero for non-existent NPC', async () => {
-    const { randomizeSchedule } = await import('../../src/npc/schedule/randomize.ts');
+    const { randomizeSchedule } = await import('../../src/npc/schedule/randomize');
 
     const result = randomizeSchedule('npc-no-schedule');
     expect(result.newEntryCount).toBe(0);
@@ -28,8 +28,8 @@ describe('GAME-NPC-SCHEDULE-R006 — Randomize schedule', () => {
   });
 
   it('should add entries from templates', async () => {
-    const { defineSchedule, getSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
-    const { randomizeSchedule } = await import('../../src/npc/schedule/randomize.ts');
+    const { defineSchedule, getSchedule, addEntry } = await import('../../src/npc/schedule/define');
+    const { randomizeSchedule } = await import('../../src/npc/schedule/randomize');
 
     defineSchedule('npc-entries', [
       { id: 'e0', timeRange: { startHour: 0, endHour: 23 }, activity: 'orig', locationX: 0, locationY: 0, repeat: false },

@@ -8,13 +8,13 @@ import {
   getNpcRoute,
   removeRoute,
   type PatrolRoute,
-} from '../../src/npc/patrol/define.ts';
+} from '../../src/npc/patrol/define';
 import {
   navigatePatrol,
   advanceWaypoint,
   setWaypoint,
   type PatrolNavigation,
-} from '../../src/npc/patrol/navigate.ts';
+} from '../../src/npc/patrol/navigate';
 
 beforeEach(() => {
   // Routes and NPC assignments are module-level globals with no clear function.

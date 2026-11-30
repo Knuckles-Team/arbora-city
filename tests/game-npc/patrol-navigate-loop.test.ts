@@ -1,6 +1,6 @@
 // GAME-NPC-PATROL-R002 / R004 — Patrol navigation and looping
 import { describe, it, expect, beforeEach } from 'vitest';
-import type { TilePos } from '../../src/npc/base-types.ts';
+import type { TilePos } from '../../src/npc/base-types';
 
 describe('GAME-NPC-PATROL-R002 — Patrol navigation', () => {
   beforeEach(() => {
@@ -9,9 +9,9 @@ describe('GAME-NPC-PATROL-R002 — Patrol navigation', () => {
 
   it('should navigate along patrol waypoints', async () => {
     const { definePatrolRoute, assignRoute, removeRoute, clearPatrolRoutes } =
-      await import('../../src/npc/patrol/define.ts');
+      await import('../../src/npc/patrol/define');
     const { navigatePatrol, advanceWaypoint } =
-      await import('../../src/npc/patrol/navigate.ts');
+      await import('../../src/npc/patrol/navigate');
 
     const waypoints: TilePos[] = [
       { x: 0, y: 0 },
@@ -34,7 +34,7 @@ describe('GAME-NPC-PATROL-R002 — Patrol navigation', () => {
   });
 
   it('should return null waypoints for NPC without a route', async () => {
-    const { navigatePatrol } = await import('../../src/npc/patrol/navigate.ts');
+    const { navigatePatrol } = await import('../../src/npc/patrol/navigate');
 
     const nav = navigatePatrol('npc-no-route');
     expect(nav.currentWaypoint).toBeNull();
@@ -44,9 +44,9 @@ describe('GAME-NPC-PATROL-R002 — Patrol navigation', () => {
 
   it('should return completedCycles', async () => {
     const { definePatrolRoute, assignRoute, removeRoute } =
-      await import('../../src/npc/patrol/define.ts');
+      await import('../../src/npc/patrol/define');
     const { navigatePatrol, advanceWaypoint } =
-      await import('../../src/npc/patrol/navigate.ts');
+      await import('../../src/npc/patrol/navigate');
 
     const waypoints: TilePos[] = [
       { x: 0, y: 0 },
@@ -69,9 +69,9 @@ describe('GAME-NPC-PATROL-R002 — Patrol navigation', () => {
 
   it('should advance to the next waypoint', async () => {
     const { definePatrolRoute, assignRoute, removeRoute } =
-      await import('../../src/npc/patrol/define.ts');
+      await import('../../src/npc/patrol/define');
     const { advanceWaypoint } =
-      await import('../../src/npc/patrol/navigate.ts');
+      await import('../../src/npc/patrol/navigate');
 
     const waypoints: TilePos[] = [
       { x: 0, y: 0 },
@@ -89,9 +89,9 @@ describe('GAME-NPC-PATROL-R002 — Patrol navigation', () => {
 
   it('should stop at end when not looping', async () => {
     const { definePatrolRoute, assignRoute, removeRoute, getNpcRoute } =
-      await import('../../src/npc/patrol/define.ts');
+      await import('../../src/npc/patrol/define');
     const { advanceWaypoint } =
-      await import('../../src/npc/patrol/navigate.ts');
+      await import('../../src/npc/patrol/navigate');
 
     const waypoints: TilePos[] = [
       { x: 0, y: 0 },
@@ -109,9 +109,9 @@ describe('GAME-NPC-PATROL-R002 — Patrol navigation', () => {
 
   it('should set a specific waypoint index', async () => {
     const { definePatrolRoute, assignRoute, removeRoute, getNpcRoute } =
-      await import('../../src/npc/patrol/define.ts');
+      await import('../../src/npc/patrol/define');
     const { setWaypoint } =
-      await import('../../src/npc/patrol/navigate.ts');
+      await import('../../src/npc/patrol/navigate');
 
     const waypoints: TilePos[] = [
       { x: 0, y: 0 },
@@ -129,9 +129,9 @@ describe('GAME-NPC-PATROL-R002 — Patrol navigation', () => {
 
   it('should return false for invalid waypoint index', async () => {
     const { definePatrolRoute, assignRoute, removeRoute } =
-      await import('../../src/npc/patrol/define.ts');
+      await import('../../src/npc/patrol/define');
     const { setWaypoint } =
-      await import('../../src/npc/patrol/navigate.ts');
+      await import('../../src/npc/patrol/navigate');
 
     const waypoints: TilePos[] = [{ x: 0, y: 0 }];
     const route = definePatrolRoute('bad-wp', waypoints);
@@ -150,8 +150,8 @@ describe('GAME-NPC-PATROL-R004 — Loop patrol route', () => {
 
   it('should loop when at last waypoint', async () => {
     const { definePatrolRoute, assignRoute, removeRoute, getNpcRoute } =
-      await import('../../src/npc/patrol/define.ts');
-    const { loopPatrolRoute } = await import('../../src/npc/patrol/loop.ts');
+      await import('../../src/npc/patrol/define');
+    const { loopPatrolRoute } = await import('../../src/npc/patrol/loop');
 
     const waypoints: TilePos[] = [
       { x: 0, y: 0 },
@@ -173,8 +173,8 @@ describe('GAME-NPC-PATROL-R004 — Loop patrol route', () => {
 
   it('should not loop when not at last waypoint', async () => {
     const { definePatrolRoute, assignRoute, removeRoute, getNpcRoute } =
-      await import('../../src/npc/patrol/define.ts');
-    const { loopPatrolRoute } = await import('../../src/npc/patrol/loop.ts');
+      await import('../../src/npc/patrol/define');
+    const { loopPatrolRoute } = await import('../../src/npc/patrol/loop');
 
     const waypoints: TilePos[] = [
       { x: 0, y: 0 },
@@ -192,8 +192,8 @@ describe('GAME-NPC-PATROL-R004 — Loop patrol route', () => {
 
   it('should not loop for non-looping route', async () => {
     const { definePatrolRoute, assignRoute, removeRoute, getNpcRoute } =
-      await import('../../src/npc/patrol/define.ts');
-    const { loopPatrolRoute } = await import('../../src/npc/patrol/loop.ts');
+      await import('../../src/npc/patrol/define');
+    const { loopPatrolRoute } = await import('../../src/npc/patrol/loop');
 
     const waypoints: TilePos[] = [
       { x: 0, y: 0 },
@@ -211,7 +211,7 @@ describe('GAME-NPC-PATROL-R004 — Loop patrol route', () => {
   });
 
   it('should return false for NPC without route', async () => {
-    const { loopPatrolRoute } = await import('../../src/npc/patrol/loop.ts');
+    const { loopPatrolRoute } = await import('../../src/npc/patrol/loop');
     const result = loopPatrolRoute('npc-no-route');
     expect(result.looped).toBe(false);
     expect(result.loopCount).toBe(0);

@@ -1,8 +1,8 @@
 // spec: GAMEPLAY-R004
 // Movement actions MCP tests
 import { describe, it, expect } from 'vitest';
-import { toggleCrouch, performJump, landPlayer, toggleSprint, executeActionSequence, getEffectiveSpeed } from '../../src/mcp/mcp/gameplay/actions.ts';
-import type { PlayerState, JsonRpcResponse } from '../../src/mcp/mcp/gameplay/types.ts';
+import { toggleCrouch, performJump, landPlayer, toggleSprint, executeActionSequence, getEffectiveSpeed } from '../../src/mcp/mcp/gameplay/actions';
+import type { PlayerState, JsonRpcResponse } from '../../src/mcp/mcp/gameplay/types';
 
 describe('GAMEPLAY-R004 — Movement Actions MCP', () => {
   const makePlayer = (overrides: Partial<PlayerState> = {}): PlayerState => ({

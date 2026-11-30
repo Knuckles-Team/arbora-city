@@ -12,7 +12,7 @@
 // spec: GAME-SCALE-HUMAN-PLAYERS-R012
 // spec: GAME-SCALE-ARCHITECTURE-R008
 import { describe, it, expect } from 'vitest';
-import { HumanPlayerDistributor, HumanDistributionResult } from '../../src/scale/human-distribute.ts';
+import { HumanPlayerDistributor, HumanDistributionResult } from '../../src/scale/human-distribute';
 
 describe('HumanPlayerDistributor', () => {
   let distributor: HumanPlayerDistributor;

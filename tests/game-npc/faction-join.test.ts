@@ -7,9 +7,9 @@ describe('GAME-NPC-FACTION-R005 — Player faction join/leave', () => {
   });
 
   it('should join a faction successfully', async () => {
-    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define.ts');
+    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define');
     const { joinFaction, getNpcFaction } =
-      await import('../../src/npc/faction/join.ts');
+      await import('../../src/npc/faction/join');
 
     const faction = defineFaction('Knights', 'Defenders of the realm', []);
     const result = joinFaction('player-1', faction.id);
@@ -20,7 +20,7 @@ describe('GAME-NPC-FACTION-R005 — Player faction join/leave', () => {
   });
 
   it('should fail to join a non-existent faction', async () => {
-    const { joinFaction } = await import('../../src/npc/faction/join.ts');
+    const { joinFaction } = await import('../../src/npc/faction/join');
 
     const result = joinFaction('player-1', 'nonexistent-faction');
     expect(result.success).toBe(false);
@@ -28,9 +28,9 @@ describe('GAME-NPC-FACTION-R005 — Player faction join/leave', () => {
   });
 
   it('should fail to join if already in a faction', async () => {
-    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define.ts');
-    const { assignNpcToFaction } = await import('../../src/npc/faction/assign.ts');
-    const { joinFaction } = await import('../../src/npc/faction/join.ts');
+    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define');
+    const { assignNpcToFaction } = await import('../../src/npc/faction/assign');
+    const { joinFaction } = await import('../../src/npc/faction/join');
 
     const factionA = defineFaction('Faction A', 'A', []);
     assignNpcToFaction('player-joined', factionA.id);
@@ -45,8 +45,8 @@ describe('GAME-NPC-FACTION-R005 — Player faction join/leave', () => {
   });
 
   it('should return success message with faction name', async () => {
-    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define.ts');
-    const { joinFaction } = await import('../../src/npc/faction/join.ts');
+    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define');
+    const { joinFaction } = await import('../../src/npc/faction/join');
 
     const faction = defineFaction('Guard', 'City guards', []);
     const result = joinFaction('player-guard', faction.id);
@@ -56,10 +56,10 @@ describe('GAME-NPC-FACTION-R005 — Player faction join/leave', () => {
   });
 
   it('should leave a faction', async () => {
-    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define.ts');
+    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define');
     const { assignNpcToFaction, getNpcFaction } =
-      await import('../../src/npc/faction/assign.ts');
-    const { leaveFaction } = await import('../../src/npc/faction/join.ts');
+      await import('../../src/npc/faction/assign');
+    const { leaveFaction } = await import('../../src/npc/faction/join');
 
     const faction = defineFaction('Leaver', 'A faction', []);
     assignNpcToFaction('player-leave', faction.id);
@@ -74,7 +74,7 @@ describe('GAME-NPC-FACTION-R005 — Player faction join/leave', () => {
   });
 
   it('should fail to leave if not in a faction', async () => {
-    const { leaveFaction } = await import('../../src/npc/faction/join.ts');
+    const { leaveFaction } = await import('../../src/npc/faction/join');
 
     const result = leaveFaction('player-not-in');
     expect(result.success).toBe(false);

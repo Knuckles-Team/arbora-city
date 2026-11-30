@@ -13,7 +13,7 @@ import {
   SkyFlash,
   LightningChain,
   LightningDamage,
-} from '../../src/weather/lightning/lightning.ts';
+} from '../../src/weather/lightning/lightning';
 
 describe('LightningManager — initial state', () => {
   let mgr: LightningManager;

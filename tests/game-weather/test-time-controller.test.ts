@@ -13,7 +13,7 @@ import {
   TimePhase,
   MoonPhase,
   TimeState,
-} from '../../src/weather/time/time.ts';
+} from '../../src/weather/time/time';
 
 describe('TimeController — initial state', () => {
   let ctrl: TimeController;

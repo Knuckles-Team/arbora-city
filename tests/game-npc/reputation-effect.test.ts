@@ -8,8 +8,8 @@ describe('GAME-NPC-REPUTATION-R005 — Reputation effects', () => {
 
   it('should apply discount_25 for friend-level reputation', async () => {
     const { setReputation, getReputation, clearReputation } =
-      await import('../../src/npc/reputation/define.ts');
-    const { applyReputationEffect } = await import('../../src/npc/reputation/effect.ts');
+      await import('../../src/npc/reputation/define');
+    const { applyReputationEffect } = await import('../../src/npc/reputation/effect');
 
     setReputation('subj', 'tgt', 60);
     const result = applyReputationEffect('subj', 'tgt');
@@ -20,8 +20,8 @@ describe('GAME-NPC-REPUTATION-R005 — Reputation effects', () => {
 
   it('should apply discount_10 for trusted reputation', async () => {
     const { setReputation, clearReputation } =
-      await import('../../src/npc/reputation/define.ts');
-    const { applyReputationEffect } = await import('../../src/npc/reputation/effect.ts');
+      await import('../../src/npc/reputation/define');
+    const { applyReputationEffect } = await import('../../src/npc/reputation/effect');
 
     setReputation('subj', 'tgt', 20);
     const result = applyReputationEffect('subj', 'tgt');
@@ -31,8 +31,8 @@ describe('GAME-NPC-REPUTATION-R005 — Reputation effects', () => {
 
   it('should apply no_discount for neutral reputation', async () => {
     const { setReputation, clearReputation } =
-      await import('../../src/npc/reputation/define.ts');
-    const { applyReputationEffect } = await import('../../src/npc/reputation/effect.ts');
+      await import('../../src/npc/reputation/define');
+    const { applyReputationEffect } = await import('../../src/npc/reputation/effect');
 
     setReputation('subj', 'tgt', 0);
     const result = applyReputationEffect('subj', 'tgt');
@@ -42,8 +42,8 @@ describe('GAME-NPC-REPUTATION-R005 — Reputation effects', () => {
 
   it('should apply premium_10 for slightly hostile', async () => {
     const { setReputation, clearReputation } =
-      await import('../../src/npc/reputation/define.ts');
-    const { applyReputationEffect } = await import('../../src/npc/reputation/effect.ts');
+      await import('../../src/npc/reputation/define');
+    const { applyReputationEffect } = await import('../../src/npc/reputation/effect');
 
     setReputation('subj', 'tgt', -30);
     const result = applyReputationEffect('subj', 'tgt');
@@ -53,8 +53,8 @@ describe('GAME-NPC-REPUTATION-R005 — Reputation effects', () => {
 
   it('should apply premium_25 for very hostile', async () => {
     const { setReputation, clearReputation } =
-      await import('../../src/npc/reputation/define.ts');
-    const { applyReputationEffect } = await import('../../src/npc/reputation/effect.ts');
+      await import('../../src/npc/reputation/define');
+    const { applyReputationEffect } = await import('../../src/npc/reputation/effect');
 
     setReputation('subj', 'tgt', -80);
     const result = applyReputationEffect('subj', 'tgt');
@@ -63,7 +63,7 @@ describe('GAME-NPC-REPUTATION-R005 — Reputation effects', () => {
   });
 
   it('should use 0 as default score for non-existent', async () => {
-    const { applyReputationEffect } = await import('../../src/npc/reputation/effect.ts');
+    const { applyReputationEffect } = await import('../../src/npc/reputation/effect');
 
     const result = applyReputationEffect('subj', 'tgt');
     expect(result.effect).toBe('no_discount');
@@ -72,8 +72,8 @@ describe('GAME-NPC-REPUTATION-R005 — Reputation effects', () => {
 
   it('should return discount value for friendly reputation', async () => {
     const { setReputation, clearReputation } =
-      await import('../../src/npc/reputation/define.ts');
-    const { getTradeEffect } = await import('../../src/npc/reputation/effect.ts');
+      await import('../../src/npc/reputation/define');
+    const { getTradeEffect } = await import('../../src/npc/reputation/effect');
 
     setReputation('subj', 'tgt', 60);
     const result = getTradeEffect('subj', 'tgt');
@@ -83,8 +83,8 @@ describe('GAME-NPC-REPUTATION-R005 — Reputation effects', () => {
 
   it('should return 0 discount for neutral', async () => {
     const { setReputation, clearReputation } =
-      await import('../../src/npc/reputation/define.ts');
-    const { getTradeEffect } = await import('../../src/npc/reputation/effect.ts');
+      await import('../../src/npc/reputation/define');
+    const { getTradeEffect } = await import('../../src/npc/reputation/effect');
 
     setReputation('subj', 'tgt', 0);
     const result = getTradeEffect('subj', 'tgt');
@@ -94,8 +94,8 @@ describe('GAME-NPC-REPUTATION-R005 — Reputation effects', () => {
 
   it('should return negative discount (premium) for hostile', async () => {
     const { setReputation, clearReputation } =
-      await import('../../src/npc/reputation/define.ts');
-    const { getTradeEffect } = await import('../../src/npc/reputation/effect.ts');
+      await import('../../src/npc/reputation/define');
+    const { getTradeEffect } = await import('../../src/npc/reputation/effect');
 
     setReputation('subj', 'tgt', -30);
     const result = getTradeEffect('subj', 'tgt');
@@ -105,8 +105,8 @@ describe('GAME-NPC-REPUTATION-R005 — Reputation effects', () => {
 
   it('should return -25 for very hostile', async () => {
     const { setReputation, clearReputation } =
-      await import('../../src/npc/reputation/define.ts');
-    const { getTradeEffect } = await import('../../src/npc/reputation/effect.ts');
+      await import('../../src/npc/reputation/define');
+    const { getTradeEffect } = await import('../../src/npc/reputation/effect');
 
     setReputation('subj', 'tgt', -80);
     const result = getTradeEffect('subj', 'tgt');
@@ -116,8 +116,8 @@ describe('GAME-NPC-REPUTATION-R005 — Reputation effects', () => {
 
   it('should return level name in result', async () => {
     const { setReputation, clearReputation } =
-      await import('../../src/npc/reputation/define.ts');
-    const { applyReputationEffect } = await import('../../src/npc/reputation/effect.ts');
+      await import('../../src/npc/reputation/define');
+    const { applyReputationEffect } = await import('../../src/npc/reputation/effect');
 
     setReputation('subj', 'tgt', 70);
     const result = applyReputationEffect('subj', 'tgt');

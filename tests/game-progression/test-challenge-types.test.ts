@@ -6,7 +6,7 @@ import type {
   ChallengeDefinition,
   ChallengeObjective,
   DailyChallenge,
-} from '../../src/progression/types.ts';
+} from '../../src/progression/types';
 
 describe('GAME-PROGRESSION-CHALLENGE-R001 — ChallengeDefinition structure', () => {
   it('should have all required fields on a valid ChallengeDefinition', () => {

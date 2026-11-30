@@ -13,7 +13,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   WeatherManager,
   WeatherType,
-} from '../../src/weather/weather-manager.ts';
+} from '../../src/weather/weather-manager';
 
 describe('WeatherManager — initial state', () => {
   let mgr: WeatherManager;

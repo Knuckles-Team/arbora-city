@@ -19,7 +19,7 @@ import {
   RegisterPayload,
   CredentialPayload,
   LoginHistoryEntry,
-} from '../../src/auth/types.ts';
+} from '../../src/auth/types';
 
 describe('SOCIAL-R001 — OAuthProviderConfig', () => {
   it('should have all required OAuth config fields', () => {

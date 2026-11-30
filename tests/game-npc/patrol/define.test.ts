@@ -1,6 +1,6 @@
 // GAME-NPC-PATROL-R001
 import { describe, it, expect } from 'vitest';
-import { definePatrolRoute, getRoute, getAllRoutes, assignRoute, getNpcRoute, removeRoute, clearPatrolRoutes } from '../../../src/npc/patrol/define.ts';
+import { definePatrolRoute, getRoute, getAllRoutes, assignRoute, getNpcRoute, removeRoute, clearPatrolRoutes } from '../../../src/npc/patrol/define';
 import type { PatrolRoute, TilePos } from '../../../src/npc/base-types';
 
 describe('GAME-NPC-PATROL-R001 — Patrol route definition', () => {

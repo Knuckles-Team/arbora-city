@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-POSTPIPELINE-R003
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { togglePipeline, toggleIndividualToggles, isPipelineEnabled, resetPipelineToggles, getPipelineToggleState } from '../../src/rendering/post-pipeline/toggle.ts';
+import { togglePipeline, toggleIndividualToggles, isPipelineEnabled, resetPipelineToggles, getPipelineToggleState } from '../../src/rendering/post-pipeline/toggle';
 
 describe('GAME-RENDERING-POSTPIPELINE-R003 — Pipeline toggle', () => {
   beforeEach(() => {

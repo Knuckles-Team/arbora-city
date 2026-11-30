@@ -6,7 +6,7 @@ import type {
   MilestoneDefinition,
   MilestoneObjective,
   MilestoneProgress,
-} from '../../src/progression/types.ts';
+} from '../../src/progression/types';
 
 describe('GAME-PROGRESSION-MILESTONE-R001 — MilestoneDefinition structure', () => {
   it('should have all required fields on a valid MilestoneDefinition', () => {

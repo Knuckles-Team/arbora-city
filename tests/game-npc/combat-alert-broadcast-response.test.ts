@@ -7,7 +7,7 @@ import {
   registerNpcPosition,
   clearPositions,
   type BroadcastResult,
-} from '../../src/npc/combat-alert/broadcast.ts';
+} from '../../src/npc/combat-alert/broadcast';
 import {
   respondToAlert,
   getResponse,
@@ -17,9 +17,9 @@ import {
   clearAllResponses,
   setAlertRespondConfig,
   type AlertResponse,
-} from '../../src/npc/combat-alert/respond.ts';
-import { triggerCombatAlert, clearAllAlerts } from '../../src/npc/combat-alert/trigger.ts';
-import { clearAllStates } from '../../src/npc/alertness/calm.ts';
+} from '../../src/npc/combat-alert/respond';
+import { triggerCombatAlert, clearAllAlerts } from '../../src/npc/combat-alert/trigger';
+import { clearAllStates } from '../../src/npc/alertness/calm';
 
 beforeEach(() => {
   clearAllAlerts();

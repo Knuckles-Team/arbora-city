@@ -5,12 +5,12 @@ import {
   getAlertLevel,
   isAlert,
   type AlertState,
-} from '../../src/npc/alertness/alert.ts';
+} from '../../src/npc/alertness/alert';
 import {
   transitionCalmToAlert,
   type ThreatTransition,
-} from '../../src/npc/alertness/trans-calms-alert.ts';
-import { setCalmState, clearState, clearAllStates, getState } from '../../src/npc/alertness/calm.ts';
+} from '../../src/npc/alertness/trans-calms-alert';
+import { setCalmState, clearState, clearAllStates, getState } from '../../src/npc/alertness/calm';
 
 describe('GAME-NPC-ALERTNESS-R002 — Alert state management', () => {
   describe('setAlertState', () => {

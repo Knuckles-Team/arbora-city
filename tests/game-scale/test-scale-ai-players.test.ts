@@ -14,9 +14,9 @@
 // spec: GAME-SCALE-AI-PLAYERS-R014
 // spec: GAME-SCALE-AI-PLAYERS-R015
 import { describe, it, expect, vi } from 'vitest';
-import { createAiPlayer, CreateAiPlayerOptions } from '../../src/scale/ai-players/create.ts';
-import { spawnAiPlayer, SpawnResult } from '../../src/scale/ai-players/spawn.ts';
-import { AiRole, AiAction, PlayerStatus, AiVehicleType, AiPlayerState } from '../../src/scale/types.ts';
+import { createAiPlayer, CreateAiPlayerOptions } from '../../src/scale/ai-players/create';
+import { spawnAiPlayer, SpawnResult } from '../../src/scale/ai-players/spawn';
+import { AiRole, AiAction, PlayerStatus, AiVehicleType, AiPlayerState } from '../../src/scale/types';
 
 describe('createAiPlayer', () => {
   it('creates an AI player with default profile values', () => {

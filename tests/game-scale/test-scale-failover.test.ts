@@ -1,10 +1,10 @@
 // spec: GAME-SCALE-ARCHITECTURE-R010
 import { describe, it, expect, vi } from 'vitest';
-import { MeshFailover, FailoverResult } from '../../src/scale/failover.ts';
-import { Mesh } from '../../src/scale/mesh.ts';
-import { Bus } from '../../src/scale/bus.ts';
-import { Monitor } from '../../src/scale/monitor.ts';
-import type { MeshCallbacks } from '../../src/scale/mesh.ts';
+import { MeshFailover, FailoverResult } from '../../src/scale/failover';
+import { Mesh } from '../../src/scale/mesh';
+import { Bus } from '../../src/scale/bus';
+import { Monitor } from '../../src/scale/monitor';
+import type { MeshCallbacks } from '../../src/scale/mesh';
 
 describe('MeshFailover', () => {
   let mesh: Mesh;

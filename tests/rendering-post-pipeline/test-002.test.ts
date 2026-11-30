@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-POSTPIPELINE-R002
 
 import { describe, it, expect } from 'vitest';
-import { configureEffect, getEffectConfig, getAllEffectConfigs, setPipelineResolution, getPipelineResolution, setMaxPasses, getPipelineConfig } from '../../src/rendering/post-pipeline/configure.ts';
+import { configureEffect, getEffectConfig, getAllEffectConfigs, setPipelineResolution, getPipelineResolution, setMaxPasses, getPipelineConfig } from '../../src/rendering/post-pipeline/configure';
 
 describe('GAME-RENDERING-POSTPIPELINE-R002 — Pipeline configuration', () => {
   it('should configure an effect', () => {

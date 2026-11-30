@@ -6,18 +6,18 @@ import {
   ClockTickController,
   ClockConfig,
   getClockTickController,
-} from '../../src/environment/clock/tick.ts';
-import { progressTime, getTimeOfDay, isInTimeRange } from '../../src/environment/clock/progress.ts';
+} from '../../src/environment/clock/tick';
+import { progressTime, getTimeOfDay, isInTimeRange } from '../../src/environment/clock/progress';
 import {
   ClockEvent,
   ClockEventManager,
   getClockEventManager,
-} from '../../src/environment/clock/event.ts';
+} from '../../src/environment/clock/event';
 import {
   TimeSpeedController,
   TimeSpeedSettings,
-} from '../../src/environment/time-speed/time-speed.ts';
-import { TimeSpeedConfig, getTimeSpeedController } from '../../src/environment/time-speed/speed.ts';
+} from '../../src/environment/time-speed/time-speed';
+import { TimeSpeedConfig, getTimeSpeedController } from '../../src/environment/time-speed/speed';
 import {
   AcceleratedTimeState,
   enableAcceleratedTime,
@@ -26,28 +26,28 @@ import {
   isAccelerated,
   getAcceleratedState,
   updateAcceleratedTime,
-} from '../../src/environment/time-speed/accelerate.ts';
-import { DayNightRatioConfig, getDayNightRatioController } from '../../src/environment/time-speed/ratio.ts';
+} from '../../src/environment/time-speed/accelerate';
+import { DayNightRatioConfig, getDayNightRatioController } from '../../src/environment/time-speed/ratio';
 import {
   TimeDisplay,
   ClockFormat,
   ClockDisplay,
   ClockPosition,
-} from '../../src/environment/time-display/time-display.ts';
+} from '../../src/environment/time-display/time-display';
 import {
   ClockDisplayState,
   ClockDisplayController,
   getClockDisplayController,
-} from '../../src/environment/time-display/display.ts';
+} from '../../src/environment/time-display/display';
 import {
   ClockFormatConfig,
   ClockFormatController,
   getClockFormatController,
-} from '../../src/environment/time-display/format.ts';
+} from '../../src/environment/time-display/format';
 import {
   ClockPositionController,
   getClockPositionController,
-} from '../../src/environment/time-display/position.ts';
+} from '../../src/environment/time-display/position';
 
 // Helper: reset all singletons between tests
 function resetAllEnvironment(): void {

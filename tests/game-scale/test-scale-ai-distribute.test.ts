@@ -1,8 +1,8 @@
 // spec: GAME-SCALE-AI-PLAYERS-R015
 // spec: GAME-SCALE-ARCHITECTURE-R007
 import { describe, it, expect } from 'vitest';
-import { AiPlayerDistributor, AiDistributionResult } from '../../src/scale/ai-distribute.ts';
-import { AiRole } from '../../src/scale/types.ts';
+import { AiPlayerDistributor, AiDistributionResult } from '../../src/scale/ai-distribute';
+import { AiRole } from '../../src/scale/types';
 
 describe('AiPlayerDistributor', () => {
   let distributor: AiPlayerDistributor;

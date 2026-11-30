@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-LOD-R001
 
 import { describe, it, expect } from 'vitest';
-import { defineStandardLOD, defineLODLevels, getLODDefinition, getLODLevel, getAllLODDefinitions, LODLevel } from '../../src/rendering/lod/define.ts';
+import { defineStandardLOD, defineLODLevels, getLODDefinition, getLODLevel, getAllLODDefinitions, LODLevel } from '../../src/rendering/lod/define';
 
 describe('GAME-RENDERING-LOD-R001 — LOD definition', () => {
   it('should define a standard LOD set', () => {

@@ -1,11 +1,11 @@
 // spec: GAME-SCALE-ARCHITECTURE-R011
 import { describe, it, expect, vi } from 'vitest';
-import { DynamicScaler, ScaleEvent } from '../../src/scale/dynamic.ts';
-import { MeshFailover } from '../../src/scale/failover.ts';
-import { Mesh } from '../../src/scale/mesh.ts';
-import { Bus } from '../../src/scale/bus.ts';
-import { Monitor } from '../../src/scale/monitor.ts';
-import type { MeshCallbacks } from '../../src/scale/mesh.ts';
+import { DynamicScaler, ScaleEvent } from '../../src/scale/dynamic';
+import { MeshFailover } from '../../src/scale/failover';
+import { Mesh } from '../../src/scale/mesh';
+import { Bus } from '../../src/scale/bus';
+import { Monitor } from '../../src/scale/monitor';
+import type { MeshCallbacks } from '../../src/scale/mesh';
 
 describe('DynamicScaler', () => {
   let mesh: Mesh;

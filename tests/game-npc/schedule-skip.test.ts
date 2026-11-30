@@ -3,12 +3,12 @@ import {
   defineSchedule,
   clearSchedule,
   disableSchedule,
-} from '../../src/npc/schedule/define.ts';
+} from '../../src/npc/schedule/define';
 import {
   skipBrokenSchedule,
   type ScheduleSkipResult,
-} from '../../src/npc/schedule/skip.ts';
-import type { ScheduleEntry, TilePos } from '../../src/npc/base-types.ts';
+} from '../../src/npc/schedule/skip';
+import type { ScheduleEntry, TilePos } from '../../src/npc/base-types';
 
 describe('GAME-NPC-SCHEDULE-R005 — Skip broken schedule', () => {
   afterEach(() => {

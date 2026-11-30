@@ -8,8 +8,8 @@ describe('GAME-NPC-REPUTATION-R003 — Decrease trust', () => {
 
   it('should decrease trust with an NPC', async () => {
     const { setReputation, getReputation, clearReputation } =
-      await import('../../src/npc/reputation/define.ts');
-    const { decreaseTrust } = await import('../../src/npc/reputation/decrease.ts');
+      await import('../../src/npc/reputation/define');
+    const { decreaseTrust } = await import('../../src/npc/reputation/decrease');
 
     setReputation('subj', 'tgt', 50);
     const result = decreaseTrust('subj', 'tgt', 15, 'rudeness');
@@ -21,8 +21,8 @@ describe('GAME-NPC-REPUTATION-R003 — Decrease trust', () => {
 
   it('should clamp to -100', async () => {
     const { setReputation, getReputation, clearReputation } =
-      await import('../../src/npc/reputation/define.ts');
-    const { decreaseTrust } = await import('../../src/npc/reputation/decrease.ts');
+      await import('../../src/npc/reputation/define');
+    const { decreaseTrust } = await import('../../src/npc/reputation/decrease');
 
     setReputation('subj', 'tgt', -95);
     const result = decreaseTrust('subj', 'tgt', 20);
@@ -31,8 +31,8 @@ describe('GAME-NPC-REPUTATION-R003 — Decrease trust', () => {
   });
 
   it('should start from 0 when no existing reputation', async () => {
-    const { decreaseTrust } = await import('../../src/npc/reputation/decrease.ts');
-    const { clearReputation } = await import('../../src/npc/reputation/define.ts');
+    const { decreaseTrust } = await import('../../src/npc/reputation/decrease');
+    const { clearReputation } = await import('../../src/npc/reputation/define');
 
     const result = decreaseTrust('subj', 'tgt', 5);
     expect(result.oldScore).toBe(0);
@@ -41,8 +41,8 @@ describe('GAME-NPC-REPUTATION-R003 — Decrease trust', () => {
   });
 
   it('should steal from NPC for -15', async () => {
-    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define.ts');
-    const { stealFromNpc } = await import('../../src/npc/reputation/decrease.ts');
+    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define');
+    const { stealFromNpc } = await import('../../src/npc/reputation/decrease');
 
     setReputation('subj', 'tgt', 20);
     const result = stealFromNpc('subj', 'tgt');
@@ -52,8 +52,8 @@ describe('GAME-NPC-REPUTATION-R003 — Decrease trust', () => {
   });
 
   it('should attack NPC for -25', async () => {
-    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define.ts');
-    const { attackNpc } = await import('../../src/npc/reputation/decrease.ts');
+    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define');
+    const { attackNpc } = await import('../../src/npc/reputation/decrease');
 
     setReputation('subj', 'tgt', 20);
     const result = attackNpc('subj', 'tgt');
@@ -63,8 +63,8 @@ describe('GAME-NPC-REPUTATION-R003 — Decrease trust', () => {
   });
 
   it('should lie to NPC for -10', async () => {
-    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define.ts');
-    const { lieToNpc } = await import('../../src/npc/reputation/decrease.ts');
+    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define');
+    const { lieToNpc } = await import('../../src/npc/reputation/decrease');
 
     setReputation('subj', 'tgt', 20);
     const result = lieToNpc('subj', 'tgt');
@@ -80,8 +80,8 @@ describe('GAME-NPC-REPUTATION-R004 — Query trust level', () => {
   });
 
   it('should query trust level with an NPC', async () => {
-    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define.ts');
-    const { queryTrustLevel } = await import('../../src/npc/reputation/query.ts');
+    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define');
+    const { queryTrustLevel } = await import('../../src/npc/reputation/query');
 
     setReputation('subj', 'tgt', 30);
     const result = queryTrustLevel('subj', 'tgt');
@@ -93,7 +93,7 @@ describe('GAME-NPC-REPUTATION-R004 — Query trust level', () => {
   });
 
   it('should return neutral for non-existent reputation', async () => {
-    const { queryTrustLevel } = await import('../../src/npc/reputation/query.ts');
+    const { queryTrustLevel } = await import('../../src/npc/reputation/query');
 
     const result = queryTrustLevel('subj', 'tgt');
     expect(result.score).toBe(0);
@@ -101,10 +101,10 @@ describe('GAME-NPC-REPUTATION-R004 — Query trust level', () => {
   });
 
   it('should include recent actions', async () => {
-    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define.ts');
-    const { increaseTrust } = await import('../../src/npc/reputation/increase.ts');
-    const { decreaseTrust } = await import('../../src/npc/reputation/decrease.ts');
-    const { queryTrustLevel } = await import('../../src/npc/reputation/query.ts');
+    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define');
+    const { increaseTrust } = await import('../../src/npc/reputation/increase');
+    const { decreaseTrust } = await import('../../src/npc/reputation/decrease');
+    const { queryTrustLevel } = await import('../../src/npc/reputation/query');
 
     setReputation('subj', 'tgt', 10);
     increaseTrust('subj', 'tgt', 5, 'gift');
@@ -117,8 +117,8 @@ describe('GAME-NPC-REPUTATION-R004 — Query trust level', () => {
   });
 
   it('should check if friendly (score >= 10)', async () => {
-    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define.ts');
-    const { isFriendly } = await import('../../src/npc/reputation/query.ts');
+    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define');
+    const { isFriendly } = await import('../../src/npc/reputation/query');
 
     setReputation('subj', 'tgt', 15);
     expect(isFriendly('subj', 'tgt')).toBe(true);
@@ -129,8 +129,8 @@ describe('GAME-NPC-REPUTATION-R004 — Query trust level', () => {
   });
 
   it('should check if hostile (score < -50)', async () => {
-    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define.ts');
-    const { isHostile } = await import('../../src/npc/reputation/query.ts');
+    const { setReputation, clearReputation } = await import('../../src/npc/reputation/define');
+    const { isHostile } = await import('../../src/npc/reputation/query');
 
     setReputation('subj', 'tgt', -60);
     expect(isHostile('subj', 'tgt')).toBe(true);

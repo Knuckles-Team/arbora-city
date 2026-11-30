@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-FX-R007
 
 import { describe, it, expect } from 'vitest';
-import { getEffectFlags, setAllEffects, getAvailableEffects, EffectFlags } from '../../src/rendering/fx/index.ts';
+import { getEffectFlags, setAllEffects, getAvailableEffects, EffectFlags } from '../../src/rendering/fx/index';
 
 describe('GAME-RENDERING-FX-R007 — Effect combining', () => {
   it('should return available effects list', () => {

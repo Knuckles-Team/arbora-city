@@ -7,9 +7,9 @@ describe('GAME-NPC-MEMORY-R005 — Modify behavior from memory', () => {
   });
 
   it('should return neutrality when no memories exist', async () => {
-    const { clearMemories } = await import('../../src/npc/memory/store.ts');
+    const { clearMemories } = await import('../../src/npc/memory/store');
     const { modifyBehaviorFromMemory } =
-      await import('../../src/npc/memory/modify.ts');
+      await import('../../src/npc/memory/modify');
 
     clearMemories('npc-beh');
     const result = modifyBehaviorFromMemory('npc-beh');
@@ -20,9 +20,9 @@ describe('GAME-NPC-MEMORY-R005 — Modify behavior from memory', () => {
 
   it('should return friendship for high average weight', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { modifyBehaviorFromMemory } =
-      await import('../../src/npc/memory/modify.ts');
+      await import('../../src/npc/memory/modify');
 
     storeMemory('npc-friend', 'event', 'Good encounter', null, null, 0.9);
     storeMemory('npc-friend', 'event', 'Also good', null, null, 0.8);
@@ -34,9 +34,9 @@ describe('GAME-NPC-MEMORY-R005 — Modify behavior from memory', () => {
 
   it('should return trust for moderate positive weight', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { modifyBehaviorFromMemory } =
-      await import('../../src/npc/memory/modify.ts');
+      await import('../../src/npc/memory/modify');
 
     storeMemory('npc-trust', 'event', 'Mildly positive', null, null, 0.5);
     storeMemory('npc-trust', 'event', 'Somewhat good', null, null, 0.4);
@@ -47,9 +47,9 @@ describe('GAME-NPC-MEMORY-R005 — Modify behavior from memory', () => {
 
   it('should return fear for negative weight memories', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { modifyBehaviorFromMemory } =
-      await import('../../src/npc/memory/modify.ts');
+      await import('../../src/npc/memory/modify');
 
     storeMemory('npc-fear', 'event', 'Unsettling', null, null, -0.5);
     storeMemory('npc-fear', 'event', 'Creepy', null, null, -0.4);
@@ -61,9 +61,9 @@ describe('GAME-NPC-MEMORY-R005 — Modify behavior from memory', () => {
 
   it('should return neutrality for mixed memories near zero', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { modifyBehaviorFromMemory } =
-      await import('../../src/npc/memory/modify.ts');
+      await import('../../src/npc/memory/modify');
 
     storeMemory('npc-neut', 'event', 'Positive', null, null, 0.4);
     storeMemory('npc-neut', 'event', 'Negative', null, null, -0.3);
@@ -75,9 +75,9 @@ describe('GAME-NPC-MEMORY-R005 — Modify behavior from memory', () => {
 
   it('should collect strong memories as influencing', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { modifyBehaviorFromMemory } =
-      await import('../../src/npc/memory/modify.ts');
+      await import('../../src/npc/memory/modify');
 
     storeMemory('npc-s', 'event', 'Strong', null, null, 0.9);
     storeMemory('npc-s', 'event', 'Also strong', null, null, 0.8);
@@ -90,9 +90,9 @@ describe('GAME-NPC-MEMORY-R005 — Modify behavior from memory', () => {
 
   it('should return empty influencingMemories when no strong memories', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { modifyBehaviorFromMemory } =
-      await import('../../src/npc/memory/modify.ts');
+      await import('../../src/npc/memory/modify');
 
     storeMemory('npc-weak', 'event', 'Weak 1', null, null, 0.3);
     storeMemory('npc-weak', 'event', 'Weak 2', null, null, 0.2);
@@ -103,9 +103,9 @@ describe('GAME-NPC-MEMORY-R005 — Modify behavior from memory', () => {
 
   it('should cap confidence at 1.0', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { modifyBehaviorFromMemory } =
-      await import('../../src/npc/memory/modify.ts');
+      await import('../../src/npc/memory/modify');
 
     storeMemory('npc-max', 'event', 'Max', null, null, 1.0);
     const result = modifyBehaviorFromMemory('npc-max');
@@ -115,9 +115,9 @@ describe('GAME-NPC-MEMORY-R005 — Modify behavior from memory', () => {
 
   it('should include npcId in result', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { modifyBehaviorFromMemory } =
-      await import('../../src/npc/memory/modify.ts');
+      await import('../../src/npc/memory/modify');
 
     storeMemory('npc-id', 'event', 'Test');
     const result = modifyBehaviorFromMemory('npc-id');
@@ -133,9 +133,9 @@ describe('GAME-NPC-MEMORY-R004 — Memory association', () => {
 
   it('should associate two memories with causal type', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { associateMemories, getAssociations } =
-      await import('../../src/npc/memory/associate.ts');
+      await import('../../src/npc/memory/associate');
 
     const src = storeMemory('npc-assoc', 'observation', 'Source');
     const tgt = storeMemory('npc-assoc', 'event', 'Target');
@@ -152,9 +152,9 @@ describe('GAME-NPC-MEMORY-R004 — Memory association', () => {
 
   it('should set strength to minimum of both emotional weights', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { associateMemories } =
-      await import('../../src/npc/memory/associate.ts');
+      await import('../../src/npc/memory/associate');
 
     const weak = storeMemory('npc-w', 'event', 'Weak', null, null, 0.3);
     const strong = storeMemory('npc-s', 'event', 'Strong', null, null, 0.8);
@@ -166,9 +166,9 @@ describe('GAME-NPC-MEMORY-R004 — Memory association', () => {
 
   it('should get associations by source memory ID', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { associateMemories, getAssociatedMemory } =
-      await import('../../src/npc/memory/associate.ts');
+      await import('../../src/npc/memory/associate');
 
     const src = storeMemory('npc-find', 'event', 'Source');
     const tgt = storeMemory('npc-find', 'event', 'Target');
@@ -182,9 +182,9 @@ describe('GAME-NPC-MEMORY-R004 — Memory association', () => {
 
   it('should support all association types', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { associateMemories } =
-      await import('../../src/npc/memory/associate.ts');
+      await import('../../src/npc/memory/associate');
 
     const src = storeMemory('npc-t', 'event', 'S');
     const tgt = storeMemory('npc-t', 'event', 'T');
@@ -203,9 +203,9 @@ describe('GAME-NPC-MEMORY-R004 — Memory association', () => {
 
   it('should default to causal type', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { associateMemories } =
-      await import('../../src/npc/memory/associate.ts');
+      await import('../../src/npc/memory/associate');
 
     const src = storeMemory('npc-def', 'event', 'S');
     const tgt = storeMemory('npc-def', 'event', 'T');
@@ -216,13 +216,13 @@ describe('GAME-NPC-MEMORY-R004 — Memory association', () => {
 
   it('should return empty array for npc with no associations', async () => {
     const { getAssociations } =
-      await import('../../src/npc/memory/associate.ts');
+      await import('../../src/npc/memory/associate');
     expect(getAssociations('npc-empty')).toEqual([]);
   });
 
   it('should return undefined when no association found by source ID', async () => {
     const { getAssociatedMemory } =
-      await import('../../src/npc/memory/associate.ts');
+      await import('../../src/npc/memory/associate');
     const found = getAssociatedMemory('npc-gone', 'fake-id');
     expect(found).toBeUndefined();
   });
@@ -235,9 +235,9 @@ describe('GAME-NPC-MEMORY-R006 — Delete old memories', () => {
 
   it('should not delete recent memories with default max age', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { deleteOldMemories } =
-      await import('../../src/npc/memory/delete.ts');
+      await import('../../src/npc/memory/delete');
 
     clearMemories('npc-recent');
     const entry = storeMemory('npc-recent', 'event', 'New');
@@ -249,9 +249,9 @@ describe('GAME-NPC-MEMORY-R006 — Delete old memories', () => {
 
   it('should delete very old memories with tiny maxAgeMs', async () => {
     const { addMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { deleteOldMemories } =
-      await import('../../src/npc/memory/delete.ts');
+      await import('../../src/npc/memory/delete');
 
     clearMemories('npc-old');
     const oldTime = Date.now() - 8 * 86400000;
@@ -273,9 +273,9 @@ describe('GAME-NPC-MEMORY-R006 — Delete old memories', () => {
 
   it('should only delete memories older than maxAgeMs', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { deleteOldMemories } =
-      await import('../../src/npc/memory/delete.ts');
+      await import('../../src/npc/memory/delete');
 
     clearMemories('npc-age');
     storeMemory('npc-age', 'event', 'Very recent');
@@ -287,9 +287,9 @@ describe('GAME-NPC-MEMORY-R006 — Delete old memories', () => {
 
   it('should return deleted IDs', async () => {
     const { storeMemory, addMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { deleteOldMemories } =
-      await import('../../src/npc/memory/delete.ts');
+      await import('../../src/npc/memory/delete');
 
     clearMemories('npc-ids');
     const oldTime = Date.now() - 86400000;
@@ -303,9 +303,9 @@ describe('GAME-NPC-MEMORY-R006 — Delete old memories', () => {
   });
 
   it('should handle NPC with no memories', async () => {
-    const { clearMemories } = await import('../../src/npc/memory/store.ts');
+    const { clearMemories } = await import('../../src/npc/memory/store');
     const { deleteOldMemories } =
-      await import('../../src/npc/memory/delete.ts');
+      await import('../../src/npc/memory/delete');
 
     clearMemories('npc-empty');
     const result = deleteOldMemories('npc-empty');
@@ -315,9 +315,9 @@ describe('GAME-NPC-MEMORY-R006 — Delete old memories', () => {
 
   it('should return npcId in result', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { deleteOldMemories } =
-      await import('../../src/npc/memory/delete.ts');
+      await import('../../src/npc/memory/delete');
 
     clearMemories('npc-npcid');
     storeMemory('npc-npcid', 'event', 'Test');

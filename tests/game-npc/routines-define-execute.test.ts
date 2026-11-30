@@ -1,6 +1,6 @@
 // GAME-NPC-ROUTINES-R001 / R002 — Routine definition and execution
 import { describe, it, expect, beforeEach } from 'vitest';
-import type { RoutineStep } from '../../src/npc/base-types.ts';
+import type { RoutineStep } from '../../src/npc/base-types';
 
 describe('GAME-NPC-ROUTINES-R001 — Routine definition', () => {
   beforeEach(() => {
@@ -9,7 +9,7 @@ describe('GAME-NPC-ROUTINES-R001 — Routine definition', () => {
 
   it('should define a daily routine', async () => {
     const { defineDailyRoutine, getRoutine, removeStep } =
-      await import('../../src/npc/routines/define.ts');
+      await import('../../src/npc/routines/define');
 
     const steps: RoutineStep[] = [
       { id: 'step-1', action: 'wake up', durationSeconds: 60 },
@@ -26,7 +26,7 @@ describe('GAME-NPC-ROUTINES-R001 — Routine definition', () => {
 
   it('should store and retrieve routine by npcId', async () => {
     const { defineDailyRoutine, getRoutine, getAllRoutines, removeStep } =
-      await import('../../src/npc/routines/define.ts');
+      await import('../../src/npc/routines/define');
 
     const steps: RoutineStep[] = [{ id: 's1', action: 'a', durationSeconds: 60 }];
     defineDailyRoutine('npc-1', 'Test', steps);
@@ -38,7 +38,7 @@ describe('GAME-NPC-ROUTINES-R001 — Routine definition', () => {
 
   it('should list all routines', async () => {
     const { defineDailyRoutine, getAllRoutines } =
-      await import('../../src/npc/routines/define.ts');
+      await import('../../src/npc/routines/define');
 
     defineDailyRoutine('npc-a', 'Routine A', [{ id: 's1', action: 'a', durationSeconds: 60 }]);
     defineDailyRoutine('npc-b', 'Routine B', [{ id: 's2', action: 'b', durationSeconds: 60 }]);
@@ -49,7 +49,7 @@ describe('GAME-NPC-ROUTINES-R001 — Routine definition', () => {
 
   it('should add a step to a routine', async () => {
     const { defineDailyRoutine, addStep, getRoutine } =
-      await import('../../src/npc/routines/define.ts');
+      await import('../../src/npc/routines/define');
 
     const steps: RoutineStep[] = [{ id: 's1', action: 'a', durationSeconds: 60 }];
     defineDailyRoutine('npc-add', 'Add', steps);
@@ -61,7 +61,7 @@ describe('GAME-NPC-ROUTINES-R001 — Routine definition', () => {
 
   it('should remove a step from a routine', async () => {
     const { defineDailyRoutine, removeStep, getRoutine } =
-      await import('../../src/npc/routines/define.ts');
+      await import('../../src/npc/routines/define');
 
     const steps: RoutineStep[] = [
       { id: 's1', action: 'a', durationSeconds: 60 },
@@ -77,7 +77,7 @@ describe('GAME-NPC-ROUTINES-R001 — Routine definition', () => {
 
   it('should return false when removing non-existent step', async () => {
     const { defineDailyRoutine, removeStep } =
-      await import('../../src/npc/routines/define.ts');
+      await import('../../src/npc/routines/define');
 
     defineDailyRoutine('npc-nope', 'Nope', [{ id: 's1', action: 'a', durationSeconds: 60 }]);
     expect(removeStep('npc-nope', 'nonexistent')).toBe(false);
@@ -85,7 +85,7 @@ describe('GAME-NPC-ROUTINES-R001 — Routine definition', () => {
 
   it('should disable a routine', async () => {
     const { defineDailyRoutine, disableRoutine, getRoutine } =
-      await import('../../src/npc/routines/define.ts');
+      await import('../../src/npc/routines/define');
 
     defineDailyRoutine('npc-disable', 'Disable', [{ id: 's1', action: 'a', durationSeconds: 60 }]);
     disableRoutine('npc-disable');
@@ -95,7 +95,7 @@ describe('GAME-NPC-ROUTINES-R001 — Routine definition', () => {
   });
 
   it('should return false disabling non-existent routine', async () => {
-    const { disableRoutine } = await import('../../src/npc/routines/define.ts');
+    const { disableRoutine } = await import('../../src/npc/routines/define');
     expect(disableRoutine('npc-nope')).toBe(false);
   });
 });
@@ -106,8 +106,8 @@ describe('GAME-NPC-ROUTINES-R002 — Routine execution', () => {
   });
 
   it('should execute a routine step', async () => {
-    const { defineDailyRoutine } = await import('../../src/npc/routines/define.ts');
-    const { executeRoutine } = await import('../../src/npc/routines/execute.ts');
+    const { defineDailyRoutine } = await import('../../src/npc/routines/define');
+    const { executeRoutine } = await import('../../src/npc/routines/execute');
 
     const steps: RoutineStep[] = [
       { id: 'step-1', action: 'wake up', durationSeconds: 60 },
@@ -122,8 +122,8 @@ describe('GAME-NPC-ROUTINES-R002 — Routine execution', () => {
   });
 
   it('should mark step as completed after duration', async () => {
-    const { defineDailyRoutine } = await import('../../src/npc/routines/define.ts');
-    const { executeRoutine } = await import('../../src/npc/routines/execute.ts');
+    const { defineDailyRoutine } = await import('../../src/npc/routines/define');
+    const { executeRoutine } = await import('../../src/npc/routines/execute');
 
     const steps: RoutineStep[] = [
       { id: 'step-1', action: 'wake up', durationSeconds: 60 },
@@ -136,7 +136,7 @@ describe('GAME-NPC-ROUTINES-R002 — Routine execution', () => {
   });
 
   it('should return idle for NPC without routine', async () => {
-    const { executeRoutine } = await import('../../src/npc/routines/execute.ts');
+    const { executeRoutine } = await import('../../src/npc/routines/execute');
 
     const result = executeRoutine('npc-no-routine', 0);
     expect(result.action).toBe('idle');
@@ -146,8 +146,8 @@ describe('GAME-NPC-ROUTINES-R002 — Routine execution', () => {
 
   it('should return idle for disabled routine', async () => {
     const { defineDailyRoutine, disableRoutine } =
-      await import('../../src/npc/routines/define.ts');
-    const { executeRoutine } = await import('../../src/npc/routines/execute.ts');
+      await import('../../src/npc/routines/define');
+    const { executeRoutine } = await import('../../src/npc/routines/execute');
 
     defineDailyRoutine('npc-disabled', 'Off', [{ id: 's1', action: 'a', durationSeconds: 60 }]);
     disableRoutine('npc-disabled');
@@ -157,8 +157,8 @@ describe('GAME-NPC-ROUTINES-R002 — Routine execution', () => {
   });
 
   it('should calculate remainingMs correctly', async () => {
-    const { defineDailyRoutine } = await import('../../src/npc/routines/define.ts');
-    const { executeRoutine } = await import('../../src/npc/routines/execute.ts');
+    const { defineDailyRoutine } = await import('../../src/npc/routines/define');
+    const { executeRoutine } = await import('../../src/npc/routines/execute');
 
     const steps: RoutineStep[] = [
       { id: 's1', action: 'test', durationSeconds: 120 },

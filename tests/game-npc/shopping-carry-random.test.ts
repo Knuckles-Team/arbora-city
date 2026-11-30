@@ -1,6 +1,6 @@
 // GAME-NPC-SHOPPING-R005 / R006 — Carry items and random shop
 import { describe, it, expect, beforeEach } from 'vitest';
-import type { ShopItem } from '../../src/npc/base-types.ts';
+import type { ShopItem } from '../../src/npc/base-types';
 
 describe('GAME-NPC-SHOPPING-R005 — Carrying purchased items', () => {
   beforeEach(() => {
@@ -9,7 +9,7 @@ describe('GAME-NPC-SHOPPING-R005 — Carrying purchased items', () => {
 
   it('should carry a purchased item', async () => {
     const { carryPurchasedItem, getCarriedItems, clearCarried } =
-      await import('../../src/npc/shopping/carry.ts');
+      await import('../../src/npc/shopping/carry');
 
     const item: ShopItem = { itemId: 'item-1', name: 'Item', price: 50, category: 'misc', stock: 5, maxStock: 10 };
     const result = carryPurchasedItem('npc-carry', item);
@@ -21,7 +21,7 @@ describe('GAME-NPC-SHOPPING-R005 — Carrying purchased items', () => {
 
   it('should accumulate items', async () => {
     const { carryPurchasedItem, getCarriedItems, clearCarried } =
-      await import('../../src/npc/shopping/carry.ts');
+      await import('../../src/npc/shopping/carry');
 
     carryPurchasedItem('npc-accum', { itemId: 'a', name: 'A', price: 10, category: 'misc', stock: 5, maxStock: 10 });
     carryPurchasedItem('npc-accum', { itemId: 'b', name: 'B', price: 20, category: 'misc', stock: 5, maxStock: 10 });
@@ -33,7 +33,7 @@ describe('GAME-NPC-SHOPPING-R005 — Carrying purchased items', () => {
 
   it('should return count of carried items', async () => {
     const { carryPurchasedItem, getCarriedCount, clearCarried } =
-      await import('../../src/npc/shopping/carry.ts');
+      await import('../../src/npc/shopping/carry');
 
     carryPurchasedItem('npc-count', { itemId: 'item', name: 'Item', price: 10, category: 'misc', stock: 5, maxStock: 10 });
     expect(getCarriedCount('npc-count')).toBe(1);
@@ -41,18 +41,18 @@ describe('GAME-NPC-SHOPPING-R005 — Carrying purchased items', () => {
   });
 
   it('should return undefined for NPC without carried items', async () => {
-    const { getCarriedItems } = await import('../../src/npc/shopping/carry.ts');
+    const { getCarriedItems } = await import('../../src/npc/shopping/carry');
     expect(getCarriedItems('npc-none')).toBeUndefined();
   });
 
   it('should return 0 count for NPC without carried items', async () => {
-    const { getCarriedCount } = await import('../../src/npc/shopping/carry.ts');
+    const { getCarriedCount } = await import('../../src/npc/shopping/carry');
     expect(getCarriedCount('npc-none')).toBe(0);
   });
 
   it('should clear carried items', async () => {
     const { carryPurchasedItem, getCarriedCount, clearCarried } =
-      await import('../../src/npc/shopping/carry.ts');
+      await import('../../src/npc/shopping/carry');
 
     carryPurchasedItem('npc-clear', { itemId: 'item', name: 'Item', price: 10, category: 'misc', stock: 5, maxStock: 10 });
     clearCarried('npc-clear');
@@ -61,7 +61,7 @@ describe('GAME-NPC-SHOPPING-R005 — Carrying purchased items', () => {
 
   it('should clear all carried items', async () => {
     const { carryPurchasedItem, clearAllCarried, getCarriedCount } =
-      await import('../../src/npc/shopping/carry.ts');
+      await import('../../src/npc/shopping/carry');
 
     carryPurchasedItem('npc-all-a', { itemId: 'a', name: 'A', price: 10, category: 'misc', stock: 5, maxStock: 10 });
     carryPurchasedItem('npc-all-b', { itemId: 'b', name: 'B', price: 20, category: 'misc', stock: 5, maxStock: 10 });
@@ -77,7 +77,7 @@ describe('GAME-NPC-SHOPPING-R006 — Random shop selection', () => {
   });
 
   it('should select a random shop', async () => {
-    const { randomShopSelection } = await import('../../src/npc/shopping/random.ts');
+    const { randomShopSelection } = await import('../../src/npc/shopping/random');
 
     const shop = randomShopSelection('npc-random', 100);
     expect(shop.id).toBeTruthy();
@@ -86,8 +86,8 @@ describe('GAME-NPC-SHOPPING-R006 — Random shop selection', () => {
   });
 
   it('should use default budget', async () => {
-    const { getActiveSession } = await import('../../src/npc/shopping/visit.ts');
-    const { randomShopSelection } = await import('../../src/npc/shopping/random.ts');
+    const { getActiveSession } = await import('../../src/npc/shopping/visit');
+    const { randomShopSelection } = await import('../../src/npc/shopping/random');
 
     randomShopSelection('npc-budget', 50);
     const session = getActiveSession('npc-budget');
@@ -95,14 +95,14 @@ describe('GAME-NPC-SHOPPING-R006 — Random shop selection', () => {
   });
 
   it('should select by category', async () => {
-    const { selectShopByCategory } = await import('../../src/npc/shopping/random.ts');
+    const { selectShopByCategory } = await import('../../src/npc/shopping/random');
 
     const shop = selectShopByCategory('npc-cat', 'weapons');
     expect(shop.category).toBe('weapons');
   });
 
   it('should fallback to random for unknown category', async () => {
-    const { selectShopByCategory } = await import('../../src/npc/shopping/random.ts');
+    const { selectShopByCategory } = await import('../../src/npc/shopping/random');
 
     const shop = selectShopByCategory('npc-cat2', 'nonexistent');
     // Should still succeed with a random shop
@@ -110,7 +110,7 @@ describe('GAME-NPC-SHOPPING-R006 — Random shop selection', () => {
   });
 
   it('should add a custom shop', async () => {
-    const { addShop, getAllShops } = await import('../../src/npc/shopping/random.ts');
+    const { addShop, getAllShops } = await import('../../src/npc/shopping/random');
 
     addShop({ id: 'shop-custom', name: 'Custom Shop', category: 'custom', hasItems: true });
     const shops = getAllShops();
@@ -118,7 +118,7 @@ describe('GAME-NPC-SHOPPING-R006 — Random shop selection', () => {
   });
 
   it('should list all available shops', async () => {
-    const { getAllShops } = await import('../../src/npc/shopping/random.ts');
+    const { getAllShops } = await import('../../src/npc/shopping/random');
 
     const shops = getAllShops();
     expect(shops).toHaveLength(5); // weapon, general, food, clothing, alcohol

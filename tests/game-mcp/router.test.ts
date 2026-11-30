@@ -10,9 +10,9 @@ import {
   listRoutes,
   setDefaultModule,
   resolveModuleHandler,
-} from '../../src/mcp/mcp/multiplexer/router.ts';
-import { createRegistry } from '../../src/mcp/mcp/core/registry.ts';
-import type { JsonRpcRequest } from '../../src/mcp/mcp/core/types.ts';
+} from '../../src/mcp/mcp/multiplexer/router';
+import { createRegistry } from '../../src/mcp/mcp/core/registry';
+import type { JsonRpcRequest } from '../../src/mcp/mcp/core/types';
 
 function makeRegistry(): ReturnType<typeof createRegistry> {
   return createRegistry();

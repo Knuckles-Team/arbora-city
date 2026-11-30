@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-VIGNETTE-R002
 
 import { describe, it, expect } from 'vitest';
-import { setVignetteColor, getVignetteColor, applyVignetteColor, applyVignetteColorToBuffer, setVignetteColorPreset } from '../../src/rendering/vignette/color.ts';
+import { setVignetteColor, getVignetteColor, applyVignetteColor, applyVignetteColorToBuffer, setVignetteColorPreset } from '../../src/rendering/vignette/color';
 
 describe('GAME-RENDERING-VIGNETTE-R002 — Vignette color', () => {
   it('should set vignette color', () => {

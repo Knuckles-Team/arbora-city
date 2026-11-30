@@ -8,7 +8,7 @@ describe('GAME-NPC-FACTION-R001 — Faction definition', () => {
 
   it('should define a faction and return it', async () => {
     const { defineFaction, getFaction, removeFaction } =
-      await import('../../src/npc/faction/define.ts');
+      await import('../../src/npc/faction/define');
 
     const faction = defineFaction('Guards', 'City guards', ['protect citizens'], '#4a90d9');
     expect(faction.name).toBe('Guards');
@@ -25,7 +25,7 @@ describe('GAME-NPC-FACTION-R001 — Faction definition', () => {
 
   it('should use default color when not provided', async () => {
     const { defineFaction, getFaction, removeFaction } =
-      await import('../../src/npc/faction/define.ts');
+      await import('../../src/npc/faction/define');
 
     const faction = defineFaction('Civilians', 'Regular folk', []);
     expect(faction.color).toBe('#808080');
@@ -33,13 +33,13 @@ describe('GAME-NPC-FACTION-R001 — Faction definition', () => {
   });
 
   it('should return undefined for a non-existent faction', async () => {
-    const { getFaction } = await import('../../src/npc/faction/define.ts');
+    const { getFaction } = await import('../../src/npc/faction/define');
     expect(getFaction('fake-id')).toBeUndefined();
   });
 
   it('should list all active factions', async () => {
     const { defineFaction, getAllFactions, disableFaction, removeFaction } =
-      await import('../../src/npc/faction/define.ts');
+      await import('../../src/npc/faction/define');
 
     defineFaction('Faction A', 'A', []);
     defineFaction('Faction B', 'B', []);
@@ -53,7 +53,7 @@ describe('GAME-NPC-FACTION-R001 — Faction definition', () => {
 
   it('should remove a faction', async () => {
     const { defineFaction, getFaction, removeFaction } =
-      await import('../../src/npc/faction/define.ts');
+      await import('../../src/npc/faction/define');
 
     const faction = defineFaction('Remove Me', 'Will be removed', []);
     expect(removeFaction(faction.id)).toBe(true);
@@ -61,13 +61,13 @@ describe('GAME-NPC-FACTION-R001 — Faction definition', () => {
   });
 
   it('should return false when removing a non-existent faction', async () => {
-    const { removeFaction } = await import('../../src/npc/faction/define.ts');
+    const { removeFaction } = await import('../../src/npc/faction/define');
     expect(removeFaction('nope')).toBe(false);
   });
 
   it('should add and remove members', async () => {
     const { defineFaction, addMember, removeMember, removeFaction } =
-      await import('../../src/npc/faction/define.ts');
+      await import('../../src/npc/faction/define');
 
     const faction = defineFaction('Team', 'A team', []);
     expect(addMember(faction.id, 'npc-1')).toBe(true);
@@ -80,7 +80,7 @@ describe('GAME-NPC-FACTION-R001 — Faction definition', () => {
 
   it('should disable a faction', async () => {
     const { defineFaction, disableFaction, getAllFactions, removeFaction } =
-      await import('../../src/npc/faction/define.ts');
+      await import('../../src/npc/faction/define');
 
     const faction = defineFaction('Disabled', 'Gone', []);
     disableFaction(faction.id);
@@ -88,7 +88,7 @@ describe('GAME-NPC-FACTION-R001 — Faction definition', () => {
   });
 
   it('should return false adding/removing members from non-existent faction', async () => {
-    const { addMember, removeMember } = await import('../../src/npc/faction/define.ts');
+    const { addMember, removeMember } = await import('../../src/npc/faction/define');
     expect(addMember('ghost', 'npc-1')).toBe(false);
     expect(removeMember('ghost', 'npc-1')).toBe(false);
   });
@@ -100,9 +100,9 @@ describe('GAME-NPC-FACTION-R002 — NPC faction assignment', () => {
   });
 
   it('should assign an NPC to a faction', async () => {
-    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define.ts');
+    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define');
     const { assignNpcToFaction, getNpcFaction } =
-      await import('../../src/npc/faction/assign.ts');
+      await import('../../src/npc/faction/assign');
 
     const faction = defineFaction('Guard', 'Fighting crime', []);
     const assignment = assignNpcToFaction('npc-1', faction.id);
@@ -116,14 +116,14 @@ describe('GAME-NPC-FACTION-R002 — NPC faction assignment', () => {
   });
 
   it('should throw when assigning to a non-existent faction', async () => {
-    const { assignNpcToFaction } = await import('../../src/npc/faction/assign.ts');
+    const { assignNpcToFaction } = await import('../../src/npc/faction/assign');
     expect(() => assignNpcToFaction('npc-x', 'fake-faction')).toThrow('not found');
   });
 
   it('should remove an NPC from a faction', async () => {
-    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define.ts');
+    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define');
     const { assignNpcToFaction, removeNpcFromFaction, getNpcFaction } =
-      await import('../../src/npc/faction/assign.ts');
+      await import('../../src/npc/faction/assign');
 
     const faction = defineFaction('Team', 'A', []);
     assignNpcToFaction('npc-rem', faction.id);
@@ -133,9 +133,9 @@ describe('GAME-NPC-FACTION-R002 — NPC faction assignment', () => {
   });
 
   it('should list all assignments', async () => {
-    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define.ts');
+    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define');
     const { assignNpcToFaction, getAllAssignments } =
-      await import('../../src/npc/faction/assign.ts');
+      await import('../../src/npc/faction/assign');
 
     const faction = defineFaction('Team A', 'A', []);
     assignNpcToFaction('npc-a', faction.id);
@@ -146,9 +146,9 @@ describe('GAME-NPC-FACTION-R002 — NPC faction assignment', () => {
   });
 
   it('should get members of a faction', async () => {
-    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define.ts');
+    const { defineFaction, removeFaction } = await import('../../src/npc/faction/define');
     const { assignNpcToFaction, getMembersOfFaction } =
-      await import('../../src/npc/faction/assign.ts');
+      await import('../../src/npc/faction/assign');
 
     const faction = defineFaction('Team Members', 'B', []);
     assignNpcToFaction('member-1', faction.id);

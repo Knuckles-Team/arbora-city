@@ -2,9 +2,9 @@
 // Test for GAME-RENDERING-PARTICLES-R008
 
 import { describe, it, expect } from 'vitest';
-import { defineParticleType } from '../../src/rendering/particles/define.ts';
-import { ParticlePool } from '../../src/rendering/particles/spawn.ts';
-import { calculateParticleSize, updateParticleSizes, setParticleSizeConfig, SizeMode } from '../../src/rendering/particles/size.ts';
+import { defineParticleType } from '../../src/rendering/particles/define';
+import { ParticlePool } from '../../src/rendering/particles/spawn';
+import { calculateParticleSize, updateParticleSizes, setParticleSizeConfig, SizeMode } from '../../src/rendering/particles/size';
 
 describe('GAME-RENDERING-PARTICLES-R008 — Size variation', () => {
   it('should calculate particle size based on lifetime', () => {

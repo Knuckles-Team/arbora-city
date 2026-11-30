@@ -71,7 +71,7 @@ import {
   CpuMetrics, MemoryMetrics, NetworkMetrics, PlayerCountMetrics, BusMetrics,
   ServerHealth, Alert, ScalingTrigger,
   GameState,
-} from '../../src/scale/types.ts';
+} from '../../src/scale/types';
 
 describe('Scale Types', () => {
   it('ShardStatus enum has all variants', () => {

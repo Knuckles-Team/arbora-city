@@ -2,9 +2,9 @@
 // Test for GAME-RENDERING-PARTICLES-R006
 
 import { describe, it, expect } from 'vitest';
-import { defineParticleType } from '../../src/rendering/particles/define.ts';
-import { ParticlePool } from '../../src/rendering/particles/spawn.ts';
-import { detectParticleCollision, detectAllCollisions, broadPhaseCollisionCheck, resolveCollision, CollisionObject } from '../../src/rendering/particles/collision.ts';
+import { defineParticleType } from '../../src/rendering/particles/define';
+import { ParticlePool } from '../../src/rendering/particles/spawn';
+import { detectParticleCollision, detectAllCollisions, broadPhaseCollisionCheck, resolveCollision, CollisionObject } from '../../src/rendering/particles/collision';
 
 describe('GAME-RENDERING-PARTICLES-R006 — Particle collision', () => {
   it('should detect collision between particle and object', () => {

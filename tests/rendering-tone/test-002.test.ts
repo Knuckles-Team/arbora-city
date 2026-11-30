@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-TONE-R002
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { adjustExposure, getExposure, applyExposure, getExposureConfig } from '../../src/rendering/tone/exposure.ts';
+import { adjustExposure, getExposure, applyExposure, getExposureConfig } from '../../src/rendering/tone/exposure';
 
 describe('GAME-RENDERING-TONE-R002 — Exposure', () => {
   beforeEach(() => {

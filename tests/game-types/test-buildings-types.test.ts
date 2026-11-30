@@ -11,7 +11,7 @@ import {
   SpawnedNpc,
   Staircase,
   Elevator,
-} from '../../src/buildings/types.ts';
+} from '../../src/buildings/types';
 
 describe('GAME-BUILDINGS — Vector3', () => {
   it('should have x, y, z as numbers', () => {

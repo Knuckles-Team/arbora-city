@@ -1,7 +1,7 @@
 // spec: HEALTH-R005
 // Health bar pulse tests
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { pulseHealthBar, getPulseAlpha } from '../../src/hud/health/pulse.ts';
+import { pulseHealthBar, getPulseAlpha } from '../../src/hud/health/pulse';
 
 describe('HEALTH-R005 — Health bar pulse', () => {
   describe('pulseHealthBar', () => {

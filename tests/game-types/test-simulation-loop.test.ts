@@ -1,9 +1,9 @@
 // spec: GAME-SIMULATION
 import { describe, it, expect } from 'vitest';
-import { createSimulation, simulateTick, SimulationState } from '../../src/simulation/simulation-loop.ts';
-import { CitizenPool, Citizen } from '../../src/simulation/citizens.ts';
-import { TileMapResult } from '../../src/simulation/city-map.ts';
-import { createTileMap } from '../../src/simulation/city-map.ts';
+import { createSimulation, simulateTick, SimulationState } from '../../src/simulation/simulation-loop';
+import { CitizenPool, Citizen } from '../../src/simulation/citizens';
+import { TileMapResult } from '../../src/simulation/city-map';
+import { createTileMap } from '../../src/simulation/city-map';
 
 describe('GAME-SIMULATION — SimulationState', () => {
   it('should have mapData, citizens, tick, mapReady, and loadTimeMs', () => {

@@ -1,8 +1,8 @@
 // spec: GAMEPLAY-R003
 // Camera MCP tests
 import { describe, it, expect } from 'vitest';
-import { setCameraAngle, setViewMode, setCameraDistance, resetCamera, panCamera, getCameraFOV } from '../../src/mcp/mcp/gameplay/camera.ts';
-import type { PlayerState, PlayerPosition, JsonRpcResponse } from '../../src/mcp/mcp/gameplay/types.ts';
+import { setCameraAngle, setViewMode, setCameraDistance, resetCamera, panCamera, getCameraFOV } from '../../src/mcp/mcp/gameplay/camera';
+import type { PlayerState, PlayerPosition, JsonRpcResponse } from '../../src/mcp/mcp/gameplay/types';
 
 describe('GAMEPLAY-R003 — Camera MCP', () => {
   const makePlayer = (overrides: Partial<PlayerState> = {}): PlayerState => ({

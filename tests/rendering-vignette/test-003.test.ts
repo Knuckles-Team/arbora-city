@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-VIGNETTE-R003
 
 import { describe, it, expect } from 'vitest';
-import { setVignetteStyle, getVignetteStyle, setVignetteSharpness, setVignetteAspectRatio, calculateVignetteFactor, getVignetteStyleConfig, VignetteStyle } from '../../src/rendering/vignette/style.ts';
+import { setVignetteStyle, getVignetteStyle, setVignetteSharpness, setVignetteAspectRatio, calculateVignetteFactor, getVignetteStyleConfig, VignetteStyle } from '../../src/rendering/vignette/style';
 
 describe('GAME-RENDERING-VIGNETTE-R003 — Vignette style', () => {
   it('should set vignette style to soft', () => {

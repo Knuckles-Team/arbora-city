@@ -9,7 +9,7 @@ import {
   clearAllAlerts,
   type AlertTriggerConfig,
   type CombatAlertContext,
-} from '../../src/npc/combat-alert/trigger.ts';
+} from '../../src/npc/combat-alert/trigger';
 
 beforeEach(() => {
   clearAllAlerts();

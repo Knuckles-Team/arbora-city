@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-FX-R001
 
 import { describe, it, expect } from 'vitest';
-import { getEffectFlags, setAllEffects, EffectFlags } from '../../src/rendering/fx/index.ts';
+import { getEffectFlags, setAllEffects, EffectFlags } from '../../src/rendering/fx/index';
 
 describe('GAME-RENDERING-FX-R001 — Bloom effect', () => {
   it('should get bloom config', () => {

@@ -12,7 +12,7 @@ import {
   PrecipitationManager,
   PrecipitationType,
   Particle,
-} from '../../src/weather/precipitation/precipitation.ts';
+} from '../../src/weather/precipitation/precipitation';
 
 describe('PrecipitationManager — initial state', () => {
   let mgr: PrecipitationManager;

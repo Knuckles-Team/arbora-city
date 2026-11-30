@@ -7,8 +7,8 @@ describe('GAME-NPC-SHOPPING-R003 — Shop purchase', () => {
   });
 
   it('should buy an item', async () => {
-    const { visitShop } = await import('../../src/npc/shopping/visit.ts');
-    const { buyItem } = await import('../../src/npc/shopping/buy.ts');
+    const { visitShop } = await import('../../src/npc/shopping/visit');
+    const { buyItem } = await import('../../src/npc/shopping/buy');
 
     visitShop('npc-buy', 'shop-1', 100);
     const result = buyItem('npc-buy', 'item-1', 30);
@@ -16,8 +16,8 @@ describe('GAME-NPC-SHOPPING-R003 — Shop purchase', () => {
   });
 
   it('should fail when insufficient funds', async () => {
-    const { visitShop } = await import('../../src/npc/shopping/visit.ts');
-    const { buyItem } = await import('../../src/npc/shopping/buy.ts');
+    const { visitShop } = await import('../../src/npc/shopping/visit');
+    const { buyItem } = await import('../../src/npc/shopping/buy');
 
     visitShop('npc-nofunds', 'shop-1', 10);
     const result = buyItem('npc-nofunds', 'item-1', 50);
@@ -26,7 +26,7 @@ describe('GAME-NPC-SHOPPING-R003 — Shop purchase', () => {
   });
 
   it('should fail when no active session', async () => {
-    const { buyItem } = await import('../../src/npc/shopping/buy.ts');
+    const { buyItem } = await import('../../src/npc/shopping/buy');
 
     const result = buyItem('npc-no-sess', 'item-1', 10);
     expect(result.successful).toBe(false);
@@ -34,9 +34,9 @@ describe('GAME-NPC-SHOPPING-R003 — Shop purchase', () => {
   });
 
   it('should spend money from wallet', async () => {
-    const { visitShop } = await import('../../src/npc/shopping/visit.ts');
-    const { buyItem } = await import('../../src/npc/shopping/buy.ts');
-    const { getBalance, setBalance } = await import('../../src/npc/shopping/spend.ts');
+    const { visitShop } = await import('../../src/npc/shopping/visit');
+    const { buyItem } = await import('../../src/npc/shopping/buy');
+    const { getBalance, setBalance } = await import('../../src/npc/shopping/spend');
 
     visitShop('npc-wallet', 'shop-1', 100);
     setBalance('npc-wallet', 100);
@@ -45,8 +45,8 @@ describe('GAME-NPC-SHOPPING-R003 — Shop purchase', () => {
   });
 
   it('should buy all items', async () => {
-    const { visitShop } = await import('../../src/npc/shopping/visit.ts');
-    const { buyItem } = await import('../../src/npc/shopping/buy.ts');
+    const { visitShop } = await import('../../src/npc/shopping/visit');
+    const { buyItem } = await import('../../src/npc/shopping/buy');
 
     visitShop('npc-all', 'shop-1', 200);
     const results = buyItem('npc-all', 'item-1', 50);
@@ -56,8 +56,8 @@ describe('GAME-NPC-SHOPPING-R003 — Shop purchase', () => {
   });
 
   it('should not buy all when insufficient funds', async () => {
-    const { visitShop } = await import('../../src/npc/shopping/visit.ts');
-    const { buyAll } = await import('../../src/npc/shopping/buy.ts');
+    const { visitShop } = await import('../../src/npc/shopping/visit');
+    const { buyAll } = await import('../../src/npc/shopping/buy');
 
     visitShop('npc-all-bad', 'shop-1', 10);
     const results = buyAll('npc-all-bad', [
@@ -70,8 +70,8 @@ describe('GAME-NPC-SHOPPING-R003 — Shop purchase', () => {
   });
 
   it('should increment current step on purchase', async () => {
-    const { visitShop, getActiveSession } = await import('../../src/npc/shopping/visit.ts');
-    const { buyItem } = await import('../../src/npc/shopping/buy.ts');
+    const { visitShop, getActiveSession } = await import('../../src/npc/shopping/visit');
+    const { buyItem } = await import('../../src/npc/shopping/buy');
 
     visitShop('npc-step', 'shop-1', 100);
     const session = getActiveSession('npc-step');
@@ -87,33 +87,33 @@ describe('GAME-NPC-SHOPPING-R004 — Money spending', () => {
   });
 
   it('should deduct money from wallet', async () => {
-    const { spendMoney, getBalance } = await import('../../src/npc/shopping/spend.ts');
+    const { spendMoney, getBalance } = await import('../../src/npc/shopping/spend');
 
     spendMoney('npc-spender', 30);
     expect(getBalance('npc-spender')).toBe(70); // defaults to 100
   });
 
   it('should return false when insufficient balance', async () => {
-    const { spendMoney } = await import('../../src/npc/shopping/spend.ts');
+    const { spendMoney } = await import('../../src/npc/shopping/spend');
 
     spendMoney('npc-no-money', 100); // drains to 0
     expect(spendMoney('npc-no-money', 1)).toBe(false);
   });
 
   it('should default balance to 100', async () => {
-    const { getBalance } = await import('../../src/npc/shopping/spend.ts');
+    const { getBalance } = await import('../../src/npc/shopping/spend');
     expect(getBalance('npc-fresh')).toBe(100);
   });
 
   it('should set custom balance', async () => {
-    const { setBalance, getBalance } = await import('../../src/npc/shopping/spend.ts');
+    const { setBalance, getBalance } = await import('../../src/npc/shopping/spend');
 
     setBalance('npc-set', 500);
     expect(getBalance('npc-set')).toBe(500);
   });
 
   it('should track total spent', async () => {
-    const { spendMoney, getTotalSpent, clearWallet } = await import('../../src/npc/shopping/spend.ts');
+    const { spendMoney, getTotalSpent, clearWallet } = await import('../../src/npc/shopping/spend');
 
     spendMoney('npc-track', 10);
     spendMoney('npc-track', 20);
@@ -123,7 +123,7 @@ describe('GAME-NPC-SHOPPING-R004 — Money spending', () => {
 
   it('should clear wallet', async () => {
     const { spendMoney, setBalance, getBalance, clearWallet } =
-      await import('../../src/npc/shopping/spend.ts');
+      await import('../../src/npc/shopping/spend');
 
     setBalance('npc-clear', 200);
     spendMoney('npc-clear', 50);

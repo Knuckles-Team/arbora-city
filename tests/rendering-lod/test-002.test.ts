@@ -2,8 +2,8 @@
 // Test for GAME-RENDERING-LOD-R002
 
 import { describe, it, expect } from 'vitest';
-import { defineStandardLOD } from '../../src/rendering/lod/define.ts';
-import { switchLOD, selectLODLevel, needsLODSwitch, switchLODBatch, LODState } from '../../src/rendering/lod/switch.ts';
+import { defineStandardLOD } from '../../src/rendering/lod/define';
+import { switchLOD, selectLODLevel, needsLODSwitch, switchLODBatch, LODState } from '../../src/rendering/lod/switch';
 
 describe('GAME-RENDERING-LOD-R002 — LOD switching', () => {
   it('should switch LOD level for an object based on distance', () => {

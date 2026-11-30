@@ -1,7 +1,7 @@
 // GAME-NPC-INVENTORY-R005 — Item variety and pools
 import { describe, it, expect, beforeEach } from 'vitest';
-import { clearAllItemPools, assignVariedItems } from '../../src/npc/inventory/variety.ts';
-import { clearInventory } from '../../src/npc/inventory/equip.ts';
+import { clearAllItemPools, assignVariedItems } from '../../src/npc/inventory/variety';
+import { clearInventory } from '../../src/npc/inventory/equip';
 
 describe('GAME-NPC-INVENTORY-R005 — Item pools and variety', () => {
   beforeEach(() => {
@@ -16,9 +16,9 @@ describe('GAME-NPC-INVENTORY-R005 — Item pools and variety', () => {
 
   it('should assign varied items to an NPC', async () => {
     const { assignVariedItems, clearAllItemPools } =
-      await import('../../src/npc/inventory/variety.ts');
+      await import('../../src/npc/inventory/variety');
     const { getInventory, clearInventory } =
-      await import('../../src/npc/inventory/equip.ts');
+      await import('../../src/npc/inventory/equip');
 
     const items = assignVariedItems('npc-variety', 3);
     expect(items).toHaveLength(3);
@@ -31,9 +31,9 @@ describe('GAME-NPC-INVENTORY-R005 — Item pools and variety', () => {
 
   it('should assign a custom count of items', async () => {
     const { assignVariedItems } =
-      await import('../../src/npc/inventory/variety.ts');
+      await import('../../src/npc/inventory/variety');
     const { clearInventory } =
-      await import('../../src/npc/inventory/equip.ts');
+      await import('../../src/npc/inventory/equip');
 
     const items = assignVariedItems('npc-count', 5);
     expect(items).toHaveLength(5);
@@ -42,9 +42,9 @@ describe('GAME-NPC-INVENTORY-R005 — Item pools and variety', () => {
 
   it('should set equipSlot for weapons', async () => {
     const { assignItemsByCategory } =
-      await import('../../src/npc/inventory/variety.ts');
+      await import('../../src/npc/inventory/variety');
     const { getInventory, clearInventory } =
-      await import('../../src/npc/inventory/equip.ts');
+      await import('../../src/npc/inventory/equip');
 
     const items = assignItemsByCategory('npc-weapon', 'weapons', 2);
     for (const item of items) {
@@ -55,9 +55,9 @@ describe('GAME-NPC-INVENTORY-R005 — Item pools and variety', () => {
 
   it('should not set equipSlot for non-weapons', async () => {
     const { assignItemsByCategory } =
-      await import('../../src/npc/inventory/variety.ts');
+      await import('../../src/npc/inventory/variety');
     const { clearInventory } =
-      await import('../../src/npc/inventory/equip.ts');
+      await import('../../src/npc/inventory/equip');
 
     const items = assignItemsByCategory('npc-consumable', 'consumables', 2);
     for (const item of items) {
@@ -67,14 +67,14 @@ describe('GAME-NPC-INVENTORY-R005 — Item pools and variety', () => {
   });
 
   it('should return empty array for unknown category', async () => {
-    const { assignItemsByCategory } = await import('../../src/npc/inventory/variety.ts');
+    const { assignItemsByCategory } = await import('../../src/npc/inventory/variety');
 
     const items = assignItemsByCategory('npc-fake', 'nonexistent');
     expect(items).toEqual([]);
   });
 
   it('should add a custom item pool', async () => {
-    const { addItemPool, assignItemsByCategory } = await import('../../src/npc/inventory/variety.ts');
+    const { addItemPool, assignItemsByCategory } = await import('../../src/npc/inventory/variety');
 
     addItemPool({
       category: 'test-category',
@@ -89,9 +89,9 @@ describe('GAME-NPC-INVENTORY-R005 — Item pools and variety', () => {
 
   it('should use weighted random selection', async () => {
     const { addItemPool, assignItemsByCategory } =
-      await import('../../src/npc/inventory/variety.ts');
+      await import('../../src/npc/inventory/variety');
     const { clearInventory } =
-      await import('../../src/npc/inventory/equip.ts');
+      await import('../../src/npc/inventory/equip');
 
     addItemPool({
       category: 'weighted-test',

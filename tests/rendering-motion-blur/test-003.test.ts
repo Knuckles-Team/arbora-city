@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-MOTIONBLUR-R003
 
 import { describe, it, expect } from 'vitest';
-import { renderMotionBlur, setMotionBlurQuality, getMotionBlurQuality, MotionBlurQuality } from '../../src/rendering/motion-blur/render.ts';
+import { renderMotionBlur, setMotionBlurQuality, getMotionBlurQuality, MotionBlurQuality } from '../../src/rendering/motion-blur/render';
 
 describe('GAME-RENDERING-MOTIONBLUR-R003 — Rendering', () => {
   it('should render motion blur to buffer', () => {

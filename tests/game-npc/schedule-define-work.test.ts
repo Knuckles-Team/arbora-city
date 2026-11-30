@@ -1,6 +1,6 @@
 // GAME-NPC-SCHEDULE-R001 / R002 — Schedule definition and work location
 import { describe, it, expect, beforeEach } from 'vitest';
-import type { ScheduleEntry, TilePos } from '../../src/npc/base-types.ts';
+import type { ScheduleEntry, TilePos } from '../../src/npc/base-types';
 
 describe('GAME-NPC-SCHEDULE-R001 — Schedule definition', () => {
   beforeEach(() => {
@@ -9,7 +9,7 @@ describe('GAME-NPC-SCHEDULE-R001 — Schedule definition', () => {
 
   it('should define an NPC schedule', async () => {
     const { defineSchedule, getSchedule } =
-      await import('../../src/npc/schedule/define.ts');
+      await import('../../src/npc/schedule/define');
 
     const entries: ScheduleEntry[] = [
       {
@@ -30,7 +30,7 @@ describe('GAME-NPC-SCHEDULE-R001 — Schedule definition', () => {
 
   it('should store and retrieve schedule', async () => {
     const { defineSchedule, getSchedule } =
-      await import('../../src/npc/schedule/define.ts');
+      await import('../../src/npc/schedule/define');
 
     const entries: ScheduleEntry[] = [
       { id: 'e1', timeRange: { startHour: 0, endHour: 23 }, activity: 'idle', locationX: 0, locationY: 0, repeat: false },
@@ -42,13 +42,13 @@ describe('GAME-NPC-SCHEDULE-R001 — Schedule definition', () => {
   });
 
   it('should return undefined for non-existent schedule', async () => {
-    const { getSchedule } = await import('../../src/npc/schedule/define.ts');
+    const { getSchedule } = await import('../../src/npc/schedule/define');
     expect(getSchedule('npc-nope')).toBeUndefined();
   });
 
   it('should list all schedules', async () => {
     const { defineSchedule, getAllSchedules } =
-      await import('../../src/npc/schedule/define.ts');
+      await import('../../src/npc/schedule/define');
 
     defineSchedule('npc-a', [{ id: 'e1', timeRange: { startHour: 0, endHour: 23 }, activity: 'a', locationX: 0, locationY: 0, repeat: false }]);
     defineSchedule('npc-b', [{ id: 'e2', timeRange: { startHour: 0, endHour: 23 }, activity: 'b', locationX: 0, locationY: 0, repeat: false }]);
@@ -57,7 +57,7 @@ describe('GAME-NPC-SCHEDULE-R001 — Schedule definition', () => {
 
   it('should disable a schedule', async () => {
     const { defineSchedule, disableSchedule, getSchedule } =
-      await import('../../src/npc/schedule/define.ts');
+      await import('../../src/npc/schedule/define');
 
     defineSchedule('npc-dis', [{ id: 'e1', timeRange: { startHour: 0, endHour: 23 }, activity: 'a', locationX: 0, locationY: 0, repeat: false }]);
     disableSchedule('npc-dis');
@@ -66,7 +66,7 @@ describe('GAME-NPC-SCHEDULE-R001 — Schedule definition', () => {
 
   it('should add an entry to a schedule', async () => {
     const { defineSchedule, addEntry, getSchedule } =
-      await import('../../src/npc/schedule/define.ts');
+      await import('../../src/npc/schedule/define');
 
     defineSchedule('npc-add', []);
     addEntry('npc-add', {
@@ -82,7 +82,7 @@ describe('GAME-NPC-SCHEDULE-R001 — Schedule definition', () => {
 
   it('should clear a schedule', async () => {
     const { defineSchedule, clearSchedule, getSchedule } =
-      await import('../../src/npc/schedule/define.ts');
+      await import('../../src/npc/schedule/define');
 
     defineSchedule('npc-clear', []);
     expect(clearSchedule('npc-clear')).toBe(true);
@@ -90,7 +90,7 @@ describe('GAME-NPC-SCHEDULE-R001 — Schedule definition', () => {
   });
 
   it('should return false clearing non-existent schedule', async () => {
-    const { clearSchedule } = await import('../../src/npc/schedule/define.ts');
+    const { clearSchedule } = await import('../../src/npc/schedule/define');
     expect(clearSchedule('npc-nope')).toBe(false);
   });
 });
@@ -101,9 +101,9 @@ describe('GAME-NPC-SCHEDULE-R002 — Work location assignment', () => {
   });
 
   it('should assign a work location', async () => {
-    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
+    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define');
     const { assignWorkLocation, getWorkLocation } =
-      await import('../../src/npc/schedule/work.ts');
+      await import('../../src/npc/schedule/work');
 
     defineSchedule('npc-wk', [
       { id: 'entry-work', timeRange: { startHour: 8, endHour: 17 }, activity: 'work', locationX: 0, locationY: 0, repeat: true },
@@ -119,8 +119,8 @@ describe('GAME-NPC-SCHEDULE-R002 — Work location assignment', () => {
   });
 
   it('should update schedule entry location', async () => {
-    const { defineSchedule, addEntry, getSchedule } = await import('../../src/npc/schedule/define.ts');
-    const { assignWorkLocation } = await import('../../src/npc/schedule/work.ts');
+    const { defineSchedule, addEntry, getSchedule } = await import('../../src/npc/schedule/define');
+    const { assignWorkLocation } = await import('../../src/npc/schedule/work');
 
     defineSchedule('npc-upd', [
       { id: 'e1', timeRange: { startHour: 0, endHour: 23 }, activity: 'work', locationX: 0, locationY: 0, repeat: false },
@@ -133,9 +133,9 @@ describe('GAME-NPC-SCHEDULE-R002 — Work location assignment', () => {
   });
 
   it('should remove a work location', async () => {
-    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
+    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define');
     const { assignWorkLocation, removeWorkLocation, getWorkLocation } =
-      await import('../../src/npc/schedule/work.ts');
+      await import('../../src/npc/schedule/work');
 
     defineSchedule('npc-rm', [{ id: 'e1', timeRange: { startHour: 0, endHour: 23 }, activity: 'a', locationX: 0, locationY: 0, repeat: false }]);
     assignWorkLocation('npc-rm', { x: 1, y: 2 }, 'e1');
@@ -144,9 +144,9 @@ describe('GAME-NPC-SCHEDULE-R002 — Work location assignment', () => {
   });
 
   it('should get all work locations', async () => {
-    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
+    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define');
     const { assignWorkLocation, getAllWorkLocations } =
-      await import('../../src/npc/schedule/work.ts');
+      await import('../../src/npc/schedule/work');
 
     defineSchedule('npc-a', [{ id: 'e1', timeRange: { startHour: 0, endHour: 23 }, activity: 'a', locationX: 0, locationY: 0, repeat: false }]);
     defineSchedule('npc-b', [{ id: 'e1', timeRange: { startHour: 0, endHour: 23 }, activity: 'b', locationX: 0, locationY: 0, repeat: false }]);

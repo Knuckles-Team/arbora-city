@@ -1,7 +1,7 @@
 // spec: GAME-ITEMS
 import { describe, it, expect } from 'vitest';
-import { getAmmoCount, hasEnoughAmmo, AmmoCountResult } from '../../src/items/ammo-count.ts';
-import type { InventoryItem } from '../../src/items/types.ts';
+import { getAmmoCount, hasEnoughAmmo, AmmoCountResult } from '../../src/items/ammo-count';
+import type { InventoryItem } from '../../src/items/types';
 
 describe('GAME-ITEMS — Ammo count', () => {
   it('should return zero when no ammo stacks exist', () => {

@@ -7,23 +7,23 @@ import {
   cancelPause,
   clearAllPauses,
   type PauseState,
-} from '../../src/npc/patrol/pause.ts';
+} from '../../src/npc/patrol/pause';
 import {
   loopPatrolRoute,
   type LoopResult,
-} from '../../src/npc/patrol/loop.ts';
+} from '../../src/npc/patrol/loop';
 import {
   interruptPatrol,
   resumePatrol,
   type PatrolInterrupt,
-} from '../../src/npc/patrol/interrupt.ts';
+} from '../../src/npc/patrol/interrupt';
 import {
   definePatrolRoute,
   assignRoute,
   removeRoute,
-} from '../../src/npc/patrol/define.ts';
-import { advanceWaypoint } from '../../src/npc/patrol/navigate.ts';
-import { clearAllStates } from '../../src/npc/alertness/calm.ts';
+} from '../../src/npc/patrol/define';
+import { advanceWaypoint } from '../../src/npc/patrol/navigate';
+import { clearAllStates } from '../../src/npc/alertness/calm';
 
 beforeEach(() => {
   clearAllPauses();

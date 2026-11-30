@@ -2,8 +2,8 @@
 // Test for GAME-RENDERING-SHADOWS-R004
 
 import { describe, it, expect } from 'vitest';
-import { generateShadowMap, ShadowMap, ShadowMapResolution } from '../../src/rendering/shadows/generate.ts';
-import { updateShadowPosition, updateAllShadows, setShadowDirection, getShadowTransform } from '../../src/rendering/shadows/update.ts';
+import { generateShadowMap, ShadowMap, ShadowMapResolution } from '../../src/rendering/shadows/generate';
+import { updateShadowPosition, updateAllShadows, setShadowDirection, getShadowTransform } from '../../src/rendering/shadows/update';
 
 describe('GAME-RENDERING-SHADOWS-R004 — Shadow update', () => {
   it('should update shadow position', () => {

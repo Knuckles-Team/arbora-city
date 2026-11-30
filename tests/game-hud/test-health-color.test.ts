@@ -1,7 +1,7 @@
 // spec: HEALTH-R003
 // Health bar color change tests
 import { describe, it, expect } from 'vitest';
-import { changeHealthBarColor, getColorForHealth } from '../../src/hud/health/color.ts';
+import { changeHealthBarColor, getColorForHealth } from '../../src/hud/health/color';
 
 describe('HEALTH-R003 — Health bar color', () => {
   describe('changeHealthBarColor', () => {

@@ -2,7 +2,7 @@
 // Test for GAME-PHYSICS-PARTICLE-R001
 
 import { describe, it, expect } from 'vitest';
-import { clampPosition } from '../../src/physics/particle/position.ts';
+import { clampPosition } from '../../src/physics/particle/position';
 
 describe('GAME-PHYSICS-PARTICLE-R001 — Position update', () => {
   it('should clamp position to bounds', () => {

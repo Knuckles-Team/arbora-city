@@ -1,8 +1,8 @@
 // spec: GAMEPLAY-R002
 // Shooting MCP tests
 import { describe, it, expect, vi } from 'vitest';
-import { fireShot, reloadWeapon, selectWeapon, fireBurst, getAmmoCount, getRemainingShots } from '../../src/mcp/mcp/gameplay/shooting.ts';
-import type { PlayerState, ShotResult, JsonRpcResponse } from '../../src/mcp/mcp/gameplay/types.ts';
+import { fireShot, reloadWeapon, selectWeapon, fireBurst, getAmmoCount, getRemainingShots } from '../../src/mcp/mcp/gameplay/shooting';
+import type { PlayerState, ShotResult, JsonRpcResponse } from '../../src/mcp/mcp/gameplay/types';
 
 describe('GAMEPLAY-R002 — Shooting MCP', () => {
   const makePlayer = (overrides: Partial<PlayerState> = {}): PlayerState => ({

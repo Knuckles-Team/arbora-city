@@ -2,8 +2,8 @@
 // T-004: RLE compression round-trip and delta encoding
 
 import { describe, it, expect } from 'vitest';
-import { compress, decompress } from '../../src/networking/compress.ts';
-import { DeltaEncoder, DeltaType, type StateSnapshot, type StateEntry, type DeltaEntry } from '../../src/networking/bandwidth/delta.ts';
+import { compress, decompress } from '../../src/networking/compress';
+import { DeltaEncoder, DeltaType, type StateSnapshot, type StateEntry, type DeltaEntry } from '../../src/networking/bandwidth/delta';
 
 describe('T-004: RLE compression', () => {
   it('should return original data for empty input', () => {

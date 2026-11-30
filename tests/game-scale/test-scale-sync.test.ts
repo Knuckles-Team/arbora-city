@@ -1,7 +1,7 @@
 // spec: GAME-SCALE-ARCHITECTURE-R004
 import { describe, it, expect, vi } from 'vitest';
-import { StateSync, SyncEvent, SyncResult } from '../../src/scale/sync.ts';
-import { Bus } from '../../src/scale/bus.ts';
+import { StateSync, SyncEvent, SyncResult } from '../../src/scale/sync';
+import { Bus } from '../../src/scale/bus';
 
 describe('StateSync', () => {
   let bus: Bus;

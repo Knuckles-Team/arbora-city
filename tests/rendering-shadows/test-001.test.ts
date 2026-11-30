@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-SHADOWS-R001
 
 import { describe, it, expect } from 'vitest';
-import { generateShadowMap, getShadowMap, getShadowMapsForLight, destroyShadowMap, getShadowMapCount, ShadowLightSource, ShadowMapResolution } from '../../src/rendering/shadows/generate.ts';
+import { generateShadowMap, getShadowMap, getShadowMapsForLight, destroyShadowMap, getShadowMapCount, ShadowLightSource, ShadowMapResolution } from '../../src/rendering/shadows/generate';
 
 describe('GAME-RENDERING-SHADOWS-R001 — Shadow map generation', () => {
   it('should generate a shadow map for a light source', () => {

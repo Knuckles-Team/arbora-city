@@ -10,7 +10,7 @@ import type {
   Vehicle,
   VehicleEntryResult,
   VehicleHandler,
-} from '../../src/mcp/mcp/vehicle/types.ts';
+} from '../../src/mcp/mcp/vehicle/types';
 
 /** Construct a minimal Vehicle for testing */
 function makeVehicle(overrides?: Partial<Vehicle>): Vehicle {

@@ -62,7 +62,7 @@ describe('GAME-NPC-BASE-ROUTINES-R001 — NPC registry operations', () => {
   });
 
   it('should register an NPC and retrieve it by id', async () => {
-    const { registerNpc, getNpc, removeNpc } = await import('../../src/npc/index.ts');
+    const { registerNpc, getNpc, removeNpc } = await import('../../src/npc/index');
     const npc = createTestNpc('npc-1', 'Guard Alpha');
     registerNpc(npc);
 
@@ -73,7 +73,7 @@ describe('GAME-NPC-BASE-ROUTINES-R001 — NPC registry operations', () => {
   });
 
   it('should throw when registering a duplicate NPC id', async () => {
-    const { registerNpc, removeNpc } = await import('../../src/npc/index.ts');
+    const { registerNpc, removeNpc } = await import('../../src/npc/index');
     const npc = createTestNpc('npc-dup', 'Dup');
     registerNpc(npc);
 
@@ -82,7 +82,7 @@ describe('GAME-NPC-BASE-ROUTINES-R001 — NPC registry operations', () => {
   });
 
   it('should update an NPC position', async () => {
-    const { registerNpc, updateNpcPosition, getNpc, removeNpc } = await import('../../src/npc/index.ts');
+    const { registerNpc, updateNpcPosition, getNpc, removeNpc } = await import('../../src/npc/index');
     const npc = createTestNpc('npc-pos', 'Pos');
     registerNpc(npc);
 
@@ -96,7 +96,7 @@ describe('GAME-NPC-BASE-ROUTINES-R001 — NPC registry operations', () => {
   });
 
   it('should return an error result for a non-existent NPC position update', async () => {
-    const { updateNpcPosition } = await import('../../src/npc/index.ts');
+    const { updateNpcPosition } = await import('../../src/npc/index');
 
     const result = updateNpcPosition('ghost', { x: 0, y: 0 });
     expect(result.success).toBe(false);
@@ -104,7 +104,7 @@ describe('GAME-NPC-BASE-ROUTINES-R001 — NPC registry operations', () => {
   });
 
   it('should list all registered NPCs', async () => {
-    const { registerNpc, getAllNpcs, removeNpc } = await import('../../src/npc/index.ts');
+    const { registerNpc, getAllNpcs, removeNpc } = await import('../../src/npc/index');
     registerNpc(createTestNpc('a', 'A'));
     registerNpc(createTestNpc('b', 'B'));
 
@@ -117,7 +117,7 @@ describe('GAME-NPC-BASE-ROUTINES-R001 — NPC registry operations', () => {
   });
 
   it('should remove an NPC and no longer find it', async () => {
-    const { registerNpc, getNpc, removeNpc } = await import('../../src/npc/index.ts');
+    const { registerNpc, getNpc, removeNpc } = await import('../../src/npc/index');
     registerNpc(createTestNpc('npc-rem', 'Rem'));
     expect(getNpc('npc-rem')).toBeDefined();
 
@@ -127,7 +127,7 @@ describe('GAME-NPC-BASE-ROUTINES-R001 — NPC registry operations', () => {
   });
 
   it('should return false when removing a non-existent NPC', async () => {
-    const { removeNpc } = await import('../../src/npc/index.ts');
+    const { removeNpc } = await import('../../src/npc/index');
     expect(removeNpc('nope')).toBe(false);
   });
 });

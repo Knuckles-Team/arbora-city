@@ -11,7 +11,7 @@ describe('GAME-NPC-FACTION-R003 — Faction relationships', () => {
 
   it('should return ally relationship for same faction', async () => {
     const { checkFactionRelationship } =
-      await import('../../src/npc/faction/relationship.ts');
+      await import('../../src/npc/faction/relationship');
 
     const result = checkFactionRelationship('faction-same', 'faction-same');
     expect(result.status).toBe('ally');
@@ -20,7 +20,7 @@ describe('GAME-NPC-FACTION-R003 — Faction relationships', () => {
 
   it('should default to neutral relationship', async () => {
     const { checkFactionRelationship } =
-      await import('../../src/npc/faction/relationship.ts');
+      await import('../../src/npc/faction/relationship');
 
     const result = checkFactionRelationship('faction-a', 'faction-b');
     expect(result.status).toBe('neutral');
@@ -29,7 +29,7 @@ describe('GAME-NPC-FACTION-R003 — Faction relationships', () => {
 
   it('should cache and return the same relationship on second call', async () => {
     const { checkFactionRelationship } =
-      await import('../../src/npc/faction/relationship.ts');
+      await import('../../src/npc/faction/relationship');
 
     const r1 = checkFactionRelationship('fc-a', 'fc-b');
     const r2 = checkFactionRelationship('fc-a', 'fc-b');
@@ -38,7 +38,7 @@ describe('GAME-NPC-FACTION-R003 — Faction relationships', () => {
 
   it('should set faction relationship status and score', async () => {
     const { checkFactionRelationship, setFactionRelationship } =
-      await import('../../src/npc/faction/relationship.ts');
+      await import('../../src/npc/faction/relationship');
 
     setFactionRelationship('rel-a', 'rel-b', 'friendly', 40);
     const result = checkFactionRelationship('rel-a', 'rel-b');
@@ -48,7 +48,7 @@ describe('GAME-NPC-FACTION-R003 — Faction relationships', () => {
 
   it('should clamp relation score to -100 to 100', async () => {
     const { setFactionRelationship, checkFactionRelationship } =
-      await import('../../src/npc/faction/relationship.ts');
+      await import('../../src/npc/faction/relationship');
 
     setFactionRelationship('clamp-a', 'clamp-b', 'hostile', 200);
     const r = checkFactionRelationship('clamp-a', 'clamp-b');
@@ -61,7 +61,7 @@ describe('GAME-NPC-FACTION-R003 — Faction relationships', () => {
 
   it('should check hostile relationship', async () => {
     const { setFactionRelationship, isHostileRelation } =
-      await import('../../src/npc/faction/relationship.ts');
+      await import('../../src/npc/faction/relationship');
 
     setFactionRelationship('h-a', 'h-b', 'hostile', -60);
     expect(isHostileRelation('h-a', 'h-b')).toBe(true);
@@ -72,7 +72,7 @@ describe('GAME-NPC-FACTION-R003 — Faction relationships', () => {
 
   it('should check friendly relationship', async () => {
     const { setFactionRelationship, isFriendlyRelation } =
-      await import('../../src/npc/faction/relationship.ts');
+      await import('../../src/npc/faction/relationship');
 
     setFactionRelationship('f-a', 'f-b', 'friendly', 40);
     expect(isFriendlyRelation('f-a', 'f-b')).toBe(true);
@@ -86,7 +86,7 @@ describe('GAME-NPC-FACTION-R003 — Faction relationships', () => {
 
   it('should get all relationships', async () => {
     const { setFactionRelationship, getAllRelationships } =
-      await import('../../src/npc/faction/relationship.ts');
+      await import('../../src/npc/faction/relationship');
 
     setFactionRelationship('all-a', 'all-b', 'friendly', 30);
     setFactionRelationship('all-c', 'all-d', 'hostile', -50);
@@ -102,9 +102,9 @@ describe('GAME-NPC-FACTION-R004 — Faction conflicts', () => {
   });
 
   it('should execute a conflict and reduce relation score', async () => {
-    const { setFactionRelationship } = await import('../../src/npc/faction/relationship.ts');
+    const { setFactionRelationship } = await import('../../src/npc/faction/relationship');
     const { executeFactionConflict, getActiveConflicts } =
-      await import('../../src/npc/faction/conflict.ts');
+      await import('../../src/npc/faction/conflict');
 
     setFactionRelationship('conf-a', 'conf-b', 'neutral', 0);
     const conflict = executeFactionConflict('conf-a', 'conf-b');
@@ -117,9 +117,9 @@ describe('GAME-NPC-FACTION-R004 — Faction conflicts', () => {
 
   it('should mark relationship as hostile when score < -50', async () => {
     const { setFactionRelationship, checkFactionRelationship } =
-      await import('../../src/npc/faction/relationship.ts');
+      await import('../../src/npc/faction/relationship');
     const { executeFactionConflict } =
-      await import('../../src/npc/faction/conflict.ts');
+      await import('../../src/npc/faction/conflict');
 
     setFactionRelationship('host-a', 'host-b', 'neutral', -40);
     executeFactionConflict('host-a', 'host-b');
@@ -129,9 +129,9 @@ describe('GAME-NPC-FACTION-R004 — Faction conflicts', () => {
 
   it('should mark relationship as neutral when score < 0 but >= -50', async () => {
     const { setFactionRelationship, checkFactionRelationship } =
-      await import('../../src/npc/faction/relationship.ts');
+      await import('../../src/npc/faction/relationship');
     const { executeFactionConflict } =
-      await import('../../src/npc/faction/conflict.ts');
+      await import('../../src/npc/faction/conflict');
 
     setFactionRelationship('neut-a', 'neut-b', 'neutral', -20);
     executeFactionConflict('neut-a', 'neut-b');
@@ -141,8 +141,8 @@ describe('GAME-NPC-FACTION-R004 — Faction conflicts', () => {
 
   it('should get a conflict by id', async () => {
     const { executeFactionConflict, getConflict, getActiveConflicts } =
-      await import('../../src/npc/faction/conflict.ts');
-    const { setFactionRelationship } = await import('../../src/npc/faction/relationship.ts');
+      await import('../../src/npc/faction/conflict');
+    const { setFactionRelationship } = await import('../../src/npc/faction/relationship');
 
     setFactionRelationship('gc-a', 'gc-b', 'neutral', 0);
     const conflict = executeFactionConflict('gc-a', 'gc-b');
@@ -153,8 +153,8 @@ describe('GAME-NPC-FACTION-R004 — Faction conflicts', () => {
 
   it('should return active conflicts', async () => {
     const { executeFactionConflict, getActiveConflicts } =
-      await import('../../src/npc/faction/conflict.ts');
-    const { setFactionRelationship } = await import('../../src/npc/faction/relationship.ts');
+      await import('../../src/npc/faction/conflict');
+    const { setFactionRelationship } = await import('../../src/npc/faction/relationship');
 
     setFactionRelationship('ac-a', 'ac-b', 'neutral', 0);
     executeFactionConflict('ac-a', 'ac-b');
@@ -163,8 +163,8 @@ describe('GAME-NPC-FACTION-R004 — Faction conflicts', () => {
 
   it('should resolve a conflict', async () => {
     const { executeFactionConflict, getActiveConflicts, resolveConflict } =
-      await import('../../src/npc/faction/conflict.ts');
-    const { setFactionRelationship } = await import('../../src/npc/faction/relationship.ts');
+      await import('../../src/npc/faction/conflict');
+    const { setFactionRelationship } = await import('../../src/npc/faction/relationship');
 
     setFactionRelationship('rc-a', 'rc-b', 'neutral', 0);
     const conflict = executeFactionConflict('rc-a', 'rc-b');
@@ -173,7 +173,7 @@ describe('GAME-NPC-FACTION-R004 — Faction conflicts', () => {
   });
 
   it('should return false when resolving a non-existent conflict', async () => {
-    const { resolveConflict } = await import('../../src/npc/faction/conflict.ts');
+    const { resolveConflict } = await import('../../src/npc/faction/conflict');
     expect(resolveConflict('nonexistent')).toBe(false);
   });
 });

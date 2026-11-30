@@ -1,6 +1,6 @@
 // spec: GAME-CITY
 import { describe, it, expect, beforeEach } from 'vitest';
-import { WaterBodyType, RiverSegment, Lake, Boat, WaterSystemManager } from '../../src/city/water/water.ts';
+import { WaterBodyType, RiverSegment, Lake, Boat, WaterSystemManager } from '../../src/city/water/water';
 
 describe('GAME-CITY — WaterBodyType enum', () => {
   it('should have River and Lake members', () => {

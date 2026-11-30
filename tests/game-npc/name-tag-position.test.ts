@@ -8,7 +8,7 @@ describe('GAME-NPC-NAME-TAG-R004 — Position tracking', () => {
 
   it('should track an NPC position', async () => {
     const { trackPosition, getPosition } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     trackPosition('npc-1', { x: 10, y: 20, z: 5 });
     const retrieved = getPosition('npc-1');
     expect(retrieved).toBeDefined();
@@ -19,7 +19,7 @@ describe('GAME-NPC-NAME-TAG-R004 — Position tracking', () => {
 
   it('should store a copy of the position', async () => {
     const { trackPosition, getPosition } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     const pos = { x: 1, y: 2, z: 3 };
     trackPosition('npc-1', pos);
     pos.x = 999;
@@ -27,13 +27,13 @@ describe('GAME-NPC-NAME-TAG-R004 — Position tracking', () => {
   });
 
   it('should return undefined for a nonexistent NPC', async () => {
-    const { getPosition } = await import('../../src/npc/name-tag/position.ts');
+    const { getPosition } = await import('../../src/npc/name-tag/position');
     expect(getPosition('npc-nonexistent')).toBeUndefined();
   });
 
   it('should update position for already tracked NPC', async () => {
     const { trackPosition, getPosition } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     trackPosition('npc-1', { x: 0, y: 0, z: 0 });
     trackPosition('npc-1', { x: 10, y: 20, z: 30 });
     const pos = getPosition('npc-1');
@@ -44,7 +44,7 @@ describe('GAME-NPC-NAME-TAG-R004 — Position tracking', () => {
 
   it('should track multiple NPCs independently', async () => {
     const { trackPosition, getPosition } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     trackPosition('npc-a', { x: 1, y: 1, z: 1 });
     trackPosition('npc-b', { x: 2, y: 2, z: 2 });
     trackPosition('npc-c', { x: 3, y: 3, z: 3 });
@@ -56,7 +56,7 @@ describe('GAME-NPC-NAME-TAG-R004 — Position tracking', () => {
 
   it('should get all tracked positions', async () => {
     const { trackPosition, getAllTracked } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     trackPosition('npc-1', { x: 1, y: 1, z: 1 });
     trackPosition('npc-2', { x: 2, y: 2, z: 2 });
     const all = getAllTracked();
@@ -67,7 +67,7 @@ describe('GAME-NPC-NAME-TAG-R004 — Position tracking', () => {
 
   it('should return a copy of the tracked map', async () => {
     const { trackPosition, getAllTracked } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     trackPosition('npc-1', { x: 1, y: 1, z: 1 });
     const all1 = getAllTracked();
     const all2 = getAllTracked();
@@ -77,7 +77,7 @@ describe('GAME-NPC-NAME-TAG-R004 — Position tracking', () => {
 
   it('should remove tracking for an NPC', async () => {
     const { trackPosition, getPosition, removeTracking } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     trackPosition('npc-1', { x: 5, y: 5, z: 5 });
     const removed = removeTracking('npc-1');
     expect(removed).toBe(true);
@@ -85,13 +85,13 @@ describe('GAME-NPC-NAME-TAG-R004 — Position tracking', () => {
   });
 
   it('should return true when removing nonexistent NPC', async () => {
-    const { removeTracking } = await import('../../src/npc/name-tag/position.ts');
+    const { removeTracking } = await import('../../src/npc/name-tag/position');
     expect(removeTracking('npc-nonexistent')).toBe(true);
   });
 
   it('should clear all tracked positions', async () => {
     const { trackPosition, getAllTracked, clearTracked } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     trackPosition('npc-1', { x: 1, y: 1, z: 1 });
     trackPosition('npc-2', { x: 2, y: 2, z: 2 });
     clearTracked();
@@ -100,7 +100,7 @@ describe('GAME-NPC-NAME-TAG-R004 — Position tracking', () => {
 
   it('should handle position with all zero coordinates', async () => {
     const { trackPosition, getPosition } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     trackPosition('npc-origin', { x: 0, y: 0, z: 0 });
     const pos = getPosition('npc-origin');
     expect(pos?.x).toBe(0);
@@ -110,7 +110,7 @@ describe('GAME-NPC-NAME-TAG-R004 — Position tracking', () => {
 
   it('should handle large position values', async () => {
     const { trackPosition, getPosition } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     trackPosition('npc-big', { x: 99999, y: -99999, z: 50000 });
     const pos = getPosition('npc-big');
     expect(pos?.x).toBe(99999);
@@ -120,7 +120,7 @@ describe('GAME-NPC-NAME-TAG-R004 — Position tracking', () => {
 
   it('should handle negative position values', async () => {
     const { trackPosition, getPosition } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     trackPosition('npc-neg', { x: -10, y: -20, z: -5 });
     const pos = getPosition('npc-neg');
     expect(pos?.x).toBe(-10);
@@ -136,11 +136,11 @@ describe('GAME-NPC-NAME-TAG-R004 — Sync position to name tag', () => {
 
   it('should create a name tag with position offset by 2.5 on Z', async () => {
     const { trackPosition } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     const { syncPositionToNameTag } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     const { getNameTagInfo } =
-      await import('../../src/npc/name-tag/render.ts');
+      await import('../../src/npc/name-tag/render');
     trackPosition('npc-1', { x: 10, y: 20, z: 30 });
     syncPositionToNameTag('npc-1', 'Guard');
 
@@ -154,20 +154,20 @@ describe('GAME-NPC-NAME-TAG-R004 — Sync position to name tag', () => {
 
   it('should not render name tag when position not tracked', async () => {
     const { syncPositionToNameTag } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     const { getNameTagInfo } =
-      await import('../../src/npc/name-tag/render.ts');
+      await import('../../src/npc/name-tag/render');
     syncPositionToNameTag('npc-nonexistent', 'Ghost');
     expect(getNameTagInfo('npc-nonexistent')).toBeUndefined();
   });
 
   it('should handle zero-position NPC', async () => {
     const { trackPosition } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     const { syncPositionToNameTag } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     const { getNameTagInfo } =
-      await import('../../src/npc/name-tag/render.ts');
+      await import('../../src/npc/name-tag/render');
     trackPosition('npc-origin', { x: 0, y: 0, z: 0 });
     syncPositionToNameTag('npc-origin', 'Zero');
     expect(getNameTagInfo('npc-origin')?.position.z).toBeCloseTo(2.5, 2);
@@ -175,9 +175,9 @@ describe('GAME-NPC-NAME-TAG-R004 — Sync position to name tag', () => {
 
   it('should not affect existing tracked position', async () => {
     const { trackPosition, getPosition } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     const { syncPositionToNameTag } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     const originalPos = { x: 10, y: 20, z: 30 };
     trackPosition('npc-1', originalPos);
     syncPositionToNameTag('npc-1', 'Synced');
@@ -189,11 +189,11 @@ describe('GAME-NPC-NAME-TAG-R004 — Sync position to name tag', () => {
 
   it('should work with different names', async () => {
     const { trackPosition } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     const { syncPositionToNameTag } =
-      await import('../../src/npc/name-tag/position.ts');
+      await import('../../src/npc/name-tag/position');
     const { getNameTagInfo } =
-      await import('../../src/npc/name-tag/render.ts');
+      await import('../../src/npc/name-tag/render');
     trackPosition('npc-1', { x: 1, y: 2, z: 3 });
     syncPositionToNameTag('npc-1', 'Captain');
     expect(getNameTagInfo('npc-1')?.text).toBe('Captain');

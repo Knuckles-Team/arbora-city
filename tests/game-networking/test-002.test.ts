@@ -2,9 +2,9 @@
 // T-002: Out-of-order message delivery and gap detection
 
 import { describe, it, expect, vi } from 'vitest';
-import { MessageOrderer } from '../../src/networking/ordering.ts';
-import { PacketLossDetector } from '../../src/networking/loss.ts';
-import { GameMessage, MessageType } from '../../src/networking/types.ts';
+import { MessageOrderer } from '../../src/networking/ordering';
+import { PacketLossDetector } from '../../src/networking/loss';
+import { GameMessage, MessageType } from '../../src/networking/types';
 
 function makeMessage(seq: number): GameMessage {
   return {

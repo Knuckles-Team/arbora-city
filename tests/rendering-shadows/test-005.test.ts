@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-SHADOWS-R005
 
 import { describe, it, expect } from 'vitest';
-import { castShadow, getShadowCasters, isShadowCaster, disableShadowCast, removeShadowCaster, countShadowCasters, setShadowCastConfig, getShadowCastConfig } from '../../src/rendering/shadows/cast.ts';
+import { castShadow, getShadowCasters, isShadowCaster, disableShadowCast, removeShadowCaster, countShadowCasters, setShadowCastConfig, getShadowCastConfig } from '../../src/rendering/shadows/cast';
 
 describe('GAME-RENDERING-SHADOWS-R005 — Shadow casting', () => {
   it('should cast a shadow from a mesh', () => {

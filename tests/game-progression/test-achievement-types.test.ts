@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import type {
   AchievementDefinition,
   UnlockedAchievement,
-} from '../../src/progression/types.ts';
+} from '../../src/progression/types';
 
 describe('GAME-PROGRESSION-ACHIEVEMENT-R001 — AchievementDefinition structure', () => {
   it('should have all required fields on a valid AchievementDefinition', () => {

@@ -2,17 +2,17 @@
 // Test for GAME-ENVIRONMENT-FOG, GAME-ENVIRONMENT-SKY, GAME-ENVIRONMENT-TIME-SPEED-R002
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { FogTypeController, getFogTypeController } from '../../src/environment/fog/type.ts';
-import { setFogDensity, getFogDensity } from '../../src/environment/fog/density.ts';
-import { setFogDistance, getFogDistance } from '../../src/environment/fog/distance.ts';
-import { setFogColor, getFogColor, setFogPreset } from '../../src/environment/fog/color.ts';
+import { FogTypeController, getFogTypeController } from '../../src/environment/fog/type';
+import { setFogDensity, getFogDensity } from '../../src/environment/fog/density';
+import { setFogDistance, getFogDistance } from '../../src/environment/fog/distance';
+import { setFogColor, getFogColor, setFogPreset } from '../../src/environment/fog/color';
 import {
   SkyManager,
   SkyData,
-} from '../../src/environment/sky/sky.ts';
-import { SkyState, SkyboxController, getSkyboxController } from '../../src/environment/sky/skybox.ts';
-import { generateStars, isStarVisible, getStarBrightness } from '../../src/environment/sky/stars.ts';
-import { getSunPosition, getSunPositionFromMinutes, SunPosition } from '../../src/environment/sky/sun.ts';
+} from '../../src/environment/sky/sky';
+import { SkyState, SkyboxController, getSkyboxController } from '../../src/environment/sky/skybox';
+import { generateStars, isStarVisible, getStarBrightness } from '../../src/environment/sky/stars';
+import { getSunPosition, getSunPositionFromMinutes, SunPosition } from '../../src/environment/sky/sun';
 import {
   CloudState,
   createCloudState,
@@ -20,8 +20,8 @@ import {
   setCloudCover,
   isCloudy,
   CloudLayer,
-} from '../../src/environment/sky/clouds.ts';
-import { blendSkyColors, getSkyColors } from '../../src/environment/sky/colors.ts';
+} from '../../src/environment/sky/clouds';
+import { blendSkyColors, getSkyColors } from '../../src/environment/sky/colors';
 
 describe('GAME-ENVIRONMENT-FOG — Fog type controller', () => {
   it('should start with fog type none', () => {

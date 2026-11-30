@@ -10,8 +10,8 @@ import {
   getAudioContext,
   getMasterGain,
   getConfig,
-} from '../../src/audio/init.ts';
-import { DEFAULT_AUDIO_CONFIG, type AudioConfig } from '../../src/audio/types.ts';
+} from '../../src/audio/init';
+import { DEFAULT_AUDIO_CONFIG, type AudioConfig } from '../../src/audio/types';
 
 describe('T-001: initAudio — Web Audio API availability', () => {
   let savedAudioContext: typeof globalThis.AudioContext;

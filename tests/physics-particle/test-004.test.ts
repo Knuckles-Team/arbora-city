@@ -2,7 +2,7 @@
 // Test for GAME-PHYSICS-PARTICLE-R004
 
 import { describe, it, expect } from 'vitest';
-import { ParticlePool, createParticle, removeInactiveParticles, resetParticle, countActiveParticles, findParticle } from '../../src/physics/particle/lifecycle.ts';
+import { ParticlePool, createParticle, removeInactiveParticles, resetParticle, countActiveParticles, findParticle } from '../../src/physics/particle/lifecycle';
 
 describe('GAME-PHYSICS-PARTICLE-R004 — Lifecycle management', () => {
   it('should create a particle', () => {

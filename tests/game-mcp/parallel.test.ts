@@ -6,9 +6,9 @@ import {
   executeBatch,
   executeParallel,
   canRunInParallel,
-} from '../../src/mcp/mcp/multiplexer/parallel.ts';
-import { createRegistry, registerTool } from '../../src/mcp/mcp/core/registry.ts';
-import type { JsonRpcResponse } from '../../src/mcp/mcp/core/types.ts';
+} from '../../src/mcp/mcp/multiplexer/parallel';
+import { createRegistry, registerTool } from '../../src/mcp/mcp/core/registry';
+import type { JsonRpcResponse } from '../../src/mcp/mcp/core/types';
 
 /** Helper: create a registry with tools that return success responses */
 function makeRegistry(): ReturnType<typeof createRegistry> {

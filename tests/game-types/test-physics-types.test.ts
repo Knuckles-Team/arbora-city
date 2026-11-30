@@ -14,7 +14,7 @@ import {
   CollisionEvent,
   CollisionIgnorePair,
   OverlapResult,
-} from '../../src/types/physics.ts';
+} from '../../src/types/physics';
 
 describe('GAME-PHYSICS — CollisionShapeType enum', () => {
   it('should have Sphere, Box, and Capsule members', () => {

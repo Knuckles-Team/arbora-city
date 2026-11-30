@@ -1,6 +1,6 @@
 // GAME-NPC-SHOPPING-R001 / R002 — Shop visit and browse
 import { describe, it, expect, beforeEach } from 'vitest';
-import type { ShopItem } from '../../src/npc/base-types.ts';
+import type { ShopItem } from '../../src/npc/base-types';
 
 describe('GAME-NPC-SHOPPING-R001 — Shop visit', () => {
   beforeEach(() => {
@@ -9,7 +9,7 @@ describe('GAME-NPC-SHOPPING-R001 — Shop visit', () => {
 
   it('should visit a shop', async () => {
     const { visitShop, getVisit, getAllVisits, abortVisit } =
-      await import('../../src/npc/shopping/visit.ts');
+      await import('../../src/npc/shopping/visit');
 
     const visit = visitShop('npc-shop', 'shop-1', 100);
     expect(visit.npcId).toBe('npc-shop');
@@ -20,7 +20,7 @@ describe('GAME-NPC-SHOPPING-R001 — Shop visit', () => {
 
   it('should return visit by session id', async () => {
     const { visitShop, getVisit, abortVisit } =
-      await import('../../src/npc/shopping/visit.ts');
+      await import('../../src/npc/shopping/visit');
 
     const visit = visitShop('npc-visit', 'shop-1', 50);
     const fetched = getVisit(visit.sessionId);
@@ -30,7 +30,7 @@ describe('GAME-NPC-SHOPPING-R001 — Shop visit', () => {
 
   it('should get all visits', async () => {
     const { visitShop, getAllVisits, abortVisit } =
-      await import('../../src/npc/shopping/visit.ts');
+      await import('../../src/npc/shopping/visit');
 
     visitShop('npc-a', 'shop-1', 50);
     visitShop('npc-b', 'shop-2', 100);
@@ -41,7 +41,7 @@ describe('GAME-NPC-SHOPPING-R001 — Shop visit', () => {
 
   it('should complete a visit', async () => {
     const { visitShop, completeVisit, getVisit } =
-      await import('../../src/npc/shopping/visit.ts');
+      await import('../../src/npc/shopping/visit');
 
     const visit = visitShop('npc-complete', 'shop-1', 50);
     completeVisit(visit.sessionId);
@@ -49,13 +49,13 @@ describe('GAME-NPC-SHOPPING-R001 — Shop visit', () => {
   });
 
   it('should return false completing non-existent visit', async () => {
-    const { completeVisit } = await import('../../src/npc/shopping/visit.ts');
+    const { completeVisit } = await import('../../src/npc/shopping/visit');
     expect(completeVisit('nope')).toBe(false);
   });
 
   it('should abort a visit', async () => {
     const { visitShop, abortVisit, getAllVisits } =
-      await import('../../src/npc/shopping/visit.ts');
+      await import('../../src/npc/shopping/visit');
 
     const visit = visitShop('npc-abort', 'shop-1', 50);
     abortVisit(visit.sessionId);
@@ -65,7 +65,7 @@ describe('GAME-NPC-SHOPPING-R001 — Shop visit', () => {
 
   it('should create active session', async () => {
     const { visitShop, getActiveSession, abortVisit } =
-      await import('../../src/npc/shopping/visit.ts');
+      await import('../../src/npc/shopping/visit');
 
     visitShop('npc-sess', 'shop-1', 200);
     const session = getActiveSession('npc-sess');
@@ -77,7 +77,7 @@ describe('GAME-NPC-SHOPPING-R001 — Shop visit', () => {
 
   it('should remove session on complete', async () => {
     const { visitShop, completeVisit, getActiveSession } =
-      await import('../../src/npc/shopping/visit.ts');
+      await import('../../src/npc/shopping/visit');
 
     visitShop('npc-sess-remove', 'shop-1', 50);
     completeVisit(getActiveSession('npc-sess-remove')!.sessionId);
@@ -91,8 +91,8 @@ describe('GAME-NPC-SHOPPING-R002 — Shop browsing', () => {
   });
 
   it('should browse items at a shop', async () => {
-    const { visitShop, getActiveSession } = await import('../../src/npc/shopping/visit.ts');
-    const { browseItems } = await import('../../src/npc/shopping/browse.ts');
+    const { visitShop, getActiveSession } = await import('../../src/npc/shopping/visit');
+    const { browseItems } = await import('../../src/npc/shopping/browse');
 
     const shopItems: ShopItem[] = [
       { itemId: 'item-1', name: 'Item 1', price: 10, category: 'misc', stock: 5, maxStock: 10 },
@@ -107,7 +107,7 @@ describe('GAME-NPC-SHOPPING-R002 — Shop browsing', () => {
   });
 
   it('should return zero when no active session', async () => {
-    const { browseItems } = await import('../../src/npc/shopping/browse.ts');
+    const { browseItems } = await import('../../src/npc/shopping/browse');
     const shopItems: ShopItem[] = [
       { itemId: 'item-1', name: 'Item 1', price: 10, category: 'misc', stock: 5, maxStock: 10 },
     ];
@@ -118,8 +118,8 @@ describe('GAME-NPC-SHOPPING-R002 — Shop browsing', () => {
   });
 
   it('should respect item count limit', async () => {
-    const { visitShop } = await import('../../src/npc/shopping/visit.ts');
-    const { browseItems } = await import('../../src/npc/shopping/browse.ts');
+    const { visitShop } = await import('../../src/npc/shopping/visit');
+    const { browseItems } = await import('../../src/npc/shopping/browse');
 
     const shopItems: ShopItem[] = [];
     for (let i = 0; i < 10; i++) {
@@ -132,8 +132,8 @@ describe('GAME-NPC-SHOPPING-R002 — Shop browsing', () => {
   });
 
   it('should set browsing state', async () => {
-    const { visitShop, getActiveSession } = await import('../../src/npc/shopping/visit.ts');
-    const { browseItems } = await import('../../src/npc/shopping/browse.ts');
+    const { visitShop, getActiveSession } = await import('../../src/npc/shopping/visit');
+    const { browseItems } = await import('../../src/npc/shopping/browse');
 
     visitShop('npc-state', 'shop-1', 50);
     browseItems('npc-state', [], 1);

@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-LOD-R003
 
 import { describe, it, expect } from 'vitest';
-import { setLODDistances, getLODDistances, getFullLODDistances, setFullLODDistances, LODDistances } from '../../src/rendering/lod/distances.ts';
+import { setLODDistances, getLODDistances, getFullLODDistances, setFullLODDistances, LODDistances } from '../../src/rendering/lod/distances';
 
 describe('GAME-RENDERING-LOD-R003 — Distance settings', () => {
   it('should set LOD distance thresholds', () => {

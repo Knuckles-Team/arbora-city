@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-SHADOWS-R007
 
 import { describe, it, expect } from 'vitest';
-import { cullShadow, cullAllShadows, isAABBInViewFrustum, isWithinCullDistance, setCullMaxDistance, getCullConfig, Frustum, FrustumPlane, AABB } from '../../src/rendering/shadows/cull.ts';
+import { cullShadow, cullAllShadows, isAABBInViewFrustum, isWithinCullDistance, setCullMaxDistance, getCullConfig, Frustum, FrustumPlane, AABB } from '../../src/rendering/shadows/cull';
 
 describe('GAME-RENDERING-SHADOWS-R007 — Shadow culling', () => {
   it('should cull a single shadow', () => {

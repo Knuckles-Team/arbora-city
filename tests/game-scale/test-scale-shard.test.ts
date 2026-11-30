@@ -1,7 +1,7 @@
 // spec: GAME-SCALE-ARCHITECTURE-R002
 import { describe, it, expect, vi } from 'vitest';
-import { ShardAllocator, ShardConfig } from '../../src/scale/shard.ts';
-import { ShardStatus } from '../../src/scale/types.ts';
+import { ShardAllocator, ShardConfig } from '../../src/scale/shard';
+import { ShardStatus } from '../../src/scale/types';
 
 describe('ShardAllocator', () => {
   let allocator: ShardAllocator;

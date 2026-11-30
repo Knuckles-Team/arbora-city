@@ -8,7 +8,7 @@ describe('GAME-NPC-INVENTORY-R001 — Equipment management', () => {
 
   it('should equip an item from the NPC inventory', async () => {
     const { setInventory, equipItem, getEquippedItem, getInventory, clearInventory } =
-      await import('../../src/npc/inventory/equip.ts');
+      await import('../../src/npc/inventory/equip');
 
     setInventory('npc-1', [
       { itemId: 'sword', quantity: 1, equipSlot: null, equipped: false },
@@ -27,7 +27,7 @@ describe('GAME-NPC-INVENTORY-R001 — Equipment management', () => {
 
   it('should throw when equipping an item not in inventory', async () => {
     const { setInventory, equipItem, clearInventory } =
-      await import('../../src/npc/inventory/equip.ts');
+      await import('../../src/npc/inventory/equip');
 
     setInventory('npc-2', [
       { itemId: 'shield', quantity: 1, equipSlot: null, equipped: false },
@@ -39,7 +39,7 @@ describe('GAME-NPC-INVENTORY-R001 — Equipment management', () => {
 
   it('should return all equipped items for an NPC', async () => {
     const { setInventory, equipItem, getEquippedForNpc, clearInventory } =
-      await import('../../src/npc/inventory/equip.ts');
+      await import('../../src/npc/inventory/equip');
 
     setInventory('npc-3', [
       { itemId: 'helmet', quantity: 1, equipSlot: null, equipped: false },
@@ -55,7 +55,7 @@ describe('GAME-NPC-INVENTORY-R001 — Equipment management', () => {
 
   it('should return empty array for NPC with no equipped items', async () => {
     const { setInventory, getEquippedForNpc, clearInventory } =
-      await import('../../src/npc/inventory/equip.ts');
+      await import('../../src/npc/inventory/equip');
 
     setInventory('npc-4', []);
     expect(getEquippedForNpc('npc-4')).toEqual([]);
@@ -64,7 +64,7 @@ describe('GAME-NPC-INVENTORY-R001 — Equipment management', () => {
 
   it('should return inventory for an NPC', async () => {
     const { setInventory, getInventory, clearInventory } =
-      await import('../../src/npc/inventory/equip.ts');
+      await import('../../src/npc/inventory/equip');
 
     const items = [
       { itemId: 'apple', quantity: 5, equipSlot: null, equipped: false },
@@ -77,13 +77,13 @@ describe('GAME-NPC-INVENTORY-R001 — Equipment management', () => {
   });
 
   it('should return empty array for non-existent NPC', async () => {
-    const { getInventory } = await import('../../src/npc/inventory/equip.ts');
+    const { getInventory } = await import('../../src/npc/inventory/equip');
     expect(getInventory('npc-ghost')).toEqual([]);
   });
 
   it('should unequip an item', async () => {
     const { setInventory, equipItem, unequipItem, getEquippedItem, clearInventory } =
-      await import('../../src/npc/inventory/equip.ts');
+      await import('../../src/npc/inventory/equip');
 
     setInventory('npc-6', [
       { itemId: 'bow', quantity: 1, equipSlot: null, equipped: false },
@@ -100,7 +100,7 @@ describe('GAME-NPC-INVENTORY-R001 — Equipment management', () => {
 
   it('should return false for unequipping a non-equipped slot', async () => {
     const { setInventory, unequipItem, clearInventory } =
-      await import('../../src/npc/inventory/equip.ts');
+      await import('../../src/npc/inventory/equip');
 
     setInventory('npc-7', []);
     expect(unequipItem('npc-7', 'weapon')).toBe(false);

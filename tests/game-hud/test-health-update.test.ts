@@ -1,7 +1,7 @@
 // spec: HEALTH-R002
 // Health bar update tests
 import { describe, it, expect } from 'vitest';
-import { updateHealthBar, createHealthState } from '../../src/hud/health/update.ts';
+import { updateHealthBar, createHealthState } from '../../src/hud/health/update';
 
 describe('HEALTH-R002 — Health bar update', () => {
   describe('updateHealthBar', () => {

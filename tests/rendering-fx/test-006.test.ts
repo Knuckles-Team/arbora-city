@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-FX-R006
 
 import { describe, it, expect } from 'vitest';
-import { getEffectFlags, setAllEffects, EffectFlags } from '../../src/rendering/fx/index.ts';
+import { getEffectFlags, setAllEffects, EffectFlags } from '../../src/rendering/fx/index';
 
 describe('GAME-RENDERING-FX-R006 — Chromatic aberration', () => {
   it('should enable chromatic aberration', () => {

@@ -1,8 +1,8 @@
 // spec: GAME-SCALE-ARCHITECTURE-R009
 // spec: GAME-SCALE-ARCHITECTURE-R008 (Monitor is referenced by mesh)
 import { describe, it, expect, vi } from 'vitest';
-import { MeshMonitor, HealthCheck } from '../../src/scale/monitor.ts';
-import type { ServerHealth } from '../../src/scale/types.ts';
+import { MeshMonitor, HealthCheck } from '../../src/scale/monitor';
+import type { ServerHealth } from '../../src/scale/types';
 
 describe('MeshMonitor', () => {
   let monitor: MeshMonitor;

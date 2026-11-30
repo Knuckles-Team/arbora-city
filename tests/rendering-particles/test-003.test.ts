@@ -2,9 +2,9 @@
 // Test for GAME-RENDERING-PARTICLES-R003
 
 import { describe, it, expect } from 'vitest';
-import { defineParticleType, ParticleBehavior } from '../../src/rendering/particles/define.ts';
-import { ParticlePool } from '../../src/rendering/particles/spawn.ts';
-import { updateParticles, clampParticlePositions } from '../../src/rendering/particles/update.ts';
+import { defineParticleType, ParticleBehavior } from '../../src/rendering/particles/define';
+import { ParticlePool } from '../../src/rendering/particles/spawn';
+import { updateParticles, clampParticlePositions } from '../../src/rendering/particles/update';
 
 describe('GAME-RENDERING-PARTICLES-R003 — Particle update', () => {
   it('should update particle positions', () => {

@@ -8,7 +8,7 @@ describe('GAME-NPC-MEMORY-R001 — Memory storage', () => {
 
   it('should store a memory for an NPC', async () => {
     const { storeMemory, getMemories, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
 
     const entry = storeMemory('npc-1', 'observation', 'Saw a thief');
     expect(entry.id).toMatch(/^mem-/);
@@ -23,7 +23,7 @@ describe('GAME-NPC-MEMORY-R001 — Memory storage', () => {
 
   it('should store with high emotional weight and lower decay rate', async () => {
     const { storeMemory, getMemories, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
 
     storeMemory('npc-strong', 'event', 'Very impactful', null, null, 0.9);
     const highMemories = getMemories('npc-strong');
@@ -34,7 +34,7 @@ describe('GAME-NPC-MEMORY-R001 — Memory storage', () => {
 
   it('should store with low emotional weight and higher decay rate', async () => {
     const { storeMemory, getMemories, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
 
     storeMemory('npc-weak', 'event', 'Fleeting', null, null, 0.1);
     const lowMemories = getMemories('npc-weak');
@@ -45,7 +45,7 @@ describe('GAME-NPC-MEMORY-R001 — Memory storage', () => {
 
   it('should store a memory with related NPC and tile', async () => {
     const { storeMemory, getMemories, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
 
     storeMemory('npc-rel', 'interaction', 'Talked to guard', 'npc-guard', { x: 10, y: 20 }, 0.7);
     const memories = getMemories('npc-rel');
@@ -56,7 +56,7 @@ describe('GAME-NPC-MEMORY-R001 — Memory storage', () => {
 
   it('should assign incrementing IDs', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
 
     const e1 = storeMemory('npc-ids', 'observation', 'First');
     const e2 = storeMemory('npc-ids', 'event', 'Second');
@@ -69,7 +69,7 @@ describe('GAME-NPC-MEMORY-R001 — Memory storage', () => {
 
   it('should retrieve stored memories', async () => {
     const { storeMemory, getMemories, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
 
     storeMemory('npc-ret', 'observation', 'Observed');
     storeMemory('npc-ret', 'event', 'Event');
@@ -79,14 +79,14 @@ describe('GAME-NPC-MEMORY-R001 — Memory storage', () => {
   });
 
   it('should return empty array for nonexistent NPC', async () => {
-    const { getMemories } = await import('../../src/npc/memory/store.ts');
+    const { getMemories } = await import('../../src/npc/memory/store');
     const memories = getMemories('nonexistent');
     expect(memories).toEqual([]);
   });
 
   it('should add a custom memory entry', async () => {
     const { storeMemory, getMemories, addMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
 
     storeMemory('npc-add', 'observation', 'First');
     addMemory('npc-add', {
@@ -105,7 +105,7 @@ describe('GAME-NPC-MEMORY-R001 — Memory storage', () => {
 
   it('should clear all memories for an NPC', async () => {
     const { storeMemory, getMemories, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
 
     storeMemory('npc-clear', 'event', 'A');
     storeMemory('npc-clear', 'event', 'B');
@@ -114,13 +114,13 @@ describe('GAME-NPC-MEMORY-R001 — Memory storage', () => {
   });
 
   it('should clear a nonexistent NPC silently', async () => {
-    const { clearMemories } = await import('../../src/npc/memory/store.ts');
+    const { clearMemories } = await import('../../src/npc/memory/store');
     clearMemories('ghost-npc');
   });
 
   it('should count memories for an NPC', async () => {
     const { storeMemory, countMemories, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
 
     storeMemory('npc-count', 'event', 'One');
     expect(countMemories('npc-count')).toBe(1);
@@ -130,13 +130,13 @@ describe('GAME-NPC-MEMORY-R001 — Memory storage', () => {
   });
 
   it('should return 0 for nonexistent NPC count', async () => {
-    const { countMemories } = await import('../../src/npc/memory/store.ts');
+    const { countMemories } = await import('../../src/npc/memory/store');
     expect(countMemories('ghost')).toBe(0);
   });
 
   it('should return all memories across all NPCs', async () => {
     const { storeMemory, getAllMemories, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
 
     storeMemory('npc-a', 'observation', 'A');
     storeMemory('npc-b', 'event', 'B');
@@ -148,7 +148,7 @@ describe('GAME-NPC-MEMORY-R001 — Memory storage', () => {
   });
 
   it('should return empty array when no memories exist', async () => {
-    const { getAllMemories } = await import('../../src/npc/memory/store.ts');
+    const { getAllMemories } = await import('../../src/npc/memory/store');
     expect(getAllMemories()).toEqual([]);
   });
 });
@@ -160,9 +160,9 @@ describe('GAME-NPC-MEMORY-R002 — Memory retrieval', () => {
 
   it('should retrieve all memories without a query', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { retrieveMemories } =
-      await import('../../src/npc/memory/retrieve.ts');
+      await import('../../src/npc/memory/retrieve');
 
     storeMemory('npc-q', 'observation', 'Obs1');
     storeMemory('npc-q', 'event', 'Ev1');
@@ -175,9 +175,9 @@ describe('GAME-NPC-MEMORY-R002 — Memory retrieval', () => {
 
   it('should filter memories by type', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { retrieveMemories } =
-      await import('../../src/npc/memory/retrieve.ts');
+      await import('../../src/npc/memory/retrieve');
 
     storeMemory('npc-type', 'observation', 'Obs1');
     storeMemory('npc-type', 'event', 'Ev1');
@@ -194,9 +194,9 @@ describe('GAME-NPC-MEMORY-R002 — Memory retrieval', () => {
 
   it('should filter memories by minimum weight', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { retrieveMemories } =
-      await import('../../src/npc/memory/retrieve.ts');
+      await import('../../src/npc/memory/retrieve');
 
     storeMemory('npc-wt', 'event', 'Strong', null, null, 0.8);
     storeMemory('npc-wt', 'event', 'Weak', null, null, 0.2);
@@ -212,9 +212,9 @@ describe('GAME-NPC-MEMORY-R002 — Memory retrieval', () => {
 
   it('should limit results with maxResults', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { retrieveMemories } =
-      await import('../../src/npc/memory/retrieve.ts');
+      await import('../../src/npc/memory/retrieve');
 
     for (let i = 0; i < 5; i++) {
       storeMemory('npc-max', 'event', `Mem ${i}`);
@@ -228,9 +228,9 @@ describe('GAME-NPC-MEMORY-R002 — Memory retrieval', () => {
 
   it('should return empty array when query matches nothing', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { retrieveMemories } =
-      await import('../../src/npc/memory/retrieve.ts');
+      await import('../../src/npc/memory/retrieve');
 
     storeMemory('npc-empty', 'observation', 'Only obs');
     const result = retrieveMemories('npc-empty', { type: 'location' });
@@ -241,9 +241,9 @@ describe('GAME-NPC-MEMORY-R002 — Memory retrieval', () => {
 
   it('should get a specific memory by ID', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { getMemoryById } =
-      await import('../../src/npc/memory/retrieve.ts');
+      await import('../../src/npc/memory/retrieve');
 
     const entry = storeMemory('npc-id', 'event', 'Find me');
     const fetched = getMemoryById('npc-id', entry.id);
@@ -253,8 +253,8 @@ describe('GAME-NPC-MEMORY-R002 — Memory retrieval', () => {
   });
 
   it('should return undefined for non-existent memory ID', async () => {
-    const { clearMemories } = await import('../../src/npc/memory/store.ts');
-    const { getMemoryById } = await import('../../src/npc/memory/retrieve.ts');
+    const { clearMemories } = await import('../../src/npc/memory/store');
+    const { getMemoryById } = await import('../../src/npc/memory/retrieve');
 
     clearMemories('npc-nope');
     const fetched = getMemoryById('npc-nope', 'fake-id');
@@ -263,9 +263,9 @@ describe('GAME-NPC-MEMORY-R002 — Memory retrieval', () => {
 
   it('should find memories related to a specific NPC', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { getMemoriesAboutNpc } =
-      await import('../../src/npc/memory/retrieve.ts');
+      await import('../../src/npc/memory/retrieve');
 
     storeMemory('npc-about', 'observation', 'Saw guard', 'npc-guard');
     storeMemory('npc-about', 'interaction', 'Saw thief', 'npc-thief');
@@ -278,9 +278,9 @@ describe('GAME-NPC-MEMORY-R002 — Memory retrieval', () => {
 
   it('should return empty array when no memories about target NPC', async () => {
     const { storeMemory, clearMemories } =
-      await import('../../src/npc/memory/store.ts');
+      await import('../../src/npc/memory/store');
     const { getMemoriesAboutNpc } =
-      await import('../../src/npc/memory/retrieve.ts');
+      await import('../../src/npc/memory/retrieve');
 
     storeMemory('npc-target', 'event', 'About someone else', 'npc-other');
     const results = getMemoriesAboutNpc('npc-target', 'npc-missing');

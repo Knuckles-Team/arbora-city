@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import type {
   TrophyDefinition,
   UnlockedTrophy,
-} from '../../src/progression/types.ts';
+} from '../../src/progression/types';
 
 describe('GAME-PROGRESSION-TROPHY-R001 — TrophyDefinition structure', () => {
   it('should have all required fields on a valid TrophyDefinition', () => {

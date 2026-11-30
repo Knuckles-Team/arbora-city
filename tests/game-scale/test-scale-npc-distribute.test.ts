@@ -1,6 +1,6 @@
 // spec: GAME-SCALE-ARCHITECTURE-R006
 import { describe, it, expect } from 'vitest';
-import { NpcDistributor, NpcDistributionResult } from '../../src/scale/npc-distribute.ts';
+import { NpcDistributor, NpcDistributionResult } from '../../src/scale/npc-distribute';
 
 describe('NpcDistributor', () => {
   let distributor: NpcDistributor;

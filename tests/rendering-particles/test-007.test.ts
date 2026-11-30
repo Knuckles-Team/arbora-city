@@ -2,9 +2,9 @@
 // Test for GAME-RENDERING-PARTICLES-R007
 
 import { describe, it, expect } from 'vitest';
-import { defineParticleType } from '../../src/rendering/particles/define.ts';
-import { ParticlePool } from '../../src/rendering/particles/spawn.ts';
-import { calculateParticleAlpha, updateParticleFade, setFadeConfig, FadeCurve } from '../../src/rendering/particles/fade.ts';
+import { defineParticleType } from '../../src/rendering/particles/define';
+import { ParticlePool } from '../../src/rendering/particles/spawn';
+import { calculateParticleAlpha, updateParticleFade, setFadeConfig, FadeCurve } from '../../src/rendering/particles/fade';
 
 describe('GAME-RENDERING-PARTICLES-R007 — Particle fade', () => {
   it('should calculate alpha based on lifetime', () => {

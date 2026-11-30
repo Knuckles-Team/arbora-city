@@ -1,6 +1,6 @@
 // GAME-NPC-SCHEDULE-R003 / R004 / R005 — Schedule navigation, time, and skip
 import { describe, it, expect, beforeEach } from 'vitest';
-import type { TilePos } from '../../src/npc/base-types.ts';
+import type { TilePos } from '../../src/npc/base-types';
 
 describe('GAME-NPC-SCHEDULE-R003 — Schedule navigation', () => {
   beforeEach(() => {
@@ -8,9 +8,9 @@ describe('GAME-NPC-SCHEDULE-R003 — Schedule navigation', () => {
   });
 
   it('should navigate to work location', async () => {
-    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
-    const { assignWorkLocation } = await import('../../src/npc/schedule/work.ts');
-    const { navigateToSchedule } = await import('../../src/npc/schedule/navigate.ts');
+    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define');
+    const { assignWorkLocation } = await import('../../src/npc/schedule/work');
+    const { navigateToSchedule } = await import('../../src/npc/schedule/navigate');
 
     defineSchedule('npc-nav', [
       { id: 'e1', timeRange: { startHour: 0, endHour: 23 }, activity: 'work', locationX: 0, locationY: 0, repeat: false },
@@ -24,8 +24,8 @@ describe('GAME-NPC-SCHEDULE-R003 — Schedule navigation', () => {
   });
 
   it('should return error when no work location assigned', async () => {
-    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
-    const { navigateToSchedule } = await import('../../src/npc/schedule/navigate.ts');
+    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define');
+    const { navigateToSchedule } = await import('../../src/npc/schedule/navigate');
 
     defineSchedule('npc-no-wl', [
       { id: 'e1', timeRange: { startHour: 0, endHour: 23 }, activity: 'work', locationX: 0, locationY: 0, repeat: false },
@@ -37,8 +37,8 @@ describe('GAME-NPC-SCHEDULE-R003 — Schedule navigation', () => {
   });
 
   it('should navigate to time slot', async () => {
-    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
-    const { navigateToTimeSlot } = await import('../../src/npc/schedule/navigate.ts');
+    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define');
+    const { navigateToTimeSlot } = await import('../../src/npc/schedule/navigate');
 
     defineSchedule('npc-ts', [
       { id: 'e1', timeRange: { startHour: 8, endHour: 17 }, activity: 'work', locationX: 50, locationY: 60, repeat: true },
@@ -51,8 +51,8 @@ describe('GAME-NPC-SCHEDULE-R003 — Schedule navigation', () => {
   });
 
   it('should return error for out-of-range time slot', async () => {
-    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
-    const { navigateToTimeSlot } = await import('../../src/npc/schedule/navigate.ts');
+    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define');
+    const { navigateToTimeSlot } = await import('../../src/npc/schedule/navigate');
 
     defineSchedule('npc-out', [
       { id: 'e1', timeRange: { startHour: 8, endHour: 17 }, activity: 'work', locationX: 0, locationY: 0, repeat: false },
@@ -64,8 +64,8 @@ describe('GAME-NPC-SCHEDULE-R003 — Schedule navigation', () => {
   });
 
   it('should return error for inactive schedule', async () => {
-    const { defineSchedule, disableSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
-    const { navigateToSchedule, navigateToTimeSlot } = await import('../../src/npc/schedule/navigate.ts');
+    const { defineSchedule, disableSchedule, addEntry } = await import('../../src/npc/schedule/define');
+    const { navigateToSchedule, navigateToTimeSlot } = await import('../../src/npc/schedule/navigate');
 
     defineSchedule('npc-inact', [
       { id: 'e1', timeRange: { startHour: 0, endHour: 23 }, activity: 'work', locationX: 0, locationY: 0, repeat: false },
@@ -83,8 +83,8 @@ describe('GAME-NPC-SCHEDULE-R004 — Follow schedule by time', () => {
   });
 
   it('should find active entry by current hour', async () => {
-    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
-    const { followSchedule } = await import('../../src/npc/schedule/time.ts');
+    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define');
+    const { followSchedule } = await import('../../src/npc/schedule/time');
 
     defineSchedule('npc-time', [
       { id: 'morning', timeRange: { startHour: 6, endHour: 12 }, activity: 'morning', locationX: 5, locationY: 5, repeat: false },
@@ -99,8 +99,8 @@ describe('GAME-NPC-SCHEDULE-R004 — Follow schedule by time', () => {
   });
 
   it('should find next entry', async () => {
-    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
-    const { followSchedule } = await import('../../src/npc/schedule/time.ts');
+    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define');
+    const { followSchedule } = await import('../../src/npc/schedule/time');
 
     defineSchedule('npc-next', [
       { id: 'morning', timeRange: { startHour: 6, endHour: 12 }, activity: 'morning', locationX: 5, locationY: 5, repeat: false },
@@ -112,8 +112,8 @@ describe('GAME-NPC-SCHEDULE-R004 — Follow schedule by time', () => {
   });
 
   it('should return idle for no active entry', async () => {
-    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
-    const { followSchedule } = await import('../../src/npc/schedule/time.ts');
+    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define');
+    const { followSchedule } = await import('../../src/npc/schedule/time');
 
     defineSchedule('npc-idle', [
       { id: 'work', timeRange: { startHour: 8, endHour: 17 }, activity: 'work', locationX: 0, locationY: 0, repeat: false },
@@ -125,8 +125,8 @@ describe('GAME-NPC-SCHEDULE-R004 — Follow schedule by time', () => {
   });
 
   it('should return idle for inactive schedule', async () => {
-    const { defineSchedule, disableSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
-    const { followSchedule } = await import('../../src/npc/schedule/time.ts');
+    const { defineSchedule, disableSchedule, addEntry } = await import('../../src/npc/schedule/define');
+    const { followSchedule } = await import('../../src/npc/schedule/time');
 
     defineSchedule('npc-inact2', [
       { id: 'e1', timeRange: { startHour: 0, endHour: 23 }, activity: 'work', locationX: 0, locationY: 0, repeat: false },
@@ -138,8 +138,8 @@ describe('GAME-NPC-SCHEDULE-R004 — Follow schedule by time', () => {
   });
 
   it('should get next scheduled time', async () => {
-    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
-    const { getNextScheduledTime } = await import('../../src/npc/schedule/time.ts');
+    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define');
+    const { getNextScheduledTime } = await import('../../src/npc/schedule/time');
 
     defineSchedule('npc-nst', [
       { id: 'e1', timeRange: { startHour: 8, endHour: 17 }, activity: 'work', locationX: 0, locationY: 0, repeat: false },
@@ -156,8 +156,8 @@ describe('GAME-NPC-SCHEDULE-R005 — Skip broken schedule', () => {
   });
 
   it('should skip an entry with blocked location', async () => {
-    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
-    const { skipBrokenSchedule } = await import('../../src/npc/schedule/skip.ts');
+    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define');
+    const { skipBrokenSchedule } = await import('../../src/npc/schedule/skip');
 
     defineSchedule('npc-skip', [
       { id: 'blocked', timeRange: { startHour: 8, endHour: 12 }, activity: 'work', locationX: 5, locationY: 5, repeat: false },
@@ -170,8 +170,8 @@ describe('GAME-NPC-SCHEDULE-R005 — Skip broken schedule', () => {
   });
 
   it('should return none when no locations are blocked', async () => {
-    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define.ts');
-    const { skipBrokenSchedule } = await import('../../src/npc/schedule/skip.ts');
+    const { defineSchedule, addEntry } = await import('../../src/npc/schedule/define');
+    const { skipBrokenSchedule } = await import('../../src/npc/schedule/skip');
 
     defineSchedule('npc-ok', [
       { id: 'e1', timeRange: { startHour: 8, endHour: 12 }, activity: 'work', locationX: 5, locationY: 5, repeat: false },
@@ -184,7 +184,7 @@ describe('GAME-NPC-SCHEDULE-R005 — Skip broken schedule', () => {
   });
 
   it('should return no-schedule for non-existent NPC', async () => {
-    const { skipBrokenSchedule } = await import('../../src/npc/schedule/skip.ts');
+    const { skipBrokenSchedule } = await import('../../src/npc/schedule/skip');
 
     const result = skipBrokenSchedule('npc-nope', { x: 0, y: 0 }, []);
     expect(result.skippedEntry).toBeNull();

@@ -10,7 +10,7 @@ import {
   Vehicle,
   VehicleEntryResult,
   VehicleHandler,
-} from '../../src/mcp/mcp/vehicle/types.ts';
+} from '../../src/mcp/mcp/vehicle/types';
 
 describe('GAME-MCP — VehicleType', () => {
   it('should be a union of vehicle types', () => {

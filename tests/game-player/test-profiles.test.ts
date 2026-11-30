@@ -23,13 +23,13 @@ import {
   blockPlayer,
   isBlocked,
   setBadge,
-} from '../../src/player/profiles.ts';
+} from '../../src/player/profiles';
 import {
   selectAvatarPart,
   changeAvatarColor,
   previewAvatar,
   saveAvatar,
-} from '../../src/player/avatar.ts';
+} from '../../src/player/avatar';
 
 describe('GAME-PLAYER-PROFILES-R001 — Create profile', () => {
   it('should create a profile with auto-assigned ID and defaults', () => {

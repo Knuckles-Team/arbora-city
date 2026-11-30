@@ -2,9 +2,9 @@
 // T-001: Binary frame serialization and deserialization round-trip
 
 import { describe, it, expect } from 'vitest';
-import { serialize } from '../../src/networking/serialize.ts';
-import { deserialize, DeserializeError } from '../../src/networking/deserialize.ts';
-import { GameMessage, MessageType } from '../../src/networking/types.ts';
+import { serialize } from '../../src/networking/serialize';
+import { deserialize, DeserializeError } from '../../src/networking/deserialize';
+import { GameMessage, MessageType } from '../../src/networking/types';
 
 function makeMessage(overrides: Partial<GameMessage> = {}): GameMessage {
   return {

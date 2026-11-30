@@ -1,8 +1,8 @@
 // spec: GAMEPLAY-R001
 // Movement MCP tests
 import { describe, it, expect, vi } from 'vitest';
-import { createPlayerState, processMovement, rotateCamera, calculateMovementDelta } from '../../src/mcp/mcp/gameplay/movement.ts';
-import type { PlayerState, PlayerPosition, JsonRpcResponse } from '../../src/mcp/mcp/gameplay/types.ts';
+import { createPlayerState, processMovement, rotateCamera, calculateMovementDelta } from '../../src/mcp/mcp/gameplay/movement';
+import type { PlayerState, PlayerPosition, JsonRpcResponse } from '../../src/mcp/mcp/gameplay/types';
 
 describe('GAMEPLAY-R001 — Movement MCP', () => {
   describe('createPlayerState', () => {

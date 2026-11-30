@@ -9,8 +9,8 @@ import {
   getMuteState,
   unmuteAll,
   setMasterVolume,
-} from '../../src/audio/mute.ts';
-import { getMasterGain } from '../../src/audio/init.ts';
+} from '../../src/audio/mute';
+import { getMasterGain } from '../../src/audio/init';
 
 describe('T-002: toggleMute', () => {
   it('toggleMute should return error when not initialized', () => {

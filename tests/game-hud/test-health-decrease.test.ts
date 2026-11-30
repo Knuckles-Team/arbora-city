@@ -1,7 +1,7 @@
 // spec: HEALTH-R004
 // Health bar decrease animation tests
 import { describe, it, expect } from 'vitest';
-import { animateHealthDecrease, tickHealthDecrease } from '../../src/hud/health/decrease.ts';
+import { animateHealthDecrease, tickHealthDecrease } from '../../src/hud/health/decrease';
 
 describe('HEALTH-R004 — Health bar decrease animation', () => {
   describe('animateHealthDecrease', () => {

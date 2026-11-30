@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-PARTICLES-R001
 
 import { describe, it, expect } from 'vitest';
-import { defineParticleType, getParticleTypeDef, getAllParticleTypeDefs, removeParticleTypeDef, countParticleTypeDefs } from '../../src/rendering/particles/define.ts';
+import { defineParticleType, getParticleTypeDef, getAllParticleTypeDefs, removeParticleTypeDef, countParticleTypeDefs } from '../../src/rendering/particles/define';
 
 describe('GAME-RENDERING-PARTICLES-R001 — Particle definition', () => {
   it('should define a new particle type', () => {

@@ -7,14 +7,14 @@ import {
   stopAmbient,
   isAmbientPlaying,
   getAmbientStartTime,
-} from '../../src/audio/ambient.ts';
+} from '../../src/audio/ambient';
 import {
   playEngine,
   stopEngine,
   isEnginePlaying,
   getEngineVolume,
   updateEngineVolume,
-} from '../../src/audio/vehicle-sound.ts';
+} from '../../src/audio/vehicle-sound';
 
 describe('T-003: ambient playback', () => {
   beforeEach(() => {

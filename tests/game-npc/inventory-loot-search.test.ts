@@ -8,7 +8,7 @@ describe('GAME-NPC-INVENTORY-R002 — Dropping items', () => {
 
   it('should drop an item at a position', async () => {
     const { dropItem, getDroppedItems, clearAllDroppedItems } =
-      await import('../../src/npc/inventory/drop.ts');
+      await import('../../src/npc/inventory/drop');
 
     const dropped = dropItem('npc-1', 'coin', { x: 5, y: 10, z: 0 }, 3);
     expect(dropped.itemId).toBe('coin');
@@ -23,9 +23,9 @@ describe('GAME-NPC-INVENTORY-R002 — Dropping items', () => {
 
   it('should drop all non-equipped items on death', async () => {
     const { dropAllOnDeath, getDroppedItems, clearAllDroppedItems } =
-      await import('../../src/npc/inventory/drop.ts');
+      await import('../../src/npc/inventory/drop');
     const { setInventory, clearInventory, equipItem } =
-      await import('../../src/npc/inventory/equip.ts');
+      await import('../../src/npc/inventory/equip');
 
     setInventory('npc-death', [
       { itemId: 'coin', quantity: 10, equipSlot: null, equipped: false },
@@ -44,7 +44,7 @@ describe('GAME-NPC-INVENTORY-R002 — Dropping items', () => {
 
   it('should clear a dropped item by itemId', async () => {
     const { dropItem, clearDroppedItem, getDroppedItems } =
-      await import('../../src/npc/inventory/drop.ts');
+      await import('../../src/npc/inventory/drop');
 
     dropItem('npc-1', 'sword', { x: 0, y: 0, z: 0 });
     expect(getDroppedItems()).toHaveLength(1);
@@ -54,13 +54,13 @@ describe('GAME-NPC-INVENTORY-R002 — Dropping items', () => {
   });
 
   it('should return false clearing non-existent dropped item', async () => {
-    const { clearDroppedItem } = await import('../../src/npc/inventory/drop.ts');
+    const { clearDroppedItem } = await import('../../src/npc/inventory/drop');
     expect(clearDroppedItem('nope')).toBe(false);
   });
 
   it('should clear all dropped items', async () => {
     const { dropItem, clearAllDroppedItems, getDroppedItems } =
-      await import('../../src/npc/inventory/drop.ts');
+      await import('../../src/npc/inventory/drop');
 
     dropItem('npc-1', 'a', { x: 0, y: 0, z: 0 });
     dropItem('npc-1', 'b', { x: 0, y: 0, z: 0 });
@@ -70,7 +70,7 @@ describe('GAME-NPC-INVENTORY-R002 — Dropping items', () => {
 
   it('should default quantity to 1', async () => {
     const { dropItem, getDroppedItems } =
-      await import('../../src/npc/inventory/drop.ts');
+      await import('../../src/npc/inventory/drop');
 
     const dropped = dropItem('npc-q', 'gem', { x: 0, y: 0, z: 0 });
     expect(dropped.quantity).toBe(1);
@@ -86,8 +86,8 @@ describe('GAME-NPC-INVENTORY-R003 — Looting items', () => {
   });
 
   it('should loot all items from an NPC', async () => {
-    const { setInventory, getInventory } = await import('../../src/npc/inventory/equip.ts');
-    const { lootNpc } = await import('../../src/npc/inventory/loot.ts');
+    const { setInventory, getInventory } = await import('../../src/npc/inventory/equip');
+    const { lootNpc } = await import('../../src/npc/inventory/loot');
 
     setInventory('npc-loot', [
       { itemId: 'gem', quantity: 2, equipSlot: null, equipped: false },
@@ -103,8 +103,8 @@ describe('GAME-NPC-INVENTORY-R003 — Looting items', () => {
   });
 
   it('should return empty results for an NPC with no inventory', async () => {
-    const { setInventory } = await import('../../src/npc/inventory/equip.ts');
-    const { lootNpc } = await import('../../src/npc/inventory/loot.ts');
+    const { setInventory } = await import('../../src/npc/inventory/equip');
+    const { lootNpc } = await import('../../src/npc/inventory/loot');
 
     setInventory('npc-empty', []);
     const result = lootNpc('npc-empty', { x: 0, y: 0, z: 0 });
@@ -113,8 +113,8 @@ describe('GAME-NPC-INVENTORY-R003 — Looting items', () => {
   });
 
   it('should do partial loot of specific items', async () => {
-    const { setInventory } = await import('../../src/npc/inventory/equip.ts');
-    const { partialLoot } = await import('../../src/npc/inventory/loot.ts');
+    const { setInventory } = await import('../../src/npc/inventory/equip');
+    const { partialLoot } = await import('../../src/npc/inventory/loot');
 
     setInventory('npc-partial', [
       { itemId: 'key', quantity: 1, equipSlot: null, equipped: false },
@@ -127,7 +127,7 @@ describe('GAME-NPC-INVENTORY-R003 — Looting items', () => {
     expect(looted.map(i => i.itemId)).toEqual(['key', 'scroll']);
 
     // Key and scroll should be removed from inventory
-    const { getInventory } = await import('../../src/npc/inventory/equip.ts');
+    const { getInventory } = await import('../../src/npc/inventory/equip');
     const remaining = getInventory('npc-partial');
     expect(remaining).toHaveLength(1);
     expect(remaining[0].itemId).toBe('gold');
@@ -140,8 +140,8 @@ describe('GAME-NPC-INVENTORY-R004 — Searching for items', () => {
   });
 
   it('should find equipped items and hide bag items at depth 1', async () => {
-    const { setInventory } = await import('../../src/npc/inventory/equip.ts');
-    const { searchNpc, getAllItems } = await import('../../src/npc/inventory/search.ts');
+    const { setInventory } = await import('../../src/npc/inventory/equip');
+    const { searchNpc, getAllItems } = await import('../../src/npc/inventory/search');
 
     setInventory('npc-search', [
       { itemId: 'sword', quantity: 1, equipSlot: 'weapon', equipped: true },
@@ -157,8 +157,8 @@ describe('GAME-NPC-INVENTORY-R004 — Searching for items', () => {
   });
 
   it('should reveal hidden items at deeper search', async () => {
-    const { setInventory } = await import('../../src/npc/inventory/equip.ts');
-    const { searchNpc } = await import('../../src/npc/inventory/search.ts');
+    const { setInventory } = await import('../../src/npc/inventory/equip');
+    const { searchNpc } = await import('../../src/npc/inventory/search');
 
     setInventory('npc-deep', [
       { itemId: 'hidden-key', quantity: 1, equipSlot: null, equipped: false },
@@ -171,8 +171,8 @@ describe('GAME-NPC-INVENTORY-R004 — Searching for items', () => {
   });
 
   it('should return empty results for NPC with no inventory', async () => {
-    const { setInventory } = await import('../../src/npc/inventory/equip.ts');
-    const { searchNpc } = await import('../../src/npc/inventory/search.ts');
+    const { setInventory } = await import('../../src/npc/inventory/equip');
+    const { searchNpc } = await import('../../src/npc/inventory/search');
 
     setInventory('npc-noinv', []);
     const result = searchNpc('npc-noinv');

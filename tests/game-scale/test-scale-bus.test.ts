@@ -10,7 +10,7 @@
 // spec: GAME-SCALE-BUS-R010
 // spec: GAME-SCALE-ARCHITECTURE-R012
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { Bus, PublishOptions } from '../../src/scale/bus.ts';
+import { Bus, PublishOptions } from '../../src/scale/bus';
 
 describe('Bus', () => {
   let bus: Bus;

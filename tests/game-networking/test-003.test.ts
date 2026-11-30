@@ -2,8 +2,8 @@
 // T-003: Reliable sender ack tracking and unreliable fire-and-forget
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ReliableSender } from '../../src/networking/reliable.ts';
-import { UnreliableSender } from '../../src/networking/unreliable.ts';
+import { ReliableSender } from '../../src/networking/reliable';
+import { UnreliableSender } from '../../src/networking/unreliable';
 
 describe('T-003: ReliableSender — basic send', () => {
   it('should send the first message and return sequence 0', () => {

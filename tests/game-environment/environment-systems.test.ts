@@ -3,58 +3,58 @@
 // GAME-ENVIRONMENT-LIGHTING, GAME-ENVIRONMENT-WIND, GAME-ENVIRONMENT-DEBRIS
 
 import { describe, it, expect } from 'vitest';
-import { ShadowManager, ShadowCaster, ShadowType, ShadowSettings } from '../../src/environment/shadows/shadows.ts';
-import { getShadowCastController } from '../../src/environment/shadows/cast.ts';
-import { setShadowSoftness, getShadowSoftness } from '../../src/environment/shadows/softness.ts';
-import { setShadowMaxDistance, getShadowMaxDistance } from '../../src/environment/shadows/distance.ts';
+import { ShadowManager, ShadowCaster, ShadowType, ShadowSettings } from '../../src/environment/shadows/shadows';
+import { getShadowCastController } from '../../src/environment/shadows/cast';
+import { setShadowSoftness, getShadowSoftness } from '../../src/environment/shadows/softness';
+import { setShadowMaxDistance, getShadowMaxDistance } from '../../src/environment/shadows/distance';
 import {
   ReflectionManager,
   ReflectionType,
   ReflectionQuality,
   ReflectionSettings,
   CubeMapData,
-} from '../../src/environment/reflections/reflections.ts';
-import { ReflectionTypeController, getReflectionTypeController } from '../../src/environment/reflections/type.ts';
-import { setReflectionQuality, getReflectionQuality } from '../../src/environment/reflections/quality.ts';
-import { generateCubeMap, hasCubeMap, CubeMapState } from '../../src/environment/reflections/cubemap.ts';
-import { setGlobalLighting, getGlobalLighting } from '../../src/environment/lighting/global.ts';
-import { setAmbientLighting, getAmbientLighting } from '../../src/environment/lighting/ambient.ts';
-import { addPointLight, getPointLights } from '../../src/environment/lighting/point.ts';
-import { removePointLight } from '../../src/environment/lighting/remove.ts';
-import { setLightColor } from '../../src/environment/lighting/color.ts';
-import { setLightIntensity } from '../../src/environment/lighting/intensity.ts';
-import { toggleAllLights } from '../../src/environment/lighting/toggle.ts';
-import { WindManager, WindState, WindDirection, WindVisual, WindPhysics } from '../../src/environment/wind/wind.ts';
+} from '../../src/environment/reflections/reflections';
+import { ReflectionTypeController, getReflectionTypeController } from '../../src/environment/reflections/type';
+import { setReflectionQuality, getReflectionQuality } from '../../src/environment/reflections/quality';
+import { generateCubeMap, hasCubeMap, CubeMapState } from '../../src/environment/reflections/cubemap';
+import { setGlobalLighting, getGlobalLighting } from '../../src/environment/lighting/global';
+import { setAmbientLighting, getAmbientLighting } from '../../src/environment/lighting/ambient';
+import { addPointLight, getPointLights } from '../../src/environment/lighting/point';
+import { removePointLight } from '../../src/environment/lighting/remove';
+import { setLightColor } from '../../src/environment/lighting/color';
+import { setLightIntensity } from '../../src/environment/lighting/intensity';
+import { toggleAllLights } from '../../src/environment/lighting/toggle';
+import { WindManager, WindState, WindDirection, WindVisual, WindPhysics } from '../../src/environment/wind/wind';
 import {
   WindStrengthController,
   WindConfig,
   getWindStrengthController,
-} from '../../src/environment/wind/strength.ts';
+} from '../../src/environment/wind/strength';
 import {
   createWindAudioState,
   updateWindAudio,
   getWindAudioParams,
   WindAudioState,
-} from '../../src/environment/wind/audio.ts';
+} from '../../src/environment/wind/audio';
 import {
   createWindVisualState,
   updateWindVisuals,
   WindVisualState,
-} from '../../src/environment/wind/visuals.ts';
+} from '../../src/environment/wind/visuals';
 import {
   WindAffectable,
   applyWindToAffectable,
   applyWindToObjects,
-} from '../../src/environment/wind/physics.ts';
+} from '../../src/environment/wind/physics';
 import {
   DebrisTypeConfig,
   DebrisTypeRegistry,
   getDebrisTypeRegistry,
-} from '../../src/environment/debris/define.ts';
-import { DebrisPlacer, getDebrisPlacer } from '../../src/environment/debris/place.ts';
-import { updateDebrisAnimation, animateAllDebris, getDebrisVisualOffset } from '../../src/environment/debris/anim.ts';
-import { walkThroughDebris, pickUpDebris, DebrisInteractionResult } from '../../src/environment/debris/interact.ts';
-import { Color3 } from '../../src/environment/types.ts';
+} from '../../src/environment/debris/define';
+import { DebrisPlacer, getDebrisPlacer } from '../../src/environment/debris/place';
+import { updateDebrisAnimation, animateAllDebris, getDebrisVisualOffset } from '../../src/environment/debris/anim';
+import { walkThroughDebris, pickUpDebris, DebrisInteractionResult } from '../../src/environment/debris/interact';
+import { Color3 } from '../../src/environment/types';
 
 // Helper to reset singletons before each test by creating fresh ones
 function resetShadowController(): void {

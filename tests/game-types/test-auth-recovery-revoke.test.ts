@@ -7,7 +7,7 @@ import {
   getActiveSessionCount,
   getAllActiveSessions,
   clearAllSessions,
-} from '../../src/auth/recovery/revoke.ts';
+} from '../../src/auth/recovery/revoke';
 
 describe('GAME-AUTH — Session revocation and management', () => {
   beforeEach(() => {

@@ -2,16 +2,16 @@
 // T-005: Client prediction, state rollback, interpolation, bandwidth throttle, priority queue
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { ClientPredictor, type ActionEntry } from '../../src/networking/latency/predict.ts';
-import { StateRollback, type StateSnapshot } from '../../src/networking/latency/rollback.ts';
-import { ActionReplayer } from '../../src/networking/latency/replay.ts';
-import { StateReconciler } from '../../src/networking/latency/reconcile.ts';
-import { StateInterpolator, type InterpolationState } from '../../src/networking/latency/interpolate.ts';
-import { LatencyMeasurer, type LatencySample } from '../../src/networking/latency/measure.ts';
-import { PredictionAdjuster } from '../../src/networking/latency/adjust.ts';
-import { Retransmitter, type RetransmitEntry } from '../../src/networking/retransmit.ts';
-import { BandwidthThrottler } from '../../src/networking/bandwidth/throttle.ts';
-import { MessagePriorityQueue } from '../../src/networking/bandwidth/priority.ts';
+import { ClientPredictor, type ActionEntry } from '../../src/networking/latency/predict';
+import { StateRollback, type StateSnapshot } from '../../src/networking/latency/rollback';
+import { ActionReplayer } from '../../src/networking/latency/replay';
+import { StateReconciler } from '../../src/networking/latency/reconcile';
+import { StateInterpolator, type InterpolationState } from '../../src/networking/latency/interpolate';
+import { LatencyMeasurer, type LatencySample } from '../../src/networking/latency/measure';
+import { PredictionAdjuster } from '../../src/networking/latency/adjust';
+import { Retransmitter, type RetransmitEntry } from '../../src/networking/retransmit';
+import { BandwidthThrottler } from '../../src/networking/bandwidth/throttle';
+import { MessagePriorityQueue } from '../../src/networking/bandwidth/priority';
 
 describe('T-005: ClientPredictor — predict', () => {
   it('should record an action and increment tick', () => {

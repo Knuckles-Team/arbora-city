@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-FX-R002
 
 import { describe, it, expect } from 'vitest';
-import { applyMotionBlurEffect, applyMotionBlurToBuffer, velocityFromRotationDelta } from '../../src/rendering/fx/blur.ts';
+import { applyMotionBlurEffect, applyMotionBlurToBuffer, velocityFromRotationDelta } from '../../src/rendering/fx/blur';
 
 describe('GAME-RENDERING-FX-R002 — Motion blur', () => {
   it('should apply motion blur with velocity > 0', () => {

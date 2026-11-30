@@ -21,7 +21,7 @@ import {
   AuthError,
   AuthErrorCode,
   AuthResult,
-} from '../../src/auth/types.ts';
+} from '../../src/auth/types';
 
 describe('SECURITY-R001 — SecurityAlertType', () => {
   it('should be a union of valid alert types', () => {

@@ -5,10 +5,10 @@ import {
   validateWorkflow,
   resolveExecutionOrder,
   executeWorkflow,
-} from '../../src/mcp/mcp/multiplexer/composer.ts';
-import { createRegistry, registerTool } from '../../src/mcp/mcp/core/registry.ts';
-import type { ToolStep } from '../../src/mcp/mcp/multiplexer/types.ts';
-import type { JsonRpcResponse } from '../../src/mcp/mcp/core/types.ts';
+} from '../../src/mcp/mcp/multiplexer/composer';
+import { createRegistry, registerTool } from '../../src/mcp/mcp/core/registry';
+import type { ToolStep } from '../../src/mcp/mcp/multiplexer/types';
+import type { JsonRpcResponse } from '../../src/mcp/mcp/core/types';
 
 /** Helper: create a registry with a simple tool */
 function makeRegistry(withTool: boolean = true): ReturnType<typeof createRegistry> {
