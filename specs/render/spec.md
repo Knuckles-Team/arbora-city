@@ -51,7 +51,7 @@ A viewer pauses the city, frames a view and saves it.
 
 - **FR-001**: One renderer chooses its backend once at startup, and every material is a node material. Rows: `CITY-RENDER-R001.1`, `CITY-RENDER-R001.2`, `CITY-RENDER-R001.3`.
 - **FR-002**: Sky, light cycle, weather, water and night lights follow the clock and the seed. Rows: `CITY-RENDER-R002.1`, `CITY-RENDER-R002.2`, `CITY-RENDER-R002.3`, `CITY-RENDER-R002.4`, `CITY-RENDER-R002.5`, `CITY-RENDER-R002.6`.
-- **FR-003**: Photo mode is an explicit machine that saves a PNG. Rows: `CITY-RENDER-R003.1`, `CITY-RENDER-R003.2`, `CITY-RENDER-R003.3`.
+- **FR-003**: Photo mode is an explicit machine that saves a PNG. Rows: `CITY-RENDER-R003.1`, `CITY-RENDER-R003.2`, `CITY-RENDER-R003.3`. Golden-capture pipeline is owned by `CITY-CAPTURE`.
 - **FR-004**: Each rollup has a served browser proof on both backends. Rows: `CITY-RENDER-R001.4`, `CITY-RENDER-R002.7`, `CITY-RENDER-R003.4`.
 
 ## Success Criteria
