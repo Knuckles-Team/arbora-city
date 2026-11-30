@@ -1,8 +1,0 @@
-{
-  "id": "GAME-SPACE-MINING-TRANSPORT",
-  "title": "Resource transport from mine to market with haul routes",
-  "component": "Transport",
-  "state": "planned",
-  "rows": 5,
-  "created": "2026-11-29T00:00:00Z"
-}

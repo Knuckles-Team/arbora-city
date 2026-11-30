@@ -1,8 +1,0 @@
-{
-  "id": "GAME-PLANET-SEED",
-  "title": "Seed-based deterministic generation with reproducible worlds",
-  "component": "Seed System",
-  "state": "planned",
-  "rows": 5,
-  "created": "2026-11-29T00:00:00Z"
-}

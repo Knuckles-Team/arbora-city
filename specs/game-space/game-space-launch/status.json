@@ -1,8 +1,0 @@
-{
-  "id": "GAME-SPACE-LAUNCH",
-  "title": "Surface to orbit launch with fuel requirements and trajectories",
-  "component": "Launch System",
-  "state": "planned",
-  "rows": 5,
-  "created": "2026-11-29T00:00:00Z"
-}

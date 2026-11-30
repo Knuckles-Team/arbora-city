@@ -1,8 +1,0 @@
-{
-  "id": "GAME-BUILDING-CORE",
-  "title": "Building core system, grid placement, and snap validation",
-  "component": "Building Core",
-  "state": "planned",
-  "rows": 5,
-  "created": "2026-11-29T00:00:00Z"
-}

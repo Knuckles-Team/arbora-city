@@ -1,8 +1,0 @@
-{
-  "id": "GAME-STAR-GENERATION",
-  "title": "Procedural star system generation with random star placement",
-  "component": "Star Generator",
-  "state": "planned",
-  "rows": 5,
-  "created": "2026-11-29T00:00:00Z"
-}
