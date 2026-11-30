@@ -2,8 +2,9 @@
 // spec: GAME-SCALE-ARCHITECTURE-R010
 // Mesh failover — handles a server mesh failure by redistributing to surviving servers.
 
-import type { ServerId, ShardId, Mesh, ShardStatus } from '../types';
-import { Bus } from './bus';
+import type { ServerId, ShardId, Mesh } from '../types.ts';
+import { ShardStatus } from './types.ts';
+import { Bus } from './bus.ts';
 
 export interface FailoverResult {
   failedServerId: ServerId;

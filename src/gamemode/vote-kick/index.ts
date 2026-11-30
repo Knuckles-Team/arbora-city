@@ -11,17 +11,17 @@ export {
   cancelVote,
   clearVote,
   type VoteKickState,
-} from './initiate';
+} from './initiate.ts';
 
 export {
   getVoteKickDisplay,
   getVoteProgress,
   getTimeRemaining,
   type VoteKickDisplay,
-} from './display';
+} from './display.ts';
 
 export {
   resolveVoteKick,
   executeKick,
   type VoteResult,
-} from './resolve';
+} from './resolve.ts';

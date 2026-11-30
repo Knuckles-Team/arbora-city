@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-WIND-R004 — Wind physics on objects
 
-import { Position3 } from '../types';
+import { Position3 } from '../types.ts';
 
 /**
  * A physics object that can be affected by wind.

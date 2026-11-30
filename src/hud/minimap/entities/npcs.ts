@@ -1,7 +1,7 @@
 // Show NPCs on minimap
 // GAME-HUD-MINIMAP-ENTITIES-R002
 
-import { MinimapEntity, Vector2, EntityType } from '../../types';
+import { MinimapEntity, Vector2, EntityType } from '../../types.ts';
 
 export interface NpcVisibilityOptions {
   visibleRange?: number;

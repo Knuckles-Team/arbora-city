@@ -1,6 +1,6 @@
 // spec: FA-R003
 import { describe, it, expect } from 'vitest';
-import * as mod from '../../../../src/modes/ffa/deaths';
+import * as mod from '../../../src/modes/ffa/deaths';
 describe('FA-R003', () => {
   it('exports function recordDeath', () => {
     expect(typeof mod.recordDeath).toBe('function');

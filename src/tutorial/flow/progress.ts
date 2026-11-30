@@ -1,6 +1,6 @@
 // GAME-TUTORIAL-FLOW-R002 — Progress the tutorial to the next step
 
-import { getTutorialState } from '../core/start';
+import { getTutorialState } from '../core/start.ts';
 
 /**
  * Progress tutorial step.

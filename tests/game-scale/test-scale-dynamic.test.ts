@@ -4,19 +4,19 @@ import { DynamicScaler, ScaleEvent } from '../../src/scale/dynamic';
 import { MeshFailover } from '../../src/scale/failover';
 import { Mesh } from '../../src/scale/mesh';
 import { Bus } from '../../src/scale/bus';
-import { Monitor } from '../../src/scale/monitor';
+import { MeshMonitor } from '../../src/scale/monitor';
 import type { MeshCallbacks } from '../../src/scale/mesh';
 
 describe('DynamicScaler', () => {
   let mesh: Mesh;
   let bus: Bus;
-  let monitor: Monitor;
+  let monitor: MeshMonitor;
   let callbacks: MeshCallbacks;
   let scaler: DynamicScaler;
 
   beforeEach(() => {
     bus = new Bus();
-    monitor = new Monitor();
+    monitor = new MeshMonitor();
     callbacks = {
       onNodeJoin: vi.fn(),
       onNodeLeave: vi.fn(),

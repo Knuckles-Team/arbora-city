@@ -1,7 +1,7 @@
 // Show objective marker on the compass
 // GAME-HUD-COMPASS-R004
 
-import { CompassState, CompassDirection } from '../types';
+import { CompassState, CompassDirection } from '../types.ts';
 
 /**
  * Set an objective marker on the compass.

@@ -7,7 +7,7 @@ import {
   isMatchActive,
   type FFASettings,
   type WorldPosition,
-} from '../../../../src/modes/ffa/start';
+} from '../../../src/modes/ffa/start.ts';
 
 const defaultSettings: FFASettings = {
   maxPlayers: 4,

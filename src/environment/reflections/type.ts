@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-REFLECTIONS-R001 — Reflection type selection
 
-import { ReflectionConfig, ReflectionType } from '../types';
+import { ReflectionConfig, ReflectionType } from '../types.ts';
 
 /**
  * Reflection type controller.

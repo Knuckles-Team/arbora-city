@@ -11,14 +11,14 @@ export {
   type BRLootItem,
   type BRSettings,
   type BRMatchState,
-} from './start';
+} from './start.ts';
 
 export {
   spawnZone,
   getCurrentZone,
   getDefaultZone,
   isInsideZone,
-} from './zone';
+} from './zone.ts';
 
 export {
   scheduleShrink,
@@ -27,7 +27,7 @@ export {
   getShrinkCountdown,
   isShrinking,
   resetShrinkState,
-} from './shrink';
+} from './shrink.ts';
 
 export {
   registerPlayer,
@@ -37,7 +37,7 @@ export {
   getPlayersInZone,
   resetPlayerHealth,
   clearDamageState,
-} from './damage';
+} from './damage.ts';
 
 export {
   spawnLoot,
@@ -46,7 +46,7 @@ export {
   getAllLootIds,
   getLootDrop,
   clearLootState,
-} from './loot';
+} from './loot.ts';
 
 export {
   registerPlayer as registerElimination,
@@ -58,7 +58,7 @@ export {
   getEliminatedPlayers,
   getWinner,
   clearPlayerRecords,
-} from './eliminate';
+} from './eliminate.ts';
 
 export {
   endBRMatch,
@@ -67,7 +67,7 @@ export {
   isMatchEnded,
   getEndReason,
   resetMatchEnd,
-} from './end';
+} from './end.ts';
 
 export {
   startCountdown,
@@ -78,4 +78,4 @@ export {
   cancelCountdown,
   resetCountdown,
   type BRCountdownState,
-} from './countdown';
+} from './countdown.ts';

@@ -1,7 +1,7 @@
 // Scroll the chat log when full
 // GAME-HUD-CHAT-DISPLAY-R004
 
-import { ChatMessage } from '../types';
+import { ChatMessage } from '../types.ts';
 
 export interface ScrollOptions {
   maxVisible: number;

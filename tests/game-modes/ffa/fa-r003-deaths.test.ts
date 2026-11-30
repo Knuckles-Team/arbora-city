@@ -6,13 +6,13 @@ import {
   getDeathCountFromState,
   getTotalDeaths,
   getKDRatio,
-} from '../../../../src/modes/ffa/deaths';
+} from '../../../src/modes/ffa/deaths';
 import {
   startFFAMatch,
   resetFFAMatchState,
   type FFASettings,
   type WorldPosition,
-} from '../../../../src/modes/ffa/start';
+} from '../../../src/modes/ffa/start.ts';
 
 const settings: FFASettings = {
   maxPlayers: 4,

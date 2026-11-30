@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-WIND-R001 — Wind strength setting
 
-import { WindForce } from '../types';
+import { WindForce } from '../types.ts';
 
 /**
  * Wind configuration.

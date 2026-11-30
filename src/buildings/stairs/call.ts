@@ -1,7 +1,7 @@
 // Call an elevator to the current floor
 // GAME-BUILDINGS-STAIRS-R005
 
-import { Elevator } from '../types';
+import { Elevator } from '../types.ts';
 
 export interface CallResult {
   success: boolean;

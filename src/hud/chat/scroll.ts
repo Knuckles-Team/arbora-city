@@ -1,7 +1,7 @@
 // Auto-scroll chat to the latest message
 // GAME-HUD-CHAT-R008
 
-import { ChatDisplayState } from './display';
+import { ChatDisplayState } from './display.ts';
 
 export interface ScrollOptions {
   alwaysScroll: boolean;

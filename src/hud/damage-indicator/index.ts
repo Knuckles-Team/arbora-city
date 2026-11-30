@@ -7,23 +7,23 @@ export {
   isDamageFlashActive,
   createDamageIndicatorState,
   FlashOptions,
-} from './flash';
+} from './flash.ts';
 export {
   setDamageDirection,
   clearDamageDirection,
   hasDamageDirection,
   getDamageArrowAngle,
   DirectionOptions,
-} from './direction';
+} from './direction.ts';
 export {
   updateHealthOnDamage,
   getHealthPercentage,
   isCriticalHealth,
   DamageHealthOptions,
-} from './health';
+} from './health.ts';
 export {
   startDamagePulse,
   tickDamagePulse,
   isDamagePulseActive,
   DamagePulseOptions,
-} from './pulse';
+} from './pulse.ts';

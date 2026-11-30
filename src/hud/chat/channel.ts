@@ -1,7 +1,7 @@
 // Switch the current chat channel
 // GAME-HUD-CHAT-R004
 
-import { ChatChannel, ChatDisplayState } from '../types';
+import { ChatChannel, ChatDisplayState } from '../types.ts';
 
 export interface ChannelOptions {
   channel: ChatChannel;

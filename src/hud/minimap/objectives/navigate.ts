@@ -1,7 +1,7 @@
 // Navigate toward a waypoint
 // GAME-HUD-MINIMAP-OBJECTIVES-R002
 
-import { Vector2 } from '../../types';
+import { Vector2 } from '../../types.ts';
 
 export interface NavigationResult {
   heading: number;

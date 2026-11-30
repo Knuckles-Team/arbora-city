@@ -1,7 +1,7 @@
 // Toggle north-up map mode
 // GAME-HUD-MINIMAP-ROTATION-R001
 
-import { MinimapState } from '../types';
+import { MinimapState } from '../types.ts';
 
 export interface NorthUpOptions {
   enabled: boolean;

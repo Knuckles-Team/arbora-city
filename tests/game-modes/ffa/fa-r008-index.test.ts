@@ -42,7 +42,7 @@ import {
   getTopPlayers,
   type ScoreboardEntry,
   type ScoreboardData,
-} from '../../../../src/modes/ffa/index';
+} from '../../../src/modes/ffa/index';
 
 const settings: FFASettings = {
   maxPlayers: 4,

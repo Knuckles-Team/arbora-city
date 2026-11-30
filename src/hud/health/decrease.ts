@@ -1,7 +1,7 @@
 // Animate health bar decreasing when damaged
 // GAME-HUD-HEALTH-R004
 
-import { HealthBarState } from '../types';
+import { HealthBarState } from '../types.ts';
 
 export interface DecreaseOptions {
   damageAmount: number;

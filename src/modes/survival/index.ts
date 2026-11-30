@@ -9,7 +9,7 @@ export {
   resetSurvival,
   type SurvivalSettings,
   type SurvivalMatchState,
-} from './start';
+} from './start.ts';
 
 export {
   spawnWave,
@@ -19,7 +19,7 @@ export {
   isWaveComplete,
   clearEnemies,
   type SurvivalEnemy,
-} from './wave';
+} from './wave.ts';
 
 export {
   increaseDifficulty,
@@ -27,7 +27,7 @@ export {
   setDifficultyScale,
   getBaseDifficulty,
   resetDifficulty,
-} from './difficulty';
+} from './difficulty.ts';
 
 export {
   recordKill,
@@ -36,7 +36,7 @@ export {
   getTotalKills,
   getKillsPerWave,
   resetKills,
-} from './kills';
+} from './kills.ts';
 
 export {
   completeWave,
@@ -45,7 +45,7 @@ export {
   getCompletedWave,
   resetWaveComplete,
   type WaveCompleteState,
-} from './complete';
+} from './complete.ts';
 
 export {
   eliminatePlayer,
@@ -53,7 +53,7 @@ export {
   getAlivePlayers,
   isLastPlayerAlive,
   type SurvivalPlayerRecord,
-} from './eliminate';
+} from './eliminate.ts';
 
 export {
   endSurvivalRun,
@@ -62,7 +62,7 @@ export {
   isMatchEnded,
   resetEndState,
   type SurvivalEndState,
-} from './end';
+} from './end.ts';
 
 export {
   getSurvivalStats,
@@ -70,4 +70,4 @@ export {
   getAvgKillsPerWave,
   getBestWave,
   type SurvivalStats,
-} from './stats';
+} from './stats.ts';

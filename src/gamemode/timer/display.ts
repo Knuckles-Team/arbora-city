@@ -1,6 +1,6 @@
 // GAME-GAMEMODE-TIMER-R002 — Update timer display on the HUD
 
-import { getTimerState } from './start';
+import { getTimerState } from './start.ts';
 
 export interface TimerDisplay {
   text: string;

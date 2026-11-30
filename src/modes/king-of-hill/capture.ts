@@ -1,6 +1,6 @@
 // GAME-MODES-KING-OF-HILL-R003 — Capture a hill when players stand in it
 
-import { getKOTHState } from './start';
+import { getKOTHState } from './start.ts';
 
 export interface CaptureState {
   team: 'red' | 'blue';

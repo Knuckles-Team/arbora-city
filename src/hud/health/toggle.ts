@@ -1,7 +1,7 @@
 // Toggle health bar visibility on the HUD
 // GAME-HUD-HEALTH-R006
 
-import { HealthBarState } from '../types';
+import { HealthBarState } from '../types.ts';
 
 /**
  * Toggle the health bar visibility.

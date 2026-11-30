@@ -1,7 +1,7 @@
 // Close a door after a player passes or on timer
 // GAME-BUILDINGS-DOORS-R002
 
-import { DoorState } from '../types';
+import { DoorState } from '../types.ts';
 
 export interface CloseOptions {
   autoCloseAfter?: number;

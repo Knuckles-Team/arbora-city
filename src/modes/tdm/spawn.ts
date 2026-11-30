@@ -1,6 +1,6 @@
 // GAME-MODES-TDM-R005 — Spawn players at team spawn points in TDM mode
 
-import { getTDMMatchState, TDMSpawnPoint, TDMPlayerState } from './start';
+import { getTDMMatchState, TDMSpawnPoint, TDMPlayerState } from './start.ts';
 
 /**
  * Spawn an alive player at a team-appropriate spawn point.

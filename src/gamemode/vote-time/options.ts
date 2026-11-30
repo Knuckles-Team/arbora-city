@@ -1,6 +1,6 @@
 // GAME-GAMEMODE-VOTE-TIME-R002 — Display time extension options
 
-import { getTimeVoteState } from './initiate';
+import { getTimeVoteState } from './initiate.ts';
 
 export interface TimeOptionDisplay {
   id: string;

@@ -156,10 +156,9 @@ describe('Bus - additional behavior', () => {
   });
 
   it('requireAck message adds to pendingAcks', () => {
-    bus.publish('t1', {}, 'shard-1', 'srv-1', { requireAck: true });
+    const msgId = bus.publish('t1', {}, 'shard-1', 'srv-1', { requireAck: true });
     expect(bus.pendingAckCount()).toBe(1);
 
-    const msgId = bus.publish('t2', {}, 'shard-1', 'srv-1', { requireAck: false });
     bus.acknowledge(msgId);
     expect(bus.pendingAckCount()).toBe(0);
   });

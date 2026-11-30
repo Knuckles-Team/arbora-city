@@ -1,7 +1,7 @@
 // GAME-MODES-SURVIVAL-R008 — Show survival stats including waves survived and kills
 
-import { getSurvivalState } from './start';
-import { getTotalKills } from './kills';
+import { getSurvivalState } from './start.ts';
+import { getTotalKills } from './kills.ts';
 
 export interface SurvivalStats {
   wavesSurvived: number;

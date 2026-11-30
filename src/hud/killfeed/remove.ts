@@ -1,7 +1,7 @@
 // Remove a kill feed entry after fade completes
 // GAME-HUD-KILLFEED-R004
 
-import { KillfeedEntry } from '../types';
+import { KillfeedEntry } from '../types.ts';
 
 /**
  * Remove a kill feed entry after fade completes.

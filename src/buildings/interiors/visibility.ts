@@ -1,7 +1,7 @@
 // Determine if a player can see another player from an interior room
 // GAME-BUILDINGS-INTERIORS-R008
 
-import { Room, Vector3 } from '../types';
+import { Room, Vector3 } from '../types.ts';
 
 export interface VisibilityResult {
   visible: boolean;

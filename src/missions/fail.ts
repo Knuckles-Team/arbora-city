@@ -1,7 +1,7 @@
 // GAME-MISSIONS-R007 — Mark a mission as failed
 
-import { getMission } from './create';
-import { getAcceptedRecord } from './accept';
+import { getMission } from './create.ts';
+import { getAcceptedRecord } from './accept.ts';
 
 /**
  * Fail a mission.

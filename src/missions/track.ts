@@ -1,7 +1,7 @@
 // GAME-MISSIONS-R003 — Track progress on mission objectives
 
-import { getMission } from './create';
-import { getAcceptedRecord, getAcceptedMission } from './accept';
+import { getMission } from './create.ts';
+import { getAcceptedRecord, getAcceptedMission } from './accept.ts';
 
 /**
  * Track mission objectives.

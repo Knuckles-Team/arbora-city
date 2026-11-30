@@ -1,7 +1,7 @@
 // Draw NPC icons on the minimap
 // GAME-HUD-MINIMAP-R003
 
-import { MinimapEntity, Vector2, EntityType } from '../types';
+import { MinimapEntity, Vector2, EntityType } from '../types.ts';
 
 /**
  * Draw NPC icons on the minimap based on entity type.

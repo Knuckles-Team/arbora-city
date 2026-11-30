@@ -1,9 +1,9 @@
 // GAME-MISSIONS-R006 — Display the current mission and objectives
 
-import { getMission } from './create';
-import { getAcceptedRecord, getAcceptedMission } from './accept';
-import { getObjectiveStatus } from './track';
-import { areAllObjectivesComplete } from './track';
+import { getMission } from './create.ts';
+import { getAcceptedRecord, getAcceptedMission } from './accept.ts';
+import { getObjectiveStatus } from './track.ts';
+import { areAllObjectivesComplete } from './track.ts';
 
 export interface MissionDisplay {
   title: string;

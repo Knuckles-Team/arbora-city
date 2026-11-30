@@ -1,7 +1,7 @@
 // GAME-MODES-TDM-R008 — Show TDM scoreboard with team and player rankings
 
-import { getTDMMatchState } from './start';
-import { buildTeamScoreboard, type TeamScoreboard } from './scores';
+import { getTDMMatchState } from './start.ts';
+import { buildTeamScoreboard, type TeamScoreboard } from './scores.ts';
 
 export interface TDMPlayerRanking {
   rank: number;

@@ -1,6 +1,6 @@
 // GAME-MODES-DEFENSE-R005 — Track base health during waves
 
-import { getBase, DefenseBase } from './start';
+import { getBase, DefenseBase } from './start.ts';
 
 /**
  * Track base health during waves.

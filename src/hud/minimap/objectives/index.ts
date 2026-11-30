@@ -6,21 +6,21 @@ export {
   getWaypoint,
   isAtWaypoint,
   WaypointOptions,
-} from './place';
+} from './place.ts';
 export {
   navigateToWaypoint,
   getDirectionToWaypoint,
   NavigationResult,
   NavigateOptions,
-} from './navigate';
+} from './navigate.ts';
 export {
   calculateWaypointProgress,
   WaypointProgress,
   ProgressOptions,
-} from './progress';
+} from './progress.ts';
 export {
   removeWaypoint,
   clearWaypoints,
   hasWaypoint,
   getActiveWaypointId,
-} from './remove';
+} from './remove.ts';

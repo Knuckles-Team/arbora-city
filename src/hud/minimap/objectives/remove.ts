@@ -1,7 +1,7 @@
 // Remove a waypoint from the minimap
 // GAME-HUD-MINIMAP-OBJECTIVES-R004
 
-import { MinimapEntity } from '../../types';
+import { MinimapEntity } from '../../types.ts';
 
 /**
  * Remove a waypoint.

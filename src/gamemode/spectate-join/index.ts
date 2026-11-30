@@ -9,7 +9,7 @@ export {
   resetSpectate,
   type SpectatorPlayer,
   type SpectateState,
-} from './join';
+} from './join.ts';
 
 export {
   getSpectatorList,
@@ -17,13 +17,13 @@ export {
   getSpectator,
   isSpectator,
   type SpectatorListItem,
-} from './list';
+} from './list.ts';
 
 export {
   switchTarget,
   getTarget,
   getAvailableTargets,
-} from './switch';
+} from './switch.ts';
 
 export {
   enableFreeCamera,
@@ -34,4 +34,4 @@ export {
   isFreeCameraActive,
   resetFreeCamera,
   type FreeCameraState,
-} from './free';
+} from './free.ts';

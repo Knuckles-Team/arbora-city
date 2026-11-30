@@ -4,8 +4,8 @@ import {
   getFFAMatchState,
   MatchEndResult,
   FFARankingEntry,
-} from './start';
-import { isLastManStanding, getLastManStanding } from './eliminate';
+} from './start.ts';
+import { isLastManStanding, getLastManStanding } from './eliminate.ts';
 
 /**
  * End the FFA match with the given reason.

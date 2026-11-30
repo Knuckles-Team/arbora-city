@@ -1,6 +1,6 @@
 // GAME-MODES-KING-OF-HILL-R004 — Track the hold timer for a captured hill
 
-import { getKOTHState } from './start';
+import { getKOTHState } from './start.ts';
 
 /**
  * Track the hold timer for a captured hill.

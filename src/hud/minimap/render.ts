@@ -1,8 +1,8 @@
 // Render minimap on the HUD
 // GAME-HUD-MINIMAP-R001
 
-import { MinimapState, Vector2, Color } from '../types';
-import { drawEntityIcon } from './icons';
+import { MinimapState, Vector2, Color } from '../types.ts';
+import { drawEntityIcon } from './icons.ts';
 
 export interface MinimapRenderOptions {
   canvasSize: { width: number; height: number };

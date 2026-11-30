@@ -1,7 +1,7 @@
 // Update the health bar to reflect current health
 // GAME-HUD-DAMAGE-INDICATOR-R003
 
-import { HealthBarState } from '../types';
+import { HealthBarState } from '../types.ts';
 
 export interface DamageHealthOptions {
   health: number;

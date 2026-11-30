@@ -1,8 +1,8 @@
 // GAME-MODES-TDM-R007 — End TDM match when score limit reached or timer expires
 
-import { getTDMMatchState } from './start';
-import { buildTeamScoreboard, hasTeamReachedScoreLimit } from './scores';
-import { getTeamKills } from './kills';
+import { getTDMMatchState } from './start.ts';
+import { buildTeamScoreboard, hasTeamReachedScoreLimit } from './scores.ts';
+import { getTeamKills } from './kills.ts';
 
 export interface TDMMatchEndResult {
   winner: 'red' | 'blue' | 'draw';

@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-SHADOWS-R003 — Shadow distance setting
 
-import { getShadowCastController } from './cast';
+import { getShadowCastController } from './cast.ts';
 
 /**
  * Set the maximum render distance for all shadows.

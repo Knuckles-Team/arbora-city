@@ -1,7 +1,7 @@
 // Generate interior rooms within a building structure
 // GAME-BUILDINGS-INTERIORS-R001
 
-import { Room } from '../types';
+import { Room } from '../types.ts';
 
 export interface RoomLayout {
   buildingId: string;

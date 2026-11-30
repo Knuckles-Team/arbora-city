@@ -1,7 +1,7 @@
 // Rotate the minimap based on player heading
 // GAME-HUD-MINIMAP-ROTATION-R002
 
-import { MinimapState, Vector2 } from '../types';
+import { MinimapState, Vector2 } from '../types.ts';
 
 export interface HeadingRotationOptions {
   playerHeading: number;

@@ -1,7 +1,7 @@
 // GAME-ENVIRONMENT-DEBRIS-R003 — Debris animation
 
-import { DebrisInstance } from '../types';
-import { getDebrisPlacer } from './place';
+import { DebrisInstance } from '../types.ts';
+import { getDebrisPlacer } from './place.ts';
 
 /**
  * Update the animation state for all debris instances.

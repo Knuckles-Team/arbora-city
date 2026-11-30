@@ -1,7 +1,7 @@
 // Return the number of floors in a building
 // GAME-BUILDINGS-STAIRS-R006
 
-import { Staircase, Elevator } from '../types';
+import { Staircase, Elevator } from '../types.ts';
 
 /**
  * Count building floors.

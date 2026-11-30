@@ -1,7 +1,7 @@
 // Show a high-priority notification immediately
 // GAME-HUD-NOTIFICATIONS-R005
 
-import { Notification, NotificationPriority } from '../types';
+import { Notification, NotificationPriority } from '../types.ts';
 
 export interface PriorityOptions {
   priority: NotificationPriority;

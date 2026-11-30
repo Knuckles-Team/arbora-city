@@ -1,7 +1,7 @@
 // Animate the map rotation smoothly
 // GAME-HUD-MINIMAP-ROTATION-R003
 
-import { MinimapState } from '../types';
+import { MinimapState } from '../types.ts';
 
 export interface RotationAnimation {
   from: number;

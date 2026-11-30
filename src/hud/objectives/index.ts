@@ -6,25 +6,25 @@ export {
   getAllObjectiveTexts,
   countActiveObjectives,
   ObjectiveTextOptions,
-} from './text';
+} from './text.ts';
 export {
   renderObjectiveProgress,
   updateObjectiveProgress,
   ObjectiveProgressOptions,
-} from './progress';
+} from './progress.ts';
 export {
   renderObjectiveIcon,
   getObjectiveIconColor,
   ObjectiveTypeIcons,
-} from './icon';
+} from './icon.ts';
 export {
   markObjectiveComplete,
   markObjectiveIncomplete,
   areAllObjectivesComplete,
   findNextObjective,
   CompleteOptions,
-} from './complete';
+} from './complete.ts';
 export {
   reorderObjectives,
   getOrdering,
-} from './reorder';
+} from './reorder.ts';

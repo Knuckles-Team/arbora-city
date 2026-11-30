@@ -1,7 +1,7 @@
 // GAME-MISSIONS-R005 — Grant rewards for a completed mission
 
-import { getMission } from './create';
-import { getCompletion } from './complete';
+import { getMission } from './create.ts';
+import { getCompletion } from './complete.ts';
 
 export interface PlayerRewards {
   totalXP: number;

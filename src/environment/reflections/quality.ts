@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-REFLECTIONS-R002 — Reflection quality setting
 
-import { getReflectionTypeController } from './type';
+import { getReflectionTypeController } from './type.ts';
 
 /**
  * Set the reflection quality level.

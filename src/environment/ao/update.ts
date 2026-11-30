@@ -1,7 +1,7 @@
 // GAME-ENVIRONMENT-AO-R003 — AO per-frame update
 
-import { getAOTypeController } from './type';
-import { setAOSTrength, getAOSTrength } from './strength';
+import { getAOTypeController } from './type.ts';
+import { setAOSTrength, getAOSTrength } from './strength.ts';
 
 /**
  * State for AO frame update.

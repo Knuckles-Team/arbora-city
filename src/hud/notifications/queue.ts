@@ -1,7 +1,7 @@
 // Queue notifications for sequential display
 // GAME-HUD-NOTIFICATIONS-R004
 
-import { Notification, NotificationPriority } from '../types';
+import { Notification, NotificationPriority } from '../types.ts';
 
 export interface QueueOptions {
   maxQueueSize: number;

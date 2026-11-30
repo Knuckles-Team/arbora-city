@@ -1,6 +1,6 @@
 // GAME-MODES-ARENA-R002 — Spawn players at arena spawn points
 
-import { getSpawnPoints, ArenaSpawnPoint } from './load';
+import { getSpawnPoints, ArenaSpawnPoint } from './load.ts';
 
 export interface ArenaPlayerState {
   playerId: string;

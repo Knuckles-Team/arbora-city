@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { CrossShardHandler, CrossShardTransfer } from '../../src/scale/cross-shard';
 import { Mesh } from '../../src/scale/mesh';
 import { Bus } from '../../src/scale/bus';
-import { Monitor } from '../../src/scale/monitor';
+import { MeshMonitor } from '../../src/scale/monitor';
 import { StateSync } from '../../src/scale/sync';
 import type { MeshCallbacks } from '../../src/scale/mesh';
 
@@ -15,7 +15,7 @@ describe('CrossShardHandler', () => {
 
   beforeEach(() => {
     bus = new Bus();
-    const monitor = new Monitor();
+    const monitor = new MeshMonitor();
     const callbacks: MeshCallbacks = {
       onNodeJoin: vi.fn(),
       onNodeLeave: vi.fn(),

@@ -1,7 +1,7 @@
 // GAME-TUTORIAL-MOVEMENT-R002 — Teach mouse look
 
-import { TutorialStep } from '../core/start';
-import { defineStep } from '../flow/define';
+import { TutorialStep } from '../core/start.ts';
+import { defineStep } from '../flow/define.ts';
 
 /**
  * Teach mouse look.

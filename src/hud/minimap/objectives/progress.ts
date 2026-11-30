@@ -1,7 +1,7 @@
 // Show progress toward a waypoint
 // GAME-HUD-MINIMAP-OBJECTIVES-R003
 
-import { Vector2 } from '../../types';
+import { Vector2 } from '../../types.ts';
 
 export interface WaypointProgress {
   distance: number;

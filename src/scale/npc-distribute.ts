@@ -2,7 +2,7 @@
 // spec: GAME-SCALE-ARCHITECTURE-R006
 // NPC distribution — distributes NPC simulation across all server shards.
 
-import type { ShardId, NpcState, ServerId } from '../types';
+import type { ShardId, NpcState, ServerId } from '../types.ts';
 
 export interface NpcDistributionResult {
   npcId: string;

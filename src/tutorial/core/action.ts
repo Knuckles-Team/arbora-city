@@ -1,6 +1,6 @@
 // GAME-TUTORIAL-CORE-R008 — Trigger tutorial steps based on player actions
 
-import { getTutorialState, TutorialStep } from './start';
+import { getTutorialState, TutorialStep } from './start.ts';
 
 export interface ActionTrigger {
   action: string;

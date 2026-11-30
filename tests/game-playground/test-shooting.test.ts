@@ -92,10 +92,11 @@ describe('GAMEPLAY-R002 — Shooting MCP', () => {
     });
 
     it('should consume ammo only on success (not on error)', () => {
-      const state = makePlayer({ ammo: 1 });
+      const state = makePlayer({ ammo: 0 });
       const result = fireShot(state, {}) as JsonRpcResponse;
-      // No ammo → no consumption
+      // No ammo → no consumption, returns error
       expect(result.error).toBeDefined();
+      expect(result.error?.message).toBe('No ammunition remaining');
     });
   });
 

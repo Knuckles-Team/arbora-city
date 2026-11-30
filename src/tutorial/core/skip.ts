@@ -1,6 +1,6 @@
 // GAME-TUTORIAL-CORE-R004 — Allow the player to skip the tutorial
 
-import { getTutorialState } from './start';
+import { getTutorialState } from './start.ts';
 
 /**
  * Skip tutorial.

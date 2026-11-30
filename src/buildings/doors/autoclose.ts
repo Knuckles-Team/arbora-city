@@ -1,7 +1,7 @@
 // Automatically close doors after a timeout
 // GAME-BUILDINGS-DOORS-R007
 
-import { DoorState } from '../types';
+import { DoorState } from '../types.ts';
 
 export interface AutoCloseOptions {
   defaultTimeout?: number;

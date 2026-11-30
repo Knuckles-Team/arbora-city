@@ -1,6 +1,6 @@
 // GAME-MODES-TDM-R002 — Assign players to teams for TDM mode
 
-import { getTDMMatchState, TDMPlayerState } from './start';
+import { getTDMMatchState, TDMPlayerState } from './start.ts';
 
 /**
  * Assign a player to a specific team in TDM mode.

@@ -5,13 +5,13 @@ import {
   shouldEndOnTimer,
   shouldEndOnElimination,
   type MatchEndResult,
-} from '../../../../src/modes/ffa/end';
+} from '../../../src/modes/ffa/end';
 import {
   startFFAMatch,
   resetFFAMatchState,
   type FFASettings,
   type WorldPosition,
-} from '../../../../src/modes/ffa/start';
+} from '../../../src/modes/ffa/start.ts';
 
 const settings: FFASettings = {
   maxPlayers: 4,

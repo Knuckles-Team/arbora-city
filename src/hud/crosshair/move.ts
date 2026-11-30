@@ -1,7 +1,7 @@
 // Widen the crosshair when the player moves
 // GAME-HUD-CROSSHAIR-R005
 
-import { CrosshairState } from '../types';
+import { CrosshairState } from '../types.ts';
 
 export interface MovementOptions {
   isMoving: boolean;

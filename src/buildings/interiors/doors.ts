@@ -1,9 +1,9 @@
 // Open and close doors between rooms and building entrances
 // GAME-BUILDINGS-INTERIORS-R005
 
-import { DoorState, Room } from '../types';
-import { openDoor as doorsOpenDoor } from '../doors/open';
-import { closeDoor as doorsCloseDoor } from '../doors/close';
+import { DoorState, Room } from '../types.ts';
+import { openDoor as doorsOpenDoor } from '../doors/open.ts';
+import { closeDoor as doorsCloseDoor } from '../doors/close.ts';
 
 export interface RoomDoorAction {
   room: Room;

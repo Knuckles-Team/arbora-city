@@ -1,7 +1,7 @@
 // Mark an objective as complete
 // GAME-HUD-OBJECTIVES-R004
 
-import { Objective } from '../types';
+import { Objective } from '../types.ts';
 
 export interface CompleteOptions {
   showCompletionEffect?: boolean;

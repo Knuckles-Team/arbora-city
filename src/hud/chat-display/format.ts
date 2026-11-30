@@ -1,7 +1,7 @@
 // Format chat messages differently by source
 // GAME-HUD-CHAT-DISPLAY-R002
 
-import { ChatMessage, ChatSource } from '../types';
+import { ChatMessage, ChatSource } from '../types.ts';
 
 export interface FormatOptions {
   source: ChatSource;

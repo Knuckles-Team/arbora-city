@@ -1,7 +1,7 @@
 // Classify a notification as info/warning/error
 // GAME-HUD-NOTIFICATION-TYPES-R001
 
-import { NotificationType, Notification } from '../types';
+import { NotificationType, Notification } from '../types.ts';
 
 export interface ClassificationOptions {
   message?: string;

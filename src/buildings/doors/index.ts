@@ -6,49 +6,49 @@ export {
   canOpenDoor,
   getOpenProgress,
   OpenOptions,
-} from './open';
+} from './open.ts';
 export {
   closeDoor,
   scheduleAutoClose,
   checkAutoClose,
   getAutoCloseRemaining,
   CloseOptions,
-} from './close';
+} from './close.ts';
 export {
   lockDoor,
   isDoorLocked,
   hasValidKey,
   hasValidCode,
   LockOptions,
-} from './lock';
+} from './lock.ts';
 export {
   unlockDoor,
   forceUnlock,
   UnlockOptions,
-} from './unlock';
+} from './unlock.ts';
 export {
   jamDoor,
   unjamDoor,
   isDoorJammed,
   getJamStatus,
-} from './jam';
+} from './jam.ts';
 export {
   destroyDoor,
   canInteractWithDoor,
   getDamageLevel,
   DestroyOptions,
-} from './destroy';
+} from './destroy.ts';
 export {
   enableAutoClose,
   disableAutoClose,
   tickAutoClose,
   AutoCloseOptions,
-} from './autoclose';
+} from './autoclose.ts';
 export {
   playDoorOpenSound,
   playDoorCloseSound,
   playDoorLockSound,
   shouldPlaySound,
   SoundOptions,
-} from './sound';
-export { DoorState } from '../types';
+} from './sound.ts';
+export { DoorState } from '../types.ts';

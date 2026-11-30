@@ -4,22 +4,22 @@
 export {
   renderChatMessage,
   ChatRenderOptions,
-} from './render';
+} from './render.ts';
 export {
   formatChatMessageBySource,
   getChatSourceColor,
   FormatOptions,
-} from './format';
+} from './format.ts';
 export {
   storeChatMessage,
   searchChatHistory,
   getMessagesInRange,
   getRecentMessages,
   HistoryOptions,
-} from './history';
+} from './history.ts';
 export {
   scrollChatLog,
   pageUp,
   pageDown,
   ScrollOptions,
-} from './scroll';
+} from './scroll.ts';

@@ -6,13 +6,13 @@ import {
   getTotalKills,
   getKillCountFromState,
   getKillLeaderboard,
-} from '../../../../src/modes/ffa/kills';
+} from '../../../src/modes/ffa/kills';
 import {
   startFFAMatch,
   resetFFAMatchState,
   type FFASettings,
   type WorldPosition,
-} from '../../../../src/modes/ffa/start';
+} from '../../../src/modes/ffa/start.ts';
 
 const settings: FFASettings = {
   maxPlayers: 4,

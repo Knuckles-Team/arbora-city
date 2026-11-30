@@ -1,6 +1,6 @@
 // GAME-TUTORIAL-SKIP-R003 — Allow restarting the tutorial
 
-import { startTutorial } from '../core/start';
+import { startTutorial } from '../core/start.ts';
 
 /**
  * Restart tutorial.

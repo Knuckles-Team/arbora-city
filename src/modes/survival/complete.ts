@@ -1,7 +1,7 @@
 // GAME-MODES-SURVIVAL-R005 — Mark a wave as complete when all enemies are eliminated
 
-import { getSurvivalState } from './start';
-import { incrementWave } from './wave-number';
+import { getSurvivalState } from './start.ts';
+import { incrementWave } from './wave-number.ts';
 
 export interface WaveCompleteState {
   completed: boolean;

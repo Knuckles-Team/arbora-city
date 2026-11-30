@@ -1,9 +1,9 @@
 // GAME-ENVIRONMENT-DEBRIS-R004 — Player interaction with debris
 
-import { DebrisInstance, DebrisType } from '../types';
-import type { Position3 } from '../types';
-import { getDebrisPlacer } from './place';
-import { getDebrisTypeRegistry } from './define';
+import { DebrisInstance, DebrisType } from '../types.ts';
+import type { Position3 } from '../types.ts';
+import { getDebrisPlacer } from './place.ts';
+import { getDebrisTypeRegistry } from './define.ts';
 
 /**
  * Interaction result when the player interacts with debris.

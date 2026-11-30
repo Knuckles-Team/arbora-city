@@ -1,7 +1,7 @@
 // Move the player between interior rooms
 // GAME-BUILDINGS-INTERIORS-R002
 
-import { Room, Vector3 } from '../types';
+import { Room, Vector3 } from '../types.ts';
 
 export interface NavigationResult {
   success: boolean;

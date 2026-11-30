@@ -10,14 +10,14 @@ export {
   getCooldownRemaining,
   resetSwaps,
   type TeamSwapRequest,
-} from './request';
+} from './request.ts';
 
 export {
   rebalanceTeams,
   needsRebalance,
   getRebalanceRecommendation,
   type TeamSizes,
-} from './rebalance';
+} from './rebalance.ts';
 
 export {
   confirmSwap,
@@ -25,7 +25,7 @@ export {
   isSwapConfirmed,
   clearConfirmations,
   type SwapConfirmation,
-} from './confirm';
+} from './confirm.ts';
 
 export {
   resetPlayerPosition,
@@ -33,4 +33,4 @@ export {
   wasReset,
   clearResets,
   type PlayerReset,
-} from './reset';
+} from './reset.ts';

@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-SKY-R001 — Skybox management
 
-import { SkyboxTexture } from '../types';
+import { SkyboxTexture } from '../types.ts';
 
 /**
  * Sky state for time-based skybox selection.

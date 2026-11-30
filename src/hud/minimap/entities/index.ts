@@ -5,25 +5,25 @@ export {
   showPlayerOnMinimap,
   getPlayerMinimapPosition,
   PlayerVisibilityOptions,
-} from './player';
+} from './player.ts';
 export {
   showNpcsOnMinimap,
   NpcVisibilityOptions,
-} from './npcs';
+} from './npcs.ts';
 export {
   showVehiclesOnMinimap,
   VehicleOptions,
-} from './vehicles';
+} from './vehicles.ts';
 export {
   filterMinimapEntities,
   countByType,
   getUniqueTypes,
   FilterOptions,
-} from './filter';
+} from './filter.ts';
 export {
   changeMinimapZoom,
   zoomIn,
   zoomOut,
   resetZoom,
   ZoomOptions,
-} from './zoom';
+} from './zoom.ts';

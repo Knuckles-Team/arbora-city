@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-TIME-DISPLAY-R003 — Clock placement on minimap
 
-import { ClockPosition } from '../types';
+import { ClockPosition } from '../types.ts';
 
 /**
  * Clock position preset options on the minimap.

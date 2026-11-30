@@ -2,7 +2,7 @@
 // spec: GAME-SCALE-AI-PLAYERS-R002
 // AI player spawn — spawns an AI player at a location in the world.
 
-import type { AiPlayerId, AiPlayerState, PlayerPosition } from '../types';
+import type { AiPlayerId, AiPlayerState, PlayerPosition } from '../types.ts';
 
 export interface SpawnResult {
   aiPlayerId: AiPlayerId;

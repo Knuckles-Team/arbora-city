@@ -1,6 +1,6 @@
 // GAME-MODES-FFA-R004 — Spawn a player at a random location in FFA mode
 
-import { getFFAMatchState, WorldPosition } from './start';
+import { getFFAMatchState, WorldPosition } from './start.ts';
 
 /**
  * Spawn a player at a random spawn point in FFA mode.

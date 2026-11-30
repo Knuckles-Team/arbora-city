@@ -1,7 +1,7 @@
 // Render health bar on the HUD
 // GAME-HUD-HEALTH-R001
 
-import { HealthBarState, Color } from '../types';
+import { HealthBarState, Color } from '../types.ts';
 
 export interface HealthBarRenderOptions {
   position: { x: number; y: number };

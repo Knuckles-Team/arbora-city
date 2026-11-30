@@ -1,7 +1,7 @@
 // Show vehicles on minimap
 // GAME-HUD-MINIMAP-ENTITIES-R003
 
-import { MinimapEntity, Vector2, EntityType } from '../../types';
+import { MinimapEntity, Vector2, EntityType } from '../../types.ts';
 
 export interface VehicleOptions {
   visibleRange?: number;

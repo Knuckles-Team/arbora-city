@@ -161,12 +161,14 @@ describe('MULTIPLEXER-R003 — executeBatch', () => {
 
   it('should limit parallelism to MAX_PARALLEL_CALLS', async () => {
     const reg = makeRegistry();
+    // registerTool creates: tool-a, tool-b, tool-c, tool-d, init, process, finalize
+    // Use only registered tools
     const steps = Array.from({ length: 10 }, (_, i) => ({
-      toolName: `tool-${i % 7}`,  // more tools than MAX_PARALLEL_CALLS
+      toolName: ['tool-a', 'tool-b', 'tool-c', 'tool-d', 'init', 'process', 'finalize'][i % 7],
       params: {},
     }));
     const result = await executeBatch(steps, reg);
-    // Should only process up to MAX_PARALLEL_CALLS (8)
+    // Should only process up to MAX_PARALLEL_CALLS (8), all are registered so all succeed
     expect(result.successful).toHaveLength(8);
   });
 
@@ -303,11 +305,12 @@ describe('MULTIPLEXER-R003 — executeParallel', () => {
 
   it('should handle a complex dependency graph', async () => {
     const reg = makeRegistry();
+    // tools: tool-a, tool-b, tool-c, tool-d, init, process, finalize
     const steps = [
       { toolName: 'init', params: {} },
-      { toolName: 'task-a', params: {}, dependsOn: ['init'] },
-      { toolName: 'task-b', params: {}, dependsOn: ['init'] },
-      { toolName: 'task-c', params: {}, dependsOn: ['task-a', 'task-b'] },
+      { toolName: 'tool-a', params: {}, dependsOn: ['init'] },
+      { toolName: 'tool-b', params: {}, dependsOn: ['init'] },
+      { toolName: 'finalize', params: {}, dependsOn: ['tool-a', 'tool-b'] },
     ];
     const result = await executeParallel(steps, reg);
     expect(result.successful).toHaveLength(4);

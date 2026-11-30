@@ -1,6 +1,6 @@
 // spec: FA-R002
 import { describe, it, expect } from 'vitest';
-import * as mod from '../../../../src/modes/ffa/kills';
+import * as mod from '../../../src/modes/ffa/kills';
 describe('FA-R002', () => {
   it('exports function recordKill', () => {
     expect(typeof mod.recordKill).toBe('function');

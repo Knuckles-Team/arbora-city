@@ -1,6 +1,6 @@
 // GAME-MODES-RACE-R004 — Mark a player as completing a lap
 
-import { advanceCheckpoint } from './checkpoints';
+import { advanceCheckpoint } from './checkpoints.ts';
 
 export interface LapCompletion {
   playerId: string;

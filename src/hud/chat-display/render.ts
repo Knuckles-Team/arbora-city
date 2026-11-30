@@ -1,7 +1,7 @@
 // Render a chat message on the HUD
 // GAME-HUD-CHAT-DISPLAY-R001
 
-import { ChatMessage, ChatChannel } from '../types';
+import { ChatMessage, ChatChannel } from '../types.ts';
 
 export interface ChatRenderOptions {
   maxWidth: number;

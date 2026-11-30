@@ -11,16 +11,16 @@ export {
   type ArenaSpawnPoint,
   type WeaponPickup,
   type ArenaState,
-} from './load';
+} from './load.ts';
 
-export { type WorldPosition } from '../../types/mode.js';
+export { type WorldPosition } from '../../types/mode.js.ts';
 
 export {
   spawnPlayer,
   spawnPlayers,
   getRandomSpawnPoint,
   type ArenaPlayerState,
-} from './spawn';
+} from './spawn.ts';
 
 export {
   spawnWeapons,
@@ -29,7 +29,7 @@ export {
   pickUpWeapon,
   updateRespawnTimers,
   clearWeaponPickups,
-} from './weapons';
+} from './weapons.ts';
 
 export {
   respawnPlayer,
@@ -37,7 +37,7 @@ export {
   getRespawnCount,
   clearRespawnHistory,
   type RespawnRecord,
-} from './respawn';
+} from './respawn.ts';
 
 export {
   recordKill,
@@ -47,7 +47,7 @@ export {
   getTopScorer,
   getLeaderboard,
   resetArenaStats,
-} from './stats';
+} from './stats.ts';
 
 export {
   configureMatchEnd,
@@ -59,4 +59,4 @@ export {
   getElapsedTime,
   resetMatchEnd,
   type ArenaMatchConfig,
-} from './end';
+} from './end.ts';

@@ -1,7 +1,7 @@
 // Pulse the screen edge when hit
 // GAME-HUD-DAMAGE-INDICATOR-R004
 
-import { DamageIndicatorState } from '../types';
+import { DamageIndicatorState } from '../types.ts';
 
 export interface DamagePulseOptions {
   opacity: number;

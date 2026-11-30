@@ -1,6 +1,6 @@
 // GAME-TUTORIAL-CORE-R005 — Mark the tutorial as complete
 
-import { getTutorialState } from './start';
+import { getTutorialState } from './start.ts';
 
 /**
  * Complete tutorial.

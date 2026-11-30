@@ -1,7 +1,7 @@
 // GAME-ENVIRONMENT-CLOCK-R003 — Time-based event triggers
 
-import { getClockTickController } from './tick';
-import { getTimeOfDay } from './progress';
+import { getClockTickController } from './tick.ts';
+import { getTimeOfDay } from './progress.ts';
 
 /**
  * A clock event scheduled to trigger at a specific game time.

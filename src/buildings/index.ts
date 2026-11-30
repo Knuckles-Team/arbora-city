@@ -5,7 +5,7 @@
 export {
   DoorState,
   InteriorDoor,
-} from './types';
+} from './types.ts';
 export {
   InteriorRoomType,
   RoomTypeDefinition,
@@ -21,7 +21,7 @@ export {
   RoomInteractiveConfig,
   makeRoomInteractive,
   isInteractiveRoomType,
-} from './interior-types';
+} from './interior-types.ts';
 
 // Buildings Doors
 export {
@@ -59,7 +59,7 @@ export {
   DestroyOptions,
   AutoCloseOptions,
   SoundOptions,
-} from './doors';
+} from './doors.ts';
 
 // Buildings Interiors
 export {
@@ -94,7 +94,7 @@ export {
   detectInteriorVisibility,
   VisibilityResult,
   VisibilityOptions,
-} from './interiors';
+} from './interiors.ts';
 
 // Buildings Stairs
 export {
@@ -114,4 +114,4 @@ export {
   CallResult,
   countBuildingFloors,
   getBuildingFloors,
-} from './stairs';
+} from './stairs.ts';

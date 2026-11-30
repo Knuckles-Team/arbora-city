@@ -5,12 +5,12 @@ import {
   spawnAllPlayers,
   getPlayerSpawn,
   type WorldPosition,
-} from '../../../../src/modes/ffa/spawn';
+} from '../../../src/modes/ffa/spawn';
 import {
   startFFAMatch,
   resetFFAMatchState,
   type FFASettings,
-} from '../../../../src/modes/ffa/start';
+} from '../../../src/modes/ffa/start.ts';
 
 const settings: FFASettings = {
   maxPlayers: 4,

@@ -1,7 +1,7 @@
 // Flash the screen red on taking damage
 // GAME-HUD-DAMAGE-INDICATOR-R001
 
-import { DamageIndicatorState, Color } from '../types';
+import { DamageIndicatorState, Color } from '../types.ts';
 
 export interface FlashOptions {
   opacity: number;

@@ -1,6 +1,6 @@
 // GAME-GAMEMODE-VOTE-TIME-R003 — Update the match time limit on vote
 
-import { getTimeVoteState } from './initiate';
+import { getTimeVoteState } from './initiate.ts';
 
 export interface TimeUpdateResult {
   applied: boolean;

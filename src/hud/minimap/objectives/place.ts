@@ -1,7 +1,7 @@
 // Place a waypoint on the minimap
 // GAME-HUD-MINIMAP-OBJECTIVES-R001
 
-import { MinimapEntity, Vector2 } from '../../types';
+import { MinimapEntity, Vector2 } from '../../types.ts';
 
 export interface WaypointOptions {
   snapToRoad?: boolean;

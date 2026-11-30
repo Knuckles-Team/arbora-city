@@ -1,7 +1,7 @@
 // GAME-MODES-RACE-R006 — End the race when all players finish or timer expires
 
-import { MatchResult } from '../../types/mode.js';
-import { getRaceState } from './start';
+import { MatchResult } from '../../types/mode.js.ts';
+import { getRaceState } from './start.ts';
 
 export interface RaceEndState {
   ended: boolean;

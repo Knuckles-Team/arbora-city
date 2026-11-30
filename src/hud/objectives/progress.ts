@@ -1,7 +1,7 @@
 // Show objective progress bar
 // GAME-HUD-OBJECTIVES-R002
 
-import { Objective } from '../types';
+import { Objective } from '../types.ts';
 
 // Progress bar options for objectives
 export interface ObjectiveProgressOptions {

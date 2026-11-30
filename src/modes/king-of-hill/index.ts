@@ -7,7 +7,7 @@ export {
   resetKOTH,
   type KingOfHillSettings,
   type KOTHMatchState,
-} from './start';
+} from './start.ts';
 
 export {
   defineHill,
@@ -17,7 +17,7 @@ export {
   getHill,
   clearHills,
   type KOTHill,
-} from './hill';
+} from './hill.ts';
 
 export {
   beginCapture,
@@ -28,7 +28,7 @@ export {
   cancelCapture,
   resetCapture,
   type CaptureState,
-} from './capture';
+} from './capture.ts';
 
 export {
   startHoldTimer,
@@ -37,7 +37,7 @@ export {
   getFormattedHoldTime,
   shouldAwardPoints,
   resetHoldTimer,
-} from './hold';
+} from './hold.ts';
 
 export {
   awardHoldPoints,
@@ -47,14 +47,14 @@ export {
   getScoreDifference,
   hasTeamReachedMax,
   getScoreDisplay,
-} from './score';
+} from './score.ts';
 
 export {
   switchHill,
   getNextHill,
   getAllHillPositions,
   activateAllHills,
-} from './switch';
+} from './switch.ts';
 
 export {
   endKOTHMatch,
@@ -65,4 +65,4 @@ export {
   getEndReason,
   resetEndState,
   type KOTHMatchEndState,
-} from './end';
+} from './end.ts';

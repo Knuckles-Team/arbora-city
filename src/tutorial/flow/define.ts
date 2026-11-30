@@ -1,6 +1,6 @@
 // GAME-TUTORIAL-FLOW-R001 — Define a tutorial step
 
-import { type TutorialStep } from '../core/start';
+import { type TutorialStep } from '../core/start.ts';
 
 const steps: TutorialStep[] = [];
 

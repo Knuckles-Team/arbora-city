@@ -4,9 +4,10 @@
 // spec: GAME-SCALE-ARCHITECTURE-R012
 // Server mesh — core infrastructure for multi-shard game instances.
 
-import type { ServerId, ServerNode, ShardId, MeshConfig, ShardStatus } from '../types';
-import { Bus } from './bus';
-import { Monitor } from './monitor';
+import type { ServerId, ServerNode, ShardId, MeshConfig } from '../types.ts';
+import { ShardStatus } from './types.ts';
+import { Bus } from './bus.ts';
+import { MeshMonitor } from './monitor.ts';
 
 export interface MeshCallbacks {
   onNodeJoin: (serverId: ServerId, shardId: ShardId) => void;
@@ -21,9 +22,9 @@ export class Mesh {
   private serverToShard = new Map<ServerId, ShardId>();
   private callbacks: MeshCallbacks;
   private bus: Bus;
-  private monitor: Monitor;
+  private monitor: MeshMonitor;
 
-  constructor(config: MeshConfig, bus: Bus, monitor: Monitor, callbacks: MeshCallbacks) {
+  constructor(config: MeshConfig, bus: Bus, monitor: MeshMonitor, callbacks: MeshCallbacks) {
     this.callbacks = callbacks;
     this.bus = bus;
     this.monitor = monitor;

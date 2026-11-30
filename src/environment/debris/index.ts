@@ -4,15 +4,15 @@ export {
   DebrisTypeConfig,
   DebrisTypeRegistry,
   getDebrisTypeRegistry,
-} from './define';
-export { DebrisPlacer, getDebrisPlacer } from './place';
+} from './define.ts';
+export { DebrisPlacer, getDebrisPlacer } from './place.ts';
 export {
   updateDebrisAnimation,
   animateAllDebris,
   getDebrisVisualOffset,
-} from './anim';
+} from './anim.ts';
 export {
   DebrisInteractionResult,
   walkThroughDebris,
   pickUpDebris,
-} from './interact';
+} from './interact.ts';

@@ -1,7 +1,7 @@
 // Zoom the minimap view
 // GAME-HUD-MINIMAP-R004
 
-import { MinimapState } from '../types';
+import { MinimapState } from '../types.ts';
 
 export interface ZoomOptions {
   zoomLevel: number;

@@ -1,7 +1,7 @@
 // Display player stats on the scoreboard
 // GAME-HUD-SCOREBOARD-R002
 
-import { PlayerStats, ScoreboardState } from '../types';
+import { PlayerStats, ScoreboardState } from '../types.ts';
 
 export interface StatsOptions {
   playerId: string;

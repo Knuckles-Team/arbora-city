@@ -5,16 +5,16 @@ export {
   shouldShowSkip,
   getSkipText,
   isSkipAvailable,
-} from './display';
+} from './display.ts';
 
 export {
   persistSkip,
   isSkipped,
   getSkipTimestamp,
   clearRecord,
-} from './persist';
+} from './persist.ts';
 
 export {
   restartTutorial,
   canRestart,
-} from './restart';
+} from './restart.ts';

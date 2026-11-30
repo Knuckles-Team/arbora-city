@@ -1,6 +1,6 @@
 // GAME-MODES-CTF-R003 — Allow a player to pick up an enemy flag
 
-import { getCTFMatchState } from './start';
+import { getCTFMatchState } from './start.ts';
 
 /**
  * A player picks up the enemy flag.

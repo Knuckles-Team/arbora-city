@@ -15,7 +15,7 @@
 import type {
   MessageId, Topic, ShardId, ServerId, BusMessage,
   TopicSubscription, AlertSeverity,
-} from '../types';
+} from '../types.ts';
 
 export interface PublishOptions {
   persist?: boolean;

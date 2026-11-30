@@ -8,7 +8,7 @@ export {
   resetRace,
   type RaceSettings,
   type RaceMatchState,
-} from './start';
+} from './start.ts';
 
 export {
   defineCheckpoints,
@@ -19,7 +19,7 @@ export {
   getCheckpointCount,
   clearCheckpoints,
   type RaceCheckpoint,
-} from './checkpoints';
+} from './checkpoints.ts';
 
 export {
   startLapTimer,
@@ -31,7 +31,7 @@ export {
   getLeader,
   clearLapRecords,
   type PlayerLapRecord,
-} from './lap';
+} from './lap.ts';
 
 export {
   completeLap,
@@ -41,7 +41,7 @@ export {
   isRaceComplete,
   clearCompletions,
   type LapCompletion,
-} from './lap-complete';
+} from './lap-complete.ts';
 
 export {
   getRacePositions,
@@ -49,7 +49,7 @@ export {
   getLeaderPosition,
   getPositionDisplay,
   type RacePositionEntry,
-} from './position';
+} from './position.ts';
 
 export {
   endRace,
@@ -60,4 +60,4 @@ export {
   getResults,
   resetEndState,
   type RaceEndState,
-} from './end';
+} from './end.ts';

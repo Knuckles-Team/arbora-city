@@ -1,8 +1,8 @@
 // GAME-ENVIRONMENT-DEBRIS-R002 — Debris placement
 
-import { DebrisType, DebrisInstance } from '../types';
-import type { Position3 } from '../types';
-import { getDebrisTypeRegistry } from './define';
+import { DebrisType, DebrisInstance } from '../types.ts';
+import type { Position3 } from '../types.ts';
+import { getDebrisTypeRegistry } from './define.ts';
 
 /**
  * Debris placement manager.

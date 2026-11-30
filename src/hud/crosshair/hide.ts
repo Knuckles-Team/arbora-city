@@ -1,7 +1,7 @@
 // Hide the crosshair when not aiming
 // GAME-HUD-CROSSHAIR-R004
 
-import { CrosshairState } from '../types';
+import { CrosshairState } from '../types.ts';
 
 /**
  * Hide the crosshair when not aiming.

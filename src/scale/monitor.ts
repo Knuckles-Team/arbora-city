@@ -2,7 +2,7 @@
 // spec: GAME-SCALE-ARCHITECTURE-R009
 // Mesh monitoring — monitors the health of all meshed servers.
 
-import type { ServerId, ShardId, ServerHealth } from '../types';
+import type { ServerId, ShardId, ServerHealth } from '../types.ts';
 
 export interface HealthCheck {
   serverId: ServerId;

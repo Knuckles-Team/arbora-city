@@ -6,16 +6,16 @@ export {
   getNorthUpHeading,
   isNorthUpActive,
   NorthUpOptions,
-} from './northup';
+} from './northup.ts';
 export {
   rotateByHeading,
   getEntityRotation,
   calculateAngle,
   HeadingRotationOptions,
-} from './heading';
+} from './heading.ts';
 export {
   animateMapRotation,
   updateRotationAnimation,
   cancelRotationAnimation,
   RotationAnimation,
-} from './animate';
+} from './animate.ts';

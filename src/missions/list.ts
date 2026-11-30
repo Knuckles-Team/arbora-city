@@ -1,8 +1,8 @@
 // GAME-MISSIONS-R008 — List all available missions for a player
 
-import { getMission } from './create';
-import { getAvailableMissions } from './create';
-import { getAcceptedRecord } from './accept';
+import { getMission } from './create.ts';
+import { getAvailableMissions } from './create.ts';
+import { getAcceptedRecord } from './accept.ts';
 
 export interface MissionListItem {
   id: string;

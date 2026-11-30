@@ -1,7 +1,7 @@
 // GAME-MODES-FFA-R006 — Respawn a player after a delay
 
-import { getFFAMatchState, WorldPosition } from './start';
-import { spawnPlayer } from './spawn';
+import { getFFAMatchState, WorldPosition } from './start.ts';
+import { spawnPlayer } from './spawn.ts';
 
 /**
  * Respawn an eliminated player after the delay has elapsed.

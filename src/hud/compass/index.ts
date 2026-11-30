@@ -5,18 +5,18 @@ export {
   renderCompass,
   createCompassState,
   CompassRenderOptions,
-} from './render';
+} from './render.ts';
 export {
   getCompassDirections,
   getDirectionByLabel,
   isDirectionVisible,
-} from './directions';
+} from './directions.ts';
 export {
   updateCompassHeading,
   getCardinalDirection,
-} from './heading';
+} from './heading.ts';
 export {
   setObjectiveMarker,
   clearObjectiveMarker,
   getObjectiveAngle,
-} from './marker';
+} from './marker.ts';

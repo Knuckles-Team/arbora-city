@@ -1,7 +1,7 @@
 // GAME-MODES-BATTLE-ROYALE-R002 — Spawn the initial safe zone
 
 import { WorldPosition } from '../../types/mode.js';
-import { getBRMatchState, BRZone } from './start';
+import { getBRMatchState, BRZone } from './start.ts';
 
 /**
  * Spawn the initial safe zone.

@@ -1,6 +1,6 @@
 // spec: FA-R004
 import { describe, it, expect } from 'vitest';
-import * as mod from '../../../../src/modes/ffa/spawn';
+import * as mod from '../../../src/modes/ffa/spawn';
 describe('FA-R004', () => {
   it('exports function spawnPlayer', () => {
     expect(typeof mod.spawnPlayer).toBe('function');

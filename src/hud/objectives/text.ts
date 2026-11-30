@@ -1,7 +1,7 @@
 // Display objective text on the HUD
 // GAME-HUD-OBJECTIVES-R001
 
-import { Objective } from '../types';
+import { Objective } from '../types.ts';
 
 export interface ObjectiveTextOptions {
   fontSize?: number;

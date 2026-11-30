@@ -94,7 +94,8 @@ describe('HEALTH-R004 — Health bar decrease animation', () => {
       const state = { current: 50, maximum: 100, display: 55, visible: true, color: { r: 34, g: 255, b: 34, a: 1.0 }, isPulsing: false, pulsePhase: 0, decreaseProgress: 0.02, healthBarUpdated: false };
       const result = tickHealthDecrease(state);
       expect(result.decreaseProgress).toBe(0);
-      expect(result.display).toBeCloseTo(52.9); // 50 + (55-50) * 0 = 50
+      // When progress reaches 0, display equals current
+      expect(result.display).toBe(50);
     });
 
     it('should interpolate when display is below current', () => {

@@ -10,43 +10,43 @@ export {
   resetTutorial,
   type TutorialStep,
   type TutorialState,
-} from './start';
+} from './start.ts';
 
 export {
   showStep,
   getCurrentStep,
   getStepCount,
   getCurrentStepNumber,
-} from './show';
+} from './show.ts';
 
 export {
   advanceStep,
   hasMoreSteps,
   getNextStep,
-} from './advance';
+} from './advance.ts';
 
 export {
   skipTutorial,
   wasSkipped,
   canSkip,
-} from './skip';
+} from './skip.ts';
 
 export {
   completeTutorial,
   isComplete,
   forceComplete,
-} from './complete';
+} from './complete.ts';
 
 export {
   getProgress,
   isStepCompleted,
   isAllCompleted,
-} from './track';
+} from './track.ts';
 
 export {
   repeatStep,
   getRepeatableSteps,
-} from './repeat';
+} from './repeat.ts';
 
 export {
   registerTrigger,
@@ -54,4 +54,4 @@ export {
   getTriggers,
   clearTriggers,
   type ActionTrigger,
-} from './action';
+} from './action.ts';

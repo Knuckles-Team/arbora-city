@@ -1,6 +1,6 @@
 // GAME-MODES-FFA-R008 — Show FFA scoreboard with rankings
 
-import { getFFAMatchState, FFARankingEntry, MatchEndResult } from './start';
+import { getFFAMatchState, FFARankingEntry, MatchEndResult } from './start.ts';
 
 export interface ScoreboardEntry {
   rank: number;

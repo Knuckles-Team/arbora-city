@@ -171,7 +171,8 @@ describe('GAMEPLAY-R001 — Movement MCP', () => {
     it('should update yaw', () => {
       const state = createPlayerState();
       rotateCamera(state, Math.PI, 0);
-      expect(state.position.yaw).toBeCloseTo(0, 10); // 2*PI mod 2*PI = 0
+      // PI added to yaw 0 = PI, not 2*PI
+      expect(state.position.yaw).toBeCloseTo(Math.PI, 10);
     });
 
     it('should clamp pitch to valid range', () => {
@@ -221,20 +222,20 @@ describe('GAMEPLAY-R001 — Movement MCP', () => {
 
     it('should calculate correct backward delta with yaw=0', () => {
       const result = calculateMovementDelta('s', 5, 1, 0);
-      expect(result.x).toBe(0);
+      expect(result.x).toBeCloseTo(0, 10);  // -Math.sin(0) = -0, check closeness not exact
       expect(result.z).toBe(-5);
     });
 
     it('should calculate correct left delta with yaw=0', () => {
       const result = calculateMovementDelta('a', 5, 1, 0);
-      expect(result.x).toBe(5);  // cos(0)*5*1
-      expect(result.z).toBe(0);  // -sin(0)*5*1
+      expect(result.x).toBeCloseTo(5, 10);  // cos(0)*5*1
+      expect(result.z).toBeCloseTo(0, 10);  // -sin(0)*5*1 = -0, check closeness not exact
     });
 
     it('should calculate correct right delta with yaw=0', () => {
       const result = calculateMovementDelta('d', 5, 1, 0);
-      expect(result.x).toBe(-5); // -cos(0)*5*1
-      expect(result.z).toBe(0);  // sin(0)*5*1
+      expect(result.x).toBeCloseTo(-5, 10); // -cos(0)*5*1
+      expect(result.z).toBeCloseTo(0, 10);  // sin(0)*5*1 = -0, check closeness not exact
     });
 
     it('should calculate forward with 90 degree yaw', () => {

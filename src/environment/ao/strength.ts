@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-AO-R002 — Ambient occlusion strength setting
 
-import { getAOTypeController } from './type';
+import { getAOTypeController } from './type.ts';
 
 /**
  * Set the AO strength value. Must be in range [0, 1].

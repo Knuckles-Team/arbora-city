@@ -1,7 +1,7 @@
 // Show player on minimap
 // GAME-HUD-MINIMAP-ENTITIES-R001
 
-import { MinimapEntity, Vector2 } from '../../types';
+import { MinimapEntity, Vector2 } from '../../types.ts';
 
 export interface PlayerVisibilityOptions {
   visibleRange?: number;

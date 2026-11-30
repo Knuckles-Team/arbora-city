@@ -1,7 +1,7 @@
 // GAME-MODES-DEFENSE-R003 — Spawn an enemy wave attacking the base
 
-import { WorldPosition } from '../../types/mode.js';
-import { getDefenseState } from './start';
+import { WorldPosition } from '../../types/mode.js.ts';
+import { getDefenseState } from './start.ts';
 
 export interface EnemySpawn {
   id: string;

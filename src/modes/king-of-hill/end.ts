@@ -1,8 +1,8 @@
 // GAME-MODES-KING-OF-HILL-R007 — End the KOTH match after a timer
 
-import { MatchResult } from '../../types/mode.js';
-import { getKOTHState, KOTHMatchState } from './start';
-import { getRedScore, getBlueScore } from './score';
+import { MatchResult } from '../../types/mode.js.ts';
+import { getKOTHState, KOTHMatchState } from './start.ts';
+import { getRedScore, getBlueScore } from './score.ts';
 
 export interface KOTHMatchEndState {
   ended: boolean;

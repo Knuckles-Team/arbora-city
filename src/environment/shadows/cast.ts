@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-SHADOWS-R001 — Shadow casting
 
-import { ShadowConfig } from '../types';
+import { ShadowConfig } from '../types.ts';
 
 /**
  * Shadow cast controller.

@@ -1,7 +1,7 @@
 // Assign a type-specific icon to a notification
 // GAME-HUD-NOTIFICATION-TYPES-R002
 
-import { NotificationType } from '../types';
+import { NotificationType } from '../types.ts';
 
 /**
  * Get an icon for a specific notification type.

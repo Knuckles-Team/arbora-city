@@ -1,7 +1,7 @@
 // GAME-MODES-CTF-R002 — Place flags at each team's base
 
-import { getCTFMatchState } from './start';
-import type { CTFFlag, CTFBase } from './start';
+import { getCTFMatchState } from './start.ts';
+import type { CTFFlag, CTFBase } from './start.ts';
 
 /**
  * Get the flag for a specific team.

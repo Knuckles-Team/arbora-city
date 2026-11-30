@@ -6,26 +6,26 @@ export {
   getBuildingStaircases,
   getStaircasesToFloor,
   StaircaseLayout,
-} from './generate';
+} from './generate.ts';
 export {
   placeElevator,
   getBuildingElevators,
   elevatorCanReachFloor,
   ElevatorLayout,
-} from './elevators';
+} from './elevators.ts';
 export {
   navigateStairs,
   StairResult,
-} from './navigate';
+} from './navigate.ts';
 export {
   rideElevator,
   ElevatorRideResult,
-} from './ride';
+} from './ride.ts';
 export {
   callElevator,
   CallResult,
-} from './call';
+} from './call.ts';
 export {
   countBuildingFloors,
   getBuildingFloors,
-} from './count';
+} from './count.ts';

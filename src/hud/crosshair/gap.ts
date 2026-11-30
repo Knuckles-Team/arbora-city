@@ -1,7 +1,7 @@
 // Adjust the gap between crosshair lines
 // GAME-HUD-CROSSHAIR-R003
 
-import { CrosshairState } from '../types';
+import { CrosshairState } from '../types.ts';
 
 export interface GapOptions {
   gap: number;

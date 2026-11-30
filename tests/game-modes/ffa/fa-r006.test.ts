@@ -1,6 +1,6 @@
 // spec: FA-R006
 import { describe, it, expect } from 'vitest';
-import * as mod from '../../../../src/modes/ffa/respawn';
+import * as mod from '../../../src/modes/ffa/respawn';
 describe('FA-R006', () => {
   it('exports function respawnPlayer', () => {
     expect(typeof mod.respawnPlayer).toBe('function');

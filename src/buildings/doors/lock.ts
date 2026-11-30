@@ -1,7 +1,7 @@
 // Lock a door requiring a key or code to open
 // GAME-BUILDINGS-DOORS-R003
 
-import { DoorState } from '../types';
+import { DoorState } from '../types.ts';
 
 export interface LockOptions {
   keyRequired?: boolean;

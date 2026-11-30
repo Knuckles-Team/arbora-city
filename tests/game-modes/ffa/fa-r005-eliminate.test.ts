@@ -7,13 +7,15 @@ import {
   getRemainingPlayers,
   isLastManStanding,
   getLastManStanding,
-} from '../../../../src/modes/ffa/eliminate';
+} from '../../../src/modes/ffa/eliminate.ts';
+import { getRespawnRemaining } from '../../../src/modes/ffa/respawn.ts';
+import { endFFAMatch } from '../../../src/modes/ffa/end.ts';
 import {
   startFFAMatch,
   resetFFAMatchState,
   type FFASettings,
   type WorldPosition,
-} from '../../../../src/modes/ffa/start';
+} from '../../../src/modes/ffa/start.ts';
 
 const settings: FFASettings = {
   maxPlayers: 4,
@@ -56,7 +58,6 @@ describe('FA-R005 — Eliminate players in FFA mode', () => {
     );
 
     eliminatePlayer('p1');
-    const { getRespawnRemaining } = require('../../../src/modes/ffa/respawn.ts');
     expect(getRespawnRemaining('p1')).toBe(3000);
   });
 
@@ -232,7 +233,6 @@ describe('FA-R005 — Eliminate players in FFA mode', () => {
       spawnPoints,
     );
 
-    const { endFFAMatch } = require('../../../src/modes/ffa/end.ts');
     endFFAMatch('timer');
 
     eliminatePlayer('p1');

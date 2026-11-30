@@ -1,6 +1,6 @@
 // GAME-TUTORIAL-CORE-R003 — Advance to the next tutorial step
 
-import { getTutorialState, TutorialStep } from './start';
+import { getTutorialState, TutorialStep } from './start.ts';
 
 /**
  * Advance tutorial step.

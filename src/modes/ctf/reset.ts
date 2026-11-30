@@ -1,6 +1,6 @@
 // GAME-MODES-CTF-R007 — Reset all flags to their bases
 
-import { getCTFMatchState } from './start';
+import { getCTFMatchState } from './start.ts';
 
 /**
  * Reset all flags back to their respective bases.

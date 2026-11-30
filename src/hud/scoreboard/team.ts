@@ -1,7 +1,7 @@
 // Show team aggregate scores
 // GAME-HUD-SCOREBOARD-R004
 
-import { ScoreboardState, TeamScore, PlayerStats } from '../types';
+import { ScoreboardState, TeamScore, PlayerStats } from '../types.ts';
 
 /**
  * Show team aggregate scores.

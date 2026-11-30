@@ -1,7 +1,7 @@
 // Rotate the minimap to match player heading
 // GAME-HUD-MINIMAP-R005
 
-import { MinimapState } from '../types';
+import { MinimapState } from '../types.ts';
 
 export interface RotationOptions {
   heading: number;

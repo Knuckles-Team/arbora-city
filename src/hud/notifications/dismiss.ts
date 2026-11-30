@@ -1,7 +1,7 @@
 // Dismiss a notification manually
 // GAME-HUD-NOTIFICATIONS-R002
 
-import { Notification } from '../types';
+import { Notification } from '../types.ts';
 
 /**
  * Dismiss a notification manually.

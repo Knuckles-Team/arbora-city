@@ -1,7 +1,7 @@
 // GAME-TUTORIAL-MOVEMENT-R005 — Teach crouch with control
 
-import { TutorialStep } from '../core/start';
-import { defineStep } from '../flow/define';
+import { TutorialStep } from '../core/start.ts';
+import { defineStep } from '../flow/define.ts';
 
 /**
  * Teach crouch.

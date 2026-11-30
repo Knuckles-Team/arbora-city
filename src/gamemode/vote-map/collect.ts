@@ -1,6 +1,6 @@
 // GAME-GAMEMODE-VOTE-MAP-R002 — Collect a player's vote for a map
 
-import { getVoteOptions } from './options';
+import { getVoteOptions } from './options.ts';
 
 /**
  * Collect vote.

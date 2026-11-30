@@ -1,6 +1,6 @@
 // GAME-MODES-FFA-R003 — Track FFA deaths
 
-import { getFFAMatchState } from './start';
+import { getFFAMatchState } from './start.ts';
 
 /**
  * Track a death for the specified player (separate from kill tracking).

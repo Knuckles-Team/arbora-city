@@ -1,6 +1,6 @@
 // GAME-MODES-KING-OF-HILL-R005 — Score points for holding a hill
 
-import { getKOTHState } from './start';
+import { getKOTHState } from './start.ts';
 
 /**
  * Score points for holding a hill.

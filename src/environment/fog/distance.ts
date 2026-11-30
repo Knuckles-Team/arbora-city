@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-FOG-R003 — Fog distance (near/far clipping)
 
-import { getFogTypeController } from './type';
+import { getFogTypeController } from './type.ts';
 
 /**
  * Set the fog near and far clipping distances.

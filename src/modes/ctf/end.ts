@@ -1,7 +1,7 @@
 // GAME-MODES-CTF-R008 — End CTF match when a team reaches flag limit or timer expires
 
-import { getCTFMatchState } from './start';
-import { getFlagScores } from './return';
+import { getCTFMatchState } from './start.ts';
+import { getFlagScores } from './return.ts';
 
 export interface CTFMatchEndResult {
   winner: 'red' | 'blue' | 'draw';

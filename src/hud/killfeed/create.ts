@@ -1,7 +1,7 @@
 // Create a new kill feed entry
 // GAME-HUD-KILLFEED-R001
 
-import { KillfeedEntry } from '../types';
+import { KillfeedEntry } from '../types.ts';
 
 export interface KillfeedEntryOptions {
   attacker: string;

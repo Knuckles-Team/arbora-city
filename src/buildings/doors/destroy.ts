@@ -1,7 +1,7 @@
 // Destroy a door through explosion or force
 // GAME-BUILDINGS-DOORS-R006
 
-import { DoorState } from '../types';
+import { DoorState } from '../types.ts';
 
 export interface DestroyOptions {
   cause?: 'explosion' | 'force' | 'melee' | 'ranged';

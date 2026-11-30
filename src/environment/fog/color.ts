@@ -1,7 +1,7 @@
 // GAME-ENVIRONMENT-FOG-R004 — Fog color setting
 
-import { Color3 } from '../types';
-import { getFogTypeController } from './type';
+import { Color3 } from '../types.ts';
+import { getFogTypeController } from './type.ts';
 
 /**
  * Set the fog color.

@@ -1,7 +1,7 @@
 // Place elevator shafts and elevator cars in buildings
 // GAME-BUILDINGS-STAIRS-R002
 
-import { Elevator, Vector3 } from '../types';
+import { Elevator, Vector3 } from '../types.ts';
 
 export interface ElevatorLayout {
   buildingId: string;

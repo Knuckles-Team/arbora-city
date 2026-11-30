@@ -2,7 +2,7 @@
 // spec: GAME-SCALE-ARCHITECTURE-R003
 // Player routing — routes a player's connection to the correct server shard.
 
-import type { PlayerId, ShardId, ServerId, Mesh, Shard } from '../types';
+import type { PlayerId, ShardId, ServerId, Mesh, Shard } from '../types.ts';
 
 export interface RoutingResult {
   playerId: PlayerId;

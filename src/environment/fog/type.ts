@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-FOG-R001 — Fog type selection
 
-import { FogConfig, FogType } from '../types';
+import { FogConfig, FogType } from '../types.ts';
 
 /**
  * Fog type controller for atmospheric rendering.

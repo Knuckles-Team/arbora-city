@@ -8,16 +8,16 @@ export {
   clearVoteState,
   type MapOption,
   type VoteMapState,
-} from './options';
+} from './options.ts';
 
 export {
   collectVote,
   getVoteCount,
   getAllVotes,
-} from './collect';
+} from './collect.ts';
 
 export {
   changeMap,
   hasMajority,
   type MapChangeResult,
-} from './change';
+} from './change.ts';

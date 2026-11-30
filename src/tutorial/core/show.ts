@@ -1,6 +1,6 @@
 // GAME-TUTORIAL-CORE-R002 — Display a tutorial step with instructions
 
-import { getTutorialState } from './start';
+import { getTutorialState } from './start.ts';
 
 /**
  * Show tutorial step.

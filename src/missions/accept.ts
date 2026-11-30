@@ -1,6 +1,6 @@
 // GAME-MISSIONS-R002 — Allow a player to accept an available mission
 
-import { getMission, Mission } from './create';
+import { getMission, Mission } from './create.ts';
 
 interface AcceptedMission {
   missionId: string;

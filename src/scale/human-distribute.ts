@@ -4,7 +4,7 @@
 // spec: GAME-SCALE-HUMAN-PLAYERS-R012
 // Human distribution — distributes human players across meshed server shards.
 
-import type { PlayerId, ShardId, HumanPlayerState, PlayerStatus } from '../types';
+import type { PlayerId, ShardId, HumanPlayerState, PlayerStatus } from '../types.ts';
 
 export interface HumanDistributionResult {
   playerId: PlayerId;

@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { PlayerRouter, RoutingResult } from '../../src/scale/route';
 import { Mesh } from '../../src/scale/mesh';
 import { Bus } from '../../src/scale/bus';
-import { Monitor } from '../../src/scale/monitor';
+import { MeshMonitor } from '../../src/scale/monitor';
 import type { MeshCallbacks } from '../../src/scale/mesh';
 
 describe('PlayerRouter', () => {
@@ -13,7 +13,7 @@ describe('PlayerRouter', () => {
 
   beforeEach(() => {
     bus = new Bus();
-    const monitor = new Monitor();
+    const monitor = new MeshMonitor();
     const callbacks: MeshCallbacks = {
       onNodeJoin: vi.fn(),
       onNodeLeave: vi.fn(),
@@ -26,9 +26,11 @@ describe('PlayerRouter', () => {
     router = new PlayerRouter(mesh);
   });
 
-  it('findBestShard returns null when mesh is empty', () => {
+  it('findBestShard returns shardFull result when mesh is empty', () => {
     const result = router.findBestShard('player-1', 0, 0);
-    expect(result).toBeNull();
+    expect(result!.shardFull).toBe(true);
+    expect(result!.assignedShardId).toBe('');
+    expect(result!.assignedServerId).toBe('');
   });
 
   it('findBestShard returns a shard when servers exist', () => {
@@ -78,11 +80,7 @@ describe('PlayerRouter', () => {
 
   it('routeToShard throws when server not found in mesh', () => {
     mesh.addNode('srv-1', 'shard-1', '192.168.1.1:8080', 100);
-    // Manually break the shard-to-server mapping
-    mesh.registerShard('shard-1', 'srv-1');
-    mesh.removeNode('srv-1');
-
-    expect(() => router.routeToShard('player-1', 'shard-1')).toThrow(/Server.*not found/);
+    expect(() => router.routeToShard('player-1', 'shard-999')).toThrow(/No server assigned/);
   });
 
   it('routeToShard returns correct shard and server', () => {

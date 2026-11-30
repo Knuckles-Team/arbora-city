@@ -1,6 +1,6 @@
 // GAME-MODES-ARENA-R003 — Spawn weapons at arena pickup locations
 
-import { getWeaponPickups, WeaponPickup } from './load';
+import { getWeaponPickups, WeaponPickup } from './load.ts';
 
 interface RespawnState {
   id: string;

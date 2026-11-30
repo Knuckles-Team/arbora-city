@@ -1,7 +1,7 @@
 // Allow interaction with interior objects (doors, lockers, computers)
 // GAME-BUILDINGS-INTERIORS-R004
 
-import { InteractiveObject, Room } from '../types';
+import { InteractiveObject, Room } from '../types.ts';
 
 export interface InteractionResult {
   success: boolean;

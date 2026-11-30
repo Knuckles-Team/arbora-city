@@ -1,7 +1,7 @@
 // Update health bar value as health changes
 // GAME-HUD-HEALTH-R002
 
-import { HealthBarState } from '../types';
+import { HealthBarState } from '../types.ts';
 
 export interface HealthUpdateOptions {
   newValue: number;

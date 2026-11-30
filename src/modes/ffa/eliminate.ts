@@ -1,6 +1,6 @@
 // GAME-MODES-FFA-R005 — Eliminate a player when they die in FFA mode
 
-import { getFFAMatchState } from './start';
+import { getFFAMatchState } from './start.ts';
 
 /**
  * Eliminate a player in FFA mode.

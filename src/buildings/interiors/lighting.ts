@@ -1,7 +1,7 @@
 // Light interior rooms with ambient and point lights
 // GAME-BUILDINGS-INTERIORS-R006
 
-import { Room } from '../types';
+import { Room } from '../types.ts';
 
 export interface LightConfig {
   ambientIntensity: number;

@@ -10,14 +10,14 @@ export {
   getRemainingTime,
   resetTimer,
   type MatchTimer,
-} from './start';
+} from './start.ts';
 
 export {
   getTimerDisplay,
   getRemainingSeconds,
   shouldFlash,
   type TimerDisplay,
-} from './display';
+} from './display.ts';
 
 export {
   registerThreshold,
@@ -25,7 +25,7 @@ export {
   isTriggered,
   clearThresholds,
   type TimeThreshold,
-} from './event';
+} from './event.ts';
 
 export {
   endMatchOnTimer,
@@ -34,4 +34,4 @@ export {
   isMatchEnded,
   resetEndState,
   type TimerEndState,
-} from './end';
+} from './end.ts';

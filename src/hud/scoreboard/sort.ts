@@ -1,7 +1,7 @@
 // Sort the scoreboard by a selected column
 // GAME-HUD-SCOREBOARD-R003
 
-import { ScoreboardState, PlayerStats } from '../types';
+import { ScoreboardState, PlayerStats } from '../types.ts';
 
 export interface SortOptions {
   sortBy: keyof PlayerStats;

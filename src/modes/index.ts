@@ -12,7 +12,7 @@ export {
   type ArenaMap, type ArenaSpawnPoint, type WeaponPickup, type ArenaState,
   type ArenaPlayerState, type RespawnRecord,
   type ArenaMatchConfig,
-} from './arena';
+} from './arena.ts';
 
 // Battle royale mode exports (with aliases to avoid collisions)
 export {
@@ -25,7 +25,7 @@ export {
   startCountdown, updateCountdown, getCountdownDisplay, isCountdownActive, getFormattedCountdown, cancelCountdown, resetCountdown,
   type BRZone, type BRLootItem, type BRSettings, type BRMatchState,
   type BRCountdownState,
-} from './battle-royale';
+} from './battle-royale.ts';
 
 // CTF mode exports
 export {
@@ -39,7 +39,7 @@ export {
   endCTFMatch, shouldEndMatch as ctfShouldEndMatch, type CTFMatchEndResult,
   type CTFBase, type CTFFlag, type CTFPlayerState, type CTFMatchState,
   type FlagCarryState,
-} from './ctf';
+} from './ctf.ts';
 
 // Defense mode exports
 export {
@@ -52,7 +52,7 @@ export {
   type DefenseBase, type DefenseSettings, type DefenseMatchState,
   type EnemySpawn, type EnemyWave, type DeployedTurret,
   type DefenseEndState,
-} from './defense';
+} from './defense.ts';
 
 // FFA mode exports
 export {
@@ -66,7 +66,7 @@ export {
   buildScoreboard, getPlayerScoreboardPosition, getTopPlayers,
   type FFAMatchState, type FFAPlayerState, type FFASettings, type MatchEndResult, type FFARankingEntry,
   type ScoreboardEntry, type ScoreboardData,
-} from './ffa';
+} from './ffa.ts';
 
 // King of the Hill exports
 export {
@@ -79,7 +79,7 @@ export {
   endKOTHMatch, checkMatchEnd as checkKOTHMatchEnd, getEndState as getKOTHEndState, isMatchEnded as isKOTHMatchEnded, getWinner as getKOTHWinner, getEndReason as kothGetEndReason, resetEndState as kothResetEndState,
   type KingOfHillSettings, type KOTHMatchState, type KOTHill,
   type CaptureState, type KOTHMatchEndState,
-} from './king-of-hill';
+} from './king-of-hill.ts';
 
 // Race mode exports
 export {
@@ -92,7 +92,7 @@ export {
   type RaceSettings, type RaceMatchState, type RaceCheckpoint,
   type PlayerLapRecord, type LapCompletion,
   type RacePositionEntry, type RaceEndState,
-} from './race';
+} from './race.ts';
 
 // Survival mode exports
 export {
@@ -106,14 +106,14 @@ export {
   getSurvivalStats, getWavesSurvived as getSurvivalWavesSurvived, getAvgKillsPerWave, getBestWave,
   type SurvivalSettings, type SurvivalMatchState, type SurvivalEnemy,
   type WaveCompleteState, type SurvivalEndState, type SurvivalStats, type SurvivalPlayerRecord,
-} from './survival';
+} from './survival.ts';
 
 // TDM mode exports (pre-existing, with aliases to avoid collisions)
-export { startTDMMatch, getTDMMatchState, resetTDMMatchState, getRedTeamCount, getBlueTeamCount, type TDMSpawnPoint, type TDMSettings, type TDMPlayerState, type TDMMatchState } from './tdm';
-export { assignTeam, autoAssignTeam, getTeamPlayers, isTeamsBalanced, getTeamSizes } from './tdm';
-export { recordTeamKill, getTeamKills, getKillDifference, getTeamTopScorer, resetKillCounts, getTeamKills as tdmGetTeamKills } from './tdm';
-export { buildTeamScoreboard, getTeamScore, hasTeamReachedScoreLimit as tdmHasTeamReachedScoreLimit, type TeamScore, type TeamScoreboard } from './tdm';
-export { spawnPlayerAtTeam, getTeamSpawnPoints, spawnAllDeadPlayers } from './tdm';
-export { sendTeamMessage, getTeamMessages, getRawMessageLog, clearChatLog, type TeamMessage } from './tdm';
-export { endTDMMatch as tdmEndMatch, shouldEndMatch as tdmShouldEndMatch, getEndReason as tdmGetEndReason, type TDMMatchEndResult } from './tdm';
-export { buildTDMScoreboard, getPlayerRank, getTeamRankings, type TDMPlayerRanking, type TDMScoreboardData } from './tdm';
+export { startTDMMatch, getTDMMatchState, resetTDMMatchState, getRedTeamCount, getBlueTeamCount, type TDMSpawnPoint, type TDMSettings, type TDMPlayerState, type TDMMatchState } from './tdm.ts';
+export { assignTeam, autoAssignTeam, getTeamPlayers, isTeamsBalanced, getTeamSizes } from './tdm.ts';
+export { recordTeamKill, getTeamKills, getKillDifference, getTeamTopScorer, resetKillCounts, getTeamKills as tdmGetTeamKills } from './tdm.ts';
+export { buildTeamScoreboard, getTeamScore, hasTeamReachedScoreLimit as tdmHasTeamReachedScoreLimit, type TeamScore, type TeamScoreboard } from './tdm.ts';
+export { spawnPlayerAtTeam, getTeamSpawnPoints, spawnAllDeadPlayers } from './tdm.ts';
+export { sendTeamMessage, getTeamMessages, getRawMessageLog, clearChatLog, type TeamMessage } from './tdm.ts';
+export { endTDMMatch as tdmEndMatch, shouldEndMatch as tdmShouldEndMatch, getEndReason as tdmGetEndReason, type TDMMatchEndResult } from './tdm.ts';
+export { buildTDMScoreboard, getPlayerRank, getTeamRankings, type TDMPlayerRanking, type TDMScoreboardData } from './tdm.ts';

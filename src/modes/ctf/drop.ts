@@ -1,6 +1,6 @@
 // GAME-MODES-CTF-R005 — Drop a flag when the carrier is eliminated
 
-import { getCTFMatchState } from './start';
+import { getCTFMatchState } from './start.ts';
 
 /**
  * Drop the flag when the carrier is eliminated (dies).

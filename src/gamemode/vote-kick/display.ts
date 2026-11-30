@@ -1,6 +1,6 @@
 // GAME-GAMEMODE-VOTE-KICK-R002 — Display the vote kick to all players
 
-import { getVoteKickState, VoteKickState } from './initiate';
+import { getVoteKickState, VoteKickState } from './initiate.ts';
 
 export interface VoteKickDisplay {
   targetPlayerId: string;

@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-SKY-R002 — Sky color changes based on time
 
-import { Color3 } from '../types';
+import { Color3 } from '../types.ts';
 
 /**
  * Sky color presets keyed by time of day.

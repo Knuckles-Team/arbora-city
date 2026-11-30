@@ -1,7 +1,7 @@
 // Show the sender name with each message
 // GAME-HUD-CHAT-R007
 
-import { ChatMessage } from '../types';
+import { ChatMessage } from '../types.ts';
 
 export interface NameOptions {
   format: 'prefix' | 'suffix';

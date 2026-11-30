@@ -1,7 +1,7 @@
 // Change minimap zoom level
 // GAME-HUD-MINIMAP-ENTITIES-R005
 
-import { MinimapState } from '../../types';
+import { MinimapState } from '../../types.ts';
 
 export interface ZoomOptions {
   minZoom?: number;

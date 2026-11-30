@@ -1,7 +1,7 @@
 // Store chat messages in a history log
 // GAME-HUD-CHAT-DISPLAY-R003
 
-import { ChatMessage } from '../types';
+import { ChatMessage } from '../types.ts';
 
 export interface HistoryOptions {
   maxMessages: number;

@@ -1,7 +1,7 @@
 // Show a ping status icon
 // GAME-HUD-PING-DISPLAY-R003
 
-import { PingDisplayState, PingQuality } from '../types';
+import { PingDisplayState, PingQuality } from '../types.ts';
 
 /**
  * Show a ping status icon based on quality.

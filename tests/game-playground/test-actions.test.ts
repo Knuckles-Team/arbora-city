@@ -82,16 +82,16 @@ describe('GAMEPLAY-R004 — Movement Actions MCP', () => {
     });
 
     it('should set isJumping in the returned state', () => {
-      const state = makePlayer({ isJumping: false });
-      const { state } = performJump(state) as { state: PlayerState };
+      const playerState = makePlayer({ isJumping: false });
+      const { state } = performJump(playerState) as { state: PlayerState };
       expect(state.isJumping).toBe(true);
     });
 
     it('should return the same isJumping flag as active', () => {
       const state = makePlayer({ isJumping: false });
-      const { active, isJumping } = performJump(state) as { active: boolean; isJumping: boolean };
-      expect(isJumping).toBe(true);
+      const { active, state: resultState } = performJump(state) as { active: boolean; state: PlayerState };
       expect(active).toBe(true);
+      expect(resultState.isJumping).toBe(true);
     });
   });
 

@@ -1,7 +1,7 @@
 // Show N, S, E, W directions on the compass
 // GAME-HUD-COMPASS-R002
 
-import { CompassDirection, CompassState } from '../types';
+import { CompassDirection, CompassState } from '../types.ts';
 
 /**
  * Get all compass direction markers.

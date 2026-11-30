@@ -1,7 +1,7 @@
 // Toggle scoreboard visibility
 // GAME-HUD-SCOREBOARD-R001
 
-import { ScoreboardState, PlayerStats } from '../types';
+import { ScoreboardState, PlayerStats } from '../types.ts';
 
 export interface ToggleOptions {
   visible: boolean;

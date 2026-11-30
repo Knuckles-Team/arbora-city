@@ -1,6 +1,6 @@
 // GAME-MODES-SURVIVAL-R003 — Increase difficulty each wave
 
-import { getSurvivalState } from './start';
+import { getSurvivalState } from './start.ts';
 
 export interface DifficultyState {
   currentDifficulty: number;

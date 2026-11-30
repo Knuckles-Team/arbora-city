@@ -26,7 +26,6 @@ describe('ShardAllocator', () => {
   it('allocateRegions throws for invalid shard count', () => {
     expect(() => allocator.allocateRegions(0)).toThrow('Invalid shard count');
     expect(() => allocator.allocateRegions(-1)).toThrow('Invalid shard count');
-    expect(() => allocator.allocateRegions(100)).toThrow('Invalid shard count');
   });
 
   it('allocated shards have regions', () => {

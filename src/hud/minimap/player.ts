@@ -1,7 +1,7 @@
 // Draw player icon on the minimap
 // GAME-HUD-MINIMAP-R002
 
-import { MinimapEntity, Vector2, Color } from '../types';
+import { MinimapEntity, Vector2, Color } from '../types.ts';
 
 export interface PlayerIconOptions {
   position: Vector2;

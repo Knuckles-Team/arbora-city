@@ -6,14 +6,14 @@ export {
   getPingValue,
   createPingDisplayState,
   PingOptions,
-} from './value';
+} from './value.ts';
 export {
   colorPingByQuality,
   getColorForPing,
   getPingLabel,
-} from './color';
+} from './color.ts';
 export {
   getPingIcon,
   getIconForQuality,
   getColorForQuality,
-} from './icon';
+} from './icon.ts';

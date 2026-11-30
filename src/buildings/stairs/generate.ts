@@ -1,7 +1,7 @@
 // Generate stairs connecting building floors
 // GAME-BUILDINGS-STAIRS-R001
 
-import { Staircase, Vector3 } from '../types';
+import { Staircase, Vector3 } from '../types.ts';
 
 export interface StaircaseLayout {
   buildingId: string;

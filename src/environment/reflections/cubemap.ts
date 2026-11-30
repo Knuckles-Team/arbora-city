@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-REFLECTIONS-R003 — Reflection cube map generation
 
-import { getReflectionTypeController } from './type';
+import { getReflectionTypeController } from './type.ts';
 
 /**
  * State for a generated cube map.

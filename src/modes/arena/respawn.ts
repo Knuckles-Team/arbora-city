@@ -1,6 +1,6 @@
 // GAME-MODES-ARENA-R004 — Respawn players at random spawn points
 
-import { getRandomSpawnPoint, spawnPlayer } from './spawn';
+import { getRandomSpawnPoint, spawnPlayer } from './spawn.ts';
 
 export interface RespawnRecord {
   playerId: string;

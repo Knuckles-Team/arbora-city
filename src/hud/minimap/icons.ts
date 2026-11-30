@@ -1,7 +1,7 @@
 // Draw entity icons on the minimap based on entity type
 // GAME-HUD-MINIMAP-R006
 
-import { MinimapEntity, EntityType, Color } from '../types';
+import { MinimapEntity, EntityType, Color } from '../types.ts';
 
 export interface EntityIconOptions {
   defaultColor: Color;

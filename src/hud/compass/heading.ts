@@ -1,7 +1,7 @@
 // Update compass heading with camera rotation
 // GAME-HUD-COMPASS-R003
 
-import { CompassState } from '../types';
+import { CompassState } from '../types.ts';
 
 /**
  * Update the compass heading based on camera rotation.

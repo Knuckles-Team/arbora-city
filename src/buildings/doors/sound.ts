@@ -1,7 +1,7 @@
 // Play sound effects when doors open or close
 // GAME-BUILDINGS-DOORS-R008
 
-import { DoorState } from '../types';
+import { DoorState } from '../types.ts';
 
 export interface SoundOptions {
   volume?: number;

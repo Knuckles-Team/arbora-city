@@ -1,6 +1,6 @@
 // GAME-TUTORIAL-CORE-R007 — Allow replaying a previous tutorial step
 
-import { getTutorialState, TutorialStep } from './start';
+import { getTutorialState, TutorialStep } from './start.ts';
 
 /**
  * Repeat a tutorial step.

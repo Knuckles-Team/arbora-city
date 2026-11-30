@@ -1,6 +1,6 @@
 // GAME-MODES-RACE-R005 — Show the player's current race position
 
-import { getLapCount as getLaps } from './lap';
+import { getLapCount as getLaps } from './lap.ts';
 
 export interface RacePositionEntry {
   playerId: string;

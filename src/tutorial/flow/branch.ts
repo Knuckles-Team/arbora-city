@@ -1,6 +1,6 @@
 // GAME-TUTORIAL-FLOW-R003 — Branch the tutorial based on player action
 
-import { TutorialStep } from '../core/start';
+import { TutorialStep } from '../core/start.ts';
 
 export interface Branch {
   condition: string;

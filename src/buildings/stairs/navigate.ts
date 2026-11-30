@@ -1,7 +1,7 @@
 // Allow the player to walk up or down stairs
 // GAME-BUILDINGS-STAIRS-R003
 
-import { Staircase, Vector3 } from '../types';
+import { Staircase, Vector3 } from '../types.ts';
 
 export interface StairResult {
   success: boolean;

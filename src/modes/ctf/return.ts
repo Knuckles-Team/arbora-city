@@ -1,6 +1,6 @@
 // GAME-MODES-CTF-R006 — Score a point when a player returns the enemy flag to their base
 
-import { getCTFMatchState } from './start';
+import { getCTFMatchState } from './start.ts';
 
 /**
  * Score a point when the flag carrier reaches their base with the enemy flag.

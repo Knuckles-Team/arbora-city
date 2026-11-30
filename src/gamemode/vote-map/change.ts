@@ -1,7 +1,7 @@
 // GAME-GAMEMODE-VOTE-MAP-R003 — Change the map based on vote results
 
-import { getVoteOptions } from './options';
-import { collectVote } from './collect';
+import { getVoteOptions } from './options.ts';
+import { collectVote } from './collect.ts';
 
 export interface MapChangeResult {
   selectedMap: string;

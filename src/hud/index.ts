@@ -29,56 +29,56 @@ export {
   DamageDirection,
   DamageIndicatorState,
   ChatDisplayState,
-} from './types';
+} from './types.ts';
 
 // Chat
 export {
   displayChatMessage,
   createChatDisplayState,
-} from './chat/display';
+} from './chat/display.ts';
 export {
   acceptChatInput,
   submitChatInput,
-} from './chat/input';
+} from './chat/input.ts';
 export {
   switchChatChannel,
   getCurrentChannel,
   ChannelOptions,
-} from './chat/channel';
+} from './chat/channel.ts';
 export {
   sendChatMessage,
   sendAndDisplay,
   SendOptions,
-} from './chat/send';
+} from './chat/send.ts';
 export {
   filterChatMessages,
   isMessageFiltered,
   FilterOptions,
-} from './chat/filter';
+} from './chat/filter.ts';
 
 // Chat Display
 export {
   renderChatMessage,
   ChatRenderOptions,
-} from './chat-display/render';
+} from './chat-display/render.ts';
 export {
   formatChatMessageBySource,
   getChatSourceColor,
   FormatOptions,
-} from './chat-display/format';
+} from './chat-display/format.ts';
 export {
   storeChatMessage,
   searchChatHistory,
   getMessagesInRange,
   getRecentMessages,
   HistoryOptions,
-} from './chat-display/history';
+} from './chat-display/history.ts';
 export {
   scrollChatLog,
   pageUp,
   pageDown,
   ScrollOptions,
-} from './chat-display/scroll';
+} from './chat-display/scroll.ts';
 
 // Notifications
 export {
@@ -86,19 +86,19 @@ export {
   getVisibleNotifications,
   isNotificationVisible,
   ShowOptions,
-} from './notifications/show';
+} from './notifications/show.ts';
 export {
   dismissNotification,
   dismissAll,
   dismissByIndex,
   canDismiss,
-} from './notifications/dismiss';
+} from './notifications/dismiss.ts';
 export {
   autoDismissNotifications,
   cleanupDismissed,
   getRemainingTime,
   AutoDismissOptions,
-} from './notifications/autodismiss';
+} from './notifications/autodismiss.ts';
 export {
   queueNotification,
   peekNextNotification,
@@ -106,19 +106,19 @@ export {
   isQueueEmpty,
   getQueueSize,
   QueueOptions,
-} from './notifications/queue';
+} from './notifications/queue.ts';
 export {
   insertPriorityNotification,
   promoteNotification,
   getPriorityLevel,
   PriorityOptions,
-} from './notifications/priority';
+} from './notifications/priority.ts';
 export {
   setNotificationText,
   createCustomNotification,
   truncateText,
   CustomTextOptions,
-} from './notifications/custom';
+} from './notifications/custom.ts';
 
 // Notification Types
 export {
@@ -126,17 +126,17 @@ export {
   getNotificationType,
   getNotificationTypes,
   ClassificationOptions,
-} from './notifications-types/classify';
+} from './notifications-types/classify.ts';
 export {
   getNotificationIcon,
   assignNotificationIcon,
   getTypeEmoji,
-} from './notifications-types/icon';
+} from './notifications-types/icon.ts';
 export {
   sortNotificationsByPriority,
   getPriorityValue,
   filterByPriority,
-} from './notifications-types/priority';
+} from './notifications-types/priority.ts';
 
 // Objectives
 export {
@@ -144,28 +144,28 @@ export {
   getAllObjectiveTexts,
   countActiveObjectives,
   ObjectiveTextOptions,
-} from './objectives/text';
+} from './objectives/text.ts';
 export {
   renderObjectiveProgress,
   updateObjectiveProgress,
   ObjectiveProgressOptions,
-} from './objectives/progress';
+} from './objectives/progress.ts';
 export {
   renderObjectiveIcon,
   getObjectiveIconColor,
   ObjectiveTypeIcons,
-} from './objectives/icon';
+} from './objectives/icon.ts';
 export {
   markObjectiveComplete,
   markObjectiveIncomplete,
   areAllObjectivesComplete,
   findNextObjective,
   CompleteOptions,
-} from './objectives/complete';
+} from './objectives/complete.ts';
 export {
   reorderObjectives,
   getOrdering,
-} from './objectives/reorder';
+} from './objectives/reorder.ts';
 
 // Scoreboard
 export {
@@ -173,122 +173,122 @@ export {
   isScoreboardVisible,
   createScoreboardState,
   ToggleOptions,
-} from './scoreboard/toggle';
+} from './scoreboard/toggle.ts';
 export {
   updatePlayerStats,
   getPlayerStats,
   getAllPlayerStats,
   StatsOptions,
-} from './scoreboard/stats';
+} from './scoreboard/stats.ts';
 export {
   sortScoreboard,
   getSortColumns,
   SortOptions,
-} from './scoreboard/sort';
+} from './scoreboard/sort.ts';
 export {
   getTeamScores,
   getTeamScore,
   getWinningTeam,
-} from './scoreboard/team';
+} from './scoreboard/team.ts';
 
 // Health Bar
 export {
   renderHealthBar,
   getHealthBarColor,
   HealthBarRenderOptions,
-} from './health/render';
+} from './health/render.ts';
 export {
   updateHealthBar,
   createHealthState,
   HealthUpdateOptions,
-} from './health/update';
+} from './health/update.ts';
 export {
   animateHealthDecrease,
   tickHealthDecrease,
   DecreaseOptions,
-} from './health/decrease';
+} from './health/decrease.ts';
 export {
   pulseHealthBar,
   getPulseAlpha,
   PulseOptions,
-} from './health/pulse';
+} from './health/pulse.ts';
 export {
   toggleHealthBarVisibility,
   setHealthBarVisibility,
-} from './health/toggle';
+} from './health/toggle.ts';
 
 // Compass
 export {
   renderCompass,
   createCompassState,
   CompassRenderOptions,
-} from './compass/render';
+} from './compass/render.ts';
 export {
   getCompassDirections,
   getDirectionByLabel,
   isDirectionVisible,
-} from './compass/directions';
+} from './compass/directions.ts';
 export {
   updateCompassHeading,
   getCardinalDirection,
-} from './compass/heading';
+} from './compass/heading.ts';
 export {
   setObjectiveMarker,
   clearObjectiveMarker,
   getObjectiveAngle,
-} from './compass/marker';
+} from './compass/marker.ts';
 
 // Crosshair
 export {
   renderCrosshair,
   createCrosshairState,
   CrosshairRenderOptions,
-} from './crosshair/render';
+} from './crosshair/render.ts';
 export {
   setCrosshairStyle,
   getAvailableStyles,
   isValidStyle,
   StyleChangeOptions,
-} from './crosshair/style';
+} from './crosshair/style.ts';
 export {
   setCrosshairGap,
   getCrosshairGap,
   increaseGap,
   decreaseGap,
   GapOptions,
-} from './crosshair/gap';
+} from './crosshair/gap.ts';
 export {
   hideCrosshair,
   showCrosshair,
   toggleCrosshairVisibility,
-} from './crosshair/hide';
+} from './crosshair/hide.ts';
 export {
   adjustCrosshairOnMovement,
   isCrosshairWide,
   MovementOptions,
-} from './crosshair/move';
+} from './crosshair/move.ts';
 
 // Killfeed
 export {
   createKillfeedEntry,
   KillfeedEntryOptions,
   createKillfeedEntries,
-} from './killfeed/create';
+} from './killfeed/create.ts';
 export {
   displayKillfeed,
   getRecentKillfeed,
   KillfeedDisplayOptions,
-} from './killfeed/display';
+} from './killfeed/display.ts';
 export {
   fadeKillfeedEntry,
   fadeAllKillfeedEntries,
   FadeOptions,
-} from './killfeed/fade';
+} from './killfeed/fade.ts';
 export {
   removeKilledEntry,
   cleanupFadedEntries,
   removeFaded,
-} from './killfeed/remove';
+} from './killfeed/remove.ts';
 
 // Ping Display
 export {
@@ -296,17 +296,17 @@ export {
   getPingValue,
   createPingDisplayState,
   PingOptions,
-} from './ping-display/value';
+} from './ping-display/value.ts';
 export {
   colorPingByQuality,
   getColorForPing,
   getPingLabel,
-} from './ping-display/color';
+} from './ping-display/color.ts';
 export {
   getPingIcon,
   getIconForQuality,
   getColorForQuality,
-} from './ping-display/icon';
+} from './ping-display/icon.ts';
 
 // Damage Indicator
 export {
@@ -315,85 +315,85 @@ export {
   isDamageFlashActive,
   createDamageIndicatorState,
   FlashOptions,
-} from './damage-indicator/flash';
+} from './damage-indicator/flash.ts';
 export {
   setDamageDirection,
   clearDamageDirection,
   hasDamageDirection,
   getDamageArrowAngle,
   DirectionOptions,
-} from './damage-indicator/direction';
+} from './damage-indicator/direction.ts';
 export {
   updateHealthOnDamage,
   getHealthPercentage,
   isCriticalHealth,
   DamageHealthOptions,
-} from './damage-indicator/health';
+} from './damage-indicator/health.ts';
 export {
   startDamagePulse,
   tickDamagePulse,
   isDamagePulseActive,
   DamagePulseOptions,
-} from './damage-indicator/pulse';
+} from './damage-indicator/pulse.ts';
 
 // Minimap
 export {
   renderMinimap,
   createMinimapState,
   MinimapRenderOptions,
-} from './minimap/render';
+} from './minimap/render.ts';
 export {
   drawPlayerIcon,
   createPlayerEntity,
   PlayerIconOptions,
-} from './minimap/player';
+} from './minimap/player.ts';
 export {
   drawNpcIcon,
   createNpcEntity,
   drawNpcEntities,
-} from './minimap/npcs';
+} from './minimap/npcs.ts';
 export {
   zoomMinimap,
   zoomMinimapBy,
   getZoomLevel,
   ZoomOptions,
-} from './minimap/zoom';
+} from './minimap/zoom.ts';
 export {
   rotateMinimap,
   getEffectiveRotation,
   RotationOptions,
-} from './minimap/rotate';
+} from './minimap/rotate.ts';
 export {
   drawEntityIcon,
   getIconColor,
   EntityIconOptions,
-} from './minimap/icons';
+} from './minimap/icons.ts';
 
 // Minimap Entities
 export {
   showPlayerOnMinimap,
   getPlayerMinimapPosition,
   PlayerVisibilityOptions,
-} from './minimap/entities/player';
+} from './minimap/entities/player.ts';
 export {
   showNpcsOnMinimap,
   NpcVisibilityOptions,
-} from './minimap/entities/npcs';
+} from './minimap/entities/npcs.ts';
 export {
   showVehiclesOnMinimap,
   VehicleOptions,
-} from './minimap/entities/vehicles';
+} from './minimap/entities/vehicles.ts';
 export {
   filterMinimapEntities,
   countByType,
   getUniqueTypes,
-} from './minimap/entities/filter';
+} from './minimap/entities/filter.ts';
 export {
   changeMinimapZoom,
   zoomIn,
   zoomOut,
   resetZoom,
-} from './minimap/entities/zoom';
+} from './minimap/entities/zoom.ts';
 
 // Minimap Objectives
 export {
@@ -401,24 +401,24 @@ export {
   getWaypoint,
   isAtWaypoint,
   WaypointOptions,
-} from './minimap/objectives/place';
+} from './minimap/objectives/place.ts';
 export {
   navigateToWaypoint,
   getDirectionToWaypoint,
   NavigationResult,
   NavigateOptions,
-} from './minimap/objectives/navigate';
+} from './minimap/objectives/navigate.ts';
 export {
   calculateWaypointProgress,
   WaypointProgress,
   ProgressOptions,
-} from './minimap/objectives/progress';
+} from './minimap/objectives/progress.ts';
 export {
   removeWaypoint,
   clearWaypoints,
   hasWaypoint,
   getActiveWaypointId,
-} from './minimap/objectives/remove';
+} from './minimap/objectives/remove.ts';
 
 // Minimap Rotation
 export {
@@ -426,16 +426,16 @@ export {
   getNorthUpHeading,
   isNorthUpActive,
   NorthUpOptions,
-} from './minimap-rotation/northup';
+} from './minimap-rotation/northup.ts';
 export {
   rotateByHeading,
   getEntityRotation,
   calculateAngle,
   HeadingRotationOptions,
-} from './minimap-rotation/heading';
+} from './minimap-rotation/heading.ts';
 export {
   animateMapRotation,
   updateRotationAnimation,
   cancelRotationAnimation,
   RotationAnimation,
-} from './minimap-rotation/animate';
+} from './minimap-rotation/animate.ts';

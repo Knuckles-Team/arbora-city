@@ -1,6 +1,6 @@
 // GAME-TUTORIAL-SKIP-R001 — Show a skip tutorial option
 
-import { canSkip } from '../core/skip';
+import { canSkip } from '../core/skip.ts';
 
 /**
  * Display skip option.

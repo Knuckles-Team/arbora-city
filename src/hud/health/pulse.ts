@@ -1,7 +1,7 @@
 // Pulse the health bar when at low health
 // GAME-HUD-HEALTH-R005
 
-import { HealthBarState } from '../types';
+import { HealthBarState } from '../types.ts';
 
 export interface PulseOptions {
   lowHealthThreshold: number;

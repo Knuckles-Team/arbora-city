@@ -1,6 +1,6 @@
 // GAME-MODES-FFA-R002 — Track FFA kills
 
-import { getFFAMatchState } from './start';
+import { getFFAMatchState } from './start.ts';
 
 /**
  * Track a kill for the specified player.

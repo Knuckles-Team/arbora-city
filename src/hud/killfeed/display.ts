@@ -1,7 +1,7 @@
 // Display the kill feed on screen
 // GAME-HUD-KILLFEED-R002
 
-import { KillfeedEntry } from '../types';
+import { KillfeedEntry } from '../types.ts';
 
 export interface KillfeedDisplayOptions {
   position: { x: number; y: number };

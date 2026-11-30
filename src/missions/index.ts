@@ -11,7 +11,7 @@ export {
   type Mission,
   type MissionObjective,
   type MissionReward,
-} from './create';
+} from './create.ts';
 
 export {
   acceptMission,
@@ -19,14 +19,14 @@ export {
   hasActiveMission,
   getActiveMissions,
   clearAcceptedMissions,
-} from './accept';
+} from './accept.ts';
 
 export {
   updateObjective,
   getObjectiveProgress,
   areAllObjectivesComplete,
   getObjectiveStatus,
-} from './track';
+} from './track.ts';
 
 export {
   completeMission,
@@ -34,28 +34,28 @@ export {
   getCompletion,
   clearCompletions,
   type MissionCompletion,
-} from './complete';
+} from './complete.ts';
 
 export {
   grantRewards,
   getRewards,
   clearRewards,
   type PlayerRewards,
-} from './reward';
+} from './reward.ts';
 
 export {
   displayMission,
   getMissionStatus,
   type MissionDisplay,
-} from './status';
+} from './status.ts';
 
 export {
   failMission,
   isFailed,
-} from './fail';
+} from './fail.ts';
 
 export {
   listAvailableMissions,
   getMissionSummary,
   type MissionListItem,
-} from './list';
+} from './list.ts';

@@ -2,7 +2,7 @@
 // spec: GAME-SCALE-AI-PLAYERS-R001
 // AI player creation — creates an AI player with a behavior profile.
 
-import type { AiPlayerId, AiRole, AiBehaviorProfile, AiPlayerState } from '../types';
+import type { AiPlayerId, AiRole, AiBehaviorProfile, AiPlayerState } from '../types.ts';
 
 export interface CreateAiPlayerOptions {
   role: AiRole;

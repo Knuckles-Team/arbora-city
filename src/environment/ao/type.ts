@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-AO-R001 — Ambient occlusion type selection
 
-import { AOConfig, AOTypes } from '../types';
+import { AOConfig, AOTypes } from '../types.ts';
 
 /**
  * Represents the current ambient occlusion configuration.

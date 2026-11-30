@@ -1,6 +1,6 @@
 // GAME-GAMEMODE-VOTE-KICK-R003 — Resolve the vote kick based on results
 
-import { getVoteKickState } from './initiate';
+import { getVoteKickState } from './initiate.ts';
 
 export interface VoteResult {
   kicked: boolean;

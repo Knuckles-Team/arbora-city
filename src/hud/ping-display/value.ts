@@ -1,7 +1,7 @@
 // Display the current ping value
 // GAME-HUD-PING-DISPLAY-R001
 
-import { PingDisplayState } from '../types';
+import { PingDisplayState } from '../types.ts';
 
 export interface PingOptions {
   value: number;

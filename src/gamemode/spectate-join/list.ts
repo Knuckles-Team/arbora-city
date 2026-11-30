@@ -1,6 +1,6 @@
 // GAME-GAMEMODE-SPECTATE-JOIN-R002 — Display spectator list
 
-import { getSpectators, SpectatorPlayer } from './join';
+import { getSpectators, SpectatorPlayer } from './join.ts';
 
 export interface SpectatorListItem {
   playerId: string;

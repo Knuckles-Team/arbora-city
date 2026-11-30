@@ -4,10 +4,10 @@ export {
   ClockConfig,
   ClockTickController,
   getClockTickController,
-} from './tick';
-export { progressTime, getTimeOfDay, isInTimeRange } from './progress';
+} from './tick.ts';
+export { progressTime, getTimeOfDay, isInTimeRange } from './progress.ts';
 export {
   ClockEvent,
   ClockEventManager,
   getClockEventManager,
-} from './event';
+} from './event.ts';

@@ -1,6 +1,6 @@
 // GAME-MODES-TDM-R003 — Track kills per team in TDM mode
 
-import { getTDMMatchState } from './start';
+import { getTDMMatchState } from './start.ts';
 
 /**
  * Record a kill for a player in TDM mode.

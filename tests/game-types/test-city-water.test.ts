@@ -236,9 +236,10 @@ describe('GAME-CITY — WaterSystemManager', () => {
 
       manager.tickWater();
 
-      // Flow speed should have been updated
+      // Flow speed is computed as 0.1 + random * 0.1, so it's in range [0.1, 0.2)
       const rivers = manager.getRivers();
-      expect(rivers[0].flowSpeed).toBe(initialSpeed); // flowSpeed is 0.1 + random * 0.1
+      expect(rivers[0].flowSpeed).toBeGreaterThanOrEqual(0.1);
+      expect(rivers[0].flowSpeed).toBeLessThan(0.2);
     });
   });
 });

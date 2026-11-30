@@ -1,7 +1,7 @@
 // Place furniture objects in an interior room
 // GAME-BUILDINGS-INTERIORS-R003
 
-import { Furniture, Room } from '../types';
+import { Furniture, Room } from '../types.ts';
 
 export interface FurniturePlacement {
   roomId: string;

@@ -1,7 +1,7 @@
 // Reorder the active objective list
 // GAME-HUD-OBJECTIVES-R005
 
-import { Objective } from '../types';
+import { Objective } from '../types.ts';
 
 /**
  * Reorder the active objective list.

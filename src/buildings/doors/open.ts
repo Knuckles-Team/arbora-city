@@ -1,7 +1,7 @@
 // Open a door when the player interacts with it
 // GAME-BUILDINGS-DOORS-R001
 
-import { DoorState } from '../types';
+import { DoorState } from '../types.ts';
 
 export interface OpenOptions {
   playerId?: string;

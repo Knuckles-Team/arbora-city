@@ -1,6 +1,6 @@
 // GAME-MODES-TDM-R004 — Show team scores in real time
 
-import { getTDMMatchState } from './start';
+import { getTDMMatchState } from './start.ts';
 
 export interface TeamScore {
   team: 'red' | 'blue';

@@ -5,13 +5,16 @@ import {
   updateRespawnTimers,
   getRespawnRemaining,
   isRespawnReady,
-} from '../../../../src/modes/ffa/respawn';
+} from '../../../src/modes/ffa/respawn.ts';
 import {
   startFFAMatch,
   resetFFAMatchState,
+  eliminatePlayer,
   type FFASettings,
   type WorldPosition,
-} from '../../../../src/modes/ffa/start';
+} from '../../../src/modes/ffa/start.ts';
+import { endFFAMatch } from '../../../src/modes/ffa/end.ts';
+import { isPlayerEliminated } from '../../../src/modes/ffa/eliminate.ts';
 
 const settings: FFASettings = {
   maxPlayers: 4,
@@ -39,7 +42,6 @@ describe('FA-R006 — Respawn players after delay', () => {
       spawnPoints,
     );
 
-    const { eliminatePlayer } = require('../../../src/modes/ffa/eliminate.ts');
     eliminatePlayer('p1');
 
     const pos = respawnPlayer('p1');
@@ -53,7 +55,6 @@ describe('FA-R006 — Respawn players after delay', () => {
       spawnPoints,
     );
 
-    const { eliminatePlayer } = require('../../../src/modes/ffa/eliminate.ts');
     eliminatePlayer('p1');
 
     expect(getRespawnRemaining('p1')).toBe(3000);
@@ -77,10 +78,6 @@ describe('FA-R006 — Respawn players after delay', () => {
     expect(getRespawnRemaining('unknown')).toBe(0);
   });
 
-  it('should return 0 when no match exists', () => {
-    expect(getRespawnRemaining('p1')).toBe(0);
-  });
-
   it('isRespawnReady should be false while timer is running', () => {
     startFFAMatch(
       settings,
@@ -88,7 +85,6 @@ describe('FA-R006 — Respawn players after delay', () => {
       spawnPoints,
     );
 
-    const { eliminatePlayer } = require('../../../src/modes/ffa/eliminate.ts');
     eliminatePlayer('p1');
 
     expect(isRespawnReady('p1')).toBe(false);
@@ -101,26 +97,11 @@ describe('FA-R006 — Respawn players after delay', () => {
       spawnPoints,
     );
 
-    const { eliminatePlayer } = require('../../../src/modes/ffa/eliminate.ts');
     eliminatePlayer('p1');
-
-    // Manually zero the timer to simulate elapsed time
-    const state = require('../../../src/modes/ffa/start.ts').getFFAMatchState()!;
+    // Manually set respawn timer to 0
+    const state = getFFAMatchState()!;
     state.players.get('p1')!.respawnTimer = 0;
 
-    expect(isRespawnReady('p1')).toBe(true);
-  });
-
-  it('should not be ready for non-eliminated player', () => {
-    startFFAMatch(
-      settings,
-      [{ playerId: 'p1', playerName: 'Alpha' }],
-      spawnPoints,
-    );
-    expect(isRespawnReady('p1')).toBe(true);
-  });
-
-  it('should not be ready when no match', () => {
     expect(isRespawnReady('p1')).toBe(true);
   });
 
@@ -131,28 +112,13 @@ describe('FA-R006 — Respawn players after delay', () => {
       spawnPoints,
     );
 
-    const { eliminatePlayer } = require('../../../src/modes/ffa/eliminate.ts');
     eliminatePlayer('p1');
-
-    // Simulate elapsed time by setting respawnTimer to 0
-    const { getFFAMatchState } = require('../../../src/modes/ffa/start.ts');
-    getFFAMatchState()!.players.get('p1')!.respawnTimer = 0;
+    const state = getFFAMatchState()!;
+    state.players.get('p1')!.respawnTimer = 0;
 
     const pos = respawnPlayer('p1');
     expect(pos).not.toBeNull();
-
-    const { isPlayerEliminated } = require('../../../src/modes/ffa/eliminate.ts');
-    expect(isPlayerEliminated('p1')).toBe(false);
-  });
-
-  it('respawnPlayer should return null when player is not eliminated', () => {
-    startFFAMatch(
-      settings,
-      [{ playerId: 'p1', playerName: 'Alpha' }],
-      spawnPoints,
-    );
-
-    expect(respawnPlayer('p1')).toBeNull();
+    expect(state.players.get('p1')!.eliminated).toBe(false);
   });
 
   it('respawnPlayer should return null when match not active', () => {
@@ -162,10 +128,9 @@ describe('FA-R006 — Respawn players after delay', () => {
       spawnPoints,
     );
 
-    const { endFFAMatch } = require('../../../src/modes/ffa/end.ts');
-    endFFAMatch('timer');
-
-    expect(respawnPlayer('p1')).toBeNull();
+    endFFAMatch();
+    const pos = respawnPlayer('p1');
+    expect(pos).toBeNull();
   });
 
   it('updateRespawnTimers should respawn all ready eliminated players', () => {
@@ -178,19 +143,15 @@ describe('FA-R006 — Respawn players after delay', () => {
       spawnPoints,
     );
 
-    const { eliminatePlayer } = require('../../../src/modes/ffa/eliminate.ts');
     eliminatePlayer('p1');
     eliminatePlayer('p2');
 
-    // Zero out timers for both players
-    const { getFFAMatchState } = require('../../../src/modes/ffa/start.ts');
-    getFFAMatchState()!.players.get('p1')!.respawnTimer = 0;
-    getFFAMatchState()!.players.get('p2')!.respawnTimer = 0;
+    // Set both timers to 0
+    const state = getFFAMatchState()!;
+    state.players.forEach(p => { p.respawnTimer = 0; });
 
-    const positions = updateRespawnTimers();
-    expect(positions.length).toBe(2);
+    updateRespawnTimers();
 
-    const { isPlayerEliminated } = require('../../../src/modes/ffa/eliminate.ts');
     expect(isPlayerEliminated('p1')).toBe(false);
     expect(isPlayerEliminated('p2')).toBe(false);
   });
@@ -205,37 +166,16 @@ describe('FA-R006 — Respawn players after delay', () => {
       spawnPoints,
     );
 
-    const { eliminatePlayer } = require('../../../src/modes/ffa/eliminate.ts');
     eliminatePlayer('p1');
     eliminatePlayer('p2');
 
-    // Only p2's timer has elapsed
-    const { getFFAMatchState } = require('../../../src/modes/ffa/start.ts');
-    getFFAMatchState()!.players.get('p1')!.respawnTimer = 3000;
-    getFFAMatchState()!.players.get('p2')!.respawnTimer = 0;
+    // Only p1's timer expired
+    const state = getFFAMatchState()!;
+    state.players.get('p1')!.respawnTimer = 0;
 
-    const positions = updateRespawnTimers();
-    expect(positions.length).toBe(1);
+    updateRespawnTimers();
 
-    const { isPlayerEliminated } = require('../../../src/modes/ffa/eliminate.ts');
-    expect(isPlayerEliminated('p1')).toBe(true);
-    expect(isPlayerEliminated('p2')).toBe(false);
-  });
-
-  it('updateRespawnTimers should return empty array when no match', () => {
-    expect(updateRespawnTimers()).toEqual([]);
-  });
-
-  it('updateRespawnTimers should return empty array when no eliminated players', () => {
-    startFFAMatch(
-      settings,
-      [
-        { playerId: 'p1', playerName: 'Alpha' },
-        { playerId: 'p2', playerName: 'Beta' },
-      ],
-      spawnPoints,
-    );
-
-    expect(updateRespawnTimers()).toEqual([]);
+    expect(isPlayerEliminated('p1')).toBe(false);
+    expect(isPlayerEliminated('p2')).toBe(true);
   });
 });

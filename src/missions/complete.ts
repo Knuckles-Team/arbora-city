@@ -1,8 +1,8 @@
 // GAME-MISSIONS-R004 — Complete a mission when all objectives are satisfied
 
-import { getMission } from './create';
-import { getAcceptedRecord, getAcceptedMission } from './accept';
-import { areAllObjectivesComplete } from './track';
+import { getMission } from './create.ts';
+import { getAcceptedRecord, getAcceptedMission } from './accept.ts';
+import { areAllObjectivesComplete } from './track.ts';
 
 export interface MissionCompletion {
   missionId: string;

@@ -6,16 +6,16 @@ export {
   createChatDisplayState,
   ChatDisplayState,
   ChatDisplayOptions,
-} from './display';
-export { acceptChatInput, submitChatInput, InputOptions } from './input';
-export { sendChatMessage, sendAndDisplay, SendOptions } from './send';
-export { switchChatChannel, getCurrentChannel, ChannelOptions } from './channel';
+} from './display.ts';
+export { acceptChatInput, submitChatInput, InputOptions } from './input.ts';
+export { sendChatMessage, sendAndDisplay, SendOptions } from './send.ts';
+export { switchChatChannel, getCurrentChannel, ChannelOptions } from './channel.ts';
 export {
   storeChatMessage,
   getChatHistoryPage,
   searchChatHistory,
   ChatHistory,
-} from './history';
-export { filterChatMessages, isMessageFiltered, FilterOptions } from './filter';
-export { showSenderName, formatMessageWithSender, NameOptions } from './name';
-export { autoScrollChat, scrollToMessage, ScrollOptions } from './scroll';
+} from './history.ts';
+export { filterChatMessages, isMessageFiltered, FilterOptions } from './filter.ts';
+export { showSenderName, formatMessageWithSender, NameOptions } from './name.ts';
+export { autoScrollChat, scrollToMessage, ScrollOptions } from './scroll.ts';

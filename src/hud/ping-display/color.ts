@@ -1,7 +1,7 @@
 // Color code the ping indicator by quality
 // GAME-HUD-PING-DISPLAY-R002
 
-import { PingDisplayState, PingQuality, Color } from '../types';
+import { PingDisplayState, PingQuality, Color } from '../types.ts';
 
 /**
  * Color code the ping indicator by quality.

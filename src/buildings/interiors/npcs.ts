@@ -1,7 +1,7 @@
 // Spawn NPCs inside buildings
 // GAME-BUILDINGS-INTERIORS-R007
 
-import { Room } from '../types';
+import { Room } from '../types.ts';
 
 export interface NpcSpawnConfig {
   npcType: string;

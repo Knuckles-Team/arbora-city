@@ -1,7 +1,7 @@
 // Fade a kill feed entry over time
 // GAME-HUD-KILLFEED-R003
 
-import { KillfeedEntry } from '../types';
+import { KillfeedEntry } from '../types.ts';
 
 export interface FadeOptions {
   fadeDurationMs: number;

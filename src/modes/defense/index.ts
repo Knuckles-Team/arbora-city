@@ -9,7 +9,7 @@ export {
   type DefenseBase,
   type DefenseSettings,
   type DefenseMatchState,
-} from './start';
+} from './start.ts';
 
 export {
   defineBase,
@@ -17,7 +17,7 @@ export {
   getBaseRadius,
   getBaseMaxHealth,
   isInsideBase,
-} from './base';
+} from './base.ts';
 
 export {
   spawnWave,
@@ -30,7 +30,7 @@ export {
   clearWaves,
   type EnemySpawn,
   type EnemyWave,
-} from './wave';
+} from './wave.ts';
 
 export {
   deployTurret,
@@ -41,7 +41,7 @@ export {
   damageTurret,
   clearTurrets,
   type DeployedTurret,
-} from './turret';
+} from './turret.ts';
 
 export {
   damageBase,
@@ -51,7 +51,7 @@ export {
   repairBase,
   getBaseState,
   resetBaseHealth,
-} from './health';
+} from './health.ts';
 
 export {
   endDefenseMatch,
@@ -62,4 +62,4 @@ export {
   getWavesSurvived,
   resetEndState,
   type DefenseEndState,
-} from './end';
+} from './end.ts';

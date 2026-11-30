@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-FOG-R002 — Fog density setting
 
-import { getFogTypeController } from './type';
+import { getFogTypeController } from './type.ts';
 
 /**
  * Set the fog density. Must be in range [0, 1].

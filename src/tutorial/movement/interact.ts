@@ -1,7 +1,7 @@
 // GAME-TUTORIAL-MOVEMENT-R006 — Teach interaction with E key
 
-import { TutorialStep } from '../core/start';
-import { defineStep } from '../flow/define';
+import { TutorialStep } from '../core/start.ts';
+import { defineStep } from '../flow/define.ts';
 
 /**
  * Teach interaction.

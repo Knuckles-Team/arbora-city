@@ -6,14 +6,14 @@ export {
   getNotificationType,
   getNotificationTypes,
   ClassificationOptions,
-} from './classify';
+} from './classify.ts';
 export {
   getNotificationIcon,
   assignNotificationIcon,
   getTypeEmoji,
-} from './icon';
+} from './icon.ts';
 export {
   sortNotificationsByPriority,
   getPriorityValue,
   filterByPriority,
-} from './priority';
+} from './priority.ts';

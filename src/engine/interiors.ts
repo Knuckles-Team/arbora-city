@@ -15,7 +15,7 @@
 // Type imports
 // ---------------------------------------------------------------------------
 
-import { BUILDING_POS } from './core/layout';
+import { BUILDING_POS } from './core/layout.ts';
 
 /** The building an interior is generated for. */
 export interface Building {

@@ -1,7 +1,7 @@
 // Show an arrow indicating damage direction
 // GAME-HUD-DAMAGE-INDICATOR-R002
 
-import { DamageIndicatorState, DamageDirection } from '../types';
+import { DamageIndicatorState, DamageDirection } from '../types.ts';
 
 export interface DirectionOptions {
   angle: number; // angle from player to damage source in degrees

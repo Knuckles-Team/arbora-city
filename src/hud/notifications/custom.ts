@@ -1,7 +1,7 @@
 // Allow custom text for notifications
 // GAME-HUD-NOTIFICATIONS-R006
 
-import { Notification } from '../types';
+import { Notification } from '../types.ts';
 
 export interface CustomTextOptions {
   text: string;

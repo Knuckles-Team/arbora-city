@@ -6,19 +6,19 @@ export {
   getVisibleNotifications,
   isNotificationVisible,
   ShowOptions,
-} from './show';
+} from './show.ts';
 export {
   dismissNotification,
   dismissAll,
   dismissByIndex,
   canDismiss,
-} from './dismiss';
+} from './dismiss.ts';
 export {
   autoDismissNotifications,
   cleanupDismissed,
   getRemainingTime,
   AutoDismissOptions,
-} from './autodismiss';
+} from './autodismiss.ts';
 export {
   queueNotification,
   peekNextNotification,
@@ -26,16 +26,16 @@ export {
   isQueueEmpty,
   getQueueSize,
   QueueOptions,
-} from './queue';
+} from './queue.ts';
 export {
   insertPriorityNotification,
   promoteNotification,
   getPriorityLevel,
   PriorityOptions,
-} from './priority';
+} from './priority.ts';
 export {
   setNotificationText,
   createCustomNotification,
   truncateText,
   CustomTextOptions,
-} from './custom';
+} from './custom.ts';

@@ -2,8 +2,8 @@
 // spec: GAME-SCALE-ARCHITECTURE-R005
 // Cross-shard handling — handles a player moving between server shards.
 
-import type { PlayerId, ShardId, ServerId, Mesh, PlayerStatus, HumanPlayerState } from '../types';
-import { StateSync } from './sync';
+import type { PlayerId, ShardId, ServerId, Mesh, PlayerStatus, HumanPlayerState } from '../types.ts';
+import { StateSync } from './sync.ts';
 
 export interface CrossShardTransfer {
   playerId: PlayerId;

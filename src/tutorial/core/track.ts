@@ -1,6 +1,6 @@
 // GAME-TUTORIAL-CORE-R006 — Track which tutorial step the player is on
 
-import { getTutorialState } from './start';
+import { getTutorialState } from './start.ts';
 
 /**
  * Track tutorial progress.

@@ -1,7 +1,7 @@
 // GAME-TUTORIAL-CORE — All tutorial subsystems public API
 // GAME-TUTORIAL-CORE-R001
 
-export * from './core';
-export * from './flow';
-export * from './movement';
-export * from './skip';
+export * from './core.ts';
+export * from './flow.ts';
+export * from './movement.ts';
+export * from './skip.ts';

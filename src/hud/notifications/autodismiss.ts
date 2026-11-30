@@ -1,7 +1,7 @@
 // Auto-dismiss a notification after a timeout
 // GAME-HUD-NOTIFICATIONS-R003
 
-import { Notification } from '../types';
+import { Notification } from '../types.ts';
 
 export interface AutoDismissOptions {
   currentTime: number;

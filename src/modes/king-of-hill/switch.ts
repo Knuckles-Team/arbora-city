@@ -1,6 +1,6 @@
 // GAME-MODES-KING-OF-HILL-R006 — Move the active hill after capture
 
-import { getHills, KOTHill } from './hill';
+import { getHills, KOTHill } from './hill.ts';
 
 /**
  * Switch hills after capture.

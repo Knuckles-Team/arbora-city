@@ -1,7 +1,7 @@
 // Order notifications by type priority
 // GAME-HUD-NOTIFICATION-TYPES-R003
 
-import { NotificationType, Notification } from '../types';
+import { NotificationType, Notification } from '../types.ts';
 
 /**
  * Order notifications by type priority.

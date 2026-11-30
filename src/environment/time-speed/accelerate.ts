@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-TIME-SPEED-R003 — Accelerated time mode
 
-import { getTimeSpeedController } from './speed';
+import { getTimeSpeedController } from './speed.ts';
 
 /**
  * Accelerated time state.

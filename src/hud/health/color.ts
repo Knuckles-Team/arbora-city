@@ -1,7 +1,7 @@
 // Change health bar color based on health percentage
 // GAME-HUD-HEALTH-R003
 
-import { HealthBarState, Color } from '../types';
+import { HealthBarState, Color } from '../types.ts';
 
 export interface ColorChangeOptions {
   healthPercentage: number;

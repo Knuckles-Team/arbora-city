@@ -1,8 +1,8 @@
 // Send a chat message to all players or channel
 // GAME-HUD-CHAT-R003
 
-import { ChatMessage, ChatChannel } from '../types';
-import { ChatDisplayState } from './display';
+import { ChatMessage, ChatChannel } from '../types.ts';
+import { ChatDisplayState } from './display.ts';
 
 export interface SendOptions {
   sender: string;

@@ -6,13 +6,13 @@ export {
   getDefinedSteps,
   getStep,
   clearSteps,
-} from './define';
+} from './define.ts';
 
 export {
   progressStep,
   progressTo,
   canProgress,
-} from './progress';
+} from './progress.ts';
 
 export {
   registerBranch,
@@ -22,4 +22,4 @@ export {
   getAllBranches,
   clearAllBranches,
   type Branch,
-} from './branch';
+} from './branch.ts';

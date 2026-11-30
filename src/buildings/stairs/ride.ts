@@ -1,7 +1,7 @@
 // Allow the player to ride an elevator between floors
 // GAME-BUILDINGS-STAIRS-R004
 
-import { Elevator, Vector3 } from '../types';
+import { Elevator, Vector3 } from '../types.ts';
 
 export interface ElevatorRideResult {
   success: boolean;

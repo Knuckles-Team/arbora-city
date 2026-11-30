@@ -1,7 +1,7 @@
 // Change crosshair visual style
 // GAME-HUD-CROSSHAIR-R002
 
-import { CrosshairState, CrosshairStyle } from '../types';
+import { CrosshairState, CrosshairStyle } from '../types.ts';
 
 export interface StyleChangeOptions {
   style: CrosshairStyle;

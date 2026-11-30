@@ -3,7 +3,7 @@
 // spec: GAME-SCALE-ARCHITECTURE-R007
 // AI distribution — distributes AI player simulation across server shards.
 
-import type { AiPlayerId, ShardId, AiPlayerState, AiRole } from '../types';
+import type { AiPlayerId, ShardId, AiPlayerState, AiRole } from '../types.ts';
 
 export interface AiDistributionResult {
   aiPlayerId: AiPlayerId;

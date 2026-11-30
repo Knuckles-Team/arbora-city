@@ -5,27 +5,27 @@ export {
   renderCrosshair,
   createCrosshairState,
   CrosshairRenderOptions,
-} from './render';
+} from './render.ts';
 export {
   setCrosshairStyle,
   getAvailableStyles,
   isValidStyle,
   StyleChangeOptions,
-} from './style';
+} from './style.ts';
 export {
   setCrosshairGap,
   getCrosshairGap,
   increaseGap,
   decreaseGap,
   GapOptions,
-} from './gap';
+} from './gap.ts';
 export {
   hideCrosshair,
   showCrosshair,
   toggleCrosshairVisibility,
-} from './hide';
+} from './hide.ts';
 export {
   adjustCrosshairOnMovement,
   isCrosshairWide,
   MovementOptions,
-} from './move';
+} from './move.ts';

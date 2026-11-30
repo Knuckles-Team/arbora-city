@@ -17,7 +17,7 @@
  * baseline rather than growing monotonically.
  */
 
-import { bus } from './core/events';
+import { bus } from './core/events.ts';
 
 // ---- Public types ------------------------------------------------------------
 

@@ -1,6 +1,6 @@
 // GAME-MODES-CTF-R004 — Track a player carrying a flag and limit their movement
 
-import { getCTFMatchState } from './start';
+import { getCTFMatchState } from './start.ts';
 
 export interface FlagCarryState {
   playerId: string;

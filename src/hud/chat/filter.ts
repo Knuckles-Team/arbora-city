@@ -1,7 +1,7 @@
 // Filter chat messages based on content
 // GAME-HUD-CHAT-R006
 
-import { ChatMessage, ChatChannel } from '../types';
+import { ChatMessage, ChatChannel } from '../types.ts';
 
 export interface FilterOptions {
   keyword?: string;

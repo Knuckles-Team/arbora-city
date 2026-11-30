@@ -1,7 +1,7 @@
 // Filter minimap entities by type
 // GAME-HUD-MINIMAP-ENTITIES-R004
 
-import { MinimapEntity, EntityType } from '../../types';
+import { MinimapEntity, EntityType } from '../../types.ts';
 
 export interface FilterOptions {
   types?: EntityType[];

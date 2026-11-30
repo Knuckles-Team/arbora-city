@@ -1,7 +1,7 @@
 // GAME-ENVIRONMENT-DEBRIS-R001 — Debris type definitions
 
-import { DebrisType, DebrisInstance } from '../types';
-import type { Position3 } from '../types';
+import { DebrisType, DebrisInstance } from '../types.ts';
+import type { Position3 } from '../types.ts';
 
 /**
  * Configuration for a debris type definition.

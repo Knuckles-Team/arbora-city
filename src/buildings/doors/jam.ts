@@ -1,7 +1,7 @@
 // Jam a door so it cannot be opened
 // GAME-BUILDINGS-DOORS-R005
 
-import { DoorState } from '../types';
+import { DoorState } from '../types.ts';
 
 /**
  * Jam a door so it cannot be opened.

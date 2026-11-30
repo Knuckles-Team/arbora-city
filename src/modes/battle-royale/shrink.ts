@@ -1,7 +1,7 @@
 // GAME-MODES-BATTLE-ROYALE-R003 — Shrink the safe zone over time
 
 import { WorldPosition } from '../../types/mode.js';
-import { getBRMatchState, BRZone } from './start';
+import { getBRMatchState, BRZone } from './start.ts';
 
 interface ShrinkState {
   scheduled: boolean;

@@ -1,7 +1,7 @@
 // Show objective type icon
 // GAME-HUD-OBJECTIVES-R003
 
-import { Objective } from '../types';
+import { Objective } from '../types.ts';
 
 /**
  * Icon identifiers for objective types.

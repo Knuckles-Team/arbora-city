@@ -1,7 +1,7 @@
 // Display a chat message in the chat window
 // GAME-HUD-CHAT-R001
 
-import { ChatMessage, ChatChannel } from '../types';
+import { ChatMessage, ChatChannel } from '../types.ts';
 
 export interface ChatDisplayOptions {
   maxHeight: number;

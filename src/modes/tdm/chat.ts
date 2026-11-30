@@ -1,6 +1,6 @@
 // GAME-MODES-TDM-R006 — Team-only chat in TDM mode
 
-import { getTDMMatchState } from './start';
+import { getTDMMatchState } from './start.ts';
 
 export interface TeamMessage {
   playerId: string;

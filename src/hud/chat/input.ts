@@ -1,7 +1,7 @@
 // Accept chat input from the keyboard
 // GAME-HUD-CHAT-R002
 
-import { ChatDisplayState } from './display';
+import { ChatDisplayState } from './display.ts';
 
 export interface InputOptions {
   key: string;

@@ -2,8 +2,8 @@
 // spec: GAME-SCALE-ARCHITECTURE-R011
 // Dynamic scaling — adds or removes meshed servers during gameplay.
 
-import type { ServerId, ShardId, Mesh, ServerNode } from '../types';
-import { MeshFailover } from './failover';
+import type { ServerId, ShardId, Mesh, ServerNode } from '../types.ts';
+import { MeshFailover } from './failover.ts';
 
 export interface ScaleEvent {
   event: 'SCALE_UP' | 'SCALE_DOWN';

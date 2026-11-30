@@ -11,7 +11,7 @@
 // spec: GAME-BUILDINGS-DOORS-R001
 // spec: GAME-SIMULATION-R001
 
-import { TileMap } from './tile';
+import { TileMap } from './tile.ts';
 
 /** City simulation state. */
 export interface CityState {

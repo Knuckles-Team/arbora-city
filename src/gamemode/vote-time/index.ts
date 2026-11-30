@@ -9,17 +9,17 @@ export {
   clearVoteState,
   type VoteTimeState,
   type TimeOption,
-} from './initiate';
+} from './initiate.ts';
 
 export {
   getTimeOptions,
   getLeadingOption,
   getVoteProgress,
   type TimeOptionDisplay,
-} from './options';
+} from './options.ts';
 
 export {
   updateTimeLimit,
   getTimeExtension,
   type TimeUpdateResult,
-} from './update';
+} from './update.ts';

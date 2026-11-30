@@ -6,20 +6,20 @@ export {
   isScoreboardVisible,
   createScoreboardState,
   ToggleOptions,
-} from './toggle';
+} from './toggle.ts';
 export {
   updatePlayerStats,
   getPlayerStats,
   getAllPlayerStats,
   StatsOptions,
-} from './stats';
+} from './stats.ts';
 export {
   sortScoreboard,
   getSortColumns,
   SortOptions,
-} from './sort';
+} from './sort.ts';
 export {
   getTeamScores,
   getTeamScore,
   getWinningTeam,
-} from './team';
+} from './team.ts';

@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-CLOCK-R002 — Time progression
 
-import { getClockTickController, ClockConfig } from './tick';
+import { getClockTickController, ClockConfig } from './tick.ts';
 
 /**
  * Progress the game clock by advancing game time.

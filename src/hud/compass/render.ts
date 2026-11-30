@@ -1,7 +1,7 @@
 // Render the compass on the HUD
 // GAME-HUD-COMPASS-R001
 
-import { CompassState, Color } from '../types';
+import { CompassState, Color } from '../types.ts';
 
 export interface CompassRenderOptions {
   width: number;

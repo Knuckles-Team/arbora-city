@@ -9,20 +9,20 @@ export {
   type CTFFlag,
   type CTFPlayerState,
   type CTFMatchState,
-} from './start';
+} from './start.ts';
 
 export {
   getTeamFlag,
   getFlagByBase,
   getAllFlags,
   getFlagBase,
-} from './place';
+} from './place.ts';
 
 export {
   pickupFlag,
   isPlayerCarryingFlag,
   getFlagCarrier,
-} from './pickup';
+} from './pickup.ts';
 
 export {
   getFlagCarryState,
@@ -30,25 +30,25 @@ export {
   getSpeedModifier,
   canPlayerAct,
   type FlagCarryState,
-} from './carry';
+} from './carry.ts';
 
 export {
   dropFlagOnElimination,
   dropFlagAtPosition,
-} from './drop';
+} from './drop.ts';
 
 export {
   scoreFlagReturn,
   getFlagScores,
   hasTeamReachedScoreLimit,
-} from './return';
+} from './return.ts';
 
 export {
   resetFlags,
-} from './reset';
+} from './reset.ts';
 
 export {
   endCTFMatch,
   shouldEndMatch,
   type CTFMatchEndResult,
-} from './end';
+} from './end.ts';

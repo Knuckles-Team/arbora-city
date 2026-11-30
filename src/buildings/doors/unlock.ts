@@ -1,7 +1,7 @@
 // Unlock a locked door
 // GAME-BUILDINGS-DOORS-R004
 
-import { DoorState } from '../types';
+import { DoorState } from '../types.ts';
 
 export interface UnlockOptions {
   keyId?: string;

@@ -4,29 +4,29 @@
 export {
   teachWASD,
   trackMovement,
-} from './wasd';
+} from './wasd.ts';
 
 export {
   teachMouseLook,
   trackLook,
-} from './mouse';
+} from './mouse.ts';
 
 export {
   teachSprint,
   isSprinting,
-} from './sprint';
+} from './sprint.ts';
 
 export {
   teachJump,
   didJump,
-} from './jump-tut';
+} from './jump-tut.ts';
 
 export {
   teachCrouch,
   isCrouching,
-} from './crouch';
+} from './crouch.ts';
 
 export {
   teachInteraction,
   didInteract,
-} from './interact';
+} from './interact.ts';

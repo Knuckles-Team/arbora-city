@@ -1,7 +1,7 @@
 // Render a crosshair on the screen
 // GAME-HUD-CROSSHAIR-R001
 
-import { CrosshairState, Color, Vector2 } from '../types';
+import { CrosshairState, Color, Vector2 } from '../types.ts';
 
 export interface CrosshairRenderOptions {
   position: Vector2;

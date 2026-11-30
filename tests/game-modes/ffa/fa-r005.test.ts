@@ -1,6 +1,6 @@
 // spec: FA-R005
 import { describe, it, expect } from 'vitest';
-import * as mod from '../../../../src/modes/ffa/eliminate';
+import * as mod from '../../../src/modes/ffa/eliminate';
 describe('FA-R005', () => {
   it('exports function eliminatePlayer', () => {
     expect(typeof mod.eliminatePlayer).toBe('function');

@@ -1,7 +1,7 @@
 // Show a notification on the HUD
 // GAME-HUD-NOTIFICATIONS-R001
 
-import { Notification, NotificationPriority } from '../types';
+import { Notification, NotificationPriority } from '../types.ts';
 
 export interface ShowOptions {
   text: string;

@@ -12,7 +12,7 @@ export {
   type WorldPosition,
   type MatchEndResult,
   type FFARankingEntry,
-} from './start';
+} from './start.ts';
 
 export {
   recordKill,
@@ -20,7 +20,7 @@ export {
   getTotalKills,
   getKillCountFromState,
   getKillLeaderboard,
-} from './kills';
+} from './kills.ts';
 
 export {
   recordDeath,
@@ -28,13 +28,13 @@ export {
   getDeathCountFromState,
   getTotalDeaths,
   getKDRatio,
-} from './deaths';
+} from './deaths.ts';
 
 export {
   spawnPlayer,
   spawnAllPlayers,
   getPlayerSpawn,
-} from './spawn';
+} from './spawn.ts';
 
 export {
   eliminatePlayer,
@@ -43,20 +43,20 @@ export {
   getRemainingPlayers,
   isLastManStanding,
   getLastManStanding,
-} from './eliminate';
+} from './eliminate.ts';
 
 export {
   respawnPlayer,
   updateRespawnTimers,
   getRespawnRemaining,
   isRespawnReady,
-} from './respawn';
+} from './respawn.ts';
 
 export {
   endFFAMatch,
   shouldEndOnTimer,
   shouldEndOnElimination,
-} from './end';
+} from './end.ts';
 
 export {
   buildScoreboard,
@@ -64,4 +64,4 @@ export {
   getTopPlayers,
   type ScoreboardEntry,
   type ScoreboardData,
-} from './scoreboard';
+} from './scoreboard.ts';

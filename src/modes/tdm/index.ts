@@ -11,7 +11,7 @@ export {
   type TDMSettings,
   type TDMPlayerState,
   type TDMMatchState,
-} from './start';
+} from './start.ts';
 
 export {
   assignTeam,
@@ -19,7 +19,7 @@ export {
   getTeamPlayers,
   isTeamsBalanced,
   getTeamSizes,
-} from './assign';
+} from './assign.ts';
 
 export {
   recordTeamKill,
@@ -27,7 +27,7 @@ export {
   getKillDifference,
   getTeamTopScorer,
   resetKillCounts,
-} from './kills';
+} from './kills.ts';
 
 export {
   buildTeamScoreboard,
@@ -35,13 +35,13 @@ export {
   hasTeamReachedScoreLimit,
   type TeamScore,
   type TeamScoreboard,
-} from './scores';
+} from './scores.ts';
 
 export {
   spawnPlayerAtTeam,
   getTeamSpawnPoints,
   spawnAllDeadPlayers,
-} from './spawn';
+} from './spawn.ts';
 
 export {
   sendTeamMessage,
@@ -49,14 +49,14 @@ export {
   getRawMessageLog,
   clearChatLog,
   type TeamMessage,
-} from './chat';
+} from './chat.ts';
 
 export {
   endTDMMatch,
   shouldEndMatch,
   getEndReason,
   type TDMMatchEndResult,
-} from './end';
+} from './end.ts';
 
 export {
   buildTDMScoreboard,
@@ -64,4 +64,4 @@ export {
   getTeamRankings,
   type TDMPlayerRanking,
   type TDMScoreboardData,
-} from './scoreboard';
+} from './scoreboard.ts';

@@ -1,29 +1,29 @@
 // Buildings interiors subsystem public API
 // GAME-BUILDINGS-INTERIORS
 
-export { generateRooms, getRoomsForBuilding, countRooms, RoomLayout } from './rooms';
+export { generateRooms, getRoomsForBuilding, countRooms, RoomLayout } from './rooms.ts';
 export {
   navigateBetweenRooms,
   NavigationResult,
   NavigateOptions,
-} from './navigate';
+} from './navigate.ts';
 export {
   placeFurniture,
   removeFurniture,
   countFurniture,
   getFurnitureByType,
   FurniturePlacement,
-} from './furniture';
+} from './furniture.ts';
 export {
   interactWithObject,
   getInteractableObjects,
   InteractionResult,
-} from './interact';
+} from './interact.ts';
 export {
   openInteriorDoor,
   closeInteriorDoor,
   RoomDoorAction,
-} from './doors';
+} from './doors.ts';
 export {
   lightInteriorRoom,
   turnOffLights,
@@ -31,16 +31,16 @@ export {
   dimRoom,
   LightConfig,
   PointLightConfig,
-} from './lighting';
+} from './lighting.ts';
 export {
   spawnInteriorNpc,
   removeInteriorNpc,
   countInteriorNpcs,
   getActiveNpcs,
   NpcSpawnConfig,
-} from './npcs';
+} from './npcs.ts';
 export {
   detectInteriorVisibility,
   VisibilityResult,
   VisibilityOptions,
-} from './visibility';
+} from './visibility.ts';

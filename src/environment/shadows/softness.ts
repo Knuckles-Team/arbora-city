@@ -1,6 +1,6 @@
 // GAME-ENVIRONMENT-SHADOWS-R002 — Shadow softness setting
 
-import { getShadowCastController } from './cast';
+import { getShadowCastController } from './cast.ts';
 
 /**
  * Set the softness for a specific object's shadow.
