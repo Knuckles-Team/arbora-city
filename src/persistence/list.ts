@@ -1,5 +1,5 @@
 // <GAME-PERSISTENCE-R007>-R007
-import type { SaveSlotMetadata } from '../persistence/types.js';
+import type { SaveSlotMetadata } from './types.js';
 
 /**
  * In-memory list of save slots.

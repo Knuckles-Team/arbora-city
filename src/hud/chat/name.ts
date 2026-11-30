@@ -21,7 +21,7 @@ export function showSenderName(
     if (options.format === 'prefix') {
       return `${formatted}${options.separator}${message.text}`;
     }
-    return `${message.text} ${options.separator}${formatted}`;
+    return `${message.text}${options.separator}${formatted}`;
   }
   return message.text;
 }

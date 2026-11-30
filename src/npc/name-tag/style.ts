@@ -20,6 +20,11 @@ export interface CustomizedNameTagStyle {
 }
 
 const customStyles = new Map<NpcId, CustomizedNameTagStyle>();
+
+export function clearAllCustomStyles(): void {
+  customStyles.clear();
+}
+
 const factionColors: Record<string, string> = {
   guard: '#4a90d9',
   civilian: '#7cb342',
@@ -82,4 +87,11 @@ export function applyStyle(
     color,
     factionLabel: custom?.showFaction ? `[${factionId || 'unknown'}]` : undefined,
   };
+}
+
+/**
+ * Clear all name tag style data (for testing).
+ */
+export function clearAllNameTagStyles(): void {
+  customStyles.clear();
 }

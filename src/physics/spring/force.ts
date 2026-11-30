@@ -43,10 +43,10 @@ export function calculateSpringForce(
   const dampedFy = -spring.damping * (dy / safeLength) * velocityAlongSpring;
   const dampedFz = -spring.damping * (dz / safeLength) * velocityAlongSpring;
 
-  // Total force
-  const totalFx = fx + dampedFx;
-  const totalFy = fy + dampedFy;
-  const totalFz = fz + dampedFz;
+  // Total force — normalize -0 to +0 to avoid Object.is comparison failures
+  const totalFx = fx + dampedFx || 0;
+  const totalFy = fy + dampedFy || 0;
+  const totalFz = fz + dampedFz || 0;
   const magnitude = Math.sqrt(totalFx * totalFx + totalFy * totalFy + totalFz * totalFz);
 
   spring.force = { x: totalFx, y: totalFy, z: totalFz };

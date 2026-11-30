@@ -2,7 +2,7 @@
 // GAME-ECONOMY-MARKET-R005
 // Track price history. The game tracks historical prices for an item.
 
-import { getMarketState } from './supply.js';
+import { getMarketState } from './price.js';
 
 export interface PriceRecord {
   price: number;

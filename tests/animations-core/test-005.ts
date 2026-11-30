@@ -12,7 +12,7 @@ import {
   tickLayers,
   clearLayers,
   setLayerActive,
-} from '../../src/animations/core/index.js';
+} from '../../src/animations/core/index.ts';
 
 describe('T-1005: addLayer', () => {
   it('should add a layer to a character', () => {

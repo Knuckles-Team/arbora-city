@@ -1,6 +1,6 @@
 // GAME-MODES-BATTLE-ROYALE-R004 — Damage players outside the safe zone
 
-import { WorldPosition } from '../../types/mode';
+import { WorldPosition } from '../../types/mode.js';
 import { isInsideZone } from './zone';
 
 interface PlayerDamageState {

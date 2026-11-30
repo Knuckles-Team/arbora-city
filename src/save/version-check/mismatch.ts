@@ -1,5 +1,5 @@
 // <GAME-SAVE-VERSION-CHECK-R002>-R002
-import type { SaveSlotId, VersionCheckResult, SaveSlotMetadata } from '../persistence/types.js';
+import type { SaveSlotId, VersionCheckResult, SaveSlotMetadata } from '../../persistence/types.js';
 import { detectSaveVersion, detectVersionFromData } from './detect.js';
 import { upgradeSaveVersion } from './upgrade.js';
 

@@ -1,7 +1,7 @@
 // GAME-VEHICLES-BOATS-R003
 // Exit a boat vehicle.
 
-import type { BoatState, InteractionResult, Vec3 } from '../../types.js';
+import type { BoatState, InteractionResult, Vec3 } from '../types.ts';
 
 /** Boat exit system. */
 export class BoatExitSystem {

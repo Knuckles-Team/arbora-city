@@ -10,7 +10,7 @@ import {
   AnimationState,
   getAnimationState,
   clearAllStates,
-} from '../../src/animations/core/index.js';
+} from '../../src/animations/core/index.ts';
 
 describe('T-1003: startBlend', () => {
   it('should start a blend between animations', () => {

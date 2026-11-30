@@ -5,7 +5,7 @@
 // <SPEC-ID>R005
 // Vehicle lights system — headlights, taillights, brake, indicators, toggle.
 
-import type { VehicleLights, VehicleLightSystem } from '../interfaces.js';
+import type { VehicleLights, VehicleLightSystem } from './interfaces.js';
 
 /**
  * Vehicle lights system implementation.

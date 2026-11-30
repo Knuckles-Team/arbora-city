@@ -4,7 +4,7 @@
 // <SPEC-ID>R004
 // Vehicle doors system — open, close, state, collision.
 
-import type { DoorState as DoorStateInterface, InteractionResult } from '../interfaces.js';
+import type { DoorState as DoorStateInterface, InteractionResult } from './interfaces.js';
 
 /**
  * Vehicle doors system implementation.

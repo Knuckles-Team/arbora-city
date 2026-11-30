@@ -1,6 +1,6 @@
 // GAME-MODES-ARENA-R006 — End arena match after timer or kill limit
 
-import { MatchResult } from '../../types/mode';
+import { MatchResult } from '../../types/mode.js';
 
 export interface ArenaMatchConfig {
   timeLimitMs: number;

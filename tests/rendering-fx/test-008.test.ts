@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-FX-R008
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { getEffectFlags, setAllEffects, EffectFlags } from '../../src/rendering/fx/index.js';
+import { getEffectFlags, setAllEffects, EffectFlags } from '../../src/rendering/fx/index.ts';
 
 describe('GAME-RENDERING-FX-R008 — Effect toggling', () => {
   beforeEach(() => {

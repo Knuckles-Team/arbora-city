@@ -26,3 +26,12 @@ export function createWallet(playerId: string, initialBalance: number = 0): Wall
 export function getWallet(playerId: string): Wallet | undefined {
   return wallets.get(playerId);
 }
+
+// Re-export related functions so tests can import everything from create.js
+export { queryBalance, queryWallet } from './query.js';
+export { addMoney } from './add.js';
+export { removeMoney } from './remove.js';
+export { transferMoney } from './transfer.js';
+export { spendMoney } from './spend.js';
+export { earnMoney } from './earn.js';
+export { recordTransaction, getTransactionHistory, getRecentTransactions } from './history.js';

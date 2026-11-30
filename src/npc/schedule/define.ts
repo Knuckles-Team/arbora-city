@@ -61,3 +61,10 @@ export function addEntry(npcId: NpcId, entry: ScheduleEntry): void {
 export function clearSchedule(npcId: NpcId): boolean {
   return schedules.delete(npcId);
 }
+
+/**
+ * Clear all schedules (for testing isolation).
+ */
+export function clearAllSchedules(): void {
+  schedules.clear();
+}

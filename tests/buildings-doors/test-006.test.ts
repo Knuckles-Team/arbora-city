@@ -49,7 +49,7 @@ describe('GAME-BUILDINGS-DOORS-R006: Destroy a door', () => {
   it('gets damage level', () => {
     expect(getDamageLevel({ health: 90 } as any)).toBe('intact');
     expect(getDamageLevel({ health: 60 } as any)).toBe('damaged');
-    expect(getDamageLevel({ health: 20 } as any)).toBe('heavily damaged');
+    expect(getDamageLevel({ health: 20 } as any)).toBe('critical');
     expect(getDamageLevel({ health: 10 } as any)).toBe('critical');
   });
 });

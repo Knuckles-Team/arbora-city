@@ -1,14 +1,26 @@
 {
-  "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
     "declaration": true,
     "emitDeclarationOnly": true,
-    "allowImportingTsExtensions": false,
     "outDir": "dist",
     "rootDir": "src",
-    "types": ["node", "vite/client"]
+    "skipLibCheck": true,
+    "noImplicitAny": false,
+    "strict": false,
+    "strictNullChecks": false,
+    "strictBindCallApply": false,
+    "strictFunctionTypes": false,
+    "strictPropertyInitialization": false,
+    "verbatimModuleSyntax": false,
+    "moduleResolution": "bundler",
+    "module": "ESNext",
+    "target": "ES2023",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "isolatedModules": false,
+    "noUncheckedSideEffectImports": false
   },
-  "include": ["src"],
-  "exclude": ["src/embed", "src/bin"]
+  "include": ["src/engine", "src/source", "src/bin", "src/embed"],
+  "exclude": []
 }

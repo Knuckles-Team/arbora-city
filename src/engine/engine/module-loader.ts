@@ -1,7 +1,7 @@
 // GAME-PLATFORM-R001 — Dynamic import wrapper for engine modules
 // GAME-PLATFORM-R001.1 — Timeout handling
 
-import type { ModuleInitFn, GameError } from '../types/index.js';
+import type { ModuleInitFn, GameError } from '../../types/index.js';
 
 /**
  * Load a module with a timeout. Returns the init function or an error if it times out.

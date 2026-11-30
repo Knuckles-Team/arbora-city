@@ -74,3 +74,11 @@ export function allSleeping(): NpcId[] {
     .filter(s => s.sleeping)
     .map(s => s.npcId);
 }
+
+/**
+ * Clear all sleep states (for testing isolation).
+ */
+export function clearAllSleepStates(): void {
+  sleepStates.clear();
+  sleepIdCounter = 0;
+}

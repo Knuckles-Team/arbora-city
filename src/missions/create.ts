@@ -1,6 +1,6 @@
 // GAME-MISSIONS-R001 — Create a mission with objectives and rewards
 
-import type { WorldPosition } from '../types/mode';
+import type { WorldPosition } from '../types/mode.js';
 
 export interface MissionObjective {
   id: string;

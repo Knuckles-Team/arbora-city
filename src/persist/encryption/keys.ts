@@ -1,5 +1,5 @@
 // <GAME-PERSISTENCE-ENCRYPTION-R003>-R003
-import type { EncryptionKey } from '../persistence/types.js';
+import type { EncryptionKey } from '../../persistence/types.js';
 
 /**
  * In-memory key store.

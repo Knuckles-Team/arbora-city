@@ -29,12 +29,12 @@ export function transferAuctionMoney(
   seller: PlayerWallet,
   auction: Auction,
 ): TransferResult {
-  if (auction.status !== 'completed') {
-    return { success: false, reason: 'Auction not completed' };
-  }
-
   if (!auction.highestBidder) {
     return { success: false, reason: 'No winner' };
+  }
+
+  if (auction.status !== 'completed') {
+    return { success: false, reason: 'Auction not completed' };
   }
 
   if (auction.highestBidder !== winner.playerId) {

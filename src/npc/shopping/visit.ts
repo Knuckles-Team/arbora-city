@@ -81,3 +81,12 @@ export function completeVisit(sessionId: string): boolean {
 export function abortVisit(sessionId: string): boolean {
   return activeVisits.delete(sessionId);
 }
+
+/**
+ * Clear all visit data (for testing).
+ */
+export function clearShoppingVisits(): void {
+  activeVisits.clear();
+  activeSessions.clear();
+  visitIdCounter = 0;
+}

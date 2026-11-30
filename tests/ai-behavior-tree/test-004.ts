@@ -2,8 +2,8 @@
 // T-1004: Sequence nodes — All nodes run
 
 import { describe, it, expect } from 'vitest';
-import { runSequence } from '../../src/ai/behavior-tree/sequence.js';
-import type { BehaviorNode } from '../../src/ai/behavior-tree/define.js';
+import { runSequence } from '../../src/ai/behavior-tree/sequence.ts';
+import type { BehaviorNode } from '../../src/ai/behavior-tree/define.ts';
 
 describe('T-1004: runSequence', () => {
   it('should return success when all succeed', () => {

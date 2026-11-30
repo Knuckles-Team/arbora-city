@@ -3,7 +3,7 @@
 // <SPEC-ID>R003
 // Vehicle flip system — detect, recover, damage.
 
-import type { FlipState as FlipStateInterface } from '../interfaces.js';
+import type { FlipState as FlipStateInterface } from './interfaces.js';
 
 /**
  * Vehicle flip system implementation.

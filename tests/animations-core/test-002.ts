@@ -9,7 +9,7 @@ import {
   AnimationState,
   getAnimationState,
   clearAllStates,
-} from '../../src/animations/core/index.js';
+} from '../../src/animations/core/index.ts';
 
 describe('T-1002: stopAnimation', () => {
   it('should stop a playing animation', () => {

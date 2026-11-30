@@ -8,10 +8,11 @@
 // GAME-WEATHER-PRECIPITATION-R008 — Particle collision detection with the world
 
 /** Precipitation particle type. */
-export enum PrecipitationType {
-  Rain = 'rain',
-  Snow = 'snow',
-}
+export const PrecipitationType = {
+  Rain: 'rain' as const,
+  Snow: 'snow' as const,
+} as const;
+export type PrecipitationType = typeof PrecipitationType[keyof typeof PrecipitationType];
 
 /** A single precipitation particle. */
 export interface Particle {
@@ -85,10 +86,8 @@ export class PrecipitationManager {
   private maxParticles = 50000;
 
   private rainRate = 50; // particles per tick
-  private snowRate = 20;
   private gravity = 0.5;
   private windX = 0;
-  private windY = 0.1;
 
   /**
    * Generate rain particles across the game world.
@@ -270,7 +269,6 @@ export class PrecipitationManager {
    */
   detectCollisions(): number {
     let collisions = 0;
-    const before = this.particles.length;
 
     for (const particle of this.particles) {
       if (!particle.active) continue;

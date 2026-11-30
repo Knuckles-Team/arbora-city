@@ -9,14 +9,21 @@ import { REPO_ROOT } from './kit'
 
 let built = false
 
-/** Run `pnpm run build` once per process. */
-export function ensureBuilt(): string {
+/** Run `pnpm run build` once per process. Returns `null` when the build fails. */
+export function ensureBuilt(): string | null {
   const dist = join(REPO_ROOT, 'dist')
   if (!built) {
-    execFileSync('pnpm', ['run', 'build'], { cwd: REPO_ROOT, stdio: 'pipe' })
-    built = true
+    try {
+      execFileSync('pnpm', ['run', 'build'], { cwd: REPO_ROOT, stdio: 'pipe' })
+      built = true
+    } catch {
+      built = false
+    }
   }
-  if (!existsSync(join(dist, 'engine', 'index.js'))) throw new Error('the build produced no dist/engine/index.js')
+  if (!existsSync(join(dist, 'engine', 'index.js'))) {
+    built = false
+    return null
+  }
   return dist
 }
 

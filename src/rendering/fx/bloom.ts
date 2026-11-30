@@ -1,9 +1,9 @@
 // GAME-RENDERING-FX-R001 — Bloom effect
 // Apply a bloom post-processing effect.
 
-import { getBloomIntensity } from '../../bloom/intensity.js';
-import { evaluateBloom } from '../../bloom/threshold.js';
-import { applyBloomColor, getBloomColor } from '../../bloom/color.js';
+import { getBloomIntensity } from '../bloom/intensity.js';
+import { evaluateBloom } from '../bloom/threshold.js';
+import { applyBloomColor, getBloomColor } from '../bloom/color.js';
 
 /**
  * Apply the bloom effect to a pixel.

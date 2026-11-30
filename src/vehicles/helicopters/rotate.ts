@@ -1,7 +1,7 @@
 // GAME-VEHICLES-HELI-R005
 // Rotate a helicopter based on input.
 
-import type { HelicopterState, Rotation } from '../../types.js';
+import type { HelicopterState, Rotation } from '../types.ts';
 
 /** Maximum rotation rate for helicopter yaw. */
 const MAX_YAW_RATE = Math.PI / 2;

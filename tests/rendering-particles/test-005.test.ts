@@ -2,9 +2,9 @@
 // Test for GAME-RENDERING-PARTICLES-R005
 
 import { describe, it, expect } from 'vitest';
-import { defineParticleType } from '../../src/rendering/particles/define.js';
-import { ParticlePool } from '../../src/rendering/particles/spawn.js';
-import { destroyDeadParticles, destroyParticle, destroyAllParticles, setDestructionStrategy, DestructionStrategy } from '../../src/rendering/particles/destroy.js';
+import { defineParticleType } from '../../src/rendering/particles/define.ts';
+import { ParticlePool } from '../../src/rendering/particles/spawn.ts';
+import { destroyDeadParticles, destroyParticle, destroyAllParticles, setDestructionStrategy, DestructionStrategy } from '../../src/rendering/particles/destroy.ts';
 
 describe('GAME-RENDERING-PARTICLES-R005 — Particle destruction', () => {
   it('should destroy dead particles', () => {

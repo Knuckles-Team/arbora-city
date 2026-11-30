@@ -2,7 +2,7 @@
 // T-1003: Play jump animation when the character jumps
 
 import { describe, it, expect } from 'vitest';
-import { playJump, isJumping, cancelJump } from '../../src/animations/character/jump.js';
+import { playJump, isJumping, cancelJump } from '../../src/animations/character/jump.ts';
 
 describe('T-1003: playJump', () => {
   it('should play jump animation', () => {

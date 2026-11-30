@@ -33,6 +33,8 @@ export interface ThunderSound {
   volume: number;
   /** Whether the sound should play. */
   playing: boolean;
+  /** Whether the sound has been played. */
+  active: boolean;
 }
 
 /** Sky flash effect. */
@@ -116,6 +118,7 @@ export class LightningManager {
       id: this.nextId++,
       strikeId,
       delay,
+      active: false,
       remaining: delay,
       volume: Math.max(0.1, 1 - distance / 100),
       playing: false,
@@ -145,7 +148,7 @@ export class LightningManager {
    * Ignite fire at lightning strike location.
    * Returns true if ignition was successful.
    */
-  igniteFire(x: number, y: number): boolean {
+  igniteFire(_x: number, _y: number): boolean {
     // Fire ignition is handled by the fire hazard system
     // This just signals that fire should start here
     return true;

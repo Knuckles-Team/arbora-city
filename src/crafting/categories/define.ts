@@ -81,6 +81,13 @@ export function findCategoryByName(name: string): Category | null {
   return null;
 }
 
+/**
+ * Check if a category exists by ID.
+ */
+export function hasCategory(id: CategoryId): boolean {
+  return categories.has(id);
+}
+
 // Predefined default categories
 categories.set('combat', {
   id: 'combat',

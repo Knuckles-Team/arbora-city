@@ -1,5 +1,5 @@
 // <GAME-SAVE-AUTOBACKUP-R003>-R003
-import type { SaveSlotId, BackupRecord } from '../persistence/types.js';
+import type { SaveSlotId, BackupRecord } from '../../persistence/types.js';
 import { countBackups, getAutoBackups } from './create.js';
 import { getMaxBackups, getSchedule } from './schedule.js';
 

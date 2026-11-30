@@ -1,5 +1,5 @@
 // <GAME-PERSISTENCE-R004>-R004
-import type { BackupRecord } from '../persistence/types.js';
+import type { BackupRecord } from './types.js';
 
 /**
  * In-memory backup store for the persistence layer.

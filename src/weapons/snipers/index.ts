@@ -37,18 +37,18 @@ export {
   zoomSniperScope,
   unzoomSniperScope,
   type ScopeResult,
-} from './scope.ts';
+} from './scope.js';
 
 export {
   isBoltAction,
   operateBolt,
   type BoltResult,
-} from './bolt.ts';
+} from './bolt.js';
 
 export {
   calculateBulletDrop,
   type BulletDropResult,
-} from './ballistics.ts';
+} from './ballistics.js';
 
 export {
   SNIPER_ATTACHMENTS,
@@ -56,4 +56,4 @@ export {
   attachCompensator,
   attachBipod,
   attachExtendedMagazine,
-} from './attachments.ts';
+} from './attachments.js';

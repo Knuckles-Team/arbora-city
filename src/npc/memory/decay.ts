@@ -29,11 +29,10 @@ export function decayMemory(
 
   for (const memory of all) {
     const ageHours = (now - memory.timestamp) / (1000 * 60 * 60);
-    if (ageHours > 24) {
-      memory.emotionalWeight -= memory.decayRate * ageHours;
-      if (memory.emotionalWeight <= 0) {
-        decayed.push(memory.id);
-      }
+    memory.emotionalWeight -= memory.decayRate * ageHours;
+    if (memory.emotionalWeight <= 0) {
+      memory.emotionalWeight = 0;
+      decayed.push(memory.id);
     }
   }
 
@@ -46,10 +45,10 @@ export function decayMemory(
 }
 
 export function decayAllMemories(
-  npcId: NpcId
+  npcId: NpcId,
+  now: number = Date.now()
 ): void {
   const all = getMemories(npcId);
-  const now = Date.now();
 
   for (const memory of all) {
     const ageHours = (now - memory.timestamp) / (1000 * 60 * 60);

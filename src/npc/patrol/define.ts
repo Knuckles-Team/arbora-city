@@ -29,6 +29,7 @@ export function definePatrolRoute(
     speed,
     loop,
     currentWaypointIndex: 0,
+    completedCycles: 0,
   };
   patrolRoutes.set(id, route);
   return route;
@@ -67,4 +68,22 @@ export function removeRoute(id: string): boolean {
     }
   }
   return removed;
+}
+
+/**
+ * Clear all patrol route data (for testing).
+ */
+export function clearPatrolRoutes(): void {
+  patrolRoutes.clear();
+  npcRouteMap.clear();
+  routeIdCounter = 0;
+}
+
+/**
+ * Clear all patrol route data (alias for testing compatibility).
+ */
+export function clearAllPatrolRoutes(): void {
+  patrolRoutes.clear();
+  npcRouteMap.clear();
+  routeIdCounter = 0;
 }

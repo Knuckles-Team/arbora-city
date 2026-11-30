@@ -3,7 +3,7 @@
 // <GAME-AUTH-RECOVERY-R007-002>
 // <GAME-AUTH-RECOVERY-R007-003>
 
-import type { PlayerId, SessionToken } from './types.js';
+import type { PlayerId, SessionToken } from '../types.js';
 
 interface StoredSession {
   token: SessionToken;

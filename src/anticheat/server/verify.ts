@@ -8,8 +8,8 @@ import type {
   ServerSyncReport,
   AntiCheatServerConfig,
 } from './types.js';
-import { DEFAULT_SERVER_CONFIG, positionDrift } from './types.js';
-import { validatePosition } from './position.js';
+import { DEFAULT_SERVER_CONFIG } from './types.js';
+import { validatePosition, positionDrift } from './position.js';
 
 /**
  * Verifies a client state report against the server's authoritative state.

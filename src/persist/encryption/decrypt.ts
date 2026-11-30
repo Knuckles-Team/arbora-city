@@ -1,5 +1,5 @@
 // <GAME-PERSISTENCE-ENCRYPTION-R002>-R002
-import type { PlayerState } from '../persistence/types.js';
+import type { PlayerState } from '../../persistence/types.js';
 
 /**
  * Decrypt save data when reading from storage.

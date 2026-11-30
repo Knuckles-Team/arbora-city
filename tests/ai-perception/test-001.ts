@@ -2,7 +2,7 @@
 // T-1001: Detect player visually — Player detected
 
 import { describe, it, expect } from 'vitest';
-import { detectPlayerVisually, getAllVisibleEntities, type DetectableEntity } from '../../src/ai/perception/visual.js';
+import { detectPlayerVisually, getAllVisibleEntities, type DetectableEntity } from '../../src/ai/perception/visual.ts';
 
 describe('T-1001: detectPlayerVisually', () => {
   it('should detect player within range and FOV', () => {

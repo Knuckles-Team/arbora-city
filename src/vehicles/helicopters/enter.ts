@@ -1,8 +1,8 @@
 // GAME-VEHICLES-HELI-R002
 // Enter a helicopter vehicle.
 
-import type { Vec3 } from '../../types.js';
-import type { HeliState, HelicopterState, InteractionResult } from '../interfaces.js';
+import type { Vec3 } from '../types.ts';
+import type { HeliState, HelicopterState, InteractionResult } from './interfaces.js';
 import type { HeliType } from './define.js';
 
 /** Helicopter entry system. */

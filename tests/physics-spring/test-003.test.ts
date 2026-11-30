@@ -2,8 +2,8 @@
 // Test for GAME-PHYSICS-SPRING-R003
 
 import { describe, it, expect } from 'vitest';
-import { createSpring } from '../../src/physics/spring/create.js';
-import { setSpringDamping, calculateDampingRatio, isCriticallyDamped, setTargetDamping } from '../../src/physics/spring/damping.js';
+import { createSpring } from '../../src/physics/spring/create.ts';
+import { setSpringDamping, calculateDampingRatio, isCriticallyDamped, setTargetDamping } from '../../src/physics/spring/damping.ts';
 
 describe('GAME-PHYSICS-SPRING-R003 — Spring damping', () => {
   it('should set spring damping', () => {

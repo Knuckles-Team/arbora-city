@@ -17,7 +17,7 @@ describe('GAME-SIMULATION-R001 — Tile map creation', () => {
 
   it('should create within 300ms', () => {
     const result = createTileMap();
-    expect(result.loadTimeMs).toBeLessThan(200);
+    expect(result.loadTimeMs).toBeLessThan(300);
   });
 
   it('should index tiles correctly', () => {

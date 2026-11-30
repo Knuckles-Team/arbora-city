@@ -2,7 +2,7 @@
 // T-1002: Detect player auditorily — Player detected
 
 import { describe, it, expect } from 'vitest';
-import { detectPlayerAuditorily, findLoudestSound, type SoundEvent } from '../../src/ai/perception/auditory.js';
+import { detectPlayerAuditorily, findLoudestSound, type SoundEvent } from '../../src/ai/perception/auditory.ts';
 
 describe('T-1002: detectPlayerAuditorily', () => {
   it('should detect sound within hearing radius', () => {

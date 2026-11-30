@@ -1,6 +1,6 @@
 // GAME-MODES-SURVIVAL-R002 — Spawn enemies for a wave
 
-import { WorldPosition } from '../../types/mode';
+import { WorldPosition } from '../../types/mode.js';
 
 export interface SurvivalEnemy {
   id: string;

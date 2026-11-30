@@ -4,7 +4,7 @@
 // <SPEC-ID>R004
 // Vehicle trunk system — open, close, store, access.
 
-import type { TrunkState as TrunkStateInterface, InteractionResult } from '../interfaces.js';
+import type { TrunkState as TrunkStateInterface, InteractionResult } from './interfaces.js';
 
 /**
  * Vehicle trunk system implementation.

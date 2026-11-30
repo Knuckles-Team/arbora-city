@@ -1,6 +1,6 @@
 // GAME-CITY-TRAFFIC-R001
 
-import { TileMap, tileIndex, isValidPosition } from '../types/tile.js';
+import { TileMap, tileIndex, isValidPosition } from '../../types/tile.js';
 
 /** A traffic vehicle on a road segment. */
 export interface TrafficVehicle {

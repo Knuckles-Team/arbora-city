@@ -1,6 +1,6 @@
 // <GAME-SAVE-VERSION-CHECK-R001>-R001
-import type { SaveSlotId, SaveSlotMetadata, VersionCheckResult } from '../persistence/types.js';
-import { CURRENT_SCHEMA_VERSION } from '../persistence/types.js';
+import type { SaveSlotId, SaveSlotMetadata, VersionCheckResult } from '../../persistence/types.js';
+import { CURRENT_SCHEMA_VERSION } from '../../persistence/types.js';
 
 /**
  * Supported save file versions.

@@ -2,7 +2,7 @@
 // GAME-ECONOMY-MARKET-R003
 // Update demand. The game updates the demand level of an item.
 
-import { getMarketState } from './supply.js';
+import { getMarketState } from './price.js';
 
 export interface DemandUpdate {
   itemId: string;

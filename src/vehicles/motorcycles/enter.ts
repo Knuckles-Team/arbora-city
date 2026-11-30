@@ -1,9 +1,9 @@
 // GAME-VEHICLES-MOTO-R002
 // Enter a motorcycle vehicle.
 
-import type { Vec3 } from '../../types.js';
-import type { InteractionResult } from '../interfaces.js';
-import type { MotorcycleState } from '../../types.js';
+import type { Vec3 } from '../types.ts';
+import type { InteractionResult } from './interfaces.js';
+import type { MotorcycleState } from '../types.ts';
 import type { MotoType } from './define.js';
 
 /** Motorcycle entry system. */

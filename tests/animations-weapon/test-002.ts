@@ -2,8 +2,8 @@
 // T-1002: Play weapon draw
 
 import { describe, it, expect } from 'vitest';
-import { playWeaponDraw, getDrawAnimation } from '../../src/animations/weapon/draw.js';
-import { playAnimation, clearAllStates } from '../../src/animations/core/index.js';
+import { playWeaponDraw, getDrawAnimation } from '../../src/animations/weapon/draw.ts';
+import { playAnimation, clearAllStates } from '../../src/animations/core/index.ts';
 
 describe('T-1002: playWeaponDraw', () => {
   it('should play weapon draw animation', () => {

@@ -73,3 +73,10 @@ export function updateRespawnTimers(deltaMs: number): number {
   }
   return count;
 }
+
+/**
+ * Clear all respawned weapon pickups (for testing).
+ */
+export function clearWeaponPickups(): void {
+  respawnedPickups.clear();
+}

@@ -3,7 +3,7 @@
 // <GAME-AUTH-RECOVERY-R004-002>
 // <GAME-AUTH-RECOVERY-R004-003>
 
-import type { PlayerId, EmailAddress, AuthError } from './types.js';
+import type { PlayerId, EmailAddress, AuthError } from '../types.js';
 
 interface StoredAccount {
   email: string;

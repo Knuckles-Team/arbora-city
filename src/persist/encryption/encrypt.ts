@@ -1,5 +1,5 @@
 // <GAME-PERSISTENCE-ENCRYPTION-R001>-R001
-import type { PlayerState } from '../persistence/types.js';
+import type { PlayerState } from '../../persistence/types.js';
 
 /**
  * Encrypt save data before writing to storage.

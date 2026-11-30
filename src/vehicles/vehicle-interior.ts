@@ -4,7 +4,7 @@
 // <SPEC-ID>R004
 // Vehicle interior system — render, camera, controls, light.
 
-import type { VehicleInteriorSystem } from '../interfaces.js';
+import type { VehicleInteriorSystem } from './interfaces.js';
 
 /**
  * Vehicle interior system implementation.

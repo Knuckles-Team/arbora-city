@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-VIGNETTE-R001
 
 import { describe, it, expect } from 'vitest';
-import { setVignetteIntensity, getVignetteIntensity, setVignetteIntensityRange, applyVignetteToPixel, applyVignetteToBuffer } from '../../src/rendering/vignette/intensity.js';
+import { setVignetteIntensity, getVignetteIntensity, setVignetteIntensityRange, applyVignetteToPixel, applyVignetteToBuffer } from '../../src/rendering/vignette/intensity.ts';
 
 describe('GAME-RENDERING-VIGNETTE-R001 — Vignette intensity', () => {
   it('should set vignette intensity', () => {

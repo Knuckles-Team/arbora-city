@@ -1,7 +1,7 @@
 // GAME-VEHICLES-MOTO-R003
 // Lean the motorcycle during turns.
 
-import type { MotorcycleState } from '../../types.js';
+import type { MotorcycleState } from '../types.ts';
 import type { MotoType } from './define.js';
 
 /** Maximum lean angle in radians (75 degrees). */

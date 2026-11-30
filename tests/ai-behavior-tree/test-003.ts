@@ -2,8 +2,8 @@
 // T-1003: Run behavior node — Node run
 
 import { describe, it, expect } from 'vitest';
-import { runNode, runActionNode, runConditionNode } from '../../src/ai/behavior-tree/run.js';
-import type { ActionNode, ConditionNode, BehaviorNode } from '../../src/ai/behavior-tree/define.js';
+import { runNode, runActionNode, runConditionNode } from '../../src/ai/behavior-tree/run.ts';
+import type { ActionNode, ConditionNode, BehaviorNode } from '../../src/ai/behavior-tree/define.ts';
 
 describe('T-1003: runActionNode', () => {
   it('should run action with execute handler', () => {

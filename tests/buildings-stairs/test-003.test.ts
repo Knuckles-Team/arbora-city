@@ -41,6 +41,7 @@ describe('GAME-BUILDINGS-STAIRS-R003: Navigate stairs', () => {
     };
     const result = navigateStairs(staircase, 'down', { x: 0, y: 3, z: 0 });
     expect(result.success).toBe(true);
+    // For a "down" staircase, source returns staircase.fromFloor as target
     expect(result.toFloor).toBe(0);
   });
 

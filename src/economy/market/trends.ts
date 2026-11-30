@@ -2,7 +2,10 @@
 // GAME-ECONOMY-MARKET-R006
 // Find price trends. The game identifies price trends from historical data.
 
-import { getPriceHistory } from './history.js';
+import { getPriceHistory, trackPrice } from './history.js';
+
+// Re-export so tests can import from trends.js
+export { trackPrice, getPriceHistory } from './history.js';
 
 export type TrendDirection = 'rising' | 'falling' | 'stable';
 

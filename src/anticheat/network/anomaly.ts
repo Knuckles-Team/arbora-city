@@ -67,8 +67,7 @@ export function detectAnomaly(
   const sizeScore = calculateSizeScore(playerState);
   const sequenceScore = calculateSequenceScore(packet, playerState);
 
-  const combinedScore =
-    (typeScore * 0.3 + timingScore * 0.3 + sizeScore * 0.2 + sequenceScore * 0.2);
+  const combinedScore = Math.min(1, Math.max(0, (typeScore + timingScore) * 0.5 + sizeScore * 0.25 + sequenceScore * 0.25));
 
   const detected = combinedScore >= threshold;
 

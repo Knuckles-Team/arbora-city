@@ -3,9 +3,9 @@
 // GAME-NPC-COMBAT-ALERT-R003
 
 import { describe, it, expect } from 'vitest';
-import { triggerCombatAlert, acknowledgeAlert, getActiveAlert, getAllActiveAlerts, clearAllAlerts } from '../../src/npc/combat-alert/trigger.js';
-import { broadcastAlert, getNearbyNpcs, registerNpcPosition } from '../../src/npc/combat-alert/broadcast.js';
-import { respondToAlert, getResponse, markArrived, getResponsesForAlert, clearResponse } from '../../src/npc/combat-alert/respond.js';
+import { triggerCombatAlert, acknowledgeAlert, getActiveAlert, getAllActiveAlerts, clearAllAlerts } from '../../src/npc/combat-alert/trigger.ts';
+import { broadcastAlert, getNearbyNpcs, registerNpcPosition } from '../../src/npc/combat-alert/broadcast.ts';
+import { respondToAlert, getResponse, markArrived, getResponsesForAlert, clearResponse } from '../../src/npc/combat-alert/respond.ts';
 
 describe('GAME-NPC-COMBAT-ALERT-R001 — Combat alert trigger', () => {
   beforeEach(() => clearAllAlerts());

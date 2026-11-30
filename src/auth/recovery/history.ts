@@ -3,7 +3,7 @@
 // <GAME-AUTH-RECOVERY-R006-002>
 // <GAME-AUTH-RECOVERY-R006-003>
 
-import type { PlayerId, IpAddress, UserAgent, DeviceId, LoginHistoryEntry, LocationInfo } from './types.js';
+import type { PlayerId, IpAddress, UserAgent, DeviceId, LoginHistoryEntry, LocationInfo } from '../types.js';
 
 /** Login history store keyed by player ID */
 const historyStore = new Map<PlayerId, LoginHistoryEntry[]>();

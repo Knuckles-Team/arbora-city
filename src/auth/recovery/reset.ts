@@ -7,7 +7,7 @@
 // <GAME-AUTH-RECOVERY-R002-002>
 // <GAME-AUTH-RECOVERY-R002-003>
 
-import type { PlayerId, ResetTokenEntry, AuthError } from './types.js';
+import type { PlayerId, ResetTokenEntry, AuthError } from '../types.js';
 
 interface StoredPassword {
   passwordHash: string;

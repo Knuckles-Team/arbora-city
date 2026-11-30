@@ -4,10 +4,10 @@
 // GAME-NPC-SPAWN-TYPES-R004
 
 import { describe, it, expect } from 'vitest';
-import { defineSpawnDefinition, addSpawnPoint, getSpawnDefinition, removeSpawnDefinition } from '../../src/npc/spawn-types/define.js';
-import { assignSpawnType, getSpawnAssignment, getAllSpawnAssignments } from '../../src/npc/spawn-types/assign.js';
-import { SpawnRateLimiter } from '../../src/npc/spawn-types/rate.js';
-import { SpawnPointSelector } from '../../src/npc/spawn-types/select.js';
+import { defineSpawnDefinition, addSpawnPoint, getSpawnDefinition, removeSpawnDefinition } from '../../src/npc/spawn-types/define.ts';
+import { assignSpawnType, getSpawnAssignment, getAllSpawnAssignments } from '../../src/npc/spawn-types/assign.ts';
+import { SpawnRateLimiter } from '../../src/npc/spawn-types/rate.ts';
+import { SpawnPointSelector } from '../../src/npc/spawn-types/select.ts';
 
 describe('GAME-NPC-SPAWN-TYPES — Spawn point definition (R001)', () => {
   it('should define a spawn definition and return it', () => {

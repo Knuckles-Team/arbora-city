@@ -6,4 +6,4 @@ export {
   ReflectionQuality,
   ReflectionSettings,
   CubeMapData,
-} from './reflections/reflections.js';
+} from './reflections.js';

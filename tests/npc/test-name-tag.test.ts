@@ -4,10 +4,10 @@
 // GAME-NPC-NAME-TAG-R004
 
 import { describe, it, expect } from 'vitest';
-import { renderNameTag, removeNameTag, clearAllNameTags, getNameTagInfo, renderAll } from '../../src/npc/name-tag/render.js';
-import { cullNameTags, setMaxDistance, getMaxDistance } from '../../src/npc/name-tag/cull.js';
-import { customizeNameTag, getCustomizedStyle, getColorForFaction, applyStyle } from '../../src/npc/name-tag/style.js';
-import { trackPosition, getPosition, syncPositionToNameTag, removeTracking, clearTracked } from '../../src/npc/name-tag/position.js';
+import { renderNameTag, removeNameTag, clearAllNameTags, getNameTagInfo, renderAll } from '../../src/npc/name-tag/render.ts';
+import { cullNameTags, setMaxDistance, getMaxDistance } from '../../src/npc/name-tag/cull.ts';
+import { customizeNameTag, getCustomizedStyle, getColorForFaction, applyStyle } from '../../src/npc/name-tag/style.ts';
+import { trackPosition, getPosition, syncPositionToNameTag, removeTracking, clearTracked } from '../../src/npc/name-tag/position.ts';
 
 describe('GAME-NPC-NAME-TAG-R001 — Name tag rendering', () => {
   beforeEach(() => clearAllNameTags());

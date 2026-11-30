@@ -64,3 +64,8 @@ export function listAccounts(): BankAccount[] {
 export function deleteAccount(playerId: string): boolean {
   return bankRegistry.delete(playerId);
 }
+
+// Re-export related functions so tests can import everything from create.js
+export { deposit, depositCapped, depositFrom } from './deposit.js';
+export { withdraw, withdrawAll } from './withdraw.js';
+export { displayBalance, formatCurrency, formatSigned, isPositive, isZero } from './balance.js';

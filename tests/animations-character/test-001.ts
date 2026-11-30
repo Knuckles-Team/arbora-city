@@ -2,7 +2,7 @@
 // T-1001: Play walk animation based on movement direction
 
 import { describe, it, expect } from 'vitest';
-import { playWalk, stopWalk, isWalking } from '../../src/animations/character/walk.js';
+import { playWalk, stopWalk, isWalking } from '../../src/animations/character/walk.ts';
 
 describe('T-1001: playWalk', () => {
   it('should play walk animation with direction', () => {

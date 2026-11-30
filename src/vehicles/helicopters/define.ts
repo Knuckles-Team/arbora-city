@@ -1,7 +1,7 @@
 // GAME-VEHICLES-HELI-R001
 // Define helicopter types with max altitude, speed, and weapon types.
 
-import type { HelicopterState, Vec3 } from '../../types.js';
+import type { HelicopterState, Vec3 } from '../types.ts';
 
 /** Helicopter type definitions available in the game world. */
 export class HeliDefinition {

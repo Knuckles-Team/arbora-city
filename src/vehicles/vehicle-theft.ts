@@ -13,7 +13,7 @@ import type {
   VehicleState,
   VehicleTheftState,
   VehicleTheftSystem,
-} from '../interfaces.js';
+} from './interfaces.js';
 import type { Vec3 } from '../types.js';
 
 /**

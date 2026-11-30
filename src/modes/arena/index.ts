@@ -13,7 +13,7 @@ export {
   type ArenaState,
 } from './load';
 
-export { type WorldPosition } from '../../types/mode';
+export { type WorldPosition } from '../../types/mode.js';
 
 export {
   spawnPlayer,
@@ -28,6 +28,7 @@ export {
   isWeaponAvailable,
   pickUpWeapon,
   updateRespawnTimers,
+  clearWeaponPickups,
 } from './weapons';
 
 export {

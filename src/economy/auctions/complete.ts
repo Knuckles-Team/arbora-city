@@ -17,6 +17,17 @@ export interface AuctionCompletionResult {
  * Otherwise, the auction fails (no bids).
  */
 export function completeAuction(auction: Auction): AuctionCompletionResult {
+  // Check status first so we catch already-completed/cancelled/auctions
+  if (auction.status !== 'active' && auction.status !== 'expired') {
+    return {
+      success: false,
+      auctionId: auction.id,
+      winner: null,
+      finalPrice: 0,
+      reason: `Auction is ${auction.status}`,
+    };
+  }
+
   const now = Date.now();
   if (now < auction.endTime) {
     return {
@@ -25,16 +36,6 @@ export function completeAuction(auction: Auction): AuctionCompletionResult {
       winner: null,
       finalPrice: 0,
       reason: 'Auction has not expired yet',
-    };
-  }
-
-  if (auction.status !== 'active') {
-    return {
-      success: false,
-      auctionId: auction.id,
-      winner: null,
-      finalPrice: 0,
-      reason: `Auction is ${auction.status}`,
     };
   }
 

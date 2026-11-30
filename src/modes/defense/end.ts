@@ -1,6 +1,6 @@
 // GAME-MODES-DEFENSE-R006 — End defense when the base is destroyed or timer expires
 
-import { MatchResult } from '../../types/mode';
+import { MatchResult } from '../../types/mode.js';
 import { isBaseDestroyed } from './health';
 
 export interface DefenseEndState {

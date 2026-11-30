@@ -5,4 +5,4 @@ export {
   ShadowType,
   ShadowCaster,
   ShadowSettings,
-} from './shadows/shadows.js';
+} from './shadows.js';

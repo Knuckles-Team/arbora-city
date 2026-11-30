@@ -1,5 +1,5 @@
 // <GAME-PERSISTENCE-R005>-R005
-import type { BackupRecord, LoadResult } from '../persistence/types.js';
+import type { BackupRecord, LoadResult } from './types.js';
 
 /**
  * Restore save data from a backup.

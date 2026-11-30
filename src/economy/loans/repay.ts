@@ -44,6 +44,7 @@ export function repayLoan(
   } else {
     interestPaid = 0;
     principalPaid = amountApplied;
+    loan.remaining -= principalPaid;
   }
 
   loan.remaining = Math.max(0, loan.remaining);
@@ -76,3 +77,6 @@ export function repayFull(loan: LoanState, currentMs: number): RepayResult {
 export function isPaidOff(loan: LoanState): boolean {
   return loan.remaining <= 0;
 }
+
+// Re-export so tests can import from repay.js
+export { createLoan, calculateInterest, LoanState } from './interest.js';

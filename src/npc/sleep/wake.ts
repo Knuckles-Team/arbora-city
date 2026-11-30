@@ -27,10 +27,11 @@ export function wakeNpc(npcId: NpcId): WakeResult {
   if (state) {
     state.sleeping = false;
     state.tiredness = Math.max(0, state.tiredness - 60);
-    state.lastWakeTime = Date.now();
+    const wakeTime = Date.now();
+    state.lastWakeTime = wakeTime;
 
     if (state.lastSleepTime > 0) {
-      state.sleepDurationMs = state.lastWakeTime - state.lastSleepTime;
+      state.sleepDurationMs = Math.max(1, wakeTime - state.lastSleepTime);
     }
   }
 

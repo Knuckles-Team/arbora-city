@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-SHADOWS-R003
 
 import { describe, it, expect } from 'vitest';
-import { setShadowFilterType, setShadowFilterRadius, sampleShadowPCF, filterShadowMap, getFilterConfig, ShadowFilterType } from '../../src/rendering/shadows/filter.js';
+import { setShadowFilterType, setShadowFilterRadius, sampleShadowPCF, filterShadowMap, getFilterConfig, ShadowFilterType } from '../../src/rendering/shadows/filter.ts';
 
 describe('GAME-RENDERING-SHADOWS-R003 — Shadow filtering', () => {
   it('should set filter type', () => {

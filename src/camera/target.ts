@@ -1,6 +1,6 @@
 // GAME-CAMERA-R006 — Camera target tracking
 
-import { Vector3 } from '../../types/index.js';
+import { Vector3 } from '../types/index.js';
 
 /** Internal camera target state. */
 interface TargetState {

@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-MOTIONBLUR-R002
 
 import { describe, it, expect } from 'vitest';
-import { calculateMotionVectors, calculateMotionMagnitude, getMotionVectorAt, CameraMotion } from '../../src/rendering/motion-blur/vector.js';
+import { calculateMotionVectors, calculateMotionMagnitude, getMotionVectorAt, CameraMotion } from '../../src/rendering/motion-blur/vector.ts';
 
 describe('GAME-RENDERING-MOTIONBLUR-R002 — Motion vectors', () => {
   it('should calculate motion vectors for a frame', () => {

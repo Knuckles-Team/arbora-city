@@ -2,8 +2,8 @@
 // Test for GAME-PHYSICS-SPRING-R004
 
 import { describe, it, expect } from 'vitest';
-import { createSpring } from '../../src/physics/spring/create.js';
-import { calculateSpringForce, updateSpringForce, calculateSpringEnergy } from '../../src/physics/spring/force.js';
+import { createSpring } from '../../src/physics/spring/create.ts';
+import { calculateSpringForce, updateSpringForce, calculateSpringEnergy } from '../../src/physics/spring/force.ts';
 
 describe('GAME-PHYSICS-SPRING-R004 — Spring force', () => {
   it('should calculate spring force at rest', () => {

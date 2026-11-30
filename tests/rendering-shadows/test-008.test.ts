@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-SHADOWS-R008
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { toggleAllShadows, toggleShadowCasting, toggleShadowReceiving, toggleShadowCascades, toggleShadowFiltering, areShadowsEnabled, isCastingEnabled, isReceivingEnabled, getShadowToggleState, resetShadowToggles } from '../../src/rendering/shadows/toggle.js';
+import { toggleAllShadows, toggleShadowCasting, toggleShadowReceiving, toggleShadowCascades, toggleShadowFiltering, areShadowsEnabled, isCastingEnabled, isReceivingEnabled, getShadowToggleState, resetShadowToggles } from '../../src/rendering/shadows/toggle.ts';
 
 describe('GAME-RENDERING-SHADOWS-R008 — Shadow toggle', () => {
   beforeEach(() => {

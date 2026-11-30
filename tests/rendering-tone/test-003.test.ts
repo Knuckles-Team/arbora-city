@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-TONE-R003
 
 import { describe, it, expect } from 'vitest';
-import { processHDRBuffer, setHDR, setHDRFormat, setAutoExposure, getHDRConfig, hdrToLDR, ldrToHDR, HDRFormat } from '../../src/rendering/tone/pipeline.js';
+import { processHDRBuffer, setHDR, setHDRFormat, setAutoExposure, getHDRConfig, hdrToLDR, ldrToHDR, HDRFormat } from '../../src/rendering/tone/pipeline.ts';
 
 describe('GAME-RENDERING-TONE-R003 — HDR pipeline', () => {
   it('should process HDR buffer', () => {

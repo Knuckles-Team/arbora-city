@@ -5,7 +5,7 @@
 // <GAME-UI-SETTINGS-VIDEO-R005>
 // Field of view adjustment module
 
-import { createSlider, createSettingControl } from '../dom.ts';
+import { createSlider, createSettingControl } from '../../dom.ts';
 
 export interface FovState {
   value: number;

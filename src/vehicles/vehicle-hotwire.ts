@@ -5,7 +5,7 @@
 // <SPEC-ID>R005
 // Hotwire system — initiation, progress, completion, failure, tool usage.
 
-import type { InteractionResult, VehicleHotwireSystem } from '../interfaces.js';
+import type { InteractionResult, VehicleHotwireSystem } from './interfaces.js';
 
 /**
  * Vehicle hotwire system implementation.

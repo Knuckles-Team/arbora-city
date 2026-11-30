@@ -1,6 +1,6 @@
 // GAME-CAMERA-R008 — View mode transitions (first-person ↔ third-person)
 
-import { ViewMode } from '../../types/index.js';
+import { ViewMode } from '../types/index.js';
 
 /** Transition state between view modes. */
 interface TransitionState {

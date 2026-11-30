@@ -387,3 +387,9 @@ export interface InteractionResult {
   /** Side effect data. */
   effect?: Record<string, unknown>;
 }
+
+/** Stub for vehicle interior state */
+export interface VehicleInterior {}
+
+/** Stub for vehicle trunk state */
+export interface VehicleTrunk {}

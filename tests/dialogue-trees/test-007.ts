@@ -2,8 +2,8 @@
 // T-1007: Conditions evaluated
 
 import { describe, it, expect } from 'vitest';
-import { createCondition, flagCondition, variableCondition, evaluateCondition, evaluateAllConditions, filterValidConditions } from '../../src/dialogue/conditions.js';
-import { createDialogueState } from '../../src/dialogue/start.js';
+import { createCondition, flagCondition, variableCondition, evaluateCondition, evaluateAllConditions, filterValidConditions } from '../../src/dialogue/conditions.ts';
+import { createDialogueState } from '../../src/dialogue/start.ts';
 
 describe('GAME-DIALOGUE-TREES-R007 — Check conditions', () => {
   it('should evaluate a custom condition', () => {

@@ -5,7 +5,7 @@
 // <GAME-UI-SETTINGS-AUDIO-R005>
 // Master volume module
 
-import { createSlider, createSettingControl, createToggle } from '../dom.ts';
+import { createSlider, createSettingControl, createToggle } from '../../dom.ts';
 
 export interface MasterVolumeState {
   value: number;

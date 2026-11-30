@@ -10,7 +10,7 @@ import type {
   VehicleDamageSystem,
   VehicleDamage,
   DamagePanel,
-} from '../interfaces.js';
+} from './interfaces.js';
 
 /**
  * Vehicle damage system implementation.

@@ -1,5 +1,5 @@
 // <GAME-SAVE-AUTOBACKUP-R002>-R002
-import type { SaveSlotId, BackupSchedule } from '../persistence/types.js';
+import type { SaveSlotId, BackupSchedule } from '../../persistence/types.js';
 
 /**
  * Default backup interval: every 5 minutes in milliseconds.

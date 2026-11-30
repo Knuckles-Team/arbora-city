@@ -1,6 +1,7 @@
 // GAME-WEAPONS-MAGAZINE-R002
 
-import { getMagazine, MagazineEntry } from './define.js';
+import { getMagazine } from './define.js';
+import type { MagazineEntry } from './define.js';
 
 /**
  * Tracks ammo in the current magazine.

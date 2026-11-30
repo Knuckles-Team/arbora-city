@@ -1,7 +1,7 @@
 // GAME-CAMERA-R002 — Third-person view mode
 
 import { setViewMode } from './transition.js';
-import { ViewMode } from '../../types/index.js';
+import { ViewMode } from '../types/index.js';
 
 /**
  * Switch the camera to third-person view.

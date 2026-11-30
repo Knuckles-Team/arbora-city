@@ -3,7 +3,7 @@ import { createTileMapData } from '../../src/types/tile';
 import { generateTerrain } from '../../src/simulation/terrain';
 
 describe('GAME-SIMULATION-R002 — Terrain generation', () => {
-  it('should generate elevation values between 0 and 10', () => {
+  it('should generate elevation values between 0 and 10', { timeout: 30000 }, () => {
     const data = createTileMapData();
     generateTerrain(data.elevation);
 
@@ -14,7 +14,7 @@ describe('GAME-SIMULATION-R002 — Terrain generation', () => {
     }
   });
 
-  it('should generate different values for different positions', () => {
+  it('should generate different values for different positions', { timeout: 30000 }, () => {
     const data = createTileMapData();
     generateTerrain(data.elevation);
 
@@ -28,7 +28,7 @@ describe('GAME-SIMULATION-R002 — Terrain generation', () => {
     expect(different).toBe(true);
   });
 
-  it('should be deterministic for the same seed', () => {
+  it('should be deterministic for the same seed', { timeout: 30000 }, () => {
     const data1 = createTileMapData();
     generateTerrain(data1.elevation);
 

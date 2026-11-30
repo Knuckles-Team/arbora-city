@@ -4,10 +4,10 @@
 // GAME-NPC-FLEE-R004
 
 import { describe, it, expect } from 'vitest';
-import { triggerFlee, getFleeState, isFleeing, setFleeStopped, clearFleeState, tickFleeTimers } from '../../src/npc/flee/trigger.js';
-import { calculateFleePath, generateRandomFleePath, validatePath } from '../../src/npc/flee/path.js';
-import { selectSafeDestination, addObstacle } from '../../src/npc/flee/destination.js';
-import { stopFleeOnThreatRemoved, checkThreat } from '../../src/npc/flee/stop.js';
+import { triggerFlee, getFleeState, isFleeing, setFleeStopped, clearFleeState, tickFleeTimers } from '../../src/npc/flee/trigger.ts';
+import { calculateFleePath, generateRandomFleePath, validatePath } from '../../src/npc/flee/path.ts';
+import { selectSafeDestination, addObstacle } from '../../src/npc/flee/destination.ts';
+import { stopFleeOnThreatRemoved, checkThreat } from '../../src/npc/flee/stop.ts';
 
 describe('GAME-NPC-FLEE-R001 — Flee trigger', () => {
   it('should trigger an NPC to flee', () => {

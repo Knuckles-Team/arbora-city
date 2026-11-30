@@ -1,6 +1,6 @@
 // <GAME-SAVE-VERSION-CHECK-R003>-R003
-import type { SaveSlotId } from '../persistence/types.js';
-import { CURRENT_SCHEMA_VERSION } from '../persistence/types.js';
+import type { SaveSlotId } from '../../persistence/types.js';
+import { CURRENT_SCHEMA_VERSION } from '../../persistence/types.js';
 
 /**
  * Upgrade a save data object to the current schema version.

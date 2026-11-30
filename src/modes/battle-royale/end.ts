@@ -1,6 +1,6 @@
 // GAME-MODES-BATTLE-ROYALE-R007 — End the BR match when one player remains
 
-import { MatchResult } from '../../types/mode';
+import { MatchResult } from '../../types/mode.js';
 import { isLastPlayerStanding } from './eliminate';
 
 interface BRMatchEndState {

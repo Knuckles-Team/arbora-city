@@ -4,7 +4,7 @@ import { placeRoads } from '../../src/simulation/roads';
 import { assignZones, zoneName } from '../../src/simulation/zones';
 
 describe('GAME-SIMULATION-R004 — Zone assignment', () => {
-  it('should assign zones to all non-road tiles', () => {
+  it('should assign zones to all non-road tiles', { timeout: 30000 }, () => {
     const data = createTileMapData();
     placeRoads(data.zones);
     assignZones(data.zones);
@@ -16,7 +16,7 @@ describe('GAME-SIMULATION-R004 — Zone assignment', () => {
     }
   });
 
-  it('should have at least 2 residential for every 1 commercial', () => {
+  it('should have at least 2 residential for every 1 commercial', { timeout: 30000 }, () => {
     const data = createTileMapData();
     placeRoads(data.zones);
     assignZones(data.zones);

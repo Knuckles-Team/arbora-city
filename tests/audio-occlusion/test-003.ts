@@ -2,9 +2,9 @@
 // T-1003: Apply occlusion muffling
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { addOcclusion, clearOcclusions, applyMuffle } from '../../src/audio/occlusion/muffle.js';
-import type { AudioPosition } from '../../src/audio/types.js';
-import { getAudioContext } from '../../src/audio/init.js';
+import { addOcclusion, clearOcclusions, applyMuffle } from '../../src/audio/occlusion/muffle.ts';
+import type { AudioPosition } from '../../src/audio/types.ts';
+import { getAudioContext } from '../../src/audio/init.ts';
 
 describe('T-1003: applyMuffle', () => {
   beforeEach(() => clearOcclusions());

@@ -3,4 +3,4 @@
 export {
   SkyManager,
   SkyData,
-} from './sky/sky.js';
+} from './sky.js';

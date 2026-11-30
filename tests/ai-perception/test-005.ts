@@ -2,7 +2,7 @@
 // T-1005: Apply fog of war — Fog applied
 
 import { describe, it, expect } from 'vitest';
-import { applyFogOfWar, getDiscoveredAreas, getVisibleAreas } from '../../src/ai/perception/fog.js';
+import { applyFogOfWar, getDiscoveredAreas, getVisibleAreas } from '../../src/ai/perception/fog.ts';
 
 describe('T-1005: applyFogOfWar', () => {
   it('should mark areas within range as visible', () => {

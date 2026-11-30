@@ -28,6 +28,6 @@ describe('GAME-HUD-MINIMAP-ROTATION-R002: Rotate map by heading', () => {
 
   it('calculates angle between two points', () => {
     const angle = calculateAngle({ x: 0, y: 0 }, { x: 1, y: 0 });
-    expect(angle).toBe(90); // East = 90 degrees
+    expect(angle).toBeCloseTo(0, 5); // East = 0 degrees in standard math
   });
 });

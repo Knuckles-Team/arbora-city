@@ -2,6 +2,7 @@
 // Assign recipes to categories.
 
 import { CategoryId, RecipeId } from '../types.js';
+import { hasCategory } from './define.js';
 
 /**
  * Internal mapping of recipe IDs to category IDs.
@@ -57,8 +58,7 @@ export function getRecipesByCategory(categoryId: CategoryId): RecipeId[] {
  * Check if a category exists.
  */
 function categoryExists(categoryId: CategoryId): boolean {
-  // Accept any non-empty string; validation is done by the engine layer.
-  return categoryId.length > 0;
+  return hasCategory(categoryId);
 }
 
 /**

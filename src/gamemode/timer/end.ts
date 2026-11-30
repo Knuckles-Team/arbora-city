@@ -1,6 +1,6 @@
 // GAME-GAMEMODE-TIMER-R004 — End match on timer
 
-import { MatchResult } from '../../types/mode';
+import { MatchResult } from '../../types/mode.js';
 
 export interface TimerEndState {
   ended: boolean;

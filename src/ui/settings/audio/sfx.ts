@@ -5,7 +5,7 @@
 // <GAME-UI-SETTINGS-AUDIO-R005>
 // SFX (sound effects) volume module
 
-import { createSlider, createSettingControl } from '../dom.ts';
+import { createSlider, createSettingControl } from '../../dom.ts';
 
 export interface SfxVolumeState {
   value: number;

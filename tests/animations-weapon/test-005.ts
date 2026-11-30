@@ -2,8 +2,8 @@
 // T-1005: Play weapon ready
 
 import { describe, it, expect } from 'vitest';
-import { playWeaponReady, getReadyAnimation } from '../../src/animations/weapon/ready.js';
-import { playAnimation, clearAllStates } from '../../src/animations/core/index.js';
+import { playWeaponReady, getReadyAnimation } from '../../src/animations/weapon/ready.ts';
+import { playAnimation, clearAllStates } from '../../src/animations/core/index.ts';
 
 describe('T-1005: playWeaponReady', () => {
   it('should play weapon ready animation', () => {

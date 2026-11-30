@@ -1,8 +1,8 @@
 // GAME — Simulation systems public API
 
-export * from './simulation/city-map.js';
-export * from './simulation/terrain.js';
-export * from './simulation/roads.js';
-export * from './simulation/zones.js';
-export * from './simulation/citizens.js';
-export * from './simulation/simulation-loop.js';
+export * from './city-map.js';
+export * from './terrain.js';
+export * from './roads.js';
+export * from './zones.js';
+export * from './citizens.js';
+export * from './simulation-loop.js';

@@ -5,7 +5,7 @@
 // <SPEC-ID>R005
 // Vehicle crash system — detect, damage calculation, sound.
 
-import type { CrashEvent } from '../interfaces.js';
+import type { CrashEvent } from './interfaces.js';
 
 /**
  * Vehicle crash system implementation.

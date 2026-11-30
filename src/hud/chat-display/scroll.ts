@@ -16,7 +16,7 @@ export function scrollChatLog(
   messages: ChatMessage[],
   options?: ScrollOptions,
 ): { visible: ChatMessage[]; scrollTop: number } {
-  const { maxVisible = 20, autoScroll = true } = options ?? {};
+  const { maxVisible = 5, autoScroll = true } = options ?? {};
 
   const visibleCount = Math.min(messages.length, maxVisible);
   const scrollTop = messages.length - visibleCount;
@@ -36,7 +36,9 @@ export function pageUp(
   pageSize: number,
 ): { page: number; visible: ChatMessage[] } {
   const maxPage = Math.max(0, Math.ceil(messages.length / pageSize) - 1);
-  const newPage = Math.max(0, currentPage - 1);
+  // Clamp current page to maxPage before decrementing
+  const clampedCurrentPage = Math.min(currentPage, maxPage);
+  const newPage = Math.max(0, clampedCurrentPage - 1);
 
   const start = Math.min(newPage * pageSize, messages.length - pageSize);
   const visible = messages.slice(start, start + pageSize);

@@ -2,7 +2,9 @@
 // GAME-ECONOMY-MARKET-R004
 // Fluctuate prices. The game adjusts prices based on supply and demand changes.
 
-import { getMarketState } from './supply.js';
+import { getMarketState } from './price.js';
+import { updateSupply } from './supply.js';
+import { updateDemand } from './demand.js';
 import type { PriceInfo } from './price.js';
 
 export interface PriceFluctuation {
@@ -47,3 +49,8 @@ export function fluctuatePrice(itemId: string): PriceFluctuation | null {
     fluctuation: Math.round(fluctuation * 10000) / 100,
   };
 }
+
+// Re-export so tests can import these from fluctuate.js
+export { updateSupply } from './supply.js';
+export { updateDemand } from './demand.js';
+export { trackPrice, getPriceHistory } from './history.js';

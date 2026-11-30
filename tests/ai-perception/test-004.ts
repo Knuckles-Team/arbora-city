@@ -2,7 +2,7 @@
 // T-1004: Check line of sight — LOS determined
 
 import { describe, it, expect } from 'vitest';
-import { checkLineOfSight } from '../../src/ai/perception/los.js';
+import { checkLineOfSight } from '../../src/ai/perception/los.ts';
 
 describe('T-1004: checkLineOfSight', () => {
   it('should return true when no obstacles', () => {

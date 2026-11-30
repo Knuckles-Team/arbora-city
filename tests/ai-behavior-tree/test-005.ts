@@ -2,8 +2,8 @@
 // T-1005: Selector nodes — Node selected
 
 import { describe, it, expect } from 'vitest';
-import { runSelector } from '../../src/ai/behavior-tree/selector.js';
-import type { BehaviorNode } from '../../src/ai/behavior-tree/define.js';
+import { runSelector } from '../../src/ai/behavior-tree/selector.ts';
+import type { BehaviorNode } from '../../src/ai/behavior-tree/define.ts';
 
 describe('T-1005: runSelector', () => {
   it('should return success on first success', () => {

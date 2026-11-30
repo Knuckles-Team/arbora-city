@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-POSTPIPELINE-R004
 
 import { describe, it, expect } from 'vitest';
-import { registerEffectRenderer, renderPipeline, getRegisteredEffectCount, unregisterEffect } from '../../src/rendering/post-pipeline/render.js';
+import { registerEffectRenderer, renderPipeline, getRegisteredEffectCount, unregisterEffect } from '../../src/rendering/post-pipeline/render.ts';
 
 describe('GAME-RENDERING-POSTPIPELINE-R004 — Pipeline rendering', () => {
   it('should render the pipeline', () => {

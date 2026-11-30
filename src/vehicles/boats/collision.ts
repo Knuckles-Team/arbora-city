@@ -1,8 +1,8 @@
 // GAME-VEHICLES-BOATS-R008
 // Handle collisions between boats and objects.
 
-import type { BoatState, Vec3 } from '../../types.js';
-import type { CrashEvent } from '../interfaces.js';
+import type { BoatState, Vec3 } from '../types.ts';
+import type { CrashEvent } from './interfaces.js';
 
 /** Boat collision system. */
 export class BoatCollisionSystem {

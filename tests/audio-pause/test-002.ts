@@ -2,8 +2,8 @@
 // T-1002: Resume all audio
 
 import { describe, it, expect } from 'vitest';
-import { resumeAllAudio, resumeNode } from '../../src/audio/pause/resume.js';
-import { getAudioContext } from '../../src/audio/init.js';
+import { resumeAllAudio, resumeNode } from '../../src/audio/pause/resume.ts';
+import { getAudioContext } from '../../src/audio/init.ts';
 
 describe('T-1002: resumeAllAudio', () => {
   it('should return ok true', () => {

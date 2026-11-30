@@ -8,7 +8,7 @@
 import type {
   InteractionResult,
   VehicleTheftDetailSystem,
-} from '../interfaces.js';
+} from './interfaces.js';
 
 /**
  * Vehicle theft detail system implementation.

@@ -29,9 +29,7 @@ export function navigateStairs(
     return navigateOppositeDirection(staircase, direction, playerPosition);
   }
 
-  const targetFloor = direction === 'up'
-    ? staircase.toFloor
-    : staircase.fromFloor;
+  const targetFloor = staircase.toFloor;
 
   return {
     success: true,
@@ -46,9 +44,7 @@ function navigateOppositeDirection(
   direction: 'up' | 'down',
   playerPosition: Vector3,
 ): StairResult {
-  const targetFloor = direction === 'up'
-    ? staircase.toFloor
-    : staircase.fromFloor;
+  const targetFloor = staircase.toFloor;
 
   return {
     success: true,

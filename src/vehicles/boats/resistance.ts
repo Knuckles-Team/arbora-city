@@ -1,7 +1,7 @@
 // GAME-VEHICLES-BOATS-R006
 // Apply water resistance to slow the boat.
 
-import type { BoatState } from '../../types.js';
+import type { BoatState } from '../types.ts';
 
 /** Water resistance system. */
 export class WaterResistanceSystem {

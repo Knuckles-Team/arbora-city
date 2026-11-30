@@ -2,7 +2,7 @@
 // Test for GAME-PHYSICS-PARTICLE-R002
 
 import { describe, it, expect } from 'vitest';
-import { detectParticleCollision, detectParticleObjectCollision, broadPhaseCollisionCheck, ParticleBounds, ObjectBounds } from '../../src/physics/particle/collision.js';
+import { detectParticleCollision, detectParticleObjectCollision, broadPhaseCollisionCheck, ParticleBounds, ObjectBounds } from '../../src/physics/particle/collision.ts';
 
 describe('GAME-PHYSICS-PARTICLE-R002 — Collision detection', () => {
   it('should detect collision between particles', () => {

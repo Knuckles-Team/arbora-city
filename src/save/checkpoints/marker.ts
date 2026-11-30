@@ -1,5 +1,5 @@
 // <GAME-SAVE-CHECKPOINTS-R003>-R003
-import type { CheckpointMarker, CheckpointId, WorldPosition } from '../persistence/types.js';
+import type { CheckpointMarker, CheckpointId, WorldPosition } from '../../persistence/types.js';
 
 /**
  * Default marker colors for checkpoint display.

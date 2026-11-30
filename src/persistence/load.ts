@@ -1,5 +1,5 @@
 // <GAME-PERSISTENCE-R002>-R002
-import type { LoadResult, PlayerState } from '../persistence/types.js';
+import type { LoadResult, PlayerState } from './types.js';
 
 /**
  * Load game data from IndexedDB by slot ID.

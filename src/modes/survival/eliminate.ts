@@ -1,6 +1,6 @@
 // GAME-MODES-SURVIVAL-R006 — Handle player elimination during waves
 
-import { WorldPosition } from '../../types/mode';
+import { WorldPosition } from '../../types/mode.js';
 
 export interface SurvivalPlayerRecord {
   playerId: string;

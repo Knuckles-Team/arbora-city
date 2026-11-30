@@ -1,6 +1,6 @@
 // GAME-MODES-SURVIVAL-R007 — End the survival run when all players are eliminated
 
-import { MatchResult } from '../../types/mode';
+import { MatchResult } from '../../types/mode.js';
 import { getSurvivalState } from './start';
 import { getEliminatedCount } from './eliminate';
 

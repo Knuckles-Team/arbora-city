@@ -5,9 +5,9 @@
 
 import { loadModule, loadModulesInOrder } from './module-loader.js';
 import { spawnSimulationWorker } from './threads.js';
-import { loadConfig, applyConfigDefaults } from '../config/loader.js';
-import type { EngineConfig, ModuleInitFn } from '../types/index.js';
-import { DEFAULT_CONFIG } from '../config/defaults.js';
+import { loadConfig, applyConfigDefaults } from '../../config/loader.js';
+import type { EngineConfig, ModuleInitFn } from '../../types/index.js';
+import { DEFAULT_CONFIG } from '../../config/defaults.js';
 
 /** Result of the engine bootstrap process. */
 export interface BootstrapResult {
@@ -48,7 +48,7 @@ export async function bootstrap(
 
   const renderInit: ModuleInitFn = async () => {
     // Create the WebGL renderer (R003)
-    const { createRenderer } = await import('../renderer/create.js');
+    const { createRenderer } = await import('../../renderer/create.ts');
     createRenderer(canvasId, config.renderQuality);
   };
 

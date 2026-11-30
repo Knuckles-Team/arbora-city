@@ -80,6 +80,44 @@ export function addItemPool(pool: ItemPool): void {
 }
 
 /**
+ * Clear all custom item pools (for testing isolation).
+ */
+export function clearAllItemPools(): void {
+  itemPools.length = 0;
+  // Re-initialize with defaults
+  itemPools.push(
+    {
+      category: 'weapons',
+      items: [
+        { itemId: 'knife', weight: 30 },
+        { itemId: 'bat', weight: 20 },
+        { itemId: 'pistol', weight: 10 },
+        { itemId: 'shotgun', weight: 5 },
+        { itemId: 'rifle', weight: 3 },
+      ],
+    },
+    {
+      category: 'consumables',
+      items: [
+        { itemId: 'health_pack', weight: 25 },
+        { itemId: 'energy_drink', weight: 20 },
+        { itemId: 'bread', weight: 15 },
+        { itemId: 'water', weight: 20 },
+      ],
+    },
+    {
+      category: 'misc',
+      items: [
+        { itemId: 'flashlight', weight: 10 },
+        { itemId: 'lockpick', weight: 8 },
+        { itemId: 'radar', weight: 3 },
+        { itemId: 'map', weight: 12 },
+      ],
+    }
+  );
+}
+
+/**
  * Assign items by category.
  * GAME-NPC-INVENTORY-R005
  */
@@ -100,7 +138,7 @@ export function assignItemsByCategory(
       items.push({
         itemId: item.itemId,
         quantity: 1,
-        equipSlot: null,
+        equipSlot: category === 'weapons' ? 'weapon' : null,
         equipped: false,
       });
     }

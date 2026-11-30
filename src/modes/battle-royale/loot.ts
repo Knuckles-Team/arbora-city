@@ -1,6 +1,6 @@
 // GAME-MODES-BATTLE-ROYALE-R005 — Spawn loot items across the map
 
-import { WorldPosition } from '../../types/mode';
+import { WorldPosition } from '../../types/mode.js';
 import { getBRMatchState, BRLootItem } from './start';
 
 interface LootDropState {

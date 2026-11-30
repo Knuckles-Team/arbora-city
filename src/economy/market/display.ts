@@ -4,6 +4,8 @@
 
 import { calculatePrice } from './price.js';
 import { findPriceTrend, type PriceTrend } from './trends.js';
+import { updateDemand } from './demand.js';
+import { trackPrice } from './history.js';
 
 export interface MarketPriceDisplay {
   itemId: string;
@@ -29,3 +31,7 @@ export function displayMarketPrice(itemId: string): MarketPriceDisplay {
     changePercent: Math.round(changePercent * 100) / 100,
   };
 }
+
+// Re-export so tests can import from display.js
+export { updateDemand } from './demand.js';
+export { trackPrice } from './history.js';

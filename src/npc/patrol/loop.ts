@@ -30,10 +30,11 @@ export function loopPatrolRoute(npcId: NpcId): LoopResult {
 
   if (route.currentWaypointIndex >= route.waypoints.length - 1) {
     route.currentWaypointIndex = 0;
+    route.completedCycles = (route.completedCycles || 0) + 1;
     return {
       npcId,
       looped: true,
-      loopCount: 1,
+      loopCount: route.completedCycles,
     };
   }
 

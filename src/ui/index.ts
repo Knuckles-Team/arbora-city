@@ -10,4 +10,4 @@ export { createWantedStars, StarState } from './hud/stars.ts';
 export { createMinimap, MinimapConfig, TileData, MinimapState } from './minimap/map.ts';
 export { createMissionText, MissionTextState } from './missions/text.ts';
 export { createSettingsPanel, SettingsPanelConfig, SettingsPanelState } from './settings/panel.ts';
-export * from './dom.ts';
+export * from ../dom.ts';

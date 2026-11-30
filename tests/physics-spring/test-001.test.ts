@@ -2,7 +2,7 @@
 // Test for GAME-PHYSICS-SPRING-R001
 
 import { describe, it, expect } from 'vitest';
-import { createSpring, createSpringWithRestLength } from '../../src/physics/spring/create.js';
+import { createSpring, createSpringWithRestLength } from '../../src/physics/spring/create.ts';
 
 describe('GAME-PHYSICS-SPRING-R001 — Spring creation', () => {
   it('should create a spring between two points', () => {

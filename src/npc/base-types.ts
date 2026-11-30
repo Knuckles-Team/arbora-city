@@ -293,6 +293,7 @@ export interface PatrolRoute {
   speed: Speed;
   loop: boolean;
   currentWaypointIndex: number;
+  completedCycles: number;
 }
 
 /** Alertness state tracking what an NPC notices */

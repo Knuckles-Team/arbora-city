@@ -3,7 +3,7 @@
 // <GAME-AUTH-RECOVERY-R008-002>
 // <GAME-AUTH-RECOVERY-R008-003>
 
-import type { PlayerId, AuthError } from './types.js';
+import type { PlayerId, AuthError } from '../types.js';
 
 interface DeletionRequest {
   playerId: PlayerId;

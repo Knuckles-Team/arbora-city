@@ -40,7 +40,7 @@ export function checkFactionRelationship(
   const key = getRelationshipKey(factionA, factionB);
   const existing = relationships.get(key);
   if (existing) {
-    return { ...existing };
+    return existing;
   }
 
   // Default: neutral relationship
@@ -80,6 +80,10 @@ export function isFriendlyRelation(factionA: FactionId, factionB: FactionId): bo
 
 export function getAllRelationships(): FactionRelationship[] {
   return Array.from(relationships.values());
+}
+
+export function clearAllRelationships(): void {
+  relationships.clear();
 }
 
 function getRelationshipKey(a: FactionId, b: FactionId): string {

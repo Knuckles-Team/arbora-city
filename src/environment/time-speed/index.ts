@@ -3,4 +3,4 @@
 export {
   TimeSpeedController,
   TimeSpeedSettings,
-} from './time-speed/time-speed.js';
+} from './time-speed.js';

@@ -4,7 +4,7 @@
 // <SPEC-ID>R004
 // Vehicle radio system — channel, play, static, volume.
 
-import type { VehicleRadio, VehicleRadioSystem } from '../interfaces.js';
+import type { VehicleRadio, VehicleRadioSystem } from './interfaces.js';
 
 /**
  * Vehicle radio system implementation.

@@ -2,8 +2,8 @@
 // T-1002: Route a sound to the correct audio group
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { initAudioGroups, routeSound, removeRoutedSource } from '../../src/audio/routing/route.js';
-import { getAudioContext } from '../../src/audio/init.js';
+import { initAudioGroups, routeSound, removeRoutedSource } from '../../src/audio/routing/route.ts';
+import { getAudioContext } from '../../src/audio/init.ts';
 
 describe('T-1002: routeSound', () => {
   beforeEach(() => {

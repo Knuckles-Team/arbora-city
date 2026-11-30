@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-FX-R004
 
 import { describe, it, expect } from 'vitest';
-import { getEffectFlags, setAllEffects, EffectFlags } from '../../src/rendering/fx/index.js';
+import { getEffectFlags, setAllEffects, EffectFlags } from '../../src/rendering/fx/index.ts';
 
 describe('GAME-RENDERING-FX-R004 — Color grading', () => {
   it('should enable color grading effect', () => {

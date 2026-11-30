@@ -5,7 +5,7 @@
 // <GAME-UI-SETTINGS-AUDIO-R005>
 // Music volume module
 
-import { createSlider, createSettingControl } from '../dom.ts';
+import { createSlider, createSettingControl } from '../../dom.ts';
 
 export interface MusicVolumeState {
   value: number;

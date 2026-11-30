@@ -1,8 +1,8 @@
 // GAME-VEHICLES-HELI-R004
 // Land a helicopter.
 
-import type { HelicopterState, Vec3 } from '../../types.js';
-import type { InteractionResult } from '../interfaces.js';
+import type { HelicopterState, Vec3 } from '../types.ts';
+import type { InteractionResult } from './interfaces.js';
 
 /** Helicopter landing system. */
 export class HeliLandSystem {

@@ -5,7 +5,7 @@
 // <GAME-UI-SETTINGS-VIDEO-R005>
 // Graphics quality preset module
 
-import { createElement, createHeading, createButton } from '../dom.ts';
+import { createElement, createHeading, createButton } from '../../dom.ts';
 
 export type GraphicsQuality = 'low' | 'medium' | 'high' | 'ultra';
 

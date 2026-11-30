@@ -2,8 +2,8 @@
 // T-1002: Dialogue started
 
 import { describe, it, expect } from 'vitest';
-import { createDialogueTree, addDialogueNode } from '../../src/dialogue/define.js';
-import { startDialogue, getActiveDialogueInstance, isDialogueEnded, endDialogue } from '../../src/dialogue/start.js';
+import { createDialogueTree, addDialogueNode } from '../../src/dialogue/define.ts';
+import { startDialogue, getActiveDialogueInstance, isDialogueEnded, endDialogue } from '../../src/dialogue/start.ts';
 
 describe('GAME-DIALOGUE-TREES-R002 — Start dialogue', () => {
   it('should start a dialogue at the root node', () => {

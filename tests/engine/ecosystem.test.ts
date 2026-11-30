@@ -10,9 +10,10 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as THREE from 'three'
+import { describe, expect, it, vi } from 'vitest'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as cloneRig } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { describe, expect, it } from 'vitest'
+
 import { CLIP_SET, completeClipSet, createClipBlender } from '../../src/engine/scene3d/characters'
 import { SCENE_COLORS } from '../../src/engine/scene3d/palette'
 import {

@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-POSTPIPELINE-R001
 
 import { describe, it, expect } from 'vitest';
-import { definePipelineOrder, getDefaultOrder, getSortedEffects, insertEffect, removeEffect, getEffectAt, getEffectCount } from '../../src/rendering/post-pipeline/order.js';
+import { definePipelineOrder, getDefaultOrder, getSortedEffects, insertEffect, removeEffect, getEffectAt, getEffectCount } from '../../src/rendering/post-pipeline/order.ts';
 
 describe('GAME-RENDERING-POSTPIPELINE-R001 — Pipeline order', () => {
   it('should define pipeline order', () => {

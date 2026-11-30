@@ -1,6 +1,6 @@
 // GAME-GAMEMODE-SPECTATE-JOIN-R001 — Spectator join functionality
 
-import { WorldPosition } from '../../types/mode';
+import { WorldPosition } from '../../types/mode.js';
 
 export interface SpectatorPlayer {
   playerId: string;

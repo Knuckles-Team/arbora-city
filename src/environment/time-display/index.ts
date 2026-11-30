@@ -5,4 +5,4 @@ export {
   ClockFormat,
   ClockDisplay,
   ClockPosition,
-} from './time-display/time-display.js';
+} from './time-display.js';

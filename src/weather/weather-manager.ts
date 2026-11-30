@@ -10,14 +10,15 @@
 // GAME-WEATHER-SYSTEM-R010 — Weather duration before transitioning
 
 /** Weather type enum. */
-export enum WeatherType {
-  Clear = 'clear',
-  Cloudy = 'cloudy',
-  Rain = 'rain',
-  Snow = 'snow',
-  Fog = 'fog',
-  Storm = 'storm',
-}
+export const WeatherType = {
+  Clear: 'clear' as const,
+  Cloudy: 'cloudy' as const,
+  Rain: 'rain' as const,
+  Snow: 'snow' as const,
+  Fog: 'fog' as const,
+  Storm: 'storm' as const,
+} as const;
+export type WeatherType = typeof WeatherType[keyof typeof WeatherType];
 
 /** Weather configuration with visual and gameplay properties. */
 export interface WeatherConfig {
@@ -43,7 +44,6 @@ export class WeatherManager {
   private currentWeather: WeatherType = WeatherType.Clear;
   private targetWeather: WeatherType | null = null;
   private transitionProgress: number = 1;
-  private previousWeather: WeatherType = WeatherType.Clear;
 
   private duration: number = 600; // ticks
   private tickCount: number = 0;
@@ -105,7 +105,6 @@ export class WeatherManager {
   private transitionTo(weather: WeatherType): void {
     if (weather === this.currentWeather && weather === this.targetWeather) return;
 
-    this.previousWeather = this.currentWeather;
     this.targetWeather = weather;
     // Only reset progress if the previous transition was complete
     if (this.transitionProgress >= 1) {
@@ -270,14 +269,6 @@ export class WeatherManager {
           windStrength: 0.8,
         };
     }
-  }
-
-  /**
-   * Get the effective weather type (target during transition, current otherwise).
-   */
-  getEffectiveWeather(): WeatherType {
-    if (this.targetWeather) return this.targetWeather;
-    return this.currentWeather;
   }
 
   /**

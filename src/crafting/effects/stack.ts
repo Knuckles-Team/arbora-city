@@ -47,7 +47,8 @@ export function registerActive(effectId: EffectId, instanceId: string): void {
   if (!activeEffects.has(effectId)) {
     activeEffects.set(effectId, new Map());
   }
-  activeEffects.get(effectId)!.set(instanceId, 1);
+  const map = activeEffects.get(effectId)!;
+  map.set(instanceId, (map.get(instanceId) ?? 0) + 1);
 }
 
 /**

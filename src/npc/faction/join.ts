@@ -6,8 +6,8 @@
  */
 
 import type { NpcId } from '../base-types.js';
-import { assignNpcToFaction, getNpcFaction } from './assign.js';
-import { getFaction, addMember } from './define.js';
+import { assignNpcToFaction, getNpcFaction, removeNpcFromFaction } from './assign.js';
+import { getFaction } from './define.js';
 
 export interface JoinResult {
   npcId: NpcId;
@@ -74,9 +74,7 @@ export function leaveFaction(npcId: NpcId): JoinResult {
   }
 
   const faction = getFaction(existing.factionId);
-  if (faction) {
-    addMember(existing.factionId, npcId);
-  }
+  removeNpcFromFaction(npcId);
 
   return {
     npcId,

@@ -4,7 +4,7 @@
 export { calculatePrice } from './price.js';
 export type { PriceInfo } from './price.js';
 export { updateSupply } from './supply.js';
-export { getMarketState } from './supply.js';
+export { getMarketState } from './price.js';
 export type { SupplyUpdate } from './supply.js';
 export { updateDemand } from './demand.js';
 export { fluctuatePrice } from './fluctuate.js';

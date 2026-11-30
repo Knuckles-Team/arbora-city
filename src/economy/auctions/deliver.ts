@@ -24,12 +24,12 @@ export function deliverAuctionItem(
   auction: Auction,
   inventory: PlayerInventory,
 ): DeliveryResult {
-  if (auction.status !== 'completed') {
+  if (!auction.highestBidder) {
     return {
       delivered: false,
       itemId: auction.item.itemId,
       recipientId: inventory.playerId,
-      reason: 'Auction has not been completed',
+      reason: 'No winner to receive item',
     };
   }
 
@@ -39,6 +39,15 @@ export function deliverAuctionItem(
       itemId: auction.item.itemId,
       recipientId: inventory.playerId,
       reason: 'No winner to receive item',
+    };
+  }
+
+  if (auction.status !== 'completed') {
+    return {
+      delivered: false,
+      itemId: auction.item.itemId,
+      recipientId: inventory.playerId,
+      reason: 'Auction has not been completed',
     };
   }
 

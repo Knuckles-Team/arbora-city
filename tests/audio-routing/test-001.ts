@@ -8,7 +8,7 @@ import {
   getAudioGroup,
   getAllAudioGroups,
   hasAudioGroup,
-} from '../../src/audio/routing/define.js';
+} from '../../src/audio/routing/define.ts';
 
 describe('T-1001: initAudioGroups', () => {
   it('should initialize built-in groups', () => {

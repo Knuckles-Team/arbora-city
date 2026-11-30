@@ -2,9 +2,9 @@
 // T-1007: Sync fire with muzzle
 
 import { describe, it, expect } from 'vitest';
-import { playWeaponFire, isFiring } from '../../src/animations/weapon/fire.js';
-import { hookCore } from '../../src/animations/weapon/sync.js';
-import { playAnimation, clearAllStates } from '../../src/animations/core/index.js';
+import { playWeaponFire, isFiring } from '../../src/animations/weapon/fire.ts';
+import { hookCore } from '../../src/animations/weapon/sync.ts';
+import { playAnimation, clearAllStates } from '../../src/animations/core/index.ts';
 
 describe('T-1007: hookCore', () => {
   it('should accept core hook functions', () => {

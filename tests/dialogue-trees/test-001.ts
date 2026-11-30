@@ -2,7 +2,7 @@
 // T-1001: Dialogue tree created
 
 import { describe, it, expect } from 'vitest';
-import { createDialogueTree, addDialogueNode, getDialogueNode } from '../../src/dialogue/define.js';
+import { createDialogueTree, addDialogueNode, getDialogueNode } from '../../src/dialogue/define.ts';
 
 describe('GAME-DIALOGUE-TREES-R001 — Define tree', () => {
   it('should create a dialogue tree with id, name, and root node', () => {

@@ -56,7 +56,12 @@ export function navigateToTimeSlot(
   }
 
   const entry = schedule.entries.find(e => {
-    return currentHour >= e.timeRange.startHour &&
+    // Handle time ranges that cross midnight (e.g., 22:00 to 06:00)
+    if (e.timeRange.startHour <= e.timeRange.endHour) {
+      return currentHour >= e.timeRange.startHour &&
+             currentHour <= e.timeRange.endHour;
+    }
+    return currentHour >= e.timeRange.startHour ||
            currentHour <= e.timeRange.endHour;
   });
 

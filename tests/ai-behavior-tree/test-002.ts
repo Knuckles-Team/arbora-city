@@ -2,8 +2,8 @@
 // T-1002: Tick behavior tree — Tree ticked
 
 import { describe, it, expect } from 'vitest';
-import { tickTree } from '../../src/ai/behavior-tree/tick.js';
-import { createTree } from '../../src/ai/behavior-tree/define.js';
+import { tickTree } from '../../src/ai/behavior-tree/tick.ts';
+import { createTree } from '../../src/ai/behavior-tree/define.ts';
 
 describe('T-1002: tickTree', () => {
   it('should set tree status to running', () => {

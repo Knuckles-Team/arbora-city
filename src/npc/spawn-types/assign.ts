@@ -50,3 +50,7 @@ export function removeAssignment(pointId: string): boolean {
 export function getAllSpawnAssignments(): AssignedSpawn[] {
   return Array.from(assignments.values());
 }
+
+export function clearAllAssignments(): void {
+  assignments.clear();
+}

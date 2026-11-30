@@ -2,7 +2,7 @@
 // Apply a crafted item's effect to a player.
 
 import { EffectId, EffectDefinition, ActiveEffect } from '../types.js';
-import { getEffect } from './define.js';
+import { getEffect, getAllEffects } from './define.js';
 import { setDuration, getRemainingDuration, updateDurations } from './duration.js';
 import { canStack, registerActive, unregisterActive } from './stack.js';
 
@@ -94,10 +94,6 @@ function getEffectsForPlayer(
   // In the full implementation, this would query per-player state.
   // For now, return all defined effects.
   return getAllEffects();
-}
-
-function getAllEffects(): EffectDefinition[] {
-  return [...getEffect('')];
 }
 
 /**

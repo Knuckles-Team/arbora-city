@@ -2,7 +2,7 @@
 // T-1001: Pause all audio
 
 import { describe, it, expect } from 'vitest';
-import { pauseAllAudio, isAllPaused, pauseState, pauseNode } from '../../src/audio/pause/pause.js';
+import { pauseAllAudio, isAllPaused, pauseState, pauseNode } from '../../src/audio/pause/pause.ts';
 
 describe('T-1001: pauseAllAudio', () => {
   it('should return ok true', () => {

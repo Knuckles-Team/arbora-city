@@ -3,7 +3,7 @@
 // <GAME-AUTH-RECOVERY-R005-002>
 // <GAME-AUTH-RECOVERY-R005-003>
 
-import type { PlayerId, IpAddress, SecurityAlert, SecurityAlertType, LocationInfo } from './types.js';
+import type { PlayerId, IpAddress, SecurityAlert, SecurityAlertType, LocationInfo } from '../types.js';
 
 /** Alert store */
 const alertStore = new Map<PlayerId, SecurityAlert[]>();

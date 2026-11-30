@@ -2,9 +2,9 @@
 // T-1005: Dialogue ended
 
 import { describe, it, expect } from 'vitest';
-import { createDialogueTree, addDialogueNode } from '../../src/dialogue/define.js';
-import { startDialogue } from '../../src/dialogue/start.js';
-import { endDialogueConversation, isDialogueEnded, getDialogueSummary } from '../../src/dialogue/end.js';
+import { createDialogueTree, addDialogueNode } from '../../src/dialogue/define.ts';
+import { startDialogue } from '../../src/dialogue/start.ts';
+import { endDialogueConversation, isDialogueEnded, getDialogueSummary } from '../../src/dialogue/end.ts';
 
 describe('GAME-DIALOGUE-TREES-R005 — End dialogue', () => {
   it('should end an active dialogue', () => {

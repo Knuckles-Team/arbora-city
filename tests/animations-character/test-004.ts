@@ -2,7 +2,7 @@
 // T-1004: Play crouch animation when the character crouches
 
 import { describe, it, expect } from 'vitest';
-import { playCrouch, playStand, isCrouching } from '../../src/animations/character/crouch.js';
+import { playCrouch, playStand, isCrouching } from '../../src/animations/character/crouch.ts';
 
 describe('T-1004: playCrouch', () => {
   it('should play crouch animation', () => {

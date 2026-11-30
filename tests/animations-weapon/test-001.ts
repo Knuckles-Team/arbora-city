@@ -2,8 +2,8 @@
 // T-1001: Animate weapon idle sway
 
 import { describe, it, expect } from 'vitest';
-import { calculateSway, getSwayParams } from '../../src/animations/weapon/sway.js';
-import { playAnimation, clearAllStates } from '../../src/animations/core/index.js';
+import { calculateSway, getSwayParams } from '../../src/animations/weapon/sway.ts';
+import { playAnimation, clearAllStates } from '../../src/animations/core/index.ts';
 
 describe('T-1001: calculateSway', () => {
   it('should return sway values', () => {

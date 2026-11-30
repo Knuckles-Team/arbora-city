@@ -1,6 +1,6 @@
 // GAME-GAMEMODE-TEAM-SWAP-R004 — Reset player position on the new team
 
-import { WorldPosition } from '../../types/mode';
+import { WorldPosition } from '../../types/mode.js';
 
 export interface PlayerReset {
   playerId: string;

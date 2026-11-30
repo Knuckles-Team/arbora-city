@@ -2,8 +2,8 @@
 // T-1006: Transition between reverb types smoothly
 
 import { describe, it, expect } from 'vitest';
-import { transitionReverb, tickTransition } from '../../src/audio/reverb/transition.js';
-import { initReverbTypes } from '../../src/audio/reverb/define.js';
+import { transitionReverb, tickTransition } from '../../src/audio/reverb/transition.ts';
+import { initReverbTypes } from '../../src/audio/reverb/define.ts';
 
 describe('T-1006: transitionReverb', () => {
   it('should return error without audio context', () => {

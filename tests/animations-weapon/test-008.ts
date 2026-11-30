@@ -2,8 +2,8 @@
 // T-1008: Blend reload per weapon
 
 import { describe, it, expect } from 'vitest';
-import { getReloadConfig, blendReload, tickReload } from '../../src/animations/weapon/blend.js';
-import { playAnimation, clearAllStates } from '../../src/animations/core/index.js';
+import { getReloadConfig, blendReload, tickReload } from '../../src/animations/weapon/blend.ts';
+import { playAnimation, clearAllStates } from '../../src/animations/core/index.ts';
 
 describe('T-1008: getReloadConfig', () => {
   it('should return pistol config by default', () => {

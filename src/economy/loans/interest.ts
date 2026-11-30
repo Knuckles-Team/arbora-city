@@ -82,3 +82,6 @@ export function getDailyInterest(loan: LoanState): number {
   if (loan.remaining <= 0 || loan.interestRate <= 0) return 0;
   return Math.round(loan.remaining * (loan.interestRate / 100 / 365) * 100) / 100;
 }
+
+// Re-export so tests can import from interest.ts
+export { repayLoan, repayFull, isPaidOff, RepayResult } from './repay.js';

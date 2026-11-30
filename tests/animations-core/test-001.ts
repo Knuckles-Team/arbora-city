@@ -9,7 +9,7 @@ import {
   getAnimationState,
   stopAnimation,
   clearAllStates,
-} from '../../src/animations/core/index.js';
+} from '../../src/animations/core/index.ts';
 
 describe('T-1001: playAnimation', () => {
   it('should play an animation on a character', () => {

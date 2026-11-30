@@ -21,7 +21,7 @@ interface MarketState {
 const state: MarketState = {
   basePrices: new Map(),
   supply: new Map(),
-  demand: Map(),
+  demand: new Map(),
   history: new Map(),
 };
 
@@ -43,3 +43,12 @@ export function calculatePrice(itemId: string): PriceInfo {
     lastUpdated: Date.now(),
   };
 }
+
+/** Get the internal market state (used by supply, demand, etc.). */
+export function getMarketState(): MarketState {
+  return state;
+}
+
+// Re-export related functions so tests can import from price.js
+export { updateSupply } from './supply.js';
+export { updateDemand } from './demand.js';

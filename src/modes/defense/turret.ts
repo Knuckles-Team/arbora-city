@@ -1,6 +1,6 @@
 // GAME-MODES-DEFENSE-R004 — Allow players to deploy turrets
 
-import { WorldPosition } from '../../types/mode';
+import { WorldPosition } from '../../types/mode.js';
 
 export interface DeployedTurret {
   id: string;

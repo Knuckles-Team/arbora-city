@@ -64,12 +64,14 @@ export function setReputation(
   }
 
   const records = reputationData.get(subjectId)!;
+  const existing = records.get(targetId);
+
   records.set(targetId, {
     subjectId,
     targetId,
     score: clamped,
     lastUpdated: Date.now(),
-    reasons: [],
+    reasons: existing ? [...existing.reasons] : [],
   });
 }
 

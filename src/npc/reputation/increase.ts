@@ -31,11 +31,13 @@ export function increaseTrust(
   const oldScore = existing?.score || 0;
   const newScore = Math.min(100, oldScore + amount);
 
+  // Get a reference so we can add the reason
   setReputation(subjectId, targetId, newScore);
+  const record = getReputation(subjectId, targetId);
 
-  // Add reason
-  if (existing) {
-    existing.reasons.push(reason);
+  // Add reason to the current record
+  if (record) {
+    record.reasons.push(reason);
   }
 
   return {

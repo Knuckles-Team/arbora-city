@@ -52,5 +52,5 @@ export function elevatorCanReachFloor(
   elevator: Elevator,
   floor: number,
 ): boolean {
-  return elevator.floors.includes(floor) || elevator.floors.includes(elevator.currentFloor);
+  return elevator.floors.includes(floor);
 }

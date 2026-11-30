@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-TONE-R001
 
 import { describe, it, expect } from 'vitest';
-import { ToneMappingType, selectToneMappingType, getToneMappingType, applyToneMapping, applyToneMappingToBuffer, getToneMappingConfig } from '../../src/rendering/tone/type.js';
+import { ToneMappingType, selectToneMappingType, getToneMappingType, applyToneMapping, applyToneMappingToBuffer, getToneMappingConfig } from '../../src/rendering/tone/type.ts';
 
 describe('GAME-RENDERING-TONE-R001 — Tone mapping type', () => {
   it('should select Reinhard tone mapping', () => {

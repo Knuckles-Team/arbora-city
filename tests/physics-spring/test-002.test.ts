@@ -2,8 +2,8 @@
 // Test for GAME-PHYSICS-SPRING-R002
 
 import { describe, it, expect } from 'vitest';
-import { createSpring } from '../../src/physics/spring/create.js';
-import { setSpringStiffness, setSpringStiffnessRange, getEffectiveStiffness, softenSpring } from '../../src/physics/spring/stiffness.js';
+import { createSpring } from '../../src/physics/spring/create.ts';
+import { setSpringStiffness, setSpringStiffnessRange, getEffectiveStiffness, softenSpring } from '../../src/physics/spring/stiffness.ts';
 
 describe('GAME-PHYSICS-SPRING-R002 — Spring stiffness', () => {
   it('should set spring stiffness', () => {

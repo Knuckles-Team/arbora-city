@@ -2,9 +2,9 @@
 // Test for GAME-RENDERING-PARTICLES-R004
 
 import { describe, it, expect } from 'vitest';
-import { defineParticleType } from '../../src/rendering/particles/define.js';
-import { ParticlePool } from '../../src/rendering/particles/spawn.js';
-import { sortParticlesBackToFront, generateParticleVertices, batchRenderParticles, getRenderVertexCount } from '../../src/rendering/particles/render.js';
+import { defineParticleType } from '../../src/rendering/particles/define.ts';
+import { ParticlePool } from '../../src/rendering/particles/spawn.ts';
+import { sortParticlesBackToFront, generateParticleVertices, batchRenderParticles, getRenderVertexCount } from '../../src/rendering/particles/render.ts';
 
 describe('GAME-RENDERING-PARTICLES-R004 — Particle rendering', () => {
   it('should sort particles back to front', () => {

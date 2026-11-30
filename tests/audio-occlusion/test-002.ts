@@ -2,9 +2,9 @@
 // T-1002: Apply occlusion attenuation
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { addOcclusion, clearOcclusions, applyAttenuation, calculateAttenuation } from '../../src/audio/occlusion/index.js';
-import type { AudioPosition } from '../../src/audio/types.js';
-import { getAudioContext } from '../../src/audio/init.js';
+import { addOcclusion, clearOcclusions, applyAttenuation, calculateAttenuation } from '../../src/audio/occlusion/index.ts';
+import type { AudioPosition } from '../../src/audio/types.ts';
+import { getAudioContext } from '../../src/audio/init.ts';
 
 describe('T-1002: calculateAttenuation', () => {
   beforeEach(() => clearOcclusions());

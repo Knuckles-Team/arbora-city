@@ -1,7 +1,7 @@
 // GAME-VEHICLES-BOATS-R004
 // Steer a boat based on input direction.
 
-import type { BoatState, Rotation, VehicleInput, Vec3 } from '../../types.js';
+import type { BoatState, Rotation, VehicleInput, Vec3 } from '../types.ts';
 
 /** Maximum steering angle in radians. */
 const MAX_STEER_ANGLE = Math.PI / 6; // 30 degrees.

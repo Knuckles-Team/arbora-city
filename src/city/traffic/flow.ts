@@ -1,10 +1,7 @@
 // GAME-CITY-TRAFFIC-R002
 
-import { TrafficVehicle, TileMap, tileIndex, isValidPosition } from '../types/traffic/generate.js';
+import { TrafficVehicle, tileIndex, isValidPosition } from './generate.js';
 import type { TileMap } from '../../types/tile.js';
-
-// Re-export TileMap since generate.ts imports it but we need it here too
-import { tileIndex as _tileIndex, isValidPosition as _isValidPosition } from '../../types/tile.js';
 
 /**
  * Simulate vehicle flow: move vehicles along their road direction.

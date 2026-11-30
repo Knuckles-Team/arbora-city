@@ -42,7 +42,7 @@ export function calculateTrajectory(
   origin: { x: number; y: number; z: number },
   direction: { x: number; y: number; z: number },
 ): { points: { x: number; y: number; z: number }[]; drop: number; spread: number } {
-  const velocity = getMuzzleVelocity(weapon);
+  const velocity = MUZZLE_VELOCITY[weapon.type] ?? 350;
   const flightTime = distance / velocity;
 
   // Calculate bullet drop: drop = 0.5 * gravity * time^2

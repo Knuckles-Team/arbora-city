@@ -1,8 +1,8 @@
 // GAME-VEHICLES-BOATS-R002
 // Enter a boat vehicle.
 
-import type { Vec3 } from '../../types.js';
-import type { BoatState, BoatType, InteractionResult } from '../interfaces.js';
+import type { Vec3 } from '../types.ts';
+import type { BoatState, BoatType, InteractionResult } from './interfaces.js';
 
 /** Boat entry system. */
 export class BoatEnterSystem {

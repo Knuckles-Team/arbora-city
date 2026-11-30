@@ -1,7 +1,7 @@
 // GAME-VEHICLES-BOATS-R001
 // Define boat types with speed, handling, and capacity.
 
-import type { BoatState, VehicleState, Vec3 } from '../../types.js';
+import type { BoatState, VehicleState, Vec3 } from '../types.ts';
 
 /** Boat type definitions available in the game world. */
 export class BoatDefinition {

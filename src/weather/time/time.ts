@@ -8,26 +8,28 @@
 // GAME-WEATHER-TIME-R008 — NPC behavior modification based on time of day
 
 /** Time of day phase. */
-export enum TimePhase {
-  Dawn = 'dawn',
-  Morning = 'morning',
-  Day = 'day',
-  Dusk = 'dusk',
-  Night = 'night',
-  Midnight = 'midnight',
-}
+export const TimePhase = {
+  Dawn: 'dawn' as const,
+  Morning: 'morning' as const,
+  Day: 'day' as const,
+  Dusk: 'dusk' as const,
+  Night: 'night' as const,
+  Midnight: 'midnight' as const,
+} as const;
+export type TimePhase = typeof TimePhase[keyof typeof TimePhase];
 
 /** Moon phase. */
-export enum MoonPhase {
-  NewMoon = 'new_moon',
-  WaxingCrescent = 'waxing_crescent',
-  FirstQuarter = 'first_quarter',
-  WaxingGibbous = 'waxing_gibbous',
-  FullMoon = 'full_moon',
-  WaningGibbous = 'waning_gibbous',
-  LastQuarter = 'last_quarter',
-  WaningCrescent = 'waning_crescent',
-}
+export const MoonPhase = {
+  NewMoon: 'new_moon' as const,
+  WaxingCrescent: 'waxing_crescent' as const,
+  FirstQuarter: 'first_quarter' as const,
+  WaxingGibbous: 'waxing_gibbous' as const,
+  FullMoon: 'full_moon' as const,
+  WaningGibbous: 'waning_gibbous' as const,
+  LastQuarter: 'last_quarter' as const,
+  WaningCrescent: 'waning_crescent' as const,
+} as const;
+export type MoonPhase = typeof MoonPhase[keyof typeof MoonPhase];
 
 /** Time of day state. */
 export interface TimeState {
@@ -60,8 +62,6 @@ export class TimeController {
 
   private sunriseColor = '#FF8C00';
   private sunsetColor = '#FF6347';
-  private dayColor = '#87CEEB';
-  private nightColor = '#0a0a2e';
 
   constructor() {
     this.state = {

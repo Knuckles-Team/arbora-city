@@ -1,5 +1,5 @@
 // <GAME-SAVE-CHECKPOINTS-R004>-R004
-import type { CheckpointRecord, SaveSlotId, WorldPosition } from '../persistence/types.js';
+import type { CheckpointRecord, SaveSlotId, WorldPosition } from '../../persistence/types.js';
 import { createCheckpoint } from './create.js';
 
 /**

@@ -1,6 +1,6 @@
 // GAME-CAMERA-R004 — Camera shake effect
 
-import { Vector3 } from '../../types/index.js';
+import { Vector3 } from '../types/index.js';
 
 /** Internal shake state. */
 interface ShakeState {

@@ -1,6 +1,6 @@
 // GAME-MODES-BATTLE-ROYALE-R006 — Eliminate players who die
 
-import { WorldPosition } from '../../types/mode';
+import { WorldPosition } from '../../types/mode.js';
 
 export interface BRPlayerRecord {
   playerId: string;

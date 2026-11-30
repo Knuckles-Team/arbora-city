@@ -1,6 +1,6 @@
 // <GAME-PERSISTENCE-R001>-R001
-import type { PlayerState, SaveResult } from '../persistence/types.js';
-import { CURRENT_SCHEMA_VERSION } from '../persistence/types.js';
+import type { PlayerState, SaveResult } from './types.js';
+import { CURRENT_SCHEMA_VERSION } from './types.js';
 
 /**
  * IndexedDB database name for game persistence.

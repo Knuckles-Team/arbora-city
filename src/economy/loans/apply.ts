@@ -20,6 +20,7 @@ export interface ApplyResult {
 }
 
 const applications: Map<string, LoanApplication> = new Map();
+let applicationCounter = 0;
 
 /**
  * Apply for a loan.
@@ -53,7 +54,7 @@ export function applyForLoan(
   }
 
   const application: LoanApplication = {
-    applicationId: `loan_app_${playerId}_${Date.now()}`,
+    applicationId: `loan_app_${playerId}_${++applicationCounter}_${Date.now()}`,
     playerId,
     requestedAmount,
     requestedDuration,
@@ -82,3 +83,8 @@ export function listApplications(playerId: string): LoanApplication[] {
   }
   return result;
 }
+
+// Re-export related functions so tests can import everything from apply.js
+export { approveLoan, denyLoan, ApproveResult } from './approve.js';
+export { repayLoan, repayFull, isPaidOff, RepayResult } from './repay.js';
+export { createLoan, calculateInterest, LoanState, getTotalOwed, getDailyInterest } from './interest.js';

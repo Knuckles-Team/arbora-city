@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-SHADOWS-R006
 
 import { describe, it, expect } from 'vitest';
-import { receiveShadow, getShadowReceivers, countShadowReceivers } from '../../src/rendering/shadows/receive.js';
+import { receiveShadow, getShadowReceivers, countShadowReceivers } from '../../src/rendering/shadows/receive.ts';
 
 describe('GAME-RENDERING-SHADOWS-R006 — Shadow receiving', () => {
   it('should register a shadow receiver', () => {

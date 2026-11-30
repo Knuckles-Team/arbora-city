@@ -2,7 +2,7 @@
 // GAME-ECONOMY-MARKET-R002
 // Update supply. The game updates the supply level of an item.
 
-import { getMarketState } from './supply.js';
+import { getMarketState } from './price.js';
 
 export interface SupplyUpdate {
   itemId: string;

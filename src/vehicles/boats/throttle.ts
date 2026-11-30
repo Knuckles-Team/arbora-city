@@ -1,7 +1,7 @@
 // GAME-VEHICLES-BOATS-R005
 // Control boat throttle with forward and backward.
 
-import type { BoatState, Vec3 } from '../../types.js';
+import type { BoatState, Vec3 } from '../types.ts';
 import type { BoatType } from './define.js';
 
 /** Boat throttle system. */

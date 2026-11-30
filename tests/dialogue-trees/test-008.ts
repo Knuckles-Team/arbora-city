@@ -2,8 +2,8 @@
 // T-1008: Actions triggered
 
 import { describe, it, expect } from 'vitest';
-import { executeAction, executeActions, executeNodeActions } from '../../src/dialogue/actions.js';
-import { createDialogueState } from '../../src/dialogue/start.js';
+import { executeAction, executeActions, executeNodeActions } from '../../src/dialogue/actions.ts';
+import { createDialogueState } from '../../src/dialogue/start.ts';
 
 describe('GAME-DIALOGUE-TREES-R008 — Trigger actions', () => {
   it('should set a flag', () => {

@@ -5,11 +5,11 @@
 // GAME-NPC-FOLLOW-R005
 
 import { describe, it, expect } from 'vitest';
-import { commandFollow, getCommand, isFollowing, clearCommand } from '../../src/npc/follow/command.js';
-import { setFollowDistance, getFollowDistance, isWithinDistance, calculateDistanceDelta } from '../../src/npc/follow/distance.js';
-import { stopFollowing } from '../../src/npc/follow/stop.js';
-import { commandWait, isWaiting, cancelWait } from '../../src/npc/follow/wait.js';
-import { orderStay, isStaying, getLocation, stopStaying } from '../../src/npc/follow/stay.js';
+import { commandFollow, getCommand, isFollowing, clearCommand } from '../../src/npc/follow/command.ts';
+import { setFollowDistance, getFollowDistance, isWithinDistance, calculateDistanceDelta } from '../../src/npc/follow/distance.ts';
+import { stopFollowing } from '../../src/npc/follow/stop.ts';
+import { commandWait, isWaiting, cancelWait } from '../../src/npc/follow/wait.ts';
+import { orderStay, isStaying, getLocation, stopStaying } from '../../src/npc/follow/stay.ts';
 
 describe('GAME-NPC-FOLLOW-R001 — Follow command', () => {
   it('should command NPC to follow', () => {

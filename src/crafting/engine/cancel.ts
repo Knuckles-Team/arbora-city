@@ -72,3 +72,8 @@ export function getPlayerCancelledSessions(
   }
   return result;
 }
+
+/**
+ * Re-export alias for isCancelled, matching the engine index.
+ */
+export const isCraftCancelled = isCancelled;

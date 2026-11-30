@@ -2,8 +2,8 @@
 // T-1003: Play weapon fire
 
 import { describe, it, expect } from 'vitest';
-import { playWeaponFire, isFiring } from '../../src/animations/weapon/fire.js';
-import { playAnimation, clearAllStates } from '../../src/animations/core/index.js';
+import { playWeaponFire, isFiring } from '../../src/animations/weapon/fire.ts';
+import { playAnimation, clearAllStates } from '../../src/animations/core/index.ts';
 
 describe('T-1003: playWeaponFire', () => {
   it('should play weapon fire animation', () => {

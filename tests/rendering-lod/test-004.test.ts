@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-LOD-R004
 
 import { describe, it, expect } from 'vitest';
-import { startLODFade, updateLODFades, getLODFadeOpacity, getFadeState, isFading, clearFades, LODFadeState } from '../../src/rendering/lod/fade.js';
+import { startLODFade, updateLODFades, getLODFadeOpacity, getFadeState, isFading, clearFades, LODFadeState } from '../../src/rendering/lod/fade.ts';
 
 describe('GAME-RENDERING-LOD-R004 — LOD fading', () => {
   it('should set fade duration', () => {

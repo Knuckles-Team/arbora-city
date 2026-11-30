@@ -6,7 +6,7 @@
  */
 
 import type { NpcId } from '../base-types.js';
-import { getState } from './calm.js';
+import { getState, setCalmState } from './calm.js';
 
 export interface AlertState {
   npcId: NpcId;
@@ -38,6 +38,14 @@ export function setAlertState(
     existing.level = state.level;
     existing.status = state.status;
     existing.lastChanged = state.timestamp;
+  } else {
+    // No calm state yet — initialize it so getAlertLevel / isAlert work
+    setCalmState(npcId, state.level);
+    const created = getState(npcId);
+    if (created) {
+      created.status = state.status;
+      created.lastChanged = state.timestamp;
+    }
   }
 
   return state;

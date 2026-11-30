@@ -9,7 +9,7 @@ import {
   comparePriority,
   isHigherPriority,
   isCriticalPriority,
-} from '../../src/audio/routing/priority.js';
+} from '../../src/audio/routing/priority.ts';
 
 describe('T-1003: setGroupPriority', () => {
   beforeEach(() => initAudioGroups());

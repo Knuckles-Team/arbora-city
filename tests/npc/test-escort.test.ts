@@ -5,11 +5,11 @@
 // GAME-NPC-ESCORT-R005
 
 import { describe, it, expect } from 'vitest';
-import { assignEscortTask, getEscort, getActiveEscorts, deactivateEscort, removeEscort } from '../../src/npc/escort/assign.js';
-import { followPlayer, getFollowState, isFollowing, stopEscortFollow, updateLeaderPosition } from '../../src/npc/escort/follow.js';
-import { findEscortPath, generateEscortFollowPath } from '../../src/npc/escort/path.js';
-import { setProtectionMode, getProtectionState, findNearbyThreats, engageThreat } from '../../src/npc/escort/protect.js';
-import { cancelEscort, cancelByNpcId } from '../../src/npc/escort/cancel.js';
+import { assignEscortTask, getEscort, getActiveEscorts, deactivateEscort, removeEscort } from '../../src/npc/escort/assign.ts';
+import { followPlayer, getFollowState, isFollowing, stopEscortFollow, updateLeaderPosition } from '../../src/npc/escort/follow.ts';
+import { findEscortPath, generateEscortFollowPath } from '../../src/npc/escort/path.ts';
+import { setProtectionMode, getProtectionState, findNearbyThreats, engageThreat } from '../../src/npc/escort/protect.ts';
+import { cancelEscort, cancelByNpcId } from '../../src/npc/escort/cancel.ts';
 
 describe('GAME-NPC-ESCORT-R001 — Escort assignment', () => {
   it('should assign an escort task', () => {

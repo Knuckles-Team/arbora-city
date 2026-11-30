@@ -2,9 +2,9 @@
 // T-1006: Debug behavior tree — Execution logged
 
 import { describe, it, expect } from 'vitest';
-import { debugTree, formatDebugReport } from '../../src/ai/behavior-tree/debug.js';
-import { tickTree } from '../../src/ai/behavior-tree/tick.js';
-import { createTree } from '../../src/ai/behavior-tree/define.js';
+import { debugTree, formatDebugReport } from '../../src/ai/behavior-tree/debug.ts';
+import { tickTree } from '../../src/ai/behavior-tree/tick.ts';
+import { createTree } from '../../src/ai/behavior-tree/define.ts';
 
 describe('T-1006: debugTree', () => {
   it('should return debug report', () => {

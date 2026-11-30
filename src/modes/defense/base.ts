@@ -1,6 +1,6 @@
 // GAME-MODES-DEFENSE-R002 — Define a base to defend
 
-import { WorldPosition } from '../../types/mode';
+import { WorldPosition } from '../../types/mode.js';
 import { getBase, DefenseBase } from './start';
 
 /**

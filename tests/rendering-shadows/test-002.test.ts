@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-SHADOWS-R002
 
 import { describe, it, expect } from 'vitest';
-import { setShadowCascadeCount, setShadowCascadeSplits, calculateCascadeSplits, getCascadeConfig, setCascadeFarPlane } from '../../src/rendering/shadows/cascades.js';
+import { setShadowCascadeCount, setShadowCascadeSplits, calculateCascadeSplits, getCascadeConfig, setCascadeFarPlane } from '../../src/rendering/shadows/cascades.ts';
 
 describe('GAME-RENDERING-SHADOWS-R002 — Shadow cascades', () => {
   it('should set cascade count', () => {

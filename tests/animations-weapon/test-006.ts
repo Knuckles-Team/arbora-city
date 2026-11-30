@@ -2,8 +2,8 @@
 // T-1006: Play weapon holster
 
 import { describe, it, expect } from 'vitest';
-import { playWeaponHolster, getHolsterAnimation } from '../../src/animations/weapon/holster.js';
-import { playAnimation, clearAllStates } from '../../src/animations/core/index.js';
+import { playWeaponHolster, getHolsterAnimation } from '../../src/animations/weapon/holster.ts';
+import { playAnimation, clearAllStates } from '../../src/animations/core/index.ts';
 
 describe('T-1006: playWeaponHolster', () => {
   it('should play weapon holster animation', () => {

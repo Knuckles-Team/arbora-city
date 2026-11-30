@@ -8,8 +8,8 @@ import {
   removeZone,
   getAllZones,
   clearZones,
-} from '../../src/audio/reverb/zone.js';
-import type { AudioPosition } from '../../src/audio/types.js';
+} from '../../src/audio/reverb/zone.ts';
+import type { AudioPosition } from '../../src/audio/types.ts';
 
 describe('T-1005: createZone', () => {
   it('should create a reverb zone', () => {

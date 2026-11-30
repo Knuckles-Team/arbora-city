@@ -56,6 +56,24 @@ export function clearMemories(npcId: NpcId): void {
   memories.delete(npcId);
 }
 
+/**
+ * Clear all memories (for testing isolation).
+ */
+export function clearAllMemories(): void {
+  memories.clear();
+  memoryIdCounter = 0;
+}
+
+/**
+ * Reset the entire module state (for vitest module isolation between tests).
+ * Call this in beforeEach when tests use vi.resetModules() to ensure
+ * the module's internal state is cleared on re-import.
+ */
+export function resetModuleState(): void {
+  memories.clear();
+  memoryIdCounter = 0;
+}
+
 export function getAllMemories(): MemoryEntry[] {
   const all: MemoryEntry[] = [];
   for (const entries of memories.values()) {

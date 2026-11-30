@@ -2,9 +2,9 @@
 // T-1003: Choices displayed
 
 import { describe, it, expect } from 'vitest';
-import { createDialogueTree, addDialogueNode } from '../../src/dialogue/define.js';
-import { startDialogue } from '../../src/dialogue/start.js';
-import { presentChoices, hasAvailableChoices, choiceCount } from '../../src/dialogue/choices.js';
+import { createDialogueTree, addDialogueNode } from '../../src/dialogue/define.ts';
+import { startDialogue } from '../../src/dialogue/start.ts';
+import { presentChoices, hasAvailableChoices, choiceCount } from '../../src/dialogue/choices.ts';
 
 describe('GAME-DIALOGUE-TREES-R003 — Present choices', () => {
   it('should return choice texts', () => {

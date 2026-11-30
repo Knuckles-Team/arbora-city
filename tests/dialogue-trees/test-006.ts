@@ -2,9 +2,9 @@
 // T-1006: Text displayed
 
 import { describe, it, expect } from 'vitest';
-import { createDialogueTree, addDialogueNode } from '../../src/dialogue/define.js';
-import { startDialogue } from '../../src/dialogue/start.js';
-import { buildDisplayState, getActiveDialogueText, getSpeakerName, getDialogueHistory } from '../../src/dialogue/display.js';
+import { createDialogueTree, addDialogueNode } from '../../src/dialogue/define.ts';
+import { startDialogue } from '../../src/dialogue/start.ts';
+import { buildDisplayState, getActiveDialogueText, getSpeakerName, getDialogueHistory } from '../../src/dialogue/display.ts';
 
 describe('GAME-DIALOGUE-TREES-R006 — Show text', () => {
   it('should return the active dialogue text', () => {

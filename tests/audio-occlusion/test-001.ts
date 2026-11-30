@@ -2,8 +2,8 @@
 // T-1001: Detect occlusion between sound and listener
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { addOcclusion, detectOcclusion, clearOcclusions } from '../../src/audio/occlusion/detect.js';
-import type { AudioPosition } from '../../src/audio/types.js';
+import { addOcclusion, detectOcclusion, clearOcclusions } from '../../src/audio/occlusion/detect.ts';
+import type { AudioPosition } from '../../src/audio/types.ts';
 
 describe('T-1001: detectOcclusion', () => {
   beforeEach(() => clearOcclusions());

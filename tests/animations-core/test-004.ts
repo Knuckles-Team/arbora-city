@@ -9,7 +9,7 @@ import {
   fireEvents,
   playAnimation,
   clearAllStates,
-} from '../../src/animations/core/index.js';
+} from '../../src/animations/core/index.ts';
 
 describe('T-1004: registerEvent', () => {
   it('should register an event at a frame', () => {

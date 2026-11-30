@@ -10,7 +10,7 @@ import {
   isPlaying,
   AnimationState,
   clearAllStates,
-} from '../../src/animations/core/index.js';
+} from '../../src/animations/core/index.ts';
 
 describe('T-1006: setAnimationState', () => {
   it('should set a character state', () => {

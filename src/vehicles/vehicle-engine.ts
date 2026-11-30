@@ -3,7 +3,7 @@
 // <SPEC-ID>R003
 // Vehicle engine system — health, power reduction, failure.
 
-import type { VehicleEngine as VehicleEngineInterface } from '../interfaces.js';
+import type { VehicleEngine as VehicleEngineInterface } from './interfaces.js';
 
 /**
  * Vehicle engine system implementation.

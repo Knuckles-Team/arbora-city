@@ -1,7 +1,8 @@
 // GAME-WEATHER-LIGHTNING — Lightning system public API
 
-export {
-  LightningManager,
+export { LightningManager } from './lightning.js';
+
+export type {
   LightningStrike,
   ThunderSound,
   SkyFlash,

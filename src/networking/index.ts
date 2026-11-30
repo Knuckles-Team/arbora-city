@@ -1,12 +1,8 @@
 // <SPEC-GAME-NETWORKING-R001> — Main networking public API
 // <SPEC-GAME-NETWORKING-LATENCY-R001> — Re-exports latency types
 // <SPEC-GAME-NETWORKING-VOICE-R001> — Re-exports voice types
-// <SPEC-GAME-NETWORKING-NAT-R001> — Re-exports NAT types
 // <SPEC-GAME-NETWORKING-BANDWIDTH-R001> — Re-exports bandwidth types
 // <SPEC-GAME-NETWORKING-CONNECTION-R001> — Re-exports connection types
-// <SPEC-GAME-NETWORKING-RECONNECT-R001> — Re-exports reconnect types
-// <SPEC-GAME-NETWORKING-NAT-PUNCH-R001> — Re-exports NAT punch types
-// <SPEC-GAME-NETWORKING-VOICE-ACT-R001> — Re-exports voice activation types
 
 export {
   MessageType,
@@ -54,16 +50,6 @@ export { VoiceActivityDetector } from './voice/vad.js';
 export { VoiceVolumeController } from './voice/volume.js';
 export { EchoCanceller } from './voice/echo.js';
 
-// NAT module
-export { StunDiscoverer } from './nat/stun.js';
-export { CandidateGatherer } from './nat/gather.js';
-export { IceOfferCreator } from './nat/offer.js';
-export { IceAnswerHandler } from './nat/answer.js';
-export { P2PConnection } from './nat/p2p.js';
-export { TurnRelay } from './nat/turn.js';
-export { ConnectionQualityMonitor } from './nat/quality.js';
-export { ConnectionDropHandler } from './nat/drop.js';
-
 // Bandwidth module
 export { DeltaEncoder } from './bandwidth/delta.js';
 export { BandwidthCompressor } from './bandwidth/compress.js';
@@ -74,39 +60,9 @@ export { ValueQuantizer } from './bandwidth/quantize.js';
 export { MessageBatcher } from './bandwidth/batch.js';
 export { BandwidthMonitor } from './bandwidth/monitor.js';
 
-// Lag compensation module
-export { StateRewinder } from './lagcomp/rewind.js';
-export { HitCorrection } from './lagcomp/hit.js';
-export { AimCorrection } from './lagcomp/aim.js';
-export { StateHistory } from './lagcomp/history.js';
-export { StateHistoryClear } from './lagcomp/clear.js';
-
-// Bandwidth optimization module
-export { OptimizationCompressor } from './bandwidth-opt/compress.js';
-export { OptimizedDelta } from './bandwidth-opt/delta.js';
-export { MessageBatch } from './bandwidth-opt/batch.js';
-export { BandwidthThrottle } from './bandwidth-opt/throttle.js';
-export { MessagePrioritizer } from './bandwidth-opt/priority.js';
-
 // Connection module
 export { ConnectionStateTracker } from './connection/state.js';
 export { ConnectionLostHandler } from './connection/lost.js';
 export { ConnectionRestoredHandler } from './connection/restored.js';
 export { ReconnectAttempter } from './connection/reconnect.js';
 export { ConnectionQualityEstimator } from './connection/quality.js';
-
-// Reconnection module
-export { ReconnectInitiator } from './reconnect/initiate.js';
-export { ExponentialBackoff } from './reconnect/backoff.js';
-export { EventQueue } from './reconnect/queue.js';
-export { StateSyncOnReconnect } from './reconnect/sync.js';
-
-// NAT punchthrough module
-export { NatTypeDetector } from './nat-punch/detect.js';
-export { PunchthroughProtocol } from './nat-punch/punch.js';
-export { HolepunchOpener } from './nat-punch/hole.js';
-
-// Voice activation module
-export { ActivationTypeSetter } from './voice-activation/type.js';
-export { ThresholdSetter } from './voice-activation/threshold.js';
-export { VoiceActivationToggle } from './voice-activation/toggle.js';

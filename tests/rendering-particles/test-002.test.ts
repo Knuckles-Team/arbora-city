@@ -2,8 +2,8 @@
 // Test for GAME-RENDERING-PARTICLES-R002
 
 import { describe, it, expect } from 'vitest';
-import { defineParticleType, ParticleBehavior } from '../../src/rendering/particles/define.js';
-import { ParticlePool } from '../../src/rendering/particles/spawn.js';
+import { defineParticleType, ParticleBehavior } from '../../src/rendering/particles/define.ts';
+import { ParticlePool } from '../../src/rendering/particles/spawn.ts';
 
 describe('GAME-RENDERING-PARTICLES-R002 — Particle spawning', () => {
   it('should spawn particles from a type', () => {

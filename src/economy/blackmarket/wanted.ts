@@ -29,10 +29,10 @@ export function increaseWanted(
 
   switch (activityType) {
     case 'buy':
-      severity = amount > 1000 ? 2 : amount > 500 ? 1 : 1;
+      severity = amount >= 1000 ? 2 : amount > 500 ? 1 : 1;
       break;
     case 'sell':
-      severity = amount > 1000 ? 3 : amount > 500 ? 2 : 1;
+      severity = amount >= 1000 ? 3 : amount > 500 ? 2 : 1;
       break;
     default:
       severity = 1;

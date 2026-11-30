@@ -7,7 +7,7 @@
 // <GAME-AUTH-2FA-R006-002>
 // <GAME-AUTH-2FA-R006-003>
 
-import type { PlayerId, DeviceId, IpAddress, UserAgent, TrustedDevice } from './types.js';
+import type { PlayerId, DeviceId, IpAddress, UserAgent, TrustedDevice } from '../types.js';
 
 const MAX_DEVICES = 5;
 

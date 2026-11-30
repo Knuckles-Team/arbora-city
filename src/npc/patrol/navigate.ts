@@ -46,7 +46,7 @@ export function navigatePatrol(
     currentWaypoint: currentWaypoint,
     nextWaypoint,
     waypointsRemaining: totalWaypoints - progress - 1,
-    completedCycles: Math.floor(progress / totalWaypoints),
+    completedCycles: route.completedCycles || 0,
   };
 }
 
@@ -54,10 +54,13 @@ export function advanceWaypoint(npcId: NpcId): boolean {
   const route = getNpcRoute(npcId);
   if (!route) return false;
 
+  const wasLastWaypoint = route.currentWaypointIndex >= route.waypoints.length - 1;
   route.currentWaypointIndex++;
   if (route.currentWaypointIndex >= route.waypoints.length) {
     if (route.loop) {
       route.currentWaypointIndex = 0;
+      // Track completed cycle
+      route.completedCycles = (route.completedCycles || 0) + 1;
     } else {
       route.currentWaypointIndex = route.waypoints.length - 1;
       return false; // Reached end

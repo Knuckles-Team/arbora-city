@@ -1,5 +1,5 @@
 // <GAME-SAVE-CHECKPOINTS-R001>-R001
-import type { CheckpointId, CheckpointRecord, WorldPosition, SaveSlotId } from '../persistence/types.js';
+import type { CheckpointId, CheckpointRecord, WorldPosition, SaveSlotId } from '../../persistence/types.js';
 
 /**
  * Maximum number of checkpoints per save slot.

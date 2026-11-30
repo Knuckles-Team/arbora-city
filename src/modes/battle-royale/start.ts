@@ -1,6 +1,6 @@
 // GAME-MODES-BATTLE-ROYALE-R001 — Start a battle royale game mode
 
-import { WorldPosition } from '../../types/mode';
+import { WorldPosition } from '../../types/mode.js';
 
 export interface BRZone {
   center: WorldPosition;
@@ -49,11 +49,26 @@ let state: BRMatchState = {
  * GAME-MODES-BATTLE-ROYALE-R001
  */
 export function startBRMatch(settings: Partial<BRSettings>): BRMatchState {
+  // Merge settings, using defaults for any undefined values
+  const mergedSettings = {
+    initialZoneRadius: 1000,
+    minZoneRadius: 50,
+    shrinkIntervalMs: 60000,
+    shrinkAmount: 100,
+    playerCount: 100,
+    lootSpawnCount: 50,
+    ...settings,
+  };
+
   state.status = 'active';
-  state.settings = { ...state.settings, ...settings };
-  state.currentZone = { center: { x: 0, y: 0, z: 0 }, radius: settings.initialZoneRadius ?? state.settings.initialZoneRadius, shrinkPhase: 'initial' };
+  state.settings = mergedSettings;
+  state.currentZone = {
+    center: { x: 0, y: 0, z: 0 },
+    radius: mergedSettings.initialZoneRadius,
+    shrinkPhase: 'initial',
+  };
   state.startTime = Date.now();
-  state.lootItems = generateLoot(settings.lootSpawnCount ?? state.settings.lootSpawnCount);
+  state.lootItems = generateLoot(mergedSettings.lootSpawnCount);
   return state;
 }
 
@@ -97,4 +112,6 @@ export function resetBRMatch(): void {
   state.playerCount = 0;
   state.startTime = 0;
   state.lootItems = [];
+  state.settings = { initialZoneRadius: 1000, minZoneRadius: 50, shrinkIntervalMs: 60000, shrinkAmount: 100, playerCount: 100, lootSpawnCount: 50 };
+  state.currentZone = { center: { x: 0, y: 0, z: 0 }, radius: state.settings.initialZoneRadius, shrinkPhase: 'initial' };
 }

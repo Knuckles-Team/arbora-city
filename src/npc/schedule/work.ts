@@ -58,3 +58,10 @@ export function removeWorkLocation(npcId: NpcId): void {
 export function getAllWorkLocations(): Map<NpcId, WorkLocation> {
   return new Map(workLocations);
 }
+
+/**
+ * Clear all work locations (for testing isolation).
+ */
+export function clearAllWorkLocations(): void {
+  workLocations.clear();
+}

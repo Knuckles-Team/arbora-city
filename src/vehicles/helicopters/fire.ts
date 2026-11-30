@@ -1,7 +1,7 @@
 // GAME-VEHICLES-HELI-R006
 // Fire helicopter-mounted weapons.
 
-import type { HelicopterState } from '../../types.js';
+import type { HelicopterState } from '../types.ts';
 import type { HeliType } from './define.js';
 
 /** Weapon impact result. */

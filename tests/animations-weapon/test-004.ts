@@ -2,8 +2,8 @@
 // T-1004: Play weapon reload
 
 import { describe, it, expect } from 'vitest';
-import { playWeaponReload, getReloadAnimation, isReloading } from '../../src/animations/weapon/reload.js';
-import { playAnimation, clearAllStates } from '../../src/animations/core/index.js';
+import { playWeaponReload, getReloadAnimation, isReloading } from '../../src/animations/weapon/reload.ts';
+import { playAnimation, clearAllStates } from '../../src/animations/core/index.ts';
 
 describe('T-1004: playWeaponReload', () => {
   it('should play weapon reload animation', () => {

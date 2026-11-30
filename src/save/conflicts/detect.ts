@@ -1,5 +1,5 @@
 // <GAME-SAVE-CONFLICTS-R001>-R001
-import type { SaveSlotId, SaveConflict, ConflictStrategy, SaveSlotMetadata } from '../persistence/types.js';
+import type { SaveSlotId, SaveConflict, ConflictStrategy, SaveSlotMetadata } from '../../persistence/types.js';
 
 /**
  * In-memory conflict store, keyed by slotId.

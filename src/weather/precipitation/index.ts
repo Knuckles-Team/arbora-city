@@ -1,7 +1,8 @@
 // GAME-WEATHER-PRECIPITATION — Precipitation system public API
 
-export {
-  PrecipitationManager,
+export { PrecipitationManager } from './precipitation.js';
+
+export type {
   Particle,
   PrecipitationType,
   WetSurface,

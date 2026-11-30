@@ -2,8 +2,8 @@
 // T-1002: Apply reverb to sound
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { initReverbTypes, applyReverb, removeReverb } from '../../src/audio/reverb/apply.js';
-import { getAudioContext } from '../../src/audio/init.js';
+import { initReverbTypes, applyReverb, removeReverb } from '../../src/audio/reverb/apply.ts';
+import { getAudioContext } from '../../src/audio/init.ts';
 
 describe('T-1002: applyReverb', () => {
   beforeEach(() => initReverbTypes());

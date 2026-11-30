@@ -8,7 +8,7 @@
 import type {
   InteractionResult,
   VehicleCustomization,
-} from '../interfaces.js';
+} from './interfaces.js';
 
 /**
  * Vehicle customization system implementation.

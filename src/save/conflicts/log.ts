@@ -1,5 +1,5 @@
 // <GAME-SAVE-CONFLICTS-R003>-R003
-import type { SaveSlotId, ConflictStrategy } from '../persistence/types.js';
+import type { SaveSlotId, ConflictStrategy } from '../../persistence/types.js';
 
 /**
  * A logged conflict entry.

@@ -1,6 +1,6 @@
 // <GAME-SAVE-AUTOBACKUP-R001>-R001
-import type { BackupId, SaveSlotId, BackupRecord } from '../persistence/types.js';
-import { createBackup } from '../persistence/backup.js';
+import type { BackupId, SaveSlotId, BackupRecord } from '../../persistence/types.js';
+import { createBackup } from '../../persistence/backup.js';
 
 /**
  * Maximum number of backups per save slot.

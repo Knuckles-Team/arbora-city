@@ -2,7 +2,7 @@
 // T-1005: Play swim animation when the character is in water
 
 import { describe, it, expect } from 'vitest';
-import { playSwim, playTreading, isSwimming } from '../../src/animations/character/swim.js';
+import { playSwim, playTreading, isSwimming } from '../../src/animations/character/swim.ts';
 
 describe('T-1005: playSwim', () => {
   it('should play swim animation', () => {

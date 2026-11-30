@@ -2,7 +2,7 @@
 // T-1001: Define behavior tree — Tree defined
 
 import { describe, it, expect } from 'vitest';
-import { createTree, findNode, type BehaviorNode } from '../../src/ai/behavior-tree/define.js';
+import { createTree, findNode, type BehaviorNode } from '../../src/ai/behavior-tree/define.ts';
 
 describe('T-1001: createTree', () => {
   it('should create a tree with root', () => {

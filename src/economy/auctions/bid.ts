@@ -33,7 +33,7 @@ export function placeBid(
 
   if (auction.highestBidder === bidderId) {
     // Same bidder: require a meaningful increase (at least 10%)
-    const requiredIncrease = auction.currentBid * 1.1;
+    const requiredIncrease = Math.round(auction.currentBid * 1.1 * 100) / 100;
     if (amount < requiredIncrease) {
       return null;
     }

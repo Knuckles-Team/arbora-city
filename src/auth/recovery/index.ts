@@ -82,4 +82,4 @@ export type {
   SecurityAlertType,
   LoginHistoryEntry,
   LocationInfo,
-} from './types.js';
+} from '../types.js';

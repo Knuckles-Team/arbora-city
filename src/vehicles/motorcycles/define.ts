@@ -1,7 +1,7 @@
 // GAME-VEHICLES-MOTO-R001
 // Define motorcycle types with speed, handling, and stability.
 
-import type { MotorcycleState, Vec3 } from '../../types.js';
+import type { MotorcycleState, Vec3 } from '../types.ts';
 
 /** Motorcycle type definitions. */
 export class MotoDefinition {

@@ -3,9 +3,9 @@
 // GAME-NPC-CALL-HELP-R003
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { playDistressCall, getActiveCall, getAllActiveCalls, resolveCall, addResponder } from '../../src/npc/call-help/play.js';
-import { targetNearbyNpcs, findClosestNpc, findAllNearby } from '../../src/npc/call-help/target.js';
-import { spawnReinforcements, addReinforcementSpawned, getReinforcementStatus } from '../../src/npc/call-help/spawn.js';
+import { playDistressCall, getActiveCall, getAllActiveCalls, resolveCall, addResponder } from '../../src/npc/call-help/play.ts';
+import { targetNearbyNpcs, findClosestNpc, findAllNearby } from '../../src/npc/call-help/target.ts';
+import { spawnReinforcements, addReinforcementSpawned, getReinforcementStatus } from '../../src/npc/call-help/spawn.ts';
 
 describe('GAME-NPC-CALL-HELP-R001 — Distress call', () => {
   it('should play a distress call', () => {

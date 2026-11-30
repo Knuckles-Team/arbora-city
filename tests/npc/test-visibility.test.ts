@@ -4,10 +4,10 @@
 // GAME-NPC-VISIBILITY-R004
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { cacheVisibility, isVisible, computeLodLevel, setDrawDistance, getVisibilityState, clearCache, setConfig } from '../../src/npc/visibility/distance.js';
-import { toggleLodVisibility, getLodState, resetLodState, getLodLevelByDistance } from '../../src/npc/visibility/lod.js';
-import { checkOcclusion, cullNpcs } from '../../src/npc/visibility/cull.js';
-import { buildVisibilityGrid, getVisibleInArea, getGridSize, setGridSize, clearGrid } from '../../src/npc/visibility/optimize.js';
+import { cacheVisibility, isVisible, computeLodLevel, setDrawDistance, getVisibilityState, clearCache, setConfig } from '../../src/npc/visibility/distance.ts';
+import { toggleLodVisibility, getLodState, resetLodState, getLodLevelByDistance } from '../../src/npc/visibility/lod.ts';
+import { checkOcclusion, cullNpcs } from '../../src/npc/visibility/cull.ts';
+import { buildVisibilityGrid, getVisibleInArea, getGridSize, setGridSize, clearGrid } from '../../src/npc/visibility/optimize.ts';
 
 describe('GAME-NPC-VISIBILITY-R001 — NPC draw distance', () => {
   beforeEach(() => clearCache());

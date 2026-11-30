@@ -2,7 +2,9 @@
 // GAME-ECONOMY-MARKET-R007
 // Market event. The game triggers a market event that affects prices.
 
-import { getMarketState } from './supply.js';
+import { getMarketState } from './price.js';
+import { updateSupply } from './supply.js';
+import { updateDemand } from './demand.js';
 
 export interface MarketEvent {
   id: string;
@@ -46,3 +48,8 @@ export function triggerMarketEvent(
 
   return event;
 }
+
+// Re-export so tests can import from event.js
+export { updateSupply } from './supply.js';
+export { updateDemand } from './demand.js';
+export { getMarketState } from './price.js';

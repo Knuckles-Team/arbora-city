@@ -64,7 +64,7 @@ export function createAuction(
   const cfg = config ?? DEFAULT_CONFIG;
 
   if (startingPrice < cfg.minStartingPrice) {
-    throw new Error(`Starting price must be at least ${cfg.minStartingPrice}`);
+    throw new Error(`Starting price must be at least ${cfg.minStartingPrice} (minimum ${cfg.minStartingPrice})`);
   }
 
   if (auctions.size >= cfg.maxActiveAuctions) {
@@ -81,7 +81,7 @@ export function createAuction(
     currentBid: startingPrice,
     highestBidder: null,
     bids: [],
-    endTime: now + (durationSeconds * 1000) || now + (cfg.defaultDuration * 1000),
+    endTime: now + (durationSeconds * 1000), // 0 → now, negative duration → past
     createdAt: now,
     status: 'active',
     category: item.category,
@@ -110,3 +110,9 @@ export function listActiveAuctions(auctions: Map<string, Auction>): Auction[] {
 export function getAuction(auctions: Map<string, Auction>, id: string): Auction | undefined {
   return auctions.get(id);
 }
+
+// Re-export related functions so tests can import everything from create.js
+export { placeBid, getTopBid, isValidBidAmount } from './bid.js';
+export { TimerStatus, getTimerStatus, checkExpiredAuctions, checkAuctionWarnings, extendAuctionTime, cancelAuction } from './timer.js';
+export { AuctionCompletionResult, completeAuction, completeAllExpired, getCompletionHistory } from './complete.js';
+export { DeliveryResult, PlayerInventory, deliverAuctionItem, hasInventoryRoom, removeItem } from './deliver.js';

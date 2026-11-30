@@ -135,9 +135,6 @@ export function removeVehicle(vehicles: TrafficVehicle[], idx: number): void {
  * Intelligent Driver Model (simplified).
  * Computes desired acceleration based on gap to lead vehicle.
  *
- *   a(v, Δ) = a_max * [1 - (v/v0)^4 - (s*/v)^2]
- *   where s* = gap0 + v * DESIRED_HEADWAY
- *
  * This ensures a 1.5 s time-gap (headway) and a 2 m bumper gap.
  */
 export function carFollowAcceleration(

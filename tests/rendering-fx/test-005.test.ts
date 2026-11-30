@@ -2,7 +2,7 @@
 // Test for GAME-RENDERING-FX-R005
 
 import { describe, it, expect } from 'vitest';
-import { applyVignette, applyVignetteToBuffer } from '../../src/rendering/fx/vignette.js';
+import { applyVignette, applyVignetteToBuffer } from '../../src/rendering/fx/vignette.ts';
 
 describe('GAME-RENDERING-FX-R005 — Vignette effect', () => {
   it('should apply vignette darkening to edge pixels', () => {

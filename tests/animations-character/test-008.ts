@@ -2,7 +2,7 @@
 // T-1008: Play interact animation when the character interacts
 
 import { describe, it, expect } from 'vitest';
-import { playInteract, isInteracting } from '../../src/animations/character/interact.js';
+import { playInteract, isInteracting } from '../../src/animations/character/interact.ts';
 
 describe('T-1008: playInteract', () => {
   it('should play interact animation', () => {

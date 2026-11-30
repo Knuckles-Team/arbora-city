@@ -5,11 +5,11 @@
 // GAME-NPC-INVENTORY-R005
 
 import { describe, it, expect } from 'vitest';
-import { equipItem, getEquippedItem, getEquippedForNpc, getInventory, setInventory, unequipItem } from '../../src/npc/inventory/equip.js';
-import { dropItem, dropAllOnDeath, getDroppedItems, clearDroppedItems } from '../../src/npc/inventory/drop.js';
-import { lootNpc, partialLoot } from '../../src/npc/inventory/loot.js';
-import { searchNpc, getAllItems } from '../../src/npc/inventory/search.js';
-import { assignVariedItems, addItemPool } from '../../src/npc/inventory/variety.js';
+import { equipItem, getEquippedItem, getEquippedForNpc, getInventory, setInventory, unequipItem } from '../../src/npc/inventory/equip.ts';
+import { dropItem, dropAllOnDeath, getDroppedItems, clearDroppedItems } from '../../src/npc/inventory/drop.ts';
+import { lootNpc, partialLoot } from '../../src/npc/inventory/loot.ts';
+import { searchNpc, getAllItems } from '../../src/npc/inventory/search.ts';
+import { assignVariedItems, addItemPool } from '../../src/npc/inventory/variety.ts';
 
 describe('GAME-NPC-INVENTORY-R001 — Equip items', () => {
   it('should equip items on NPC', () => {

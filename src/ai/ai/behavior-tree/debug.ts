@@ -1,7 +1,7 @@
 // GAME-AI-BEHAVIOR-TREE-R006
 // Debug: Debug a behavior tree by logging execution
 
-import type { BehaviorTree } from './define.js';
+import type { BehaviorTree } from './define';
 import type { TickContext } from './tick.js';
 
 export interface DebugReport {

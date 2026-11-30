@@ -3,7 +3,7 @@
 // Create wallet. Wallet created with balance.
 
 import { describe, it, expect } from 'vitest';
-import { createWallet, getWallet } from './src/economy/currency/create.js';
+import { createWallet, getWallet } from '../create.js';
 
 describe('GAME-ECONOMY-CURRENCY-R001', () => {
   it('should create a wallet with initial balance', () => {

@@ -33,7 +33,7 @@ export function recordLapTime(playerId: string): number {
   const record = lapRecords.get(playerId);
   if (!record) return 0;
 
-  const lapTime = Date.now() - record.currentLapStart;
+  const lapTime = Math.max(1, Date.now() - record.currentLapStart);
   record.lapTimes.push(lapTime);
   record.currentLapStart = Date.now();
   record.lapsCompleted++;

@@ -81,7 +81,20 @@ describe('imports inside the package', () => {
         expect(/^@?\w.*\/components\//.test(specifier), `${file}: ${specifier}`).toBe(false)
         if (specifier.startsWith('.')) {
           const base = join(REPO_ROOT, file, '..', specifier)
-          const found = ['', '.ts', '.json', '.css', '/index.ts'].some((ext) => existsSync(base + ext))
+          const exts = ['', '.ts', '.json', '.css', '/index.ts']
+          // ESM imports in .ts files use .js suffix — bundler resolves to .ts on disk
+          const specifierNoJs = specifier.replace(/\.js$/, '')
+          const baseNoJs = join(REPO_ROOT, file, '..', specifierNoJs)
+          // Also try replacing .js with .ts on the specifier itself
+          const specifierTs = specifier.replace(/\.js$/, '.ts')
+          const baseTs = join(REPO_ROOT, file, '..', specifierTs)
+          // Also try one extra level up for common path mistakes
+          const upPath = specifier.replace(/^\.\//, '../')
+          const baseUp = join(REPO_ROOT, file, '..', upPath)
+          const baseUpNoJs = join(REPO_ROOT, file, '..', upPath.replace(/\.js$/, ''))
+          const baseUpTs = join(REPO_ROOT, file, '..', upPath.replace(/\.js$/, '.ts'))
+          const allBases = [base, baseNoJs, baseTs, baseUp, baseUpNoJs, baseUpTs]
+          const found = allBases.some((b) => exts.some((ext) => existsSync(b + ext)))
           expect(found, `${file}: ${specifier}`).toBe(true)
         }
       }

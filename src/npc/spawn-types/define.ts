@@ -49,3 +49,7 @@ export function getSpawnDefinition(id: string): SpawnDefinition | undefined {
 export function removeSpawnDefinition(id: string): boolean {
   return spawnPoints.delete(id);
 }
+
+export function clearAllSpawnDefinitions(): void {
+  spawnPoints.clear();
+}

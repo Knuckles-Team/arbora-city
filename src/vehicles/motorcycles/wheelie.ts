@@ -1,7 +1,7 @@
 // GAME-VEHICLES-MOTO-R004
 // Perform a wheelie on a motorcycle.
 
-import type { MotorcycleState } from '../../types.js';
+import type { MotorcycleState } from '../types.ts';
 import type { MotoType } from './define.js';
 
 /** Maximum wheelie angle in radians (45 degrees). */

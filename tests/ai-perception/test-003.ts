@@ -2,7 +2,7 @@
 // T-1003: Set perception range — Range set
 
 import { describe, it, expect } from 'vitest';
-import { setPerceptionRange, isInPerceptionRange } from '../../src/ai/perception/range.js';
+import { setPerceptionRange, isInPerceptionRange } from '../../src/ai/perception/range.ts';
 
 describe('T-1003: setPerceptionRange', () => {
   it('should clamp visual range to valid bounds', () => {

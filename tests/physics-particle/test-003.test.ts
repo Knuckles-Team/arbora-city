@@ -2,7 +2,7 @@
 // Test for GAME-PHYSICS-PARTICLE-R003
 
 import { describe, it, expect } from 'vitest';
-import { applyForce, applyForces, calculateTerminalVelocity, clampVelocity, ForceVector, ParticleForceConfig } from '../../src/physics/particle/forces.js';
+import { applyForce, applyForces, calculateTerminalVelocity, clampVelocity, ForceVector, ParticleForceConfig } from '../../src/physics/particle/forces.ts';
 
 describe('GAME-PHYSICS-PARTICLE-R003 — Apply forces', () => {
   it('should apply a force vector', () => {

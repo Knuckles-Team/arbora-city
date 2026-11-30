@@ -11,7 +11,7 @@ import {
   AnimationState,
   getAnimationState,
   clearAllStates,
-} from '../../src/animations/core/index.js';
+} from '../../src/animations/core/index.ts';
 
 describe('T-1008: startFade', () => {
   it('should start a fade-in', () => {

@@ -5,7 +5,7 @@
 // <GAME-UI-SETTINGS-VIDEO-R005>
 // Video resolution selection module
 
-import { createSelect, createSettingControl } from '../dom.ts';
+import { createSelect, createSettingControl } from '../../dom.ts';
 
 export interface Resolution {
   width: number;

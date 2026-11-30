@@ -1,6 +1,6 @@
 // GAME-GAMEMODE-SPECTATE-JOIN-R004 — Free camera mode for spectators
 
-import { WorldPosition } from '../../types/mode';
+import { WorldPosition } from '../../types/mode.js';
 
 export interface FreeCameraState {
   position: WorldPosition;

@@ -16,8 +16,8 @@ export function updateCompassHeading(
   if (heading < 0) {
     heading += 360;
   }
-
-  state.heading = heading;
+  // Avoid negative zero
+  state.heading = heading || 0;
   state.visible = true;
 
   return state;

@@ -1,6 +1,6 @@
 // GAME-MODES-RACE-R002 — Define checkpoints for the race route
 
-import { WorldPosition } from '../../types/mode';
+import { WorldPosition } from '../../types/mode.js';
 
 export interface RaceCheckpoint {
   id: string;

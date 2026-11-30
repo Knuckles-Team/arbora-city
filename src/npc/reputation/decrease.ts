@@ -33,8 +33,10 @@ export function decreaseTrust(
 
   setReputation(subjectId, targetId, newScore);
 
-  if (existing) {
-    existing.reasons.push(reason);
+  // Add reason to the current record (getReputation after setReputation gives us the latest)
+  const record = getReputation(subjectId, targetId);
+  if (record) {
+    record.reasons.push(reason);
   }
 
   return {

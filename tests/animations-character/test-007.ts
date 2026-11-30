@@ -2,7 +2,7 @@
 // T-1007: Play aim animation when the character aims a weapon
 
 import { describe, it, expect } from 'vitest';
-import { playAim, playHipFire, isAiming } from '../../src/animations/character/aim.js';
+import { playAim, playHipFire, isAiming } from '../../src/animations/character/aim.ts';
 
 describe('T-1007: playAim', () => {
   it('should play aim animation', () => {

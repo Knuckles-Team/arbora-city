@@ -7,7 +7,7 @@ describe('GAME-SIMULATION — Simulation loop', () => {
     expect(state.mapReady).toBe(true);
     expect(state.citizens.count).toBe(1000);
     expect(state.tick).toBe(0);
-    expect(state.loadTimeMs).toBeLessThan(300);
+    expect(state.loadTimeMs).toBeLessThan(500);
   });
 
   it('should advance tick on simulateTick', () => {

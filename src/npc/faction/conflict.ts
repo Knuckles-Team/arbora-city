@@ -53,7 +53,11 @@ export function executeFactionConflict(
     existing.status = 'neutral';
   }
 
-  setFactionRelationship(factionA, factionB, existing.status, existing.relationScore);
+  // Always sync via setFactionRelationship (mutates the same cached entry)
+  const synced = checkFactionRelationship(factionA, factionB);
+  synced.status = existing.status;
+  synced.relationScore = Math.max(-100, Math.min(100, existing.relationScore));
+  synced.lastUpdate = Date.now();
 
   const conflict: FactionConflict = {
     factionA,
@@ -85,4 +89,8 @@ export function resolveConflict(id: string): boolean {
     return true;
   }
   return false;
+}
+
+export function clearAllConflicts(): void {
+  conflicts.length = 0;
 }

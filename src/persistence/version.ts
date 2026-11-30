@@ -1,6 +1,6 @@
 // <GAME-PERSISTENCE-R003>-R003
-import { CURRENT_SCHEMA_VERSION } from '../persistence/types.js';
-import type { PlayerState } from '../persistence/types.js';
+import { CURRENT_SCHEMA_VERSION } from './types.js';
+import type { PlayerState } from './types.js';
 
 /**
  * Available data migrations keyed by (fromVersion -> toVersion).

@@ -2,7 +2,7 @@
 // T-1002: Play run animation based on movement speed
 
 import { describe, it, expect } from 'vitest';
-import { playRun, stopRun, isRunning } from '../../src/animations/character/run.js';
+import { playRun, stopRun, isRunning } from '../../src/animations/character/run.ts';
 
 describe('T-1002: playRun', () => {
   it('should play run animation above speed threshold', () => {

@@ -8,7 +8,7 @@ import {
   getReverbType,
   getAllReverbTypes,
   hasReverbType,
-} from '../../src/audio/reverb/define.js';
+} from '../../src/audio/reverb/define.ts';
 
 describe('T-1001: initReverbTypes', () => {
   it('should initialize built-in reverb types', () => {

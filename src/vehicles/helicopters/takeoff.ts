@@ -1,7 +1,7 @@
 // GAME-VEHICLES-HELI-R003
 // Take off a helicopter.
 
-import type { HelicopterState, Rotation } from '../../types.js';
+import type { HelicopterState, Rotation } from '../types.ts';
 import type { HeliType } from './define.js';
 
 /** Maximum takeoff rotation rate. */

@@ -2,8 +2,8 @@
 // T-1003: Track the audio pause state
 
 import { describe, it, expect } from 'vitest';
-import { getPauseState, setPauseState, togglePauseState } from '../../src/audio/pause/state.js';
-import { pauseState } from '../../src/audio/pause/pause.js';
+import { getPauseState, setPauseState, togglePauseState } from '../../src/audio/pause/state.ts';
+import { pauseState } from '../../src/audio/pause/pause.ts';
 
 describe('T-1003: getPauseState', () => {
   it('should return the current pause state', () => {

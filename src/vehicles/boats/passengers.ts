@@ -1,7 +1,7 @@
 // GAME-VEHICLES-BOATS-R007
 // Spawn passenger NPCs in a boat.
 
-import type { BoatState, VehiclePassenger } from '../../types.js';
+import type { BoatState, VehiclePassenger } from '../types.ts';
 import type { BoatType } from './define.js';
 
 /** Passenger management system for boats. */

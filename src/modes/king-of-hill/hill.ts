@@ -1,6 +1,6 @@
 // GAME-MODES-KING-OF-HILL-R002 — Define a hill area for capture
 
-import { WorldPosition } from '../../types/mode';
+import { WorldPosition } from '../../types/mode.js';
 
 export interface KOTHill {
   id: string;

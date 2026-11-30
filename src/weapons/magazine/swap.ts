@@ -1,7 +1,7 @@
 // GAME-WEAPONS-MAGAZINE-R004
 
-import { getMagazine, MagazineEntry, initMagazine } from './define.js';
-import type { WeaponDef } from '../types.js';
+import { getMagazine, initMagazine } from './define.js';
+import type { MagazineEntry, WeaponDef } from '../types.js';
 
 /**
  * Swaps magazines between weapons.

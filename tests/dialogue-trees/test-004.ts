@@ -2,9 +2,9 @@
 // T-1004: Dialogue advances
 
 import { describe, it, expect } from 'vitest';
-import { createDialogueTree, addDialogueNode } from '../../src/dialogue/define.js';
-import { startDialogue } from '../../src/dialogue/start.js';
-import { followBranch, getDialoguePath } from '../../src/dialogue/branch.js';
+import { createDialogueTree, addDialogueNode } from '../../src/dialogue/define.ts';
+import { startDialogue } from '../../src/dialogue/start.ts';
+import { followBranch, getDialoguePath } from '../../src/dialogue/branch.ts';
 
 describe('GAME-DIALOGUE-TREES-R004 — Follow branch', () => {
   it('should advance to the next node', () => {
