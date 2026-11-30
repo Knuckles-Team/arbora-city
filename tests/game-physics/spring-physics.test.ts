@@ -6,24 +6,24 @@ import {
   SpringState,
   createSpring,
   createSpringWithRestLength,
-} from '../../src/physics/spring/create.ts';
+} from '../../src/physics/spring/create';
 import {
   setSpringStiffness,
   setSpringStiffnessRange,
   getEffectiveStiffness,
   softenSpring,
-} from '../../src/physics/spring/stiffness.ts';
+} from '../../src/physics/spring/stiffness';
 import {
   setSpringDamping,
   calculateDampingRatio,
   isCriticallyDamped,
   setTargetDamping,
-} from '../../src/physics/spring/damping.ts';
+} from '../../src/physics/spring/damping';
 import {
   calculateSpringForce,
   updateSpringForce,
   calculateSpringEnergy,
-} from '../../src/physics/spring/force.ts';
+} from '../../src/physics/spring/force';
 
 describe('GAME-PHYSICS-SPRING-R001 — Spring creation', () => {
   it('should create a spring with auto-calculated rest length', () => {

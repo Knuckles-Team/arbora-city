@@ -7,7 +7,7 @@ import {
   updateParticlePosition,
   clampPosition,
   ParticleUpdateConfig,
-} from '../../src/physics/particle/position.ts';
+} from '../../src/physics/particle/position';
 
 describe('GAME-PHYSICS-PARTICLE-R001 — Particle position update', () => {
   it('should update particle position using Euler integration', () => {

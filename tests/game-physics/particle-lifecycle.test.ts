@@ -11,7 +11,7 @@ import {
   resetParticle,
   countActiveParticles,
   findParticle,
-} from '../../src/physics/particle/lifecycle.ts';
+} from '../../src/physics/particle/lifecycle';
 
 describe('GAME-PHYSICS-PARTICLE-R004 — Particle lifecycle', () => {
   it('should create a particle with default properties', () => {

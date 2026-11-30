@@ -13,9 +13,9 @@ import {
   getTimerStatus, checkExpiredAuctions, checkAuctionWarnings, extendAuctionTime, cancelAuction,
   completeAuction, completeAllExpired, getCompletionHistory,
   deliverAuctionItem, hasInventoryRoom, removeItem,
-} from '../../src/economy/auctions/create.ts';
+} from '../../src/economy/auctions/create';
 
-import { transferAuctionMoney } from '../../src/economy/auctions/transfer.ts';
+import { transferAuctionMoney } from '../../src/economy/auctions/transfer';
 
 // Reset modules before each test file to get fresh internal state
 beforeEach(() => {

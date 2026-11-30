@@ -9,7 +9,7 @@ import {
   ParticleBounds,
   ObjectBounds,
   CollisionResult,
-} from '../../src/physics/particle/collision.ts';
+} from '../../src/physics/particle/collision';
 import {
   applyForce,
   applyForces,
@@ -17,7 +17,7 @@ import {
   clampVelocity,
   ForceVector,
   ParticleForceConfig,
-} from '../../src/physics/particle/forces.ts';
+} from '../../src/physics/particle/forces';
 
 describe('GAME-PHYSICS-PARTICLE-R002 — Particle-particle collision', () => {
   it('should detect collision when particles overlap', () => {
