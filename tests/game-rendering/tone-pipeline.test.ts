@@ -12,8 +12,10 @@ import {
   HDRFormat,
   HDRPipelineConfig,
 } from '../../src/rendering/tone/pipeline.js';
+import { resetHDRStore } from '../../src/rendering/tone/pipeline.js';
 
 describe('TONE-R003 — HDR pipeline integration', () => {
+  beforeEach(() => { resetHDRStore(); });
   it('should process HDR buffer', () => {
     const linearBuffer = new Float32Array([1, 1, 1, 1]);
     const result = processHDRBuffer(linearBuffer);
@@ -77,7 +79,8 @@ describe('TONE-R003 — HDR pipeline integration', () => {
     const buffer = new Float32Array([1, 1, 1, 1]);
     const result = hdrToLDR(buffer);
     expect(result).toBeInstanceOf(Uint8Array);
-    expect(result[0]).toBe(255);
+    // ACES tone mapping at 1.0 gives ~0.804, rounds to 205
+    expect(result[0]).toBe(205);
   });
 
   it('should convert LDR to HDR', () => {

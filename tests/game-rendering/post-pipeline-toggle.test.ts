@@ -11,6 +11,7 @@ import {
 } from '../../src/rendering/post-pipeline/toggle.js';
 
 describe('POSTPIPELINE-R003 — Pipeline toggle', () => {
+  beforeEach(() => { resetPipelineToggles(); });
   it('should toggle pipeline on', () => {
     togglePipeline(true);
     expect(isPipelineEnabled()).toBe(true);

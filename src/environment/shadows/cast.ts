@@ -43,6 +43,11 @@ export class ShadowCastController {
   }
 }
 
+/** Reset state for testing. */
+export function resetShadowCastController(): void {
+  controller = null;
+}
+
 let controller: ShadowCastController | null = null;
 
 /** Get or create the singleton shadow cast controller. */

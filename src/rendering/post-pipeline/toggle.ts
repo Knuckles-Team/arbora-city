@@ -14,6 +14,11 @@ const DEFAULT_STATE: PipelineToggleState = {
   allowIndividualToggle: true,
 };
 
+/** Reset state for testing. */
+export function resetToggleStore(): void {
+  _state = { ...DEFAULT_STATE };
+}
+
 let _state: PipelineToggleState = { ...DEFAULT_STATE };
 
 /**

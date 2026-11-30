@@ -20,6 +20,11 @@ const DEFAULT_CONFIG: ExposureConfig = {
   targetBrightness: 0.18,
 };
 
+/** Reset state for testing. */
+export function resetExposureStore(): void {
+  _config = { ...DEFAULT_CONFIG };
+}
+
 let _config: ExposureConfig = { ...DEFAULT_CONFIG };
 
 /**

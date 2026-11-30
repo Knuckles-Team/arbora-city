@@ -25,6 +25,11 @@ export interface DefineResult {
   error?: string;
 }
 
+/** Reset state for testing. */
+export function resetRewardStore(): void {
+  rewardTables.clear();
+}
+
 const rewardTables: Map<string, RewardTable> = new Map();
 
 /**

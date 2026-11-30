@@ -31,6 +31,11 @@ export interface RegisteredEffect {
   render: EffectRenderer;
 }
 
+/** Reset state for testing. */
+export function resetPipelineStore(): void {
+  _registeredEffects.clear();
+}
+
 const _registeredEffects: Map<string, RegisteredEffect> = new Map();
 
 /**

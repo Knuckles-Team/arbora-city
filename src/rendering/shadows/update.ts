@@ -25,6 +25,11 @@ export interface ShadowUpdateResult {
   elapsedMs: number;
 }
 
+/** Reset state for testing. */
+export function resetShadowUpdateStore(): void {
+  _currentTransform = { position: { x: 0, y: 10, z: 0 }, direction: { x: 0, y: -1, z: 0.5 }, rotation: 0, scale: 1.0 };
+}
+
 let _currentTransform: ShadowTransform = {
   position: { x: 0, y: 10, z: 0 },
   direction: { x: 0, y: -1, z: 0.5 },

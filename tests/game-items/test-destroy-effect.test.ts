@@ -3,13 +3,11 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   registerEffect, playDestroyEffect, tickEffect, isEffectPlaying,
   DestroyEffect, PlayEffectResult,
+  resetEffectStore,
 } from '../../src/items/destroy/effect';
 
 describe('GAME-ITEMS-DESTROY-R003 — Play a destruction visual effect', () => {
-  beforeEach(() => {
-    // Reset effect registry by importing a fresh copy each time doesn't work,
-    // so we unregister known effects
-  });
+  beforeEach(() => { resetEffectStore(); vi.clearAllMocks(); });
 
   describe('registerEffect', () => {
     it('should register an effect and return it', () => {
@@ -106,8 +104,8 @@ describe('GAME-ITEMS-DESTROY-R003 — Play a destruction visual effect', () => {
     it('should return false after ticking', () => {
       registerEffect('fire', 'particles', 2, 50, { r: 255, g: 100, b: 0 }, 3);
       const effect = playDestroyEffect('fire', { x: 0, y: 0, z: 0 }).effect;
-      tickEffect(effect, 100);
-      expect(isEffectPlaying(effect)).toBe(false);
+      const result = tickEffect(effect, 100);
+      expect(isEffectPlaying(result)).toBe(false);
     });
 
     it('should return false for unstarted effect', () => {

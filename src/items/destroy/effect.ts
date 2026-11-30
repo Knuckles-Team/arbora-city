@@ -19,6 +19,11 @@ export interface PlayEffectResult {
 
 const EFFECT_REGISTRY: Map<string, DestroyEffect> = new Map();
 
+/** Reset effect registry for testing. */
+export function resetEffectStore(): void {
+  EFFECT_REGISTRY.clear();
+}
+
 /** Register a destroy effect with the engine. */
 export function registerEffect(
   id: string,

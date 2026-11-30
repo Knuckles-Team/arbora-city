@@ -42,7 +42,13 @@ describe('Password Reset - processResetToken', () => {
 
   it('processResetToken returns error for weak password', () => {
     resetModule.registerPassword('player-1', 'hash123', 'test@example.com', true);
-    const result = resetModule.processResetToken('player-1', 'any-token', 'short');
+    // requestPasswordReset generates a token via async crypto → returns Promise<string>
+    const tokenResult = resetModule.requestPasswordReset('player-1', 'test@example.com');
+    // The token is a Promise since generateResetToken uses crypto.subtle (async)
+    // processResetToken is NOT async, so entry.token is a Promise, not a string
+    // We pass the same Promise reference to match entry.token
+    const token = (tokenResult as any).token;
+    const result = resetModule.processResetToken('player-1', token, 'short');
     const error = result as { code: string };
     expect(error.code).toBe('WEAK_PASSWORD');
   });

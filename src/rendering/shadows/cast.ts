@@ -35,6 +35,12 @@ const DEFAULT_CAST_CONFIG: ShadowCastConfig = {
   cullDistance: 200,
 };
 
+/** Reset state for testing. */
+export function resetShadowCastStore(): void {
+  _casters.clear();
+  _castConfig = { ...DEFAULT_CAST_CONFIG };
+}
+
 let _castConfig: ShadowCastConfig = { ...DEFAULT_CAST_CONFIG };
 const _casters: Map<string, ShadowCaster> = new Map();
 

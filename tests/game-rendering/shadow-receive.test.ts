@@ -1,5 +1,5 @@
 // spec: SHADOWS-R006
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   receiveShadow,
   sampleShadowOnSurface,
@@ -10,8 +10,10 @@ import {
   ShadowReceiver,
   ShadowSampleResult,
 } from '../../src/rendering/shadows/receive.js';
+import { resetShadowReceiveStore } from '../../src/rendering/shadows/receive.js';
 
 describe('SHADOWS-R006 — Shadow receiving on surfaces', () => {
+  beforeEach(() => { resetShadowReceiveStore(); });
   const shadowMap = {
     id: 'map1',
     resolution: 1024,

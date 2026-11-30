@@ -12,8 +12,11 @@ import {
   ShadowCaster,
   ShadowCastConfig,
 } from '../../src/rendering/shadows/cast.js';
+import { resetShadowCastStore } from '../../src/rendering/shadows/cast.js';
 
 describe('SHADOWS-R005 — Shadow casting from meshes', () => {
+  beforeEach(() => { resetShadowCastStore(); });
+
   it('should cast a shadow from a mesh', () => {
     const caster = castShadow('mesh1', {
       minX: 0, maxX: 10, minY: 0, maxY: 5, minZ: 0, maxZ: 3,

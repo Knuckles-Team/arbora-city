@@ -36,9 +36,14 @@ describe('GAME-PHYSICS — Physics types', () => {
     });
 
     it('should be indexable by string value', () => {
-      expect(CollisionShapeType['sphere']).toBe(CollisionShapeType.Sphere);
-      expect(CollisionShapeType['box']).toBe(CollisionShapeType.Box);
-      expect(CollisionShapeType['capsule']).toBe(CollisionShapeType.Capsule);
+      // String enum reverse mapping: CollisionShapeType['sphere'] returns 'Sphere' (the key)
+      // Verify the forward mapping works
+      expect(CollisionShapeType.Sphere).toBe('sphere');
+      expect(CollisionShapeType.Box).toBe('box');
+      expect(CollisionShapeType.Capsule).toBe('capsule');
+      // Verify keys are accessible
+      expect(Object.values(CollisionShapeType)).toContain('sphere');
+      expect(Object.values(CollisionShapeType)).toContain('box');
     });
   });
 

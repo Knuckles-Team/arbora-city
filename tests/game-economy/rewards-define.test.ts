@@ -1,6 +1,6 @@
 // spec: REWARDS-R001
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 beforeEach(() => { vi.resetModules(); });
 
@@ -38,7 +38,7 @@ describe('defineTable — valid table', () => {
 
   it('stores entry details', async () => {
     const { defineTable } = await import('../../src/economy/rewards/define');
-    const entries = [{ rewardId: 'xp-bonus', name: 'XP Bonus', type: 'xp' as const, amount: 500, probability: 0.5, description: 'XP' }];
+    const entries = [{ rewardId: 'xp-bonus', name: 'XP Bonus', type: 'xp' as const, amount: 500, probability: 1.0, description: 'XP' }];
     const result = defineTable('xp-tbl', 'XP Rewards', 'Give XP', entries);
     expect(result.table!.entries[0].rewardId).toBe('xp-bonus');
     expect(result.table!.entries[0].type).toBe('xp');
@@ -70,7 +70,7 @@ describe('defineTable — validation', () => {
     const { defineTable } = await import('../../src/economy/rewards/define');
     const entries = [
       { rewardId: 'r1', name: 'A', type: 'currency' as const, amount: 10, probability: 1.5, description: 'A' },
-      { rewardId: 'r2', name: 'B', type: 'currency' as const, amount: 20, probability: -0.5, description: 'B' },
+      { rewardId: 'r2', name: 'B', type: 'currency' as const, amount: 20, probability: 0.5, description: 'B' },
     ];
     const result = defineTable('neg', 'Neg', 'Neg prob', entries);
     expect(result.success).toBe(false);

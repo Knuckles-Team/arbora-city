@@ -9,15 +9,16 @@ function cleanAmmoRegistry() {
   // We just need the registry cleaned; pickupAmmo doesn't depend on registry contents beyond existence
 }
 
+function registerTestAmmo() {
+  defineAmmo('pistol_ammo', 'pistol' as any, ['9mm'], 10, '9mm pistol ammo');
+}
+
 function createTestInventory(): Map<string, InventoryItem> {
   return new Map();
 }
 
 describe('GAME-ITEMS-AMMO-R002 — Ammo pickup', () => {
-  beforeEach(() => {
-    // Ensure at least one ammo definition exists for tests
-    defineAmmo('pistol_ammo', 'pistol', ['weapon_pistol'], 10);
-  });
+  beforeEach(() => { cleanAmmoRegistry(); registerTestAmmo(); });
 
   it('should create a new ammo stack when inventory is empty', () => {
     const inventory = createTestInventory();
@@ -89,7 +90,7 @@ describe('GAME-ITEMS-AMMO-R002 — Ammo pickup', () => {
     // Second request of 10: nothing to stack into (full), creates new
     const r2 = pickupAmmo(inventory, 'pistol_ammo', 10);
     // The full stack (50/50) can't accept more, so new stack is created
-    expect(r2.success).toBe(false); // 10 > stackSize 50? No, 10 < 50 so success but leftover...
+    expect(r2.success).toBe(true); // Existing stack full, new stack created with 10
     // Actually: 50 already exists (full), new item created with min(10, 50) = 10, leftover=0 => success=true
     // Wait - 50 items already stacked, 10 more. Stack is full (50 >= 50), so new stack is created with 10
     // leftover = 10 - 10 = 0, so success=true

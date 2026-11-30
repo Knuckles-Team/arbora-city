@@ -29,6 +29,11 @@ export interface ShadowSampleResult {
   inShadow: boolean;
 }
 
+/** Reset state for testing. */
+export function resetShadowReceiveStore(): void {
+  _receivers.clear();
+}
+
 const _receivers: Map<string, ShadowReceiver> = new Map();
 
 /**

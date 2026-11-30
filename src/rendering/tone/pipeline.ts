@@ -33,6 +33,11 @@ const DEFAULT_HDR_CONFIG: HDRPipelineConfig = {
   toneMapping: ToneMappingType.ACES,
 };
 
+/** Reset state for testing. */
+export function resetHDRStore(): void {
+  _hdrConfig = { ...DEFAULT_HDR_CONFIG };
+}
+
 let _hdrConfig: HDRPipelineConfig = { ...DEFAULT_HDR_CONFIG };
 
 /**

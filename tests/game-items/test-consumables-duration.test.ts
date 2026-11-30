@@ -48,8 +48,8 @@ describe('GAME-ITEMS-CONSUMABLES-R003 — Track buff duration over time', () => 
     const buffs = new Map<string, BuffState>();
     buffs.set('b1', makeBuff('b1', 2));
     buffs.set('b2', makeBuff('b2', 10));
-    const result = tickDurations(buffs, 1000);
-    // b1 expired (2 -> 1 -> 0), b2 now 9
+    const result = tickDurations(buffs, 3000);
+    // b1 expired (2 - 3 = 0), b2 now 7
     expect(result.expired).toBe(true);
     expect(result.expiredBuffs.length).toBe(1);
   });

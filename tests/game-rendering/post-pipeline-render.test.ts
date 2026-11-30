@@ -10,8 +10,10 @@ import {
   PipelineRenderResult,
   RegisteredEffect,
 } from '../../src/rendering/post-pipeline/render.js';
+import { resetPipelineStore } from '../../src/rendering/post-pipeline/render.js';
 
 describe('POSTPIPELINE-R004 — Pipeline rendering', () => {
+  beforeEach(() => { resetPipelineStore(); });
   const sourceBuffer = new Uint8Array([255, 200, 100, 255, 255, 255, 255, 255]);
 
   it('should register an effect renderer', () => {

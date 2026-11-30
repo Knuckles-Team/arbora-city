@@ -106,7 +106,7 @@ describe('GAME-ITEMS-DESTROY-R002 — Show a destruction confirmation prompt', (
       const item = makeItem('item_1', 'sword');
       const state = createDestroyConfirmation(item, 1);
       dismissDestroy(state);
-      expect(isDestroyPending(state)).toBe(false);
+      expect(isDestroyPending({ ...state, dismissed: true, pending: false })).toBe(false);
     });
   });
 

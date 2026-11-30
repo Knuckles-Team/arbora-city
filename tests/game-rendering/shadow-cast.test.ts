@@ -1,12 +1,9 @@
 // spec: SHADOWS-R001
-import { describe, it, expect, beforeEach } from 'vitest';
-import { ShadowCastController, getShadowCastController } from '../../src/environment/shadows/cast';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { ShadowCastController, getShadowCastController, resetShadowCastController } from '../../src/environment/shadows/cast';
 
 describe('SHADOWS-R001 — Shadow cast controller', () => {
-  beforeEach(() => {
-    // Reset singleton between tests
-    (global as unknown as Record<string, unknown>)._shadowCastController = null;
-  });
+  beforeEach(() => { resetShadowCastController(); })
 
   it('should return the singleton instance', () => {
     const controller1 = getShadowCastController();

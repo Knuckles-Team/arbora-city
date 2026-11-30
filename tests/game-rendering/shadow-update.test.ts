@@ -1,5 +1,5 @@
 // spec: SHADOWS-R004
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   updateShadowPosition,
   updateAllShadows,
@@ -9,8 +9,10 @@ import {
   ShadowTransform,
   ShadowUpdateResult,
 } from '../../src/rendering/shadows/update.js';
+import { resetShadowUpdateStore } from '../../src/rendering/shadows/update.js';
 
 describe('SHADOWS-R004 — Shadow position update', () => {
+  beforeEach(() => { resetShadowUpdateStore(); });
   it('should update shadow position for a light', () => {
     updateShadowPosition('light1', { x: 10, y: 20, z: 5 }, { x: 0, y: -1, z: 0.5 });
     const transform = getShadowTransform();

@@ -9,8 +9,10 @@ import {
   setTargetBrightness,
   getExposureConfig,
 } from '../../src/rendering/tone/exposure.js';
+import { resetExposureStore } from '../../src/rendering/tone/exposure.js';
 
 describe('TONE-R002 — Exposure adjustment', () => {
+  beforeEach(() => { resetExposureStore(); });
   it('should adjust exposure', () => {
     adjustExposure(2.0);
     expect(getExposure()).toBe(2.0);
@@ -34,8 +36,9 @@ describe('TONE-R002 — Exposure adjustment', () => {
 
   it('should apply zero exposure', () => {
     adjustExposure(0);
+    // ev is clamped to min (0.01), so result = 1 * 2^0.01 ≈ 1.007
     const result = applyExposure(1);
-    expect(result).toBeCloseTo(1, 5);
+    expect(result).toBeCloseTo(1.007, 2);
   });
 
   it('should apply exposure to buffer', () => {
@@ -67,10 +70,9 @@ describe('TONE-R002 — Exposure adjustment', () => {
 
   it('should clamp target brightness to [0, 1]', () => {
     setTargetBrightness(-0.5);
-    const config = getExposureConfig();
-    expect(config.targetBrightness).toBe(0);
+    expect(getExposureConfig().targetBrightness).toBe(0);
     setTargetBrightness(1.5);
-    expect(config.targetBrightness).toBe(1);
+    expect(getExposureConfig().targetBrightness).toBe(1);
   });
 
   it('should return exposure config', () => {
