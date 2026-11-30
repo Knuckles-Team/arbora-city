@@ -230,3 +230,21 @@ construction, task cadence — are paced in **real** seconds at 1× so motion
 and work look natural; the speed control multiplies the clock and the action
 timers together. Success criteria are therefore measured in real
 seconds (what an operator actually waits), not in-game seconds.
+
+### Minimum Viable City (MVC)
+
+A testable city must have all of the following at minimum. If any of these
+are missing, the city is not ship-able. Each requirement below is a gate.
+
+| Gate | Requirement | Owning row(s) |
+|---|---|---|
+| MVC-1 | One seeded island with one road class, at least 7 core landmarks and at least 1 connector plot | CITY-WORLD-R004, CITY-WORLD-R002 |
+| MVC-2 | At least one character that moves (AI agent or simulated operator) | CITY-WORLD-R005, CITY-WORLD-R006 |
+| MVC-3 | One event in the activity feed with provenance label | CITY-WORLD-R010 |
+| MVC-4 | A working camera that transitions between Overview, Street, and FirstPerson modes | CITY-AVATAR-R001, CITY-AVATAR-R002 |
+| MVC-5 | A selection system: click or keyboard-select an entity and see the inspector | CITY-WORLD-R011, CITY-HUD-R001 |
+| MVC-6 | A HUD with mode badge, stat bar and activity feed rendering readable text | CITY-HUD-R002, CITY-HUD-R003, CITY-HUD-R006 |
+| MVC-7 | 2D schematic fallback when 3D is unavailable | CITY-WORLD-R015, CITY-RENDER-R001 |
+
+The MVC is the v1 target. All specs must support at least the MVC before any
+additional feature is considered ship-able.

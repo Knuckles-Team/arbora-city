@@ -57,7 +57,7 @@ A screen-reader user selects a building, reads it and runs a tool with the keybo
 
 - **FR-001**: Reduced motion calms presentation only. Rows: `CITY-ACCESS-R001.1`.
 - **FR-002**: Every status has a glyph and a label, and status colours stay apart under colour-vision simulation. Rows: `CITY-ACCESS-R001.2`.
-- **FR-003**: Every audio cue has a caption with direction. Rows: `CITY-ACCESS-R001.3`.
+- **FR-003**: Every audio cue has a caption with direction. Rows: `CITY-ACCESS-R001.3`, `CITY-ACCESS-R001.9`.
 - **FR-004**: Every panel has a role, a name and live regions. Rows: `CITY-ACCESS-R001.4`.
 - **FR-005**: Every control and selection is reachable by keyboard. Rows: `CITY-ACCESS-R001.5`.
 - **FR-006**: Settings persist and reach every consumer. Rows: `CITY-ACCESS-R001.6`, `CITY-ACCESS-R001.7`.

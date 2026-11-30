@@ -53,6 +53,10 @@ A tenant administrator overrides one role's form through the Arbora registry.
 - **FR-003**: Each platform capability has a named driver and encoding. Rows: `CITY-MAPPING-R002`.
 - **FR-004**: Each role names its form, anchors and priority. Rows: `CITY-MAPPING-R003`.
 - **FR-005**: A coverage manifest derives from the catalog, and the sandbox stack must stand one building per role. Rows: `CITY-MAPPING-R004.1`, `CITY-MAPPING-R004.2`, `CITY-MAPPING-R004.3`.
+- **FR-006**: Role scoring derives from ontology classes, capabilities, and event streams, not connector names. Rows: `CITY-MAPPING-R001.1`, `CITY-MAPPING-R001.2`, `CITY-MAPPING-R001.3`, `CITY-MAPPING-R001.4`.
+- **FR-007**: Catalog table maps roles to building archetypes, district placement rules, and interior templates (reference: `CITY-INTERIORS`). Rows: `CITY-MAPPING-R001.1`.
+- **FR-008**: Scenery markers: capabilities with no honest city analogy are marked `scenery`, so the viewer knows they are decoration. Rows: `CITY-MAPPING-R002`, `CITY-MAPPING-R002.26`.
+- **FR-009**: No connector names in engine: enforcement test verifies no engine code names a connector. Rows: `CITY-MAPPING-R001.4`.
 
 ## Success Criteria
 
