@@ -76,16 +76,16 @@ Two players can establish colonies on the same procedurally generated world. The
 
 ## Requirements
 
-- **FR-001**: Planetary generation: dwarf worlds through gas giants, all procedurally generated from seed. Rows: `CITY-PLANET-R001.1`–`CITY-PLANET-R001.8`.
-- **FR-002**: 1:1 scale planetary surface maps. Rows: `CITY-PLANET-R002.1`–`CITY-PLANET-R002.4`.
+- **FR-001**: Planetary generation: dwarf worlds through gas giants, all procedurally generated from seed. Rows: `CITY-PLANET-R001.1`–`CITY-PLANET-R001.7`.
+- **FR-002**: 1:1 scale planetary surface maps. Rows: `CITY-PLANET-R002.1`–`CITY-PLANET-R002.3`.
 - **FR-003**: Colonization on solid planets (surface cities), gas/ice giants (floating platform colonies), and dwarf worlds (dome colonies). Rows: `CITY-PLANET-R003.1`–`CITY-PLANET-R003.5`.
 - **FR-004**: Terraforming. Rows: `CITY-PLANET-R004.1`–`CITY-PLANET-R004.4`.
 - **FR-005**: Multi-colony on one world. Rows: `CITY-PLANET-R005.1`, `CITY-PLANET-R005.2`.
-- **FR-006**: Solar system generation. Rows: `CITY-PLANET-R006.1`, `CITY-PLANET-R006.2`.
-- **FR-007**: Space view (orbital map). Rows: `CITY-PLANET-R007.1`, `CITY-PLANET-R007.2`, `CITY-PLANET-R007.3`.
+- **FR-006**: Solar system generation. Rows: `CITY-PLANET-R006.1`–`CITY-PLANET-R006.3`.
+- **FR-007**: Space view (orbital map). Rows: `CITY-PLANET-R007.1`–`CITY-PLANET-R007.3`.
 - **FR-008**: Planet-to-surface transition. Rows: `CITY-PLANET-R008.1`, `CITY-PLANET-R008.2`.
 - **FR-009**: Colony identity and persistence. Rows: `CITY-PLANET-R009.1`, `CITY-PLANET-R009.2`.
-- **FR-010**: Each rollup has a served browser proof. Rows: `CITY-PLANET-R001.9`, `CITY-PLANET-R002.5`, `CITY-PLANET-R003.6`, `CITY-PLANET-R007.4`.
+- **FR-010**: Each rollup has a served browser proof. Rows: `CITY-PLANET-R001.8`, `CITY-PLANET-R002.4`, `CITY-PLANET-R003.6`, `CITY-PLANET-R007.4`.
 - **FR-011**: The solar system is 1:1 scale. Rows: `CITY-PLANET-R006.3`.
 
 ## Success Criteria
