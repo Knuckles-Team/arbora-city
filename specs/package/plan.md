@@ -56,7 +56,7 @@ scripts/pack-kit.mjs              (new)
 kit/                              (moved from overstory scripts/asset-kit/)
 tests/engine/, tests/package/     (moved and new)
 e2e/                              (moved and new)
-specs/world/                      (moved from overstory specs/arbora-city/)
+specs/city/                      (moved from overstory specs/arbora-city/)
 ```
 
 ## Phase 0: Research

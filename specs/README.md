@@ -23,10 +23,10 @@ Each directory follows the [spec standard](https://github.com/Knuckles-Team/pipe
 |---|---|---|
 | [empire](empire/spec.md) | `CITY-EMPIRE` | Governance models, citizen satisfaction, policy actions, inter-colony diplomacy, colony evolution, colony identity |
 
-### World — The Colony Layer
+### City — The Colony Layer
 | Directory | Spec ID | Owns |
 |---|---|---|
-| [world](world/spec.md) | `CITY-WORLD` | The living city: simulation, layout, districts, characters, economy, 3D/2D views, terraforming, sector claiming |
+| [city](city/spec.md) | `CITY-WORLD` | The living city: platform visualization, fleet-to-city mapping, agent lifecycle, activity feed, visual encoding, 2D/3D views, procedural city generation, economy, interiors |
 | [traffic](traffic/spec.md) | `CITY-TRAFFIC` | Road classes, junctions, control, vehicle flow, interplanetary routes, citizen commuting |
 | [interiors](interiors/spec.md) | `CITY-INTERIORS` | Building interiors, templates, look rules, entry — works on any planetary surface type |
 | [kit](kit/spec.md) | `CITY-KIT` | The asset style, headless build, asset gates, family catalog — includes planetary landscape modules |
