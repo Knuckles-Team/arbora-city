@@ -16,6 +16,7 @@ Each directory follows the [spec standard](https://github.com/Knuckles-Team/pipe
 ### Cosm — The Universe Layer
 | Directory | Spec ID | Owns |
 |---|---|---|
+| [multiscale](multiscale/spec.md) | `CITY-MULTISCALE` | 7-scale universe (galaxy to interior), spaceship assembly, interplanetary travel, warp speed, continuous scale transitions |
 | [planet](planet/spec.md) | `CITY-PLANET` | Planetary generation (dwarf to gas giant), 1:1 scale surface maps, solar system generation, space view, terraforming, colony identity |
 
 ### Empire — The Governance Layer
@@ -49,6 +50,7 @@ Each directory follows the [spec standard](https://github.com/Knuckles-Team/pipe
 ### Cross-Cutting
 | Directory | Spec ID | Owns |
 |---|---|---|
+| [arch](arch/spec.md) | `CITY-ARCH` | Architectural constraints, performance budgets, coordinate system architecture, known unsolved problems, rendering/simulation architecture — reference for ALL specs |
 | [render](render/spec.md) | `CITY-RENDER` | The renderer: backends, materials, sky, weather, water, night lights, space view, atmospheric effects |
 | [performance](performance/spec.md) | `CITY-PERF` | Budgets: frame time, draw calls, memory, soak tests, tier budgets, CI enforcement, planetary scale limits |
 | [accessibility](accessibility/spec.md) | `CITY-ACCESS` | Reduced motion, color-encoding, captions, screen-reader text, keyboard reach, planetary scale UI |
