@@ -2,21 +2,55 @@
 
 Each directory follows the [spec standard](https://github.com/Knuckles-Team/pipelines/blob/main/reference/spec-standard.md). Status is computed from the rows and the landed commits; no file records it.
 
+## Vision
+
+[VISION.md](VISION.md) captures the complete vision: a procedurally generated universe of planets, solar systems, and the cities built upon them. Every element is seeded, deterministic, and explorable. From the orbital scale down to the street, it is all one continuous, consistent world.
+
+## Specs by Vision Layer
+
+### Vision
 | Directory | Spec ID | Owns |
 |---|---|---|
-| [package](package/spec.md) | `CITY-PACKAGE` | The npm package shape, the extraction from overstory and the release |
-| [source](source/spec.md) | `CITY-SOURCE` | The `CitySource` contract; Arbora events drive the city |
+| [VISION](VISION.md) | — | The complete vision: procedural universe, planetary scale, city-building, governance, colonization |
+
+### Cosm — The Universe Layer
+| Directory | Spec ID | Owns |
+|---|---|---|
+| [planet](planet/spec.md) | `CITY-PLANET` | Planetary generation (dwarf to gas giant), 1:1 scale surface maps, solar system generation, space view, terraforming, colony identity |
+
+### Empire — The Governance Layer
+| Directory | Spec ID | Owns |
+|---|---|---|
+| [empire](empire/spec.md) | `CITY-EMPIRE` | Governance models, citizen satisfaction, policy actions, inter-colony diplomacy, colony evolution, colony identity |
+
+### World — The Colony Layer
+| Directory | Spec ID | Owns |
+|---|---|---|
+| [world](world/spec.md) | `CITY-WORLD` | The living city: simulation, layout, districts, characters, economy, 3D/2D views, terraforming, sector claiming |
+| [traffic](traffic/spec.md) | `CITY-TRAFFIC` | Road classes, junctions, control, vehicle flow, interplanetary routes, citizen commuting |
+| [interiors](interiors/spec.md) | `CITY-INTERIORS` | Building interiors, templates, look rules, entry — works on any planetary surface type |
+| [kit](kit/spec.md) | `CITY-KIT` | The asset style, headless build, asset gates, family catalog — includes planetary landscape modules |
+
+### Agent Platform — The Administrative Layer
+| Directory | Spec ID | Owns |
+|---|---|---|
+| [source](source/spec.md) | `CITY-SOURCE` | The `CitySource` contract: Arbora events drive the city; inter-colony communication via space network |
 | [mapping](mapping/spec.md) | `CITY-MAPPING` | Classes, capabilities and streams to city forms; a role for every connector |
-| [kit](kit/spec.md) | `CITY-KIT` | The asset style, the headless build, the asset gates and the family catalogue |
-| [traffic](traffic/spec.md) | `CITY-TRAFFIC` | Road classes, junctions, control, vehicle flow and trip planning |
-| [performance](performance/spec.md) | `CITY-PERF` | The 120 frames per second budget and its techniques |
-| [avatar](avatar/spec.md) | `CITY-AVATAR` | Avatar modes, walking, vehicles and input |
-| [interiors](interiors/spec.md) | `CITY-INTERIORS` | The interior kit, templates, look rules and entry |
-| [hud](hud/spec.md) | `CITY-HUD` | The HUD: inspector, activity feed, stat bar, tour, legend, mode badge and caption panel |
-| [capture](capture/spec.md) | `CITY-CAPTURE` | Photo mode and golden-capture pipeline for CI visual regression |
-| [runtime](runtime/spec.md) | `CITY-RUNTIME` | The fixed-tick simulation worker, snapshot transport, interpolation, replay, clock and saves |
-| [render](render/spec.md) | `CITY-RENDER` | The renderer backends, node materials, sky, light cycle, weather, water, night lights and photo mode |
-| [control](control/spec.md) | `CITY-CONTROL` | The city as a control surface: preview, confirm and run through Arbora; missions and the alert level |
-| [audio](audio/spec.md) | `CITY-AUDIO` | Spatial, synthesized city sound: beds, engines, sirens and interface cues |
-| [accessibility](accessibility/spec.md) | `CITY-ACCESS` | Reduced motion, non-colour encodings, captions, screen-reader text and keyboard reach |
-| [world](world/spec.md) | `CITY-WORLD` | The living city: the simulation, layout, districts, characters, economy and the 3D and 2D views |
+
+### Player — The Colonist Layer
+| Directory | Spec ID | Owns |
+|---|---|---|
+| [avatar](avatar/spec.md) | `CITY-AVATAR` | Colonist controls: walking, vehicles, spacecraft, camera modes, input, bindings |
+| [control](control/spec.md) | `CITY-CONTROL` | Action interface: preview, confirm, run through Arbora; missions, governance actions, alert level |
+| [hud](hud/spec.md) | `CITY-HUD` | The HUD: inspector, activity feed, stat bar, tour, legend, mode badge, satisfaction report, diplomacy panel |
+| [audio](audio/spec.md) | `CITY-AUDIO` | Spatial, synthesized city sound: beds, engines, sirens, interface cues, space silence, alien world atmospheres |
+| [capture](capture/spec.md) | `CITY-CAPTURE` | Photo mode: planet photography, golden-capture pipeline for CI visual regression |
+
+### Cross-Cutting
+| Directory | Spec ID | Owns |
+|---|---|---|
+| [render](render/spec.md) | `CITY-RENDER` | The renderer: backends, materials, sky, weather, water, night lights, space view, atmospheric effects |
+| [performance](performance/spec.md) | `CITY-PERF` | Budgets: frame time, draw calls, memory, soak tests, tier budgets, CI enforcement, planetary scale limits |
+| [accessibility](accessibility/spec.md) | `CITY-ACCESS` | Reduced motion, color-encoding, captions, screen-reader text, keyboard reach, planetary scale UI |
+| [runtime](runtime/spec.md) | `CITY-RUNTIME` | Engine infrastructure: simulation worker, tick, snapshots, clock, saves, replay, multi-colony state |
+| [package](package/spec.md) | `CITY-PACKAGE` | The npm package shape, extraction from overstory, release flow |

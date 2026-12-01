@@ -9,7 +9,10 @@ Code: ../../src/engine/core/sim.ts ../../src/engine/index.ts
 
 ## Outcome
 
-A person opens one page and sees their agent platform as a living city. Every
+A person opens one page and sees their city — a procedurally generated colony
+on a procedurally generated planet in a procedurally generated solar system.
+The city is one claim on a planet surface, one point on a continuous 1:1 scale
+world that extends to the planetary circumference in every direction. Every
 core platform component is a landmark building; every connector in the Arbora
 fleet is a building in the connector district — served connectors stand built
 and online, registered connectors stand as planned plots; every AI agent and
@@ -17,7 +20,12 @@ human operator is a walking low-poly character. Autonomous work is visible at
 a glance: agents travel, work, commit knowledge and sleep on a day/night
 cycle, and an activity feed speaks the platform's operation vocabulary. Every
 simulated element is labelled as such; every visual encodes one fact, and
-nothing moves without a reason.
+nothing moves without a reason. The city exists on a real world: the terrain
+is generated, the climate is simulated, the resources are distributed, and the
+planet's character emerges from the generation recipe. The player is a colonist,
+not an operator. The agent platform is one layer of the city — the administrative
+subsystem that powers infrastructure, economy, and governance — but it exists
+within the planetary context.
 
 ## User Scenarios & Testing
 
