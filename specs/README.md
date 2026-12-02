@@ -46,6 +46,10 @@ Each directory follows the [spec standard](https://github.com/Knuckles-Team/pipe
 | [hud](hud/spec.md) | `CITY-HUD` | The HUD: inspector, activity feed, stat bar, tour, legend, mode badge, satisfaction report, diplomacy panel |
 | [audio](audio/spec.md) | `CITY-AUDIO` | Spatial, synthesized city sound: beds, engines, sirens, interface cues, space silence, alien world atmospheres |
 | [capture](capture/spec.md) | `CITY-CAPTURE` | Photo mode: planet photography, golden-capture pipeline for CI visual regression |
+| [character-creation](character-creation/spec.md) | `CITY-CHARACTER` | Character creation and customization: appearance, body type, face, clothing, name generation, personality traits |
+| [combat](combat/spec.md) | `CITY-COMBAT` | First-person combat system: weapons, health/shields, enemy AI, cover system, scoring |
+| [driving](driving/spec.md) | `CITY-DRIVING` | Vehicle physics and driving: acceleration, braking, steering, drift, traffic AI, racing mode |
+| [ship-building](ship-building/spec.md) | `CITY-SHIPBUILD` | Modular spaceship assembly: component catalog, ship customization, ship physics, interior generation |
 
 ### Cross-Cutting
 | Directory | Spec ID | Owns |
@@ -56,3 +60,5 @@ Each directory follows the [spec standard](https://github.com/Knuckles-Team/pipe
 | [accessibility](accessibility/spec.md) | `CITY-ACCESS` | Reduced motion, color-encoding, captions, screen-reader text, keyboard reach, planetary scale UI |
 | [runtime](runtime/spec.md) | `CITY-RUNTIME` | Engine infrastructure: simulation worker, tick, snapshots, clock, saves, replay, multi-colony state |
 | [package](package/spec.md) | `CITY-PACKAGE` | The npm package shape, extraction from overstory, release flow |
+| [water](water/spec.md) | `CITY-WATER` | GPU water rendering: wave simulation, caustics, reflections, refraction, rivers, shore effects, tides |
+| [warp](warp/spec.md) | `CITY-WARP` | Warp visual effects: star field distortion, streaks, tunnel effect, Doppler shift visuals, smooth transitions |
