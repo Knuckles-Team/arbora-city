@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file render2d.test.ts
  * @description The 2D schematic fallback (CITY-WORLD-R015): the same

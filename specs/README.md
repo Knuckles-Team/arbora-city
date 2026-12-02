@@ -18,6 +18,7 @@ Each directory follows the [spec standard](https://github.com/Knuckles-Team/pipe
 |---|---|---|
 | [multiscale](multiscale/spec.md) | `CITY-MULTISCALE` | 7-scale universe (galaxy to interior), spaceship assembly, interplanetary travel, warp speed, continuous scale transitions |
 | [planet](planet/spec.md) | `CITY-PLANET` | Planetary generation (dwarf to gas giant), 1:1 scale surface maps, solar system generation, space view, terraforming, colony identity |
+| [cosmos](cosmos/spec.md) | `CITY-COSMOS` | Galactic rendering (9 galaxy types, supermassive black hole), stellar population (IMF spectral types), star system generation (0–30 planets), habitable zone, dynamic ocean rendering (GPU wave sim, caustics, Fresnel), terrain generation (continents, islands, biomes), 5-stage cinematic (galaxy→surface), planet exploration |
 
 ### Empire — The Governance Layer
 | Directory | Spec ID | Owns |

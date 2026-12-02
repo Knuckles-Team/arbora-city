@@ -16,7 +16,7 @@
  * show the replayed history in the live feed. A test that wants a clean
  * bus calls `bus.reset()` itself before running.
  */
-import { FLEET_SNAPSHOT, fleetToConnectors, type FleetServer } from './ecosystem'
+import { FLEET_SNAPSHOT, fleetToConnectorDefs, type FleetServer } from './ecosystem'
 import { bus, setReplaying, setTimeSource, type CityEvent } from './events'
 import { DEFAULT_SEED, mulberry32 } from './prng'
 import type { LayoutOverride } from './layoutEdit'
@@ -95,7 +95,7 @@ export function replayRun(actions: RecordedAction[], opts: ReplayOptions = {}): 
   // even when a boot fails.
   setReplaying(true)
   try {
-    initSim(fleetToConnectors(opts.fleet ?? FLEET_SNAPSHOT))
+    initSim(fleetToConnectorDefs(opts.fleet ?? FLEET_SNAPSHOT, seed))
     // The same city the operator sees (R032): the replayed world applies the
     // stored layout document over its derived placement before the first tick.
     if (opts.layout) applyLayoutEdit(opts.layout)

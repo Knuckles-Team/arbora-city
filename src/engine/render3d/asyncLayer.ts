@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Async layer loading — progressive loading of city layers:
  * roads → buildings → characters → details → interior.

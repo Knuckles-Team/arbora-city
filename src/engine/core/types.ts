@@ -90,6 +90,11 @@ export interface CityRenderer {
    * run. Absent on stateless renderers (the 2D schematic).
    */
   fidelity?: CityFidelityCore
+  /**
+   * Cinematic control (CITY-PLANET-R008): skip the galaxy-to-surface zoom.
+   * A no-op on 2D renderers and when the cinematic is not active.
+   */
+  skipCinematic?(): void
 }
 
 /** The deterministic-frame surface the fidelity harness (R012.9) needs. */
@@ -631,4 +636,84 @@ export interface NpcDialogueManager {
   closeDialogue(): void
   /** Whether a dialogue session is currently active. */
   isOpen(): boolean
+}
+
+// ---- World state type (exported for renderers) -------------------------------
+
+/** A snapshot of the current simulation world state. */
+export interface WorldState {
+  /** Current in-game day (1-based). */
+  day: number
+  /** In-game clock (seconds since midnight; wraps). */
+  clock: number
+  /** Monotonic in-game seconds (action-record timestamps). */
+  absGameS: number
+  /** Time scale (in-game seconds per real second). */
+  timeScale: number
+  /** Current activity mode. */
+  activity: ActivityMode
+  /** All characters in the simulation. */
+  characters: any[]
+  /** All buildings keyed by id. */
+  buildings: Record<string, any>
+  /** Regional massing data from worldgen. */
+  regionalMassing: any[]
+  /** Regional plant data from worldgen. */
+  regionalPlants: any[]
+  /** Home positions. */
+  homes: any[]
+  /** Plots (district capacity slots). */
+  plots: any[]
+  /** Active tasks. */
+  tasks: any[]
+  /** Recorded operator actions (replay). */
+  actions: any[]
+  /** Economy stats. */
+  stats: { knowledge: number; toolCalls: number; tasksDone: number; incidents: number; approvals: number; dispatches: number }
+  /** First visit tracking. */
+  firstVisit: { buildingId: string; age: number } | null
+  /** Connector catalog. */
+  connectors: any[]
+  /** Overflow connectors. */
+  overflow: any[]
+  /** Road graph. */
+  roadGraph: any
+  /** Traffic fleet. */
+  traffic: any
+  /** Water vessels. */
+  waterFleet: any[]
+  /** District styles. */
+  districtStyles: Record<string, string>
+  /** Layout override document. */
+  layoutDoc: any
+  /** Human avatars. */
+  avatars: any[]
+  /** Initialized flag. */
+  initialized: boolean
+  /** Character target count. */
+  characterTargetCount: number
+  /** Needs character adjustment flag. */
+  needsCharacterAdjustment: boolean
+  /** Commercial foot traffic. */
+  commercialFootTraffic: number
+  /** Camera mode. */
+  cameraMode: 'overview' | 'street' | 'first-person' | 'enterable'
+}
+
+/** Renderer reference interface (shared by 3D/2D scenes). */
+export interface RendererRef {
+  /** Draw one frame; `dtReal` is the real elapsed seconds. */
+  render(dtReal: number): void
+  /** Tear down all handles, listeners and GPU resources. */
+  dispose(): void
+  /** Ease the view toward one ground point (x, z). */
+  focus(x: number, z: number): void
+  /** Ease the view back to the city overview. */
+  overview(): void
+  /** Show a speech bubble above one character. */
+  say(charId: string, text: string): void
+  /** Fit the renderer to a new container size. */
+  onResize(width: number, height: number): void
+  /** Reflect the current selection. */
+  setSelected(hit: any): void
 }

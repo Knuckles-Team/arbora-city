@@ -12,17 +12,15 @@
  */
 // spec: CITY-WORLD-R032, CITY-WORLD-R021, OVERSTORY-DESIGN-R012.6
 import {
-  deriveRoadGraph,
   validateRoadEdit,
   type RoadEdit,
   type RoadGraph,
   type RoadSegment,
 } from '../scene3d/roads'
 import type { DistrictArchetype } from '../scene3d/generators'
-import { DISTRICT_DOMAINS, ROAD_W, X_ROADS, Z_ROADS, plotDoor } from './layout'
+import { DISTRICT_DOMAINS, ROAD_W, plotDoor } from './layout'
 import type { world as SimWorld } from './sim'
-import { CITY_WORLD_SEED, generateIslandRoads, isDryFootprint } from './worldgen'
-import { isCitySandbox } from './sandbox'
+import { getWorldSeed, generateIslandRoads, isDryFootprint } from './worldgen'
 
 /** The quarter-turn rotations the layout edit accepts (R032; mirrors schemas.ts). */
 const QUARTER_TURNS = [0, 90, 180, 270] as const
@@ -420,12 +418,10 @@ export function validateDocument(
   return { ok: reasons.length === 0, reasons }
 }
 
-/** The road graph the derived layout ships with (the grid the district grew on). */
+/** The road graph the derived layout ships with (seed-procedural island roads, R005). */
 export function derivedRoadGraph(): RoadGraph {
-  if (isCitySandbox() && new URLSearchParams(window.location.search).has('seed')) {
-    return generateIslandRoads(CITY_WORLD_SEED, [])
-  }
-  return deriveRoadGraph(X_ROADS, Z_ROADS, { segmentWidth: ROAD_W })
+  // Always use seed-procedural island roads — no hardcoded grid
+  return generateIslandRoads(getWorldSeed(), [])
 }
 
 /**

@@ -1115,3 +1115,22 @@
     display: none;
   }
 }
+
+/* Neural Governance Visualization Panel */
+.ce-gov-viz {
+  position: fixed;
+  top: 20px;
+  right: 320px;
+  z-index: 9999;
+  width: 280px;
+  height: 440px;
+  pointer-events: none;
+  border: 1px solid rgba(80, 120, 200, 0.3);
+  border-radius: 8px;
+  background: rgba(10, 15, 25, 0.92);
+}
+
+.ce-gov-viz:hover {
+  pointer-events: auto;
+  cursor: default;
+}

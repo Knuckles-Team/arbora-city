@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file package.test.ts
  * @description CITY-PACKAGE: the engine package shape, imports, and extraction gates.

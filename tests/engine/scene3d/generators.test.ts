@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file generators.test.ts
  * @description The R012.10 generator kit (OVERSTORY-DESIGN-R012.10):

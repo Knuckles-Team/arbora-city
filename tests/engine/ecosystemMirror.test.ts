@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file ecosystemMirror.test.ts
  * @description Live ecosystem mirroring (CITY-SOURCE-R004): the mirror

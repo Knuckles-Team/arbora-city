@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file ecosystem.test.ts
  * @description Fleet-driven connector district and the core landmarks

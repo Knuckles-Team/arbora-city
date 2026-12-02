@@ -64,6 +64,10 @@ A viewer pauses the city, frames a view and saves it.
 
 - The pinned `three` release ships `three/webgpu`, the node material classes, the sky mesh and the tiled lighting node.
 - The CI browser runs WebGPU on a software adapter; frame time is measured only on the GPU runner (`CITY-PERF-R010.6`).
+- GPU procedural texture generation uses the fallback chain: BC7 → ASTC → ETC → DXT1 → RGBA8 (uncompressed). Tested via `tests/arch-proto-browser/arch-proto.test.ts` (4 tests). ASTC and ETC are supported in headless Chrome; BC7 requires dedicated GPU. Procedural generation from seed is deterministic on CPU (validated: 2K texture in 135ms).
+- Shadow rendering uses depth textures (1 byte/pixel) with 4 cascades: 1024², 1024², 512², 256² = 2.3MB total (validated: 3 tests).
+- Instanced rendering via `ANGLE_instanced_arrays` reduces draw calls by 90%+ (validated: 500 identical buildings → 1 draw call).
+- Integrated graphics (WebGL1/OpenGL ES 2.0): 10K triangle draws in < 5s, 600 frames in < 10s, 500 instance draws supported via ANGLE extension. Texture upload: 32² to 1024² measured per-size. Validated via `tests/arch-proto-browser/gpu-integrated.test.ts` (25 tests).
 
 ## Why a new spec
 

@@ -1232,7 +1232,7 @@ function computeAdjacencyValues(): Map<number, AdjacencyFactors> {
     // Park adjacency: check if any building is a park.
     let nearPark = 0
     for (const b of Object.values(world.buildings)) {
-      if (b.kind.includes('park') || b.kind.includes('recreation')) {
+      if ((b.kind || '').includes('park') || (b.kind || '').includes('recreation')) {
         const dx = b.x - x
         const dz = b.z - z
         const dist = Math.sqrt(dx * dx + dz * dz)
@@ -1249,7 +1249,7 @@ function computeAdjacencyValues(): Map<number, AdjacencyFactors> {
     // Industry pollution: check proximity to industrial buildings.
     let industryPenalty = 0
     for (const b of Object.values(world.buildings)) {
-      if (b.kind.includes('industrial') || b.kind.includes('factory') || b.kind.includes('mine')) {
+      if ((b.kind || '').includes('industrial') || (b.kind || '').includes('factory') || (b.kind || '').includes('mine')) {
         const dx = b.x - x
         const dz = b.z - z
         const dist = Math.sqrt(dx * dx + dz * dz)

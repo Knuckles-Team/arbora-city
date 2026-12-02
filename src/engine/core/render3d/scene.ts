@@ -33,7 +33,7 @@ import {
 } from '../../scene3d/pipeline'
 import { buildingAsset, propAsset } from '../../scene3d/generators'
 import { ARCHETYPE_GUIDE, SCENE_COLORS } from '../../scene3d/palette'
-import { BUILDING_POS, GROUND_SIZE, HOUSES, PLOTS, X_ROADS, Z_ROADS } from '../layout'
+import { GROUND_SIZE } from '../layout'
 import { tagExempt } from '../provenance'
 import {
   CITY_WORLD_SEED,
@@ -451,9 +451,9 @@ export function buildCityCore(
     'seed:0' in editableRoadGraph.nodes
       ? (layoutWorld?.regionalMassing ??
         generateRoadsideMassing(editableRoadGraph, CITY_WORLD_SEED, [
-          ...Object.values(layoutWorld?.buildings ?? BUILDING_POS),
-          ...(layoutWorld?.plots ?? PLOTS).map((plot) => ({ ...plot, w: 5.6, d: 5.6 })),
-          ...(layoutWorld?.homes ?? HOUSES).map((house) => ({ ...house, w: 4, d: 4 })),
+          ...Object.values(layoutWorld?.buildings ?? {}),
+          ...(layoutWorld?.plots ?? []).map((plot) => ({ ...plot, w: 5.6, d: 5.6 })),
+          ...(layoutWorld?.homes ?? []).map((house) => ({ ...house, w: 4, d: 4 })),
         ]))
       : generateRegionalMassing()
   const approachPositions: number[] = []
@@ -785,7 +785,7 @@ export function buildCityCore(
   })
   const houseCoreMat = new THREE.MeshStandardMaterial({ map: trimTex, roughness: 0.94 })
   const houseWindows: THREE.MeshStandardMaterial[] = []
-  const houses = layoutWorld?.homes ?? HOUSES
+  const houses = layoutWorld?.homes ?? []
   houses.forEach((h, i) => {
     const archetype = i % 2 ? 'workshop' : 'studio'
     const floorHeight = archetype === 'workshop' ? 3 : 3.6
@@ -848,9 +848,9 @@ export function buildCityCore(
     remapUVs(geo, 0.02, 0.26, 0.98, 0.49)
   }
   const roadsideObstacles = [
-    ...Object.values(layoutWorld?.buildings ?? BUILDING_POS),
-    ...(layoutWorld?.plots ?? PLOTS).map((plot) => ({ ...plot, w: 5.6, d: 5.6 })),
-    ...(layoutWorld?.homes ?? HOUSES).map((house) => ({ ...house, w: 4, d: 4 })),
+    ...Object.values(layoutWorld?.buildings ?? {}),
+    ...(layoutWorld?.plots ?? []).map((plot) => ({ ...plot, w: 5.6, d: 5.6 })),
+    ...(layoutWorld?.homes ?? []).map((house) => ({ ...house, w: 4, d: 4 })),
     ...regionalMassing.map((building) => ({
       ...building,
       w: Math.hypot(building.w, building.d),
@@ -919,11 +919,17 @@ export function buildCityCore(
     }
   }
   rebuildRoadsideProps(roadGraph)
-  const legacySignals = Array.from({ length: 16 }, (_, i) => ({
-    x: X_ROADS[1 + ((i * 3) % (X_ROADS.length - 2))] + 1.7,
-    z: Z_ROADS[1 + ((i * 5) % (Z_ROADS.length - 2))] + 1.7,
-    rotation: i % 2 ? Math.PI / 2 : 0,
-  }))
+  const legacySignals = layoutWorld?.homes
+    ? Array.from({ length: Math.min(16, layoutWorld.homes.length) }, (_, i) => ({
+        x: layoutWorld.homes[i].x + 1.7,
+        z: layoutWorld.homes[i].z + 1.7,
+        rotation: i % 2 ? Math.PI / 2 : 0,
+      }))
+    : Array.from({ length: 16 }, (_, i) => ({
+        x: 0,
+        z: 0,
+        rotation: i % 2 ? Math.PI / 2 : 0,
+      }))
   const junctionControls = createJunctionControls(
     scene,
     roadGraph,
@@ -1053,7 +1059,8 @@ export function createCityScene(container: HTMLElement, world: World, opts: City
     // their own material and shadow detail could read.
     // Depth only.  The former near, cream fog washed the whole city into a
     // polluted-looking haze before its material contrast could register.
-    fog: new THREE.Fog(DAY_SKY.clone(), 430, 900),
+    // Extended for spherical planet view (sphere ground extends to 1800m radius).
+    fog: new THREE.Fog(DAY_SKY.clone(), 5000, 20000),
     // The old medium-tier warmup held 1024px shadows, bloom, and FXAA for
     // thirty frames before the watchdog could react. At 2fps that meant a
     // visibly frozen city for fifteen seconds. Boot at the 60fps-safe tier.

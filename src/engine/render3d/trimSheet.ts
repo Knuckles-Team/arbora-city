@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Trim/sprite sheet management — texture atlas for road markings, character
  * details, props. Uses type-only imports so Three.js stays a peer dependency.

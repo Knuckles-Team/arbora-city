@@ -231,7 +231,10 @@ export function createBuildings(
   world: World,
   markerRoot: THREE.Object3D | null,
   groundHeight: (x: number, z: number) => number = () => 0,
+  options?: { worldSeed?: number },
 ): BuildingsApi {
+  // Global seed multiplier for building appearance variation (Fix 3)
+  const worldSeed = options?.worldSeed ?? 42
   const buildingGroups = new Map<string, BuildingEntry>()
   const constructionGroups = new Map<string, ConstructionEntry>()
   const dressingGroups = new Map<string, THREE.Group>()
@@ -311,9 +314,16 @@ export function createBuildings(
   function makeBuildingMesh(b: World['buildings'][string]): BuildingEntry {
     const g = new THREE.Group()
     // Deterministic per-building seed (R014): the kit variation is identical
-    // on every boot.
+    // on every boot. XOR with world seed to add global seed-based variation.
     let seed = 0
     for (let i = 0; i < b.id.length; i++) seed = (seed * 31 + b.id.charCodeAt(i)) >>> 0
+    seed = seed ^ (worldSeed * 31) // Add global seed variation (Fix 3)
+
+    // Seed-based height and dimension variation (Fix 3)
+    // Each seed produces different building proportions while keeping the same buildings.
+    const heightVariation = 0.7 + ((seed >> 8) % 100) / 100 * 0.6 // 0.7x to 1.3x
+    const widthVariation = 0.8 + ((seed >> 12) % 100) / 100 * 0.4 // 0.8x to 1.2x
+
     // The 'building-height' channel (R025): the storey count encodes the
     // served tool count — one visual, one fact.
     const floors = 1 + Math.min(b.toolCount, 5)
@@ -334,12 +344,16 @@ export function createBuildings(
     // slightly inset, opaque mass behind the kit.  This gives every building
     // four real walls and a ceiling while keeping the facade/roof channels in
     // front, free of z-fighting.
-    const floorHeight = ARCHITECTURE[archetype].floorH
+    const floorHeight = ARCHITECTURE[archetype].floorH * heightVariation
     // A building's mass uses a coherent architectural finish.  The semantic
     // archetype colour remains available for small signage and state details,
     // but never tints a complete glass/wall field into a toy-like role colour.
     const wallColor = paletteHex(ARCHETYPE_FINISH[archetype])
     wallMat.color.setHex(wallColor)
+    // Seed-based wall color tint (Fix 3): subtle hue variation per seed
+    const tintHue = ((seed >> 4) % 60) / 60 // subtle variation 0-1
+    const tintAmount = 0.05 + tintHue * 0.15 // 5-20% color variation
+    wallMat.color.multiplyScalar(1 - tintAmount)
     // The window bands become a per-building occupancy texture (R066): one
     // row per storey, one column per facade bay, resolved from the activity
     // schedule (R050) at frame rate. The UV remap pins each window panel to
@@ -358,9 +372,9 @@ export function createBuildings(
     })
     windowMat.emissiveMap = winEmissive.texture
     const coreGeo = new THREE.BoxGeometry(
-      Math.max(0.25, b.w - 0.16),
+      Math.max(0.25, (b.w - 0.16) * widthVariation),
       Math.max(0.25, floors * floorHeight - 0.1),
-      Math.max(0.25, b.d - 0.16),
+      Math.max(0.25, (b.d - 0.16) * widthVariation),
     )
     remapUVs(coreGeo, WALL_PATCH[0], WALL_PATCH[1], WALL_PATCH[2], WALL_PATCH[3])
     const coreMat = new THREE.MeshStandardMaterial({ map: trimTex, roughness: 0.94 })

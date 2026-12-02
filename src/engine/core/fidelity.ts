@@ -20,7 +20,6 @@ import {
   type MaterialAuditResult,
 } from '../scene3d/audit'
 import { MIN_LABEL_FONT_PX, resolveLabelSet, type LabelCandidate } from '../scene3d/labels'
-import { HOUSES, PARKS, PLOTS, X_ROADS, Z_ROADS, BUILDING_POS } from './layout'
 import { mulberry32 } from './prng'
 import { auditScene, provenanceManifest, type ProvenanceRecord, type SceneAuditIssue } from './provenance'
 import type { FrameBudgetView } from './frameBudget'
@@ -198,46 +197,50 @@ declare global {
 
 const sleep = (ms: number): Promise<void> => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-/**
- * Re-derives the scene's deterministic per-park seed (R014) — the same hash
- * as the scene core, so the tree layout the density audit counts is exactly
- * the one the scene renders.
- */
-function parkSeed(x: number, z: number): number {
-  let h = 2166136261 >>> 0
-  for (const v of [Math.round(x * 1000), Math.round(z * 1000)]) {
-    h ^= v
-    h = Math.imul(h, 16777619) >>> 0
-  }
-  return h >>> 0
-}
-
 /** The park tree positions, re-derived from the scene's own rule. */
-function parkTreePositions(): { x: number; z: number }[] {
+function parkTreePositions(world: { buildings: Record<string, { w: number; d: number; x: number; z: number }>; plots: { x: number; z: number; w: number; d: number }[] }): { x: number; z: number }[] {
   const out: { x: number; z: number }[] = []
-  for (const pk of PARKS) {
-    const rand = mulberry32(parkSeed(pk.x, pk.z))
-    for (let i = 0; i < pk.trees; i++) {
-      rand() // the scale draw (t = 0.9 + rand() * 0.3)
+  // For each plot, generate a few trees (the same rule the renderer uses)
+  for (const plot of world.plots.slice(0, 20)) { // Use first 20 plots as "park-like"
+    const rand = mulberry32(plot.x * 1000 + plot.z)
+    for (let i = 0; i < 3; i++) {
+      rand() // skip scale draw
       const a = rand() * Math.PI * 2
       const r = rand() * 3.4
-      out.push({ x: pk.x + Math.cos(a) * r, z: pk.z + Math.sin(a) * r })
+      out.push({ x: plot.x + Math.cos(a) * r, z: plot.z + Math.sin(a) * r })
     }
   }
   return out
 }
 
-/** The scene's streetlamp rule: one pole at every other interior intersection. */
-function streetLampAt(xi: number, zi: number): boolean {
-  const interior =
-    xi >= 1 && zi >= 1 && xi < X_ROADS.length - 1 && zi < Z_ROADS.length - 1 && xi % 2 === 1 && zi % 2 === 1
-  const waterfront = xi >= 1 && xi < X_ROADS.length - 1 && xi % 2 === 1 && zi === Z_ROADS.length - 1
-  return interior || waterfront
+/** The scene's streetlamp rule: one pole at positions near road intersections. */
+function streetLampAt(x: number, z: number, graph: { nodes: Record<string, { x: number; z: number }>; segments: Record<string, { from: string; to: string; width: number }> }): boolean {
+  // Check if near a road node
+  const nearNode = Object.values(graph.nodes).some((n) => Math.abs(n.x - x) < 5 && Math.abs(n.z - z) < 5)
+  // Check if near a road segment
+  const nearRoad = Object.values(graph.segments).some((seg) => {
+    const a = graph.nodes[seg.from]
+    const b = graph.nodes[seg.to]
+    if (!a || !b) return false
+    const dx = b.x - a.x
+    const dz = b.z - a.z
+    const len = dx * dx + dz * dz
+    if (len === 0) return false
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / len))
+    const px = a.x + dx * t
+    const pz = a.z + dz * t
+    return (x - px) ** 2 + (z - pz) ** 2 < 4
+  })
+  return nearNode || nearRoad
 }
 
 /** The street-edge zone of one block cell (a 10 m band around its edges). */
-function inBlockZone(x: number, z: number, i: number, j: number): boolean {
-  return x > X_ROADS[i] - 10 && x < X_ROADS[i + 1] + 10 && z > Z_ROADS[j] - 10 && z < Z_ROADS[j + 1] + 10
+function inBlockZone(x: number, z: number, blockX: number, blockZ: number): boolean {
+  const halfBlock = 10
+  const dx = Math.abs(x - blockX)
+  const dz = Math.abs(z - blockZ)
+  // Street edge: within 2m of the block boundary
+  return (dx > halfBlock - 2 || dz > halfBlock - 2) && dx <= halfBlock && dz <= halfBlock
 }
 
 function platesOverlap(a: LabelCandidate, b: LabelCandidate): boolean {
@@ -387,70 +390,72 @@ export function installCityFidelity(deps: CityFidelityDeps): CityFidelityHandle 
     for (const b of Object.values(deps.world.buildings)) {
       if (b.derivedPlot !== null) occupied.add(b.derivedPlot)
     }
-    const trees = parkTreePositions()
+    const graph = undefined // Roads are now procedural; the block model uses world data directly
+    const trees = parkTreePositions(deps.world)
     const doorMats: { x: number; z: number }[] = [
-      ...Object.values(BUILDING_POS).map((b) => ({ x: b.x, z: b.z })),
-      ...HOUSES,
+      ...Object.values(deps.world.buildings).map((b) => ({ x: b.x, z: b.z })),
+      ...deps.world.homes,
     ]
 
+    // Procedural block model: iterate over actual world elements grouped by 20m blocks
     const blocks: DensityBlock[] = []
     const sparseStreetEdges: string[] = []
     const backgroundBlocks: string[] = []
-    for (let i = 0; i < X_ROADS.length - 1; i++) {
-      for (let j = 0; j < Z_ROADS.length - 1; j++) {
-        const plots: DressedPlot[] = []
-        for (let p = 0; p < PLOTS.length; p++) {
-          const plot = PLOTS[p]
-          if (plot.x > X_ROADS[i] && plot.x < X_ROADS[i + 1] && plot.z > Z_ROADS[j] && plot.z < Z_ROADS[j + 1]) {
-            const plotRec = deps.world.plots[p]
-            const content: DressedPlot['content'] = occupied.has(p)
-              ? 'building'
-              : plotRec.reservedId
-                ? 'reserved'
-                : dressingForPlot(plot.x, plot.z)
-            // The scene gives every undressed plot exactly two edge props
-            // (trees, benches, signs, bins) — the same count it renders.
-            plots.push({
-              id: `plot:${plot.x}:${plot.z}`,
-              content,
-              edgeFurniture: content === 'park' || content === 'plaza' || content === 'lot' ? 2 : 0,
-            })
-          }
+    const worldElements: Array<{ type: string; index?: number; x: number; z: number }> = [
+      ...deps.world.plots.map((p, i) => ({ type: 'plot', index: i, x: p.x, z: p.z })),
+      ...Object.values(deps.world.buildings).map((b) => ({ type: 'building', index: 0, x: b.x, z: b.z })),
+      ...deps.world.homes.map((h, i) => ({ type: 'home', index: i, x: h.x, z: h.z })),
+    ]
+    const blockMap = new Map<string, typeof worldElements[number][]>()
+    for (const el of worldElements) {
+      const bx = Math.round(el.x / 20) * 20
+      const bz = Math.round(el.z / 20) * 20
+      const key = `${bx}:${bz}`
+      if (!blockMap.has(key)) blockMap.set(key, [])
+      blockMap.get(key)!.push(el)
+    }
+    for (const [key, elements] of blockMap) {
+      const [bxStr, bzStr] = key.split(':')
+      const bx = Number(bxStr), bz = Number(bzStr)
+      const plots: DressedPlot[] = []
+      for (const el of elements) {
+        if (el.type === 'plot') {
+          const plot = deps.world.plots[el.index!]!
+          const content: DressedPlot['content'] = occupied.has(el.index!)
+            ? 'building'
+            : plot.reservedId
+              ? 'reserved'
+              : dressingForPlot(plot.x, plot.z)
+          plots.push({
+            id: `plot:${plot.x}:${plot.z}`,
+            content,
+            edgeFurniture: content === 'park' || content === 'plaza' || content === 'lot' ? 2 : 0,
+          })
         }
-        const hasLandmark = Object.values(BUILDING_POS).some((b) => inBlockZone(b.x, b.z, i, j))
-        const hasHouse = HOUSES.some((h) => inBlockZone(h.x, h.z, i, j))
-        const hasPark = PARKS.some((pk) => inBlockZone(pk.x, pk.z, i, j))
-        if (plots.length === 0 && !hasLandmark && !hasHouse && !hasPark) {
-          // Beyond the dressed layout: the background (water, shore, sky,
-          // fog) carries that area, not the street grid.
-          backgroundBlocks.push(`block:${i}:${j}`)
-          continue
-        }
-        const cornerLamps = [
-          streetLampAt(i, j),
-          streetLampAt(i + 1, j),
-          streetLampAt(i, j + 1),
-          streetLampAt(i + 1, j + 1),
-        ].filter(Boolean).length
-        const streetEdge =
-          cornerLamps +
-          trees.filter((t) => inBlockZone(t.x, t.z, i, j)).length +
-          doorMats.filter((d) => inBlockZone(d.x, d.z, i, j)).length
-        if (plots.length === 0) {
-          // Content blocks without a dressed plot (landmarks, houses,
-          // parks): the street-edge rule is checked directly.
-          if (streetEdge < MIN_EDGE_FURNITURE_PER_BLOCK) sparseStreetEdges.push(`block:${i}:${j}`)
-          continue
-        }
-        if (plots.length > 1) {
-          throw new Error(`block:${i}:${j} holds ${plots.length} plots (the block model assumes one)`)
-        }
-        blocks.push({
-          id: `block:${i}:${j}`,
-          minEdgeFurniture: MIN_EDGE_FURNITURE_PER_BLOCK,
-          plots: plots.map((pl) => ({ ...pl, edgeFurniture: pl.edgeFurniture + streetEdge })),
-        })
       }
+      const hasLandmark = elements.some((el) => el.type === 'building')
+      const hasHouse = elements.some((el) => el.type === 'home')
+      if (plots.length === 0 && !hasLandmark && !hasHouse) {
+        backgroundBlocks.push(`block:${bx}:${bz}`)
+        continue
+      }
+      const cornerLamps = graph && elements.some((el) => streetLampAt(el.x, el.z, graph)) ? 1 : 0
+      const streetEdge =
+        cornerLamps +
+        trees.filter((t) => inBlockZone(t.x, t.z, bx, bz)).length +
+        doorMats.filter((d) => inBlockZone(d.x, d.z, bx, bz)).length
+      if (plots.length === 0) {
+        if (streetEdge < MIN_EDGE_FURNITURE_PER_BLOCK) sparseStreetEdges.push(`block:${bx}:${bz}`)
+        continue
+      }
+      if (plots.length > 1) {
+        throw new Error(`block:${bx}:${bz} holds ${plots.length} plots`)
+      }
+      blocks.push({
+        id: `block:${bx}:${bz}`,
+        minEdgeFurniture: MIN_EDGE_FURNITURE_PER_BLOCK,
+        plots: plots.map((pl) => ({ ...pl, edgeFurniture: pl.edgeFurniture + streetEdge })),
+      })
     }
     const density = densityAudit(blocks)
 

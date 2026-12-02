@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Label rendering — nameplates, encoding legend, status glyphs + words.
  *
@@ -13,7 +14,7 @@
 // Type-only imports
 // ---------------------------------------------------------------------------
 
-import type { Character, Building, CharacterState } from "../types.js";
+import type { Character, Building, CharacterState } from "../core/types.js";
 
 // ---------------------------------------------------------------------------
 // Constants

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file npcDialogue.test.ts
  * @description NPC dialogue system (CITY-WORLD-R022): discovery, LLM

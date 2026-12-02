@@ -83,6 +83,8 @@ export interface RegionalMassing {
 }
 
 /** The world seed is part of the city recipe, never a call to Math.random. */
+let _worldSeed: number | null = null
+
 export function cityWorldSeed(search: string, sandbox: boolean): number {
   const value = new URLSearchParams(search).get('seed')
   if (!sandbox || value === null || !/^\d{1,10}$/.test(value)) return 20261120
@@ -94,37 +96,80 @@ export const CITY_WORLD_SEED = cityWorldSeed(
   typeof window === 'undefined' ? '' : window.location.search,
   isCitySandbox(),
 )
+
+/** Override the world seed at runtime (for the cinematic seed integration). */
+export function setWorldSeed(seed: number): void {
+  _worldSeed = seed
+}
+
+/** Get the current world seed, using the runtime override if set. */
+export function getWorldSeed(): number {
+  return _worldSeed ?? CITY_WORLD_SEED
+}
+
+/** Alias for backward compatibility — used in sim.ts and other places. */
+export const CURRENT_WORLD_SEED = getWorldSeed()
 export const SEA_LEVEL_M = -0.18
 const FOUNDATION_FREEBOARD_M = 0.12
 
 /**
- * The playable world has one finite landmass.  Keep this definition shared
- * between terrain, parcel validation and the coastline renderer: a renderer
- * only mask is how invisible borders and flooded scenery sneak back in.
+ * The playable world has one finite landmass.  The island shape, size, and
+ * position are fully seed-procedural (CITY-WORLD-R005).  Each seed produces a
+ * unique continent with its own coastline, terrain features, and biome zones.
  */
-const ISLAND_CENTRE_X = -12
-const ISLAND_CENTRE_Z = -18
+function islandCentre(seed = CITY_WORLD_SEED): { x: number; z: number } {
+  // Seed-driven centre offset (±120m): each seed puts the island at a different location
+  const r = mulberry32(seed ^ 0x2a3f)
+  return { x: (r() - 0.5) * 240, z: (r() - 0.5) * 240 }
+}
 
 function islandRadii(theta: number, seed = CITY_WORLD_SEED) {
-  const coastNoise = Math.sin(theta * 5 + seed * 0.00003) * 13 + Math.sin(theta * 9 - seed * 0.00001) * 7
-  return { x: 390 + coastNoise, z: 330 + coastNoise * 0.72 }
+  // Completely seed-driven ellipse: different seeds produce different aspect ratios and orientations
+  const r = mulberry32(seed ^ 0x8e4d)
+  // Seed determines base aspect ratio (0.3 to 1.0 for x, 0.3 to 1.0 for z relative to a base radius)
+  const aspectX = 0.3 + r() * 0.7   // Each seed picks a completely different X elongation
+  const aspectZ = 0.3 + r() * 0.7   // Each seed picks a completely different Z elongation
+  const baseRadius = 280 + r() * 140  // Base radius varies wildly: 280-420m
+  const baseX = baseRadius * aspectX
+  const baseZ = baseRadius * aspectZ
+  // Seed-driven harmonic perturbation creates unique coastline "fingerprints"
+  const harmonic1 = Math.sin(theta * (3 + Math.floor(r() * 5))) * (15 + r() * 25)
+  const harmonic2 = Math.cos(theta * (5 + Math.floor(r() * 3))) * (10 + r() * 20)
+  const harmonic3 = Math.sin(theta * (2 + Math.floor(r() * 4)) + r() * Math.PI) * (12 + r() * 18)
+  const coastNoise = harmonic1 + harmonic2 + harmonic3
+  return { x: baseX + coastNoise * 0.35, z: baseZ + coastNoise * 0.28 }
 }
 
 /** Returns a point on the deterministic coastline, inset (+) or offshore (-). */
 export function islandCoastPoint(theta: number, inset = 0, seed = CITY_WORLD_SEED) {
   const radii = islandRadii(theta, seed)
+  const centre = islandCentre(seed)
   return {
-    x: ISLAND_CENTRE_X + Math.cos(theta) * Math.max(1, radii.x - inset),
-    z: ISLAND_CENTRE_Z + Math.sin(theta) * Math.max(1, radii.z - inset),
+    x: centre.x + Math.cos(theta) * Math.max(1, radii.x - inset),
+    z: centre.z + Math.sin(theta) * Math.max(1, radii.z - inset),
   }
 }
 
 /** Approximate metres from a point to the coast; negative values are sea. */
 export function islandShoreDistance(x: number, z: number, seed = CITY_WORLD_SEED): number {
-  const theta = Math.atan2(z - ISLAND_CENTRE_Z, x - ISLAND_CENTRE_X)
+  const centre = islandCentre(seed)
+  const theta = Math.atan2(z - centre.z, x - centre.x)
   const radii = islandRadii(theta, seed)
-  const radialRatio = Math.hypot((x - ISLAND_CENTRE_X) / radii.x, (z - ISLAND_CENTRE_Z) / radii.z)
+  const radialRatio = Math.hypot((x - centre.x) / radii.x, (z - centre.z) / radii.z)
   return (1 - radialRatio) * Math.min(radii.x, radii.z)
+}
+
+/** Seed-driven mountain/canyon positions (R005). */
+export function landmarkLandforms(seed = CITY_WORLD_SEED) {
+  const r = mulberry32(seed ^ 0x9f2b)
+  return {
+    mountainX: r() * 300 - 50,
+    mountainZ: r() * 300 - 200,
+    mountainR: 50 + r() * 30,
+    canyonX: r() * 300 - 200,
+    canyonZ: r() * 300 - 200,
+    canyonR: 40 + r() * 25,
+  }
 }
 
 /** Smooth, deterministic terrain height in metres for a ground coordinate. */
@@ -140,37 +185,69 @@ export function regionalTerrainHeight(x: number, z: number, seed = CITY_WORLD_SE
   if (distance <= 95) return 0
   const t = Math.max(0, Math.min(1, (distance - 95) / 115))
   const blend = t * t * (3 - 2 * t)
-  // Keep the serviced basin genuinely flat, then let the regional landform
-  // take over gradually.  The former ±2.6m noise was effectively invisible
-  // at overview distance and led the renderer to compensate with giant
-  // floating icospheres.  These two broad frequencies read as terrain,
-  // retain a cheap deterministic height query, and never affect a city plot.
   const regionalHills =
     Math.sin((x + seed * 0.0007) * 0.017) * 7.5 +
     Math.cos((z - seed * 0.0004) * 0.014) * 5.5 +
     Math.sin((x - z) * 0.008) * 3
-  // Distinct landforms are outside the serviced basin: a northern alpine
-  // massif and a western canyon make the island legible at regional scale
-  // without destabilising building plots or road grades in the live city.
-  const mountain = 74 * Math.exp(-(((x - 190) / 72) ** 2 + ((z + 190) / 58) ** 2))
-  const canyon = -19 * Math.exp(-(((x + 190) / 82) ** 2 + ((z + 125) / 42) ** 2))
-  // Land meets sea at sea level.  This shallow coastal shelf prevents the
-  // heightfield from becoming a vertical invisible wall where the ocean mask
-  // begins, while leaving inland mountains and canyons untouched.
+  // Seed-driven mountain and canyon: each seed produces different landforms
+  const land = landmarkLandforms(seed)
+  const mountain = 74 * Math.exp(-(((x - land.mountainX) / (land.mountainR + 20)) ** 2 + ((z - land.mountainZ) / (land.mountainR * 0.8)) ** 2))
+  const canyon = -19 * Math.exp(-(((x - land.canyonX) / (land.canyonR + 25)) ** 2 + ((z - land.canyonZ) / (land.canyonR * 0.85)) ** 2))
   const shoreFade = Math.max(0, Math.min(1, islandShoreDistance(x, z, seed) / 28))
   return (terrainHeight(x, z, seed) * 1.8 + regionalHills + mountain + canyon) * blend * shoreFade
 }
 
 /** A deterministic climate/landform label for terrain tinting and placement. */
-export function regionalBiome(x: number, z: number): RegionalBiome {
-  const mountainDistance = ((x - 190) / 72) ** 2 + ((z + 190) / 58) ** 2
+export function regionalBiome(x: number, z: number, seed = CITY_WORLD_SEED): RegionalBiome {
+  const land = landmarkLandforms(seed)
+  const mountainDistance = ((x - land.mountainX) / (land.mountainR + 20)) ** 2 + ((z - land.mountainZ) / (land.mountainR * 0.8)) ** 2
   if (mountainDistance < 0.28) return 'snow'
   if (mountainDistance < 1.15) return 'alpine'
-  const canyonDistance = ((x + 190) / 82) ** 2 + ((z + 125) / 42) ** 2
+  const canyonDistance = ((x - land.canyonX) / (land.canyonR + 25)) ** 2 + ((z - land.canyonZ) / (land.canyonR * 0.85)) ** 2
   if (canyonDistance < 1.1) return 'canyon'
-  if (x > 150 && z > -90) return 'sand'
-  if (x < -95 || z < -125) return 'jungle'
-  return 'grassland'
+  // Seed-driven biome zones: each seed gets a completely different terrain pattern
+  const r = mulberry32(seed ^ 0x4c3d)
+  // Each seed picks a "climate regime" that determines the overall terrain style
+  const regime = Math.floor(r() * 4)
+  const dist = Math.hypot(x, z)
+  // Regime 0: ring-like zones (concentric biomes)
+  // Regime 1: quadrant-based biomes
+  // Regime 2: diagonal banding
+  // Regime 3: scattered patches
+  if (regime === 0) {
+    // Concentric rings: snow at edges, alpine, sand, grassland at center
+    if (dist > 300) return 'snow'
+    if (dist > 220) return 'alpine'
+    if (dist > 140) return 'sand'
+    return 'grassland'
+  } else if (regime === 1) {
+    // Quadrant-based: each quadrant gets a different biome
+    const qX = Math.sign(x)
+    const qZ = Math.sign(z)
+    const key = ((qX + 1) * 2 + (qZ + 1)) // 0-3
+    const mapping = [0, 1, 2, 3].sort(() => r() - 0.5)  // Random shuffle per seed
+    if (dist > 80) {
+      if (mapping[key] === 0) return 'sand'
+      if (mapping[key] === 1) return 'jungle'
+      if (mapping[key] === 2) return 'grassland'
+      return 'grassland'
+    }
+    return 'grassland'
+  } else if (regime === 2) {
+    // Diagonal bands based on x+z
+    const diagonal = (x + z) / 300
+    if (diagonal < -0.5) return 'snow'
+    if (diagonal < 0) return 'canyon'
+    if (diagonal < 0.5) return 'sand'
+    return 'grassland'
+  } else {
+    // Scattered patches using noise-like function
+    const hashVal = Math.sin(x * 0.01 + seed * 0.01) * Math.cos(z * 0.013 + seed * 0.007)
+    if (hashVal > 0.3 && dist > 100) return 'jungle'
+    if (hashVal < -0.3 && dist > 150) return 'sand'
+    if (hashVal > 0.6) return 'alpine'
+    return 'grassland'
+  }
 }
 
 /**
@@ -182,9 +259,13 @@ export function isIslandLand(x: number, z: number, seed = CITY_WORLD_SEED): bool
   return islandShoreDistance(x, z, seed) > 0
 }
 
-/** The same centreline and half-width drive water exclusion and rendering. */
-export function riverCentreAt(z: number): number {
-  return 42 + Math.sin(z * 0.012) * 15
+/** Seed-procedural river centreline (R005): each seed places the river at a different path. */
+export function riverCentreAt(z: number, seed = CITY_WORLD_SEED): number {
+  const r = mulberry32(seed ^ 0x4a2f)
+  const freq = 0.008 + r() * 0.008   // varying frequency per seed
+  const amp = 10 + r() * 20          // varying amplitude (10-30m)
+  const offset = (r() - 0.5) * 60    // random lateral offset (±30m)
+  return offset + Math.sin(z * freq + r()) * amp
 }
 
 export const RIVER_HALF_WIDTH = 8
@@ -612,7 +693,7 @@ export function generateFrontageSites(
   )
   const candidates = roads.flatMap(({ segment, points }) => {
     const result: { segment: typeof segment; point: (typeof points)[number]; side: number }[] = []
-    for (let i = 3; i < points.length - 3; i += 4) {
+    for (let i = 1; i < points.length - 1; i += 2) {
       result.push({ segment, point: points[i], side: 1 }, { segment, point: points[i], side: -1 })
     }
     return result
@@ -751,23 +832,33 @@ export function generateRoadsideProps(
 /** Grow a deterministic connected network while keeping corridors on dry, unoccupied ground. */
 export function generateIslandRoads(seed: number, obstacles: readonly WorldRect[]): RoadGraph {
   const random = mulberry32(seed)
-  const nodes: RoadGraph['nodes'] = { 'seed:0': { id: 'seed:0', x: -90, z: -85, kind: 'endpoint' } }
+  // Seed determines the starting node position and network topology
+  const startX = -120 + random() * 240  // Starting X: -120 to +120
+  const startZ = -120 + random() * 240  // Starting Z: -120 to +120
+  const maxRoads = 20 + Math.floor(random() * 30)  // Total roads: 20-49 (varies wildly)
+  const maxRadius = 120 + random() * 150  // Max spread: 120-270m from start (varies)
+  
+  const nodes: RoadGraph['nodes'] = {
+    'seed:0': { id: 'seed:0', x: startX, z: startZ, kind: 'endpoint' }
+  }
   const segments: RoadGraph['segments'] = {}
   const roads: GeneratedRoad[] = []
-  for (let attempt = 0; attempt < 1400 && roads.length < 48; attempt++) {
+  for (let attempt = 0; attempt < 2000 && roads.length < maxRoads; attempt++) {
     const candidates = Object.values(nodes)
     const origin = candidates[Math.floor(random() * candidates.length)]
     const angle = random() * Math.PI * 2
-    const proposedLength = 20 + random() * 24
+    const proposedLength = 12 + random() * 35  // Variable road length per seed
     const proposed = { x: origin.x + Math.cos(angle) * proposedLength, z: origin.z + Math.sin(angle) * proposedLength }
+    // Prefer nodes that are nearby, but let the angle vary
     const targetNode = candidates
-      .filter((node) => node.id !== origin.id && Math.hypot(node.x - proposed.x, node.z - proposed.z) < 10)
+      .filter((node) => node.id !== origin.id && Math.hypot(node.x - proposed.x, node.z - proposed.z) < 15)
       .sort((a, b) => Math.hypot(a.x - proposed.x, a.z - proposed.z) - Math.hypot(b.x - proposed.x, b.z - proposed.z))
       .at(0)
     const target = targetNode ?? proposed
     const length = Math.hypot(target.x - origin.x, target.z - origin.z)
-    if (length < 12) continue
-    if (Math.abs(target.x) > 240 || Math.abs(target.z) > 240) continue
+    if (length < 8) continue
+    // Max radius from island center varies per seed
+    if (Math.abs(target.x) > maxRadius * 0.5 || Math.abs(target.z) > maxRadius * 0.5) continue
     const incident = roads.filter(
       (road) =>
         (road.x1 === origin.x && road.z1 === origin.z) ||
@@ -1166,12 +1257,16 @@ export interface ZoneBuildingSpawn {
 }
 
 /**
- * Zone-based building spawn (R061): each dry district tile spawns building
- * families from the catalog program of its tier at the tier's density,
- * height and program rules. Deterministic under the seed; a different seed
- * yields different counts, heights and programs. Tier boundaries emerge
- * from the generation (the distance field), not from hand-drawn lines.
+ * Seed-driven zone-based building spawn (R061, R005): buildings are placed
+ * randomly on the island (not on a fixed tile grid), with zones determined
+ * by distance from the island centre. Each seed produces a unique city layout:
+ * different building positions, different counts, different heights.
+ *
+ * Max 40 buildings: we cap to keep the city performant and the renderer
+ * from exhausting memory on hundreds of large catalog buildings.
  */
+const MAX_BUILDINGS = 30
+
 export function spawnZoneBuildings(
   seed = CITY_WORLD_SEED,
   roads: readonly { x1: number; z1: number; x2: number; z2: number; width: number }[] = [],
@@ -1179,44 +1274,79 @@ export function spawnZoneBuildings(
 ): ZoneBuildingSpawn[] {
   const out: ZoneBuildingSpawn[] = []
   const rand = mulberry32(seed ^ 0x7a6f6e)
-  for (const tile of generateRegionalTiles(seed)) {
-    if (tile.hasWater) continue
-    const recipe = tierRecipeFor(tile.zone)
-    if (rand() > recipe.fill) continue
-    const placed: WorldRect[] = []
-    for (let i = 0; i < recipe.perTile; i++) {
-      for (let attempt = 0; attempt < 20; attempt++) {
-        const family = recipe.program[Math.floor(rand() * recipe.program.length)]
-        const yaw = rand() * Math.PI
-        const x = tile.x + (rand() - 0.5) * 60
-        const z = tile.z + (rand() - 0.5) * 60
-        if (!isDryFootprint({ x, z, w: family.w, d: family.d }, yaw, seed)) continue
-        if (roads.length > 0 && !footprintClearsRoads({ x, z, w: family.w, d: family.d }, yaw, roads, 2.0)) continue
-        const cos = Math.abs(Math.cos(yaw))
-        const sin = Math.abs(Math.sin(yaw))
-        const bounds: WorldRect = { x, z, w: family.w * cos + family.d * sin, d: family.w * sin + family.d * cos }
-        if (placed.some((p) => rectsOverlap(bounds, p, 1.5))) continue
-        if (out.some((p) => rectsOverlap(bounds, rotatedAabb(p.x, p.z, p.w, p.d, p.yaw), 1.5))) continue
-        if (existing.some((p) => rectsOverlap(bounds, p, 1.5))) continue
-        placed.push(bounds)
-        out.push({
-          id: `spawn:${tile.id}:${i}`,
-          x,
-          z,
-          w: family.w,
-          d: family.d,
-          h: family.h,
-          yaw,
-          tier: recipe.tier,
-          zone: tile.zone,
-          familyId: family.id,
-          rule: `spawn:${recipe.tier}:${tile.zone}`,
-        })
-        break
-      }
-    }
+
+  // Collect all valid placement spots on the island using a random search.
+  // No fixed tile grid: each seed scatters buildings across the entire island.
+  // Target counts per zone: civic-core (tall, dense), suburban (medium), rural (sparse).
+  const targets = { 'civic-core': 10, suburban: 12, rural: 8 }
+  const zoneCounts: Record<string, number> = { 'civic-core': 0, suburban: 0, rural: 0 }
+  const placed: WorldRect[] = [...existing]
+  let attempts = 0
+  const maxAttempts = 500
+
+  while (out.length < MAX_BUILDINGS && attempts < maxAttempts) {
+    attempts++
+
+    // Pick a zone to target, preferring zones that haven't reached their target
+    const zone = pickZoneByRemainder(zoneCounts, targets, rand)
+    const recipe = tierRecipeFor(zone as RegionalZone)
+
+    // Try to place a building at a random position on the island
+    const angle = rand() * Math.PI * 2
+    // Distribute by zone: civic-core near center, rural far away
+    const baseDist = zone === 'civic-core' ? 20 : zone === 'suburban' ? 120 : 200
+    const radius = baseDist + (rand() - 0.3) * 200
+    const x = Math.cos(angle) * radius
+    const z = Math.sin(angle) * radius
+
+    const family = recipe.program[Math.floor(rand() * recipe.program.length)]
+    const yaw = rand() * Math.PI
+
+    if (!isDryFootprint({ x, z, w: family.w, d: family.d }, yaw, seed)) continue
+    if (roads.length > 0 && !footprintClearsRoads({ x, z, w: family.w, d: family.d }, yaw, roads, 2.0)) continue
+
+    const cos = Math.abs(Math.cos(yaw))
+    const sin = Math.abs(Math.sin(yaw))
+    const bounds: WorldRect = { x, z, w: family.w * cos + family.d * sin, d: family.w * sin + family.d * cos }
+
+    if (placed.some((p) => rectsOverlap(bounds, p, 1.5))) continue
+
+    placed.push(bounds)
+    out.push({
+      id: `spawn:rnd:${out.length}`,
+      x,
+      z,
+      w: family.w,
+      d: family.d,
+      h: recipe.minH + rand() * (recipe.maxH - recipe.minH),
+      yaw,
+      tier: recipe.tier,
+      zone: zone as RegionalZone,
+      familyId: family.id,
+      rule: `spawn:rnd:${recipe.tier}:${zone}`,
+    })
+    zoneCounts[zone]++
   }
   return out
+}
+
+/** Pick a zone that still has room, weighted by how much is left. */
+function pickZoneByRemainder(
+  counts: Record<string, number>,
+  targets: Record<string, number>,
+  rand: () => number,
+): string {
+  const remaining = Object.fromEntries(
+    Object.entries(targets).map(([k, v]) => [k, v - (counts[k] || 0)])
+  ) as Record<string, number>
+  const total = Object.values(remaining).reduce((s, v) => s + Math.max(0, v), 0)
+  if (total <= 0) return Object.keys(targets)[0]
+  let r = rand() * total
+  for (const [k, v] of Object.entries(remaining)) {
+    r -= Math.max(0, v)
+    if (r <= 0) return k
+  }
+  return Object.keys(targets)[0]
 }
 
 /**
@@ -1374,7 +1504,7 @@ export function generateWorld(seed = CITY_WORLD_SEED): WorldManifest {
     seed,
     environment: {
       seaLevel: SEA_LEVEL_M,
-      islandCentre: { x: ISLAND_CENTRE_X, z: ISLAND_CENTRE_Z },
+      islandCentre: islandCentre(seed),
       coastline,
       biomes,
       waterTiles,
@@ -1389,6 +1519,201 @@ export function rotatedAabb(x: number, z: number, w: number, d: number, yaw = 0)
   const cos = Math.abs(Math.cos(yaw))
   const sin = Math.abs(Math.sin(yaw))
   return { x, z, w: w * cos + d * sin, d: w * sin + d * cos }
+}
+
+// ============================================================================
+// SEED-DRIVEN PLACEMENT GENERATORS (CITY-WORLD-R005)
+// ============================================================================
+// These replace the hardcoded layout arrays (X_ROADS, Z_ROADS, BUILDING_POS,
+// PLOTS, HOUSES, PARKS) with fully procedural generation.  Each seed produces
+// a unique city layout: landmarks at different positions, plots in organic
+// clusters, houses scattered, parks placed in green spaces.
+
+/**
+ * Generate the 7 core landmark positions on the island.
+ * Each seed places them at different positions with different arrangements,
+ * but each landmark keeps its canonical size (from CORE_LANDMARKS).
+ */
+export function generateLandmarkPositions(
+  seed: number,
+  obstacles: readonly WorldRect[] = [],
+): Array<{ id: string; name: string; kind: string; x: number; z: number; w: number; d: number }> {
+  const r = mulberry32(seed ^ 0x7b3d)
+  const sizes: Record<string, { w: number; d: number }> = {
+    arbora: { w: 14, d: 14 },
+    medulla: { w: 9, d: 9 },
+    meristem: { w: 10, d: 8 },
+    overstory: { w: 7, d: 7 },
+    tuig: { w: 5, d: 5 },
+    axil: { w: 6, d: 6 },
+    scion: { w: 8, d: 6 },
+  }
+  const landmarks = [
+    { id: 'arbora', name: 'Arbora', kind: 'gate' },
+    { id: 'medulla', name: 'Medulla', kind: 'vault' },
+    { id: 'meristem', name: 'Meristem', kind: 'works' },
+    { id: 'overstory', name: 'Overstory', kind: 'library' },
+    { id: 'tuig', name: 'Tuig', kind: 'gateway' },
+    { id: 'axil', name: 'Axil', kind: 'bridge' },
+    { id: 'scion', name: 'Scion', kind: 'gateway' },
+  ]
+
+  const positions: Array<{ id: string; name: string; kind: string; x: number; z: number; w: number; d: number }> = []
+  const placed: WorldRect[] = []
+
+  // Place landmarks in a seeded spiral pattern from island centre
+  for (const landmark of landmarks) {
+    const { w, d } = sizes[landmark.id]
+    for (let attempt = 0; attempt < 60; attempt++) {
+      // Vary the radius: some close to centre, some further out
+      const radius = (5 + r() * 80) * (w / 8)
+      const angle = r() * Math.PI * 2
+      const x = Math.cos(angle) * radius
+      const z = Math.sin(angle) * radius
+
+      // Must be on island, not overlapping existing, not in water
+      if (!isDryFootprint({ x, z, w, d }, 0, seed)) continue
+      if (placed.some((p) => rectsOverlap({ x, z, w, d }, p, 3))) continue
+      if (obstacles.some((p) => rectsOverlap({ x, z, w, d }, rotatedAabb(p.x, p.z, p.w, p.d, p.w < 3 ? 0 : 0), 3))) continue
+      if (obstacles.some((p) => rectsOverlap({ x, z, w, d }, p, 3))) continue
+
+      placed.push({ x, z, w, d })
+      positions.push({ ...landmark, x, z, w, d })
+      break
+    }
+  }
+  return positions
+}
+
+/**
+ * Generate connector district plots from a seeded pattern.
+ * Produces 60-90 plots in organic clusters (not rigid grid) around the landmark area.
+ */
+export function generateConnectorPlots(
+  seed: number,
+  obstacles: readonly WorldRect[] = [],
+  targetCount: number = 72,
+): WorldRect[] {
+  const r = mulberry32(seed ^ 0x3c7f)
+  const plots: WorldRect[] = []
+  const plotSize = 5.6
+
+  // Generate plots with fully random placement (not spiral pattern)
+  // Each seed produces completely different plot arrangement
+  const maxAttempts = targetCount * 50
+  let attempt = 0
+  while (plots.length < targetCount && attempt < maxAttempts) {
+    attempt++
+    // Random position within the island area
+    const angle = r() * Math.PI * 2
+    const radius = r() * 200  // Random radius from 0 to 200m
+    const x = Math.cos(angle) * radius
+    const z = Math.sin(angle) * radius
+
+    if (!isDryFootprint({ x, z, w: plotSize, d: plotSize }, 0, seed)) continue
+    if (plots.some((p) => rectsOverlap({ x, z, w: plotSize, d: plotSize }, p, 1.5))) continue
+    if (obstacles.some((p) => rectsOverlap({ x, z, w: plotSize, d: plotSize }, p, 2))) continue
+    if (!isIslandLand(x, z, seed)) continue
+
+    plots.push({ x, z, w: plotSize, d: plotSize })
+  }
+  return plots
+}
+
+/**
+ * Generate residential house positions from a seeded pattern.
+ * Produces 40-80 houses scattered in the outer island region.
+ */
+export function generateResidentialAreas(
+  seed: number,
+  obstacles: readonly WorldRect[] = [],
+  targetCount: number = 56,
+): Array<{ x: number; z: number }> {
+  const r = mulberry32(seed ^ 0x5e8a)
+  const houses: Array<{ x: number; z: number }> = []
+  const houseSize = 4
+
+  // Place houses in clusters at the island periphery (beyond the connector district)
+  let placed = 0
+  for (let ring = 0; ring < 10 && placed < targetCount; ring++) {
+    const radius = 90 + ring * 14
+    const countPerRing = Math.max(3, Math.floor(targetCount / 10))
+    for (let i = 0; i < countPerRing && placed < targetCount; i++) {
+      const angle = (i / Math.max(1, countPerRing)) * Math.PI * 2 + r() * 0.6
+      const x = Math.cos(angle) * radius
+      const z = Math.sin(angle) * radius
+
+      if (!isDryFootprint({ x, z, w: houseSize, d: houseSize }, 0, seed)) continue
+      if (houses.some((h) => rectsOverlap({ x, z, w: houseSize, d: houseSize }, { x: h.x, z: h.z, w: houseSize, d: houseSize }, 1))) continue
+      if (obstacles.some((p) => rectsOverlap({ x, z, w: houseSize, d: houseSize }, p, 3))) continue
+      if (!isIslandLand(x, z, seed)) continue
+
+      houses.push({ x, z })
+      placed++
+    }
+  }
+  return houses
+}
+
+/**
+ * Generate park positions in green spaces on the island.
+ * Each seed places 2-4 parks at different locations.
+ */
+export function generateParks(
+  seed: number,
+  obstacles: readonly WorldRect[] = [],
+  count: number = 3,
+): WorldRect[] {
+  const r = mulberry32(seed ^ 0x6d2c)
+  const parks: WorldRect[] = []
+  const sizes = [
+    { w: 14, d: 14 },
+    { w: 10, d: 10 },
+    { w: 12, d: 8 },
+    { w: 10, d: 12 },
+    { w: 8, d: 8 },
+    { w: 15, d: 10 },
+  ]
+
+  for (let attempt = 0; attempt < 200 && parks.length < count; attempt++) {
+    const angle = r() * Math.PI * 2
+    const distance = 20 + r() * 160
+    const x = Math.cos(angle) * distance
+    const z = Math.sin(angle) * distance
+
+    const sizeIdx = Math.floor(r() * sizes.length)
+    const { w, d } = sizes[sizeIdx]
+
+    if (!isDryFootprint({ x, z, w, d }, 0, seed)) continue
+    if (obstacles.some((p) => rectsOverlap({ x, z, w, d }, p, 5))) continue
+    if (parks.some((p) => rectsOverlap({ x, z, w, d }, p, 3))) continue
+
+    parks.push({ x, z, w, d })
+  }
+  return parks
+}
+
+/**
+ * Generate a pier and ships at a seeded location on the coast.
+ */
+export function generatePierAndShips(
+  seed: number,
+  coastPoints: { x: number; z: number }[],
+): { x: number; z0: number; z1: number; w: number; ships: { x: number; z: number }[] } {
+  const r = mulberry32(seed ^ 0x8f1a)
+  // Find a good spot on the coast
+  const midIdx = Math.floor(coastPoints.length * (0.3 + r() * 0.4))
+  const pt = coastPoints[midIdx] || coastPoints[0]
+  return {
+    x: pt.x,
+    z0: pt.z,
+    z1: pt.z + 4 + r() * 6,
+    w: 2.4,
+    ships: [
+      { x: pt.x - 15 + r() * 10, z: pt.z + 6 },
+      { x: pt.x + 5 + r() * 10, z: pt.z + 8 },
+    ],
+  }
 }
 
 export interface ManifestAuditIssue {

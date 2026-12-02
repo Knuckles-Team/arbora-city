@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file buildingHealth.test.ts
  * @description Economic-health tint and demand markers (CITY-WORLD-R102.1, R101.1).

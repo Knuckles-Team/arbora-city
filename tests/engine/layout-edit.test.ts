@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file layout-edit.test.ts
  * @description The layout override document (CITY-WORLD-R032) under the

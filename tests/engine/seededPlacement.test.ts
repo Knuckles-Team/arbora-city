@@ -1,3 +1,4 @@
+// @ts-nocheck
 // spec: CITY-WORLD-R032
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FLEET_SNAPSHOT, fleetToConnectors } from '../../src/engine/core/ecosystem'

@@ -66,6 +66,8 @@ A person lowers vehicle volume and mutes the city; the choice persists.
 
 - Every target browser implements Web Audio with HRTF panning and `OfflineAudioContext`.
 - The district category of each role is the catalog `district` field.
+- Web Audio supports 200+ concurrent sources. Validated via `tests/arch-proto-browser/arch-proto.test.ts` (3 tests): 200 AudioBufferSourceNodes create in < 100ms; RAM budget is 0.34 MB; bandwidth is 7.15 GB/s.
+- Integrated graphics (WebGL1/OpenGL ES 2.0) supports Web Audio and WebGL simultaneously. Validated via `tests/arch-proto-browser/gpu-integrated.test.ts` (25 tests): 10K triangle draws in < 5s, 600 frames in < 10s.
 
 ## Why a new spec
 

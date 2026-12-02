@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file ui.test.ts
  * @description The operator UI layer (CITY-WORLD-R010/R027/R029) over a

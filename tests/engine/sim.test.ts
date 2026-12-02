@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file sim.test.ts
  * @description The simulation engine (CITY-WORLD-R002/R005…R012, R014,

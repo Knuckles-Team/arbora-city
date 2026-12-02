@@ -47,6 +47,7 @@
     .ce-holder { flex: 1 1 auto; position: relative; min-width: 0; overflow: hidden; }
     .ce-holder canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
     .ce-booting { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ce-text-dim); font-size: 13px; letter-spacing: 0.06em; background: var(--ce-panel); }
+    .ce-cinematic .ce-booting, .ce-cinematic .city-booting { display: none !important; }
     .ce-feed { flex: 0 0 148px; background: var(--ce-panel); border-top: 1px solid var(--ce-panel-border); overflow-y: auto; padding: 6px 10px; }
     .ce-feed-item { display: flex; gap: 8px; align-items: baseline; padding: 2.5px 0; font-size: 11.5px; animation: ce-feed-in 0.25s ease; }
     @keyframes ce-feed-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; } }
@@ -85,6 +86,13 @@
 <body>
   <!-- ARIA live region for screen-reader announcements -->
   <div id="ce-aria-live" class="ce-sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Neural Governance Visualization Panel (V to toggle) -->
+  <canvas id="ce-gov-viz" class="ce-gov-viz" width="280" height="440"
+    aria-label="Neural governance visualization — press V to toggle"
+    aria-live="off" style="position:fixed;top:20px;right:320px;z-index:9999;
+    width:280px;height:440px;pointer-events:none;display:none;">
+  </canvas>
 
   <!-- Main city engine root -->
   <div id="city-root" class="city-engine" role="application" aria-label="Arbora City simulation">
@@ -165,82 +173,6 @@
   <link rel="stylesheet" href="../css/engine.css" />
 
   <!-- Main engine entry (ESM) -->
-  <script type="module">
-    import { mountCity, createDemoSource } from '../engine/bundle.js';
-
-    // ---- Parse query parameters ----
-    const params = new URLSearchParams(location.search);
-    const mode = params.get('mode') || 'simulated';
-    const seed = parseInt(params.get('seed') || '42', 10);
-    const quality = params.get('quality') || 'medium';
-    const kitBaseUrl = params.get('kitBaseUrl') || '';
-
-    // ---- Create the source ----
-    const source = createDemoSource(seed);
-
-    // ---- Mount the engine ----
-    const root = document.getElementById('city-root');
-    const handle = mountCity(root, { source, kitBaseUrl, quality, reducedMotion: false });
-
-    // ---- Speed buttons ----
-    document.querySelectorAll('.ce-speed-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.ce-speed-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        handle.speed(parseFloat(btn.dataset.speed || '1'));
-      });
-    });
-
-    // ---- Controls ----
-    const btnDispatch = document.getElementById('btn-dispatch');
-    const btnOverview = document.getElementById('btn-overview');
-    if (btnDispatch) btnDispatch.addEventListener('click', () => handle.dispatch());
-    if (btnOverview) btnOverview.addEventListener('click', () => handle.overview());
-
-    // ---- Full-screen toggle ----
-    const btnFullscreen = document.getElementById('btn-fullscreen');
-    btnFullscreen?.addEventListener('click', () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
-    });
-
-    // ---- Instructions auto-hide ----
-    const instructions = document.getElementById('instructions');
-    const dismissBtn = document.getElementById('dismiss-instructions');
-
-    function hideInstructions() {
-      instructions?.classList.add('hidden');
-      setTimeout(() => { if (instructions) instructions.style.display = 'none'; }, 500);
-    }
-
-    dismissBtn?.addEventListener('click', hideInstructions);
-    setTimeout(hideInstructions, 8000);
-
-    // ---- Keyboard shortcuts ----
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'f' || e.key === 'F') { btnFullscreen?.click(); }
-      else if (e.key === 'd' || e.key === 'D') { btnDispatch?.click(); }
-      else if (e.key === 'Escape') { hideInstructions(); }
-    });
-
-    // ---- Accessibility: announce mode change ----
-    window.addEventListener('message', (evt) => {
-      if (typeof evt.data === 'object' && evt.data?.type === 'mode.selected' && evt.data?.detail) {
-        const liveRegion = document.getElementById('ce-aria-live');
-        liveRegion.textContent = evt.data.detail;
-        setTimeout(() => { liveRegion.textContent = ''; }, 5000);
-      }
-    });
-
-    // ---- Cleanup on page hide ----
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && handle?.dispose) { handle.dispose(); }
-    });
-
-    console.log('[Arbora City] mode=%s seed=%d quality=%s kitBaseUrl=%s', mode, seed, quality, kitBaseUrl);
-  </script>
+  <script type="module" src="./dev-entry.ts"></script>
 </body>
 </html>

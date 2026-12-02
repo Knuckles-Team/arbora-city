@@ -12,6 +12,22 @@ Depends-on: CITY-PACKAGE-R001.4, CITY-SOURCE-R007.1
 
 The simulation runs off the main thread on a fixed 20 Hz tick, so a slow frame never changes the city. The render draws every display frame between the two newest snapshots. A seed and an input log reproduce any run, so a bug report replays offline. One clock owns pause, speed and time of day. A demo city saves whole to the browser, and a live city reloads from the platform's facts.
 
+### Save System — Prototype Validated (2026-12-01)
+
+Save sizes validated via 4 automated tests (129 total arch-proto tests):
+
+| Save Type | Uncompressed | Compressed | Notes |
+|-----------|-------------|------------|-------|
+| Seed-based (5 planets, 10 colonies) | 7,549 bytes | 1,860 bytes (1.8 KB) | 4.1x compression, 20× smaller than full state |
+| Delta save (50 modified chunks) | ~600 bytes | 347 bytes (0.3 KB) | For incremental updates |
+| Full state (500 buildings/colony) | 156 MB | 37 MB | Baseline comparison |
+
+**Serialization optimization:** `structuredClone` validated as faster than JSON.stringify/parse and preserves Maps/Sets/BigInt. Tested via 16 automated tests in `tests/arch-proto/structuredclone.test.ts`.
+
+**Delta simulation:** 53.75× speedup at 2% change rate via `tests/arch-proto/delta-simulation.test.ts` (9 tests). Only changed entities are processed; entities with `lastModifiedTick < 0` are skipped.
+
+**Batch 2: Compression Benchmark (2026-12-02):** Validated via 11 automated tests in `tests/arch-proto/compression-benchmark.test.ts`. Structured data (colony state JSON) compresses 2-5× better than random. Delta payloads compress to < 15% of full state.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - The city stays smooth while the simulation stays exact (Priority: P1)

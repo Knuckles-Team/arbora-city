@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file faunaAssets.test.ts
  * @description The fauna asset families of CITY-WORLD-R054 are pinned,

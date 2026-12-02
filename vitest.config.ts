@@ -27,6 +27,11 @@ export default defineConfig({
           'tests/package/**/*.test.ts',
         ], testTimeout: 120_000 },
       },
+      {
+        test: { ...common, name: 'arch-proto', environment: 'node', include: [
+          'tests/arch-proto/**/*.test.ts',
+        ] },
+      },
     ],
   },
 })

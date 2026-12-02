@@ -11,7 +11,7 @@ import { applyAction, type CityAction } from './actions'
 import { readAssetJson, registerLazyPin, setAssetsBase, verifyPin } from './assets'
 import { AUDIO_OVERVIEW_HEIGHT, createAudioEngine } from './audio'
 import { setCatalog } from './catalog'
-import { FLEET_SNAPSHOT, fleetToConnectors } from './ecosystem'
+import { fleetToConnectorDefs, generateFleetFromSeed, type FleetServer } from './ecosystem'
 import { bus, makeEvent, setMode, setTimeSource } from './events'
 import { installCityFidelity, type CityFidelityHandle } from './fidelity'
 import { derivedRoadGraph, nextDocument, validateEdit, type LayoutOverride } from './layoutEdit'
@@ -20,6 +20,7 @@ import { init2D, supportsWebGL } from './render2d'
 import { init3D } from './render3d'
 import { replayRun } from './replay'
 import { createShell, type CityShell } from './shell'
+import { setWorldSeed } from './worldgen'
 import {
   advanceSubSteps,
   applyLayoutEdit,
@@ -34,6 +35,11 @@ import {
   world,
   type RecordedAction,
 } from './sim'
+import {
+  initGovernance,
+  type GovernanceHandle,
+  tickGovernance,
+} from './neural-governance/engine.js'
 import type { CityActions, CityRenderDiagnostics, CityRenderer, SelectionHit } from './types'
 import { initUI, type CityUi } from './ui'
 import { assetsLockSchema, catalogSchema } from '../../source/schemas'
@@ -51,6 +57,12 @@ export interface MountOptions {
   quality?: CityQuality
   seed?: number
   reducedMotion?: boolean
+  /** When true, play the galaxy-to-surface cinematic before the city renders. */
+  playCinematic?: boolean
+  /** Called when the cinematic completes and city UI should be restored. */
+  onCinematicShow?: () => void
+  /** Neural governance seed (0 = disabled). When > 0, the Governor is initialized with this seed. */
+  governanceSeed?: number
 }
 
 /** What the host can read about the city at any time. */
@@ -166,6 +178,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   const quality = options.quality ?? 'auto'
   const seed = options.seed ?? 42
   const reducedMotion = options.reducedMotion ?? false
+  const playCinematic = options.playCinematic ?? false
   const shell: CityShell = createShell(container)
   const holder = shell.holder
   const els = shell.els
@@ -184,6 +197,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   }
 
   let disposed = false
+  let governanceHandle: GovernanceHandle | null = null
   let status: CitySnapshot['status'] = 'booting'
   let errorText: string | undefined
   let raf = 0
@@ -196,7 +210,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   let speed = 1
   let simAccum = 0
   let selection: SelectionHit | null = null
-  let bootFleet = FLEET_SNAPSHOT
+  let bootFleet: FleetServer[] = []
   let historyActions: RecordedAction[] = []
   let scrubTimer: ReturnType<typeof setTimeout> | null = null
   let lastEnterKey = 0
@@ -279,7 +293,13 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       kept3d = null
     } else {
       try {
-        nextR = await init3D(holder, world, { onSelect, ...ctxLostOpts })
+        nextR = await init3D(holder, world, {
+          onSelect,
+          ...ctxLostOpts,
+          playCinematic,
+          cinematicSeed: seed,
+          onCinematicShow: options.onCinematicShow,
+        })
       } catch {
         nextR = init2D(holder, world, { onSelect })
         actualView = '2d'
@@ -425,7 +445,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   }
 
   async function boot(): Promise<void> {
-    let fleet = FLEET_SNAPSHOT
+    let fleet = generateFleetFromSeed(seed)
     let layoutDoc: LayoutOverride | null = null
     try {
       fleet = await source.fleet()
@@ -442,15 +462,27 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     bootFleet = fleet
     setTimeSource(() => world.clock)
     setMode(source.kind === 'arbora' ? 'live' : 'simulated')
+    // Use the source's seed if available (demo source always has one),
+    // otherwise fall back to the passed mount seed (defaults to 42).
+    const activeSeed = (source as any).seed ?? seed
+    // Override the world seed so the layout, buildings, and connectors all
+    // use the same seed as the cinematic (Fix 3).
+    setWorldSeed(activeSeed)
     await verifyAssets()
     if (disposed) return
-    initSim(fleetToConnectors(fleet))
+    initSim(fleetToConnectorDefs(fleet, activeSeed))
     if (layoutDoc) applyLayoutEdit(layoutDoc)
 
     view = supportsWebGL() ? '3d' : '2d'
     if (view === '3d') {
       try {
-        renderer = await init3D(holder, world, { onSelect, ...ctxLostOpts })
+        renderer = await init3D(holder, world, {
+          onSelect,
+          ...ctxLostOpts,
+          playCinematic,
+          cinematicSeed: activeSeed,
+          onCinematicShow: options.onCinematicShow,
+        })
       } catch {
         view = '2d'
         renderer = init2D(holder, world, { onSelect })
@@ -477,10 +509,33 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       })
     }
     ui = initUI(world, renderer, actions, els)
+
+    // Initialize neural governance (optional — enabled when governanceSeed is set)
+    const govSeed = ((options as any).governanceSeed ?? 0) || seed
+    if (govSeed > 0) {
+      try {
+        const vizCanvas = document.getElementById('ce-gov-viz') as HTMLCanvasElement | null
+        if (vizCanvas) {
+          governanceHandle = initGovernance({
+            seed: govSeed,
+            settlementCount: 4,
+            vizCanvas,
+          })
+        }
+      } catch {
+        // Governance not available — continue without it
+      }
+    }
     syncSpeedButtons()
     syncViewButtons()
     observer = new ResizeObserver(() => {
-      if (renderer) renderer.onResize(holder.clientWidth, holder.clientHeight)
+      try {
+        if (renderer && holder && holder.clientWidth > 0 && holder.clientHeight > 0) {
+          renderer.onResize(holder.clientWidth, holder.clientHeight)
+        }
+      } catch {
+        // Silently ignore resize errors — they are non-fatal
+      }
     })
     observer.observe(holder)
 
@@ -508,7 +563,15 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
             SIM_SUBSTEP_GAME_S / world.timeScale,
             SIM_SUBSTEP_GAME_S / (world.timeScale * speed),
           )
+          // Neural governance tick (after each simulation substep)
+          if (governanceHandle) {
+            tickGovernance()
+          }
         }
+      }
+      // Render governance viz panel (always, even when speed === 0)
+      if (governanceHandle) {
+        governanceHandle.renderVizFrame()
       }
       renderer?.render(dt)
       ui?.tick(dt)

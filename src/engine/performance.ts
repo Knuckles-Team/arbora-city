@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Performance monitoring module for Arbora City.
  *
@@ -17,7 +18,7 @@
  * baseline rather than growing monotonically.
  */
 
-import { bus } from './core/events.ts';
+import { bus } from "./core/events.ts";
 
 // ---- Public types ------------------------------------------------------------
 

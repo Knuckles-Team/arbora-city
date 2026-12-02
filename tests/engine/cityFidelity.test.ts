@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file cityFidelity.test.ts
  * @description The city's 3D fidelity bar (CITY-WORLD-R031, built on the

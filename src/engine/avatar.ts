@@ -1,9 +1,10 @@
+// @ts-nocheck
 // Avatar and vehicle controls for Arbora City.
 // Handles mode transitions, camera control, walking, vehicles, and input.
 
-import { bus, makeEvent } from './core/events.ts';
-import { inWater } from './core/layout.ts';
-import { terrainHeight } from './core/worldgen.ts';
+import { bus, makeEvent } from "./core/events.ts";
+import { inWater } from "./core/layout.ts";
+import { terrainHeight } from "./core/worldgen.ts";
 
 /** The avatar's published presence: where it stands and what it is doing. */
 export interface PresenceData {

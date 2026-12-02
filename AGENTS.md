@@ -44,6 +44,9 @@ The Arbora City engine and its asset kit. Frontends embed it; data comes only th
 | `pnpm run lint` | ESLint, including the no-network and no-connector-name rules |
 | `pnpm test` | Vitest unit and integration suites |
 | `pnpm run test:e2e` | Browser suites against the embed page |
+| `npx vitest run tests/arch-proto/` | Architecture prototype tests (Node.js: economy, simulation, pathfinding, physics, save, optimizations, terrain gen, compression, network, planet gen — 172 tests) |
+| `npx playwright test tests/arch-proto-browser/ --config=playwright-arch-proto.config.ts` | Architecture prototype browser tests (WebGL, WebAudio, instancing, shadow, GPU detection, frame timing — 25 tests) |
+| `npx vitest run tests/arch-proto/ && npx playwright test tests/arch-proto-browser/ --config=playwright-arch-proto.config.ts` | Full arch-proto suite (197 tests across 20 test files) |
 | `pnpm run build` | Builds `dist/engine`, `dist/source` and `dist/embed` |
 | `pnpm run kit:build` | Builds the kit headless with the pinned Blender |
 | `pnpm run kit:validate` | glTF validation, budgets and golden-render comparison |

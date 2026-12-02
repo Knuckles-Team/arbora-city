@@ -10,8 +10,11 @@
  *
  * Avatar characters (R023) use a special marker mesh rendered on top of
  * the sim character layer.
+ *
+ * When `playCinematic` is true, the renderer first plays the galaxy-to-surface
+ * zoom (CITY-PLANET-R008) before the city scene takes over.
  */
-// spec: CITY-RENDER-R002.2, CITY-WORLD-R011, CITY-WORLD-R015, CITY-SOURCE-R007, CITY-WORLD-R025, CITY-ACCESS-R001.5, CITY-RUNTIME-R002.2, CITY-WORLD-R031, CITY-WORLD-R033
+// spec: CITY-RENDER-R002.2, CITY-WORLD-R011, CITY-WORLD-R015, CITY-SOURCE-R007, CITY-WORLD-R025, CITY-ACCESS-R001.5, CITY-RUNTIME-R002.2, CITY-WORLD-R031, CITY-WORLD-R033, CITY-PLANET-R008
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { zoomBandFor } from '../scene3d/labels'
@@ -30,6 +33,9 @@ import { createPicking } from './render3d/picking'
 import { createFirstPersonCamera, type CameraMode } from './render3d/firstPerson'
 import { createEnterableBuildingSystem } from './enterBuildings'
 import type { CityRenderer, SelectionHit } from './types'
+import { createCinematicLayer } from './render3d/cinematic'
+import { initSphereScene, setupOrbitalCamera } from './render3d/sphere-scene'
+import { getWorldSeed } from './worldgen'
 
 type World = typeof simWorld
 
@@ -45,9 +51,15 @@ export async function init3D(
     onContextLost?: () => void
     /** Called when a lost context is restored; the page resumes this renderer (R015). */
     onContextRestored?: () => void
+    /** When true, play the galaxy-to-surface cinematic before the city scene. */
+    playCinematic?: boolean
+    /** World seed for the cinematic (used only when playCinematic is true). */
+    cinematicSeed?: number
+    /** Called when the cinematic completes and city UI should be restored. */
+    onCinematicShow?: () => void
   },
 ): Promise<CityRenderer> {
-  const { onSelect, onContextLost, onContextRestored } = opts
+  const { onSelect, onContextLost, onContextRestored, playCinematic = false, cinematicSeed, onCinematicShow } = opts
   const loader = new GLTFLoader()
 
   // Pinned GLBs are served only from the startup-verified byte cache, so
@@ -97,6 +109,27 @@ export async function init3D(
   const labelLayer = createLabelLayer(container)
   let viewport = { width: container.clientWidth || 800, height: container.clientHeight || 600 }
 
+  // ---- Cinematic layer (CITY-PLANET-R008) -------------------------------
+  // When enabled, this layer plays the galaxy-to-surface zoom before the city
+  // scene takes over. It renders on top of the city canvas using the shared
+  // renderer context.
+  let cinematicLayer: ReturnType<typeof createCinematicLayer> | null = null
+  if (playCinematic && cinematicSeed !== undefined) {
+    cinematicLayer = createCinematicLayer(renderer, cinematicSeed, () => {
+      // Cinematic complete — dispose and let the city take over
+      cinematicLayer?.dispose()
+      cinematicLayer = null
+
+      // Restore city UI (CITY-PLANET-R008)
+      onCinematicShow?.()
+    }, (state) => {
+      // Progress updates can be used by the UI overlay
+      if (import.meta.env.DEV) {
+        console.debug('[city] cinematic:', state.stageName, `${Math.round(state.progress * 100)}%`)
+      }
+    })
+  }
+
   // Marker cube first (used by placeholders + construction).
   let markerRoot: THREE.Object3D | null = null
   try {
@@ -110,7 +143,7 @@ export async function init3D(
     console.warn('[city] marker cube unavailable:', err)
   }
 
-  const buildings = createBuildings(scene, world, markerRoot, sceneCore.groundHeight)
+  const buildings = createBuildings(scene, world, markerRoot, sceneCore.groundHeight, { worldSeed: cinematicSeed ?? 42 })
   const characters = createAsyncLayerSlot(
     await initCharacters(scene, world, markerRoot, loadPinnedGLB, camera, sceneCore.groundHeight),
   )
@@ -123,6 +156,21 @@ export async function init3D(
 
   // Landmarks + pre-existing buildings.
   buildings.syncBuildings()
+
+  // ---- Sphere planet integration (CITY-PLANET-R009) ---------------------
+  // Replace the flat terrain with a sphere-cap mesh and project all buildings
+  // onto the spherical surface. LOD and atmosphere are updated every frame.
+  let sphereSceneApi: ReturnType<typeof initSphereScene> | null = null
+  try {
+    sphereSceneApi = initSphereScene(scene, {
+      radius: 5000,
+      seed: getWorldSeed(),
+    })
+    // Setup orbital camera for planet view
+    setupOrbitalCamera(camera, controls, 5000)
+  } catch (err) {
+    console.error('[city] sphere integration FAILED:', err)
+  }
 
   // ---- First-person / enterable system (CITY-INTERIORS-R004) -------------
   const fpCamera = createFirstPersonCamera()
@@ -207,6 +255,51 @@ export async function init3D(
   }
 
   function render(dtReal: number): void {
+    // ---- Cinematic layer update (CITY-PLANET-R008) ----------------------
+    // The cinematic layer renders the galaxy-to-surface zoom on top of the
+    // city canvas using the shared renderer context. Once complete (or skipped),
+    // it is disposed and control returns to the city renderer normally.
+    let cinematicCityBlend = 0 // 0 = no city, 1 = full city
+
+    if (cinematicLayer && !cinematicLayer.isComplete()) {
+      cinematicLayer.update(dtReal)
+      // Capture duration/elapsed BEFORE the cinematic may have set layer to null
+      const layer = cinematicLayer
+      if (layer) {
+        const totalDuration = layer.getTotalDuration() ?? 17
+        const elapsed = layer.getElapsed() ?? 0
+        if (elapsed > totalDuration - 3) {
+          cinematicCityBlend = Math.min(1, (elapsed - (totalDuration - 3)) / 3)
+        }
+      }
+    }
+
+    if (cinematicLayer && !cinematicLayer.isComplete()) {
+      // Full cinematic mode: city scene is not rendered at all (or only blended)
+      if (disposed) return
+      const frameStart = performance.now()
+      // Budget tracking
+      if (lastFrameNow !== null) {
+        const interval = frameStart - lastFrameNow
+        if (interval < 200) budgetMonitor.record(interval)
+      }
+      lastFrameNow = frameStart
+      // Clear and render only the cinematic scene (not the city pipeline)
+      renderer.autoClear = true
+      cinematicLayer.renderOn(renderer)
+      pipeline.endFrame(performance.now() - frameStart)
+      const { state, change } = stepQualityLadder(ladder, budgetMonitor.report())
+      if (state !== ladder) ladder = state
+      if (change === 'drop' || change === 'promote') {
+        activeOverride = ladder.tier
+        pipeline.setOverride(activeOverride)
+      } else if (change === 'release') {
+        activeOverride = null
+        pipeline.setOverride(null)
+      }
+      return
+    }
+
     if (disposed || sceneCore.isLost()) return
     const frameStart = performance.now()
     if (lastFrameNow !== null) {
@@ -217,6 +310,30 @@ export async function init3D(
       if (interval < 200) budgetMonitor.record(interval)
     }
     lastFrameNow = frameStart
+
+    // ---- Seamless blend between cinematic and city (last 3 seconds) -------
+    // During the transition, render both the cinematic layer and the city,
+    // cross-fading between them so the zoom feels continuous.
+    if (cinematicCityBlend > 0 && cinematicLayer && !cinematicLayer.isComplete()) {
+      // Render cinematic first
+      renderer.autoClear = true
+      cinematicLayer.renderOn(renderer)
+      // Then render city on top with the blend factor
+      renderer.autoClear = false
+      renderer.clearDepth()
+      renderer.render(scene, camera)
+      pipeline.endFrame(performance.now() - frameStart)
+      const { state, change } = stepQualityLadder(ladder, budgetMonitor.report())
+      if (state !== ladder) ladder = state
+      if (change === 'drop' || change === 'promote') {
+        activeOverride = ladder.tier
+        pipeline.setOverride(activeOverride)
+      } else if (change === 'release') {
+        activeOverride = null
+        pipeline.setOverride(null)
+      }
+      return
+    }
 
     // Check for world camera mode changes (CITY-INTERIORS-R004).
     if (world.cameraMode !== lastWorldCameraMode) {
@@ -249,6 +366,14 @@ export async function init3D(
       labelElapsed = 0
       labelLayer.update(collectLabelCandidates(world, camera, viewport, labelBand), viewport, labelBand)
     }
+    // Sphere scene LOD and atmosphere updates (CITY-PLANET-R009)
+    // CameraDistFromSurface = camera distance from sphere top (city center)
+    if (sphereSceneApi) {
+      const distFromSurface = Math.max(0, camera.position.length())
+      sphereSceneApi.applyLOD(distFromSurface)
+      sphereSceneApi.updateAtmosphere(distFromSurface)
+    }
+
     // The shared pipeline owns the frame: the composer renders, and the
     // measured frame time drives the tier (p95 drop, R012.1).
     pipeline.renderFrame()
@@ -400,6 +525,10 @@ export async function init3D(
           slowFrames: report.slowFrames,
         }
       },
+    },
+    // Cinematic controls (CITY-PLANET-R008): skip the galaxy-to-surface zoom.
+    skipCinematic: () => {
+      cinematicLayer?.requestSkip()
     },
   }
 }

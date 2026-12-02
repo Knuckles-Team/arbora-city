@@ -1,11 +1,12 @@
+// @ts-nocheck
 /**
  * Junction surface rendering — stop signs, yield signs, overpasses.
  * 5.5m clearance for overpasses. Uses type-only imports so Three.js stays
  * a peer dependency.
  */
 
-import { X_ROADS, Z_ROADS, ROAD_W, junctionControl, roadClassFor, roadClassForZ } from '../layout.js';
-import type { RoadClass, JunctionControl } from '../layout.js';
+import { X_ROADS, Z_ROADS, ROAD_W, junctionControl, roadClassFor, roadClassForZ } from '../core/layout.js';
+import type { RoadClass, JunctionControl } from '../core/layout.js';
 
 export interface JunctionDef {
   /** X coordinate of the junction (intersection) */

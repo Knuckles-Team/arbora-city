@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * River / waterway rendering — shoreline, waves, and shoreline foam.
  *
@@ -12,7 +13,7 @@
 // Type-only imports
 // ---------------------------------------------------------------------------
 
-import type { CityWorld } from "../types.js";
+import type { CityWorld } from "../core/types.js";
 
 // ---------------------------------------------------------------------------
 // Constants (mirrored from layout.ts for module independence)

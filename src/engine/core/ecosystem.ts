@@ -131,6 +131,7 @@ const R = (server: string): FleetServer => ({
   packStatus: 'registered_unpublished',
 })
 
+// Snapshot kept only as the reference catalog when a live source is not available.
 export const FLEET_SNAPSHOT: FleetServer[] = [
   S('audio-transcriber-mcp', 12, ['transcribe', 'summarize_audio', 'list_jobs']),
   S('dockerhub-mcp', 82, ['dockerhub_registry_inspect', 'list_tags', 'list_referrers', 'list_platforms']),
@@ -214,20 +215,6 @@ export const SIM_TOOLS = ['ingest', 'query', 'sync']
 
 // ---- Fleet → connector mapping --------------------------------------------
 
-const ARCHETYPES = [
-  'tower',
-  'diner',
-  'containers',
-  'booth',
-  'books',
-  'kiosk',
-  'screen',
-  'antenna',
-  'house',
-  'gate',
-  'tanks',
-  'depot',
-] as const
 const PALETTE = [
   0x5b8def, 0xffb35c, 0x4d9de0, 0x8f7bd8, 0x9a6bff, 0x6fa86f, 0x5ec8d8, 0xd8845e, 0x77c2a8, 0x66d0a0, 0x6a8caf,
   0xd86f5e,
@@ -248,24 +235,8 @@ function title(name: string): string {
     .join(' ')
 }
 
-/** Map a fleet catalog read onto the connector district (CITY-WORLD-R002). */
-export function fleetToConnectors(fleet: FleetServer[]): ConnectorDef[] {
-  return fleet
-    .filter((s) => s.server !== ARBORA_CORE_SERVER)
-    .map((s) => {
-      const h = hashName(s.server)
-      return {
-        id: s.server,
-        name: title(s.server),
-        blurb: s.packStatus === 'served' ? `${s.toolCount} served tools` : 'Registered — not yet published',
-        archetype: ARCHETYPES[h % ARCHETYPES.length],
-        color: PALETTE[(h >>> 8) % PALETTE.length],
-        tools: s.tools.length ? s.tools : SIM_TOOLS,
-        packStatus: s.packStatus,
-        simTools: s.tools.length === 0,
-      }
-    })
-}
+/** Legacy alias for backward compatibility with tests and existing code. */
+export const fleetToConnectors = fleetToConnectorDefs
 
 // ---- District domains (R002 amendment) -------------------------------------
 // The connector district is grouped by business domain, not catalog order, so
@@ -434,3 +405,170 @@ export const ROSTER: RosterEntry[] = [
   { kind: 'ai', id: 'agent-13', role: 'security' },
   { kind: 'ai', id: 'agent-14', role: 'security' },
 ]
+
+// ---- Domain word lists for procedural fleet generation ---------------------
+
+const DOMAIN_WORDS: Record<string, string[]> = {
+  data: [
+    'vector', 'graph', 'data', 'sql', 'cache', 'index', 'lake', 'hub', 'core',
+    'store', 'query', 'search', 'schema', 'table', 'node', 'edge', 'graphdb',
+    'doc', 'blob', 'meta', 'datastore', 'repository', 'insight', 'analytics',
+  ],
+  dev: [
+    'build', 'deploy', 'ci', 'cd', 'docker', 'k8s', 'kube', 'git', 'repo',
+    'hub', 'registry', 'staging', 'prod', 'cloud', 'infra', 'ops', 'net',
+    'dns', 'proxy', 'tunnel', 'gate', 'firewall', 'edge', 'runtime',
+  ],
+  security: [
+    'vault', 'key', 'auth', 'cert', 'tls', 'cipher', 'hash', 'token',
+    'access', 'role', 'audit', 'policy', 'compliance', 'guard', 'shield',
+    'secure', 'enforce', 'verify', 'sign', 'secret',
+  ],
+  media: [
+    'stream', 'media', 'audio', 'video', 'transcode', 'play', 'library',
+    'artwork', 'album', 'podcast', 'radio', 'cast', 'broadcast', 'feed',
+    'transcribe', 'capture', 'scene', 'render', 'encode',
+  ],
+  documents: [
+    'doc', 'paper', 'archive', 'library', 'read', 'share', 'sync',
+    'office', 'pdf', 'convert', 'ocr', 'scan', 'index', 'catalog',
+    'knowledge', 'wiki', 'note', 'draft', 'review', 'publish',
+  ],
+  comms: [
+    'chat', 'mail', 'messaging', 'post', 'feed', 'rss', 'notify', 'alert',
+    'channel', 'thread', 'forum', 'board', 'announce', 'dispatch', 'relay',
+    'push', 'webhook', 'notify', 'broadcast', 'signal',
+  ],
+  home: [
+    'home', 'kitchen', 'garden', 'health', 'fitness', 'meal', 'recipe',
+    'budget', 'finance', 'track', 'monitor', 'manage', 'organise', 'family',
+    'automation', 'sensor', 'device', 'room', 'climate', 'light',
+  ],
+  general: [
+    'core', 'base', 'main', 'root', 'node', 'port', 'link', 'bridge',
+    'relay', 'hub', 'gateway', 'proxy', 'router', 'switch', 'portal',
+    'nexus', 'matrix', 'forge', 'engine', 'platform',
+  ],
+}
+
+/** Archetype pool used when spawning procedurally-generated connectors. */
+const SPAWN_ARCHETYPES = [
+  'tower', 'diner', 'containers', 'booth', 'books', 'kiosk', 'screen',
+  'antenna', 'house', 'gate', 'tanks', 'depot', 'lab', 'workshop',
+  'warehouse', 'station', 'depot', 'hub', 'core', 'node',
+] as const
+
+const BLURBS_REG = 'Registered — not yet published'
+
+/**
+ * Generate a procedurally-determined fleet from a seed. Different seeds
+ * produce different connector counts, names, domains, and archetype
+ * assignments. The 7 core landmarks are always placed separately via
+ * CORE_LANDMARKS.
+ *
+ * This is the seed-driven replacement for FLEET_SNAPSHOT.
+ */
+export function generateFleetFromSeed(seed: number): FleetServer[] {
+  const rng = mulberry32(seed ^ 0xa7f3)
+
+  const domains = Object.keys(DOMAIN_WORDS)
+  const result: FleetServer[] = []
+  const usedNames = new Set<string>()
+
+  // Count of connectors to generate: 74 base (matching FLEET_SNAPSHOT count)
+  // plus seed-based variation of ±20%, so different seeds produce different counts.
+  const baseCount = 74
+  const variation = Math.floor(rng() * 21) - 10 // -10 to +10
+  const count = Math.max(40, baseCount + variation)
+
+  // Count of "served" connectors: ~10% served, rest registered.
+  const servedCount = Math.max(5, Math.floor(count * (0.08 + rng() * 0.04)))
+
+  for (let i = 0; i < count; i++) {
+    const domain = domains[Math.floor(rng() * domains.length)]
+    const words = DOMAIN_WORDS[domain]
+    const word1 = words[Math.floor(rng() * words.length)]
+    const word2 = words[Math.floor(rng() * words.length)]
+    const suffix = ['-mcp', '-agent', '-node', '-hub'][Math.floor(rng() * 4)]
+    let name: string
+    let attempts = 0
+    do {
+      name = `${word1}${word2}${suffix}`
+      attempts++
+    } while (usedNames.has(name) && attempts < 20)
+    usedNames.add(name)
+
+    const isServed = i < servedCount
+    const toolCount = isServed ? 1 + Math.floor(rng() * 40) : 0
+    const tools = isServed
+      ? Array.from({ length: Math.min(5, 1 + Math.floor(rng() * 8)) }, () => {
+          const tw = ['process', 'query', 'list', 'create', 'update', 'delete', 'sync', 'notify', 'analyze', 'build'][Math.floor(rng() * 10)]
+          const tw2 = ['data', 'file', 'task', 'report', 'config', 'resource', 'model', 'event', 'job', 'request'][Math.floor(rng() * 10)]
+          return `${tw}_${tw2}`
+        })
+      : []
+
+    result.push({
+      server: name,
+      toolCount,
+      tools,
+      packStatus: isServed ? 'served' : 'registered_unpublished',
+    })
+  }
+
+  // Always include the core landmark servers too (they map to CORE_LANDMARKS).
+  result.push({ server: ARBORA_CORE_SERVER, toolCount: 0, tools: [], packStatus: 'served' })
+
+  return result
+}
+
+/**
+ * Convert FleetServer[] → ConnectorDef[] for the given seed.
+ * Procedurally generated connectors get domain-based archetype + color.
+ */
+export function fleetToConnectorDefs(fleet: FleetServer[], seed: number): ConnectorDef[] {
+  const colorSeed = seed
+  return fleet
+    .filter((s) => s.server !== ARBORA_CORE_SERVER)
+    .map((s) => {
+      const h = hashName(s.server)
+      // Seed-based color variation
+      const hueShift = ((colorSeed * 37 + h) % 360) / 360
+      const colorShift = Math.floor(hueShift * 0x444444)
+      const baseColor = PALETTE[(h >>> 8) % PALETTE.length]
+      const color = (baseColor ^ colorSeed) + colorShift > 0 ? (baseColor ^ colorSeed) + colorShift : baseColor
+
+      // Archetype from seed
+      const archIdx = (h + seed * 7) % SPAWN_ARCHETYPES.length
+      const archetype = SPAWN_ARCHETYPES[archIdx]
+
+      // Blurb
+      const blurb = s.packStatus === 'served'
+        ? `${title(s.server)} online with ${s.toolCount} tools`
+        : BLURBS_REG
+
+      return {
+        id: s.server,
+        name: title(s.server),
+        blurb,
+        archetype,
+        color,
+        tools: s.tools.length ? s.tools : SIM_TOOLS,
+        packStatus: s.packStatus,
+        simTools: s.tools.length === 0,
+      }
+    })
+}
+
+// ---- Seeded PRNG helper (mulberry32) --------------------------------------
+
+/** Simple mulberry32 PRNG for procedural generation. */
+export function mulberry32(a: number): () => number {
+  let t = (a | 0) + 0x6d2b79f5
+  return () => {
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t = t ^ (t >>> 7)
+    t = t ^ (t >>> 6)
+    return (t >>> 0) / 4294967296
+  }
+}

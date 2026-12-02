@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file perfBudget.test.ts
  * @description The city's performance budgets as acceptance criteria

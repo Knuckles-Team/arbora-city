@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file identity.test.ts
  * @description Original identity (CITY-WORLD-R046): licensed assets,

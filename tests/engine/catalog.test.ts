@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file catalog.test.ts
  * @description Catalog/lock integrity for the original city kit

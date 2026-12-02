@@ -9,6 +9,8 @@
 // Lazy Three.js import gate  (type-only at module level)
 // ---------------------------------------------------------------------------
 
+import * as THREE from 'three'
+
 let _THREE: typeof import('three') | undefined;
 const getThree = () => {
   if (!_THREE) {
@@ -27,7 +29,7 @@ const getThree = () => {
 // Type imports
 // ---------------------------------------------------------------------------
 
-import type { CityWorld, BuildingDef, RendererRef } from '../types.js';
+import type { WorldState, RendererRef } from '../core/types.js';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -48,7 +50,7 @@ export interface Scene extends RendererRef {
   /** Day/night factor  0 = full day  1 = full night */
   readonly nightFactor: number;
   /** Set weather (seeded) */
-  setWeather(weather: WeatherType, seed: number): void;
+  setWeather(_wType: WeatherType, _seed: number): void;
   /** Take a photo and download PNG */
   takePhoto(maxLongSide?: number): Promise<void>;
 }
@@ -69,7 +71,7 @@ export type WeatherType = 'clear' | 'rain' | 'fog';
  */
 export function createScene(
   container: HTMLElement,
-  world: CityWorld,
+  world: WorldState,
   opts: SceneOptions = {},
 ): Scene {
   const { quality = 'medium', reducedMotion = false } = opts;
@@ -267,21 +269,21 @@ export function createScene(
 
   function addStreetLamp(x: number, z: number): void {
     // Pole
-    const poleGeo = new THREE.CylinderGeometry(0.05, 0.05, 1.5, 4);
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x333333 });
-    const pole = new THREE.Mesh(poleGeo, poleMat);
+    const poleGeo = new (THREE as any).CylinderGeometry(0.05, 0.05, 1.5, 4);
+    const poleMat = new (THREE as any).MeshStandardMaterial({ color: 0x333333 });
+    const pole = new (THREE as any).Mesh(poleGeo, poleMat);
     pole.position.set(x, 0.75, z);
     scene.add(pole);
 
     // Light
-    const lamp = new THREE.PointLight(0xffdd88, 0, 8, 2);
+    const lamp = new (THREE as any).PointLight(0xffdd88, 0, 8, 2);
     lamp.position.set(x, 1.5, z);
     scene.add(lamp);
 
     // Emissive bulb mesh
-    const bulbGeo = new THREE.SphereGeometry(0.08, 6, 6);
-    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffdd88 });
-    const bulb = new THREE.Mesh(bulbGeo, bulbMat);
+    const bulbGeo = new (THREE as any).SphereGeometry(0.08, 6, 6);
+    const bulbMat = new (THREE as any).MeshBasicMaterial({ color: 0xffdd88 });
+    const bulb = new (THREE as any).Mesh(bulbGeo, bulbMat);
     bulb.position.copy(lamp.position);
     scene.add(bulb);
 
@@ -296,9 +298,13 @@ export function createScene(
     }
   }
 
-  // --- 11. Build the scene (core landmarks + connector buildings) -----------
+  // --- 11. Weather state -----------------------------------------------------
 
-  // (Delegated to buildings module)
+  let weather: WeatherType = 'clear';
+  let seed = 42;
+
+  // --- 12. Night factor (precomputed) ----------------------------------------
+
   const nightFactor = computeNightFactor(world.clock, world.timeScale);
 
   return buildScene(container, {
@@ -317,12 +323,23 @@ export function createScene(
       camera.updateProjectionMatrix();
     },
     onRender: (dt: number) => {
-      updateLights(dt, world);
+      updateLights(dt, world, ambientLight, dirLight, hemiLight, sky, sun, sunMat, scene);
       updateWater(water, dt, world);
       updateRain(rainPoints, rainPositions, rainVelocities, dt, weather, seed);
       updateNightLights(nightLights, nightFactor, dt);
       renderer!.render(scene, camera);
     },
+    weather: { value: 'clear' as WeatherType, seed: 42 },
+    rainPoints: rainPoints,
+    rainPositions: rainPositions,
+    rainVelocities: rainVelocities,
+    rainMat: rainMat,
+    dirLight: dirLight,
+    sun: sun,
+    sunMat: sunMat,
+    skyColor: scene.background!,
+    nightLights: nightLights,
+    waterMesh: water,
   });
 }
 
@@ -334,7 +351,7 @@ interface SceneDescriptor {
   renderer: THREE.WebGLRenderer | null;
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
-  world: CityWorld;
+  world: WorldState;
   canvas: HTMLCanvasElement;
   backend: BackendKind;
   quality: 'low' | 'medium' | 'high';
@@ -342,10 +359,30 @@ interface SceneDescriptor {
   nightFactor: number;
   onResize(w: number, h: number): void;
   onRender(dt: number): void;
+  weather: { value: WeatherType; seed: number };
+  rainPoints: THREE.Points;
+  rainPositions: Float32Array;
+  rainVelocities: Float32Array;
+  rainMat: THREE.PointsMaterial;
+  dirLight: THREE.DirectionalLight;
+  sun: THREE.Mesh;
+  sunMat: THREE.MeshBasicMaterial;
+  skyColor: THREE.Color;
+  nightLights: { lamp: THREE.PointLight; target: THREE.Object3D }[];
+  waterMesh: THREE.Mesh;
 }
 
 function buildScene(container: HTMLElement, desc: SceneDescriptor): Scene {
-  const { renderer, scene, camera, world, canvas, backend, quality, reducedMotion, nightFactor, onResize, onRender } = desc;
+  const { renderer, scene, camera, world, canvas, backend, quality, reducedMotion, nightFactor, onResize, onRender, weather, rainPoints, rainPositions, rainVelocities, rainMat, dirLight, sun, sunMat, skyColor, nightLights, waterMesh } = desc;
+  // Local bindings (prefixed) for functions that reference them
+  const _weather = weather;
+  const _rainPoints = rainPoints;
+  const _rainMat = rainMat;
+  const _skyColor = skyColor;
+  // Unused here — passed to functions as params
+  void dirLight; void sun; void sunMat;
+  void nightLights; void waterMesh;
+  void rainPositions; void rainVelocities;
 
   // --- Resize ----------------------------------------------------------------
   onResize(container.clientWidth, container.clientHeight);
@@ -370,20 +407,17 @@ function buildScene(container: HTMLElement, desc: SceneDescriptor): Scene {
   let _nightFactor = nightFactor;
 
   // --- Weather state ---------------------------------------------------------
-  let weather: WeatherType = 'clear';
-  let seed = 42;
-
   function updateWeather(): void {
-    if (weather === 'rain') {
-      rainPoints.visible = true;
-      rainMat.opacity = 0.5;
-      scene.fog = new THREE.Fog(scene.background!.getHex(), 20, 60);
-    } else if (weather === 'fog') {
-      rainPoints.visible = false;
-      scene.fog = new THREE.Fog(scene.background!.getHex(), 10, 35);
+    if (_weather.value === 'rain') {
+      _rainPoints.visible = true;
+      _rainMat.opacity = 0.5;
+      scene.fog = new THREE.Fog(_skyColor.getHex(), 20, 60);
+    } else if (_weather.value === 'fog') {
+      _rainPoints.visible = false;
+      scene.fog = new THREE.Fog(_skyColor.getHex(), 10, 35);
     } else {
-      rainPoints.visible = false;
-      scene.fog = new THREE.Fog(scene.background!.getHex(), 40, 120);
+      _rainPoints.visible = false;
+      scene.fog = new THREE.Fog(_skyColor.getHex(), 40, 120);
     }
   }
   updateWeather();
@@ -415,12 +449,10 @@ function buildScene(container: HTMLElement, desc: SceneDescriptor): Scene {
 
     setSelected(hit: { kind: string; id: string } | null): void {
       if (!hit) return;
-      // Highlight: could set emissive on selected object
-      const color = hit.kind === 'character' ? 0xff0000 : 0x00ff00;
-      // Placeholder — actual selection handled by buildings module
+      // Selection handled by buildings module (TODO: implement)
     },
 
-    say(characterId: string, text: string): void {
+    say(_characterId: string, _text: string): void {
       // Placeholder — speech bubble rendering delegated to UI layer
     },
 
@@ -449,12 +481,12 @@ function buildScene(container: HTMLElement, desc: SceneDescriptor): Scene {
     },
 
     setWeather(w: WeatherType, s: number): void {
-      weather = w;
-      seed = s;
+      _weather.value = w;
+      _weather.seed = s;
       updateWeather();
     },
 
-    async takePhoto(maxLongSide = 4096): Promise<void> {
+    async takePhoto(_maxLongSide = 4096): Promise<void> {
       if (schematic2D) return;
       const currentPR = renderer!.getPixelRatio();
       // Render a clean frame
@@ -486,7 +518,7 @@ function buildScene(container: HTMLElement, desc: SceneDescriptor): Scene {
  * Night factor from 0 (full day) → 1 (full night).
  * Uses the in-game clock; transitions at sunset/sunrise.
  */
-export function computeNightFactor(clock: number, timeScale: number): number {
+export function computeNightFactor(clock: number, _timeScale: number): number {
   // Sunset: 18h, sunrise: 6h (in-game seconds)
   const sunset = 18 * 3600;
   const sunrise = 6 * 3600;
@@ -512,7 +544,17 @@ function smoothstep(t: number): number {
 /**
  * Update lights each frame based on the clock.
  */
-function updateLights(dt: number, world: CityWorld): void {
+function updateLights(
+  _dt: number,
+  world: WorldState,
+  ambientLight: THREE.AmbientLight | undefined,
+  dirLight: THREE.DirectionalLight | undefined,
+  hemiLight: THREE.HemisphereLight | undefined,
+  sky: THREE.Mesh | undefined,
+  sun: THREE.Mesh | undefined,
+  sunMat: THREE.MeshBasicMaterial | undefined,
+  sceneRef: THREE.Scene | undefined,
+): void {
   // Access global THREE — called only when renderer exists (checked at call site)
   const THREE = getThree();
   if (!THREE) return;
@@ -521,7 +563,6 @@ function updateLights(dt: number, world: CityWorld): void {
 
   // Ambient dims at night
   const ambientIntensity = 0.4 * (1 - night * 0.7);
-  // @ts-expect-error — ambientLight captured from closure
   if (ambientLight) ambientLight.intensity = ambientIntensity;
 
   // Directional sun dims and shifts color
@@ -529,36 +570,32 @@ function updateLights(dt: number, world: CityWorld): void {
   const sunR = 1.0 - night * 0.4;
   const sunG = 0.93 - night * 0.5;
   const sunB = 0.87 - night * 0.6;
-  // @ts-expect-error — dirLight captured from closure
   if (dirLight) {
     dirLight.intensity = sunIntensity;
     dirLight.color.setRGB(sunR, sunG, sunB);
   }
 
   // Hemisphere light shifts
-  // @ts-expect-error — hemiLight captured from closure
   if (hemiLight) hemiLight.intensity = 0.3 * (1 - night * 0.6);
 
   // Sky color
   const skyDay = new THREE.Color(0x87ceeb);
   const skyNight = new THREE.Color(0x0a0a2e);
   const skyColor = skyDay.lerp(skyNight, night);
-  scene!.background!.copy(skyColor);
-  // @ts-expect-error — sky mesh captured from closure
-  if (sky) sky.material.color.copy(skyColor);
+  if (sceneRef?.background) (sceneRef.background as THREE.Color).copy(skyColor);
+  if (sky && sky.material) { (sky.material as THREE.MeshBasicMaterial).color.copy(skyColor); }
 
   // Fog color follows sky
-  scene!.fog!.color.copy(skyColor);
+  if (sceneRef?.fog) sceneRef.fog.color.copy(skyColor);
 
   // Sun position follows clock arc
-  // @ts-expect-error — sun mesh captured from closure
   if (sun) {
     const dayProgress = world.clock / 86400;
     const angle = dayProgress * Math.PI * 2 - Math.PI / 2;
     const sunAlt = Math.sin(angle);
     sun.position.set(50 * Math.cos(angle), 50 * sunAlt, 20);
     sun.visible = sunAlt > -0.2;
-    sunMat!.color.setRGB(sunR * 255, sunG * 255, sunB * 255); // @ts-expect-error
+    if (sunMat) sunMat.color.setRGB(sunR * 255, sunG * 255, sunB * 255);
   }
 }
 
@@ -568,7 +605,7 @@ function updateLights(dt: number, world: CityWorld): void {
 
 const WATER_Z = 24;
 
-function updateWater(water: THREE.Mesh, dt: number, world: CityWorld): void {
+function updateWater(water: THREE.Mesh, _dt: number, world: WorldState): void {
   const THREE = getThree();
   if (!THREE) return;
 
@@ -606,15 +643,15 @@ function updateRain(
   rainPoints: THREE.Points,
   positions: Float32Array,
   velocities: Float32Array,
-  dt: number,
-  weather: WeatherType,
+  _dt: number,
+  _weather: WeatherType,
   _seed: number,
 ): void {
-  if (weather !== 'rain' || !rainPoints.visible) return;
+  if (_weather !== 'rain' || !rainPoints.visible) return;
 
   for (let i = 0; i < positions.length / 3; i++) {
     let y = positions[i * 3 + 1];
-    y -= velocities[i] * 40 * dt;
+    y -= velocities[i] * 40 * _dt;
 
     if (y < 0) {
       y = 40 + Math.random() * 20;
@@ -656,10 +693,10 @@ function updateNightLights(
  */
 function create2DScene(
   container: HTMLElement,
-  world: CityWorld,
+  world: WorldState,
   opts: SceneOptions,
 ): Scene {
-  const { reducedMotion = false } = opts;
+  const { reducedMotion: _reducedMotion = false } = opts;
   const canvas = document.createElement('canvas');
   canvas.style.width = '100%';
   canvas.style.height = '100%';
@@ -667,7 +704,7 @@ function create2DScene(
   canvas.style.background = '#f5f5f0';
   container.appendChild(canvas);
 
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d')!;
   if (!ctx) {
     // Absolute fallback: just an error div
     const err = document.createElement('div');
@@ -695,7 +732,7 @@ function create2DScene(
   const ro = new ResizeObserver(resize);
   ro.observe(container);
 
-  function render2D(dt: number): void {
+  function render2D(_dt: number): void {
     const w = container.clientWidth;
     const h = container.clientHeight;
     ctx.clearRect(0, 0, w, h);
@@ -893,6 +930,4 @@ function makeSceneWithRender(
 }
 
 // --- Re-exports ---------------------------------------------------------------
-
-export { computeNightFactor };
-export type { BackendKind, SceneOptions, WeatherType };
+// computeNightFactor already exported above via `export function`

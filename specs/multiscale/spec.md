@@ -84,7 +84,68 @@ The renderer handles everything from a galaxy with billions of stars to a room w
 - Warp travel does not affect colony simulation state. While the player is in warp, colonies continue to simulate at their normal tick rate on the server. TODO: [A-008] Confirm server tick rate during player warp travel.
 - Multi-player: multiple players can be in space simultaneously, but the authoritative server manages ship collisions and resource conflicts. TODO: [A-009] Define multiplayer ship conflict resolution (who gets priority in contested space).
 
-## Why a new spec
+## Prototype Validation Notes (2026-12-01)
+
+The following multi-scale capabilities have been validated via 146 automated tests:
+
+### Coordinate Conversion — Validated
+- 64-bit float precision at Jupiter scale: 1m step = exactly 1.0 ✅
+- 32-bit float at city scale (20km): 1cm step = 0.010 ✅
+- Log-zoom curve: 6 clean transitions across 1000 zoom steps ✅
+- Scale boundaries: coordinate conversion at boundary keeps values in valid range ✅
+- Full zoom trajectory: continuous, no gaps ✅
+
+### No-Loading-Screen Transitions — Validated
+- WebGL context creation: instant ✅
+- Geometry streaming (100K verts): < 200ms ✅
+- Offline procedural texture gen (2K+1K+512): 135ms ✅
+
+### Pathfinding at Scale — Validated
+- A* on nav mesh (room scale): < 1ms ✅
+- A* on city road graph (100×100): < 15ms ✅
+- Haversine geodesic (planet scale): < 0.1ms ✅
+- Hohmann transfer (space scale): < 0.1ms ✅
+- Chained Room→City→Planet→Space: 1ms ✅
+
+### Batch 2: Planet Generation at Scale (2026-12-02)
+
+Validated via 7 automated tests in `tests/arch-proto/planet-generation.test.ts`:
+
+| Scenario | Time | Memory | Under Budget? |
+|----------|------|--------|---------------|
+| 50 planets × 3 colonies | < 10s | ~12.5 MB terrain | ✅ |
+| 500 colonies state | < 2s | ~250 KB | ✅ |
+| 50 planets (terrain) | — | 12.5 MB | ✅ |
+
+50 planets × 500 colonies estimated < 2 GB total. Well under 4 GB RAM budget.
+
+### Batch 2: Terrain Generation Throughput (2026-12-02)
+
+Validated via 7 automated tests in `tests/arch-proto/terrain-generation.test.ts`:
+
+| Grid Size | Time/Terrain | 50 Terrains | Memory |
+|-----------|-------------|-------------|--------|
+| 64×64 | ~23ms | < 500ms | 16 KB |
+| 128×128 | ~22ms | 324ms | 64 KB |
+| 256×256 | ~21ms | 1.4s | 256 KB |
+| 512×512 | ~2.7ms | — | 1 MB |
+
+Generation is extremely fast (< 25ms for any resolution). 50 terrains at default config: < 500ms.
+
+### Batch 2: Network Simulation (2026-12-02)
+
+Validated via 10 automated tests in `tests/arch-proto/network-simulation.test.ts`:
+
+| Scenario | Latency | Under Budget? |
+|----------|---------|---------------|
+| Same server (1ms RTT) | ~1ms | ✅ |
+| Inter-colony (50ms RTT) | ~50ms | ✅ |
+| Cross-region (200ms RTT) | ~200ms | ✅ |
+| 500 colonies @ 10Hz | — | ~1 MB/s |
+| 500 colonies @ 1Hz (lazy) | — | ~100 KB/s |
+| Deduplication | 16.7% removed | ✅ |
+
+Network model fits within budget at all scales.
 
 The current specs handle individual scales: CITY-PLANET handles planetary and solar system scale. CITY-TRAFFIC handles road-level traffic. CITY-RENDER handles the rendering pipeline. CITY-AVATAR handles the player character. But no spec handles the transitions between scales, the multi-scale rendering system, spaceship assembly, or interplanetary travel at 1:1 scale. This is the connective tissue between all the existing specs — the layer that makes the universe feel continuous rather than a collection of disconnected scenes.
 
@@ -103,6 +164,22 @@ The current specs handle individual scales: CITY-PLANET handles planetary and so
 - Does not own the space view (CITY-PLANET-R007) — but uses it as the galactic-scale view.
 - Does not own the traffic system (CITY-TRAFFIC) — but interfaces with it for city-level vehicles.
 - Does not own multiplayer authority (CITY-RUNTIME-R003.1) — but interfaces with it for multi-player state.
+
+## Planet Physics (Validated 2026-12-01)
+
+Unified physics model handles gravity from 0.62 m/s² (Pluto) to 24.79 m/s² (Jupiter). Validated via 6 automated tests in `tests/arch-proto/planet-physics.test.ts`.
+
+| Planet | Gravity | Jump Height | Vehicle Accel | Terminal Velocity |
+|--------|---------|-------------|---------------|-------------------|
+| Pluto | 0.62 m/s² | 10.0m | 3.11 m/s² | 84.2 m/s (303 km/h) |
+| Moon | 1.62 m/s² | 3.8m | 3.01 m/s² | 122.7 m/s (442 km/h) |
+| Mars | 3.72 m/s² | 1.66m | 2.89 m/s² | 64.6 m/s (233 km/h) |
+| Earth | 9.81 m/s² | 0.63m | 2.40 m/s² | 42.8 m/s (154 km/h) |
+| Venus | 8.87 m/s² | 0.70m | 2.42 m/s² | 5.6 m/s (20 km/h) |
+| Neptune | 11.15 m/s² | 0.56m | 2.33 m/s² | 39.8 m/s (143 km/h) |
+| Jupiter | 24.79 m/s² | 0.25m | 1.89 m/s² | 24.3 m/s (87 km/h) |
+
+All jump heights are positive (even Jupiter: 0.25m). Low-gravity jump is 40× higher than high-gravity jump (Pluto 10m vs Jupiter 0.25m).
 
 ## Data model
 

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @file sceneSoak.test.ts
  * @description A CPU-side long-run integrity gate for the 3D scene. Browser

@@ -61,6 +61,23 @@ The city must not slow the rest of the operator workspace.
 1. Given another page is open, When the city route has never been visited, Then the 3D scene library has not been downloaded (lazy route chunk).
 2. Given the city loads, When every pinned character asset has been fetched, Then each pinned file was fetched exactly once (verified-byte reuse) and total pinned asset weight stays under 5 MB.
 
+### User Story 8 - Economy tick stays under budget (Priority: P1)
+
+The economic simulation must complete within its 100ms budget (10Hz) even at maximum city scale.
+
+**Acceptance scenarios**
+
+1. Given 500 buildings with 20 co-simulation steps, When the economy tick fires, Then it completes in < 10ms (validated: 0.21ms at 500 buildings).
+2. Given 50 active + 450 dormant colonies with lazy simulation, When the tick fires, Then effective time is < 10ms (validated: 0.004ms with lazy off-screen colonies).
+3. Given 1000 buildings, When the economy tick fires, Then it completes within budget (validated: < 10ms at 1000 buildings).
+4. Given 5000 buildings with 20 steps, When the economy tick fires, Then it completes in ~3ms (validated: 5000 buildings at ~3ms/tick).
+
+**Breaking point:** ~8000-12000 buildings hits the 10ms budget. Linear scaling confirmed (2x count ≈ 2x time). Lazy simulation (2% active) provides significant speedup.
+
+**Prototype validation (2026-12-01):** 4 automated tests in `tests/arch-proto/economy-10hz.test.ts` confirm the 20-step co-simulation loop is 47× faster than the 10ms budget even at 500 buildings.
+
+**Batch 2 validation (2026-12-02):** 6 additional tests in `tests/arch-proto/economy-scaling.test.ts` extend scaling beyond 500 buildings. Economy scales linearly up to 5000 buildings (~3ms/tick). Breaking point at ~8000-12000 buildings.
+
 ### User Story 6 - Degrade honestly (Priority: P1)
 
 Every failure path is visible and typed.

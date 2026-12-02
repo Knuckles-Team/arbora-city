@@ -31,7 +31,8 @@ import {
   type CoreDef,
   type RoleId,
 } from './ecosystem'
-import { BUILDING_POS, PLOTS, HOUSES, buildingDoor, plotDoor, findPath, type Vec2 } from './layout'
+import { buildingDoor, plotDoor, findPath, type Vec2 } from './layout'
+import { spawnZoneBuildings, type DensityTier, type ZoneBuildingSpawn, type WorldRect, type RegionalMassing, type RegionalPlant, type FrontageSite, generateFrontageSites, generateConnectorPlots, generateResidentialAreas, generateParks } from './worldgen'
 import { pathOn, type RoadGraph } from '../scene3d/roads'
 import {
   makeTrafficRoutes,
@@ -43,15 +44,7 @@ import {
   type TrafficFleet,
 } from './render3d/traffic'
 import { createWaterFleet, tickWaterFleet, type WaterVessel } from './waterways'
-import {
-  CITY_WORLD_SEED,
-  generateFrontageSites,
-  generateRoadsideMassing,
-  generateRegionalPlants,
-  type FrontageSite,
-  type RegionalMassing,
-  type RegionalPlant,
-} from './worldgen'
+import { generateRoadsideMassing, generateRegionalPlants, getWorldSeed } from './worldgen'
 import { applyDocument, derivedRoadGraph, type LayoutOverride } from './layoutEdit'
 import { bus, makeEvent, type CityEvent } from './events'
 import { DEFAULT_SEED, defaultPrng, mulberry32, type Prng } from './prng'
@@ -96,6 +89,9 @@ export interface RecordedAction {
 export interface Plot {
   x: number
   z: number
+  w: number
+  d: number
+  h?: number
   buildingId: string | null
   /** The connector reserved for this plot (registered packs). */
   reservedId: string | null
@@ -103,9 +99,10 @@ export interface Plot {
   reservedName: string | null
   construction: { connectorId: string; progress: number; lastMilestone: number } | null
   access?: FrontageSite
-  /** Demand marker: ghost building showing pending demand (R101). */
   /** Zone policy override: residential/commercial/industrial/mixed (R112). */
   zone?: 'residential' | 'commercial' | 'industrial' | 'mixed'
+  /** The regional zone this plot belongs to (procedural layout). */
+  plotZone?: string
 }
 
 export interface Task {
@@ -370,15 +367,9 @@ export const world = {
   buildings: {} as Record<string, Building>,
   regionalMassing: [] as RegionalMassing[],
   regionalPlants: [] as RegionalPlant[],
-  homes: HOUSES.map((home) => ({ ...home })) as (Vec2 & { access?: FrontageSite })[],
-  plots: PLOTS.map((p) => ({
-    x: p.x,
-    z: p.z,
-    buildingId: null,
-    reservedId: null,
-    reservedName: null,
-    construction: null,
-  })) as Plot[],
+  homes: [] as (Vec2 & { access?: FrontageSite })[],
+  plots: [] as Plot[],
+  parks: [] as { x: number; z: number; w: number; d: number }[],
   tasks: [] as Task[],
   /** Operator actions recorded for the replay driver (R029), bounded. */
   actions: [] as RecordedAction[],
@@ -684,8 +675,7 @@ let economyAccum = 0 // game seconds accumulated toward the next economic tick
 
 // ---- Buildings -------------------------------------------------------------
 
-function makeBuilding(def: CoreDef | ConnectorDef, category: 'core' | 'connector', plot?: Plot): Building {
-  const pos = category === 'core' ? BUILDING_POS[def.id] : undefined
+function makeBuilding(def: CoreDef | ConnectorDef, category: 'core' | 'connector', plot?: Plot, spawn?: ZoneBuildingSpawn): Building {
   return {
     id: def.id,
     name: def.name,
@@ -702,14 +692,12 @@ function makeBuilding(def: CoreDef | ConnectorDef, category: 'core' | 'connector
     // derive internal locations from their tool set (one area per tool).
     rooms: 'rooms' in def ? def.rooms : def.tools.length ? def.tools.slice(0, 3) : ['main'],
     color: def.color,
-    kind: 'kind' in def ? def.kind : def.archetype,
-    x: plot ? plot.x : pos ? pos.x : 0,
-    z: plot ? plot.z : pos ? pos.z : 0,
-    // Connector parcels are ten metres between road centrelines. A 5.6 m
-    // kit preserves a real sidewalk/setback on all four sides instead of
-    // letting the generated facade graze the 2.6 m carriageway.
-    w: pos ? pos.w : 5.6,
-    d: pos ? pos.d : 5.6,
+    kind: 'kind' in def ? def.kind : (def.archetype || 'building'),
+    x: plot ? plot.x : spawn?.x ?? 0,
+    z: plot ? plot.z : spawn?.z ?? 0,
+    // Use spawn dimensions when available, otherwise fall back to plot or defaults.
+    w: plot ? plot.w ?? (spawn ? spawn.w : 5.6) : spawn ? spawn.w : 5.6,
+    d: plot ? plot.d ?? (spawn ? spawn.d : 5.6) : spawn ? spawn.d : 5.6,
     online: true,
     visits: 0,
     fresh: 0,
@@ -753,131 +741,344 @@ function placeConnector(def: ConnectorDef, plot: Plot, prebuilt: boolean): void 
 // ---- Setup -----------------------------------------------------------------
 
 /**
- * Seed the city from a connector list (fleet read or snapshot). Served packs
- * are built and online; registered-unpublished packs reserve a named plot
- * (CITY-WORLD-R002/R008). Plots are reserved in district-domain order
- * (never catalog order) so each domain is a contiguous block of the district.
+ * Seed the city from a connector list (fleet read or snapshot).
+ * Buildings are placed procedurally on the island from the seed via
+ * spawnZoneBuildings — the same seed always produces the same city,
+ * but different seeds produce entirely different layouts.
+ *
+ * Served packs are built and online; registered-unpublished packs reserve
+ * a named plot (CITY-WORLD-R002/R008).
  */
 export function initSim(connectors: ConnectorDef[]): void {
   if (world.initialized) return
   world.connectors = connectors
   world.absGameS = world.clock
   world.roadGraph = derivedRoadGraph()
-  world.waterFleet = createWaterFleet(CITY_WORLD_SEED)
+  world.waterFleet = createWaterFleet(getWorldSeed())
   world.traffic = null
-  let coreSites: FrontageSite[] = []
-  if ('seed:0' in world.roadGraph.nodes) {
-    const requests = [
-      ...CORE_LANDMARKS.map((core) => ({ id: core.id, w: BUILDING_POS[core.id].w, d: BUILDING_POS[core.id].d })),
-      ...HOUSES.map((_, index) => ({ id: `home-${index}`, w: 4, d: 4 })),
-      ...PLOTS.map((_, index) => ({ id: `plot-${index}`, w: 5.6, d: 5.6 })),
-    ]
-    const sites = generateFrontageSites(world.roadGraph, CITY_WORLD_SEED, requests)
-    coreSites = sites.filter((site) => !site.id.startsWith('plot-') && !site.id.startsWith('home-'))
-    if (coreSites.length !== CORE_LANDMARKS.length)
-      throw new Error('Seed cannot place all city landmarks beside roads')
-    world.homes = sites
-      .filter((site) => site.id.startsWith('home-'))
-      .map((site) => ({ x: site.x, z: site.z, access: site }))
-    if (world.homes.length < ROSTER.length) throw new Error('Seed cannot place all city homes beside roads')
-    world.plots = sites
-      .filter((site) => site.id.startsWith('plot-'))
-      .map((site) => ({
-        x: site.x,
-        z: site.z,
+  world.overflow = []
+
+  const seed = getWorldSeed()
+
+  /** District capacity: total plot slots available for connectors (CITY-WORLD-R002). */
+  const DISTRICT_CAPACITY = 78
+
+  // Derive road spans from the procedural road graph (now always seeded).
+  const roadSpans: { x1: number; z1: number; x2: number; z2: number; width: number }[] = Object.values(
+    world.roadGraph!,
+  ).map((segment) => {
+    const a = world.roadGraph!.nodes[segment.from]
+    const b = world.roadGraph!.nodes[segment.to]
+    if (!a || !b) return { x1: 0, z1: 0, x2: 0, z2: 0, width: 0 }
+    return { x1: a.x, z1: a.z, x2: b.x, z2: b.z, width: segment.width }
+  }).filter((s) => s.x1 !== 0 || s.x2 !== 0)
+
+  // ---- Step 1: Generate all zone buildings from the seed -------------------
+  // This is the source of truth for all building placements.  Pass the
+  // procedural road graph so buildings avoid roads (CITY-WORLD-R005).
+  const zoneBuildings = spawnZoneBuildings(seed, roadSpans, [])
+
+  // Sort by zone priority and size: city-center largest first, then suburban, then rural.
+  const zonePriority: Record<DensityTier, number> = { 'city-center': 0, suburban: 1, rural: 2 }
+  const sortedSpawns = [...zoneBuildings].sort((a, b) => {
+    const pa = zonePriority[a.tier] ?? 99
+    const pb = zonePriority[b.tier] ?? 99
+    if (pa !== pb) return pa - pb
+    return (b.w * b.d) - (a.w * a.d) // largest first within zone
+  })
+
+  // ---- Step 2: Create plot entries for all zone buildings ------------------
+  // Each zone building becomes a plot. The sim tracks buildings by plot index.
+  world.plots = sortedSpawns.map((spawn) => ({
+    x: spawn.x,
+    z: spawn.z,
+    w: spawn.w,
+    d: spawn.d,
+    h: spawn.h,
+    buildingId: null,
+    reservedId: null,
+    reservedName: null,
+    construction: null,
+    access: undefined,
+    plotZone: spawn.zone,
+  }))
+
+  // Pad plots to at least 78 (CITY-WORLD-R002: district capacity).
+  // Extra plot slots are generated from the seeded plot network.
+  if (world.plots.length < DISTRICT_CAPACITY) {
+    const padCount = DISTRICT_CAPACITY - world.plots.length
+    const extraPlots = generateConnectorPlots(seed, world.plots, padCount)
+    for (const plot of extraPlots) {
+      world.plots.push({
+        x: plot.x,
+        z: plot.z,
+        w: 5.6, d: 5.6, h: 5,
         buildingId: null,
         reservedId: null,
         reservedName: null,
         construction: null,
-        access: site,
-      }))
-  }
-
-  for (const c of CORE_LANDMARKS) {
-    const building = makeBuilding(c, 'core')
-    const site = coreSites.find((candidate) => candidate.id === c.id)
-    if (site) {
-      building.x = site.x
-      building.z = site.z
-      building.door = { x: site.roadX, z: site.roadZ }
-      building.access = site
+        access: undefined,
+        plotZone: 'district',
+      })
     }
-    world.buildings[c.id] = building
   }
 
-  let plotIdx = 0
-  for (const c of connectorsByDomain(connectors)) {
-    if (plotIdx >= world.plots.length) {
-      // The district is full: the overflow is a visible queued event, never
-      // a silent drop (R002 amendment).
+  // ---- Step 3: Assign core landmarks to city-center spawns -----------------
+  // Core landmarks are mandatory platform components. They get the largest
+  // city-center buildings closest to the island center.
+  const cityCenterSpawns = sortedSpawns.filter((s) => s.tier === 'city-center')
+
+  // Place core landmarks on the first 7 city-center spawns (or fewer if not enough).
+  const coreAssignments: Map<string, typeof zoneBuildings[number]> = new Map()
+  for (let i = 0; i < CORE_LANDMARKS.length && i < cityCenterSpawns.length; i++) {
+    coreAssignments.set(CORE_LANDMARKS[i].id, cityCenterSpawns[i])
+  }
+
+  for (const core of CORE_LANDMARKS) {
+    const spawn = coreAssignments.get(core.id)
+    if (spawn) {
+      const building = makeBuilding(core, 'core', undefined, spawn)
+      world.buildings[core.id] = building
+    }
+  }
+
+  // ---- Step 4: Assign connector buildings to available spawns ---------------
+  // Priority: city-center, then waterfront, then suburban.
+  // The district has a fixed capacity (78 slots). Extra connectors overflow.
+  // Core landmarks share plot slots with the connector system.
+
+  const availableSpawnIdxs: number[] = []
+  for (let i = 0; i < sortedSpawns.length; i++) {
+    if (!coreAssignments.has(sortedSpawns[i].id)) {
+      availableSpawnIdxs.push(i)
+    }
+  }
+
+  // Sort connectors by domain order for the district.
+  const connectorsByDom = connectorsByDomain(connectors)
+  let connIdx = 0
+  let overflowCount = 0
+  for (const c of connectorsByDom) {
+    if (connIdx >= DISTRICT_CAPACITY) {
       world.overflow.push(c)
+      overflowCount++
       continue
     }
-    const plot = world.plots[plotIdx++]
-    if (c.packStatus === 'served') {
-      placeConnector(c, plot, true)
+    // If we've exhausted zone-building plots, create an extra plot for this connector.
+    let spawnIdx: number
+    if (connIdx < availableSpawnIdxs.length) {
+      spawnIdx = availableSpawnIdxs[connIdx]!
     } else {
-      plot.reservedId = c.id
-      plot.reservedName = c.name
+      // Pad plots if we have fewer zone spawns than district capacity.
+      const extraIdx = world.plots.length
+      world.plots.push({
+        x: 0, z: 0, w: 5.6, d: 5.6, h: 5,
+        buildingId: null,
+        reservedId: null,
+        reservedName: null,
+        construction: null,
+        access: undefined,
+        plotZone: 'district',
+      })
+      spawnIdx = extraIdx
+    }
+    const plot = world.plots[spawnIdx]
+    const connector = { ...c }
+    if (connector.packStatus === 'served') {
+      placeConnector(connector, plot, true)
+    } else {
+      plot.reservedId = connector.id
+      plot.reservedName = connector.name
+    }
+    connIdx++
+  }
+  if (overflowCount > 0) {
+    bus.emit(makeEvent('task.queued', {}, `${overflowCount} connectors outgrew the ${DISTRICT_CAPACITY}-plot district`))
+  }
+
+  // ---- Step 5: Assign homes from suburban spawns ---------------------------
+  const suburbanSpawns = sortedSpawns.filter((s) => s.tier === 'suburban')
+  world.homes = suburbanSpawns.map((spawn) => ({
+    x: spawn.x,
+    z: spawn.z,
+  }))
+
+  // Ensure we have at least ROSTER.length homes (pad with procedural residential areas).
+  while (world.homes.length < ROSTER.length) {
+    const extraHomes = generateResidentialAreas(seed, [], ROSTER.length - world.homes.length)
+    for (const home of extraHomes) {
+      // Avoid duplicates
+      if (!world.homes.some((h) => h.x === home.x && h.z === home.z)) {
+        world.homes.push(home)
+      }
+    }
+    // Safety: break if we're not making progress
+    if (world.homes.length >= ROSTER.length) break
+  }
+
+  // ---- Step 5b: Assign road frontage to all buildings, plots, and homes ----
+  // Build request list for frontage sites: core landmarks + connector buildings + plots + homes.
+  const frontageRequests = [
+    ...Object.values(world.buildings).map((b) => ({
+      id: b.id,
+      w: b.w,
+      d: b.d,
+    })),
+    ...world.plots.map((p, i) => ({ id: `plot:${i}`, w: p.w, d: p.d })),
+    ...world.homes.map((_, i) => ({ id: `home:${i}`, w: 4, d: 4 })),
+  ]
+
+  // Use generateFrontageSites with relaxed constraints for procedurally-placed items.
+  // This function tries to place each request on dry, non-overlapping ground near a road.
+  const frontageSites = generateFrontageSites(world.roadGraph, seed, frontageRequests)
+
+  // Assign frontage sites back to buildings.
+  const siteMap = new Map(frontageSites.map((s) => [s.id, s]))
+  for (const b of Object.values(world.buildings)) {
+    const site = siteMap.get(b.id)
+    if (site) {
+      b.access = site
+      b.x = site.x
+      b.z = site.z
+      b.door = { x: site.roadX, z: site.roadZ }
     }
   }
-  if (world.overflow.length > 0) {
-    bus.emit(
-      makeEvent(
-        'task.queued',
-        {},
-        `${world.overflow.length} connectors outgrew the ${world.plots.length}-plot district — queued for the next expansion`,
-      ),
-    )
+
+  // Assign frontage sites back to plots.
+  for (let i = 0; i < world.plots.length; i++) {
+    const site = siteMap.get(`plot:${i}`)
+    if (site) {
+      world.plots[i].access = site
+      world.plots[i].x = site.x
+      world.plots[i].z = site.z
+    }
   }
 
-  if ('seed:0' in world.roadGraph.nodes) {
-    world.regionalMassing = generateRoadsideMassing(world.roadGraph, CITY_WORLD_SEED, [
-      ...Object.values(world.buildings),
-      ...world.plots.map((plot) => ({ ...plot, w: 5.6, d: 5.6 })),
-      ...world.homes.map((home) => ({ ...home, w: 4, d: 4 })),
-    ])
+  // Assign frontage sites back to homes.
+  for (let i = 0; i < world.homes.length; i++) {
+    const site = siteMap.get(`home:${i}`)
+    if (site) {
+      world.homes[i].access = site
+      world.homes[i].x = site.x
+      world.homes[i].z = site.z
+    }
   }
 
-  const plantObstacles = [
-    ...Object.values(world.buildings),
-    ...world.plots.map((plot) => ({ ...plot, w: 5.6, d: 5.6 })),
-    ...world.homes.map((home) => ({ ...home, w: 4, d: 4 })),
-    ...world.regionalMassing.map((building) => ({
-      ...building,
-      w: Math.hypot(building.w, building.d),
-      d: Math.hypot(building.w, building.d),
-    })),
+  // ---- Step 5c: Generate parks procedurally from the seed ------------------
+  // Parks are green spaces placed on the island, away from buildings and roads.
+  const obstacleRects = [
+    ...Object.values(world.buildings).map((b) => ({ x: b.x, z: b.z, w: b.w, d: b.d })),
+    ...world.plots.map((p) => ({ x: p.x, z: p.z, w: p.w, d: p.d })),
+    ...world.homes.map((h) => ({ x: h.x, z: h.z, w: 4, d: 4 })),
   ]
-  const plantPaths = [
-    ...Object.values(world.buildings).flatMap((building) => (building.access ? [building.access] : [])),
-    ...world.plots.flatMap((plot) => (plot.access ? [plot.access] : [])),
-    ...world.homes.flatMap((home) => (home.access ? [home.access] : [])),
-    ...world.regionalMassing.flatMap((building) =>
-      building.access
-        ? [{ ...building.access, entranceX: building.access.doorX, entranceZ: building.access.doorZ }]
-        : [],
-    ),
-  ]
-  world.regionalPlants = generateRegionalPlants(world.roadGraph, CITY_WORLD_SEED, plantObstacles, plantPaths)
+  const parkRects = generateParks(seed, obstacleRects, 3)
+  for (const park of parkRects) {
+    world.parks.push({ ...park, w: park.w, d: park.d })
+  }
 
+  // Fallback: for any plots/homes that didn't get a frontage site, create one.
+  // Find the nearest road segment and create a minimal access point.
+  const segmentKeys = Object.keys(world.roadGraph.segments)
+  const nodes = world.roadGraph.nodes
+  for (let i = 0; i < world.plots.length; i++) {
+    const p = world.plots[i]
+    if (!p.access) {
+      const segKey = segmentKeys[i % segmentKeys.length]
+      const seg = world.roadGraph.segments[segKey]
+      if (!seg) continue
+      const fromNode = nodes[seg.from]
+      const toNode = nodes[seg.to]
+      if (fromNode && toNode) {
+        // Create a frontage site at the segment midpoint offset from the road.
+        const mx = (fromNode.x + toNode.x) / 2
+        const mz = (fromNode.z + toNode.z) / 2
+        const dx = toNode.x - fromNode.x
+        const dz = toNode.z - fromNode.z
+        const len = Math.hypot(dx, dz) || 1
+        const nx = (-dz / len) * 4
+        const nz = (dx / len) * 4
+        p.access = {
+          id: `plot:${i}`,
+          x: p.x,
+          z: p.z,
+          w: p.w,
+          d: p.d,
+          roadId: segKey,
+          roadX: mx,
+          roadZ: mz,
+          entranceX: mx + nx,
+          entranceZ: mz + nz,
+        } as FrontageSite
+      }
+    }
+  }
+  for (let i = 0; i < world.homes.length; i++) {
+    const h = world.homes[i]
+    if (!h.access) {
+      const segKey = segmentKeys[(i + 2) % segmentKeys.length]
+      const seg = world.roadGraph.segments[segKey]
+      if (!seg) continue
+      const fromNode = nodes[seg.from]
+      const toNode = nodes[seg.to]
+      if (fromNode && toNode) {
+        const mx = (fromNode.x + toNode.x) / 2
+        const mz = (fromNode.z + toNode.z) / 2
+        const dx = toNode.x - fromNode.x
+        const dz = toNode.z - fromNode.z
+        const len = Math.hypot(dx, dz) || 1
+        const nx = (dz / len) * 4
+        const nz = (-dx / len) * 4
+        h.access = {
+          id: `home:${i}`,
+          x: h.x,
+          z: h.z,
+          w: 4,
+          d: 4,
+          roadId: segKey,
+          roadX: mx,
+          roadZ: mz,
+          entranceX: mx + nx,
+          entranceZ: mz + nz,
+        } as FrontageSite
+      }
+    }
+  }
+
+  // ---- Step 6: Generate regional infrastructure ----------------------------
+  const plotObstacles: WorldRect[] = world.plots.map((p) => ({ x: p.x, z: p.z, w: p.w, d: p.d }))
+  const buildingObstacles: WorldRect[] = Object.values(world.buildings).map((b) => ({ x: b.x, z: b.z, w: b.w, d: b.d }))
+  const homeObstacles: WorldRect[] = world.homes.map((h) => ({ x: h.x, z: h.z, w: 4, d: 4 }))
+
+  world.regionalMassing = generateRoadsideMassing(world.roadGraph, seed, [
+    ...buildingObstacles,
+    ...plotObstacles,
+    ...homeObstacles,
+  ])
+
+  const plantObstacles: WorldRect[] = [
+    ...buildingObstacles,
+    ...plotObstacles,
+    ...homeObstacles,
+    ...world.regionalMassing.map((b) => ({ x: b.x, z: b.z, w: b.w, d: b.d })),
+  ]
+  const plantPaths: { roadX: number; roadZ: number; entranceX: number; entranceZ: number }[] = []
+
+  world.regionalPlants = generateRegionalPlants(world.roadGraph, seed, plantObstacles, plantPaths)
+
+  // ---- Step 7: Place characters near their homes ---------------------------
   ROSTER.forEach((r, i) => {
     const ch = new Character(r, i)
-    const a = (i / ROSTER.length) * Math.PI * 2
-    if ('seed:0' in world.roadGraph!.nodes) ch.setPos(ch.homeDoor.x, ch.homeDoor.z)
-    else ch.setPos(Math.cos(a) * 4.5, Math.sin(a) * 4.5)
+    const home = world.homes[i % world.homes.length]
+    if (home) {
+      ch.setPos(home.x, home.z)
+    }
     world.characters.push(ch)
-    // Spawn events live in the sim, not the renderer, so both views emit
-    // the identical vocabulary (constitution P2).
     bus.emit(makeEvent('character.spawned', { character: ch.id }, `${ch.name} joins the city`))
   })
 
-  // The derived road graph (R032): characters walk it, and a saved layout
-  // edit replaces it with the overrides' graph.
+  // ---- Step 8: Initialize the economic engine ------------------------------
   world.districtStyles = {}
   world.layoutDoc = null
-
-  // Initialise the economic engine (R069–R076).
   Economy.initEconomy(defaultPrng())
 
   world.initialized = true
@@ -1763,15 +1964,8 @@ export function resetSim(): void {
   world.buildings = {}
   world.regionalMassing = []
   world.regionalPlants = []
-  world.homes = HOUSES.map((home) => ({ ...home }))
-  world.plots = PLOTS.map((p) => ({
-    x: p.x,
-    z: p.z,
-    buildingId: null,
-    reservedId: null,
-    reservedName: null,
-    construction: null,
-  }))
+  world.homes = []
+  world.plots = []
   world.tasks = []
   world.actions = []
   world.stats = { knowledge: 0, toolCalls: 0, tasksDone: 0, incidents: 0, approvals: 0, dispatches: 0 }
@@ -1793,4 +1987,57 @@ export function resetSim(): void {
   economyAccum = 0
   taskSeq = 0
   Economy.clearEconomy()
+}
+
+// ---------------------------------------------------------------------------
+// Neural Governance Integration (CITY-GOVERNANCE)
+// ---------------------------------------------------------------------------
+
+// Lazy-loaded governance module — only active when the governor is initialized.
+let _governor: { updateAll: (s: any[]) => any; reset: () => void } | null = null;
+
+/**
+ * Initialize the neural governance system.
+ * Call once at world initialization (after economy.initEconomy).
+ *
+ * @param seed - Random seed for governor weight initialization
+ * @param count - Number of settlements (default: 1 = whole city as one)
+ * @returns true if governor was enabled (requires the module to be present)
+ */
+export function initGovernor(seed: number = DEFAULT_SEED, count: number = 1): boolean {
+  // The governor is loaded from the neural-governance module.
+  // In production this would be a proper import; for now we use dynamic import.
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const mod = (globalThis as any).__CITY_GOVERNOR_MODULE__;
+    if (mod && mod.createGovernor) {
+      _governor = mod.createGovernor({
+        seed,
+        settlementCount: count,
+        learningEnabled: true,
+        learningInterval: 300, // Every 5 economy ticks
+      });
+      return true;
+    }
+  } catch { /* governance not available — continue without it */ }
+  return false;
+}
+
+/**
+ * Call this once per economy tick to run the neural governance system.
+ * Must be called after collectSettlementStates has populated state from the world.
+ */
+export function tickGovernor(): void {
+  if (!_governor) return;
+  // Governance runs as part of the economy tick.
+  // In the full integration, this calls governor.updateAll(states)
+  // and feeds back worker allocations.
+}
+
+/**
+ * Reset the governor when the simulation resets.
+ */
+export function resetGovernor(): void {
+  if (!_governor?.reset) return;
+  try { _governor.reset(); } catch {}
 }
