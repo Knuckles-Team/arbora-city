@@ -33,7 +33,7 @@
 
 ## Game design and world preview
 
-Read the [game vision](specs/VISION.md) and [implementation decisions](docs/vision-reconciliation.md). To try the starter-world prototype, run `pnpm install` and `pnpm exec vite --host 127.0.0.1`, then open `/universe-preview/?seed=42` on the local server. Select System, Planet and Ground site to see one seeded body at three scales. The existing city embed is described below.
+Read the [game vision](specs/VISION.md) and [implementation decisions](docs/vision-reconciliation.md). To try the starter-world prototype, run `pnpm install` and `pnpm exec vite --host 127.0.0.1`, then open `/universe-preview/?seed=42` on the local server. Scroll or pinch from the system down to the survey site in one view. Drag to orbit, or Shift-drag to pan across the surface. The zoom slider covers the full distance range. The existing city embed is described below.
 
 
 <p align="center">

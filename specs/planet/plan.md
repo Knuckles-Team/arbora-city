@@ -8,9 +8,11 @@ CITY-COSMOS owns the catalog of systems and body IDs. The planet layer consumes 
 
 ### Starter-world wiring
 
-Run `pnpm exec vite --host 127.0.0.1` from the repository root and open `/universe-preview/?seed=42`. The page loads `src/embed/universe-preview.ts`, which calls `generateStarterSystem` once and reuses the resulting home body and survey site for system, globe and local views. The globe classifies the same directional height function that the site uses to position its mesh. `createSurfaceFrame` rebases from the body's fixed frame to a local east/up/south frame before mesh vertices are stored as floats.
+Run `pnpm exec vite --host 127.0.0.1` from the repository root and open `/universe-preview/?seed=42`. The page loads `src/embed/universe-preview.ts`, which calls `generateStarterSystem` once and reuses its home body and survey site throughout the zoom range. The globe and ground tiles sample the same directional height function. `createSurfaceFrame` rebases from the body's fixed frame to a local east/up/south frame before mesh vertices are stored as floats.
 
-The preview exercises the planetary coordinate and render contracts in CITY-PLANET-R002.1–R002.2 on one starter recipe. It uses circular schematic orbits, a low-resolution terrain field, an 800 m ground patch, and a survey marker. A full surface tile hierarchy, shoreline and drainage generation, interactive site selection, settlement collision and persistence, and continuous globe-to-city exploration are part of the first playable milestone. Continuous ship flight is later delivery work. The deterministic system test checks ordered orbits, seed reproducibility, ground height alignment and centimetre-scale round trips. The browser test keeps one body identity through atlas, globe and ground views. Run it with `pnpm exec playwright test -c e2e/universe-preview.config.ts`.
+The preview uses a single logarithmic zoom range with a persistent body-fixed focus. The system positions retain metre distances. At large distances a small display marker identifies the home body. A camera-relative render origin and view scale keep depth and positions usable down to ground level. The near surface refines from the same spherical tile hierarchy as the globe. The survey marker and local features use the same terrain sampler. The main preview browser test zooms all the way in and out through the system, hemisphere and ground without activating another scene.
+
+The starter recipe supplies a fixed survey location for the camera proof. The complete milestone also requires interactive survey ranking, claiming, detailed roads, parcels, collision and a persistent city. Continuous ship flight is later delivery work.
 
 ## Technical Context
 

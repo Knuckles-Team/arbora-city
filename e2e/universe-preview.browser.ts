@@ -1,6 +1,16 @@
 import { expect, test } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
-test('keeps one body identity through atlas, globe and ground views', async ({ page }) => {
+async function cameraDistance(canvas: Locator) {
+  return Number(await canvas.getAttribute('data-camera-distance'))
+}
+
+async function zoomByWheel(page: Page, canvas: Locator, delta: number, steps: number) {
+  await canvas.hover({ position: { x: 180, y: 180 } })
+  for (let index = 0; index < steps; index++) await page.mouse.wheel(0, delta)
+}
+
+test('zooms through system, spherical planet and ground on the same canvas', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/universe-preview/?seed=1729')
@@ -8,18 +18,45 @@ test('keeps one body identity through atlas, globe and ground views', async ({ p
   await expect(status).toHaveText(/Seed 1729.*System/)
   const canvas = page.getByRole('img', { name: 'Procedural world preview' })
   const bodyId = 'starter-v1/1729/system/0/planet/1'
-  await expect(canvas).toHaveAttribute('data-planet-id', bodyId)
+  const siteId = `${bodyId}/site/0`
+  const initial = await cameraDistance(canvas)
 
-  for (const [name, label] of [
-    ['Planet', /gold marker/],
-    ['Ground site', /10 m grid/],
-    ['System', /schematic body sizes/],
-  ] as const) {
-    const button = page.getByRole('button', { name, exact: true })
-    await button.click()
-    await expect(button).toHaveAttribute('aria-pressed', 'true')
-    await expect(status).toHaveText(label)
-    await expect(canvas).toHaveAttribute('data-planet-id', bodyId)
-  }
+  await zoomByWheel(page, canvas, -420, 4)
+  await expect(status).toHaveText(/Planet/)
+  const orbital = initial * Math.exp(-4 * 420 * 0.008)
+  await expect.poll(() => cameraDistance(canvas)).toBeLessThan(orbital * 1.1)
+
+  await zoomByWheel(page, canvas, -420, 4)
+  await expect(status).toHaveText(/Ground site/)
+  await expect.poll(() => cameraDistance(canvas)).toBeLessThan(300)
+  await expect(canvas).toHaveAttribute('data-planet-id', bodyId)
+  await expect(canvas).toHaveAttribute('data-site-id', siteId)
+  await expect.poll(async () => Number(await canvas.getAttribute('data-draw-calls'))).toBeGreaterThan(4)
+
+  await zoomByWheel(page, canvas, 420, 4)
+  await expect(status).toHaveText(/Planet/)
+  await expect.poll(() => cameraDistance(canvas)).toBeGreaterThan(orbital * 0.8)
+  await zoomByWheel(page, canvas, 420, 4)
+  await expect(status).toHaveText(/System/)
+  await expect.poll(() => cameraDistance(canvas)).toBeGreaterThan(initial * 0.98)
+  await expect(canvas).toHaveAttribute('data-site-id', siteId)
   expect(errors).toEqual([])
+})
+
+test('pinch changes distance in the same scene', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'touch', 'Uses two touch points in a touch browser context')
+  await page.goto('/universe-preview/')
+  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  await expect(canvas).toHaveAttribute('data-scale-band', 'System')
+  const initial = await cameraDistance(canvas)
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart', touchPoints: [{ x: 160, y: 370, id: 1 }, { x: 205, y: 370, id: 2 }],
+  })
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchMove', touchPoints: [{ x: 60, y: 370, id: 1 }, { x: 310, y: 370, id: 2 }],
+  })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect.poll(() => cameraDistance(canvas)).toBeLessThan(initial * 0.08)
+  await expect(canvas).toHaveAttribute('data-site-id', /\/planet\/1\/site\/0$/)
 })

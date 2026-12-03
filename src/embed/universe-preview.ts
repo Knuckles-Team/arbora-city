@@ -1,152 +1,227 @@
 import * as THREE from 'three'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { createSurfaceFrame, generateStarterSystem, terrainHeight } from '../engine/planet/starter-world.js'
-
-type View = 'system' | 'planet' | 'site'
+import { createWorldNavigation } from '../engine/planet/navigation.js'
+import { createSphericalTerrain } from '../engine/planet/spherical-terrain.js'
+import { createSurfaceFrame, generateStarterSystem } from '../engine/planet/starter-world.js'
 
 const status = document.querySelector<HTMLParagraphElement>('#status')!
 const canvas = document.querySelector('canvas')!
-const buttons = [...document.querySelectorAll<HTMLButtonElement>('button[data-view]')]
+const zoomControl = document.querySelector<HTMLInputElement>('#zoom')!
+const distanceLabel = document.querySelector('#distance')!
+const formatKm = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 const rawSeed = new URLSearchParams(location.search).get('seed')
 const seed = rawSeed !== null && /^\d{1,10}$/.test(rawSeed) && Number(rawSeed) <= 0xffffffff
   ? Number(rawSeed)
   : 42
 const world = generateStarterSystem(seed)
-const frame = createSurfaceFrame(world.site.anchorM)
-const body = world.home
+const home = world.home
+const planetRadius = home.radiusM
+const systemRadius = world.planets.at(-1)!.orbitM
+const initialDistance = systemRadius * 2.65
+const navigation = createWorldNavigation(initialDistance, 6, initialDistance * 1.8)
 const scene = new THREE.Scene()
-const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 10_000)
-const controls = new OrbitControls(camera, canvas)
-const viewObjects = new THREE.Group()
-scene.add(viewObjects, new THREE.HemisphereLight(0xd6ebff, 0x566863, 2))
-const sunlight = new THREE.DirectionalLight(0xffe5bc, 3)
-sunlight.position.set(2, 3, 1)
-scene.add(sunlight)
+const camera = new THREE.PerspectiveCamera(48, 1, 0.0001, 5000)
+const terrain = createSphericalTerrain(planetRadius, world.terrainPhase)
+const surfaceOrigin = new THREE.Vector3(...world.site.anchorM)
+const targetDirection = new THREE.Vector3(...world.site.direction)
+const bodyOrigin = new THREE.Vector3()
+const eye = new THREE.Vector3()
+const systemOrigin = new THREE.Vector3()
+const horizontal = new THREE.Vector3()
+const sideways = new THREE.Vector3()
+const north = new THREE.Vector3(0, 1, 0)
+const position = new THREE.Vector3()
+let heading = 0.3
+let pitch = 0.46
 
-function sphere(radius: number, colour: number, lit = true) {
-  return new THREE.Mesh(
-    new THREE.SphereGeometry(radius, 32, 20),
-    lit ? new THREE.MeshStandardMaterial({ color: colour }) : new THREE.MeshBasicMaterial({ color: colour }),
-  )
+scene.add(terrain.group, new THREE.HemisphereLight(0xe1efff, 0x516e65, 1.85))
+const sunLight = new THREE.DirectionalLight(0xffe5bd, 2.1)
+sunLight.position.copy(targetDirection).add(new THREE.Vector3(0.7, 1, -0.2))
+scene.add(sunLight)
+
+const sphere = new THREE.SphereGeometry(1, 24, 16)
+function dot(colour: number) {
+  return new THREE.Mesh(sphere, new THREE.MeshBasicMaterial({ color: colour }))
 }
 
-function systemView() {
-  const scale = world.planets.at(-1)!.orbitM / 90
-  viewObjects.add(sphere(3.4, 0xffca75, false))
-  for (const planet of world.planets) {
-    const orbit = planet.orbitM / scale
-    const path = Array.from({ length: 128 }, (_, index) => {
-      const angle = index * Math.PI / 64
-      return new THREE.Vector3(orbit * Math.cos(angle), 0, orbit * Math.sin(angle))
-    })
-    viewObjects.add(new THREE.LineLoop(
-      new THREE.BufferGeometry().setFromPoints(path),
-      new THREE.LineBasicMaterial({ color: 0x415967 }),
-    ))
-    const model = sphere(planet.kind === 'giant' ? 2 : 1.25, planet === body ? 0x77ded3 : 0xa89dad)
-    model.position.set(orbit * Math.cos(planet.phase), 0, orbit * Math.sin(planet.phase))
-    viewObjects.add(model)
-  }
-  camera.position.set(15, 123, 95)
-  return 'System · schematic body sizes'
-}
-
-function planetView() {
-  const globe = new THREE.SphereGeometry(25, 128, 64)
-  const vertices = globe.getAttribute('position')
-  const colors: number[] = []
-  const land = new THREE.Color(0x4f8969)
-  const water = new THREE.Color(0x246892)
-  for (let index = 0; index < vertices.count; index++) {
-    const direction = [vertices.getX(index) / 25, vertices.getY(index) / 25, vertices.getZ(index) / 25] as const
-    const color = terrainHeight(direction, world.terrainPhase) > 0 ? land : water
-    colors.push(color.r, color.g, color.b)
-  }
-  globe.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-  viewObjects.add(new THREE.Mesh(globe, new THREE.MeshStandardMaterial({ vertexColors: true })))
-  const marker = sphere(0.47, 0xffda97, false)
-  const direction = new THREE.Vector3(...world.site.direction)
-  marker.position.copy(direction).multiplyScalar(25.25)
-  viewObjects.add(marker)
-  camera.position.copy(direction.multiplyScalar(67)).add(new THREE.Vector3(0, 12, 0))
-  return 'Planet · gold marker shows the ground site'
-}
-
-function siteView() {
-  const widthM = 800
-  const ground = new THREE.PlaneGeometry(widthM, widthM, 48, 48)
-  ground.rotateX(-Math.PI / 2)
-  const vertices = ground.getAttribute('position')
-  const colors: number[] = []
-  const land = new THREE.Color(0x56856c)
-  const water = new THREE.Color(0x246c82)
-  for (let index = 0; index < vertices.count; index++) {
-    const point = frame.toBody([vertices.getX(index), 0, vertices.getZ(index)])
-    const distance = Math.hypot(...point)
-    const direction = [point[0] / distance, point[1] / distance, point[2] / distance] as const
-    const heightM = terrainHeight(direction, world.terrainPhase)
-    const radius = body.radiusM + Math.max(0, heightM)
-    const local = frame.toLocal([direction[0] * radius, direction[1] * radius, direction[2] * radius])
-    vertices.setXYZ(index, ...local)
-    const color = heightM > 0 ? land : water
-    colors.push(color.r, color.g, color.b)
-  }
-  ground.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-  ground.computeVertexNormals()
-  viewObjects.add(new THREE.Mesh(ground, new THREE.MeshStandardMaterial({ vertexColors: true })))
-  const surveyMarker = new THREE.Mesh(
-    new THREE.BoxGeometry(1, 2, 1),
-    new THREE.MeshStandardMaterial({ color: 0xf3b86d }),
-  )
-  surveyMarker.position.y = 1
-  viewObjects.add(surveyMarker)
-  const grid = new THREE.GridHelper(80, 8, 0xbee9d3, 0x81b7a6)
-  grid.position.y = 0.1
-  viewObjects.add(grid)
-  camera.position.set(28, 16, 34)
-  return 'Ground site · metre scale · 10 m grid'
-}
-
-function disposeView() {
-  viewObjects.traverse(object => {
-    if (object instanceof THREE.Mesh || object instanceof THREE.Line) {
-      object.geometry.dispose()
-      object.material.dispose()
-    }
+const orbitGroup = new THREE.Group()
+const solar = dot(0xffc571)
+const orbitMaterial = new THREE.LineBasicMaterial({ color: 0x426479, transparent: true })
+const planetMarkers = world.planets.map(planet => {
+  const path = Array.from({ length: 256 }, (_, index) => {
+    const radians = index * Math.PI / 128
+    return new THREE.Vector3(Math.cos(radians), 0, Math.sin(radians))
   })
-  viewObjects.clear()
+  const orbit = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(path), orbitMaterial)
+  const marker = dot(planet === home ? 0x9ce6da : planet.kind === 'giant' ? 0xbdafce : 0xa1a3a5)
+  orbitGroup.add(orbit, marker)
+  return {
+    planet, orbit, marker,
+    centre: new THREE.Vector3(planet.orbitM * Math.cos(planet.phase), 0, planet.orbitM * Math.sin(planet.phase)),
+  }
+})
+const homeCentre = planetMarkers.find(entry => entry.planet === home)!.centre
+orbitGroup.add(solar)
+scene.add(orbitGroup)
+
+const survey = new THREE.Group()
+const grid = new THREE.GridHelper(80, 8, 0xcbf5dd, 0x96c1a1)
+grid.position.y = 0.15
+const post = new THREE.Mesh(new THREE.BoxGeometry(0.8, 3.8, 0.8), new THREE.MeshStandardMaterial({ color: 0xf0bb75 }))
+post.position.y = 1.9
+survey.add(grid, post)
+const frame = createSurfaceFrame(world.site.anchorM)
+const axis = (vector: [number, number, number]) =>
+  new THREE.Vector3(...frame.toBody(vector)).sub(surfaceOrigin).normalize()
+survey.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(axis([1, 0, 0]), axis([0, 1, 0]), axis([0, 0, 1])))
+scene.add(survey)
+
+function label(distanceM: number) {
+  if (distanceM >= 149_597_870_700) return `${(distanceM / 149_597_870_700).toFixed(2)} AU`
+  if (distanceM >= 1000) return `${formatKm.format(distanceM / 1000)} km`
+  return `${distanceM.toFixed(1)} m`
 }
 
 function run() {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false })
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true })
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
   renderer.setClearColor(0x09141f)
-  const render = () => renderer.render(scene, camera)
-  const resize = () => {
-    camera.aspect = canvas.clientWidth / canvas.clientHeight
-    camera.updateProjectionMatrix()
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false)
-    render()
+  canvas.dataset.planetId = home.id
+  canvas.dataset.siteId = world.site.id
+
+  let requested = false
+  let lastTime = 0
+  const pointers = new Map<number, { x: number; y: number }>()
+  let pinching = false
+
+  function schedule() {
+    if (requested) return
+    requested = true
+    requestAnimationFrame(render)
   }
 
-  const views = { system: systemView, planet: planetView, site: siteView }
-  function select(view: View) {
-    disposeView()
-    controls.target.set(0, 0, 0)
-    controls.minDistance = view === 'site' ? 4 : view === 'planet' ? 28 : 20
-    controls.maxDistance = view === 'site' ? 390 : 280
-    const label = views[view]()
-    controls.update()
-    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.view === view))
-    canvas.dataset.planetId = body.id
-    status.textContent = `Seed ${seed} · ${label}`
-    render()
+  function render(time: number) {
+    requested = false
+    const elapsed = lastTime ? Math.min(0.05, (time - lastTime) / 1000) : 1 / 60
+    lastTime = time
+    const moving = navigation.update(elapsed, reduceMotion.matches)
+    const distance = navigation.distanceM
+    const scale = 1 / distance
+
+    // The projection always looks at one geographic target, with one relative scale per frame.
+    bodyOrigin.copy(targetDirection).multiplyScalar(planetRadius + Math.max(0, terrain.height(targetDirection)))
+    systemOrigin.copy(homeCentre).add(bodyOrigin)
+    horizontal.crossVectors(Math.abs(targetDirection.y) > 0.9999 ? position.set(0, 0, 1) : north, targetDirection).normalize()
+    sideways.crossVectors(targetDirection, horizontal)
+    horizontal.multiplyScalar(Math.cos(heading)).addScaledVector(sideways, Math.sin(heading))
+    camera.position.copy(targetDirection).multiplyScalar(Math.cos(pitch)).addScaledVector(horizontal, Math.sin(pitch))
+    camera.up.copy(targetDirection)
+    camera.lookAt(0, 0, 0)
+    camera.far = Math.min(1e12, Math.max(8, systemRadius * 2.1 * scale))
+    camera.updateProjectionMatrix()
+    eye.copy(camera.position).multiplyScalar(distance).add(bodyOrigin)
+    const projectionPixels = canvas.clientHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))
+    const refining = terrain.update(eye, bodyOrigin, scale, projectionPixels)
+
+    orbitGroup.position.copy(systemOrigin).negate().multiplyScalar(scale)
+    orbitMaterial.opacity = THREE.MathUtils.smoothstep(distance, planetRadius * 18, planetRadius * 90)
+    orbitGroup.visible = orbitMaterial.opacity > 0.025
+    solar.scale.setScalar(Math.max(696_340_000 * scale, 0.011))
+    for (const { planet, orbit, marker, centre } of planetMarkers) {
+      orbit.scale.setScalar(planet.orbitM * scale)
+      marker.position.copy(centre).multiplyScalar(scale)
+      const physicalSize = planet.radiusM * scale
+      // Stop enlarging the home marker as its actual terrain becomes resolvable.
+      marker.visible = planet !== home || physicalSize < 0.009
+      marker.scale.setScalar(Math.max(physicalSize, planet === home ? 0.007 : 0.005))
+    }
+
+    survey.position.copy(surfaceOrigin).sub(bodyOrigin).multiplyScalar(scale)
+    survey.scale.setScalar(scale)
+    survey.visible = surfaceOrigin.distanceTo(eye) < 2400
+
+    zoomControl.value = String(Math.round((1 - navigation.fraction) * 1000))
+    canvas.dataset.cameraDistance = String(distance)
+    const band = distance > planetRadius * 24 ? 'System' : distance > 2400 ? 'Planet' : 'Ground site'
+    if (canvas.dataset.scaleBand !== band) {
+      status.textContent = `Seed ${seed} · ${band}`
+      canvas.dataset.scaleBand = band
+    }
+    distanceLabel.textContent = label(distance)
+    renderer.render(scene, camera)
+    canvas.dataset.drawCalls = String(renderer.info.render.calls)
+    if (moving || refining) schedule()
   }
-  resize()
+
+  function resize() {
+    camera.aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight)
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false)
+    schedule()
+  }
+
+  function zoom(delta: number) {
+    navigation.zoom(delta)
+    schedule()
+  }
+
+  canvas.addEventListener('wheel', event => {
+    event.preventDefault()
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1
+    zoom(THREE.MathUtils.clamp(event.deltaY * unit * 0.008, -3.5, 3.5))
+  }, { passive: false })
+
+  canvas.addEventListener('pointerdown', event => {
+    canvas.setPointerCapture(event.pointerId)
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    if (pointers.size > 1) pinching = true
+  })
+  canvas.addEventListener('pointermove', event => {
+    const last = pointers.get(event.pointerId)
+    if (!last) return
+    const current = { x: event.clientX, y: event.clientY }
+    const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1]
+    if (other) {
+      const before = Math.hypot(last.x - other.x, last.y - other.y)
+      const after = Math.hypot(current.x - other.x, current.y - other.y)
+      if (before > 0 && after > 0) zoom(-4 * Math.log(after / before))
+    } else if (!pinching) {
+      const dx = current.x - last.x
+      const dy = current.y - last.y
+      if (event.shiftKey || event.buttons === 2) {
+        const dragScale = Math.min(0.003, navigation.distanceM / (planetRadius * 520))
+        targetDirection.addScaledVector(horizontal, dy * dragScale).addScaledVector(sideways, dx * dragScale).normalize()
+      } else {
+        heading -= dx * 0.006
+        pitch = THREE.MathUtils.clamp(pitch + dy * 0.005, 0.03, 1.46)
+      }
+      schedule()
+    }
+    pointers.set(event.pointerId, current)
+  })
+  const endPointer = (event: PointerEvent) => {
+    pointers.delete(event.pointerId)
+    if (pointers.size === 0) pinching = false
+  }
+  canvas.addEventListener('pointerup', endPointer)
+  canvas.addEventListener('pointercancel', endPointer)
+  canvas.addEventListener('lostpointercapture', endPointer)
+  canvas.addEventListener('contextmenu', event => event.preventDefault())
+
+  zoomControl.addEventListener('input', () => {
+    navigation.seek(1 - zoomControl.valueAsNumber / 1000)
+    schedule()
+  })
+  canvas.addEventListener('keydown', event => {
+    if (event.key !== '+' && event.key !== '=' && event.key !== '-') return
+    event.preventDefault()
+    zoom(event.key === '-' ? 1.25 : -1.25)
+  })
+  document.querySelector('#recenter')!.addEventListener('click', () => {
+    targetDirection.set(...world.site.direction)
+    schedule()
+  })
   window.addEventListener('resize', resize)
-  controls.addEventListener('change', render)
-  for (const button of buttons) button.addEventListener('click', () => select(button.dataset.view as View))
-  select('system')
+  resize()
 }
 
 try {
@@ -154,5 +229,5 @@ try {
 } catch (error) {
   console.error(error)
   status.textContent = 'The world preview requires WebGL2.'
-  for (const button of buttons) button.disabled = true
+  zoomControl.disabled = true
 }
