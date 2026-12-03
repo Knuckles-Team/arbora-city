@@ -1,0 +1,1427 @@
+{
+  "version": 1,
+  "roles": [
+    {
+      "key": "transit-tunnels",
+      "form": "transit-tunnels",
+      "district": "transit-tunnels",
+      "priority": 30,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#TransportCapability",
+        "https://knuckles-team.github.io/ontology/core#VPNCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Tunnel",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#VPNTunnel",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "utility-works",
+      "form": "utility-works",
+      "district": "utility-works",
+      "priority": 30,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#InfrastructureHost",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Host",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#PowerDistribution",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "cooling-plant",
+      "form": "cooling-plant",
+      "district": "cooling-plant",
+      "priority": 30,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#CoolingUnit",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "port",
+      "form": "port",
+      "district": "port",
+      "priority": 30,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#ContainerOrchestrationCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#Workload",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#Container",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#Node",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#Pod",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#Service",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#Network",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Deployment",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "treasury",
+      "form": "treasury",
+      "district": "treasury",
+      "priority": 20,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#SecretManagementCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Credential",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "passport-office",
+      "form": "passport-office",
+      "district": "passport-office",
+      "priority": 20,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#AuthenticationCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#IdentityUser",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#IdentityGroup",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "storage-depot",
+      "form": "storage-depot",
+      "district": "storage-depot",
+      "priority": 25,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#StorageContainer",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#StorageArray",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#Volume",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "water-works",
+      "form": "water-works",
+      "district": "water-works",
+      "priority": 25,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Database",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Table",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Warehouse",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#DataCatalog",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Topic",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Partition",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Transformation",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#TransformationRun",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Dataset",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "key": "traffic-control",
+      "form": "traffic-control",
+      "district": "traffic-control",
+      "priority": 25,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#DNSCapability",
+        "https://knuckles-team.github.io/ontology/core#ReverseProxyCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#DnsZone",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#DnsRecord",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#DNSService",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#DNSRewrite",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#ProxyRoute",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#ReverseProxy",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Route",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "cinema",
+      "form": "cinema",
+      "district": "cinema",
+      "priority": 10,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#MediaItem",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#MediaLibrary",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#MediaFile",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#MediaCollection",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Album",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Artist",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Series",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Book",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "tv-tower",
+      "form": "tv-tower",
+      "district": "tv-tower",
+      "priority": 10,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#BroadcastChannel",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#ChannelLineup",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "billboards",
+      "form": "billboards",
+      "district": "billboards",
+      "priority": 10,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#SocialMediaCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#SocialPost",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "bank",
+      "form": "bank",
+      "district": "bank",
+      "priority": 15,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Account",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#LedgerTransaction",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Budget",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "exchange",
+      "form": "exchange",
+      "district": "exchange",
+      "priority": 15,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#FinancialExchangeCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Order",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#TradeJournalEntry",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#ExchangeBackend",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "library",
+      "form": "library",
+      "district": "library",
+      "priority": 15,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#ResearchCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#SearchIndex",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#SearchResult",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#SearchQuery",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#SearchEngine",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#PaperSource",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#ResearchPaper",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#WebCapture",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#WebResource",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Feed",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#VectorIndex",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Transcript",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "post-office",
+      "form": "post-office",
+      "district": "post-office",
+      "priority": 15,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#MailingCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#EmailCampaign",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#MailingList",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Message",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "radio-station",
+      "form": "radio-station",
+      "district": "radio-station",
+      "priority": 15,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#CollaborationCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#ChatMessage",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#MessageChannel",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "office-towers",
+      "form": "office-towers",
+      "district": "office-towers",
+      "priority": 15,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#CRMCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Opportunity",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Customer",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "warehouse-factory",
+      "form": "warehouse-factory",
+      "district": "warehouse-factory",
+      "priority": 15,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#ERPCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#SupplyChainItem",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Supplier",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#PayrollRecord",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "construction-yard",
+      "form": "construction-yard",
+      "district": "construction-yard",
+      "priority": 15,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#ITSMCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#WorkItem",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Issue",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Iteration",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "workshop",
+      "form": "workshop",
+      "district": "workshop",
+      "priority": 20,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#SourceControlCapability",
+        "https://knuckles-team.github.io/ontology/core#CICDCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Commit",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#MergeRequest",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#PipelineRun",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "fire-watch",
+      "form": "fire-watch",
+      "district": "fire-watch",
+      "priority": 20,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#MonitoringCapability",
+        "https://knuckles-team.github.io/ontology/core#UptimeMonitoringCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Monitor",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Heartbeat",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Alert",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Dashboard",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "police-court",
+      "form": "police-court",
+      "district": "police-court",
+      "priority": 20,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Assessment",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#SecurityAuditEvent",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Regulation",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#GovernanceRule",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#LegalEntity",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "planning-bureau",
+      "form": "planning-bureau",
+      "district": "planning-bureau",
+      "priority": 20,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#EnterpriseArchitectureCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#ArchiMateElement",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#ProcessModel",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#BpmnFlowElement",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#StateMachine",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "stadium-lab",
+      "form": "stadium-lab",
+      "district": "stadium-lab",
+      "priority": 10,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Experiment",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Model",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#ModelArtifact",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#EvaluationRun",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "observatory",
+      "form": "observatory",
+      "district": "observatory",
+      "priority": 10,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Metric",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Observation",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "suburbs",
+      "form": "suburbs",
+      "district": "suburbs",
+      "priority": 10,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#Device",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#Entity",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "heritage-museum",
+      "form": "heritage-museum",
+      "district": "heritage-museum",
+      "priority": 10,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Family",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "records-office",
+      "form": "records-office",
+      "district": "records-office",
+      "priority": 10,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#DocumentManagementCapability"
+      ],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Document",
+          "weight": 2
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#File",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "key": "arcade",
+      "form": "arcade",
+      "district": "arcade",
+      "priority": 10,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Game",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#GameSystem",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#GameSave",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "gym-market",
+      "form": "gym-market",
+      "district": "gym-market",
+      "priority": 10,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#WorkoutRoutine",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#WorkoutSession",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Exercise",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Recipe",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#NutritionalRequirement",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "studio",
+      "form": "studio",
+      "district": "studio",
+      "priority": 10,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#CreativeWork",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Artifact",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "key": "sandbox-yard",
+      "form": "sandbox-yard",
+      "district": "sandbox-yard",
+      "priority": 20,
+      "capabilityAnchors": [
+        "https://knuckles-team.github.io/ontology/core#SandboxExecutionCapability",
+        "https://knuckles-team.github.io/ontology/core#ComputerUseCapability"
+      ],
+      "classAnchors": []
+    },
+    {
+      "key": "university",
+      "form": "university",
+      "district": "university",
+      "priority": 10,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#GlossaryTerm",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#ReferenceTerm",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Concept",
+          "weight": 2
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Module",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "key": "maintenance-depot",
+      "form": "maintenance-depot",
+      "district": "maintenance-depot",
+      "priority": 10,
+      "capabilityAnchors": [],
+      "classAnchors": [
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#Job",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#WorkflowDefinition",
+          "weight": 10
+        },
+        {
+          "iri": "https://knuckles-team.github.io/ontology/core#ActionInvocation",
+          "weight": 10
+        }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "key": "connector_buildings",
+      "form": "connector-buildings",
+      "driver": {
+        "ops": [
+          "fleet.catalog.list",
+          "fleet.city.classes",
+          "fleet.connections.state",
+          "fleet.packs.status"
+        ],
+        "streams": []
+      },
+      "encoding": {
+        "channel": "connector_buildings",
+        "rule": "Connectors are buildings in role districts."
+      }
+    },
+    {
+      "key": "fleet_health_power",
+      "form": "fleet-health-power",
+      "driver": {
+        "ops": [
+          "fleet.connections.state",
+          "fleet.status"
+        ],
+        "streams": [
+          "fleet.status"
+        ]
+      },
+      "encoding": {
+        "channel": "fleet_health_power",
+        "rule": "Fleet health is street power."
+      }
+    },
+    {
+      "key": "ingest_cargo_rail",
+      "form": "ingest-cargo-rail",
+      "driver": {
+        "ops": [
+          "ingest.drift.list",
+          "ingest.jobs.list",
+          "ingest.packs.list",
+          "ingest.sources.list"
+        ],
+        "streams": [
+          "ingest.jobs.list"
+        ]
+      },
+      "encoding": {
+        "channel": "ingest_cargo_rail",
+        "rule": "Ingest is cargo rail."
+      }
+    },
+    {
+      "key": "runs_bus_routes",
+      "form": "runs-bus-routes",
+      "driver": {
+        "ops": [
+          "agents.tasks.get",
+          "agents.tasks.list",
+          "runs.events",
+          "runs.execution_graph"
+        ],
+        "streams": [
+          "runs.events"
+        ]
+      },
+      "encoding": {
+        "channel": "runs_bus_routes",
+        "rule": "Runs are bus routes."
+      }
+    },
+    {
+      "key": "tool_call_vans",
+      "form": "tool-call-vans",
+      "driver": {
+        "ops": [
+          "fleet.city.activity"
+        ],
+        "streams": [
+          "fleet.city.activity"
+        ]
+      },
+      "encoding": {
+        "channel": "tool_call_vans",
+        "rule": "Tool calls are delivery vans."
+      }
+    },
+    {
+      "key": "admission_toll_plaza",
+      "form": "admission-toll-plaza",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "admission_toll_plaza",
+        "rule": "Admission is the toll plaza."
+      }
+    },
+    {
+      "key": "rate_limit_congestion",
+      "form": "rate-limit-congestion",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "rate_limit_congestion",
+        "rule": "Rate limits and queue depth are traffic lights and congestion."
+      }
+    },
+    {
+      "key": "release_gate_drawbridge",
+      "form": "release-gate-drawbridge",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "release_gate_drawbridge",
+        "rule": "The release gate is a drawbridge."
+      }
+    },
+    {
+      "key": "ci_gate_booths",
+      "form": "ci-gate-booths",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "ci_gate_booths",
+        "rule": "CI gates are inspection booths."
+      }
+    },
+    {
+      "key": "alerts_fires",
+      "form": "alerts-fires",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "alerts_fires",
+        "rule": "Alerts are fires."
+      }
+    },
+    {
+      "key": "security_police",
+      "form": "security-police",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "security_police",
+        "rule": "Security audit is police."
+      }
+    },
+    {
+      "key": "remediation_ambulance",
+      "form": "remediation-ambulance",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "remediation_ambulance",
+        "rule": "Self-healing remediation is an ambulance."
+      }
+    },
+    {
+      "key": "evolution_planning_office",
+      "form": "evolution-planning-office",
+      "driver": {
+        "ops": [
+          "events.list",
+          "evolution.proposals.list"
+        ],
+        "streams": [
+          "events.list",
+          "evolution.proposals.list"
+        ]
+      },
+      "encoding": {
+        "channel": "evolution_planning_office",
+        "rule": "Evolution proposals are the planning office."
+      }
+    },
+    {
+      "key": "a2a_airport",
+      "form": "a2a-airport",
+      "driver": {
+        "ops": [
+          "a2a.peer.list",
+          "events.list"
+        ],
+        "streams": [
+          "a2a.peer.list",
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "a2a_airport",
+        "rule": "A2A hand-offs are the airport."
+      }
+    },
+    {
+      "key": "sandbox_test_track",
+      "form": "sandbox-test-track",
+      "driver": {
+        "ops": [
+          "events.list",
+          "fleet.city.activity"
+        ],
+        "streams": [
+          "events.list",
+          "fleet.city.activity"
+        ]
+      },
+      "encoding": {
+        "channel": "sandbox_test_track",
+        "rule": "Sandbox runs are the fenced test track."
+      }
+    },
+    {
+      "key": "skills_school",
+      "form": "skills-school",
+      "driver": {
+        "ops": [
+          "fleet.city.activity",
+          "fleet.prompts.list",
+          "fleet.resources.list"
+        ],
+        "streams": [
+          "fleet.city.activity"
+        ]
+      },
+      "encoding": {
+        "channel": "skills_school",
+        "rule": "Skills and prompts are the school."
+      }
+    },
+    {
+      "key": "machines_power_plants",
+      "form": "machines-power-plants",
+      "driver": {
+        "ops": [
+          "inventory.machines.list"
+        ],
+        "streams": [
+          "inventory.machines.list"
+        ]
+      },
+      "encoding": {
+        "channel": "machines_power_plants",
+        "rule": "Machines are power plants and data centres."
+      }
+    },
+    {
+      "key": "disk_landfill",
+      "form": "disk-landfill",
+      "driver": {
+        "ops": [
+          "inventory.machines.list"
+        ],
+        "streams": [
+          "inventory.machines.list"
+        ]
+      },
+      "encoding": {
+        "channel": "disk_landfill",
+        "rule": "Disk pressure is a landfill."
+      }
+    },
+    {
+      "key": "fan_cooling_towers",
+      "form": "fan-cooling-towers",
+      "driver": {
+        "ops": [
+          "inventory.machines.list"
+        ],
+        "streams": [
+          "inventory.machines.list"
+        ]
+      },
+      "encoding": {
+        "channel": "fan_cooling_towers",
+        "rule": "Fan speed turns the cooling towers."
+      }
+    },
+    {
+      "key": "tunnels_subway",
+      "form": "tunnels-subway",
+      "driver": {
+        "ops": [
+          "fleet.city.chunk",
+          "inventory.machines.list"
+        ],
+        "streams": [
+          "inventory.machines.list"
+        ]
+      },
+      "encoding": {
+        "channel": "tunnels_subway",
+        "rule": "Tunnels are subway lines."
+      }
+    },
+    {
+      "key": "work_construction_sites",
+      "form": "work-construction-sites",
+      "driver": {
+        "ops": [
+          "work.items.list"
+        ],
+        "streams": [
+          "work.items.list"
+        ]
+      },
+      "encoding": {
+        "channel": "work_construction_sites",
+        "rule": "Work items are construction sites."
+      }
+    },
+    {
+      "key": "queries_library",
+      "form": "queries-library",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "queries_library",
+        "rule": "Queries are library visits."
+      }
+    },
+    {
+      "key": "decisions_courthouse",
+      "form": "decisions-courthouse",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "decisions_courthouse",
+        "rule": "Decisions are the courthouse bell."
+      }
+    },
+    {
+      "key": "agents_citizens",
+      "form": "agents-citizens",
+      "driver": {
+        "ops": [
+          "agents.tasks.list",
+          "fleet.city.presence"
+        ],
+        "streams": [
+          "fleet.city.presence"
+        ]
+      },
+      "encoding": {
+        "channel": "agents_citizens",
+        "rule": "Agents are citizens and operators are visitors."
+      }
+    },
+    {
+      "key": "vault_treasury",
+      "form": "vault-treasury",
+      "driver": {
+        "ops": [
+          "events.list",
+          "fleet.city.chunk"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "vault_treasury",
+        "rule": "The vault is the treasury."
+      }
+    },
+    {
+      "key": "forced_analogies_are_scenery",
+      "form": "forced-analogies-are-scenery",
+      "driver": {
+        "ops": [],
+        "streams": []
+      },
+      "encoding": {
+        "channel": "forced_analogies_are_scenery",
+        "rule": "Forced analogies are scenery."
+      }
+    },
+    {
+      "key": "release_festival",
+      "form": "release-festival",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "release_festival",
+        "rule": "Releases are festivals."
+      }
+    },
+    {
+      "key": "incident_disaster",
+      "form": "incident-disaster",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "incident_disaster",
+        "rule": "Incidents are natural disasters."
+      }
+    },
+    {
+      "key": "intrusion_pirates",
+      "form": "intrusion-pirates",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "intrusion_pirates",
+        "rule": "Security intrusions are pirates."
+      }
+    },
+    {
+      "key": "news_ticker_event_stream",
+      "form": "news-ticker-event-stream",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "news_ticker_event_stream",
+        "rule": "The news ticker is the Arbora event stream."
+      }
+    },
+    {
+      "key": "weather_follows_alert_level",
+      "form": "weather-follows-alert-level",
+      "driver": {
+        "ops": [
+          "events.list"
+        ],
+        "streams": [
+          "events.list"
+        ]
+      },
+      "encoding": {
+        "channel": "weather_follows_alert_level",
+        "rule": "Weather follows the alert level."
+      }
+    }
+  ],
+  "scenery": [
+    {
+      "key": "weather",
+      "form": "weather"
+    },
+    {
+      "key": "wildlife",
+      "form": "wildlife"
+    },
+    {
+      "key": "forests",
+      "form": "forests"
+    },
+    {
+      "key": "deserts",
+      "form": "deserts"
+    },
+    {
+      "key": "jungles",
+      "form": "jungles"
+    },
+    {
+      "key": "lakes",
+      "form": "lakes"
+    },
+    {
+      "key": "rivers",
+      "form": "rivers"
+    },
+    {
+      "key": "shorelines",
+      "form": "shorelines"
+    },
+    {
+      "key": "farms",
+      "form": "farms"
+    },
+    {
+      "key": "orchards",
+      "form": "orchards"
+    },
+    {
+      "key": "rural-plots",
+      "form": "rural-plots"
+    },
+    {
+      "key": "suburban-streets",
+      "form": "suburban-streets"
+    },
+    {
+      "key": "theme-park",
+      "form": "theme-park"
+    },
+    {
+      "key": "carnival",
+      "form": "carnival"
+    },
+    {
+      "key": "pier-carnival",
+      "form": "pier-carnival"
+    },
+    {
+      "key": "recreational-lakes",
+      "form": "recreational-lakes"
+    },
+    {
+      "key": "leisure-boats",
+      "form": "leisure-boats"
+    },
+    {
+      "key": "day-night-cycle",
+      "form": "day-night-cycle"
+    }
+  ]
+}
