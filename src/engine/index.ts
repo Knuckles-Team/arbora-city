@@ -13,6 +13,9 @@ export type { InputBatchResult, InputOwner, InputSample, Pose } from './control/
 export type { Observation, ObservedEntity } from './control/observe'
 export type { PlayerCommand, PlayerCommandResult, Rejection } from './control/playerCommands'
 export type { LogEntry } from './control/playerSurface'
+export { CITY_QUERY_TYPES, QueryError, type CityQuery, type QueryRefusal } from './core/queries'
+export type { ContextBuilding, ContextCharacter, ContextEvent } from './core/readContext'
+export type { NpcInfo, NpcResponse } from './core/types'
 export type {
   CityHandle,
   CityQuality,

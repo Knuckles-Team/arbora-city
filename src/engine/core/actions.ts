@@ -3,7 +3,8 @@
  * @description `CityAction`: every void method of the `CityActions` seam as a
  * tagged object, so a host drives the city through one `dispatch` call
  * (CITY-PACKAGE-R001.4). The two query methods, `npcDialogue` and `npcNearby`,
- * return values and stay on the seam only.
+ * return values: a host reaches them through `CityHandle.query`
+ * (CITY-PACKAGE-R012).
  */
 import type { ActivityMode } from './sim'
 import type { LayoutEdit } from './layoutEdit'

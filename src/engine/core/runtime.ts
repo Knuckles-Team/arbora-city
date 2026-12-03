@@ -37,6 +37,8 @@ import {
 } from './sim'
 import type { CityActions, CityRenderDiagnostics, CityRenderer, SelectionHit } from './types'
 import { initUI, type CityUi } from './ui'
+import { createNpcDialogueManager } from './npcDialogue'
+import { answerQuery, type CityQuery, type QueryManager } from './queries'
 import { readContext, type ContextBuilding, type ContextCharacter, type ContextEvent } from './readContext'
 import { assetsLockSchema, catalogSchema } from '../../source/schemas'
 import type { DebugResult } from '../control/debugCommands'
@@ -128,6 +130,8 @@ export interface CityHandle {
   /** Apply logged actions again through the same surface; returns how many applied. */
   replay(log: readonly LogEntry[]): number
   getState(): CitySnapshot
+  /** A call that returns a value: nearby NPCs or one NPC's reply (CITY-PACKAGE-R012). */
+  query(q: CityQuery): Promise<unknown>
   getPerf(): PerfSample
   on<E extends keyof HandleEvents>(event: E, listener: (payload: HandleEvents[E]) => void): () => void
   dispose(): void
@@ -388,6 +392,19 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     return { ok: true as const }
   }
 
+  // spec: CITY-PACKAGE-R012
+  // One dialogue manager per mounted renderer serves the seam and `query`.
+  let dialogueFor: CityRenderer | null = null
+  let dialogueManager: ReturnType<typeof createNpcDialogueManager> | null = null
+  const dialogue = (): ReturnType<typeof createNpcDialogueManager> | null => {
+    if (!renderer || disposed) return null
+    if (dialogueFor !== renderer) {
+      dialogueFor = renderer
+      dialogueManager = createNpcDialogueManager(renderer)
+    }
+    return dialogueManager
+  }
+
   const actions: CityActions = {
     dispatch: () => dispatchTask(),
     onboard: (id) => {
@@ -460,18 +477,12 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     openDialogue: () => ui?.refresh(),
     sendDialogue: () => ui?.refresh(),
     closeDialogue: () => ui?.refresh(),
-    npcDialogue: (npcId) =>
-      Promise.resolve({
-        npcId,
-        npcName: '',
-        role: '',
-        district: '',
-        response: 'No dialogue is available',
-        emotion: 'neutral' as const,
-        gesture: 'nod' as const,
-        duration: 0,
-      }),
-    npcNearby: () => [],
+    // spec: CITY-PACKAGE-R012
+    npcDialogue: (npcId, prompt) => {
+      const manager = dialogue()
+      return manager ? manager.requestDialogue(npcId, prompt) : Promise.reject(new Error('the city has not mounted its renderer yet'))
+    },
+    npcNearby: () => dialogue()?.getAvailableNpcs() ?? [],
   }
 
   // spec: CITY-CONTROL-R004.6
@@ -719,6 +730,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       return applied
     },
     getState: snapshot,
+    query: (q: CityQuery) => answerQuery(dialogue() as QueryManager | null, q),
     getPerf: () => ({ ...(renderer?.diagnostics?.() ?? EMPTY_PERF), view }),
     on(event, listener) {
       const set = listeners[event] as Set<typeof listener>
