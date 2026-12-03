@@ -1,7 +1,7 @@
 // spec: CITY-CAPTURE-R003.1
 import { execSync } from 'node:child_process'
 import { describe, it, expect } from 'vitest'
-import { readApproved, APPROVED_KEYS, APPROVED_PATH } from '../../../e2e/capture/compare'
+import { readApproved, APPROVED_KEYS } from '../../../e2e/capture/compare'
 
 describe('approved_file_shape_and_no_png_tracked', () => {
   it('holds exactly the 8 camera-time keys', () => {

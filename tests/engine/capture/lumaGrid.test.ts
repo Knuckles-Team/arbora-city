@@ -36,7 +36,7 @@ describe('area_average_and_length', () => {
     const img = makeImage(1280, 720, (x) => (x < 640 ? [0, 0, 0, 255] : [255, 255, 255, 255]))
     const grid = lumaGrid(img, 1280, 720)
     const left = [...grid.slice(0, LUMA_COLUMNS)] // first row, all columns
-    const right = [...grid].filter((v, idx) => Math.floor(idx / LUMA_COLUMNS) === 0 && idx >= 32)
+    const right = [...grid].filter((_, idx) => idx >= 32 && idx < 64)
     // left half: columns 0..31 read black
     for (let i = 0; i < 32; i++) expect(left[i]).toBe(0)
     // right half: columns 32..63 read white
