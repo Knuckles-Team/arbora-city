@@ -1,5 +1,6 @@
 /** Browser entry for the host-backed city and the standalone demo. */
 import { mountCity } from '../engine/index'
+import { isCitySandbox } from '../engine/core/sandbox'
 import { createArboraSource, createDemoSource } from '../source/index'
 import { readHost } from './host'
 
@@ -18,11 +19,18 @@ async function main(): Promise<void> {
     return
   }
 
+  // The local sandbox (a dev build on a loopback host, `?sandbox=1`) may start paused and
+  // hands the handle to the browser suite (CITY-CONTROL-R004.4, CITY-CONTROL-R004.7).
+  const sandbox = isCitySandbox(params.get('sandbox') ?? undefined)
+  const speed = sandbox && params.has('speed') ? Number(params.get('speed')) : undefined
   const handle = mountCity(container, {
     source: host ? createArboraSource(host.transport) : createDemoSource(),
     kitBaseUrl: host?.kitBaseUrl ?? new URL('./city-kit', window.location.href).pathname,
     reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    sandbox,
+    speed,
   })
+  if (sandbox) Reflect.set(window, 'arboraCityHandle', handle)
   window.addEventListener('pagehide', event => {
     if (!event.persisted) handle.dispose()
   })

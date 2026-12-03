@@ -10,7 +10,7 @@
 import { z } from 'zod'
 import { applyAction, type CityAction } from '../core/actions'
 import type { CityActions } from '../core/types'
-import refusals from './refusals.json'
+import refusals from './refusals.json' with { type: 'json' }
 
 /** Strings are bounded to 256 characters (CITY-CONTROL-R004.5). */
 const text = z.string().min(1).max(256)
