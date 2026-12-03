@@ -4,4 +4,4 @@
  * `tests/engine/runtime/bugReport.test.ts` holds it equal to `package.json`.
  */
 // spec: CITY-RUNTIME-R002.4
-export const PACKAGE_VERSION = '0.1.1'
+export const PACKAGE_VERSION = '0.1.2'
