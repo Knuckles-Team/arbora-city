@@ -6,6 +6,7 @@ import { GALAXY_RADIUS_LY, LIGHT_YEAR_M, type AtlasStar } from '../engine/galaxy
 import { createGalaxyLayer } from './preview-galaxy.js'
 import { createPreviewSystem, SUN_RADIUS_M } from './preview-system.js'
 import { createNebulaSky } from './preview-space.js'
+import { createPreviewWalk } from './preview-walk.js'
 
 const status = document.querySelector<HTMLParagraphElement>('#status')!
 const canvas = document.querySelector('canvas')!
@@ -43,6 +44,8 @@ const surveyMessage = document.querySelector<HTMLElement>('#survey-message')!
 const governorControls = document.querySelector<HTMLElement>('#governor-controls')!
 const governorMessage = document.querySelector<HTMLElement>('#governor-message')!
 const governorToggle = document.querySelector<HTMLButtonElement>('#governor-run')!
+const walkButton = document.querySelector<HTMLButtonElement>('#walk-settlement')!
+const walkControls = document.querySelector<HTMLElement>('#walk-controls')!
 const targetDirection = new THREE.Vector3(...system.world.site.direction)
 const desiredDirection = targetDirection.clone()
 const moveRotation = new THREE.Quaternion()
@@ -160,6 +163,7 @@ function run() {
   let pinching = false
   let dragged = false
   let settlingApproach = false
+  const walk = createPreviewWalk(canvas, savePrefix, schedule)
 
   function schedule() {
     if (requested) return
@@ -169,7 +173,8 @@ function run() {
 
   function render(time: number) {
     requested = false
-    const elapsed = lastTime ? Math.min(0.05, (time - lastTime) / 1000) : 1 / 60
+    const frameSeconds = lastTime ? (time - lastTime) / 1000 : 1 / 60
+    const elapsed = Math.min(.05, frameSeconds)
     lastTime = time
     const moving = navigation.update(elapsed, reduceMotion.matches)
     const distance = navigation.distanceM
@@ -217,6 +222,7 @@ function run() {
     renderUp.copy(targetDirection).lerp(north, atlasBlend).normalize()
     camera.up.copy(renderUp)
     camera.lookAt(0, 0, 0)
+    const walking = walk.update(camera, bodyOrigin, distance, frameSeconds, reduceMotion.matches)
     camera.far = Math.min(1e12, Math.max(8, system.radius * 2.1 * scale, GALAXY_RADIUS_LY * LIGHT_YEAR_M * 2.6 * scale))
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
@@ -232,9 +238,12 @@ function run() {
     lightDirection.set(sign * localNoon[0], .09, sign * localNoon[2]).normalize()
     sunLight.position.copy(lightDirection)
     const refining = system.update(distance, systemOrigin, bodyOrigin, eye, projectionPixels, lightDirection)
-    const canSurvey = system.terrain.group.visible && !focusStar
+    const canSurvey = system.terrain.group.visible && !focusStar && !walk.active
     surveyControls.hidden = !canSurvey
     governorControls.hidden = !settlement || !canSurvey
+    walkButton.hidden = !settlement || (!walk.active && (!canSurvey || distance > 2100))
+    walkButton.textContent = walk.active ? 'Return to atlas' : 'Walk settlement'
+    walkControls.hidden = !walk.active
     canvas.dataset.lighting = showNight ? 'night' : 'day'
     settlementLabel.hidden = true
     if (settlement && canSurvey && distance > 11500) {
@@ -260,20 +269,22 @@ function run() {
 
     zoomControl.value = String(Math.round((1 - navigation.fraction) * 1000))
     canvas.dataset.cameraDistance = String(distance)
-    const band = inGalaxy ? 'Galaxy' : focusStar && distance < SUN_RADIUS_M * 18 ? 'Star'
+    const band = walk.active ? (canvas.dataset.walkLocation === 'city-hall' ? 'City hall' : 'Walking')
+      : inGalaxy ? 'Galaxy' : focusStar && distance < SUN_RADIUS_M * 18 ? 'Star'
       : distance > planetRadius * 24 ? 'System' : distance > 2400 ? 'Planet' : 'Ground site'
     starButton.hidden = band !== 'System' && band !== 'Star'
     if (canvas.dataset.scaleBand !== band) {
       const context = inGalaxy ? `${galaxy.catalog.type} galaxy` : systemName(selected)
       status.textContent = `Seed ${seed} · ${band} · ${context}`
-      instructions.textContent = inGalaxy ? 'Drag to pan · Click a star to focus · Scroll or pinch to zoom'
+      instructions.textContent = walk.active ? 'WASD or direction buttons to move · Drag to look'
+        : inGalaxy ? 'Drag to pan · Click a star to focus · Scroll or pinch to zoom'
         : 'Scroll or pinch to zoom · Drag to orbit'
       canvas.dataset.scaleBand = band
     }
     distanceLabel.textContent = label(distance)
     renderer.render(scene, camera)
     canvas.dataset.drawCalls = String(renderer.info.render.calls)
-    if (moving || refining || movingToStar || movingToSite || (inGalaxy && movingAcrossGalaxy)) schedule()
+    if (moving || refining || walking || movingToStar || movingToSite || (inGalaxy && movingAcrossGalaxy)) schedule()
   }
 
   function resize() {
@@ -283,6 +294,7 @@ function run() {
   }
 
   function zoom(delta: number) {
+    walk.leave()
     settlingApproach = false
     navigation.zoom(delta, focusStar ? SUN_RADIUS_M * 2.15 : undefined)
     schedule()
@@ -291,6 +303,7 @@ function run() {
   function selectSystem(star: AtlasStar) {
     focusStar = false
     if (star.index !== selected.index) {
+      walk.cancelScene()
       scene.remove(system.group)
       system.dispose()
       system = createPreviewSystem(seed, star.index)
@@ -328,6 +341,11 @@ function run() {
     const last = pointers.get(event.pointerId)
     if (!last) return
     const current = { x: event.clientX, y: event.clientY }
+    if (walk.active) {
+      walk.turn(current.x - last.x, current.y - last.y)
+      pointers.set(event.pointerId, current)
+      return
+    }
     const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1]
     if (other) {
       const before = Math.hypot(last.x - other.x, last.y - other.y)
@@ -373,7 +391,7 @@ function run() {
   }
 
   canvas.addEventListener('pointerup', event => {
-    if (!pinching && !dragged && event.button === 0) {
+    if (!walk.active && !pinching && !dragged && event.button === 0) {
       const bounds = canvas.getBoundingClientRect()
       const x = event.clientX - bounds.left, y = event.clientY - bounds.top
       if (navigation.distanceM > LIGHT_YEAR_M * 0.6) {
@@ -397,11 +415,13 @@ function run() {
   canvas.addEventListener('contextmenu', event => event.preventDefault())
 
   zoomControl.addEventListener('input', () => {
+    walk.leave()
     settlingApproach = false
     navigation.seek(1 - zoomControl.valueAsNumber / 1000, focusStar ? SUN_RADIUS_M * 2.15 : undefined)
     schedule()
   })
   canvas.addEventListener('keydown', event => {
+    if (walk.keydown(event)) return
     if (event.key !== '+' && event.key !== '=' && event.key !== '-') return
     event.preventDefault()
     zoom(event.key === '-' ? 1.25 : -1.25)
@@ -411,7 +431,12 @@ function run() {
     navigation.focus(SUN_RADIUS_M * 3.25)
     schedule()
   })
+  walkButton.addEventListener('click', () => {
+    if (walk.active) walk.leave()
+    else if (settlement) walk.start(system.world, settlement)
+  })
   document.querySelector('#recenter')!.addEventListener('click', () => {
+    walk.leave()
     if (focusStar) navigation.focus(system.radius * 2.65)
     focusStar = false
     desiredDirection.fromArray(surveyDirection)
@@ -445,7 +470,10 @@ function run() {
     const saved = saveSettlement(next)
     if (next.id === settlement?.id) {
       settlement = next
-      if (economy.builds !== record.economy.builds) system.setSettlement(next)
+      if (economy.builds !== record.economy.builds) {
+        system.setSettlement(next)
+        walk.refresh(next)
+      }
       refreshSurvey()
       if (!saved) surveyMessage.textContent = 'Browser storage is unavailable.'
       schedule()

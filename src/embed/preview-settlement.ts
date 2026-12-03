@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { getSettlementLayout, makeSettlementSite, type Settlement } from '../engine/planet/settlement.js'
+import { civicEntrance, civicFurniture, civicWalls } from '../engine/planet/settlement-walk.js'
 import type { generateStarterSystem } from '../engine/planet/starter-world.js'
 
 export function createSettlementLayer(world: ReturnType<typeof generateStarterSystem>, record: Settlement) {
@@ -18,10 +19,27 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
   const farm = new THREE.MeshStandardMaterial({ color: 0x6d8046 })
   const shop = new THREE.MeshStandardMaterial({ color: 0x687987 })
   const walls = new THREE.MeshStandardMaterial({ color: 0xe3cba5, roughness: 0.82 })
-  const civicWalls = new THREE.MeshStandardMaterial({ color: 0xd9d7c8, roughness: 0.78 })
+  const civicMaterial = new THREE.MeshStandardMaterial({ color: 0xd9d7c8, roughness: 0.78 })
+  const interior = new THREE.MeshStandardMaterial({ color: 0xb68255, roughness: 0.93 })
+  const furniture = new THREE.MeshStandardMaterial({ color: 0x6c4435, roughness: 0.78 })
   const windows = new THREE.MeshStandardMaterial({ color: 0x344150, emissive: 0xffa33a, roughness: 0.48 })
   const lampMaterial = new THREE.MeshStandardMaterial({ color: 0xdaab53, emissive: 0xff8b28 })
   const unitBox = new THREE.BoxGeometry(1, 1, 1)
+  const signCanvas = document.createElement('canvas')
+  signCanvas.width = 256
+  signCanvas.height = 64
+  const signContext = signCanvas.getContext('2d')!
+  signContext.fillStyle = '#233342'
+  signContext.fillRect(0, 0, 256, 64)
+  signContext.fillStyle = '#ffe5ae'
+  signContext.font = 'bold 30px sans-serif'
+  signContext.textAlign = 'center'
+  signContext.textBaseline = 'middle'
+  signContext.fillText('CITY HALL', 128, 32)
+  const signMap = new THREE.CanvasTexture(signCanvas)
+  signMap.colorSpace = THREE.SRGBColorSpace
+  const signMaterial = new THREE.MeshBasicMaterial({ map: signMap })
+  const signGeometry = new THREE.PlaneGeometry(4.4, 1.1)
   const positions: number[] = []
   const indices: number[] = []
 
@@ -67,7 +85,6 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     const [east, south] = parcel.anchor
     const [x, ground, z] = site.localSurfaceAt(east, south)
     const height = 3.3 * parcel.floors
-    const front = -Math.sign(south)
     const foundation = Math.min(...[-1, 1].flatMap(i => [-1, 1].map(j =>
       site.localSurfaceAt(east + i * parcel.width / 2, south + j * parcel.depth / 2)[1],
     )))
@@ -77,13 +94,29 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
       continue
     }
     box(lot, x, foundation + 0.15, z, parcel.width + 2, 0.3, parcel.depth + 2)
-    box(parcel.civic ? civicWalls : parcel.use === 'workshop' ? shop : walls, x, foundation + (height + ground - foundation) / 2, z,
+    if (!parcel.civic) box(parcel.use === 'workshop' ? shop : walls, x, foundation + (height + ground - foundation) / 2, z,
       parcel.width, height + ground - foundation, parcel.depth)
     box(roof, x, ground + height + 0.28, z, parcel.width + 0.8, 0.56, parcel.depth + 0.8)
     if (parcel.civic) {
-      box(civicWalls, x, ground + height + 1.65, z, 5.5, 2.2, 5)
+      const entrance = civicEntrance(parcel)
+      const frontDepth = entrance.south + entrance.facing * 2.4
+      box(lot, entrance.east, site.localSurfaceAt(entrance.east, frontDepth)[1] + .10,
+        frontDepth, 3.2, .20, 4.7)
+      box(interior, x, ground + .025, z, parcel.width, .12, parcel.depth)
+      for (const wall of civicWalls(parcel)) {
+        box(civicMaterial, wall.east, foundation + (height + ground - foundation) / 2, wall.south,
+          wall.width, height + ground - foundation, wall.depth)
+      }
+      box(civicMaterial, x, ground + (2.9 + height) / 2, entrance.south, entrance.width, height - 2.9, .24)
+      box(civicMaterial, x, ground + height + 1.65, z, 5.5, 2.2, 5)
       box(roof, x, ground + height + 3, z, 6, 0.5, 5.5)
-      box(windows, x, ground + 1.4, z + front * (parcel.depth / 2 + .06), 2.2, 2.8, 0.12)
+      for (const piece of civicFurniture(parcel)) {
+        box(furniture, piece.east, ground + piece.height / 2, piece.south, piece.width, piece.height, piece.depth)
+      }
+      const sign = new THREE.Mesh(signGeometry, signMaterial)
+      sign.position.set(entrance.east, ground + 3.6, entrance.south + entrance.facing * .14)
+      sign.rotation.y = entrance.facing > 0 ? 0 : Math.PI
+      group.add(sign)
     }
     for (let floor = 0; floor < parcel.floors; floor++) {
       for (const side of [-1, 1]) {
@@ -136,7 +169,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
 
   function dispose() {
     group.clear()
-    for (const asset of [roadGeometry, unitBox, pavement, lot, roof, farm, shop, walls, civicWalls, windows, lampMaterial, lampPoolMap, lampPoolMaterial, lampPoolGeometry]) asset.dispose()
+    for (const asset of [roadGeometry, unitBox, pavement, lot, roof, farm, shop, walls, civicMaterial, interior, furniture, windows, lampMaterial, lampPoolMap, lampPoolMaterial, lampPoolGeometry, signMap, signMaterial, signGeometry]) asset.dispose()
   }
 
   const footprintM = Math.max(...streets.flat().map(([x, z]) => Math.hypot(x, z) + 4),

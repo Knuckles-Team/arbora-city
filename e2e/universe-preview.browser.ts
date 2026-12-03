@@ -43,6 +43,54 @@ test('zooms through system, spherical planet and ground on the same canvas', asy
   expect(errors).toEqual([])
 })
 
+test('walks from a founded settlement street into city hall and restores the pose', async ({ page, context }, info) => {
+  test.setTimeout(45_000)
+  await page.goto('/universe-preview/?seed=42&instance=street-playtest')
+  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  const status = page.getByRole('status')
+  await expect(status).toHaveText(/System/)
+  await zoomByWheel(page, canvas, -420, 4)
+  await expect(status).toHaveText(/Planet/)
+  await page.getByRole('button', { name: 'Survey inland' }).click()
+  await expect(page.getByText('Dry footprint ready')).toBeVisible()
+  await page.getByRole('button', { name: 'Found settlement' }).click()
+  const walk = page.getByRole('button', { name: 'Walk settlement' })
+  await walk.click({ timeout: 12_000 })
+  await expect(canvas).toHaveAttribute('data-walk-location', 'street')
+
+  if (info.project.name === 'touch') {
+    const forward = await page.getByRole('button', { name: 'Move forward' }).boundingBox()
+    expect(forward).not.toBeNull()
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: forward!.x + forward!.width / 2, y: forward!.y + forward!.height / 2 }],
+    })
+    try {
+      await expect(status).toHaveText(/City hall/, { timeout: 15_000 })
+    } finally {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    }
+  } else {
+    await expect(canvas).toBeFocused()
+    await page.keyboard.down('w')
+    try {
+      await expect(status).toHaveText(/City hall/, { timeout: 15_000 })
+    } finally {
+      await page.keyboard.up('w')
+    }
+  }
+  const settlementId = await canvas.getAttribute('data-settlement-id')
+  expect(settlementId).toMatch(/\/planet\/1\/settlement\/0$/)
+  await page.getByRole('button', { name: 'Return to atlas' }).click()
+  await expect(canvas).toHaveAttribute('data-walking', 'false')
+  await page.reload()
+  await expect(canvas).toHaveAttribute('data-settlement-id', settlementId!)
+  await zoomByWheel(page, canvas, -420, 8)
+  await walk.click({ timeout: 12_000 })
+  await expect(canvas).toHaveAttribute('data-walk-location', 'city-hall')
+})
+
 test('pinch changes distance in the same scene', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'touch', 'Uses two touch points in a touch browser context')
   await page.goto('/universe-preview/')

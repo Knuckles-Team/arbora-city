@@ -86,6 +86,10 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 
 Input -> `inputSystem.poll` -> `avatar.send` -> `transition` -> `cameraRig.tweenTo`. The sim worker -> `step` (`src/engine/runtime/step.ts`) -> `walkController.step` -> `moveCapsule`, or `vehicle.step` -> `stepWheeled`, `stepHull`, `stepPlane` or `stepHeli` -> `triggers.test` -> `onTrigger`. The render loop -> `cameraRig.update`. `presenceLoop` -> `source.heartbeat` and `source.presence` -> `applyPresence`.
 
+## Planetary settlement walking
+
+The planetary preview derives local wall colliders and a street-facing civic entrance from the saved settlement layout. The camera approaches the walking pose inside the existing body-fixed scene. Walking samples the same ground height as the streets, preserves metre units, and collides with the rendered wall shapes. Passing through the civic doorway changes the location label and keeps the exterior and interior in one scene. Manual movement, look, and atlas zoom are available through native browser inputs. The saved pose can restore within the same named development instance.
+
 ## Cross-repo seams
 
 - `ARBORA-OPS-R915.1` and `ARBORA-OPS-R915.2` provide the heartbeat that `R008` sends through `CITY-SOURCE-R007`, and the activity fields and `self` mark that `R011` reads through `CITY-SOURCE-R007.1`. Contract: [contracts/presence.md](contracts/presence.md).
