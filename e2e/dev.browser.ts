@@ -9,7 +9,7 @@ import { existsSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
-import { BUNDLED_SCENARIO_IDS } from '../src/embed/scenarioLoader'
+import { BUNDLED_SCENARIO_IDS } from '../src/embed/bundledScenarios'
 import { openCity } from './support/openCity'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -17,16 +17,14 @@ const scenarioFile = (id: string): string => join(ROOT, 'scenarios', `${id}.json
 
 // spec: CITY-PACKAGE-R004.4
 test('open_city_loads_each_bundled_scenario_by_id', async ({ page }) => {
+  // Fifteen page boots on a loaded host.
+  test.setTimeout(420_000)
   // An unknown id fails with SCENARIO_NOT_FOUND and mounts no city.
   await expect(openCity(page, { scenario: 'no-such-scenario' })).rejects.toThrow(/^SCENARIO_NOT_FOUND/)
   expect(await page.locator('#city canvas').count()).toBe(0)
 
-  const missing = BUNDLED_SCENARIO_IDS.filter((id) => !existsSync(scenarioFile(id)))
-  test.skip(
-    missing.length > 0,
-    `the bundled scenarios of CITY-SOURCE-R011.3 are not in scenarios/ yet (missing: ${missing.join(', ')})`,
-  )
   expect(BUNDLED_SCENARIO_IDS).toHaveLength(14)
+  expect(BUNDLED_SCENARIO_IDS.filter((id) => !existsSync(scenarioFile(id)))).toEqual([])
   for (const id of BUNDLED_SCENARIO_IDS) {
     const handle = await openCity(page, { scenario: id })
     expect((await handle.getState()).scenario.id).toBe(id)
@@ -44,14 +42,7 @@ test('dev_server_serves_a_scenario_with_the_debug_view', async ({ page }) => {
   await expect(page.locator('.city-scope')).toHaveAttribute('data-quality', 'low')
   await expect(page.getByText(/Day 1 · 22:\d\d/)).toBeVisible()
 
-  // The rest of the proof needs the outage scenario (CITY-SOURCE-R011.3), the
-  // Debug section (CITY-PERF-R011.6) and record/replay (CITY-RUNTIME-R002.7).
-  const hasDebug = await page.evaluate(() => typeof (window as any).arboraCityHandle?.getDebug === 'function')
-  test.skip(
-    !existsSync(scenarioFile('outage')) || !hasDebug,
-    'planned: needs scenarios/outage.json (CITY-SOURCE-R011.3), the F4 Debug section and getDebug (CITY-PERF-R011.6) and record/replay (CITY-RUNTIME-R002.7)',
-  )
-
+  // The outage scenario (CITY-SOURCE-R011.3), the Debug section (CITY-PERF-R011.6) and record/replay (CITY-RUNTIME-R002.7).
   const handle = await openCity(page, { seed: 7, scenario: 'outage', speed: 4, time: '22:00', quality: 'low', extra: { record: '1' } })
   expect((await handle.getState()).scenario.id).toBe('outage')
   await page.keyboard.press('F4')
