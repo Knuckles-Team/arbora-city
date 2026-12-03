@@ -27,6 +27,8 @@ export default defineConfig({
       entry: {
         'engine/index': resolve('src/engine/index.ts'),
         'source/index': resolve('src/source/index.ts'),
+        'engine/mapping/catalog': resolve('src/engine/mapping/catalog.ts'),
+        'engine/mapping/coverage': resolve('src/engine/mapping/coverage.ts'),
         'bin/fetch-kit': resolve('src/bin/fetch-kit.ts'),
       },
       formats: ['es'],

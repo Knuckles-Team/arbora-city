@@ -36,6 +36,7 @@ describe('package manifest', () => {
       './embed': './dist/embed/arbora-city.js',
       './embed/index.html': './dist/embed/index.html',
       './kit.json': './dist/kit.json',
+      './mapping/coverage.json': './dist/mapping/coverage.json',
     })
   })
 
