@@ -1,5 +1,7 @@
 # CITY-SOURCE — The CitySource contract: Arbora events drive the city
 
+CitySource serves the [optional live projection](../VISION.md#the-city-as-a-window-into-arbora). The local campaign runs from its seed, game clock and save.
+
 Owner: arbora-city. Cross-repo IDs: `ARBORA-FLEET-R084`, `ARBORA-FLEET-R087`, `ARBORA-FLEET-R088`, `ARBORA-FLEET-R090`, `ARBORA-OPS-R915.1`, `ARBORA-OPS-R916.1`, `ARBORA-OPS-R960`, `ARBORA-OPS-R961`.
 Public provenance: this specification. All required detail is below.
 

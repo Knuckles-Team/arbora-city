@@ -1,5 +1,7 @@
 # CITY-KIT — The asset kit: one style, headless build, gates and families
 
+[The asset recipe and landmark briefs](../../docs/vision-reconciliation.md#streets-assets-and-progression) define the initial playing-scale assets. Preserve the existing family identifiers and authoring scripts while adding exterior, entrance and room metadata.
+
 Owner: arbora-city. Cross-repo IDs: `CONN-BLENDER-CONNECTOR-CONTENT-R008` (the review functionality).
 Public provenance: this specification. All required detail is below.
 

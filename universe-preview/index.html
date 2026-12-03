@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arbora City · World preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #070e17; color: #eaf7fa; font: 15px system-ui, sans-serif; color-scheme: dark; }
+    canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+    header, nav { position: fixed; z-index: 1; left: max(16px, env(safe-area-inset-left)); max-width: calc(100% - 32px); }
+    header { top: max(16px, env(safe-area-inset-top)); pointer-events: none; text-shadow: 0 0 12px #070e17; }
+    h1 { font-size: 1.35rem; margin: 0 0 4px; }
+    p { margin: 2px 0; }
+    nav { bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 6px; flex-wrap: wrap; }
+    button { font: inherit; padding: 10px 14px; min-height: 44px; border: 1px solid #546c78; border-radius: 6px; background: #14232e; color: inherit; cursor: pointer; }
+    button[aria-pressed="true"] { background: #acdcd1; color: #102525; border-color: #acdcd1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Arbora City</h1>
+    <p id="status" role="status"></p>
+  </header>
+  <canvas role="img" aria-label="Procedural world preview"></canvas>
+  <nav aria-label="World view">
+    <button data-view="system" aria-pressed="true">System</button>
+    <button data-view="planet" aria-pressed="false">Planet</button>
+    <button data-view="site" aria-pressed="false">Ground site</button>
+  </nav>
+  <script type="module" src="/src/embed/universe-preview.ts"></script>
+</body>
+</html>

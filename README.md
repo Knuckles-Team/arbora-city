@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <strong>Explore the Arbora ecosystem as a living, interactive city.</strong><br>
-  <sub>Procedural island. Agents and connectors. 3D and 2D. Embeddable engine.</sub>
+  <strong>Found a city, live in it as mayor, and build a path to the next world.</strong><br>
+  <sub>A procedural space and city game with an optional living view of the Arbora ecosystem.</sub>
 </p>
 
 <p align="center">
@@ -30,6 +30,11 @@
 [![npm license](https://img.shields.io/npm/l/%40knuckles-team%2Farbora-city)](LICENSE)
 
 </p>
+
+## Game design and world preview
+
+Read the [game vision](specs/VISION.md) and [implementation decisions](docs/vision-reconciliation.md). To try the starter-world prototype, run `pnpm install` and `pnpm exec vite --host 127.0.0.1`, then open `/universe-preview/?seed=42` on the local server. Select System, Planet and Ground site to see one seeded body at three scales. The existing city embed is described below.
+
 
 <p align="center">
   <a href="#overview">Overview</a>.

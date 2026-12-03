@@ -1,0 +1,64 @@
+# CITY-ARCH — Spatial simulation and streaming architecture
+
+The campaign tells one story across atlas inspection, city management, driving, flight and first-person play. Those views query the same entities, clock and save. Renderer memory, resource downloads, generation work and detailed simulation stay bounded when the world grows.
+
+The [game vision](../VISION.md) defines the experience, and the [release profiles](../../docs/vision-reconciliation.md#release-gates) define measurable performance. CITY-MULTISCALE owns transitions, CITY-COSMOS owns the astronomical catalog, CITY-PLANET owns terrain and CITY-RUNTIME owns the clock and persistence.
+
+## State contracts
+
+| Record | Principal fields | Authority |
+| --- | --- | --- |
+| World recipe | Save ID, unsigned seed, recipe version, content manifest revision | Campaign creation and explicit migration |
+| System and body | IDs, parent frame ID, physical size, mass, orbital elements, phase epoch, recipe and surface parameters | Versioned world generator |
+| Entity attachment | Entity ID, parent frame, local pose, linear and angular velocity, attachment socket | Fixed-step local simulation |
+| Site | Body ID, stable site ID, fixed anchor, local basis, settlement boundary, terrain recipe | Planet and settlement domains |
+| Settlement summary | Last processed tick, inventory and accounts, household and job totals, scheduled departures and arrivals, deterministic spawn counters | City and colony simulation |
+| Live form | Platform fact ID, mapping role, observed time, provenance, access state | Host-provided CitySource projection |
+
+Identifiers depend on parent ID, child type and stable index. Separate random streams keep one recipe's choices independent from generation order in another. Persist identities for commissioned entities, edits and scheduled events. Reconstruct compatible generated state from the recipe. Geometry, caches and particle state can be rebuilt.
+
+Use fixed binary encodings or explicit numeric quantization for serialized records that must replay identically on different platforms. Render-only detail can use local graphics capabilities. Upgrade recipe and save schema versions separately, with fixtures covering supported previous versions.
+
+## Frames and movement
+
+1. Represent large-scale position as an address of a system and frame plus coordinates within it. Subtract nearby origins at the lowest common ancestral frame. Never project galactic coordinates directly into float32 vertex data.
+2. Represent body positions with double-precision metres in inertial and rotating reference frames. Orbits read the shared tick and the body's orbital epoch. The frame transform supplies rotation and derivatives where velocity is needed.
+3. Anchor a right-handed local tangent frame at each active site. Physics and collision work in a bounded local frame with metres and seconds. Time and unit conversions take place at the frame boundary.
+4. Attach seats, doors and objects to an explicit moving vessel or vehicle frame. On boarding, assign a parent and local pose. On dismount, compute position and velocity at the attachment point, including the parent's angular velocity. Place the player only after clearance and destination data are verified.
+5. Rebase an active local frame at a tick boundary when an active pose crosses the precision threshold. Update contacts, active objects, camera and spatial indices as one operation. Keep physical positions and IDs unchanged and reset interpolation history to the equivalent poses.
+
+A reference fixture uses an Earth-sized body, an anchor near the antimeridian and centimetre offsets. Check forward/inverse transforms. Later fixtures cover poles, acceleration through a vehicle handoff, clock discontinuity after sleep and two bodies in the same system.
+
+## Transition protocol
+
+| State | Entry and behavior |
+| --- | --- |
+| Active | The current frame owns input, contacts and local actors. |
+| Preparing | A view or travel request resolves an address, reserves destination budgets and requests a coarse visual plus destination collision. The current frame still owns input. New requests supersede queued preparation identified by an earlier request ID. |
+| Ready | Validate recipe version, frame transform, body ID and all arrival clearance data. At a tick boundary, switch actor ownership exactly once and update the camera from the transformed pose. |
+| Degraded | Display a reachable waiting or safe-view state when the destination is incomplete. Keep the last valid actor frame and explain what the player can do. |
+| Active after commit | Compact source state, run a short grace period for crossfade or return travel, then release source resources no longer referenced. |
+
+Atlas inspection can enter the visual states without changing the avatar's frame. An interrupted landing preserves one actor record. Recover from a missing tile, cancellation, resume from background, or a graphics context reset using the current authoritative frame. A renderer restart rebuilds from simulation state.
+
+## Streaming and simulation work
+
+- A camera request prioritizes nearby collision, coarse destination context, then nearby visible assets. Generation workers return typed arrays and descriptors with request ID, recipe, tile address and LOD. Discard work whose demand or version has expired. Bound queue length, in-flight tasks, bytes and per-frame main-thread uploads.
+- Refine cube-sphere tiles with screen-space error, hysteresis and edge stitching. Query the same height field for terrain, collision and road constraints. Decorations may arrive later. A coarser valid mesh stays visible until its replacement is prepared.
+- Start with 60 Hz fixed-step local physics, a 10 Hz city update budget and analytic orbital queries. Ledger and shipment events become due by simulation time rather than render time. Limit catch-up work per frame and advance remote areas with scheduled events and aggregate flows. These frequencies are tuning defaults.
+- Persist a capsule for demoted actors with identity, stable inventory, current activity and enough state to reconstruct arrival or location. Run local pathfinding only near occupied areas. Summaries keep inflow, outflow, reservations and consumption balanced.
+- Maintain one renderer on the base profile. Change scene content and camera as a view changes. Use instancing, shared materials, baked or cheap lights, compressed textures and pooled render targets. Reduce scene or effect complexity before exceeding memory and time budgets.
+- The first campaign operates locally. An optional persistence service stores versioned save snapshots and incremental events. For later co-op, authority lives with the session host. Add other regions or players only after measuring active simulation cost under the declared server workload.
+
+## Acceptance scenarios
+
+| Scenario | Pass condition |
+| --- | --- |
+| Atlas to ground | Follow the same body ID from atlas to globe and a ground patch. Distance markers in the patch use metres. Initial browser and numerical tests exercise this subset. |
+| Orbit to doorstep | Start from a saved position in orbit. Approach a marked district, land, walk through city hall's public entrance and restart from the save. Compare the body, site, building and avatar IDs at every step. |
+| Moving interior | Walk through a turning ship's corridor, sit, stand and exit at a named berth. Check continuity of pose, inherited velocity, stable collision and one owner for the character. |
+| Interrupted approach | Delay the critical collision tile, cancel one request and resume after a context restore. The actor has one active contact scene and consistent save state throughout. |
+| City aggregation | Run one day with a colony active and repeat with it demoted. Match the ledger totals, cargo destinations and due event order within the declared simulation precision. |
+| Device and server soak | Complete the reference route on the target phones and the declared workload on a 4 GiB server. Report elapsed time, frame times, resident memory, asset churn and transitions. |
+
+The scaffold proves seed identity and body-to-site coordinates. Continuous flight and device capacity are later acceptance gates. The [earlier architecture prototype](https://github.com/Knuckles-Team/arbora-city/blob/2375063d35d543790a24d42bfc495c03940e1aec/specs/arch/spec.md) records experiments for evaluating individual techniques.
