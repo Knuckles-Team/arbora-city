@@ -48,4 +48,5 @@ export const PARITY: readonly ParityEntry[] = [
   { action: 'send-dialogue', kind: 'work', gap: 'CITY-WORLD-R022', handle: 'sendDialogue' },
   { action: 'close-dialogue', kind: 'view', handle: 'closeDialogue' },
   { action: 'set-clock', kind: 'view', handle: 'setClock' },
+  { action: 'export-bug-report', kind: 'view', handle: 'exportBugReport' },
 ]

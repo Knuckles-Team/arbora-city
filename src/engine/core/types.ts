@@ -634,3 +634,41 @@ export interface NpcDialogueManager {
   /** Whether a dialogue session is currently active. */
   isOpen(): boolean
 }
+
+// spec: CITY-PERF-R011.6
+/** One applied event as the Debug section lists it: attribute keys only, never values. */
+export interface DebugEvent {
+  seq: number
+  kind: string
+  state: string | null
+  role: string | null
+  /** Milliseconds of simulation time since the run started. */
+  at: number
+  attrKeys: string[]
+}
+
+/** The mapping of the selected entity. */
+export interface DebugSelection {
+  id: string
+  kind: string
+  classIri: string | null
+  roleKey: string | null
+  formId: string | null
+  catalogKey: string | null
+  provenance: 'demo' | 'live'
+  driverStreams: string[]
+}
+
+/** What the Debug section shows, and what `CityHandle.getDebug()` returns. */
+export interface DebugSample {
+  frameP50Ms: number
+  drawCalls: number
+  triangles: number
+  /** Simulation ticks per second over the last 5 s. */
+  tickRate: number
+  /** Milliseconds between a step's state and the frame that renders it, over the last 120 frames. */
+  workerLag: { p50: number; p95: number }
+  /** The last 20 applied events, newest first. */
+  eventLog: DebugEvent[]
+  selection: DebugSelection | null
+}

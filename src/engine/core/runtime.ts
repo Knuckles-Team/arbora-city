@@ -11,7 +11,8 @@ import type { CityAction } from './actions'
 import { pinsInFlight, readAssetJson, registerLazyPin, setAssetsBase, verifyPin } from './assets'
 import { AUDIO_OVERVIEW_HEIGHT, createAudioEngine } from './audio'
 import { setCatalog } from './catalog'
-import { FLEET_SNAPSHOT, fleetToConnectors } from './ecosystem'
+import { FLEET_SNAPSHOT } from './ecosystem'
+import { applyEvent, burningBuildingIds, type SourceEvent } from './effects'
 import { bus, makeEvent, setMode, setTimeSource } from './events'
 import { installCityFidelity, type CityFidelityHandle } from './fidelity'
 import { derivedRoadGraph, nextDocument, validateEdit, type LayoutOverride } from './layoutEdit'
@@ -20,26 +21,31 @@ import { init2D, supportsWebGL } from './render2d'
 import { init3D } from './render3d'
 import { replayRun } from './replay'
 import { createShell, type CityShell } from './shell'
+import { eventTail, LAG_FRAMES, NumberRing, percentile, tickRate } from './perf'
 import {
   AGENT_STATES,
   advanceSubSteps,
   applyLayoutEdit,
   dispatchTask,
-  initSim,
   onboardConnector,
   resetSim,
   setActivity as setSimActivity,
   SIM_SUBSTEP_GAME_S,
   SIM_SUBSTEPS_PER_FRAME_MAX,
-  tickSim,
   world,
   type RecordedAction,
 } from './sim'
-import type { CityActions, CityRenderDiagnostics, CityRenderer, SelectionHit } from './types'
+import type { CityActions, CityRenderDiagnostics, CityRenderer, DebugSample, DebugSelection, SelectionHit } from './types'
 import { initUI, type CityUi } from './ui'
 import { createNpcDialogueManager } from './npcDialogue'
 import { answerQuery, type CityQuery, type QueryManager } from './queries'
 import { readContext, type ContextBuilding, type ContextCharacter, type ContextEvent } from './readContext'
+import { loadCatalog } from '../mapping/catalog'
+import { roleFor, type RoleResult } from '../mapping/roles'
+import { exportBugReport } from '../runtime/bugReport'
+import { InputLog, INPUT_LOG_RECORD_ENTRIES, type SimInput } from '../runtime/inputLog'
+import { bootWorld, createSimTicker, DIGEST_EVERY_TICKS, type DigestRecord, type SimTicker } from '../runtime/replay'
+import { stateDigest } from '../runtime/digest'
 import { assetsLockSchema, catalogSchema } from '../../source/schemas'
 import type { DebugResult } from '../control/debugCommands'
 import type { ActionDescriptor } from '../control/descriptors'
@@ -67,6 +73,10 @@ export interface MountOptions {
   speed?: number
   /** The local sandbox: enables the sandbox-only debug commands (CITY-CONTROL-R004.4). */
   sandbox?: boolean
+  /** `record=1`: keep the whole run in the input log for the bug report (CITY-RUNTIME-R002.7). */
+  record?: boolean
+  /** `hud=debug`: open the Debug section at mount (CITY-PERF-R011.6). */
+  debugView?: boolean
 }
 
 /** What the host can read about the city at any time. */
@@ -92,6 +102,12 @@ export interface CitySnapshot {
   buildings: ContextBuilding[]
   /** The last 20 events of the bus (CITY-PACKAGE-R011). */
   recentEvents: ContextEvent[]
+  /** The scenario player's state, or null without a scenario (CITY-SOURCE-R011.2). */
+  scenarioState: string | null
+  /** Simulation ticks since the run started (CITY-RUNTIME-R002.2). */
+  tick: number
+  /** The buildings an alert has set on fire, sorted (CITY-MAPPING-R002.10). */
+  burningBuildingIds: string[]
 }
 
 /** One measurement of the renderer. */
@@ -133,6 +149,8 @@ export interface CityHandle {
   /** A call that returns a value: nearby NPCs or one NPC's reply (CITY-PACKAGE-R012). */
   query(q: CityQuery): Promise<unknown>
   getPerf(): PerfSample
+  /** What the Debug section shows (CITY-PERF-R011.6). */
+  getDebug(): DebugSample
   on<E extends keyof HandleEvents>(event: E, listener: (payload: HandleEvents[E]) => void): () => void
   dispose(): void
 }
@@ -153,6 +171,7 @@ export const HANDLE_METHODS = [
   'getState',
   'query',
   'getPerf',
+  'getDebug',
   'on',
   'dispose',
 ] as const satisfies readonly (keyof CityHandle)[]
@@ -274,6 +293,42 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   let lastStateEmit = 0
   const actionKey = (a: RecordedAction): string => `${a.kind}:${a.ts}:${a.target ?? ''}`
 
+  // spec: CITY-RUNTIME-R002.2, CITY-RUNTIME-R002.5 -- the tick, the input log and the digests of this run.
+  const record = options.record ?? false
+  const inputLog = record ? new InputLog({ maxEntries: INPUT_LOG_RECORD_ENTRIES, maxTicks: Infinity }) : new InputLog()
+  const digests: DigestRecord[] = []
+  let ticker: SimTicker | null = null
+  let bootStart: { timeOfDayS: number; speed: number; layout: LayoutOverride | null } = { timeOfDayS: 0, speed, layout: null }
+  const logInput = (action: SimInput): void => {
+    if (ticker) inputLog.append({ tick: ticker.tick + 1, kind: 'input', payload: { substep: ticker.substeps, action } })
+  }
+  const logSpeed = (value: number): void => {
+    if (ticker) inputLog.append({ tick: ticker.tick + 1, kind: 'clock', payload: { substep: ticker.substeps, speed: value } })
+  }
+  // spec: CITY-PERF-R011.6 -- the rings the Debug section reads.
+  const frameRing = new NumberRing(LAG_FRAMES)
+  const lagRing = new NumberRing(LAG_FRAMES)
+  const tickRing = new NumberRing(512)
+  const applied: SourceEvent[] = []
+  let roles = new Map<string, { result: RoleResult; classIri: string | null }>()
+  const onTick = (tick: number): void => {
+    tickRing.push(performance.now())
+    // spec: CITY-SOURCE-R011.2 -- the steps due at this tick enter as one logged batch.
+    const fired = source.player?.advance(tick) ?? []
+    if (fired.length > 0 && ticker) {
+      inputLog.append({ tick, kind: 'events', payload: { substep: ticker.substeps, events: fired } })
+      for (const event of fired) {
+        applyEvent(event)
+        applied.push(event)
+      }
+      if (applied.length > 64) applied.splice(0, applied.length - 64)
+    }
+    if (tick % DIGEST_EVERY_TICKS === 0) {
+      digests.push({ tick, digest: stateDigest() })
+      if (!record && digests.length > 60) digests.shift()
+    }
+  }
+
   const audio = createAudioEngine(() => (typeof AudioContext === 'undefined' ? null : new AudioContext()))
   const unsubscribeCues = bus.subscribe((e) => {
     eventCursor++
@@ -297,6 +352,9 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     scenario: source.scenario ? { id: source.scenario.id, title: source.scenario.title } : null,
     // spec: CITY-PACKAGE-R011
     ...readContext(world.characters, world.buildings, bus.recent()),
+    scenarioState: source.player?.state() ?? null,
+    tick: ticker?.tick ?? 0,
+    burningBuildingIds: burningBuildingIds((id) => Object.hasOwn(world.buildings, id)),
   })
   const emitState = (): void => {
     emit('state', snapshot())
@@ -430,8 +488,12 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   }
 
   const actions: CityActions = {
-    dispatch: () => dispatchTask(),
+    dispatch: () => {
+      logInput({ type: 'dispatch' })
+      dispatchTask()
+    },
     onboard: (id) => {
+      logInput({ type: 'onboard', connectorId: id })
       onboardConnector(id)
     },
     focus: (x, z) => renderer?.focus(x, z),
@@ -442,10 +504,16 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     },
     speed: (v) => {
       if (!SPEEDS.includes(v as (typeof SPEEDS)[number])) return
+      if (v !== speed) logSpeed(v)
       speed = v
+      // The scenario player pauses and resumes with the clock (CITY-SOURCE-R011.2).
+      const player = source.player
+      if (player && v === 0 && player.state() === 'Playing') player.pause()
+      else if (player && v > 0 && player.state() === 'Paused') player.resume()
       syncSpeedButtons()
     },
     setActivity: (mode) => {
+      logInput({ type: 'setActivity', mode })
       setSimActivity(mode)
       ui?.refresh()
     },
@@ -533,7 +601,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     },
     paused: () => speed === 0,
     stepSim: () => {
-      if (world.initialized) tickSim(SIM_SUBSTEP_GAME_S, SIM_SUBSTEP_GAME_S / world.timeScale, SIM_SUBSTEP_GAME_S / world.timeScale)
+      if (world.initialized) ticker?.substep(1)
     },
     diagnostics: () => {
       const avgFps = renderer?.diagnostics?.().avgFps ?? 0
@@ -560,6 +628,76 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   // The toggle stays in the control bar for the life of the mount.
   const controlBar = shell.root.querySelector('.city-controls') ?? shell.root
   controlBar.append(controlToggle)
+
+  // spec: CITY-PERF-R011.6 -- the sample the Debug section shows and `getDebug` returns.
+  function selectionMapping(): DebugSelection | null {
+    if (!selection) return null
+    const provenance = source.kind === 'arbora' ? 'live' : 'demo'
+    if (selection.kind !== 'building') {
+      return { id: selection.id, kind: selection.kind, classIri: null, roleKey: null, formId: null, catalogKey: null, provenance, driverStreams: [] }
+    }
+    const mapped = roles.get(selection.id)
+    const role = mapped?.result.role ?? null
+    const streams = new Set<string>()
+    for (const event of applied) if (event.subject?.server === selection.id) streams.add(event.stream)
+    return {
+      id: selection.id,
+      kind: 'building',
+      classIri: mapped?.classIri ?? null,
+      roleKey: role?.key ?? null,
+      formId: role?.form ?? null,
+      catalogKey: role ? `roles.${role.key}` : null,
+      provenance,
+      driverStreams: [...streams].sort(),
+    }
+  }
+  function debugSample(): DebugSample {
+    const diag = renderer?.diagnostics?.() ?? EMPTY_PERF
+    const lags = lagRing.values()
+    return {
+      frameP50Ms: percentile(frameRing.values(), 50),
+      drawCalls: diag.drawCalls,
+      triangles: diag.triangles,
+      tickRate: tickRate(tickRing.values(), performance.now()),
+      workerLag: { p50: percentile(lags, 50), p95: percentile(lags, 95) },
+      eventLog: eventTail(applied),
+      selection: selectionMapping(),
+    }
+  }
+
+  // spec: CITY-RUNTIME-R002.4 -- `Export report` downloads the bundle of this run.
+  function downloadReport(): void {
+    const diag = renderer?.diagnostics?.() ?? EMPTY_PERF
+    const tick = ticker?.tick ?? 0
+    const { filename, bundle } = exportBugReport(
+      {
+        seed,
+        mode: source.kind === 'arbora' ? 'live' : 'demo',
+        backend: view === '3d' ? 'webgl' : '2d',
+        tier: diag.tier,
+        start: bootStart,
+        inputLog: inputLog.entries(),
+        digests,
+        perf: { ...diag, view },
+      },
+      tick,
+    )
+    const url = URL.createObjectURL(new Blob([JSON.stringify(bundle)], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    link.style.display = 'none'
+    shell.root.append(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
+  const exportButton = document.createElement('button')
+  exportButton.type = 'button'
+  exportButton.className = 'btn ghost city-export-report'
+  exportButton.textContent = 'Export report'
+  exportButton.addEventListener('click', downloadReport)
+  controlBar.append(exportButton)
   const isTyping = (e: KeyboardEvent): boolean => {
     const target = e.target as HTMLElement | null
     return target !== null && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')
@@ -597,10 +735,20 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     setMode(source.kind === 'arbora' ? 'live' : 'simulated')
     await verifyAssets()
     if (disposed) return
-    initSim(fleetToConnectors(fleet))
-    // spec: CITY-PACKAGE-R004.3 -- the start time of day is set before the first tick.
-    if (options.startTime !== undefined) world.clock = options.startTime
-    if (layoutDoc) applyLayoutEdit(layoutDoc)
+    // spec: CITY-RUNTIME-R002.2 -- the run boots from the seed, the fleet, the start time and the layout,
+    // the same way `replay` boots; the start time of day is set before the first tick (CITY-PACKAGE-R004.3).
+    const timeOfDayS = options.startTime ?? 9 * 3600
+    bootWorld(seed, layoutDoc, { timeOfDayS, fleet })
+    bootStart = { timeOfDayS, speed, layout: layoutDoc }
+    ticker = createSimTicker(onTick)
+    try {
+      const catalog = loadCatalog()
+      const entries = source.classes ? await source.classes() : []
+      roles = new Map(entries.map((entry) => [entry.server, { result: roleFor(entry, catalog), classIri: entry.classes[0] ?? null }]))
+    } catch {
+      roles = new Map()
+    }
+    if (disposed) return
 
     view = supportsWebGL() ? '3d' : '2d'
     if (view === '3d') {
@@ -631,7 +779,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         viewport: () => ({ width: holder.clientWidth, height: holder.clientHeight }),
       })
     }
-    ui = initUI(world, renderer, surface.interfaceActions, els)
+    ui = initUI(world, renderer, surface.interfaceActions, els, { debug: debugSample, debugOpen: options.debugView ?? false, hudRoot: shell.root })
     syncSpeedButtons()
     syncViewButtons()
     observer = new ResizeObserver(() => {
@@ -649,7 +797,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         audioClock = 0
         audio.update(renderer?.fidelity?.camera.position.y ?? AUDIO_OVERVIEW_HEIGHT, false)
       }
-      if (speed > 0) {
+      let steppedAt = -1
+      if (speed > 0 && ticker) {
         const { run, pending } = advanceSubSteps(
           simAccum,
           dt * world.timeScale * speed,
@@ -657,15 +806,12 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
           SIM_SUBSTEPS_PER_FRAME_MAX,
         )
         simAccum = pending
-        for (let i = 0; i < run; i++) {
-          tickSim(
-            SIM_SUBSTEP_GAME_S,
-            SIM_SUBSTEP_GAME_S / world.timeScale,
-            SIM_SUBSTEP_GAME_S / (world.timeScale * speed),
-          )
-        }
+        for (let i = 0; i < run; i++) ticker.substep(speed)
+        if (run > 0) steppedAt = performance.now()
       }
       renderer?.render(dt)
+      frameRing.push(dt * 1000)
+      if (steppedAt >= 0) lagRing.push(performance.now() - steppedAt)
       ui?.tick(dt)
       const canEnter = selection?.kind === 'building' ? world.buildings[selection.id].rooms.length > 0 : false
       shell.enterButton.style.display = canEnter || world.cameraMode === 'enterable' ? '' : 'none'
@@ -717,6 +863,11 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         )
         return
       }
+      // spec: CITY-RUNTIME-R002.4
+      if (action.type === 'exportBugReport') {
+        downloadReport()
+        return
+      }
       // spec: CITY-PACKAGE-R004.3
       if (action.type === 'setClock') {
         if (action.action === 'pause') {
@@ -756,6 +907,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     getState: snapshot,
     query: (q: CityQuery) => answerQuery(dialogue() as QueryManager | null, q),
     getPerf: () => ({ ...(renderer?.diagnostics?.() ?? EMPTY_PERF), view }),
+    getDebug: debugSample,
     on(event, listener) {
       const set = listeners[event] as Set<typeof listener>
       set.add(listener)
