@@ -107,6 +107,7 @@ A developer new to the stack runs one command to play the game on a local Arbora
 - **FR-015**: A row picker lists the rows ready to build in milestone order, and a check keeps the row graph free of dangling dependencies and cycles. Rows: `CITY-PACKAGE-R008`.
 - **FR-016**: One command launches the game on a local micro Arbora or the live Arbora through a dev host that keeps credentials server-side, and agents drive the running game through a play command and dev model-context tools. Rows: `CITY-PACKAGE-R009.1`, `CITY-PACKAGE-R009.2`, `CITY-PACKAGE-R009.3`, `CITY-PACKAGE-R009.4`, `CITY-PACKAGE-R009.5`.
 - **FR-017**: Repository skills teach each part of the game and stay gradeable. Rows: `CITY-PACKAGE-R010`.
+- **FR-018**: The handle gives a host the read context and the value queries its tools need. Rows: `CITY-PACKAGE-R011`, `CITY-PACKAGE-R012`.
 
 ## Success Criteria
 

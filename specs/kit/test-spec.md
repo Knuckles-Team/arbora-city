@@ -31,6 +31,9 @@ Governing spec: [spec.md](spec.md).
 | T-025 | `CITY-KIT-R016` | Unit | The built kit. | `tests/kit/catalog.test.ts::catalog_and_lock_agree_with_the_files`: every catalog file exists with the locked digest and size; no file is unlisted. |  |
 | T-026 | `CITY-KIT-R017` | Unit | The world of `CITY_WORLD_SEED` and one shore fixture footprint. | `tests/engine/worldgen/seating.test.ts::buildings_are_dry_on_the_rendered_ground_and_seated_on_plinths`: the placement height equals the rendered mesh; the shore fixture fails the dry check; every building is dry at every corner and sits on a plinth from `lowY - 0.1` m to `highY + 0.15` m. |  |
 | T-027 | `CITY-KIT-R018` | Unit | The sources file (planned), a local fixture server and the tracked file list. | `tests/kit/sources.test.ts::sources_are_pinned_fetched_and_never_tracked`: the file parses; the fetcher writes once and skips the second run; a changed byte refuses `SOURCE_DIGEST_MISMATCH`; no tracked file has a mesh or `.blend` extension. |  |
+| T-028 | `CITY-KIT-R019` | Integration | The tracked manifest and a temporary copy with one changed hash. | `tests/kit/sceneAssets.test.ts::check_passes_on_the_tracked_manifest_and_names_a_changed_hash`: `--check` exits 0 on the tracked manifest; the copy exits 1 naming the changed entry; `--write-hashes` restores it. |  |
+| T-029 | `CITY-KIT-R020` | Unit | An empty kit directory with and without `CITY_KIT_REQUIRED=1`. | `tests/kit/kitGate.test.ts::a_required_missing_kit_fails_and_data_cases_run_without_a_kit`: the required import throws `KIT_MISSING`; otherwise `kitBuilt` is false; the data cases are not gated. |  |
+| T-030 | `CITY-KIT-R021` | Unit | `.github/workflows/ci.yml`. | `tests/package/ci.test.ts::kit_suites_job_builds_the_kit_and_requires_it`: the job builds the kit before vitest, requires it, and lists every kit suite. |  |
 
 ## Negative and boundary cases
 

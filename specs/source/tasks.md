@@ -30,3 +30,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T024 [US3] CITY-SOURCE-R011.3 Implement and bind the test for The bundled scenarios cover every event kind and state the mapping names.
 - [ ] T025 [US3] CITY-SOURCE-R011.4 Implement and bind the test for Wiring: the build ships the scenarios and their schema.
 - [ ] T026 [US3] CITY-SOURCE-R011.5 Implement and bind the test for Hot-path proof: every bundled scenario plays in the browser and shows its forms.
+- [ ] T027 [US1] CITY-SOURCE-R012 Implement and bind the test for Engine modules reach Arbora only through the injected source.

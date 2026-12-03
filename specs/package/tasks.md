@@ -48,3 +48,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T042 [US7] CITY-PACKAGE-R009.4 Implement and bind the test for Agents drive a running game through one play command.
 - [ ] T043 [US7] CITY-PACKAGE-R009.5 Implement and bind the test for The dev page offers the play verbs as browser model-context tools.
 - [ ] T044 [US7] CITY-PACKAGE-R010 Implement and bind the test for Repository skills teach each part of the game, and a test keeps them gradeable.
+- [ ] T045 [US1] CITY-PACKAGE-R011 Implement and bind the test for The handle snapshot carries the read context a host tool needs.
+- [ ] T046 [US1] CITY-PACKAGE-R012 Implement and bind the test for The handle answers queries that return values.

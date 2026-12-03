@@ -30,6 +30,7 @@ Governing spec: [spec.md](spec.md).
 | T-024 | `CITY-SOURCE-R011.3` | Unit | The 14 files and the coverage manifest of `CITY-MAPPING-R004.1`. | `tests/source/scenarios.test.ts::bundled_scenarios_cover_every_kind_and_state`: each file parses and its `id` equals its name; the union of steps covers every stream kind of the coverage manifest and every state listed in the row; removing one step removes the cover and fails the test. |  |
 | T-025 | `CITY-SOURCE-R011.4` | Integration | A clean `pnpm run build`. | `tests/package/buildData.test.ts::build_ships_every_scenario_and_a_schema_that_accepts_them`: `dist/scenarios/` holds 14 files and the schema; the schema accepts each file and rejects a file with an unknown key; no schema file is tracked. |  |
 | T-026 | `CITY-SOURCE-R011.5` | Browser | The dev server, 14 runs at speed 4 on both renderer backend projects. | `e2e/scenarios.browser.ts::every_bundled_scenario_plays_and_shows_its_forms`: all 14 scenarios finish; each named effect is present in the scene state at its step and gone at its end step; the badge reads `DEMO` throughout. |  |
+| T-027 | `CITY-SOURCE-R012` | Unit | A recording source with `fleet` and `saveEdits`, a recording presence port, and a scan of `src/engine/`. | `tests/engine/sourceSeams.test.ts::mirror_layout_and_presence_go_through_the_source_and_name_no_url`: the mirror reads `fleet` and emits the new connector; publish calls `saveEdits`; the heartbeat has the six flat keys; no engine file names `/api/`. |  |
 
 ## Negative and boundary cases
 

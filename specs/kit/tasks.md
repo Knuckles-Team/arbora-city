@@ -31,3 +31,6 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T025 [US3] CITY-KIT-R015 Implement and bind the test for The kit skill routes review through Arbora.
 - [ ] T026 [US1] CITY-KIT-R017 Implement and bind the test for Buildings stand on dry ground, seated at the lowest corner on a plinth.
 - [ ] T027 [US1] CITY-KIT-R018 Implement and bind the test for Imported source files are pinned by digest and fetched at build, never committed.
+- [ ] T028 [US2] CITY-KIT-R019 Implement and bind the test for The scene generators' manifest is tracked, and one runner verifies it.
+- [ ] T029 [US2] CITY-KIT-R020 Implement and bind the test for A kit suite never skips where the kit is required, and data cases need no kit.
+- [ ] T030 [US2] CITY-KIT-R021 Implement and bind the test for CI builds the kit and runs every kit suite against it.

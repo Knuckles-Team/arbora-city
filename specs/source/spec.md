@@ -72,6 +72,7 @@ A signed-in operator walks the city and saves layout edits. Their presence and e
 - **FR-010**: The heartbeat carries the avatar's activity and the snapshot marks the caller. Rows: `CITY-SOURCE-R007.1`.
 - **FR-011**: The source reads tools, approvals and proposals and writes tool calls and decisions, each under a requested plan. Rows: `CITY-SOURCE-R010.1`, `CITY-SOURCE-R010.2`, `CITY-SOURCE-R010.3`, `CITY-SOURCE-R010.4`, `CITY-SOURCE-R010.5`, `CITY-SOURCE-R010.6`.
 - **FR-012**: A scenario script drives the demo source with timed events, and the bundled set covers every event kind and state. Rows: `CITY-SOURCE-R011.1`, `CITY-SOURCE-R011.2`, `CITY-SOURCE-R011.3`, `CITY-SOURCE-R011.4`, `CITY-SOURCE-R011.5`.
+- **FR-013**: Engine modules that read or write Arbora take the injected source, never a request function or a URL. Rows: `CITY-SOURCE-R012`.
 
 ## Success Criteria
 

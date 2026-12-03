@@ -36,6 +36,7 @@ Governing spec: [spec.md](spec.md).
 | T-030 | `CITY-CONTROL-R005.3` | Unit | A matched phrase, an unmatched phrase and a phrase mapped to a tool run. (planned test) | `tests/engine/control/voiceInput.test.ts::match_runs_caption_and_writes_stay_confirmed`: the first runs its command and shows a 3 s caption; the second shows `Not understood`; the third opens the dialog and sends no execute call. |  |
 | T-031 | `CITY-CONTROL-R005.4` | Unit | A mount with a stub speech service and one rebind of the key. (planned test) | `tests/engine/control/wiring.test.ts::voice_is_created_only_with_speech_and_is_rebindable`: the voice input exists; the rebound key starts it. |  |
 | T-032 | `CITY-CONTROL-R005.5` | Browser | The embed page with a stub speech service; one companion. (planned test) | `e2e/control.browser.ts::a_spoken_phrase_runs_a_player_command`: the companion follows after the first phrase and stops after the second; both captions show. |  |
+| T-033 | `CITY-CONTROL-R006` | Unit | `PARITY`, `CITY_ACTION_TYPES`, `HANDLE_METHODS`, `DEV_TOOLS` and `describeActions()`. | `tests/engine/control/parity.test.ts::every_host_capability_reaches_the_handle_and_every_tool_names_a_method`: the four sets agree. |  |
 
 ## Negative and boundary cases
 

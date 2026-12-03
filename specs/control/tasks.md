@@ -36,3 +36,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T030 [US1] CITY-CONTROL-R005.4 Implement and bind the test for Wiring: the runtime offers voice when the host supplies speech.
 - [ ] T031 [US1] CITY-CONTROL-R005.5 Implement and bind the test for Hot-path proof: a spoken phrase runs a player command.
 - [ ] T032 [US1] CITY-CONTROL-R005 Prove the rollup through its child rows: Voice commands issue the same player commands (rollup).
+- [ ] T033 [US1] CITY-CONTROL-R006 Implement and bind the test for Every host capability reaches the handle, and every host tool names a handle method.
