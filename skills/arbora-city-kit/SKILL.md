@@ -130,7 +130,10 @@ blender-connector) drives several creative apps. Its skills, by name:
 A craft output is a **source** for a family, never a kit file. It enters the kit only through a
 stage module and the same build, so every rule above still applies:
 
-1. **Export** the mesh as GLB, STL or OBJ, or the texture as PNG, from the craft app.
+1. **Export** the mesh as GLB, STL or OBJ, or the texture as PNG, from the craft app. Upload it to
+   the `kit-sources` release and list it with its digest in `kit/sources.json`; the build fetches
+   it into `build/sources/` and the stage module reads it with `source_path(id)`. Never commit it
+   ([CITY-KIT-R018](../../specs/kit/requirements.md)).
 2. **Import it inside the stage module's `build`** with Blender's importer, never by copying a GLB
    into the kit (provenance refuses outside GLBs, [CITY-KIT-R007](../../specs/kit/requirements.md)).
 3. **Normalise**: scale to metres (SolidCraft millimetres times 0.001), Z up in Blender, pivot at
@@ -191,8 +194,6 @@ Adding a third variant of a fast-food building:
 ## Stop and ask when
 
 - A family cannot meet its budget without losing its shape.
-- No row says where a craft-suite source file is stored and pinned. Ask before committing any
-  imported source, and never commit the exported GLB.
 - The blender-connector answers `CONNECTOR_UNAVAILABLE` or `SCOPE_REQUIRED`: review stops, nothing
   is written.
 - A golden render changed and you did not mean it to.

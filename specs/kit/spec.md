@@ -56,6 +56,7 @@ A person checks a family by eye through the platform, never through a direct soc
 - **FR-004**: Compression, validation and golden renders gate every GLB. Rows: `CITY-KIT-R010`, `CITY-KIT-R011`, `CITY-KIT-R012`.
 - **FR-005**: Interactive review goes through Arbora only. Rows: `CITY-KIT-R013`, `CITY-KIT-R015`.
 - **FR-006**: The catalogue covers every family and the engine reads its catalog. Rows: `CITY-KIT-R014`, `CITY-KIT-R016`.
+- **FR-007**: Sources made outside the build are pinned by digest, fetched at build and never committed. Rows: `CITY-KIT-R018`.
 
 ## Success Criteria
 
