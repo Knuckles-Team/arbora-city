@@ -1,0 +1,7 @@
+{
+  "UNKNOWN_ACTION": "There is no such action here.",
+  "BAD_ARGUMENT": "The action's arguments are not valid.",
+  "PREREQUISITE_UNMET": "The action is not available yet.",
+  "INPUT_OWNED": "The person has taken control.",
+  "DUPLICATE_REQUEST": "This request id was already used for another action."
+}
