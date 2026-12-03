@@ -33,6 +33,35 @@ export type CityAction =
   // spec: CITY-PACKAGE-R004.3
   | { type: 'setClock'; action: 'pause' | 'resume' | 'speed'; speed?: number }
 
+// spec: CITY-CONTROL-R006
+/** Every `CityAction` type, checked exhaustive by the type checker. */
+export const CITY_ACTION_TYPES = [
+  'dispatch',
+  'onboard',
+  'focus',
+  'overview',
+  'setSelected',
+  'speed',
+  'setActivity',
+  'setView',
+  'scrub',
+  'setAudio',
+  'enterBuilding',
+  'exitInterior',
+  'startTour',
+  'layoutEdit',
+  'toggleFirstPerson',
+  'openDialogue',
+  'sendDialogue',
+  'closeDialogue',
+  'confirm',
+  'setClock',
+] as const satisfies readonly CityAction['type'][]
+
+type MissingActionType = Exclude<CityAction['type'], (typeof CITY_ACTION_TYPES)[number]>
+/** Fails to compile when a `CityAction` type is missing from `CITY_ACTION_TYPES`. */
+export const CITY_ACTION_TYPES_EXHAUSTIVE: MissingActionType extends never ? true : never = true
+
 /** Apply one action through the seam. `confirm` and `setClock` are handled by the runtime, not the seam. */
 export function applyAction(actions: CityActions, action: Exclude<CityAction, { type: 'confirm' | 'setClock' }>): void {
   switch (action.type) {

@@ -4,7 +4,8 @@
  * Every city WebMCP tool is classified: `view` actions change only how the
  * city is seen and need no web UI twin; `work` actions change the system
  * and must match a web UI route, or name the follow-on row that closes the
- * gap. The parity test reads this table against the registered tool set.
+ * gap. The parity tests read this table against the dispatch actions, the
+ * handle methods and the handle queries (CITY-CONTROL-R006).
  */
 export interface ParityEntry {
   /** The WebMCP tool name suffix (`overstory.apps.city.<action>`). */
@@ -14,23 +15,37 @@ export interface ParityEntry {
   route?: string
   /** The row that closes a recorded gap (work actions without a route). */
   gap?: string
+  /**
+   * What serves it on the handle (CITY-CONTROL-R006): a `CityAction` type it
+   * dispatches, a `CityHandle` method, or `query:<type>` for a handle query.
+   */
+  handle: string
 }
 
+// spec: CITY-CONTROL-R006
 export const PARITY: readonly ParityEntry[] = [
-  { action: 'get-context', kind: 'view' },
-  { action: 'set-view', kind: 'view' },
-  { action: 'focus', kind: 'view' },
-  { action: 'overview', kind: 'view' },
-  { action: 'select', kind: 'view' },
-  { action: 'clear-selection', kind: 'view' },
-  { action: 'start-tour', kind: 'view' },
-  { action: 'set-speed', kind: 'view' },
-  { action: 'set-activity-mode', kind: 'view' },
-  { action: 'scrub', kind: 'view' },
-  { action: 'audio', kind: 'view' },
-  { action: 'dispatch', kind: 'work', gap: 'CITY-WORLD-R022' },
-  { action: 'npc-dialogue', kind: 'work', gap: 'CITY-WORLD-R022' },
-  { action: 'npc-nearby', kind: 'work', gap: 'CITY-WORLD-R022' },
-  { action: 'onboard', kind: 'work', route: '/fleet' },
-  { action: 'layout-edit', kind: 'work', gap: 'CITY-WORLD-R040' },
+  { action: 'get-context', kind: 'view', handle: 'getState' },
+  { action: 'set-view', kind: 'view', handle: 'setView' },
+  { action: 'focus', kind: 'view', handle: 'focus' },
+  { action: 'overview', kind: 'view', handle: 'overview' },
+  { action: 'select', kind: 'view', handle: 'setSelected' },
+  { action: 'clear-selection', kind: 'view', handle: 'setSelected' },
+  { action: 'start-tour', kind: 'view', handle: 'startTour' },
+  { action: 'set-speed', kind: 'view', handle: 'speed' },
+  { action: 'set-activity-mode', kind: 'view', handle: 'setActivity' },
+  { action: 'scrub', kind: 'view', handle: 'scrub' },
+  { action: 'audio', kind: 'view', handle: 'setAudio' },
+  { action: 'dispatch', kind: 'work', gap: 'CITY-WORLD-R022', handle: 'dispatch' },
+  { action: 'npc-dialogue', kind: 'work', gap: 'CITY-WORLD-R022', handle: 'query:npcDialogue' },
+  { action: 'npc-nearby', kind: 'work', gap: 'CITY-WORLD-R022', handle: 'query:npcNearby' },
+  { action: 'onboard', kind: 'work', route: '/fleet', handle: 'onboard' },
+  { action: 'layout-edit', kind: 'work', gap: 'CITY-WORLD-R040', handle: 'layoutEdit' },
+  { action: 'confirm-edit', kind: 'work', gap: 'CITY-WORLD-R040', handle: 'confirm' },
+  { action: 'enter-building', kind: 'view', handle: 'enterBuilding' },
+  { action: 'exit-interior', kind: 'view', handle: 'exitInterior' },
+  { action: 'toggle-first-person', kind: 'view', handle: 'toggleFirstPerson' },
+  { action: 'open-dialogue', kind: 'view', handle: 'openDialogue' },
+  { action: 'send-dialogue', kind: 'work', gap: 'CITY-WORLD-R022', handle: 'sendDialogue' },
+  { action: 'close-dialogue', kind: 'view', handle: 'closeDialogue' },
+  { action: 'set-clock', kind: 'view', handle: 'setClock' },
 ]

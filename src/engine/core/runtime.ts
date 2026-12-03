@@ -137,6 +137,30 @@ export interface CityHandle {
   dispose(): void
 }
 
+// spec: CITY-CONTROL-R006
+/** Every `CityHandle` method, checked exhaustive by the type checker. */
+export const HANDLE_METHODS = [
+  'dispatch',
+  'observe',
+  'command',
+  'inputBatch',
+  'acquireInput',
+  'releaseInput',
+  'describeActions',
+  'debug',
+  'commandLog',
+  'replay',
+  'getState',
+  'query',
+  'getPerf',
+  'on',
+  'dispose',
+] as const satisfies readonly (keyof CityHandle)[]
+
+type MissingHandleMethod = Exclude<keyof CityHandle, (typeof HANDLE_METHODS)[number]>
+/** Fails to compile when a `CityHandle` method is missing from `HANDLE_METHODS`. */
+export const HANDLE_METHODS_EXHAUSTIVE: MissingHandleMethod extends never ? true : never = true
+
 const EMPTY_PERF: CityRenderDiagnostics = {
   tier: 'none',
   drawCalls: 0,
