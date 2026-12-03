@@ -2,6 +2,7 @@
 
 import type { Lobby, LobbyCreateParams } from '../../types/join.js';
 import { LobbyState as LobbyStateEnum } from '../../types/join.js';
+import { storeLobbyPassword } from '../../join/lobby/password-store.js';
 
 /** In-memory lobby store for the lobby-create module. */
 export const lobbies: Map<string, Lobby> = new Map();
@@ -44,6 +45,10 @@ export function createLobby(
       { playerId: hostPlayerId, playerName: hostPlayerName, role: 'host', joinedAt: now },
     ],
   };
+
+  if (params.password) {
+    storeLobbyPassword(lobbyId, params.password);
+  }
 
   lobbies.set(lobbyId, lobby);
   return lobby;

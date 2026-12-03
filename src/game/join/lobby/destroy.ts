@@ -3,6 +3,7 @@
 import { LobbyState as LobbyStateEnum } from '../../types/join.js';
 import { getLobby } from './create.js';
 import { lobbies } from './create.js';
+import { deleteLobbyPassword } from './password-store.js';
 
 /**
  * Destroy a lobby and kick all players.
@@ -17,6 +18,7 @@ export function destroyLobby(lobbyId: string): boolean {
 
   // Mark all players as kicked (in production, notify each player)
   lobby.members = [];
+  deleteLobbyPassword(lobbyId);
   lobby.currentPlayers = 0;
   lobby.state = LobbyStateEnum.Closed;
   lobby.updatedAt = Date.now();

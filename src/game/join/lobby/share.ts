@@ -36,6 +36,6 @@ export function generateLobbyLink(lobbyId: string): string | undefined {
  * @returns true if the format is valid.
  */
 export function validateLobbyCode(code: string): boolean {
-  // 6 uppercase alphanumeric characters (excluding ambiguous chars)
-  return /^[A-HJKLMNPRT-Z2-9]{6}$/.test(code);
+  // 6 uppercase characters from the lobby alphabet (excluding ambiguous chars)
+  return /^[A-HJ-NP-Z2-9]{6}$/.test(code);
 }

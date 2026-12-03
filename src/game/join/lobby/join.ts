@@ -81,6 +81,17 @@ export function joinByLink(
     if (!parsed) {
       return { success: false, error: 'Invalid lobby link format' };
     }
+
+    // The link encodes both the lobby id and the code; the code must resolve
+    // to the lobby the link claims, so a tampered link cannot redirect a join.
+    const lobby = findLobbyByCode(parsed.code);
+    if (!lobby) {
+      return { success: false, error: 'Lobby not found' };
+    }
+    if (lobby.lobbyId !== parsed.lobbyId) {
+      return { success: false, error: 'Lobby link mismatch' };
+    }
+
     return joinByCode(parsed.code, playerId, playerName, password);
   } catch {
     return { success: false, error: 'Failed to parse lobby link' };
