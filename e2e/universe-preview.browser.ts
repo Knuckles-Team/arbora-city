@@ -72,6 +72,7 @@ test('finds the galactic center and selects a second system without leaving the 
   await expect(page.getByText('Galactic center', { exact: true })).toBeVisible()
   await expect(page.locator('#galactic-system')).toBeVisible()
   await expect(canvas).toHaveAttribute('data-system-id', 'starter-v1/42/system/0')
+  await expect(canvas).toHaveAttribute('data-nebula-resolution', '2048x1024', { timeout: 15_000 })
   await expect.poll(() => cameraDistance(canvas)).toBeGreaterThan(1.5e21)
 
   const picker = page.getByRole('combobox', { name: 'Focus system' })
@@ -85,4 +86,38 @@ test('finds the galactic center and selects a second system without leaving the 
   await page.getByRole('button', { name: 'Center on survey site' }).click()
   await expect(page.getByRole('status')).toHaveText(/System · System 2/)
   expect(shaderErrors).toEqual([])
+})
+
+test('founds a settlement on spherical terrain and reloads its lights and location', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => {
+    if (message.type() === 'error' && /shader|WebGL/i.test(message.text())) errors.push(message.text())
+  })
+  await page.goto('/universe-preview/?seed=42')
+  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  const status = page.getByRole('status')
+  await expect(status).toHaveText(/System/)
+  await zoomByWheel(page, canvas, -420, 4)
+  await expect(status).toHaveText(/Planet/)
+
+  await page.getByRole('button', { name: 'Survey inland' }).click()
+  await expect(page.getByText('Dry footprint ready')).toBeVisible()
+  await page.getByRole('button', { name: 'Found settlement' }).click()
+  const settlementId = 'starter-v1/42/system/0/planet/1/settlement/0'
+  await expect(status).toHaveText(/Ground site/)
+  await expect(canvas).toHaveAttribute('data-settlement-id', settlementId)
+  await page.getByRole('button', { name: 'Night lighting' }).click()
+  await expect(canvas).toHaveAttribute('data-lighting', 'night')
+
+  await zoomByWheel(page, canvas, 420, 3)
+  await expect(status).toHaveText(/Planet/)
+  await expect(page.locator('#settlement-label')).toBeVisible()
+  await page.reload()
+  await expect(canvas).toHaveAttribute('data-settlement-id', settlementId)
+  await zoomByWheel(page, canvas, -420, 4)
+  await expect(page.locator('#settlement-label')).toBeVisible()
+  await page.getByRole('button', { name: 'Night lighting' }).click()
+  await expect(canvas).toHaveAttribute('data-lighting', 'night')
+  expect(errors).toEqual([])
 })

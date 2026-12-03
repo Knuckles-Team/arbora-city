@@ -36,15 +36,30 @@ function direction(face: number, u: number, v: number, out: THREE.Vector3) {
 
 export function createSphericalTerrain(radiusM: number, phase: number) {
   const group = new THREE.Group()
+  const lightDirection = new THREE.Vector3(0, 1, 0)
+  const settlementDirection = new THREE.Vector3(0, 1, 0)
+  const settlementLight = { value: 0 }
+  const lightTransition = { value: 0 }
+  const orbitClouds = { value: 0 }
   const material = new THREE.MeshStandardMaterial({ roughness: 0.85 })
   material.onBeforeCompile = shader => {
     shader.uniforms.terrainPhase = { value: phase }
+    shader.uniforms.terrainLightDirection = { value: lightDirection }
+    shader.uniforms.settlementDirection = { value: settlementDirection }
+    shader.uniforms.settlementLight = settlementLight
+    shader.uniforms.lightTransition = lightTransition
+    shader.uniforms.orbitClouds = orbitClouds
     shader.vertexShader = 'varying vec3 bodyDirection;\n' + shader.vertexShader.replace(
       '#include <beginnormal_vertex>',
       '#include <beginnormal_vertex>\nbodyDirection = normal;',
     )
     shader.fragmentShader = `
       uniform float terrainPhase;
+      uniform vec3 terrainLightDirection;
+      uniform vec3 settlementDirection;
+      uniform float settlementLight;
+      uniform float lightTransition;
+      uniform float orbitClouds;
       varying vec3 bodyDirection;
 
     ` + terrainHeightGlsl + surfaceNoiseGlsl + shader.fragmentShader.replace('#include <color_fragment>', `
@@ -63,7 +78,29 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
       float regionalDetail = 1. - smoothstep(.15, .8, footprint * 3200.);
       ground *= .94 + regionalDetail * (.33 * surfaceNoise(p * 3200.) - .12);
       ground *= .96 + detail * (.24 * surfaceNoise(p * 450000.) - .11);
-      diffuseColor.rgb *= mix(sea, ground, land);
+      float daySide = smoothstep(-.15, .23, dot(p, terrainLightDirection));
+      float weathering = surfaceNoise(p * 43. + vec3(8., 5., -4.));
+      ground *= .84 + weathering * .34;
+      float ice = smoothstep(.80, .98, abs(p.y) + (weathering - .5) * .105);
+      float snow = smoothstep(825., 1240., elevation) * .65;
+      vec3 surface = mix(sea, ground, land);
+      surface = mix(surface, vec3(.59, .74, .78), max(ice * .86, snow * land));
+      float clouds = surfaceNoise(p * 12. + vec3(11., -2., 9.)) +
+        surfaceNoise(p * 58. + vec3(2., 3., -4.)) * .28;
+      float cloudCover = smoothstep(.66, .92, clouds) * orbitClouds;
+      surface = mix(surface, vec3(.69, .78, .84), cloudCover);
+      diffuseColor.rgb *= surface * (.17 + daySide * .83);
+    `).replace('#include <emissivemap_fragment>', `
+      #include <emissivemap_fragment>
+      float groundNight = 1. - smoothstep(-.26, .05, dot(p, terrainLightDirection));
+      float centreDistance = length(p - settlementDirection);
+      float width = max(.00000001, max(settlementLight, length(fwidth(p)) * .86));
+      float core = 1. - smoothstep(width * .18, width, centreDistance);
+      float halo = 1. - smoothstep(width * .3, width * 2.6, centreDistance);
+      // Exposure keeps unresolved lights visible without enlarging the saved footprint.
+      float energy = sqrt(min(1., settlementLight / width)) * lightTransition;
+      totalEmissiveRadiance += vec3(1., .49, .17) * groundNight * energy *
+        (core * core * .78 + halo * .15);
     `)
   }
   const updatePoint = new THREE.Vector3()
@@ -145,6 +182,7 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
 
   function update(eye: THREE.Vector3, origin: THREE.Vector3, scale: number, projectionPixels: number) {
     const cameraRadius = eye.length()
+    orbitClouds.value = THREE.MathUtils.smoothstep(cameraRadius / radiusM - 1, .015, .4) * .81
     function priority(tile: Tile) {
       const distance = eye.distanceTo(tile.centre)
       // The tile's bound must reach the visible side of the planetary horizon.
@@ -200,5 +238,12 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
     group.clear()
   }
 
-  return { group, update, height, dispose }
+  function setLighting(sun: THREE.Vector3, settlement: THREE.Vector3 | undefined, footprintM: number, eye: THREE.Vector3) {
+    lightDirection.copy(sun)
+    settlementLight.value = settlement ? footprintM / radiusM : 0
+    lightTransition.value = settlement ? THREE.MathUtils.smoothstep(eye.distanceTo(settlement), 4200, 8500) : 0
+    if (settlement) settlementDirection.copy(settlement).normalize()
+  }
+
+  return { group, update, height, dispose, setLighting }
 }

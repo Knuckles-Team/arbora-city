@@ -97,6 +97,8 @@ Render roads and buildings at the claim's body-fixed anchor, with lower-detail i
 4. Rank using the player's preference weights and return a score breakdown with alternatives. Default to favoring delta access and buildable high ground. Keep these inputs in the recommendation calculation alone. A manually picked site and a recommended site use the same physical feasibility check.
 5. Resolve the player's clicked point against the rendered globe, refine within the candidate region, and preview the claim extent and buildable footprint. Accept a claim when sufficient connected terrain supports the selected construction technology and the claim does not overlap another. Commit the body ID, anchor, boundary, recipe version and colony ID to the save.
 
+The preview delivers coastal and inland recommendations, direct globe picking, and one local settlement save per body. The first site feasibility check samples the entire padded building envelope for dry ground and grade. The founding layout uses connected streets with adjacent parcels. Its body-fixed footprint supplies both the ground geometry and the night-side light pattern. Close-range windows and lamp pools blend into an emissive planet-surface signal at orbital distance. The size of that signal is derived from the streets and parcels. Watershed-based delta classification and subsequent growth remain part of the full survey and city delivery.
+
 ## Colonization Growth Pipeline
 
 ```

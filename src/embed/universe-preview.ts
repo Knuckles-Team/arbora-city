@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { createSettlement, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
 import { createWorldNavigation } from '../engine/planet/navigation.js'
 import { GALAXY_RADIUS_LY, LIGHT_YEAR_M, type AtlasStar } from '../engine/galaxy/catalog.js'
 import { createGalaxyLayer } from './preview-galaxy.js'
@@ -30,7 +31,22 @@ const selectedLabel = document.querySelector<HTMLElement>('#galactic-system')!
 const atlasControls = document.querySelector<HTMLElement>('#atlas-controls')!
 const instructions = document.querySelector<HTMLElement>('#instructions')!
 const starButton = document.querySelector<HTMLButtonElement>('#focus-star')!
+const surveyControls = document.querySelector<HTMLElement>('#survey-controls')!
+const foundButton = document.querySelector<HTMLButtonElement>('#found-settlement')!
+const lightingButton = document.querySelector<HTMLButtonElement>('#night-lighting')!
+const settlementLabel = document.querySelector<HTMLElement>('#settlement-label')!
+const surveyMessage = document.querySelector<HTMLElement>('#survey-message')!
 const targetDirection = new THREE.Vector3(...system.world.site.direction)
+const desiredDirection = targetDirection.clone()
+const moveRotation = new THREE.Quaternion()
+const rotationIdentity = new THREE.Quaternion()
+const lightDirection = new THREE.Vector3()
+const settlementPosition = new THREE.Vector3()
+const raycaster = new THREE.Raycaster()
+let surveyDirection: BodyVector = system.world.site.direction
+let settlement: Settlement | undefined
+let siteIssue: string | null = null
+let showNight = false
 const bodyOrigin = new THREE.Vector3()
 const eye = new THREE.Vector3()
 const systemOrigin = new THREE.Vector3()
@@ -79,12 +95,37 @@ function run() {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
   renderer.setClearColor(0x09141f)
+  function loadSurvey() {
+    let raw: string | null = null
+    try {
+      raw = localStorage.getItem(`arbora-world:${system.world.home.id}`)
+    } catch {
+      // Browser policies may disable storage for private play sessions.
+    }
+    settlement = parseSettlement(system.world, raw)
+    surveyDirection = settlement?.direction ?? system.world.site.direction
+    if (settlement) system.setSettlement(settlement)
+    siteIssue = settlement ? null : validateSettlement(system.world, surveyDirection)
+    targetDirection.fromArray(surveyDirection)
+    desiredDirection.copy(targetDirection)
+    refreshSurvey()
+  }
+
+  function refreshSurvey() {
+    canvas.dataset.settlementId = settlement?.id ?? ''
+    foundButton.disabled = siteIssue !== null || Boolean(settlement)
+    foundButton.hidden = Boolean(settlement)
+    for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-survey]')) button.hidden = Boolean(settlement)
+    surveyMessage.textContent = settlement ? 'Settlement founded' : siteIssue ?? 'Dry footprint ready'
+  }
+
   function publishFocus() {
     canvas.dataset.systemId = system.world.id
     canvas.dataset.planetId = system.world.home.id
     canvas.dataset.siteId = system.world.site.id
     selectedLabel.textContent = systemName(selected)
   }
+  loadSurvey()
   publishFocus()
 
   let requested = false
@@ -92,6 +133,7 @@ function run() {
   const pointers = new Map<number, { x: number; y: number }>()
   let pinching = false
   let dragged = false
+  let settlingApproach = false
 
   function schedule() {
     if (requested) return
@@ -111,6 +153,18 @@ function run() {
     const atlasBlend = Math.max(starBlend, THREE.MathUtils.smoothstep(Math.log(distance / planetRadius), Math.log(6), Math.log(5_000)))
     const inGalaxy = distance > LIGHT_YEAR_M * 0.6
     const ease = reduceMotion.matches ? 1 : -Math.expm1(-11 * elapsed)
+    const movingToSite = targetDirection.distanceToSquared(desiredDirection) > 1e-15
+    if (settlingApproach && targetDirection.distanceToSquared(desiredDirection) * planetRadius ** 2 < 45 ** 2) {
+      settlingApproach = false
+      navigation.focus(310)
+      schedule()
+    }
+    if (movingToSite) {
+      moveRotation.setFromUnitVectors(targetDirection, desiredDirection)
+      targetDirection.applyQuaternion(moveRotation.slerp(rotationIdentity, 1 - ease))
+    } else {
+      targetDirection.copy(desiredDirection)
+    }
     galaxyFocus.lerp(galaxyTarget, ease)
     const starTarget = focusStar ? 1 : 0
     starBlend = THREE.MathUtils.lerp(starBlend, starTarget, ease)
@@ -147,7 +201,29 @@ function run() {
     sky.stars.material.opacity = 0.8 * skyLight * (inGalaxy ? 0.28 : 1)
     eye.copy(camera.position).multiplyScalar(distance).add(bodyOrigin)
     const projectionPixels = canvas.clientHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))
-    const refining = system.update(distance, systemOrigin, bodyOrigin, eye, projectionPixels)
+    const localNoon = system.world.site.direction
+    const sign = showNight ? -1 : 1
+    lightDirection.set(sign * localNoon[0], .09, sign * localNoon[2]).normalize()
+    sunLight.position.copy(lightDirection)
+    const refining = system.update(distance, systemOrigin, bodyOrigin, eye, projectionPixels, lightDirection)
+    const canSurvey = system.terrain.group.visible && !focusStar
+    surveyControls.hidden = !canSurvey
+    canvas.dataset.lighting = showNight ? 'night' : 'day'
+    settlementLabel.hidden = true
+    if (settlement && canSurvey && distance > 11500) {
+      const direction = settlement.direction
+      settlementPosition.fromArray(direction)
+      const facing = eye.dot(settlementPosition) > planetRadius
+      settlementPosition.multiplyScalar(planetRadius + Math.max(0, system.terrain.height(settlementPosition)) + 12)
+      settlementPosition.sub(bodyOrigin).multiplyScalar(scale).project(camera)
+      if (facing && Math.abs(settlementPosition.x) < .95 && Math.abs(settlementPosition.y) < .95 &&
+        Math.abs(settlementPosition.z) <= 1) {
+        settlementLabel.hidden = false
+        const x = (settlementPosition.x + 1) * canvas.clientWidth / 2
+        const y = (1 - settlementPosition.y) * canvas.clientHeight / 2
+        settlementLabel.style.transform = `translate3d(${x}px, ${y}px, 0)`
+      }
+    }
     const panWeight = THREE.MathUtils.smoothstep(Math.log(distance / LIGHT_YEAR_M), Math.log(3), Math.log(600))
     galaxyOrigin.fromArray(selected.positionLy).lerp(galaxyFocus, panWeight)
     galaxy.position(galaxyOrigin, systemOrigin, distance, renderer.getPixelRatio())
@@ -170,7 +246,7 @@ function run() {
     distanceLabel.textContent = label(distance)
     renderer.render(scene, camera)
     canvas.dataset.drawCalls = String(renderer.info.render.calls)
-    if (moving || refining || movingToStar || (inGalaxy && movingAcrossGalaxy)) schedule()
+    if (moving || refining || movingToStar || movingToSite || (inGalaxy && movingAcrossGalaxy)) schedule()
   }
 
   function resize() {
@@ -180,6 +256,7 @@ function run() {
   }
 
   function zoom(delta: number) {
+    settlingApproach = false
     navigation.zoom(delta, focusStar ? SUN_RADIUS_M * 2.15 : undefined)
     schedule()
   }
@@ -192,7 +269,9 @@ function run() {
       system = createPreviewSystem(seed, star.index)
       scene.add(system.group)
       selected = star
-      targetDirection.set(...system.world.site.direction)
+      showNight = false
+      lightingButton.setAttribute('aria-pressed', 'false')
+      loadSurvey()
       publishFocus()
     }
     galaxyTarget.fromArray(star.positionLy)
@@ -243,6 +322,7 @@ function run() {
       } else if (event.shiftKey || event.buttons === 2) {
         const dragScale = Math.min(0.003, navigation.distanceM / (system.world.home.radiusM * 520))
         targetDirection.addScaledVector(horizontal, dy * dragScale).addScaledVector(sideways, dx * dragScale).normalize()
+        desiredDirection.copy(targetDirection)
       } else {
         heading -= dx * 0.006
         pitch = THREE.MathUtils.clamp(pitch + dy * 0.005, 0.03, 1.46)
@@ -255,11 +335,33 @@ function run() {
     pointers.delete(event.pointerId)
     if (pointers.size === 0) pinching = false
   }
+  function selectSurvey(direction: BodyVector) {
+    if (settlement) return
+    surveyDirection = direction
+    siteIssue = validateSettlement(system.world, direction)
+    system.setSurvey(direction)
+    desiredDirection.fromArray(direction)
+    refreshSurvey()
+    schedule()
+  }
+
   canvas.addEventListener('pointerup', event => {
-    if (!pinching && !dragged && navigation.distanceM > LIGHT_YEAR_M * 0.6) {
+    if (!pinching && !dragged && event.button === 0) {
       const bounds = canvas.getBoundingClientRect()
-      const star = galaxy.pick(event.clientX - bounds.left, event.clientY - bounds.top, camera, canvas)
-      if (star) selectSystem(star)
+      const x = event.clientX - bounds.left, y = event.clientY - bounds.top
+      if (navigation.distanceM > LIGHT_YEAR_M * 0.6) {
+        const star = galaxy.pick(x, y, camera, canvas)
+        if (star) selectSystem(star)
+      } else if (!settlement && !focusStar && system.terrain.group.visible) {
+        const pointer = new THREE.Vector2(2 * x / bounds.width - 1, 1 - 2 * y / bounds.height)
+        raycaster.setFromCamera(pointer, camera)
+        const hit = raycaster.intersectObjects(system.terrain.group.children.filter(mesh => mesh.visible), false)[0]
+        if (hit) {
+          const normal = hit.point.multiplyScalar(navigation.distanceM).add(bodyOrigin).normalize()
+          selectSurvey([normal.x, normal.y, normal.z])
+          canvas.dataset.pickedSite = 'true'
+        }
+      }
     }
     endPointer(event)
   })
@@ -268,6 +370,7 @@ function run() {
   canvas.addEventListener('contextmenu', event => event.preventDefault())
 
   zoomControl.addEventListener('input', () => {
+    settlingApproach = false
     navigation.seek(1 - zoomControl.valueAsNumber / 1000, focusStar ? SUN_RADIUS_M * 2.15 : undefined)
     schedule()
   })
@@ -284,11 +387,43 @@ function run() {
   document.querySelector('#recenter')!.addEventListener('click', () => {
     if (focusStar) navigation.focus(system.radius * 2.65)
     focusStar = false
-    targetDirection.set(...system.world.site.direction)
+    desiredDirection.fromArray(surveyDirection)
     galaxyTarget.fromArray(selected.positionLy)
     schedule()
   })
+  foundButton.addEventListener('click', () => {
+    if (settlement || siteIssue) return
+    settlement = createSettlement(system.world, surveyDirection)
+    system.setSettlement(settlement)
+    try {
+      localStorage.setItem(`arbora-world:${system.world.home.id}`, JSON.stringify(settlement))
+      refreshSurvey()
+    } catch {
+      refreshSurvey()
+      surveyMessage.textContent = 'Settlement founded in this session. Browser storage is unavailable.'
+    }
+    settlingApproach = true
+    schedule()
+  })
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-survey]')) {
+    button.addEventListener('click', () => {
+      if (settlement) return
+      const preference = button.dataset.survey === 'coastal' ? 'coastal' : 'inland'
+      const recommendation = recommendSettlement(system.world, preference)
+      if (recommendation) selectSurvey(recommendation)
+    })
+  }
+  lightingButton.addEventListener('click', () => {
+    showNight = !showNight
+    lightingButton.setAttribute('aria-pressed', String(showNight))
+    schedule()
+  })
   window.addEventListener('resize', resize)
+  canvas.dataset.nebulaResolution = '512x256'
+  sky.refine((width, height) => {
+    canvas.dataset.nebulaResolution = `${width}x${height}`
+    schedule()
+  })
   resize()
 }
 

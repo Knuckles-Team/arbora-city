@@ -1,7 +1,9 @@
 import * as THREE from 'three'
 import { LIGHT_YEAR_M } from '../engine/galaxy/catalog.js'
 import { createSphericalTerrain } from '../engine/planet/spherical-terrain.js'
-import { createSurfaceFrame, generateStarterSystem } from '../engine/planet/starter-world.js'
+import { generateStarterSystem } from '../engine/planet/starter-world.js'
+import { makeSettlementSite, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
+import { createSettlementLayer } from './preview-settlement.js'
 import { makeCorona, makePhotosphere, makePlanetMaterial } from './preview-space.js'
 
 const circle = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 256 }, (_, index) => {
@@ -15,16 +17,11 @@ export const SUN_RADIUS_M = 696_340_000
 
 const worldColors = [0x719dca, 0x64bf9c, 0xca7547, 0xe1b38a, 0xa583cb, 0x69a8ce]
 
-function makeSurvey(world: ReturnType<typeof generateStarterSystem>, terrain: ReturnType<typeof createSphericalTerrain>) {
+function makeSurvey(world: ReturnType<typeof generateStarterSystem>, direction: BodyVector) {
   const survey = new THREE.Group()
-  const frame = createSurfaceFrame(world.site.anchorM)
-  const normal = new THREE.Vector3()
+  const site = makeSettlementSite(world, direction)
   const lines: number[] = []
-  const sample = (east: number, south: number) => {
-    normal.fromArray(frame.toBody([east, 0, south])).normalize()
-    normal.multiplyScalar(world.home.radiusM + Math.max(0, terrain.height(normal)) + 0.08)
-    return frame.toLocal([normal.x, normal.y, normal.z])
-  }
+  const sample = (east: number, south: number) => site.localSurfaceAt(east, south, 0.08)
   for (let line = -40; line <= 40; line += 10) {
     for (let step = -40; step < 40; step += 5) {
       lines.push(...sample(line, step), ...sample(line, step + 5))
@@ -37,9 +34,9 @@ function makeSurvey(world: ReturnType<typeof generateStarterSystem>, terrain: Re
   const post = new THREE.Mesh(new THREE.BoxGeometry(0.8, 3.8, 0.8), new THREE.MeshStandardMaterial({ color: 0xf0bb75 }))
   post.position.y = 1.9
   survey.add(grid, post)
-  const origin = new THREE.Vector3(...world.site.anchorM)
+  const origin = new THREE.Vector3(...site.bodyPoint)
   const axis = (vector: [number, number, number]) =>
-    new THREE.Vector3(...frame.toBody(vector)).sub(origin).normalize()
+    new THREE.Vector3(...site.frame.toBody(vector)).sub(origin).normalize()
   survey.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(axis([1, 0, 0]), axis([0, 1, 0]), axis([0, 0, 1])))
   return { survey, origin, dispose: () => {
     grid.geometry.dispose()
@@ -52,7 +49,8 @@ function makeSurvey(world: ReturnType<typeof generateStarterSystem>, terrain: Re
 export function createPreviewSystem(seed: number, index: number) {
   const world = generateStarterSystem(seed, index)
   const terrain = createSphericalTerrain(world.home.radiusM, world.terrainPhase)
-  const { survey, origin: surfaceOrigin, dispose: disposeSurvey } = makeSurvey(world, terrain)
+  let survey = makeSurvey(world, world.site.direction)
+  let settlement: ReturnType<typeof createSettlementLayer> | undefined
   const orbitGroup = new THREE.Group()
   const group = new THREE.Group()
   const temperature = [0xffa73e, 0xff672c, 0xffdc82, 0xadcfff][index % 4]
@@ -80,14 +78,31 @@ export function createPreviewSystem(seed: number, index: number) {
   const homeCentre = planetMarkers.find(entry => entry.planet === world.home)!.centre
   const radius = world.planets.at(-1)!.orbitM
   orbitGroup.add(solar, corona)
-  group.add(terrain.group, orbitGroup, survey)
+  group.add(terrain.group, orbitGroup, survey.survey)
 
-  function update(distance: number, centre: THREE.Vector3, target: THREE.Vector3, eye: THREE.Vector3, projectionPixels: number) {
+  function setSurvey(direction: BodyVector) {
+    group.remove(survey.survey)
+    survey.dispose()
+    survey = makeSurvey(world, direction)
+    group.add(survey.survey)
+  }
+
+  function setSettlement(record: Settlement) {
+    if (settlement) {
+      group.remove(settlement.group)
+      settlement.dispose()
+    }
+    settlement = createSettlementLayer(world, record)
+    group.add(settlement.group)
+  }
+
+  function update(distance: number, centre: THREE.Vector3, target: THREE.Vector3, eye: THREE.Vector3, projectionPixels: number, light: THREE.Vector3) {
     const scale = 1 / distance
     const planetRadius = world.home.radiusM
     const visibleRadius = planetRadius * 110
     terrain.group.visible = distance < visibleRadius && eye.length() - planetRadius < visibleRadius
     const refining = terrain.group.visible && terrain.update(eye, target, scale, projectionPixels)
+    terrain.setLighting(light, settlement?.origin, settlement?.footprintM ?? 0, eye)
 
     orbitGroup.position.copy(centre).negate().multiplyScalar(scale)
     const orbitFade = THREE.MathUtils.smoothstep(distance, planetRadius * 18, planetRadius * 90)
@@ -109,9 +124,10 @@ export function createPreviewSystem(seed: number, index: number) {
       marker.scale.setScalar(Math.max(planet.radiusM * scale, planet === world.home ? 0.007 : 0.005))
     }
 
-    survey.position.copy(surfaceOrigin).sub(target).multiplyScalar(scale)
-    survey.scale.setScalar(scale)
-    survey.visible = surfaceOrigin.distanceTo(eye) < 2400
+    survey.survey.position.copy(survey.origin).sub(target).multiplyScalar(scale)
+    survey.survey.scale.setScalar(scale)
+    survey.survey.visible = !settlement && survey.origin.distanceTo(eye) < 2400
+    settlement?.update(target, scale, eye, light)
     return refining
   }
 
@@ -123,9 +139,10 @@ export function createPreviewSystem(seed: number, index: number) {
     ringMaterial.dispose()
     orbitMaterial.dispose()
     planetMarkers.forEach(({ marker }) => marker.material.dispose())
-    disposeSurvey()
+    survey.dispose()
+    settlement?.dispose()
     group.clear()
   }
 
-  return { world, group, radius, homeCentre, terrain, update, dispose }
+  return { world, group, radius, homeCentre, terrain, update, dispose, setSurvey, setSettlement }
 }

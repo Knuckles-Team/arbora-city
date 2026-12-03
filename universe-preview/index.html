@@ -14,6 +14,7 @@
     p { margin: 2px 0; }
     .controls { bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 6px; flex-wrap: wrap; }
     button, select { font: inherit; padding: 10px 14px; min-height: 44px; border: 1px solid #546c78; border-radius: 6px; background: #14232e; color: inherit; cursor: pointer; }
+    button[aria-pressed="true"] { border-color: #ffd189; color: #ffd189; }
     .controls { align-items: center; padding: 8px; background: #0e1c27e8; border-radius: 8px; }
     .controls label { display: flex; align-items: center; gap: 8px; padding: 0 8px; }
     input[type=range] { width: min(35vw, 240px); accent-color: #acdcd1; }
@@ -22,6 +23,8 @@
       padding: 8px 0 0 10px; white-space: nowrap; }
     .atlas-label::before { content: ""; position: absolute; left: -4px; top: -4px; width: 8px;
       height: 8px; border: 1px solid #e4dcbb; border-radius: 50%; }
+    #survey-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    #survey-message { padding: 0 6px; }
     #distance { min-width: 8ch; font-variant-numeric: tabular-nums; }
   </style>
 </head>
@@ -34,12 +37,20 @@
   <canvas role="img" tabindex="0" aria-label="Procedural world preview"></canvas>
   <span id="galactic-center" class="atlas-label" hidden>Galactic center</span>
   <span id="galactic-system" class="atlas-label" hidden></span>
+  <span id="settlement-label" class="atlas-label" hidden>Settlement</span>
   <div class="controls" aria-label="Camera controls">
     <label>Zoom <input id="zoom" type="range" min="0" max="1000" step="1" value="0"></label>
     <span id="distance"></span>
     <span id="atlas-controls" hidden><label>Focus system <select id="system-picker"></select></label></span>
     <button id="focus-star" hidden>Inspect star</button>
     <button id="recenter">Center on survey site</button>
+    <span id="survey-controls" hidden>
+      <button data-survey="coastal">Survey coast</button>
+      <button data-survey="inland">Survey inland</button>
+      <button id="found-settlement">Found settlement</button>
+      <button id="night-lighting" aria-pressed="false">Night lighting</button>
+      <span id="survey-message" aria-live="polite"></span>
+    </span>
   </div>
   <script type="module" src="/src/embed/universe-preview.ts"></script>
 </body>
