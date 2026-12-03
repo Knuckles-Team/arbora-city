@@ -1,5 +1,7 @@
 # CITY-PERF — 120 frames per second: batching, streaming and budgets
 
+[The mobile release profile](../../docs/vision-reconciliation.md#release-gates) is the first game release target. The integrated graphics and desktop results below are separate benchmarks.
+
 Owner: arbora-city. Cross-repo IDs: none outside this repository.
 Public provenance: this specification. All required detail is below.
 

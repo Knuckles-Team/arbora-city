@@ -1,5 +1,7 @@
 # CITY-MAPPING — The ecosystem mapping catalog: classes, roles and streams to city forms
 
+The [game vision](../VISION.md) applies platform mapping to the optional Arbora projection. The host attaches it through CITY-SOURCE. Base geography and gameplay entities come from the seed and the game save.
+
 Owner: arbora-city. Cross-repo IDs: `ARBORA-FLEET-R088` (tenant registry), `ARBORA-FLEET-R090` (connector classes), `ARBORA-OPS-R960` (observer events), `ARBORA-OPS-R961` (machines), `ARBORA-OPS-R916.1` (tool calls).
 Public provenance: this specification. All required detail is below.
 

@@ -1,5 +1,7 @@
 # CITY-WORLD — Arbora City
 
+The city owns playable settlements, roads, parcels, zoning, services and accounts. [The game design decisions](../../docs/vision-reconciliation.md) define the starter build and accounting loop. CITY-MAPPING owns the optional live projection of equivalent ecosystem concepts.
+
 **Owner:** arbora-city. The host page that embeds the city stays in overstory. Cross-repo IDs: the provider-side fleet-catalog row is recorded in [contracts/arbora-fleet-catalog.md](contracts/arbora-fleet-catalog.md).
 
 Component: Arbora City engine

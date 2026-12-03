@@ -4,7 +4,7 @@ Guidance for coding agents and contributors working in this repository.
 
 ## What this repository owns
 
-The Arbora City engine and its asset kit. Frontends embed it; data comes only through Arbora, by a source the host injects. The canonical routing table is [ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md). Spec prefix: `CITY-`.
+The Arbora City game, embeddable engine and asset kit. The local campaign uses its world seed and save. An embedding host injects the source for the optional live Arbora projection. The canonical routing table is [ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md). Spec prefix: `CITY-`.
 
 | Owns | Never owns (route it to) |
 |---|---|
@@ -58,6 +58,4 @@ This repository is public. Files, commits and pull requests name no internal hos
 
 ## Game
 
-The city is an open-ended game. Its specs live under `specs/game-*/` with the `GAME-` prefix, its source under
-`src/game/<domain>/` and its tests under `tests/game/<domain>/`. It runs in the normal typecheck, lint and test
-runs. It extends the one engine in `src/engine/core/` and has no engine of its own.
+Start with [the game vision](specs/VISION.md) and the [active domain index](specs/README.md). Gameplay, the embed and the world preview share the engine. Existing `GAME-` rows under `specs/game-*/` preserve the feature backlog. Extend the active owner for verified work. Keep local gameplay commands independent of Arbora operations.
