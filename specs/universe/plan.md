@@ -28,6 +28,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-VIII Combat is play, never signal: pass. A degraded tenant drifts and cools; nothing is destroyed.
 - R-X Demo is never a fallback: pass. A missing read shows its gap.
 - R-XI The simulation is deterministic: pass. `R001.3`.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

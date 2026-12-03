@@ -28,6 +28,7 @@ A `CharacterSpec` (parts, colours, morph values, name, traits) is the one source
 - R-VIII Combat is play: pass. Combat gear is a visual outfit only.
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
 - R-XI The simulation is deterministic: pass. Names, randomize and trait results are seeded.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

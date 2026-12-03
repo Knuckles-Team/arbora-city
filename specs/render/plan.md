@@ -31,6 +31,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
 - R-X Demo is never a fallback: pass. A missing backend mounts the schematic, not demo data.
 - R-XI The city scenery weather state lives in `SimState` and follows the seed. Planetary weather is persisted per world instance in CITY-PLANET-R010.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

@@ -41,3 +41,10 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T035 [US6] CITY-PACKAGE-R007.5 Implement and bind the test for Hot-path proof: two mods load in order and a bad one is refused.
 - [ ] T036 [US6] CITY-PACKAGE-R007 Prove the rollup through its child rows: Mods are data packs that the engine validates and loads in order (rollup).
 - [ ] T037 [US1] CITY-PACKAGE-R008 Implement and bind the test for A row picker lists the rows ready to build, in milestone order, and the row graph stays closed.
+- [ ] T038 [US7] CITY-PACKAGE-R009 Prove the rollup through its child rows: One command launches the game against a local micro Arbora or the live Arbora (rollup).
+- [ ] T039 [US7] CITY-PACKAGE-R009.1 Implement and bind the test for The dev host forwards allowlisted operations and never exposes a credential.
+- [ ] T040 [US7] CITY-PACKAGE-R009.2 Implement and bind the test for `pnpm dev:sandbox` starts the micro Arbora, the dev host and the page, and stops all three.
+- [ ] T041 [US7] CITY-PACKAGE-R009.3 Implement and bind the test for `pnpm dev:live` signs in with PKCE and keeps the token on the developer's machine.
+- [ ] T042 [US7] CITY-PACKAGE-R009.4 Implement and bind the test for Agents drive a running game through one play command.
+- [ ] T043 [US7] CITY-PACKAGE-R009.5 Implement and bind the test for The dev page offers the play verbs as browser model-context tools.
+- [ ] T044 [US7] CITY-PACKAGE-R010 Implement and bind the test for Repository skills teach each part of the game, and a test keeps them gradeable.

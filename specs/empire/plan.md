@@ -33,6 +33,7 @@ The interstellar economy, world events, megastructures and in-world news extend 
 - R-IX The city never decides; Arbora authorizes: pass. Every write enters through the control verbs and the host-provided source.
 - R-X Demo is never a fallback: pass. No row changes the source.
 - R-XI The simulation is deterministic: pass. Every random draw uses the seeded generator and every clock is the simulation clock.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

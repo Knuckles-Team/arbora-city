@@ -123,6 +123,7 @@ Each panel gets:
 - R-VIII Combat is play: pass. The event feed and scoreboard only show it.
 - R-IX The city never decides; Arbora authorizes: pass. No HUD row writes to the platform.
 - R-XI The simulation is deterministic: pass. The HUD reads interpolated state and writes nothing back.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

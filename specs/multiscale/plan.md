@@ -31,6 +31,7 @@ Frames are a small tree of rigid frames with 64-bit positions; ships are frames 
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform; the game exposes player actions through `CITY-CONTROL` only.
 - R-X Demo is never a fallback: pass. No row substitutes demo data for a failed live read.
 - R-XI The simulation is deterministic: pass. Every generator takes a seeded PRNG and every step reads no clock.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

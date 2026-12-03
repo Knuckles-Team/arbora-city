@@ -31,6 +31,7 @@ One controller owns the mode machine and hands frames to the walker or the activ
 - R-IX The city never decides; Arbora authorizes: pass. Presence is the only write, through `CITY-SOURCE-R007`.
 - R-X Demo is never a fallback: pass. Remote avatars come only from the live presence read.
 - R-XI The simulation is deterministic: pass. Physics runs inside `step` with plain numbers; replay covers it.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

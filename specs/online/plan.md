@@ -31,6 +31,7 @@ One session server process runs the shared `step` at 20 Hz for every session, re
 - R-IX The city never decides; Arbora authorizes: pass. The server accepts only a host-issued token and runs no sign-in of its own.
 - R-X Demo is never a fallback: pass. A failed join refuses by code and never falls back to a fake session.
 - R-XI The simulation is deterministic: pass. The server steps the pure `step`, and prediction replays through it.
+- R-XII A world has one authoritative server, and it fails small: pass. Hosted player records and snapshots go through `RecordStore` to object storage, and a world restarts from its newest snapshot.
 
 ## Project Structure
 

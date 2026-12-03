@@ -31,6 +31,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-IX The city never decides; Arbora authorizes: pass. Every control write sends `require_plan` and executes only under the returned plan.
 - R-X Demo is never a fallback: pass. The demo refuses control writes; a live failure never switches source.
 - R-XI The simulation is deterministic: pass. Source results enter the simulation only as logged inputs.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

@@ -31,6 +31,7 @@ One weapon state machine and one damage entry point serve every weapon, hazard a
 - R-IX The city never decides; Arbora authorizes: pass. Purchases, fines and repairs are local game ledger commands; no row writes to Arbora.
 - R-X Demo is never a fallback: pass. No row reads a demo source.
 - R-XI The simulation is deterministic: pass. Spread, jams, break-in chances and spawns draw from the simulation seed and tick; no row reads a clock.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

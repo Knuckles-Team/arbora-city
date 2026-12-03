@@ -31,6 +31,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-IX The city never decides; Arbora authorizes: pass. Forms show facts; actions go through `CITY-CONTROL`.
 - R-X Demo is never a fallback: pass. A missing fact shows its gap, not demo data.
 - R-XI The simulation is deterministic: pass. Effects enter the simulation as logged events.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

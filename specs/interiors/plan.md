@@ -31,6 +31,7 @@ Templates are data. `generateInterior` lays out rooms from a template and seed; 
 - R-IX The city never decides; Arbora authorizes: pass. Interior props show data and write nothing.
 - R-X Demo is never a fallback: pass. No row changes the source.
 - R-XI The simulation is deterministic: pass. Interiors generate from the seed and the building id.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

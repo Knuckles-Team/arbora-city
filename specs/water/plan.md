@@ -31,6 +31,7 @@ One node material draws every water body. `updateWaves` feeds it a wind-driven w
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
 - R-X Demo is never a fallback: pass. A missing tier feature drops to a plainer water look, never to demo data.
 - R-XI The simulation is deterministic: pass. Tide and lake state derive from the seed and the clock, and no row reads an unseeded random value.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

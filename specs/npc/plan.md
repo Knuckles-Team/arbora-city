@@ -31,6 +31,7 @@ One governor ranks goal classes per settlement. A utility layer, behaviour trees
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform; agents act through their runs.
 - R-X Demo is never a fallback: pass. The demo seeds the same governor.
 - R-XI The simulation is deterministic: pass. Every draw uses `fnv1a32` of the citizen id and the tick.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

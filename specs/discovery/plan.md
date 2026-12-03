@@ -28,6 +28,7 @@ Four pure modules in `src/engine/discovery/` turn served reads into survey, bay,
 - R-IX The city never decides; Arbora authorizes: pass. Repairs go through `CITY-CONTROL`.
 - R-X Demo is never a fallback: pass. A missing read shows its gap.
 - R-XI The simulation is deterministic: pass. Decor uses seeded placement.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

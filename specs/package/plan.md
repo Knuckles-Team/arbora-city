@@ -31,6 +31,7 @@ The package splits into `src/engine`, `src/source`, `src/embed` and `src/bin`. T
 - R-IX The city never decides; Arbora authorizes: pass. The mount API carries actions to the source; it decides none.
 - R-X Demo is never a fallback: pass. The embed picks the demo source only with no transport or `?source=demo`.
 - R-XI The simulation is deterministic: pass. No row adds simulation state.
+- R-XII A world has one authoritative server, and it fails small: pass. Hosted player records and snapshots go through `RecordStore` to object storage, and a world restarts from its newest snapshot.
 
 ## Project Structure
 

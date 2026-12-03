@@ -31,6 +31,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-IX The city never decides; Arbora authorizes: pass. `R001.3` tests preview and confirm on every write.
 - R-X Demo is never a fallback: pass. A refusal shows its code; no demo data replaces a live read.
 - R-XI The simulation is deterministic: pass. Control actions enter the simulation only as logged commands.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

@@ -31,6 +31,7 @@ One class table drives geometry, control and flow. The flow step runs each frame
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
 - R-X Demo is never a fallback: pass. The demo timetable runs only under the demo source.
 - R-XI The simulation is deterministic: pass. Crowds sort neighbours by distance, then id; schedules are seeded.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

@@ -69,6 +69,16 @@ An operator starts the released server image with a 4 GiB limit. A modder adds a
 1. **Given** the released image and one config, **When** the operator starts it, **Then** `/health` answers `ok` within 10 s.
 2. **Given** two valid mods and one with a script file, **When** the city loads, **Then** two load in dependency order and one fails with `MOD_EXECUTABLE`.
 
+### User Story 7 - A beginner or an agent launches, plays and debugs the game with one command (Priority: P1)
+
+A developer new to the stack runs one command to play the game on a local Arbora with real connectors, or on the live Arbora after signing in. An agent drives the running game, reads what the player sees and captures evidence, guided by the repository skills.
+
+**Acceptance Scenarios**:
+
+1. **Given** the Arbora sandbox command is installed, **When** the developer runs `pnpm dev:sandbox`, **Then** the game opens on a loopback Arbora and a connector building answers a tool call.
+2. **Given** a running dev page, **When** an agent runs `node scripts/play.mjs observe`, **Then** it receives one JSON observation.
+3. **Given** a stored token near expiry, **When** the developer runs `pnpm dev:live`, **Then** the token refreshes and never reaches the page.
+
 ### Edge Cases
 
 - A host without `three` fails at install with an unmet peer dependency.
@@ -95,6 +105,8 @@ An operator starts the released server image with a 4 GiB limit. A modder adds a
 - **FR-013**: Mods are validated data packs, loaded in dependency order with read-only access and no code. Rows: `CITY-PACKAGE-R007.1`, `CITY-PACKAGE-R007.2`, `CITY-PACKAGE-R007.3`.
 - **FR-014**: Each new rollup has wiring and a served proof. Rows: `CITY-PACKAGE-R006.5`, `CITY-PACKAGE-R006.6`, `CITY-PACKAGE-R007.4`, `CITY-PACKAGE-R007.5`.
 - **FR-015**: A row picker lists the rows ready to build in milestone order, and a check keeps the row graph free of dangling dependencies and cycles. Rows: `CITY-PACKAGE-R008`.
+- **FR-016**: One command launches the game on a local micro Arbora or the live Arbora through a dev host that keeps credentials server-side, and agents drive the running game through a play command and dev model-context tools. Rows: `CITY-PACKAGE-R009.1`, `CITY-PACKAGE-R009.2`, `CITY-PACKAGE-R009.3`, `CITY-PACKAGE-R009.4`, `CITY-PACKAGE-R009.5`.
+- **FR-017**: Repository skills teach each part of the game and stay gradeable. Rows: `CITY-PACKAGE-R010`.
 
 ## Success Criteria
 
@@ -105,6 +117,8 @@ An operator starts the released server image with a 4 GiB limit. A modder adds a
 - **SC-005**: `/health` answers `ok` within 10 s of image start with a 4096 MiB limit. Rows: `CITY-PACKAGE-R006.6`.
 - **SC-006**: Every executable mod file is refused by name. Rows: `CITY-PACKAGE-R007.1`.
 - **SC-007**: `node scripts/next-rows.mjs --check` reports 0 problems on `specs/`. Rows: `CITY-PACKAGE-R008`.
+- **SC-008**: `pnpm dev:sandbox` reaches a local connector through the dev host with no credential in the page. Rows: `CITY-PACKAGE-R009.2`.
+- **SC-009**: An agent observes, commands and captures a running game with one command each. Rows: `CITY-PACKAGE-R009.4`.
 
 ## Assumptions
 

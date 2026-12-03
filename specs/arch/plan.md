@@ -31,6 +31,7 @@ Pure modules for ids, frames, rebasing, attachment, handoff, streaming and aggre
 - R-IX The city never decides; Arbora authorizes: pass. pass. The module adds no write to the platform.
 - R-X Demo is never a fallback: pass. A failed join refuses by code and never falls back to a fake session.
 - R-XI The simulation is deterministic: pass. `R001` and `R006` use seeded streams and sim-time schedules.
+- R-XII A world has one authoritative server, and it fails small: pass. Hosted player records and snapshots go through `RecordStore` to object storage, and a world restarts from its newest snapshot.
 
 ## Project Structure
 

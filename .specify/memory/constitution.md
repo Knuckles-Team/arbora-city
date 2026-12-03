@@ -1,8 +1,8 @@
 # Arbora City constitution
 
-This repository inherits the [organization constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md) version 1.13.1. Every article of that constitution applies here. This file adds only the rules and limits of this repository.
+This repository inherits the [organization constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md) version 1.14.0. Every article of that constitution applies here. This file adds only the rules and limits of this repository.
 
-**Inherits**: organization constitution v1.13.1 | **Version**: 1.2.0 | **Ratified**: 2026-11-28 | **Last amended**: 2026-12-03
+**Inherits**: organization constitution v1.14.0 | **Version**: 1.3.0 | **Ratified**: 2026-11-28 | **Last amended**: 2026-12-03
 
 ## Organization standards
 
@@ -100,6 +100,14 @@ The simulation steps on a fixed tick from a seed and a recorded input log. It re
 
 **Plan check:** Does the change read a clock or a random source inside a simulation step?
 
+### R-XII. A world has one authoritative server, and it fails small
+
+Article XXXIV asks for stateless servers. A game world cannot be stateless: one session server owns the tick of one world. So a world scales out by adding worlds, never by adding instances to one world. The server keeps no durable state on its own disk in hosted mode: player records and world snapshots go to object storage through one interface. A failed server restarts from the newest snapshot. Every other Article XXXIV rule applies to the server unchanged: timeouts, typed refusals, bounded retries and a per-client rate limit.
+
+**Enforced by:** `tests/server/wsServer.test.ts::upgrade_binary_only_limits_and_idle_close` (`CITY-ARCH-R019`) and the bandwidth cap of `CITY-ONLINE-R002.3`.
+
+**Plan check:** Does the change keep one authority per world, and does hosted state reach object storage?
+
 ## Repository limits
 
 | Limit | Value | Source |
@@ -108,5 +116,9 @@ The simulation steps on a fixed tick from a seed and a recorded input log. It re
 | Frame time at the reference camera, integrated graphics | 8.3 ms or less (120 frames per second) | `src/engine/core/budgets.ts` |
 | Heap growth after a 10-minute soak | 16 MB or less | `src/engine/core/budgets.ts` |
 | Simulation tick | 20 Hz (50 ms), 3 physics substeps per tick | `src/engine/runtime/constants.ts` |
+| Device budgets: frame interval, draw calls, visible triangles, heap and GPU memory per profile | the `phone`, `laptop` and `desktop` table of `CITY-ARCH-R016` | `src/engine/arch/profiles.ts` |
+| Kit triangles per category and level of detail | the table of `CITY-KIT-R004` | `kit/style/style.json` |
+| Kit files | GLB only, meshopt-compressed, three levels of detail, validated before release (`CITY-KIT-R005`, `CITY-KIT-R016`) | `kit/build.py` |
+| Session server | 4 GiB machine, 3072 MiB resident, 20 Hz tick | `src/server/budget.ts` (`CITY-ONLINE-R001.1`) |
 
 Amend this file in a reviewed change. State the impact in the pull request. When the organization constitution changes its version, update the **Inherits** line in the same change.

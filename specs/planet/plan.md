@@ -39,6 +39,7 @@ The starter recipe supplies a fixed survey location for the camera proof. The co
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
 - R-X Demo is never a fallback: pass. A missing weather snapshot uses the seeded local schedule, which is labelled sandbox weather.
 - R-XI The simulation is deterministic: pass. The random weather draw takes the seeded stream (`R014.3`); the current unseeded draw is replaced by the owning change.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

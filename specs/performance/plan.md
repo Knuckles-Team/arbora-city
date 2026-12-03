@@ -31,6 +31,7 @@ Chunked streaming with batched and instanced meshes keeps draw calls flat. Baked
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
 - R-X Demo is never a fallback: pass. No row changes the source.
 - R-XI The simulation is deterministic: pass. Terrain is a pure function of seed and chunk.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

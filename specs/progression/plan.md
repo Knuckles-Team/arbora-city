@@ -31,6 +31,7 @@ One game-event stream, derived from the simulation step, feeds missions, XP, ach
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
 - R-X Demo is never a fallback: pass. Demo progression saves like any other.
 - R-XI The simulation is deterministic: pass. Challenges draw with `fnv1a32(seed, day)` and every reset follows the game clock.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

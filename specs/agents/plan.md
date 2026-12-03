@@ -28,6 +28,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-IX The city never decides; Arbora authorizes: pass. Dialogue and decisions go through `CITY-CONTROL`.
 - R-X Demo is never a fallback: pass. A failed read keeps the last roster and shows the gap.
 - R-XI The simulation is deterministic: pass. `CITY-AGENTS-R013`.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 

@@ -31,6 +31,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-IX The city never decides; Arbora authorizes: pass. The runtime adds no write to the platform.
 - R-X Demo is never a fallback: pass. A live load that fails degrades through `CITY-SOURCE-R003`.
 - R-XI The simulation is deterministic: pass. `R002.1` and `R002.2` enforce it.
+- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
 
 ## Project Structure
 
