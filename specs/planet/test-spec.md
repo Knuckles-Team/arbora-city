@@ -182,3 +182,11 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - Platform colony renders at ≥ 30 fps on gas giant
 - Colony growth stages visible: Initial → Growing → Established → Thriving
 - Multi-colony: claim second sector on same world → both colonies visible, shared resources, planetary events affect both
+
+## Atmosphere and weather acceptance
+
+- **R010.1** Compare pressure, density and scattering at a common altitude across different directions. Verify continuous altitude sampling, thin air and vacuum, and compare day and night stellar angles against the world clock.
+- **R010.2** Request the same direction from neighboring faces and confirm matching wind and cloud boundaries. Save mid-storm, advance another instance with the same world seed independently, and reload both. Two clients in one shared world must agree on weather revision and storm IDs after a reconnect.
+- **R010.3** Step a storm cell through every legal lifecycle edge. Verify its moving precipitation footprint and stable lightning event ID, including an event crossing a tile seam.
+- **R010.4** Exercise formation, intensification, eye development, landfall, weakening and dissipation. Compare eyewall and eye winds, both hemispheres, and dry, cool and high-shear controls. Check a forecast revision against the observed path as the storm progresses.
+- **R010.5** Start matching headed and headless sandbox scenarios. Step to first coastal alert and landfall. Compare weather revision, forecast area, visibility, rainfall and wind at the same point and time. Pausing the game clock pauses authoritative progression.

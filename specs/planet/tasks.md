@@ -72,3 +72,7 @@ Each task is one atomic change. A task is a function or a test file. A task must
 | T064 | Consume global drainage in the water material and settlement recommendations | T062, T063 | R002.6, R003.1 |
 | T065 | Add bounded close-up refraction, local ripples, and submerged caustics according to the device profile | T064 | R002.6 |
 | T066 | Publish versioned spherical tile products and verify concurrent cold generation and cached delivery | T061, T063 | R002.5, R005.1 |
+| T067 | Add the Rust atmosphere profile, regional weather snapshots and boundary sampling | T061 | R010.1, R010.2 |
+| T068 | Add a named thunderstorm lifecycle and bounded lightning, wind and rainfall outputs | T067 | R010.3 |
+| T069 | Add formation, intensification, landfall and dissipation for tropical cyclones and correlate winds with the eye and bands | T067 | R010.4 |
+| T070 | Wire forecasts, alerts, persistence and shared sandbox scenarios to the weather clock and gameplay inputs | T068, T069 | R010.2, R010.5 |

@@ -14,6 +14,8 @@ The campaign starts in single-player. The atlas can examine remote places at any
 
 City planning and planet exploration use one continuous 3D view. Scroll or pinch out from individual 3D buildings until the whole globe is in frame. Zoom back into the same city, or pan across the planet and inspect another site. The selected ground point anchors the camera as terrain and building detail adjust with distance.
 
+On worlds with dense, moist atmospheres, the planet's bright limb gives way to blue sky, towering cloud banks and deep storm shadows as you descend. Watch a hurricane's eye and spiral rainbands from orbit, then follow the same storm down to a waterfront where wind drives rain and thunder rolls over the city. Forecasts let you plan around landfall or choose a landing window. [Planetary weather](planet/spec.md) governs the changing conditions and [the renderer](render/plan.md#planetary-sky-clouds-and-storms) carries them through the same view.
+
 The seed generates the starting galaxy, home system, planet and city layout. A new instance of the same seed opens on the same starting geography and initial layout. Each instance then evolves from its own actions, saved state and live events.
 
 ## Play at each scale

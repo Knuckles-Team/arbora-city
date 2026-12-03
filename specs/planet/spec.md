@@ -71,6 +71,15 @@ Two players can establish colonies on the same procedurally generated world. The
 1. **Given** an Earth-sized world with two colonies, **When** one colony extracts a shared resource (e.g., rare minerals), **Then** the other colony sees the resource depletion and can negotiate access or find alternative sources.
 2. **Given** two colonies on the same world, **When** one colony experiences a planetary event (volcanic eruption, meteor strike, climate shift), **Then** the other colony sees the consequences (atmospheric dust, temperature change, resource disruption).
 
+### User Story 7 - Follow a storm from orbit to the waterfront
+
+From orbit, a player sees weather as part of the planet's geography. They can identify a mature hurricane by its eye and spiral bands, inspect its likely track, and descend through a nearby bank of towering clouds to the settlement observing the same weather.
+
+1. **Given** a clear Earth-like atmosphere, **when** the player zooms through sunrise, **then** a lit atmospheric rim, shifting horizon color, and ground haze form one continuous view. Dense clouds cast shadows, and clear gaps reveal the geography beneath.
+2. **Given** a mature thunderstorm, **when** the player descends past its anvil and into the rain below, **then** cloud shape, lightning position, rain shafts, and wind agree with the cell visible from orbit. Nearby settlements can receive different conditions under the same storm.
+3. **Given** a hurricane forecast near the chosen coast, **when** the player compares a harbor with an inland site, **then** local alerts distinguish wind, rainfall, visibility, and coastal exposure. As the eyewall arrives, its conditions differ from those inside the calmer eye. Both views follow the same advancing storm and world clock.
+4. **Given** two saved development instances with the same starting seed, **when** they advance independently, **then** each resumes its own weather upon reload. Players who join one shared world see its current authoritative storm state and timestamp.
+
 ### Edge Cases
 
 - A planet smaller than 1000 km radius: the entire surface fits on screen at low zoom. No panning needed — the colony can be seen in full context.
@@ -94,6 +103,7 @@ Two players can establish colonies on the same procedurally generated world. The
 - **FR-009**: Colony identity and persistence. Rows: `CITY-PLANET-R009.1`, `CITY-PLANET-R009.2`.
 - **FR-010**: Each rollup has a served browser proof. Rows: `CITY-PLANET-R001.8`, `CITY-PLANET-R002.4`, `CITY-PLANET-R003.6`, `CITY-PLANET-R007.4`.
 - **FR-011**: The solar system is 1:1 scale. Rows: `CITY-PLANET-R006.3`.
+- **FR-012**: A body-fixed atmosphere and evolving planetary weather support continuous viewing, forecasts, gameplay inputs, and sandbox control. Rows: `CITY-PLANET-R010.1`–`CITY-PLANET-R010.5`, `CITY-RENDER-R004.1`–`CITY-RENDER-R004.4`.
 
 ## Success Criteria
 
@@ -120,4 +130,4 @@ The current city spec assumes one planet, one city, one scale. The vision requir
 ## Scope and interfaces
 
 Owned: planetary generation (dwarf to gas giant, 1:1 scale), 1:1 scale surface maps, colonization (surface cities, floating platforms, dome networks), terraforming (atmosphere thickening, ice melting, green zone expansion), multi-colony sharing (resources, events, terrain), solar system generation, space view (orbital map), planet-to-surface transition, colony identity and persistence, atmospheric simulation for gas giants.
-Not owned: the city simulation on a local area of the planet (CITY-WORLD), the avatar controls (CITY-AVATAR), the 3D renderer (CITY-RENDER), the asset pack (CITY-KIT), the governance simulation (CITY-EMPIRE), the space travel vehicle (CITY-SOURCE), the inter-colony communication protocol (CITY-SOURCE), the planetary climate simulation (CITY-WORLD), the solar system interplanetary distances (CITY-SOURCE).
+CITY-PLANET owns the planetary weather model and publishes local conditions to CITY-WORLD and other gameplay consumers. CITY-RENDER owns atmosphere, cloud and storm presentation. The city simulation, avatar controls, assets, governance, and host transport remain with their respective domains.

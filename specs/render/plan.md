@@ -15,7 +15,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - **Target Platform**: Evergreen browsers with WebGPU or WebGL2, in a worker or on the main thread
 - **Project Type**: library (one npm package with subpath exports)
 - **Performance Goals**: the pass budgets of `CITY-PERF-R010.1`; sky, fog and environment under 0.3 ms; water under 0.8 ms
-- **Constraints**: no raw shader source; no planar or screen-space reflection; weather is scenery
+- **Constraints**: no raw shader source; no planar or screen-space reflection; city scenery weather uses its local schedule; planetary weather follows CITY-PLANET-R010
 - **Scale/Scope**: 2 backends, about 10 material classes, 4 weather states, up to 1024 lights in view
 
 ## Constitution Check
@@ -30,7 +30,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-VIII No combat: pass. No row adds an action.
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
 - R-X Demo is never a fallback: pass. A missing backend mounts the schematic, not demo data.
-- R-XI The simulation is deterministic: pass. The weather state lives in `SimState` and follows the seed.
+- R-XI The city scenery weather state lives in `SimState` and follows the seed. Planetary weather is persisted per world instance in CITY-PLANET-R010.
 
 ## Project Structure
 
@@ -83,3 +83,15 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 ## Cross-repo seams
 
 none
+
+## Planetary sky, clouds and storms
+
+This pipeline implements `CITY-RENDER-R004.1`–`CITY-RENDER-R004.4` using the state contract in `CITY-PLANET-R010`.
+
+Keep one Three.js camera and body-fixed weather address from high orbit through the atmosphere to the streets. Use the atmosphere profile, view altitude, and star direction to shade the limb and horizon, with distance-dependent extinction into the sky color. Share the same aerial perspective with terrain, lit clouds, and night lights. Use the sky lighting for the water response.
+
+Start at distance with a curved cloud layer driven by global coverage and storm footprints. Near a cloud, sample bounded density volumes or a stepped approximation over the same footprint and altitude range. Show sunlit edges, mottled interiors, dark bases, and cloud shadows over terrain and ocean. Render large cumulonimbus towers and anvils above shallow cloud layers. Advect detail with the supplied wind and blend on projected size. Maintain depth ordering for terrain, clouds and the camera inside clouds. Keep volume sampling stable through floating-origin changes and abrupt zoom reversals. Lower graphics tiers retain cloud silhouettes and occlusion using coarse layers.
+
+A hurricane uses the storm center and axes to place its eye, eyewall and bands. Local precipitation, gusts, surface roughness and cloud shadows follow the same fields. Render lightning at the event position and time. Delay thunder according to distance and sound propagation where an atmosphere supports it. Route accessible warnings and captions through the HUD. Provide a reduced-flash presentation and a camera-shake toggle independent of storm intensity.
+
+Instrument atmospheric and weather passes with the existing pass timers. Limit sample count, resolution, and the number of local cloud volumes to the device tier. Reuse valid temporal samples and discard history from disoccluded or rebased views when necessary. Test both graphics backends on the clear and dense-cloud routes. Keep the global cloud layer available while local details load, and verify that a graphics-tier change retains the same weather revision and geographical forecast.

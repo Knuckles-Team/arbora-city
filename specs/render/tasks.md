@@ -22,3 +22,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T016 [US3] CITY-RENDER-R003.3 Implement and bind the test for Wiring: the action and the key reach photo mode.
 - [ ] T017 [US3] CITY-RENDER-R003.4 Implement and bind the test for Hot-path proof: photo mode composes and saves a PNG.
 - [ ] T018 [US1] CITY-RENDER-R003 Prove the rollup through its child rows: Photo mode (rollup).
+- [ ] T019 [US4] CITY-RENDER-R004.1 Render the planetary profile on one camera from the limb to the surface sky.
+- [ ] T020 [US4] CITY-RENDER-R004.2 Stream and blend anchored cloud layers and local volumes with terrain shadows.
+- [ ] T021 [US4] CITY-RENDER-R004.3 Render thunderstorms and hurricane structure from the shared snapshot and wire reduced-flash cues.
+- [ ] T022 [US4] CITY-RENDER-R004.4 Profile orbit-to-street weather on the reference tiers and prove the served route.

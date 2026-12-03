@@ -130,6 +130,18 @@ Adapt the Fresnel reflection logic and local ripple shader in first-party code. 
 
 Check the same coast from orbit, above the delta, and at street or vessel height, with day/night and a tile-boundary crossing. Use the reference device budgets before enabling any extra full-scene render pass. Keep the visual effects optional where a graphics profile or reduced-motion preference calls for it.
 
+### Atmosphere and evolving weather
+
+The weather model implements `CITY-PLANET-R010.1`–`CITY-PLANET-R010.5`. The renderer consumes its geographic fields through `CITY-RENDER-R004`.
+
+Use the first-party Rust backend to maintain the atmosphere profile, the initial climate, and evolving weather. Compute winds, temperature, moisture, pressure and precipitation on the spherical simulation grid. Sample local conditions by body-fixed direction, altitude in metres and world time. Give atmosphere settings, regional snapshots and storm records separate lifetimes. A snapshot contains the body and world instance IDs, timestamp, monotonic revision, cloud coverage and vertical bounds, visibility, precipitation rate, wind vector, and active storm and lightning records. Local consumers sample the same fields for forecast displays, wind and visibility in flight, and harbor exposure.
+
+Start with one terrestrial atmosphere and controlled scenarios. Clear-air lighting establishes the orbit-to-ground path. Then add a growing thunderstorm with a ground shadow, lightning and a precipitation footprint. Add a hurricane with an identifiable offshore eye, eyewall, outer bands, and weakening after landfall. Storm centers, tracks and footprints use body-fixed coordinates across seams and poles. Keep the forecast envelope distinct from the later observed path. Model a possible coastal surge using wind, pressure, tide and local bathymetry when the water model can supply them. The early sandbox exposes conditions and notifications without requiring a full damage or flood model.
+
+Advance weather on the game clock in the sandbox and on the authoritative world clock in hosted sessions. Local playtests can pause, step, and place the named storm scenarios through the same command path used by headless tests. Preserve active storm IDs, lifecycle stage and clock in saves. Stream coarse weather across the visible globe and interval-based regional data around players. Interpolate between revisions in the client, recover from missed updates with a fresh snapshot, and retain uncertainty in forecast regions. Particles, cloud sampling noise and other visual detail stay client-side.
+
+Render from that data through the [Three.js atmosphere and storm pipeline](../render/plan.md#planetary-sky-clouds-and-storms). The existing terrain-tinted clouds are the starting visual proof. The replacement draws clouds at their physical altitudes above the terrain, including dense columns and upper-level outflow. Keep cloud LOD and weather update intervals independent so camera movement cannot advance the world's weather.
+
 ### Development instances and concurrent players
 
 Use the same manifest and tile interface for local and hosted sessions. The headed sandbox loads generated terrain through the host. The headless sandbox reads the same products and can exercise survey, placement, and economic playtests without rendering. A seed and recipe select the starting geography. Each development instance owns its own saved city, avatar, and economy. Hosted clients joining one shared world receive that world's authoritative state. Terrain data can be reused across worlds that share the same generation inputs.

@@ -34,3 +34,12 @@ Governing spec: [spec.md](spec.md).
 ## Quality and release proof
 
 `pnpm test -- tests/engine/render` and `pnpm run test:e2e -- --project=webgpu --project=webgl2 render photo` pass. The parity proof is the pixel comparison of `e2e/render.browser.ts::both_backends_render_the_reference_cameras`.
+
+## Planetary sky and weather acceptance
+
+| Row | Proof |
+| --- | --- |
+| `CITY-RENDER-R004.1` | On a served terrestrial body, capture the limb, sky and horizon on one orbit-to-street sunrise route. Repeat in vacuum and at night and compare attenuation over a lit settlement. |
+| `CITY-RENDER-R004.2` | Follow the same cloud tower above, inside and below the cloud. Reverse zoom, rebase, cross a tile boundary, and delay a detail request. Compare the storm ID, cloud base and top, camera anchor, and ground shadow placement before and after each transition. |
+| `CITY-RENDER-R004.3` | Compare offshore hurricane eye and bands from orbit to the local rain, gust and wave response. Verify that a shared lightning event appears at the correct position and that the reduced-flash presentation preserves its warning and caption. |
+| `CITY-RENDER-R004.4` | Capture pass times and memory on the existing desktop and touch reference profiles for clear air and a dense eyewall. Repeat with quality changes and camera reversals. Verify stable storm position and weather revision, bounded allocation and no missing cloud during detail changes. |

@@ -10,7 +10,7 @@ Depends-on: CITY-RUNTIME-R001.5, CITY-KIT-R001
 
 ## Outcome
 
-The city renders through one renderer on the WebGPU backend, or on the WebGL2 backend where WebGPU is absent, and both are tested. Every material is one node description that compiles for either backend. The sky, the sun and the street lights follow the clock. Rain and fog come and go by seed. One water surface carries waves and shoreline foam. A viewer can stop the city and save a photo.
+The city renders through one renderer on the WebGPU backend, or on the WebGL2 backend where WebGPU is absent, and both are tested. Every material is one node description that compiles for either backend. The sky, the sun and the street lights follow the clock. The city scenery mode schedules rain and fog by seed. Planetary weather uses the active world weather snapshot across all view scales. One water surface carries waves and shoreline foam. A viewer can stop the city and save a photo.
 
 ## User Scenarios & Testing
 
@@ -47,12 +47,18 @@ A viewer pauses the city, frames a view and saves it.
 - A demo photo always carries the `DEMO` badge.
 - Weather never reacts to platform data.
 
+### User Story 4 - Descend through a living atmosphere
+
+The player sees a lit atmospheric rim and cloud systems from orbit, giant towers and shadows during descent, and local wind, rain and lightning at street level. The renderer follows the same weather data as the forecast. The player's reduced-flash and graphics settings change the presentation while preserving storm readability.
+
 ## Requirements
 
 - **FR-001**: One renderer chooses its backend once at startup, and every material is a node material. Rows: `CITY-RENDER-R001.1`, `CITY-RENDER-R001.2`, `CITY-RENDER-R001.3`.
 - **FR-002**: Sky, light cycle, weather, water and night lights follow the clock and the seed. Rows: `CITY-RENDER-R002.1`, `CITY-RENDER-R002.2`, `CITY-RENDER-R002.3`, `CITY-RENDER-R002.4`, `CITY-RENDER-R002.5`, `CITY-RENDER-R002.6`.
 - **FR-003**: Photo mode is an explicit machine that saves a PNG. Rows: `CITY-RENDER-R003.1`, `CITY-RENDER-R003.2`, `CITY-RENDER-R003.3`.
 - **FR-004**: Each rollup has a served browser proof on both backends. Rows: `CITY-RENDER-R001.4`, `CITY-RENDER-R002.7`, `CITY-RENDER-R003.4`.
+
+- **FR-005**: Continuous planetary sky, cloud volumes and storm presentation. Rows: `CITY-RENDER-R004.1`–`CITY-RENDER-R004.4`.
 
 ## Success Criteria
 
