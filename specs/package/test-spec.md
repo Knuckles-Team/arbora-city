@@ -26,6 +26,7 @@ Governing spec: [spec.md](spec.md).
 | T-020 | `CITY-PACKAGE-R004.3` | Integration | jsdom, the demo source and the built `dist/embed` text. | `tests/embed/boot.test.ts::query_reaches_source_clock_and_mount_options`: with `?seed=7&scenario=outage&speed=4&time=22:00&quality=low` the mount options hold seed 7 and quality low, the source holds `outage`, the clock holds speed 4 at 22:00; the built embed holds no `arboraCityHandle`; an unknown scenario refuses. |  |
 | T-021 | `CITY-PACKAGE-R004.4` | Browser | The dev server and 15 page loads. | `e2e/dev.browser.ts::open_city_loads_each_bundled_scenario_by_id`: the helper opens each of the 14 bundled ids and `getState().scenario.id` equals the id; an unknown id fails with `SCENARIO_NOT_FOUND`. |  |
 | T-022 | `CITY-PACKAGE-R004.5` | Browser | The dev server on a free loopback port, one scenario run, one recording and one replay. | `e2e/dev.browser.ts::dev_server_serves_a_scenario_with_the_debug_view`: the HUD shows speed 4 and tier low; the Debug section ends its event tail with the newest alert and names the role key of the selected building; the recorded run replays to `Matched`. |  |
+| T-023 | `CITY-PACKAGE-R005` | Repository | The checked-out tree. | `tests/package/thirdParty.test.ts::every_vendored_upstream_is_pinned_licensed_and_isolated`: every `third_party/<name>/` holds a license file and an `UPSTREAM.md` with a 40-character revision and a license line; the index lists every directory; no file under `src/`, `tests/`, `e2e/` or `planet-engine/` imports a `third_party/` path. |  |
 
 ## Negative and boundary cases
 
@@ -35,6 +36,7 @@ Governing spec: [spec.md](spec.md).
 - `arbora-city-kit` exits 3 on a tarball digest mismatch and on a file digest mismatch, and leaves no partial output directory.
 - `arbora-city-kit` exits 4 when the download fails, and writes nothing.
 - The release workflow publishes nothing for a tag whose commit has no green CI run.
+- `tests/package/thirdParty.test.ts::every_vendored_upstream_is_pinned_licensed_and_isolated` fails when a `third_party/` directory lacks a license file or an `UPSTREAM.md` revision, when the index omits a directory, or when repository code imports from `third_party/`.
 
 ## Quality and release proof
 

@@ -1,0 +1,49 @@
+[package]
+name = "nerthus-io"
+description = "File formats for Nerthus: .tor projects, presets, heightmap and mesh export"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+nerthus-core.workspace = true
+nerthus-image.workspace = true
+nerthus-hevc.workspace = true
+jxl-oxide.workspace = true
+rusty_h264-decoder.workspace = true
+rawler.workspace = true
+png.workspace = true
+anyhow.workspace = true
+roxmltree.workspace = true
+flate2.workspace = true
+bzip2.workspace = true
+lzma-rs.workspace = true
+crc.workspace = true
+crc32fast.workspace = true
+sha2.workspace = true
+base64.workspace = true
+image.workspace = true
+image-webp.workspace = true
+resvg.workspace = true
+ttf-parser.workspace = true
+skrifa.workspace = true
+zeno.workspace = true
+rustybuzz.workspace = true
+tiff.workspace = true
+exr.workspace = true
+half.workspace = true
+rayon.workspace = true
+uuid.workspace = true
+smallvec.workspace = true
+chrono.workspace = true
+serde.workspace = true
+toml.workspace = true
+
+# The machine's name, which browsers do not give, and JPEG 2000 and AV1,
+# whose decoders need the C library's allocator and threads.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+gethostname.workspace = true
+jpeg2k.workspace = true
+rav1d.workspace = true
+libc.workspace = true

@@ -77,12 +77,14 @@ A city developer runs `pnpm dev`, opens the page with a URL such as `?scenario=o
 - **FR-006**: One CI workflow runs every gate. Rows: `CITY-PACKAGE-R001.6`.
 - **FR-007**: The city moves with history, its imports resolve, its specs keep resolving and the scaffolding is removed. Rows: `CITY-PACKAGE-R002.1`, `CITY-PACKAGE-R002.2`, `CITY-PACKAGE-R002.3`, `CITY-PACKAGE-R002.4`.
 - **FR-008**: A tag publishes the package and a reproducible kit artifact that hosts verify. Rows: `CITY-PACKAGE-R003.1`, `CITY-PACKAGE-R003.2`, `CITY-PACKAGE-R003.3`.
+- **FR-009**: Upstream reference projects are vendored whole, pinned and license-checked under `third_party/`. Game code copies from them and never imports them. Rows: `CITY-PACKAGE-R005`.
 
 ## Success Criteria
 
 - **SC-001**: Each of the nine subpaths resolves from a packed tarball, and no other path does. Rows: `CITY-PACKAGE-R001.1`.
 - **SC-002**: Two kit packs of one tree have the same SHA-256. Rows: `CITY-PACKAGE-R003.2`.
 - **SC-003**: Zero `OVERSTORY-CITY-` IDs remain in `specs/` after the move. Rows: `CITY-PACKAGE-R002.3`.
+- **SC-004**: Every `third_party/` directory names a pinned revision and a license, and no file under `src/`, `tests/`, `e2e/` or `planet-engine/` imports from `third_party/`. Rows: `CITY-PACKAGE-R005`.
 
 ## Assumptions
 

@@ -26,3 +26,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T020 [US5] CITY-PACKAGE-R004.3 Implement and bind the test for Wiring: the embed page applies the parsed query to the mount.
 - [ ] T021 [US5] CITY-PACKAGE-R004.4 Implement and bind the test for The browser suite loads any scenario through one helper.
 - [ ] T022 [US5] CITY-PACKAGE-R004.5 Implement and bind the test for Hot-path proof: the dev server serves a scenario and the debug view shows it.
+- [ ] T023 CITY-PACKAGE-R005 Vendor every redistributable upstream reference under `third_party/` and bind the test for upstream references are vendored whole.

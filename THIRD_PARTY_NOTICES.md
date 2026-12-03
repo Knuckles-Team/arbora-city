@@ -1,5 +1,7 @@
 # Third-party source notices
 
+This file covers third-party code that game code has copied or ported into `src/` or `planet-engine/`. The full vendored upstream sources, each with its own license files, are indexed in [`third_party/README.md`](third_party/README.md).
+
 ## Scalar terrain noise
 
 Adapted from [Nerthus at b80c3e5](https://github.com/danemadsen/nerthus/tree/b80c3e5e792d45832b517674a054df7d50928afa/crates/nerthus-noise), based on [FastNoiseSIMD](https://github.com/Auburn/FastNoiseSIMD). The scalar implementation is included in Arbora and requires no third-party runtime.

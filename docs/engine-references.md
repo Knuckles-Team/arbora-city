@@ -2,6 +2,8 @@
 
 Reviewed the source layout, relevant implementation files and license signals in the checked-out revisions below. All are prototype references. An adoption candidate should be evaluated as a narrow port with an attribution record and a real game test. Check separately licensed textures, models and audio before distribution.
 
+Every reference whose license permits redistribution is vendored whole under [`third_party/`](../third_party/README.md) at the revision below, so ports start from our own copy. The index there lists the references that are not vendored and why. The SongsOfFOSS hydrology and climate code and the Nerthus terrain noise are vendored too.
+
 | Reference and revision | Finding | Disposition |
 | --- | --- | --- |
 | [ThreeJS Water](https://github.com/martinRenou/threejs-water/tree/4d64f76) | The pool demo updates a bounded height field through ping-pong targets. The simulation, normal and water shader passes are separable. The README credits a separate tile texture. BSD-style source terms. | Benchmark a local ripple patch, with original textures. Use a cheaper analytic surface for open seas. |
