@@ -1,0 +1,88 @@
+/**
+ * @file vite.dev.config.ts
+ * @description `pnpm dev`: the embed page on loopback with hot reload
+ * (CITY-PACKAGE-R004.1). The page sets no host object, so it mounts the demo
+ * source; with `CITY_DEV_HOST` set it loads `/host.js` from the dev host of
+ * CITY-PACKAGE-R009.1 and proxies `/host.js` and `/api/` to it.
+ */
+// spec: CITY-PACKAGE-R004.1
+import { createReadStream, existsSync, statSync } from 'node:fs'
+import { extname, join, normalize, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, type Plugin } from 'vite'
+import { guardArgvOrExit } from './scripts/dev-guard.mjs'
+
+// A `--host` other than a loopback name exits 2 with DEV_HOST_NOT_LOOPBACK before any bind.
+guardArgvOrExit(process.argv.slice(2))
+
+const ROOT = fileURLToPath(new URL('.', import.meta.url)).replace(/[\\/]$/, '')
+const DEV_HOST = process.env.CITY_DEV_HOST
+
+const TYPES: Record<string, string> = {
+  '.json': 'application/json',
+  '.glb': 'model/gltf-binary',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.ktx2': 'image/ktx2',
+  '.bin': 'application/octet-stream',
+  '.wasm': 'application/wasm',
+}
+
+/** Serve the files under `dir` at the URL prefix `prefix`, refusing any path outside `dir`. */
+function serveDir(prefix: string, dir: string): Plugin {
+  return {
+    name: `arbora-city-serve${prefix.replaceAll('/', '-')}`,
+    configureServer(server) {
+      server.middlewares.use(prefix, (req, res, next) => {
+        const path = decodeURIComponent((req.url ?? '/').split('?')[0])
+        const file = normalize(join(dir, path))
+        if (!file.startsWith(dir + sep)) {
+          next()
+          return
+        }
+        if (!existsSync(file) || !statSync(file).isFile()) {
+          res.statusCode = 404
+          res.end()
+          return
+        }
+        res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream')
+        createReadStream(file).pipe(res)
+      })
+    },
+  }
+}
+
+// spec: CITY-PACKAGE-R009.1
+/** In dev-host mode, load `/host.js` before the module script so the host object exists at boot. */
+function devHostScript(): Plugin {
+  return {
+    name: 'arbora-city-dev-host-script',
+    transformIndexHtml(html) {
+      if (!DEV_HOST) return html
+      return html.replace('<script type="module"', '<script src="/host.js"></script>\n  <script type="module"')
+    },
+  }
+}
+
+export default defineConfig({
+  root: resolve(ROOT, 'src/embed'),
+  publicDir: false,
+  plugins: [
+    serveDir('/city-kit', resolve(ROOT, 'build/kit')),
+    serveDir('/scenarios', resolve(ROOT, 'scenarios')),
+    devHostScript(),
+  ],
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    strictPort: true,
+    hmr: { host: '127.0.0.1' },
+    fs: { allow: [ROOT] },
+    proxy: DEV_HOST
+      ? {
+          '/host.js': { target: DEV_HOST, changeOrigin: false },
+          '/api/': { target: DEV_HOST, changeOrigin: false },
+        }
+      : undefined,
+  },
+})
