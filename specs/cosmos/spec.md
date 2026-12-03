@@ -14,6 +14,8 @@ Depends-on: CITY-WORLD-R004, CITY-KIT-R001, CITY-RENDER-R002.1, CITY-AVATAR-R001
 
 The engine generates a complete procedural universe from galactic scale down to the city surface. A procedurally generated galaxy (spiral, barred-spiral, elliptical, lenticular, double-spiral, four-arm, six-arm, eight-arm, or irregular) contains thousands of stars with realistic IMF distribution and a supermassive black hole at center with accretion disk, relativistic jets, and gravitational lensing. Star systems orbit the galaxy center; each system has 0–30 planets with Keplerian orbital mechanics, axial tilt, and moon systems. Goldilocks planets in the habitable zone (year 100–900 days) feature dynamic ocean rendering with GPU wave simulation, caustics, Fresnel reflections, refractions, and specular sun glints. Terrain is procedurally generated with continents, islands, polar ice caps, and biome zones. Every element is seeded, deterministic, and explorable at 1:1 scale.
 
+The optional cinematic tour is an authored presentation. Interactive zoom within one planet follows CITY-PLANET-R008 and uses a continuous camera.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - View a procedurally generated galaxy (Priority: P1)

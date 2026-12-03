@@ -880,13 +880,13 @@ so the parity is auditable. Implementation lands in T134–T135.
 
 ## Playable settlement pipeline
 
-The settlement runs from a world seed and a city save. The city designer selects a region on a body and commits the first street and civic parcel. Site coordinates use the planet frame from CITY-PLANET. The city compiler works in local metres. The save names the anchor and body ID and applies changes to the generated baseline.
+The settlement runs from a world seed and a city save. The city designer selects a region on a body and commits the first street and civic parcel. Site coordinates use the planet frame from CITY-PLANET. The city compiler uses local metres for design and maps every road vertex, building footprint and door anchor back to body-fixed terrain. Sample elevation along roads and at foundation corners so the city conforms to the planet’s curvature and relief. The same body-fixed features feed the near view and the distant settlement proxies. The save names the anchor and body ID and applies changes to the generated baseline.
 
-### First district
+### First settlement on the globe
 
 | Stage | Input | Output and acceptance |
 | --- | --- | --- |
-| Survey | Stable site ID, boundary, elevation, water/flood mask, resources and planning rules | Buildability and cost raster. Reject land with no contiguous, reachable civic footprint. Show the reason and allow another candidate. |
+| Survey | Stable site ID, boundary, elevation, water/flood mask, resources and planning rules | Buildability and cost raster on the player’s chosen region. Rank delta, high-ground and other preferences separately from feasibility. Reject a claim where the construction envelope has no contiguous, reachable civic footprint. |
 | Streets | Buildability, a civic destination, a port candidate and one seed | Directed lane graph derived from editable street centrelines. Store horizontal geometry, profile, class, width, access modes and junction links. Start on land with a right-of-way sized for the selected kit family. A disconnected proposal can be inspected, but committing requires a path from the civic entrance to the trunk route. |
 | Parcels | Street topology, site boundary and flood/grade buffers | Closed, non-overlapping blocks and parcels. Each buildable parcel has frontage, minimum usable depth, a setback envelope and an access edge ID. Leave unsuitable residual areas open or assign them to a public-space use. |
 | Placement | Parcel, catalog family and compatible variants | Oriented asset with a stable building ID, access point, collision geometry and footprint. Select the asset and variant deterministically. Set the pivot from the ground sample, validate every footprint corner and preserve a walkable grade at the entrance. |
@@ -898,6 +898,6 @@ Initial planning defaults are proposed tuning values. Begin with 12 m local righ
 ### State and completion
 
 - Persist street and parcel edits, building upgrades, account transactions and actor continuity through the city save. A camera switch updates the view without posting an economy transaction.
-- Test a single coastal district with a steep corner and a water barrier. The generator keeps roads on buildable slopes and preserves route connectivity. Zoning creates one legal parcel, a civic building seats on it, and a person walks from the street through its named entrance.
+- Test a coastal delta beside defensible high ground and a viable inland alternative. The generator keeps roads on buildable slopes and preserves route connectivity. On each site, place a civic building and enter from the generated street. Scroll or pinch out to frame the whole globe, then return to the same entrance with no change of view, site, or camera focus.
 - Reload the city after upgrading a road. The same parcels and building IDs resolve from the atlas and the street. Compare account balances after a daily tick with and without a view change. Reject a budget-insufficient edit and check that both the graph revision and ledger are unchanged.
 - The live platform projection uses the source contract under this spec. It can display compute and service facts alongside the municipal simulation. A test with disconnected and read-only hosts still completes the city loop and sends no live operations.

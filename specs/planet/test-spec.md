@@ -128,12 +128,16 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - Pan moves viewport
 - Space view renders at ≥ 60 fps with 50 planets
 
-### `tests/engine/planet/transition.test.ts`
-- Transition from space view to surface takes 2–5 seconds
-- Star field fades during transition
-- Atmospheric streaking plays during entry
-- Surface renders with correct planet-type palette (Terrestrial=standard, Barren=dry, Lava=volcanic, Ice=icy, Gas Giant=platform network)
-- No loading screens
+### `tests/engine/planet/camera.test.ts`
+
+- Rebase while zooming over a known site near the antimeridian and verify the same body-fixed camera target and heading.
+- Reverse wheel or pinch direction at intermediate zoom and verify distance responds without switching view or losing focus.
+
+### `e2e/planet.browser.ts`
+
+- `choose_and_found` surveys a fixed delta seed with elevated buildable land, reads the recommendation breakdown and claims a valid inland alternative using the same validation path. A second seed has no viable delta and still offers buildable choices. Changing weights reorders candidates without changing land or claim coordinates.
+- `continuous_1to1_render` generates the selected settlement and places city hall. Starting at the streets, zoom to a fully framed globe, reverse while panning across a tile boundary, and return to city hall. Repeat with a throttled terrain or building detail request. Check for continuous input, persistent frame targets, no blank frames, and road/terrain registration. Reload and verify body, claim, parcel and building IDs and positions.
+- Run the same route with mouse and touch. Record frames and frame intervals on target devices as specified by CITY-PERF.
 
 ### `tests/engine/planet/identity.test.ts`
 - `PlanetRecord` has all fields: id, name, type, radius, atmosphere, habitatScore, isHomePlanet, terraformingProgress, colonies
@@ -149,7 +153,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - Two colonies on same planet share terrain
 - Resource extraction by one colony affects resource levels visible to both
 - Planetary events (volcanic eruption, meteor strike, climate shift) affect both colonies
-- Single mesh for planet surface shared by both colonies
+- Both colonies sample the same body-fixed surface with matching tile-edge elevations
 - Orbital view shows all colonies on planet
 - Neighboring colony infrastructure visible from surface
 - Colony borders marked on map

@@ -29,7 +29,11 @@ Use fixed binary encodings or explicit numeric quantization for serialized recor
 
 A reference fixture uses an Earth-sized body, an anchor near the antimeridian and centimetre offsets. Check forward/inverse transforms. Later fixtures cover poles, acceleration through a vehicle handoff, clock discontinuity after sleep and two bodies in the same system.
 
-## Transition protocol
+## Continuous planet exploration
+
+A body-fixed target and one active 3D camera cover the entire range from a fully framed globe to a detailed settlement. Terrain and settlement LOD are renderer decisions. At a rebase or LOD change, preserve focus, input and geographic registration while retaining drawable coarse data. The avatar stays in its current frame. CITY-PLANET-R008 owns this camera path.
+
+## Physical travel and frame handoff protocol
 
 | State | Entry and behavior |
 | --- | --- |
@@ -39,7 +43,7 @@ A reference fixture uses an Earth-sized body, an anchor near the antimeridian an
 | Degraded | Display a reachable waiting or safe-view state when the destination is incomplete. Keep the last valid actor frame and explain what the player can do. |
 | Active after commit | Compact source state, run a short grace period for crossfade or return travel, then release source resources no longer referenced. |
 
-Atlas inspection can enter the visual states without changing the avatar's frame. An interrupted landing preserves one actor record. Recover from a missing tile, cancellation, resume from background, or a graphics context reset using the current authoritative frame. A renderer restart rebuilds from simulation state.
+Atlas inspection can select a different body without changing the avatar's frame. Same-body exploration uses the continuous camera above. An interrupted landing preserves one actor record. Recover from a missing tile, cancellation, resume from background, or a graphics context reset using the current authoritative frame. A renderer restart rebuilds from simulation state.
 
 ## Streaming and simulation work
 
@@ -54,7 +58,7 @@ Atlas inspection can enter the visual states without changing the avatar's frame
 
 | Scenario | Pass condition |
 | --- | --- |
-| Atlas to ground | Follow the same body ID from atlas to globe and a ground patch. Distance markers in the patch use metres. Initial browser and numerical tests exercise this subset. |
+| Globe to 3D settlement | Select and found a site on the spherical planet. Zoom from city hall to the fully framed body, pan and return to the same entrance. Delay terrain and building detail and check continuous input, focus, body identity and placement. |
 | Orbit to doorstep | Start from a saved position in orbit. Approach a marked district, land, walk through city hall's public entrance and restart from the save. Compare the body, site, building and avatar IDs at every step. |
 | Moving interior | Walk through a turning ship's corridor, sit, stand and exit at a named berth. Check continuity of pose, inherited velocity, stable collision and one owner for the character. |
 | Interrupted approach | Delay the critical collision tile, cancel one request and resume after a context restore. The actor has one active contact scene and consistent save state throughout. |

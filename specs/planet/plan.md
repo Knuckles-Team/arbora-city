@@ -10,7 +10,7 @@ CITY-COSMOS owns the catalog of systems and body IDs. The planet layer consumes 
 
 Run `pnpm exec vite --host 127.0.0.1` from the repository root and open `/universe-preview/?seed=42`. The page loads `src/embed/universe-preview.ts`, which calls `generateStarterSystem` once and reuses the resulting home body and survey site for system, globe and local views. The globe classifies the same directional height function that the site uses to position its mesh. `createSurfaceFrame` rebases from the body's fixed frame to a local east/up/south frame before mesh vertices are stored as floats.
 
-The preview exercises the planetary coordinate and render contracts in CITY-PLANET-R002.1–R002.2 on one starter recipe. It uses circular schematic orbits, a low-resolution terrain field, an 800 m ground patch, and a survey marker. A full surface tile hierarchy, shoreline and drainage generation, site selection, collision, persistence and continuous flight are later delivery work. The deterministic system test checks ordered orbits, seed reproducibility, ground height alignment and centimetre-scale round trips. The browser test keeps one body identity through atlas, globe and ground views. Run it with `pnpm exec playwright test -c e2e/universe-preview.config.ts`.
+The preview exercises the planetary coordinate and render contracts in CITY-PLANET-R002.1–R002.2 on one starter recipe. It uses circular schematic orbits, a low-resolution terrain field, an 800 m ground patch, and a survey marker. A full surface tile hierarchy, shoreline and drainage generation, interactive site selection, settlement collision and persistence, and continuous globe-to-city exploration are part of the first playable milestone. Continuous ship flight is later delivery work. The deterministic system test checks ordered orbits, seed reproducibility, ground height alignment and centimetre-scale round trips. The browser test keeps one body identity through atlas, globe and ground views. Run it with `pnpm exec playwright test -c e2e/universe-preview.config.ts`.
 
 ## Technical Context
 
@@ -52,8 +52,8 @@ PLANET LAYER
 │   ├── spaceHover.ts:  planet cursor, tooltip rendering
 │   ├── spaceCamera.ts:  pan, zoom, planet selection
 │   └── spaceEffects.ts:  star-field, atmospheric entry, heat shield
-├── Planet-to-Surface Transition
-│   └── transition.ts:  camera animation (2–5 s), fade, streaking
+├── Same-body exploration
+│   └── camera.ts: geographic target, continuous zoom, pan and orbit
 └── Colony Identity (save/load)
     └── planet.ts:  PlanetRecord, home planet, serialization
 ```
@@ -77,18 +77,21 @@ renderOrbitalMap(canvas, solarSystem, homePlanetId, cursor)
 
 Space view uses canvas 2D context for the orbital map. The planet surface continues rendering underneath (hidden by overlay) or is stopped entirely during space view.
 
-## 1:1 Scale Surface Rendering
+## One camera from globe to city
 
-The orbit view uses a coarse globe. As the camera approaches, refine a bounded tile set from a common body-fixed height service. Stitched LOD edges and shared render/collision samples preserve visual and physical continuity.
+Use one active perspective camera in the planetary exploration view. Its state is the body ID, ground target, heading, pitch, and logarithmic distance. Around a focused ground point, wheel and pinch scale distance smoothly. A pan moves the target along the curved terrain. Keep the same pose and gesture state through changes in renderer origin and near/far clipping. Zoom out far enough to frame the whole body, and zoom down to a point where roads, façades and entrances are recognizable. A free camera inspection leaves the avatar in place.
 
-```
-renderPlanetSurface(canvas, planet, viewLat, viewLon, zoom)
-├── compute visible area from viewLat, viewLon, zoom, canvas size
-├── generate terrain mesh for visible area (continuous)
-├── apply planet-type palette (Terrestrial, Barren, Lava, Ice, etc.)
-├── render city/platfom/dome on claim sector if present
-└── render neighboring colonies if visible
-```
+Use a bounded cube-sphere tile hierarchy. The coarse globe is always available. Refine by projected error, bias requests toward the focus and direction of movement, and keep a parent tile resident until replacement children fit and their edges stitch. Reversing zoom or interrupting a request keeps the current view interactive. Atmosphere, horizon and perspective evolve with camera altitude. Preserve camera focus and apparent positions through origin rebases. No view activation, camera cut, fade or scripted animation occurs along the same-body zoom path.
+
+Render roads and buildings at the claim's body-fixed anchor, with lower-detail instances or footprint proxies at distance. Keep their georeferenced positions through every LOD. Near the surface, local tangent frames offer metre precision. Sample spherical elevation for road vertices, foundations and collision so a local frame never substitutes a flat ground surface for the planet.
+
+## Survey and recommendation pipeline
+
+1. Build a coarse spherical elevation and climate catalog. Derive drainage basins, downstream flow, outlets and coastline. Identify delta candidates where a river meets the coast and deposits sediment on a shallow, low-gradient shore with channels or distributaries. Evaluate flood exposure separately from delta quality.
+2. Identify nearby relief, connections to elevated buildable ground and access corridors. Treat natural defensibility as a scoring signal for elevated buildable terrain with a limited number of approach routes. Keep accessibility, grade and transport cost visible as separate tradeoffs.
+3. Summarize each candidate by body-fixed polygon, freshwater access, contiguous buildable area, flood exposure, access, resources, delta proximity and nearby defensible relief. Include non-delta sites, such as an inland river valley, upland basin or coastal terrace. Use stable IDs and deterministic tie-breaking.
+4. Rank using the player's preference weights and return a score breakdown with alternatives. Default to favoring delta access and buildable high ground. Keep these inputs in the recommendation calculation alone. A manually picked site and a recommended site use the same physical feasibility check.
+5. Resolve the player's clicked point against the rendered globe, refine within the candidate region, and preview the claim extent and buildable footprint. Accept a claim when sufficient connected terrain supports the selected construction technology and the claim does not overlap another. Commit the body ID, anchor, boundary, recipe version and colony ID to the save.
 
 ## Colonization Growth Pipeline
 
@@ -140,7 +143,7 @@ applyTerraforming(planetId, action)
 | `src/engine/planet/spaceHover.ts` | Planet cursor, hover detection, tooltips |
 | `src/engine/planet/spaceCamera.ts` | Space view camera: pan, zoom, planet selection |
 | `src/engine/planet/spaceEffects.ts` | Visual effects: star-field, atmospheric entry, heat shield |
-| `src/engine/planet/transition.ts` | Planet-to-surface transition: camera animation (2–5 s), fade, streaking |
+| `src/engine/planet/camera.ts` | Continuous same-body camera, geographic anchors and rebases |
 | `src/engine/planet/shared.ts` | Multi-colony shared state: `sharedTerrain`, `sharedResources`, `sharedClimate` |
 | `tests/engine/planet/generation.test.ts` | Solar system generation, deterministic, planet types |
 | `tests/engine/planet/classification.test.ts` | Planet classification rules |
@@ -157,7 +160,7 @@ applyTerraforming(planetId, action)
 | `tests/engine/planet/terraforming.test.ts` | Habitat score, terraforming actions, classification change, visual changes |
 | `tests/engine/planet/scale.test.ts` | 1:1 scale continuous rendering, circumference boundary |
 | `tests/engine/planet/spaceView.test.ts` | Space view rendering, tooltips, pan/zoom |
-| `tests/engine/planet/transition.test.ts` | Planet-to-surface transition, planet surface rendering by type |
+| `tests/engine/planet/camera.test.ts` | Camera focus and gesture continuity during a rebase |
 | `tests/engine/planet/identity.test.ts` | Planet record, serialization, home planet |
 | `tests/engine/planet/multicolony.test.ts` | Multi-colony shared world, visibility |
 | `e2e/planet.browser.ts` | Full integration: boot, space view, claim, generate, terraform, journey |

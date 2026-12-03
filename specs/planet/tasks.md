@@ -26,9 +26,9 @@ Each task is one atomic change. A task is a function or a test file. A task must
 | T018 | Add `tests/engine/planet/climate.test.ts` verifying climate zones and day/night | T017 | FR-001 |
 | T019 | Add spherical coordinate system in `src/engine/planet/coordinates.ts` (geodesic distance, wrapping, zoom/pan) | T009 | FR-002 |
 | T020 | Add `tests/engine/planet/coordinates.test.ts` verifying geodesic distance and wrapping | T019 | FR-002 |
-| T021 | Add continuous surface rendering in `src/engine/planet/render.ts` (single mesh covering entire planet, zoom/pan) | T019, T009 | FR-002 |
+| T021 | Add continuous surface rendering in `src/engine/planet/render.ts` (coarse spherical globe, streamed stitched terrain and georeferenced settlement LOD) | T019, T009 | FR-002 |
 | T022 | Add `tests/engine/planet/scale.test.ts` verifying continuous 1:1 scale rendering | T021 | FR-002 |
-| T023 | Add sector claiming in `src/engine/planet/claim.ts` (`claimSector`, validation: colonizable, non-overlapping, minimum size) | T019 | FR-003 |
+| T023 | Add globe picking, configurable recommendation scoring and independent physical claim validation in `src/engine/planet/claim.ts` | T019 | FR-003 |
 | T024 | Add `tests/engine/planet/claim.test.ts` verifying sector claiming and validation | T023 | FR-003 |
 | T025 | Add surface city generation in `src/engine/planet/city.ts` (zoning, infrastructure, citizens on solid planets) | T023 | FR-003 |
 | T026 | Add `tests/engine/planet/colonization.test.ts` verifying surface city generation | T025 | FR-003 |
@@ -49,8 +49,8 @@ Each task is one atomic change. A task is a function or a test file. A task must
 | T041 | Add space view camera (pan, zoom) in `src/engine/planet/spaceCamera.ts` | T037 | FR-007 |
 | T042 | Add `tests/engine/planet/spaceView.test.ts` verifying pan/zoom | T041 | FR-007 |
 | T043 | Add star-field and atmospheric entry effects in `src/engine/planet/spaceEffects.ts` | T041 | FR-008 |
-| T044 | Add planet-to-surface transition animation in `src/engine/planet/transition.ts` (2–5 s, fade, streaking) | T041 | FR-008 |
-| T045 | Add `tests/engine/planet/transition.test.ts` verifying transition sequence | T044 | FR-008 |
+| T044 | Wire one continuous globe-to-city camera with anchored scroll, pinch and pan in `src/engine/planet/camera.ts` | T021 | FR-008 |
+| T045 | Add `tests/engine/planet/camera.test.ts` verifying focus, gesture reversal and origin rebasing | T044 | FR-008 |
 | T046 | Add multi-colony shared state in `src/engine/planet/shared.ts` (`sharedTerrain`, `sharedResources`, `sharedClimate`) | T025 | FR-005 |
 | T047 | Add `tests/engine/planet/multicolony.test.ts` verifying shared world simulation | T046 | FR-005 |
 | T048 | Add multi-colony visibility in `src/engine/planet/render.ts` (colony markers on orbital map, visible from surface) | T037 | FR-005 |
@@ -64,5 +64,5 @@ Each task is one atomic change. A task is a function or a test file. A task must
 | T056 | Wire terraforming to control interface: add terraform panel to `src/engine/core/ui.ts` | T033, T035 | FR-004 |
 | T057 | Wire colony records to save/load: integrate with CITY-RUNTIME-R003.1 | T050, T051 | FR-009 |
 | T058 | Wire governance visuals to render: apply colony growth stage modifiers in `src/engine/render3d/` | T031, T025, T027, T029 | FR-003 |
-| T059 | Add `e2e/planet.browser.ts` Playwright suite: boot, space view, claim, generate, terraform, journey | T054, T055, T056, T057, T058 | All |
+| T059 | Add `e2e/planet.browser.ts` Playwright suite: boot, globe selection, delta and inland claims, city placement, continuous zoom, reload, terraform, journey | T044, T054, T055, T056, T057, T058 | All |
 | T060 | Add `specs/planet/test-spec.md` covering all planet rows | T059 | All |

@@ -39,6 +39,8 @@ A player pilots a ship from one planet to another across real interplanetary dis
 
 ### User Story 3 - 1:1 scale from galaxy to interior (Priority: P2)
 
+Same-body globe-to-city zoom is continuous camera navigation under CITY-PLANET-R008. Frame handoffs in this spec concern travel, boarding and other changes of the avatar’s physical reference frame.
+
 A player can view the galaxy at map scale (millions of stars), zoom into a solar system (planets at correct distances), zoom to a planet (surface at 1m resolution), walk on the surface, enter a building, and see room details at 1:1 scale. Every transition is seamless — no loading screens, no seam artifacts.
 
 **Acceptance scenarios**

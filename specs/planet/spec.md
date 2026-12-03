@@ -46,18 +46,23 @@ A player establishes a colony on a gas giant. Since there is no solid surface, t
 2. **Given** a gas giant colony, **When** the player builds additional platforms at different pressure levels, **Then** the platforms form a vertical chain connected by tethers, with each level optimized for its atmospheric conditions (harvesting hydrogen at low pressure, chemical processing at high pressure).
 3. **Given** a gas giant colony with a platform network, **When** the player observes from orbital view, **Then** the platform chain is visible as a line of colored dots extending from orbit down through the atmosphere to the crushing depth limit.
 
-### User Story 4 - Explore at 1:1 scale at any zoom level (Priority: P1)
+### User Story 4 - Zoom between the globe and a 3D settlement (Priority: P1)
 
-A player zooms from orbital view down to the surface, across the full 1:1 scale map. The terrain, buildings, and world are consistent at every zoom level. As local detail streams in, silhouettes and geographical features align across levels of detail.
+The player uses one interactive 3D camera to explore from the whole spherical planet down to settlement streets. Zoom anchors to the selected ground point or to the ground under the gesture. Scroll, pinch, pan and orbit remain available across the range, including when the player reverses direction before reaching either end.
 
-**Acceptance Scenarios**:
+1. **Given** a placed city hall, **when** the player zooms out until the whole globe fits and reverses zoom, **then** the same city hall returns on the same parcel, with coastlines, roads and terrain aligned throughout. The view remains interactive and visible throughout the gesture.
+2. **Given** delayed city or terrain detail, **when** the player zooms or pans, **then** compatible coarse geometry stays visible in the same location until ready detail replaces it. The camera retains focus, heading and gesture continuity.
+3. **Given** a player who pans across a cube face boundary or the antimeridian before zooming in, **then** the ground follows the same spherical topology and the terrain stays aligned across tile boundaries.
 
-1. **Given** orbital view of an Earth-sized world, **When** the player zooms down to surface level, **Then** coastlines, landforms and built entities register to the same coordinates as the local mesh gains detail.
-2. **Given** a colony on a dwarf world with circumference 7461 km, **When** the player zooms to the widest view, **Then** the entire world surface is visible on screen (the whole planet fits).
-3. **Given** a colony on a gas giant with circumference 439264 km, **When** the player views the platform network, **Then** the visible portion is a zoomed window of the full atmospheric circumference, and the player can pan continuously in any direction around the planet.
-4. **Given** a 1:1 scale map, **When** the player measures the distance between two points on the surface, **Then** the measured distance equals the real-world surface distance (geodesic distance along the sphere).
+### User Story 5 - Choose where to found the settlement (Priority: P1)
 
-### User Story 5 - Multiple colonies on one world (Priority: P2)
+The player can inspect and claim a site anywhere on a procedurally generated solid planet where current settlement technology permits a contiguous buildable footprint. Recommendations rank coastal river deltas with adjacent defensible high ground by default. The player can change priorities, inspect why a site scored well, or choose any valid site by pointing at the globe.
+
+1. A delta recommendation shows the generated river and coast, usable elevated land, flood risk and access routes. Low floodplain and steep slopes constrain the proposed streets and parcels.
+2. A viable inland river valley, coastal terrace or plateau can be claimed with the default preferences active. A seed with no viable delta still offers other valid recommendations.
+3. Claiming stores a planet ID and geographic boundary. Changing recommendation preferences leaves committed claims and geography intact.
+
+### User Story 6 - Multiple colonies on one world (Priority: P2)
 
 Two players can establish colonies on the same procedurally generated world. Their colonies are separate but share the terrain, resources, and environment.
 
@@ -85,7 +90,7 @@ Two players can establish colonies on the same procedurally generated world. The
 - **FR-005**: Multi-colony on one world. Rows: `CITY-PLANET-R005.1`, `CITY-PLANET-R005.2`.
 - **FR-006**: Solar system generation. Rows: `CITY-PLANET-R006.1`–`CITY-PLANET-R006.3`.
 - **FR-007**: Space view (orbital map). Rows: `CITY-PLANET-R007.1`–`CITY-PLANET-R007.3`.
-- **FR-008**: Planet-to-surface transition. Rows: `CITY-PLANET-R008.1`, `CITY-PLANET-R008.2`.
+- **FR-008**: Continuous same-planet exploration camera. Rows: `CITY-PLANET-R008.1`, `CITY-PLANET-R008.2`.
 - **FR-009**: Colony identity and persistence. Rows: `CITY-PLANET-R009.1`, `CITY-PLANET-R009.2`.
 - **FR-010**: Each rollup has a served browser proof. Rows: `CITY-PLANET-R001.8`, `CITY-PLANET-R002.4`, `CITY-PLANET-R003.6`, `CITY-PLANET-R007.4`.
 - **FR-011**: The solar system is 1:1 scale. Rows: `CITY-PLANET-R006.3`.
@@ -93,7 +98,7 @@ Two players can establish colonies on the same procedurally generated world. The
 ## Success Criteria
 
 - **SC-001**: The fixture catalog includes dwarf, Earth-sized and giant bodies with gravity, atmosphere and terrain descriptors appropriate to each type. Rows: `CITY-PLANET-R001.9`.
-- **SC-002**: A 1:1 scale map of an Earth-sized world renders continuously from orbital view to surface without pop-in or LOD artifacts. Rows: `CITY-PLANET-R002.5`.
+- **SC-002**: A 1:1 scale map of an Earth-sized world renders continuously from orbital view to surface without pop-in or LOD artifacts. Rows: `CITY-PLANET-R002.4`.
 - **SC-003**: Colonies on dwarf worlds, terrestrial planets, and gas giant floating platforms all render with distinct visual identities appropriate to their scale and environment. Rows: `CITY-PLANET-R003.6`.
 - **SC-004**: A full planetary-scale pan (one circumference) on a dwarf world completes without rendering artifacts, and on an Earth-sized world the continuous surface renders at playable frame rate. Rows: `CITY-PLANET-R002.5`, `CITY-PERF-R001.1`.
 - **SC-005**: A terraforming project on a dwarf world progresses visibly through the classification chain over decades of simulated time. Rows: `CITY-PLANET-R004.4`.
