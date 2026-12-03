@@ -18,7 +18,21 @@ The [game vision](VISION.md) owns the player experience. The sequence below deli
 | 3. Live and govern | Add driving, municipal budgets, services, crafting and the first authored encounter as gameplay capabilities. Expand agent verbs and economic replay coverage with each feature. | [CITY-WORLD](world/plan.md), [CITY-EMPIRE](empire/plan.md), [CITY-DRIVING](driving/spec.md), [CITY-COMBAT](combat/spec.md), [CITY-AVATAR](avatar/plan.md), [CITY-AUDIO](audio/plan.md), [CITY-ACCESS](accessibility/plan.md). | Drive a route, change a budget, observe a service outcome and replay the ledger headlessly. Profile input response, animation and streaming on the target phones. |
 | 4. Reach orbit and settle again | Unlock a spaceport, assemble and traverse a ship, fly and land, then found or supply a second settlement. Measure nearby simulation, remote aggregation and server capacity. | [CITY-SHIPBUILD](ship-building/spec.md), [CITY-MULTISCALE](multiscale/spec.md), [CITY-WARP](warp/spec.md), [CITY-EMPIRE](empire/plan.md), [CITY-RUNTIME](runtime/plan.md), [CITY-PERF](performance/plan.md). | Take cargo from the first settlement to the second. Verify identity and inventory through flight, landing and reload. Compare detailed and aggregated economic state over the same ticks. |
 
+| 5. Play together | Run the session server with 4 human and 4 AI players in one settlement, then join, leave, respawn and resume across a dropped link. Add modes, anti-cheat checks and cloud saves through the host. | [CITY-ONLINE](online/plan.md), [CITY-ARCH](arch/spec.md#foundation), [CITY-PACKAGE](package/plan.md). | Four browsers and four AI players share one settlement for 10 minutes on a 4 GiB machine within the declared memory and tick budgets. |
 Milestones 0 and 1 can proceed together. Every gameplay slice should carry the UI path, headless simulation coverage where applicable, and a player action contract. Browser tests prove camera and animation behavior. Node runs prove tick, ledger and persistence behavior. A small live-stack integration suite proves the real service path.
+
+## Milestone owners
+
+`node scripts/next-rows.mjs` (`CITY-PACKAGE-R008`) orders the ready rows by this table: an owner's rows belong to the first milestone that needs them. Rows inside one milestone follow their `Depends:` order. The [foundation](arch/spec.md#foundation) of `CITY-ARCH` fixes the language, the thread, the module boundaries, the system registry and the device budgets for every row.
+
+| Milestone | Owner directories |
+| --- | --- |
+| 0 | package, arch, source, runtime, performance, control, render, kit, capture |
+| 1 | cosmos, multiscale, hud, universe |
+| 2 | planet, world, avatar, interiors, traffic, water, mapping, accessibility, audio |
+| 3 | driving, empire, combat, craft, npc, character-creation, progression, agents, discovery |
+| 4 | ship-building, warp, voyage, explore |
+| 5 | online |
 
 ## Specs by Vision Layer
 

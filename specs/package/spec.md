@@ -94,6 +94,7 @@ An operator starts the released server image with a 4 GiB limit. A modder adds a
 - **FR-012**: The server writes structured logs and answers a health endpoint. Rows: `CITY-PACKAGE-R006.4`.
 - **FR-013**: Mods are validated data packs, loaded in dependency order with read-only access and no code. Rows: `CITY-PACKAGE-R007.1`, `CITY-PACKAGE-R007.2`, `CITY-PACKAGE-R007.3`.
 - **FR-014**: Each new rollup has wiring and a served proof. Rows: `CITY-PACKAGE-R006.5`, `CITY-PACKAGE-R006.6`, `CITY-PACKAGE-R007.4`, `CITY-PACKAGE-R007.5`.
+- **FR-015**: A row picker lists the rows ready to build in milestone order, and a check keeps the row graph free of dangling dependencies and cycles. Rows: `CITY-PACKAGE-R008`.
 
 ## Success Criteria
 
@@ -103,6 +104,7 @@ An operator starts the released server image with a 4 GiB limit. A modder adds a
 - **SC-004**: Every `third_party/` directory names a pinned revision and a license, and no file under `src/`, `tests/`, `e2e/` or `planet-engine/` imports from `third_party/`. Rows: `CITY-PACKAGE-R005`.
 - **SC-005**: `/health` answers `ok` within 10 s of image start with a 4096 MiB limit. Rows: `CITY-PACKAGE-R006.6`.
 - **SC-006**: Every executable mod file is refused by name. Rows: `CITY-PACKAGE-R007.1`.
+- **SC-007**: `node scripts/next-rows.mjs --check` reports 0 problems on `specs/`. Rows: `CITY-PACKAGE-R008`.
 
 ## Assumptions
 

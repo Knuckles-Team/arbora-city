@@ -19,9 +19,12 @@ The Arbora City game, embeddable engine and asset kit. The local campaign uses i
 | Path | Content |
 |---|---|
 | `src/engine/` | Pure TypeScript engine. No network code, no React. `three` is a peer dependency. |
+| `src/game/` | Headless game rules by domain (combat, vehicles, npc, crafting, progression...). Each domain exports one `GameSystem` from `system.ts` and runs in the simulation worker and the session server (`CITY-ARCH-R014`). No `three`, no DOM, except `ui/`, `hud/` and `renderer/`. |
+| `src/server/`, `src/net/` | The Node session server and the binary wire codec shared with the client (`CITY-ONLINE`, `CITY-ARCH-R019`). |
 | `planet-engine/` | First-party Rust surface generation for native hosts and WebAssembly. |
 | `src/source/` | `CitySource`, zod schemas, `operations.json`, the Arbora source over an injected transport, the demo source. No network code. |
 | `src/embed/` | The embed entry and `index.html`. |
+| `scripts/next-rows.mjs` | Lists the spec rows ready to build, in milestone order (`CITY-PACKAGE-R008`). |
 | `kit/` | Headless Blender build scripts and the style data (`kit/style/palette.json`). |
 | `tests/` | Vitest suites, mirrored on `src/`. |
 | `e2e/` | Browser suites over the embed page. |
@@ -36,6 +39,19 @@ The Arbora City game, embeddable engine and asset kit. The local campaign uses i
 5. Every lifecycle is an explicit state machine: named states, events, one transition function and a test for every edge.
 6. Budgets are gates. A change that breaks a draw-call, triangle, memory or frame-time budget fails CI.
 7. Breaking changes are hard cutovers. No aliases, shims or fallbacks.
+
+## Implementing a row
+
+Every decision a row needs is already in the specs: the language, the thread, the module boundaries and the budgets are in the [foundation](specs/arch/spec.md#foundation), and the numbers, names, files and test are in the row. Follow these steps exactly, one row at a time.
+
+1. **Pick.** Run `pipelines-hook spec-status --write`, then `node scripts/next-rows.mjs` (filters: `--owner <dir>`, `--milestone <n>`). Take the first row listed. Its dependencies have landed.
+2. **Read.** Read the row in `specs/<owner>/requirements.md`, its line in `test-spec.md`, and the section of `plan.md` it belongs to. Read each row named in its `Depends:` clause and the files those rows name.
+3. **Write the test first.** Create the test at the exact `path::name` in the Acceptance cell. The `it(...)` name is the part after `::`. Put `// spec: <ROW-ID>` at the top of the test file. Assert every number the row states.
+4. **Write the code.** Create or edit exactly the files the row names, with the exported names the row gives. Put `// spec: <ROW-ID>` above the code that implements it. Use the values the row states; never pick your own. A game rule under `src/game/` joins the tick through its domain's `system.ts` and the `SYSTEMS` registry, and its commands through `applyPlayerCommand` (`CITY-ARCH-R014`).
+5. **Respect the foundation.** No allocation in per-tick or per-frame code (`CITY-ARCH-R017`). In simulation code use the seeded generator and `detmath`, never `Math.random`, `Date` or `Math.sin` (`CITY-ARCH-R015`). No network code in `src/engine/` or `src/source/`. No import from `third_party/`; copy what you need and say where it came from.
+6. **Check.** `pnpm run typecheck`, `pnpm run lint`, `pnpm exec vitest run <your test files>`, then `pnpm test`. A browser row also runs `pnpm run test:e2e -- <suite>`. All must pass.
+7. **Commit.** One row (or one row and its children) per commit, Conventional Commits, with `Spec: <ROW-ID>` directly above `Co-Authored-By:`. Stage the named files only.
+8. **Stop and report** instead of guessing when: the row contradicts another row or the foundation, a file or name it depends on does not exist and no `Depends:` row creates it, or a number needed to write the test is missing. Fix the spec first (a spec-only commit), then implement.
 
 ## Commands
 

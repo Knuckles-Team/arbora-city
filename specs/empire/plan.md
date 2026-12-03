@@ -83,7 +83,7 @@ The interstellar economy, world events, megastructures and in-world news extend 
 
 ## Phase 0: Research
 
-No unknowns.
+Unknown: whether the fixed int8 governor tables, calibrated offline, beat the rules fallback; a seeded headless comparison answers it. The reward terms for offline calibration of the governor and the rejected online-learning design are in [research.md](research.md).
 
 ## Phase 1: Design
 

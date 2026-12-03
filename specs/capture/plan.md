@@ -4,128 +4,78 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 ## Summary
 
-`e2e/capture/` holds the golden-capture harness, the golden-compare logic, and the demo badge burner. `src/engine/render3d/photo.ts` holds the photo mode state machine. Reference cameras live in `e2e/cameras.json`. Approved goldens are committed in `goldens/.approved/`.
+`src/engine/capture/` holds the badge burner and the luminance grid. Photo mode is owned by `CITY-RENDER-R003`. `e2e/capture/` holds the capture harness and the compare. Reference cameras live in `e2e/cameras.json`. Approved luminance grids live in `e2e/goldens/approved.json`. No PNG is committed; capture PNGs are CI artifacts.
 
 ## Technical Context
 
 - **Language/Version**: TypeScript 6.0 (strict) on Node 22
 - **Primary Dependencies**: `three` 0.186 (peer); dev: `vitest` 5, `@playwright/test` 1.64
-- **Storage**: `goldens/` directory committed to the repository
-- **Testing**: Vitest suites under `tests/engine/capture/`; Playwright suites in `e2e/capture/`
-- **Target Platform**: CI GPU runner for golden captures; browser for photo mode
+- **Storage**: N/A: the only tracked data is `e2e/goldens/approved.json`; captures are written to `build/captures/`
+- **Testing**: Vitest suites under `tests/engine/capture/`; Playwright suites `e2e/capture/*.browser.ts`
+- **Target Platform**: CI GPU runner for capture; evergreen browsers for the badge
+- **Project Type**: library feature inside the one npm package, plus CI harness
+- **Performance Goals**: each capture finishes within 10 s
+- **Constraints**: capture uses the embed renderer path; a software adapter replaces a missing GPU
+- **Scale/Scope**: 4 cameras, 2 times, 8 captures, one 64 by 36 grid each
 
-## Golden-Capture Flow
+## Constitution Check
 
-```
-CI pipeline:
-  1. Mount city at seed 42 with demo source
-  2. Load reference cameras from e2e/cameras.json
-  3. For each camera at noon:
-     a. Set camera pose
-     b. Set in-game time to 12:00
-     c. Render one frame
-     d. Capture canvas → PNG
-     e. Burn "DEMO" badge if demo mode
-     f. Save to goldens/<camera>-noon.png
-  4. For each camera at midnight:
-     a. Set camera pose
-     b. Set in-game time to 00:00
-     c. Render one frame
-     d. Capture canvas → PNG
-     e. Burn "DEMO" badge if demo mode
-     f. Save to goldens/<camera>-midnight.png
-  5. Compare each golden against goldens/.approved/
-  6. Fail if any diff exceeds 0.1 threshold
-```
+- R-I The engine shows; the host fetches: pass. No row adds network code.
+- R-II The city is a projection of classes: pass. No row adds a city form.
+- R-III Live and demo never mix unlabelled: pass. `CITY-CAPTURE-R004.2` burns the badge for simulated captures only.
+- R-IV Generated assets are built, never committed: pass. Only the grid file is tracked; PNGs are CI artifacts.
+- R-V Budgets are gates: pass. No row touches a budget; each capture has a 10 s limit.
+- R-VI Every lifecycle is an explicit machine: pass. No row adds a lifecycle; photo mode is `CITY-RENDER-R003.1`.
+- R-VII Original identity: pass. The badge uses the kit font.
+- R-VIII Combat is play, never signal: pass. No row adds an action.
+- R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
+- R-X Demo is never a fallback: pass. The badge marks the demo source and is never a fallback.
+- R-XI The simulation is deterministic: pass. Capture runs at a fixed seed and clock.
 
-## Reference Camera Configuration
+## Project Structure
 
-`e2e/cameras.json` defines reference cameras as a JSON array:
-
-```json
-[
-  {
-    "name": "dense-core",
-    "position": { "x": 0, "y": 50, "z": -30 },
-    "target": { "x": 0, "y": 0, "z": 0 },
-    "fov": 55,
-    "aspect": 16 / 9
-  },
-  {
-    "name": "suburban-street",
-    "position": { "x": 40, "y": 3, "z": 20 },
-    "target": { "x": 40, "y": 2, "z": 20 },
-    "fov": 70,
-    "aspect": 16 / 9
-  },
-  {
-    "name": "waterfront-canal",
-    "position": { "x": -20, "y": 15, "z": 40 },
-    "target": { "x": -20, "y": 0, "z": 40 },
-    "fov": 60,
-    "aspect": 16 / 9
-  },
-  {
-    "name": "skyline",
-    "position": { "x": 60, "y": 80, "z": -80 },
-    "target": { "x": 0, "y": 0, "z": 0 },
-    "fov": 45,
-    "aspect": 16 / 9
-  }
-]
+```text
+src/engine/capture/badge.ts       (new)
+src/engine/capture/lumaGrid.ts    (new)
+e2e/cameras.json                  (new)
+e2e/capture/browser.ts            (new)
+e2e/capture/compare.ts            (new)
+e2e/capture/golden.browser.ts     (new)
+e2e/capture/badge.browser.ts      (new)
+e2e/goldens/approved.json         (new)
+tests/engine/capture/             (new)
 ```
 
-## Photo Mode
+## Phase 0: Research
 
-Photo mode is a state machine with states: `Off`, `Compose`, `Capturing`.
+No unknowns. A luminance grid with area averaging and two thresholds replaces pixel diff, because a committed PNG breaks rule R-IV and a pixel diff is brittle across adapters.
 
-- **Off**: Normal city operation. Pressing `P` transitions to `Compose`.
-- **Compose**: Simulation is frozen (or continues as a backdrop). Camera is free-movement (mouse drag). Exposure and time-of-day sliders adjust the render. Clicking captures.
-- **Capturing**: Canvas is read, PNG is generated, file downloads. Transitions back to `Off`.
+## Phase 1: Design
 
-```typescript
-type PhotoState = 'Off' | 'Compose' | 'Capturing';
+1. **Owner.** This repository; the capture module and the CI harness.
+2. **Cohesion.** The grid, the compare and the approved file change together; the badge changes with the capture paths.
+3. **Dependency direction.** The harness and the compare depend on `lumaGrid`; `src/engine/capture/` depends on the renderer, never the reverse.
+4. **Interface depth.** `lumaGrid`, `compareGoldens` and `burnBadge`. `lumaGrid` has two call sites: `e2e/capture/compare.ts` and `tests/engine/capture/lumaGrid.test.ts`. `burnBadge` has two call sites: `src/engine/render/photo.ts` and `e2e/capture/browser.ts`.
+5. **Special cases.** Photo mode and golden capture share one badge rule and one renderer path.
+6. **State.** none: photo mode and its machine are `CITY-RENDER-R003.1`.
+7. **Environment.** The seed and the cameras file are inputs of the harness. No environment variable exists.
 
-interface PhotoState {
-  state: PhotoState;
-  camera: { position: THREE.Vector3; target: THREE.Vector3; fov: number };
-  exposure: number;
-  timeOfDay: number; // 0-24, in-game hours
-}
-```
+## Phase 2: Task approach
 
-## Demo Badge Burning
+Grid first, then the cameras and the harness, then the compare and the approved file. Then the badge and the CI wiring.
 
-The badge is burned using an off-screen canvas:
+## Complexity Tracking
 
-```typescript
-function burnBadge(canvas: HTMLCanvasElement, badge: string): void {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  ctx.font = '24px sans-serif';
-  ctx.fillStyle = 'white';
-  ctx.strokeStyle = 'black';
-  ctx.lineWidth = 1;
-  const textWidth = ctx.measureText(badge).width;
-  const x = canvas.width - 16 - textWidth;
-  const y = canvas.height - 16;
-  ctx.strokeText(badge, x, y);
-  ctx.fillText(badge, x, y);
-}
-```
+none
 
-## File Structure
+## Build contract
 
-| File | Purpose |
-|---|---|
-| `src/engine/render3d/photo.ts` | Photo mode state machine |
-| `e2e/capture/browser.ts` | Golden capture harness |
-| `e2e/capture/compare.ts` | Golden compare logic |
-| `e2e/capture/badge.ts` | Demo badge burner |
-| `e2e/cameras.json` | Reference camera definitions |
-| `tests/engine/capture/photo.test.ts` | Photo mode tests |
-| `tests/engine/capture/badge.test.ts` | Badge burning tests |
-| `tests/engine/capture/compare.test.ts` | Compare logic tests |
-| `goldens/` | Committed golden captures |
-| `goldens/.approved/` | Approved golden references |
-| `e2e/capture/golden.test.ts` | Golden capture + compare integration |
+Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors), `pnpm test -- tests/engine/capture`, `pnpm run test:golden`, `pnpm run build`, `pipelines-hook spec-standard`. Thresholds: mean cell difference at most 25.5 and max cell difference at most 96. Grid: 64 by 36 bytes.
+
+## Production caller chain
+
+CI job `golden` -> `pnpm run test:golden` -> `e2e/capture/browser.ts` -> `mountCity` -> `burnBadge` -> `e2e/capture/compare.ts` -> `lumaGrid`. The photo path: key `P` -> `src/engine/core/actions.ts` -> `capturePhoto` (`CITY-RENDER-R003.2`) -> `burnBadge`.
+
+## Cross-repo seams
+
+none

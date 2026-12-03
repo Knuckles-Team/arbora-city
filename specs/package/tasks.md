@@ -40,3 +40,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T034 [US6] CITY-PACKAGE-R007.4 Implement and bind the test for Wiring: the mount loads mods before the first frame.
 - [ ] T035 [US6] CITY-PACKAGE-R007.5 Implement and bind the test for Hot-path proof: two mods load in order and a bad one is refused.
 - [ ] T036 [US6] CITY-PACKAGE-R007 Prove the rollup through its child rows: Mods are data packs that the engine validates and loads in order (rollup).
+- [ ] T037 [US1] CITY-PACKAGE-R008 Implement and bind the test for A row picker lists the rows ready to build, in milestone order, and the row graph stays closed.

@@ -38,27 +38,31 @@ Pure modules for ids, frames, rebasing, attachment, handoff, streaming and aggre
 src/engine/arch/ids.ts, streams.ts, quantize.ts (new)
 src/engine/arch/frames.ts, rebase.ts, attach.ts (new)
 src/engine/arch/handoff.ts, streaming.ts, aggregate.ts, limits.ts (new)
+src/engine/arch/genPool.ts, gen.worker.ts, detmath.ts, profiles.ts, pool.ts, wasm.ts (new)
+src/engine/runtime/systems.ts (new)
+src/server/wsServer.ts (new)
+tests/package/foundation.test.ts, boundaries.test.ts (new)
 tests/engine/arch/ (new)
 e2e/arch.browser.ts (new)
 ```
 
 ## Phase 0: Research
 
-No unknowns. The thresholds are starting defaults that a measurement replaces.
+Unknowns: the real 10 Hz city-update cost on the `phone` profile (`R006`), the cross-engine digest agreement of `detmath` (`R015`), and whether any kernel beyond `terrain-v1` earns WebAssembly (`R018`); each row's test measures it. The thresholds are starting defaults that a measurement replaces. Prototype measurements and carried-forward decisions are in [research.md](research.md).
 
 ## Phase 1: Design
 
 1. **Owner.** This repository; the architecture directory owns the contracts that the other spatial specs call.
 2. **Cohesion.** Ids, streams and quantisation change together; frames, rebasing and attachment change together; handoff and streaming change with travel.
 3. **Dependency direction.** Planet, multiscale and runtime call `arch`; `arch` depends on `step` and the generation queue only.
-4. **Interface depth.** `childId`, `worldToLocal`, `rebaseIfNeeded`, `attach`, `HandoffMachine`, `updateStreaming` and `demote`.
+4. **Interface depth.** `childId`, `worldToLocal`, `rebaseIfNeeded`, `attach`, `HandoffMachine`, `updateStreaming`, `demote`, `SYSTEMS`, `selectProfile`, `createPool`, `loadKernel` and `createGenPool`.
 5. **Special cases.** A vessel frame is a frame like a body frame, so attachment needs no second path.
 6. **State.** `HandoffMachine` (`R004`, 5 states).
 7. **Environment.** The host injects the transport, the token issuer and the directory. Server limits are `server.json` fields with stated defaults. No other environment variable exists.
 
 ## Phase 2: Task approach
 
-Ids and quantisation first, then frames, rebasing and attachment, the handoff machine, streaming and aggregation, then the acceptance scenarios.
+The foundation first: toolchain and boundary tests (`R011`, `R013`), the system registry (`R014`), deterministic math (`R015`), profiles (`R016`), pools (`R017`), then the kernel loader and the generation pool (`R018`, `R012`). Then ids and quantisation, frames, rebasing and attachment, the handoff machine, streaming and aggregation, then the acceptance scenarios. The server endpoint (`R019`) lands with `CITY-ONLINE-R001.6`.
 
 ## Complexity Tracking
 
@@ -66,11 +70,11 @@ none
 
 ## Build contract
 
-Gates: `pnpm run typecheck`, `pnpm run lint`, `pnpm test -- tests/engine/arch`, `pnpm run test:e2e -- arch`, `pipelines-hook spec-standard`.
+Gates: `pnpm run typecheck`, `pnpm run lint`, `pnpm test -- tests/engine/arch tests/package tests/server`, `pnpm run test:e2e -- arch`, `pipelines-hook spec-standard`.
 
 ## Production caller chain
 
-`step` (`src/engine/runtime/step.ts`) -> `rebaseIfNeeded` -> `attach`; travel command -> `HandoffMachine`; frame loop -> `updateStreaming`.
+`step` (`src/engine/runtime/step.ts`) -> `runSystems` -> each `GameSystem.step`; `step` -> `rebaseIfNeeded` -> `attach`; travel command -> `HandoffMachine`; frame loop -> `updateStreaming`.
 
 ## Cross-repo seams
 

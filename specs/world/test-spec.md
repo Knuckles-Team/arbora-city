@@ -364,6 +364,7 @@ These cases are planned. Bind tests to the full requirement IDs when implemented
 
 | Requirement | Required checks |
 | --- | --- |
+| `CITY-WORLD-R048` | Run `e2e/city-production-world.browser.ts::production_city_fidelity_and_soak`: the rollup holds when all 17 children R048.1 to R048.17 hold and the combined reference scene passes. |
 | `CITY-WORLD-R048.1` | Check the full catalog — launch families plus the extension catalog — as unique, independently addressable families. Reject missing provenance, hash mismatch, duplicate ID, invalid dimensions, incompatible sockets and unsafe bounds. Rebuild the same pack twice and compare normalized outputs. Every catalog entry must match its lock entry (file, digest, byte count), and every kit file in the lock must have a catalog entry (catalog-integrity check in `catalog.test.ts`). |
 | `CITY-WORLD-R048.2` | Capture every recipe in an asset review scene at a common scale. Compare silhouettes, frontage, window rhythm and roofs. Check opaque shells, trim UVs, near props, day/night glass and emissive separation. Verify that part changes do not alter live encoding. |
 | `CITY-WORLD-R048.3` | Exercise straight, curved, skewed, sloped and joined profiles with shared seam coordinates. Verify no visible holes, coplanar paint or flipped crossings. Refuse dry-road water crossings, park overlap, blocked sidewalks and deck clearance violations. Require lanes across valid bridges and no phantom turn at an overpass. Follow bus, compact and truck routes through multiple blocks. Detect visible resets or implausible speeds. |

@@ -76,3 +76,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T070 [US7] CITY-ONLINE-R010.4 Implement and bind the test for Wiring: save and start call the cloud sync.
 - [ ] T071 [US7] CITY-ONLINE-R010.5 Implement and bind the test for Hot-path proof: a second device continues the save.
 - [ ] T072 [US7] CITY-ONLINE-R010 Prove the rollup through its child rows: Saves sync to the host store with conflict handling and versions (rollup).
+- [ ] T073 [US1] CITY-ONLINE-R001.8 Implement and bind the test for World save, backup and restore run on one persistence worker.
+- [ ] T074 [US1] CITY-ONLINE-R001.9 Implement and bind the test for The server sets a heap ceiling and reports heap pressure.

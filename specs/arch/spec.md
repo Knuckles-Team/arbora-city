@@ -38,6 +38,16 @@ A player walks a turning ship, sits, stands and exits at a berth with one owner 
 
 1. **Given** a ship turning at 0.2 rad/s, **When** the player exits at a berth, **Then** the inherited velocity matches the berth within 1%.
 
+### User Story 4 - An implementer never chooses a language, a thread or a budget (Priority: P1)
+
+A developer picking up any row finds the language, the place the code runs, the module it may import, the way it joins the tick and the budget it must meet already decided.
+
+**Acceptance Scenarios**:
+
+1. **Given** a row under `src/game/`, **When** the developer wires it, **Then** its system joins `SYSTEMS` and its commands route through `applyPlayerCommand` with no new entry point.
+2. **Given** a `three` import added to a game rule, **When** lint runs, **Then** it fails with the boundary rule.
+3. **Given** a phone, **When** the city mounts, **Then** the `phone` profile sets the backend, the tier and every budget.
+
 ### Edge Cases
 
 - A missing collision tile leaves the actor in `Degraded` with the last valid frame.
@@ -54,6 +64,11 @@ A player walks a turning ship, sits, stands and exits at a berth with one owner 
 - **FR-005**: Streaming work is prioritised, bounded and discardable. Rows: `CITY-ARCH-R005`.
 - **FR-006**: Simulation runs at fixed rates and demotes remote areas to summaries. Rows: `CITY-ARCH-R006`, `CITY-ARCH-R007`.
 - **FR-007**: Six acceptance scenarios prove the continuous path, frames under stress and scale. Rows: `CITY-ARCH-R008`, `CITY-ARCH-R009`, `CITY-ARCH-R010`.
+- **FR-008**: The toolchain and languages are closed, and every kind of work has one place to run. Rows: `CITY-ARCH-R011`, `CITY-ARCH-R012`.
+- **FR-009**: Module boundaries are lint errors, and game systems join one step and one command union. Rows: `CITY-ARCH-R013`, `CITY-ARCH-R014`.
+- **FR-010**: Simulation math is bit-identical across engines, and hot paths allocate nothing. Rows: `CITY-ARCH-R015`, `CITY-ARCH-R017`.
+- **FR-011**: Three device profiles carry every budget. Rows: `CITY-ARCH-R016`.
+- **FR-012**: Numeric kernels run as WebAssembly behind one loader, and the session server is one Node process. Rows: `CITY-ARCH-R018`, `CITY-ARCH-R019`.
 
 ## Success Criteria
 
@@ -61,6 +76,9 @@ A player walks a turning ship, sits, stands and exits at a berth with one owner 
 - **SC-002**: A rebase changes no id and moves no world position by more than 1 mm. Rows: `CITY-ARCH-R003`.
 - **SC-003**: The handoff switches actor ownership exactly once. Rows: `CITY-ARCH-R004`.
 - **SC-004**: One day with a colony active and demoted gives equal ledger totals. Rows: `CITY-ARCH-R006`, `CITY-ARCH-R010`.
+- **SC-005**: The server tick and the worker tick give equal state digests over 100 ticks. Rows: `CITY-ARCH-R014`.
+- **SC-006**: 1200 ticks with 1000 moving entities grow the heap by at most 1 MiB. Rows: `CITY-ARCH-R017`.
+- **SC-007**: Each deterministic math function matches its reference within 1e-12. Rows: `CITY-ARCH-R015`.
 
 ## Assumptions
 
@@ -74,9 +92,58 @@ The search `git grep -n "frame\|rebase\|handoff\|stream" -- specs` found `CITY-M
 
 ## Scope and interfaces
 
-Owned: state contracts, id and stream rules, frames and rebasing, attachment, the handoff machine, streaming priority, fixed rates, settlement demotion and the six acceptance scenarios. Not owned: transitions and flight (`CITY-MULTISCALE`), the catalog (`CITY-COSMOS`), terrain (`CITY-PLANET`), the clock and saves (`CITY-RUNTIME`).
+Owned: the foundation (toolchain, placement, boundaries, the system registry, deterministic math, device profiles, hot-path rules, the kernel loader and the server process), state contracts, id and stream rules, frames and rebasing, attachment, the handoff machine, streaming priority, fixed rates, settlement demotion and the six acceptance scenarios. Not owned: transitions and flight (`CITY-MULTISCALE`), the catalog (`CITY-COSMOS`), terrain (`CITY-PLANET`), the clock and saves (`CITY-RUNTIME`).
 
 ## Architecture notes
+
+## Foundation
+
+This section is the single answer to "which language, where does it run, what may it import, how does it join the game, what budget applies". A row elsewhere that disagrees with it is a defect in that row.
+
+### Placement
+
+| Work | Runs in | Language | Owner rows |
+| --- | --- | --- | --- |
+| Input capture, DOM overlay (HUD, menus, dialogs, captions), mount | Browser main thread | TypeScript | `CITY-HUD`, `CITY-ACCESS`, `CITY-PACKAGE-R001.4` |
+| Renderer, scene graph, picking, interpolation | Render worker on an offscreen canvas, or the main thread when unsupported | TypeScript, three.js node materials | `CITY-RUNTIME-R001.4`, `CITY-RUNTIME-R001.5`, `CITY-RENDER` |
+| `step`, every game system, save state | Simulation worker at 20 Hz | TypeScript | `CITY-RUNTIME-R001.1`, `CITY-ARCH-R014` |
+| Terrain, city layout, mesh building | Generation pool of 1 to 4 workers | TypeScript plus WebAssembly kernels | `CITY-ARCH-R005`, `CITY-ARCH-R012`, `CITY-ARCH-R018` |
+| Height field, noise, erosion | WebAssembly kernel `terrain-v1` | Rust | `CITY-PLANET`, `CITY-ARCH-R018` |
+| Audio graph | Main thread Web Audio context | TypeScript | `CITY-AUDIO` |
+| Saves | IndexedDB in the browser | TypeScript | `CITY-RUNTIME-R003`, `CITY-RUNTIME-R004` |
+| Multiplayer authority, replication, AI players | One Node 22 session server process | TypeScript | `CITY-ONLINE`, `CITY-ARCH-R019` |
+| Arbora facts, writes and authorization | The host, through `CitySource` | (host) | `CITY-SOURCE`, `CITY-CONTROL` |
+| Asset kit | Blender 4.5.3 headless at build time | Python | `CITY-KIT` |
+
+### Authority
+
+Single player: the simulation worker is authoritative; nothing leaves the device unless the host provides a sink. Multiplayer: the session server is authoritative for every entity; a client predicts only its own avatar or vehicle and reconciles to the server snapshot. Deterministic content (galaxy, systems, terrain, city layout, kit placement) is generated from the seed on each side and never sent; the wire carries edits, actions, events and snapshots of moving entities only.
+
+### Decision index
+
+| Decision | Value | Owner row |
+| --- | --- | --- |
+| Tick | 20 Hz simulation, 60 Hz physics in 3 substeps, 10 Hz city update, at most 5 catch-up ticks | `CITY-RUNTIME-R001.1`, `CITY-ARCH-R006` |
+| Snapshot | 573472-byte structure of arrays, 16384 slots, transfer or shared buffer | `CITY-RUNTIME-R001.2`, `CITY-RUNTIME-R001.3` |
+| Positions | System and frame address plus double metres; 1 cm fixed point on the wire and in saves; rebase at 2000 m | `CITY-ARCH-R001`, `CITY-ARCH-R002`, `CITY-ARCH-R003` |
+| Random numbers | Seeded generator of `src/engine/core/prng.ts`, one stream per id | `CITY-ARCH-R001`, `CITY-RUNTIME-R002.1` |
+| Math in the simulation | IEEE-exact operations plus `detmath` | `CITY-ARCH-R015` |
+| Renderer | WebGPU where available, WebGL2 otherwise; node materials only | `CITY-RENDER-R001` |
+| Device budgets | `phone`, `laptop`, `desktop` profiles | `CITY-ARCH-R016` |
+| Streaming | 64 queued, 2 in flight, 4 MiB upload per frame, 256 m chunks | `CITY-ARCH-R005`, `CITY-PERF-R003` |
+| Wire | One WebSocket, binary envelope, reliable and unreliable channels, 64 KiB/s down and 16 KiB/s up per client | `CITY-ONLINE-R002`, `CITY-ARCH-R019` |
+| Server budget | 4 GiB machine, 3072 MiB process, 4 human and 4 AI players, 20 Hz | `CITY-ONLINE-R001.1` |
+| Save format | zod-validated versioned JSON with a digest and a migration chain | `CITY-RUNTIME-R003.1`, `CITY-RUNTIME-R004.2` |
+| Assets | GLB with meshopt and LODs from the kit, fetched by digest | `CITY-KIT` |
+
+### Efficiency rules
+
+1. Nothing allocates per tick or per frame (`R017`); pools and typed arrays replace short-lived objects.
+2. Repeated things instance; static pieces batch per material (`CITY-PERF-R001`, `CITY-PERF-R002`).
+3. Generated data crosses threads as transferred buffers (`R012`, `R017`).
+4. Work that is not visible or not near a player is demoted to summaries and scheduled events (`R006`).
+5. A numeric kernel moves to WebAssembly only after a recorded benchmark shows a 2 times gain (`R018`).
+6. Every budget is a test that fails the build (`CITY-PERF-R008`); a budget number names its profile (`R016`).
 
 ## State contracts
 

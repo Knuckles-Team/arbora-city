@@ -88,7 +88,7 @@ A player saves on one device and continues the same city on another.
 
 ## Requirements
 
-- **FR-001**: One authoritative session server holds a capacity budget inside 4 GiB, with explicit session states, range-limited replication, labelled AI players and a metrics sample. Rows: `CITY-ONLINE-R001.1`, `CITY-ONLINE-R001.2`, `CITY-ONLINE-R001.3`, `CITY-ONLINE-R001.4`, `CITY-ONLINE-R001.5`.
+- **FR-001**: One authoritative session server holds a capacity budget inside 4 GiB, with explicit session states, range-limited replication, labelled AI players and a metrics sample. Rows: `CITY-ONLINE-R001.1`, `CITY-ONLINE-R001.2`, `CITY-ONLINE-R001.3`, `CITY-ONLINE-R001.4`, `CITY-ONLINE-R001.5`, `CITY-ONLINE-R001.8`, `CITY-ONLINE-R001.9`.
 - **FR-002**: A typed binary protocol with reliable and unreliable channels, a bandwidth cap and a reconnecting connection machine. Rows: `CITY-ONLINE-R002.1`, `CITY-ONLINE-R002.2`, `CITY-ONLINE-R002.3`, `CITY-ONLINE-R002.4`.
 - **FR-003**: Prediction, interpolation and server rewind hide latency. Rows: `CITY-ONLINE-R003.1`, `CITY-ONLINE-R003.2`, `CITY-ONLINE-R003.3`.
 - **FR-004**: Players join by address, lobby, directory or quick play, and admission accepts only a host-issued token. Rows: `CITY-ONLINE-R004.1`, `CITY-ONLINE-R004.2`, `CITY-ONLINE-R004.3`, `CITY-ONLINE-R004.4`, `CITY-ONLINE-R004.5`, `CITY-ONLINE-R004.6`.

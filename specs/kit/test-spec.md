@@ -35,7 +35,7 @@ Governing spec: [spec.md](spec.md).
 
 - A GLB over its category triangle budget at any LOD fails `kit:validate` with the family, the LOD and the measured count.
 - A GLB with a glTF-Validator error or warning fails `kit:validate`.
-- A golden render that differs beyond the threshold fails unless `kit/golden/approved.json` lists the new digest for that family and camera.
+- A golden render that differs beyond the threshold fails unless `kit/golden/approved.json` (planned) lists the new digest for that family and camera.
 - A GLB without `asset.extras.arboraCity` provenance fails `kit:validate`.
 - Two kit builds from one commit that differ in any byte fail the reproducibility job.
 - A tracked `*.glb`, `*.gltf` or golden PNG fails the `kit-artifacts-untracked` check.

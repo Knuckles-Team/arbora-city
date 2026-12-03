@@ -71,6 +71,7 @@ Governing spec: [spec.md](spec.md).
 | T-065 | `CITY-RENDER-R010.2` | Unit | The fixture named by the test. | `tests/engine/render/foliage.test.ts::tint_and_leaf_density_by_season`: summer density is 1.0; winter density is 0.1 for deciduous and 1.0 for evergreen; the autumn tint is orange at blend 1.0; a blend of 0.5 mixes the two tints. |  |
 | T-066 | `CITY-RENDER-R010.3` | Unit | The fixture named by the test. | `tests/engine/render/wiring.test.ts::wind_and_foliage_update_once_per_frame`: one frame updates both uniform sets once; the uniforms read the planet outputs and write no planet state. |  |
 | T-067 | `CITY-RENDER-R010.4` | Browser | The embed page at seed 42 with autumn and wind 0.7. | `e2e/render.browser.ts::windy_autumn_street`: the canopy tint is orange; the sway differs between two frames 0.5 s apart; the summer capture is greener by mean hue than the autumn capture. |  |
+| T-068 | `CITY-RENDER-R004` | Unit | The fixture named by the test. | `tests/engine/render/weatherBudget.test.ts::tiers_keep_storm_position`: the rollup holds when every child row holds. |  |
 
 ## Negative and boundary cases
 

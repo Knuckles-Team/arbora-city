@@ -1,0 +1,120 @@
+# CITY-ARCH — Research
+
+Findings that support or limit the decisions in [plan.md](plan.md), taken from a set of architecture prototypes and design studies. Every number below says how it was obtained. Prototype tests are named `tests/arch-proto/<file>` at revision `8abc9d00`.
+
+How to read the confidence: **run** means the code executed and the value came out of the run; **bound** means the test only asserted an upper limit and the actual value was not recorded; **arithmetic** means the figure is computed from a formula, with no timing or hardware involved; **modelled** means a simulated network or workload. All runs used a synthetic workload on one development machine, in the server runtime and in a headless browser with software graphics. None ran on a target phone or on the 4 GiB server. A number here is a starting point for a budget, never a proof that a budget holds.
+
+## Prototype measurements
+
+### Saves and serialisation
+
+| Claim | Measured value | Method | Informs |
+|---|---|---|---|
+| A seed-based save (5 bodies, 10 colonies, player and game state) is small | 7,549 bytes as JSON; 1,860 bytes gzip (4.1x). Run. | `tests/arch-proto/save-system.test.ts` | `CITY-RUNTIME-R003.1`, `CITY-ONLINE-R010.1` |
+| A delta save of modified chunks is smaller still | 50 modified chunks: about 600 bytes JSON, 346 bytes gzip. Run. | `tests/arch-proto/save-system.test.ts` | `CITY-RUNTIME-R003.1` |
+| Saving every simulated entity is far larger | 10 colonies, each with 500 buildings and 100,000 characters: 149.1 MB JSON, 35.4 MB gzip (4.2x). That is about 149 bytes of JSON per record. Run, random positions so gzip is pessimistic. | `tests/arch-proto/save-system.test.ts` | `CITY-RUNTIME-R003.1` (2,000,000 character cap) |
+| A v1 save migrates to v2 by a pure function over parsed data | Adds the new fields and keeps the old ones. Run, trivial case. | `tests/arch-proto/save-system.test.ts` | `CITY-RUNTIME-R004.2` |
+| `structuredClone` keeps types that JSON loses | Preserves `Map`, `Set`, `Date`, `BigInt`, `undefined` fields and cycles; JSON drops them or throws. Correctness run. | `tests/arch-proto/structuredclone.test.ts` | `CITY-RUNTIME-R001.2` (why entity state does not cross the worker boundary as objects) |
+| `structuredClone` is faster than JSON for plain state | Not measured. The test asserts only a speed ratio above 0.1 to 0.5; no ratio was recorded. | `tests/arch-proto/structuredclone.test.ts` | none |
+
+### Simulation tick cost
+
+| Claim | Measured value | Method | Informs |
+|---|---|---|---|
+| A 20-step economy loop is far inside a 10 Hz budget | 10, 100 and 500 buildings: 0.056, 0.054 and 0.210 ms per tick. Run. The loop is a toy of about ten arithmetic operations per building-step, not the real economy. | `tests/arch-proto/economy-10hz.test.ts` | `CITY-ARCH-R006` |
+| Cost scales linearly with building count | 2x buildings gives 1.0x to 2.0x time (asserted band). A binary search puts the 10 ms limit between 8,000 and 12,000 buildings. Run, same toy loop. | `tests/arch-proto/economy-scaling.test.ts` | `CITY-ARCH-R006` |
+| Dormant buildings cost nothing when skipped | 50 active and 450 dormant: 0.004 ms. Run. When dormancy only zeroes occupants and still visits every building, the speed-up is under 2x (asserted floor 0.8x); a real saving needs the loop to skip the entity. | `tests/arch-proto/economy-10hz.test.ts`, `tests/arch-proto/economy-scaling.test.ts` | `CITY-ARCH-R006` |
+| Many colonies on one server tick cheaply | 50 colonies of 200 buildings, 50 rounds, every colony ticked each round: 15.33 ms total, 0.31 ms per round, about 30 ns per building update. Run. | `tests/arch-proto/server-capacity.test.ts` | `CITY-ONLINE-R001.1` |
+| Ticking only dirty colonies saves work | 500 colonies, 10 dirty: 53.75x faster. Run, but the ratio is 500 divided by 10; it shows only that skipped work costs nothing. | `tests/arch-proto/server-capacity.test.ts`, `tests/arch-proto/delta-simulation.test.ts` | `CITY-ARCH-R006` |
+| Colony state is small in memory | 500 colonies of 20 buildings: resident memory grew 0.079 GB (79 MB) after one tick, including runtime growth. Run, low confidence. | `tests/arch-proto/server-capacity.test.ts` | `CITY-ONLINE-R001.1` |
+| Saving 500 colonies of 200 buildings as JSON is quick | Asserted under 60 ms to write and under 60 ms to read. Bound; the times were not recorded. | `tests/arch-proto/server-capacity.test.ts` | `CITY-ONLINE-R009.4` |
+| Object pooling lowers allocation and pause time | Not measured. Assertions allow a speed ratio of 0.3 to 1.05; the 1000-entity tick asserts only above 1.05. | `tests/arch-proto/object-pooling.test.ts` | none |
+| A WASM hot path is 5x to 7x faster | Not measured. The "WASM" functions are JavaScript mocks that run at about 1x. | `tests/arch-proto/wasm-hotpaths.test.ts` | none |
+
+### Coordinates and precision
+
+| Claim | Measured value | Method | Informs |
+|---|---|---|---|
+| Double precision holds a 1 m step at half the circumference of a Jupiter-sized body | 1 m step reads exactly 1.0 at 2.2e8 m. Run, but it is double arithmetic and holds by construction. | `tests/arch-proto/coordinate-conversion.test.ts` | `CITY-ARCH-R002` |
+| Single precision spacing at city range | Arithmetic, computed for this document: 0.12 mm at 2,000 m, 0.98 mm at 10,000 m, 1.95 mm at 20,000 m, 7.8 mm at 100,000 m. The prototype's own "32-bit" check used double arithmetic and proves nothing. | none (formula) | `CITY-ARCH-R002` (10,000 m vertex limit), `CITY-ARCH-R003` (2,000 m rebase), `CITY-MULTISCALE-R001.5` |
+| A blended per-scale coordinate remap is unsound | Found by run: mapping a value into the source scale's range instead of the target's produced negative values at boundaries. A clamp patched it. The remap is not carried forward; positions stay addresses plus local frames. | `tests/arch-proto/coordinate-conversion.test.ts` | `CITY-ARCH-R002` |
+| A log-zoom curve crosses six scale boundaries | 1000 zoom steps give 6 transitions. Run, true by construction of the curve. | `tests/arch-proto/coordinate-conversion.test.ts` | none |
+
+### Generation, pathfinding and allocation
+
+| Claim | Measured value | Method | Informs |
+|---|---|---|---|
+| Terrain grids generate in tens of milliseconds | 50 terrains at 128x128: 324 ms; at 256x256: 1.4 s. Per-terrain times of 21 to 23 ms at 64, 128 and 256 and 2.7 ms at 512 do not scale with size, so they reflect warm-up, not cost. Run, low confidence. | `tests/arch-proto/terrain-generation.test.ts`, `tests/arch-proto/planet-generation.test.ts` | `CITY-PERF-R012.1` |
+| Memory for stored heights | 256x256 float32 grid is 256 KB; 50 of them 12.5 MB. Arithmetic. | `tests/arch-proto/planet-generation.test.ts` | `CITY-PERF-R010.4` |
+| Pathfinding at four layers stays small | A* on a 10 by 8 room grid under 1 ms; on a 100 by 100 road grid (10,000 nodes) under 15 ms; great-circle distance and a two-body transfer calculation under 0.1 ms each; room, city and planet chained under 10 ms. Bound; actual times not recorded. | `tests/arch-proto/pathfinding.test.ts` | `CITY-TRAFFIC-R008.2` |
+| A shared resource pool allocates exactly and deterministically | Demands 300, 300, 400 against 600 available give 180, 180, 240; an owner is served first (500 and 100); 10,000 units at 1,200 demand per tick and no regeneration depletes in 9 ticks; with regeneration 10 it settles at 10; 10 runs give identical results. Run, pure arithmetic. | `tests/arch-proto/resource-pool.test.ts` | `CITY-PLANET-R005.1` |
+| A seeded generator replays | A 32-bit linear generator gives no repeats in 100,000 draws and equal sequences from one seed; a second generator ran 1,000,000 calls under 10 ms (asserted). Run in one process only; no second engine was compared. | `tests/arch-proto/seeded-prng.test.ts` | `CITY-ARCH-R001` |
+| Planet physics gives sensible values from 0.62 to 24.79 m/s2 | Jump height for a fixed take-off speed: 10 m at 0.62, 0.25 m at 24.79. Terminal velocity 42.8 m/s on Earth and 5.6 m/s in a 65 kg/m3 atmosphere (7.6x lower). Arithmetic from formulas; no physics engine ran. | `tests/arch-proto/planet-physics.test.ts` | `CITY-MULTISCALE-R006.1`, `CITY-PLANET-R001.5` |
+
+### Compression and network
+
+| Claim | Measured value | Method | Informs |
+|---|---|---|---|
+| Structured state compresses 2x to 5x better than noise | gzip ratio about 100% for random vertex data, 60% to 80% for building parameters, 40% to 60% for colony JSON, 5% to 15% for a delta of 5 in 500. Run with gzip only, on random-valued data; the tests assert looser bounds than these ranges. | `tests/arch-proto/compression-benchmark.test.ts` | `CITY-ONLINE-R002.3` |
+| zstd beats gzip | Not measured. The "zstd" arm fell back to deflate level 9, and one other test used an identity wrapper. Every zstd figure in the study is invalid. | `tests/arch-proto/compression-benchmark.test.ts`, `tests/arch-proto/zstd-compression.test.ts` | none |
+| Network cost of many colonies | Modelled: 500 colonies at 10 Hz about 1 MB/s, at 1 Hz about 100 KB/s; delivery in a simulated link stays under 2x to 3x the set latency. Message sizes were assumed. | `tests/arch-proto/network-simulation.test.ts` | none (server-to-server; the current budget is per client) |
+
+### Browser prototypes (capability checks and arithmetic)
+
+| Claim | Measured value | Method | Informs |
+|---|---|---|---|
+| Procedural textures generate in 135 ms | The run filled three buffers (2048, 1024, 512 square) with random bytes on the CPU. It measures an array fill, not a terrain generator. Run, not representative. | `tests/arch-proto-browser/arch-proto.test.ts` | `CITY-MULTISCALE-R004.4` (150 ms budget has no better basis) |
+| Geometry streams 100,000 vertices in under 200 ms | The run filled one float array of 300,000 random values. No tile, upload or decode was involved. | `tests/arch-proto-browser/arch-proto.test.ts` | `CITY-MULTISCALE-R004.3` (same caveat) |
+| 200 audio voices fit in memory | 200 source nodes were created without error. The "0.34 MB" is 441 samples x 4 bytes x 200 computed on paper. | `tests/arch-proto-browser/arch-proto.test.ts` | `CITY-AUDIO-R002` |
+| Four shadow cascades cost 2.3 MB | Computed at 1 byte per texel for 1024, 1024, 512 and 256 square. At 16-bit depth it is 4.6 MB and at 32-bit 9.25 MB. Arithmetic, wrong format assumption. | `tests/arch-proto-browser/arch-proto.test.ts` | `CITY-PERF-R010.2`, `CITY-PERF-R010.4` |
+| Instancing reduces draw calls by 90% | The context reports instancing support; "500 buildings in 1 draw call" is true by construction. The browser used software graphics. | `tests/arch-proto-browser/arch-proto.test.ts`, `tests/arch-proto-browser/gpu-integrated.test.ts` | `CITY-PERF-R002` |
+
+### Corrections to figures in the design studies
+
+| Figure in the study | Corrected value | Method |
+|---|---|---|
+| Horizon distance from 1.8 m: Jupiter 23.4 km, Saturn 21.5 km, Mars 4.1 km, Mercury 3.9 km | 15.9 km, 14.5 km, 3.5 km and 3.0 km (Earth 4.8 km is right). Formula `sqrt(2Rh + h^2)`. Altitude rows for Jupiter are also high: 100 m gives 118 km, not 381 km. | arithmetic |
+| Governor actor of 32 inputs, three hidden layers of 64, 10 outputs has 10,891 parameters | 11,082 with biases (10,880 weights and 202 biases); 44 KB as float32. | arithmetic |
+| Economy tick for 500 active buildings, 5 workers, about 100 ms | The prototype loop took 0.21 ms. The two differ by about 500x because the prototype is a toy. The real cost is unknown until the real economy code is timed. | comparison of study and `tests/arch-proto/economy-10hz.test.ts` |
+| 8K by 4K RGBA texture "256 MB" | 128 MB (8192 x 4096 x 4 bytes). | arithmetic |
+
+## Design decisions carried forward
+
+- Never simulate a colony that has not changed; a demoted colony is a capsule that is rebuilt on promotion. Supports `CITY-ARCH-R006`.
+- Time the real economy code, not a stand-in, before any tick-rate or building-count figure becomes a gate. Supports `CITY-ARCH-R006`, no new row.
+- Keep economy and character state in fixed point or quantised integers and let only rendering use floats. Supports `CITY-ARCH-R001`.
+- Save a seed plus the non-procedural state (edits, commissioned entities, colonies, player), never generated content, and store changes since the seed as a delta. Supports `CITY-RUNTIME-R003.1`.
+- Size the demo save for the entity count: about 149 bytes of JSON per record means 16,384 records exceed the 2,000,000 character cap, so large state stores deltas or a binary form. Supports `CITY-RUNTIME-R003.1`.
+- Keep a version number, a pure migration per step and a checksum on every save. Supports `CITY-RUNTIME-R004.2`.
+- Autosave every 5 minutes and on scale or colony milestones into a ring of 10 slots beside manual slots. No row yet (`CITY-RUNTIME-R003.2` has one slot).
+- Compress bulk payloads only with what the platform provides (gzip or deflate in a compression stream); a faster codec needs a WASM decoder and a measured gain first. Supports `CITY-ONLINE-R002.3`.
+- Resolve shared-state conflicts by domain: server wins for resources, governance and status; merge by id for inventories and event logs; last write wins for pose. No row yet.
+- Serialise contested mining and claims through a server-side lock with a timeout and a lowest-id tie-break, with every conflict logged. No row yet.
+- Allocate a shared pool in proportion to demand, serve the owner first, and test depletion with and without regeneration. Supports `CITY-PLANET-R005.1`.
+- Run a coarse tier of governance and a fast tier of citizen behaviour at different rates (strategic 0.01 to 0.1 Hz, operational 0.1 to 1 Hz, tactical 1 to 10 Hz). Supports `CITY-NPC-R001.1`, `CITY-ARCH-R006`.
+- Activate rigid-body physics only near a surface; analytic orbits elsewhere; gravity and atmosphere density are per-body parameters. Supports `CITY-MULTISCALE-R006.1`, `CITY-ARCH-R006`.
+- Draw the horizon as a curved shader from surface scale, flat from approach scale, and cull beyond `sqrt(2Rh + h^2)`. No row yet.
+- Evaluate noise on the unit direction in three dimensions so the sphere has no longitude seam. Supports `CITY-PLANET-R002.5`.
+- Give the terrestrial archetype an Earth-like relief range (about -11,000 m to 8,850 m) as a starting profile. Supports `CITY-PLANET-R012.3`.
+- Pick an on-screen budget for phones from practical draw-call limits of 300 to 1,000 per frame on mobile GPUs (an estimate, not measured). Supports `CITY-PERF-R008`.
+- Compare reference cameras pixel by pixel and transient scenes by structure or perceptual hash. Supports `CITY-PERF-R010.6`.
+- Run fixed seeds on every change and compare digests across engines. Supports `CITY-RUNTIME-R002.6`.
+- Add a text-to-speech option, a reduced-complexity mode and a single-switch input to the accessibility set. No row yet (`CITY-ACCESS-R001` covers motion, colour, captions, screen readers, keyboard and persistence).
+- Use WebSocket for transport, with the server as authority and the client predicting its own movement. Supports `CITY-ONLINE-R002.1`, `CITY-ONLINE-R003.1`.
+
+## Rejected
+
+- A blended coordinate remap between scales: it produced out-of-range values and is replaced by addresses and local frames.
+- Treating the prototype tick times as validation of the 10 Hz city update: they time a toy loop about 500 times cheaper than the study's own estimate.
+- Any claim about zstd, WASM speed-ups, object pooling gain or `structuredClone` speed: none was measured.
+- The "77 exabyte" texture framing: tiles are generated from the body-fixed height field on demand, so no planet-sized texture is ever stored.
+- A 59 to 299 MB static audio library: every sound is synthesised and no audio file ships (`CITY-AUDIO-R001.7`).
+- An audio engine budget of 50 to 150 MB: unmeasured, and the pool is capped at 6 MB on a phone (`CITY-AUDIO-R002`).
+- A 32-core shard with 64 GB, a message bus and auto-scaling per planet: it contradicts the 4 GiB target and is out of scope (`CITY-ONLINE` Assumptions).
+- A server memory plan of 400 MB for 50 players and 10 colonies: the per-colony figures disagree by 10x inside the same study.
+- A schema-less binary map format for the wire: the typed codec of `CITY-ONLINE-R002.1` is smaller and checked.
+- Shared memory between server colonies: the server is one process, so there is no boundary to cross.
+- Online reinforcement learning with a shared critic per settlement in the browser: see the governance findings; it breaks replay and the save cap.
+- Offline play with later merge of divergent world state: the session server is the only authority, and saves conflict by revision (`CITY-ONLINE-R010.2`).
+- A dev-sandbox plan for the platform auth chain and a playtest harness built on it: tooling, not architecture, and it names private services.
+- Proposed multi-browser and multi-GPU test matrices and benchmark runtimes: estimates with open TODOs and no measurements.
