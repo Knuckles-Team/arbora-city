@@ -8,7 +8,7 @@
  * reviewed recipe list the `scripts/scene-assets.mjs` runner verifies
  * against.
  */
-// spec: OVERSTORY-DESIGN-R012.10
+// spec: OVERSTORY-DESIGN-R012.10, CITY-KIT-R019
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { BufferGeometry } from 'three'
@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 import { buildingAsset, geometryHash, type DistrictArchetype } from '../../../src/engine/scene3d/generators'
 import { propAsset } from '../../../src/engine/scene3d/generators'
 import { roadTileAsset } from '../../../src/engine/scene3d/generators'
-import { PUBLIC_DIR, kitBuilt } from '../../support/kit'
+import { REPO_ROOT } from '../../support/kit'
 
 
 interface ManifestEntry {
@@ -34,7 +34,7 @@ interface Manifest {
 }
 
 function loadManifest(): Manifest {
-  return JSON.parse(readFileSync(join(PUBLIC_DIR, 'city-assets', 'manifest.json'), 'utf8')) as Manifest
+  return JSON.parse(readFileSync(join(REPO_ROOT, 'kit', 'scene-manifest.json'), 'utf8')) as Manifest
 }
 
 /** Regenerate one manifest entry through its generator (the R012.10 lock). */
@@ -74,7 +74,7 @@ function uvBounds(geometry: BufferGeometry): { u0: number; u1: number; v0: numbe
 }
 
 describe('the seeded generator kit (R012.10)', () => {
-  it.skipIf(!kitBuilt)('seeded_generators_within_budget: every generator is deterministic for a seed, emits geometry within its triangle budget onto the shared atlas, and every manifest entry regenerates to its locked hash', () => {
+  it('seeded_generators_within_budget: every generator is deterministic for a seed, emits geometry within its triangle budget onto the shared atlas, and every manifest entry regenerates to its locked hash', () => {
     const manifest = loadManifest()
     expect(manifest.version).toBe(1)
     expect(manifest.entries.length).toBeGreaterThanOrEqual(12)
