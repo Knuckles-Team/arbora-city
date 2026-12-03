@@ -95,7 +95,7 @@ describe('the packed tarball', () => {
       writeFileSync(join(project, 'load.mjs'), "const m = await import('@knuckles-team/arbora-city/source'); console.log(typeof m.createDemoSource)")
       expect(execFileSync('node', ['load.mjs'], { cwd: project, encoding: 'utf8' }).trim()).toBe('function')
       cpSync(join(target, 'dist', 'source', 'operations.json'), join(work, 'ops.json'))
-      expect(walk(join(target, 'dist', 'bin'))).toEqual(['fetch-kit.js'])
+      expect(walk(join(target, 'dist', 'bin')).sort()).toEqual(['fetch-kit.js', 'untar.js'])
     } finally {
       if (!hadKit) rmSync(kitJson, { force: true })
     }
