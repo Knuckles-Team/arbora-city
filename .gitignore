@@ -13,3 +13,7 @@ node_modules/
 
 # Game source (merged from game repository)
 # src/game/
+
+# Playwright artifacts
+playwright-report/
+test-results/
