@@ -79,6 +79,8 @@ Space view uses canvas 2D context for the orbital map. The planet surface contin
 
 ## One camera from globe to city
 
+The [atlas delivery plan](../cosmos/plan.md#build-order) wires the camera from the existing preview through the galaxy and system catalog to this body-fixed view.
+
 Use one active perspective camera in the planetary exploration view. Its state is the body ID, ground target, heading, pitch, and logarithmic distance. Around a focused ground point, wheel and pinch scale distance smoothly. A pan moves the target along the curved terrain. Keep the same pose and gesture state through changes in renderer origin and near/far clipping. Zoom out far enough to frame the whole body, and zoom down to a point where roads, façades and entrances are recognizable. A free camera inspection leaves the avatar in place.
 
 Use a bounded cube-sphere tile hierarchy. The coarse globe is always available. Refine by projected error, bias requests toward the focus and direction of movement, and keep a parent tile resident until replacement children fit and their edges stitch. Reversing zoom or interrupting a request keeps the current view interactive. Atmosphere, horizon and perspective evolve with camera altitude. Preserve camera focus and apparent positions through origin rebases. No view activation, camera cut, fade or scripted animation occurs along the same-body zoom path.

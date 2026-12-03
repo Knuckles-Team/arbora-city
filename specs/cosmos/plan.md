@@ -1,286 +1,49 @@
-# Galaxy & Cosmos Implementation Plan
+# CITY-COSMOS — Atlas navigation implementation plan
 
-## Phase 1: Ocean Engine (ABSORBED) ✅ COMPLETE
+Start at a seeded galaxy, pan to a star, inspect its system, focus a planet, and zoom down to a settlement on the spherical surface. Return to galaxy view with the same selections and geographic context. The player can interrupt a focus move, reverse zoom, or pan at any point. Surveying the world leaves the avatar where it is.
 
-The ocean engine has been absorbed from `jeantimex/threejs-water` (MIT) and `martinRenou/threejs-caustics` (BSD), hyper-optimized for planetary scale, and integrated with the sphere scene.
+The current [world preview](../../src/embed/universe-preview.ts) uses one renderer and camera, with buttons that rebuild separate system, planet and ground scenes. It proves starter body identity and a local metre frame. Use it as the delivery entry point for the stages below. The [planet plan](../planet/plan.md#one-camera-from-globe-to-city) owns spherical detail and local placement. The [settlement plan](../world/plan.md#first-settlement-on-the-globe) owns terrain-aware streets, parcels, construction and persistence.
 
-### Completed files:
+## Build order
 
-| File | Source | Status |
-|---|---|---|
-| `src/engine/planet/ocean/waveSimulation.ts` | jeantimex + martinRenou | ✅ Absorbed, 2D wave equation on ping-pong RTs |
-| `src/engine/planet/ocean/oceanCaustics.ts` | jeantimex + martinRenou | ✅ Caustics via differential area method |
-| `src/engine/planet/ocean/oceanSurface.ts` | jeantimex WaterAbove + WaterBelow | ✅ Fresnel, refraction, reflections, specularity |
-| `src/engine/planet/ocean/oceanEngine.ts` | jeantimex + martinRenou | ✅ Full ocean system integration |
-| `src/engine/planet/ocean/oceanSphere.ts` | Custom planetary adaptation | ✅ Spherical ocean shader with Gerstner waves |
-| `src/engine/planet/ocean/index.ts` | Export barrel | ✅ Public API |
-| `src/engine/core/render3d/sphere-scene.ts` | Existing | ✅ Integrated ocean sphere creation |
-| `src/engine/core/render3d.ts` | Existing | ✅ Ocean update in animation loop |
+| Stage | Implement | Exit test |
+| --- | --- | --- |
+| 1. System camera | Give the existing preview a navigation controller. Add drag to pan, wheel and pinch to zoom around the active anchor, optional orbit and explicit keyboard focus. Clicking a body eases position and look target together. Follow a moving body by applying its displacement to both. Manual input cancels an ease and starts from the displayed pose. Keep body selection distinct from camera focus. | Start with the seeded system, focus a moving body, interrupt the move by dragging, then return to it. Check that the camera responds on the next update without jumping and the selected body stays framed when following. Repeat with touch. |
+| 2. Selectable galaxy | Generate one spiral galaxy with deterministic sector addresses and stable system IDs. Use the starter system as the first known target, then show at least one other deterministically generated system. Draw distant stars in bounded point batches. Resolve picking against the visible catalog through a spatial index and show labels for selected and nearby systems. Load a catalog sector and a selected system only when needed. | Pan away and back, focus two systems, evict the first sector, and return. Compare system IDs and orbital records. A clicked visible star must resolve to the same system as the keyboard selection. |
+| 3. Galaxy to system to globe | Compose galaxy and solar geometry from the same focus state. A selected star keeps its projected position as system detail becomes ready. Display dim orbital paths, selected-body emphasis, planet rings and nearby moons in the solar view. Use the same orbit evaluation for path samples and body positions. Keep physical distances in the simulation and distinguish enlarged display markers. Connect a focused body to its coarse spherical globe through the body ID. | Focus a star from the galaxy, inspect a planet, pause halfway and zoom back out. Delay system data once and confirm the atlas stays visible and accepts input. Switch between two targets during loading and ensure only the latest request changes the view. |
+| 4. Globe to settlement | Refine the planet with stitched spherical tiles and a common terrain sampler. Support selection and claim on the globe. Use the chosen site to produce streets and parcels and place one kit building. Render distant footprints and detailed buildings from the same IDs and anchors. Keep one continuous camera from the fully framed globe to street inspection. | Claim a site on a seeded planet, place city hall, zoom out to the whole globe and return to the same entrance. Reverse in mid-zoom, delay detail, cross a tile edge and reload. Run the route on a recommended delta and on a valid inland site. |
+| 5. Device and visual pass | Add atmosphere, limited star glow, visual hierarchy for routes and labels, and tiered texture and mesh detail. Profile the full route after warm-up on the two target phones. Tune the workload against the existing release profiles before expanding the atlas contents. | Browser tests cover mouse and touch. Real-device runs record frame intervals, draw calls, visible triangles and estimated memory. Compare the route against the [mobile release gates](../../docs/vision-reconciliation.md#release-gates). |
 
-### Verification:
-- TypeScript: 0 compilation errors
-- Tests: 172/172 pass (arch-proto suite)
-- Browser test: 2 canvases rendered, 0 JS errors, screenshot captured
-- Screenshot: ocean sphere renders with blue water, visible island, Fresnel reflections
+Stage 1 is the first implementation change. Stage 4 completes the first playable settlement milestone. Additional galaxy types, binary systems, cinematic tours, complex lighting and tide effects can follow a verified base route. Orbital inspection is a camera action. Ship travel and boarding have their own frame handoff requirements.
 
-## Phase 2: Galaxy Rendering
+## Module boundaries and wiring
 
-### 2.1 Galaxy Types (`src/engine/galaxy/galaxy-types.ts`)
+| Owner | Proposed implementation |
+| --- | --- |
+| Atlas navigation | A pure controller under `src/engine/galaxy/` accepts pan, zoom, focus, cancel and tick inputs. Store a target address, heading, pitch, logarithmic distance, selection and optional focus motion. Keep DOM events in the preview adapter. Route all gestures through the controller and remove direct OrbitControls pose updates when the new controller takes over. |
+| Galaxy and system catalog | Extend the starter seed/ID contract into a lazy sector catalog. Use parent ID, sector key and child index to generate stable system descriptors. Load orbital records on demand for a selected system and keep render objects out of catalog state. A single seed and catalog version must regenerate the same IDs despite request reordering. |
+| Rendering | Retain one WebGL2 renderer in the preview. On each frame, resolve the focus address, derive one camera-relative pose, and choose detail from projected size with hysteresis. Use point batches for distant stars, simple meshes and line loops for nearby systems, then pass the target body ID to the planet renderer. Use a consistent per-frame origin and keep selection IDs independent of the render objects. |
+| Planet and settlement | The planet renderer uses the same body-fixed point for zoom focus, raycast picking, terrain refinement and settlement LOD. Near the ground, the existing surface frame supplies metre precision. The renderer uses the current pose as its origin shifts. The city save owns the claim, roads, building and entrance. |
 
-Implement the 9 galaxy types procedurally from seed:
+The live path begins at `universe-preview/index.html`, then `src/embed/universe-preview.ts` dispatches input to the controller. The controller resolves the target via the catalog, the planet terrain service or a moving body pose. The frame update consumes the resulting camera pose and visible-detail request, then draws the resident content. A worker may build sector or terrain buffers. Tag each request with its target, detail key and generation so stale work can be discarded. Bound request count, resident bytes and upload work. Preserve a drawable coarse representation on delay, cancellation or zoom reversal.
 
-| Type | Algorithm | Key Parameters |
-|---|---|---|
-| Spiral (Sa, Sb, Sc) | Spiral arm density function | Arm count (2–4), pitch angle, bar presence |
-| Barred Spiral (SBa, SBc) | Spiral arms from bar endpoints | Bar length, arm wind angle |
-| Elliptical (E0–E7) | Plummer sphere + ellipticity | Core radius, ellipticity ratio |
-| Lenticular (S0) | Disk + bulge, no arms | Disk scale, bulge ratio |
-| Double-Spiral | Two dominant arms | Arm strength, symmetry |
-| Four-Arm | Two primary + two secondary | Arm hierarchy, pitch |
-| Six-Arm | Multi-arm density function | Arm count (6), winding |
-| Eight-Arm | Fragmented arm density | Fragmentation, arm coherence |
-| Irregular | Random density clumps | Clump count, asymmetry |
+## Reference extraction
 
-### 2.2 Supermassive Black Hole (`src/engine/galaxy/blackhole.ts`)
+| Reference code | First extraction or adaptation |
+| --- | --- |
+| [System rendering sample](https://github.com/SoumyaEXE/3d-Solar-System-ThreeJS/blob/0d305ae/main.js#L1245) | Isolate ring geometry, orbit styling and body materials behind a descriptor-based renderer. Port narrow MIT-licensed source with attribution and use project-authored or separately cleared textures. |
+| [Body focus example](https://github.com/lekaren-web/Space-Exploration-Three.js/blob/e39db71/src/main.js#L160) | Implement the observed behavior in our controller. Interpolate position and target together, inherit the focused body's motion, and let manual input interrupt the ease. The reviewed revision has no clear project license. |
+| [Map gesture example](https://github.com/jstrait/city-tour/blob/4e35fbe/src/app/gesture_processor.js) | Adapt the MIT gesture handling for pinch centroid, tilt and inertia. Resolve cursor anchors against an orbital plane in the system view and the actual spherical surface in the planet view. |
 
-Implement the central black hole with:
-- Event horizon sphere (black)
-- Accretion disk (glowing ring with temperature gradient)
-- Relativistic jets (bipolar particle beams)
-- Gravitational lensing (post-process distortion shader)
-- Doppler beaming (one side brighter)
+See the [reference inventory](../../docs/engine-references.md) for provenance and other candidates.
 
-### 2.3 Star Field (`src/engine/galaxy/starfield.ts` — extend existing)
+## Acceptance route
 
-- 50K–200K stars per galaxy
-- Spectral type colors from IMF distribution
-- Point sprite rendering with additive blending
-- Star density follows galaxy profile
-- Binary stars rendered as paired sprites
+Use one versioned seed with two inspectable systems, a solid planet and a real settlement claim. Keep the existing preview smoke test until the full route takes it over. Add deterministic catalog and camera tests as those paths appear, then extend the normal Playwright entry point to run the player route.
 
-### 2.4 Nebula (`src/engine/galaxy/nebula.ts` — extend existing)
+1. Pan through the galaxy and click a star. Inspect its moving body markers, focus a planet and enter the globe view while retaining the body ID.
+2. Choose a site and place city hall. Zoom in to inspect the building, out until the globe fits, then back to the same footprint. Use both pointer and touch input, reverse direction midway and compare pose and target continuity.
+3. Delay a sector, orbital record or terrain tile. Confirm the previous coarse content remains visible, input stays responsive, and the newest request wins. Check that a coordinate rebase keeps the anchor under the pointer within one CSS pixel in a static fixture.
+4. Return to the initial galaxy location and reopen the settlement after a reload. Check system, body, claim and building IDs and the building position. Record scene and asset counts before and after repeated traversals, then run physical-device profiling.
 
-- Procedural nebula clouds via fractal noise
-- Emission (self-luminous) and reflection (scattered starlight)
-- Color based on stellar proximity (blue near O/B stars, red near HII regions)
-
-## Phase 3: Star System Generation
-
-### 3.1 Star Classification (`src/engine/galaxy/star-system.ts` — extend)
-
-- Spectral type assignment using IMF probability
-- Luminosity from mass via L ∝ M^3.5
-- Star size from mass via R ∝ M^0.8
-- Binary/multiple star systems (10–50% of stars)
-
-### 3.2 Planet Generation (`src/engine/galaxy/planet-gen.ts`)
-
-- 0–30 planets per system
-- Orbital spacing via Titus-Bode law
-- Planet type based on distance (rocky inner, gas giant outer)
-- Eccentricity 0–0.6, inclination ±5–15°
-
-### 3.3 Moon Systems (`src/engine/galaxy/moon-system.ts`)
-
-- 0–4 moons for rocky planets
-- 5–95 moons for gas giants
-- Retrograde orbits for 5% of moons
-
-## Phase 4: Habitable Zone & Goldilocks
-
-### 4.1 HZ Calculation (`src/engine/galaxy/habitable-zone.ts`)
-
-- Inner edge: Venus runaway greenhouse
-- Outer edge: Mars minimum greenhouse
-- Goldilocks classification for planets in HZ
-
-### 4.2 Year Length (`src/engine/galaxy/orbital-mechanics.ts` — extend)
-
-- Kepler's third law: T² ∝ a³
-- Verify year in 100–900 day range for goldilocks planets
-- Axial tilt 0–45°
-
-### 4.3 Habitability Score (`src/engine/galaxy/habitability.ts`)
-
-- Score 0–100 based on distance, atmosphere, water, tilt
-- Tidally locked flag for close-in planets
-
-## Phase 5: Terrain Generation Enhancements
-
-### 5.1 Continents & Islands (`src/engine/planet/terrain.ts` — extend)
-
-- Fractal noise for continent shapes
-- Archipelago generation
-- Coastline erosion
-
-### 5.2 Biome Zones (`src/engine/planet/biome.ts`)
-
-- Latitude-based biome classification
-- Rainfall noise
-- Biome color mapping
-
-### 5.3 Polar Ice Caps (`src/engine/planet/terrain.ts` — extend)
-
-- Ice coverage at latitudes > 60°
-- Thickness varies with climate
-
-## Phase 6: Orbital Mechanics
-
-### 6.1 Keplerian Orbits (`src/engine/galaxy/orbits.ts`)
-
-- Elliptical orbits with eccentricity
-- Proper inclination
-- Moon orbit perturbation
-
-### 6.2 Axial Tilt & Rotation (`src/engine/galaxy/rotation.ts`)
-
-- 0–45° axial tilt per planet
-- Rotation period 2–1000 hours
-- Season calculation
-
-### 6.3 Tidal Effects (`src/engine/galaxy/tides.ts`)
-
-- Moon gravity → tidal waves on ocean
-- Tidal bulge simulation
-- Retrograde moon handling
-
-## Phase 7: Cinematic Integration
-
-### 7.1 Zoom Stages (`src/engine/core/render3d/cinematic.ts` — extend)
-
-| Stage | View | Duration | Transition |
-|---|---|---|---|
-| 0 | Full galaxy (5000 px) | 3s | Crossfade |
-| 1 | Solar system (planets visible) | 2s | Zoom |
-| 2 | Planet sphere (surface visible) | 2s | Zoom |
-| 3 | Atmospheric entry (heat shield) | 3s | Transition |
-| 4 | City surface | 2s | Fade in |
-
-### 7.2 Camera Path (`src/engine/galaxy/camera-path.ts`)
-
-- Pre-computed cinematic path
-- Variable speed (slower at key moments)
-- Smooth easing between stages
-
-### 7.3 Skip Support
-
-- User can skip at any time
-- Returns to surface view
-- Maintains deterministic state
-
-## Phase 8: Planet Exploration
-
-### 8.1 Atmospheric Entry (`src/engine/planet/atmosphere.ts`)
-
-- Re-entry visual effects
-- Heat shield glow
-- Plasma sheath
-
-### 8.2 Day/Night Cycle (`src/engine/planet/daynight.ts`)
-
-- Sun movement across sky
-- Shadow rotation
-- City night lights
-
-### 8.3 Weather (`src/engine/planet/weather.ts`)
-
-- Cloud layer rendering
-- Rain/storm procedural effects
-- Sky color based on weather
-
-### 8.4 Celestial Sky (`src/engine/planet/sky.ts`)
-
-- Stars in sky
-- Other planets/moons visible
-- Star field parallax
-
-## Performance Budgets
-
-| Component | Draw Calls | Frame Time | Notes |
-|---|---|---|---|
-| Galaxy rendering | ≤ 500 | ≤ 16.67 ms | 50K–200K stars |
-| Black hole | ≤ 50 | Included above | Includes lensing |
-| Star system | ≤ 200 | ≤ 16.67 ms | Up to 30 planets |
-| Ocean system | ≤ 100 | ≤ 16.67 ms | 256×256 wave sim |
-| Planet sphere | ≤ 300 | ≤ 16.67 ms | 96-segment sphere |
-| Terrain | ≤ 200 | ≤ 16.67 ms | 1024×1024 heightmap |
-| Atmospheric entry | ≤ 150 | ≤ 25 ms | Post-process effects |
-
-## Implementation Order
-
-```
-Phase 1: Ocean Engine (DONE ✅)
-  ├── waveSimulation.ts
-  ├── oceanCaustics.ts
-  ├── oceanSurface.ts
-  ├── oceanEngine.ts
-  ├── oceanSphere.ts
-  └── Integration with sphere-scene.ts
-
-Phase 2: Galaxy Rendering
-  ├── galaxy-types.ts (9 types)
-  ├── blackhole.ts (supermassive)
-  └── starfield.ts (extend existing)
-
-Phase 3: Star System Generation
-  ├── star-system.ts (extend existing)
-  ├── planet-gen.ts (new)
-  └── moon-system.ts (new)
-
-Phase 4: Habitable Zone
-  ├── habitable-zone.ts (new)
-  ├── orbital-mechanics.ts (extend)
-  └── habitability.ts (new)
-
-Phase 5: Terrain Enhancements
-  ├── terrain.ts (extend existing)
-  ├── biome.ts (new)
-  └── terrain.ts ice caps (extend)
-
-Phase 6: Orbital Mechanics
-  ├── orbits.ts (new)
-  ├── rotation.ts (new)
-  └── tides.ts (new)
-
-Phase 7: Cinematic Integration
-  ├── cinematic.ts (extend existing)
-  ├── camera-path.ts (new)
-  └── skip support (extend)
-
-Phase 8: Planet Exploration
-  ├── atmosphere.ts (new)
-  ├── daynight.ts (new)
-  ├── weather.ts (new)
-  └── sky.ts (new)
-```
-
-## Testing Strategy
-
-1. **Unit tests** — seed determinism, IMF distribution, HZ calculation, Kepler's laws
-2. **Browser tests** — galaxy rendering at 60 fps, ocean frame rate, cinematic smoothness
-3. **Visual regression** — golden renders of each galaxy type, ocean at different zooms
-4. **Performance budgets** — draw call count, frame time, memory usage
-5. **Determinism** — same seed → same output every time
-
-## Risks & Mitigations
-
-| Risk | Impact | Mitigation |
-|---|---|---|
-| GPU memory for 200K stars | High | Use instanced rendering, single draw call |
-| Wave sim at high resolution | Medium | Adaptive resolution based on camera distance |
-| Black hole lensing cost | Medium | Post-process only when visible |
-| Cinematic performance | Low | Pre-compute path; LOD based on distance |
-| Determinism across browsers | Medium | Use seeded PRNG, not Math.random() |
-
-## File List
-
-| File | Phase | Status |
-|---|---|---|
-| `src/engine/planet/ocean/waveSimulation.ts` | 1 | ✅ Done |
-| `src/engine/planet/ocean/oceanCaustics.ts` | 1 | ✅ Done |
-| `src/engine/planet/ocean/oceanSurface.ts` | 1 | ✅ Done |
-| `src/engine/planet/ocean/oceanEngine.ts` | 1 | ✅ Done |
-| `src/engine/planet/ocean/oceanSphere.ts` | 1 | ✅ Done |
-| `src/engine/planet/ocean/index.ts` | 1 | ✅ Done |
-| `specs/cosmos/spec.md` | Plan | ✅ Done |
-| `specs/cosmos/requirements.md` | Plan | ✅ Done |
+The full proof follows CITY-COSMOS-R009.6 for atlas controls, CITY-PLANET-R008 for the same-planet camera, and CITY-PLANET-R002.4 for the integrated route.
