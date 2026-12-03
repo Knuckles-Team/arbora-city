@@ -1,5 +1,6 @@
 /** Browser entry for the host-backed city and the standalone demo. */
 import { mountCity, type CityHandle } from '../engine/index'
+import { isCitySandbox } from '../engine/core/sandbox'
 import { createArboraSource, createDemoSource, type CitySource, type ScenarioDocument } from '../source/index'
 import { registerDevTools } from './devTools'
 import { EmbedQueryError } from './errors'
@@ -81,7 +82,11 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<CityHandl
   }
 
   const demo = source.kind === 'demo'
+  // The local sandbox (a dev build on a loopback host, `?sandbox=1`) may start paused (CITY-CONTROL-R004.4).
+  const sandbox = isCitySandbox(query.passthrough.sandbox)
   const handle = deps.mountCity(container, {
+    sandbox,
+    speed: sandbox && query.speed === 0 ? 0 : undefined,
     source,
     kitBaseUrl: host?.kitBaseUrl ?? new URL('./city-kit', window.location.href).pathname,
     reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
@@ -89,7 +94,7 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<CityHandl
     quality: query.quality,
     startTime: demo ? timeOfDaySeconds(query.time) : undefined,
   })
-  if (demo) handle.dispatch({ type: 'setClock', action: 'speed', speed: query.speed })
+  if (demo && query.speed > 0) handle.dispatch({ type: 'setClock', action: 'speed', speed: query.speed })
   if (import.meta.env.DEV && deps.dev) {
     window.arboraCityHandle = handle
     // spec: CITY-PACKAGE-R009.5

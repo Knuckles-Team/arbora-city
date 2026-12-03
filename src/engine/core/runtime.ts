@@ -7,8 +7,8 @@
  * every resource on `dispose`. It holds no network code and no UI framework.
  */
 import type { CitySource, WriteOutcome } from '../../source/citySource'
-import { applyAction, type CityAction } from './actions'
-import { readAssetJson, registerLazyPin, setAssetsBase, verifyPin } from './assets'
+import type { CityAction } from './actions'
+import { pinsInFlight, readAssetJson, registerLazyPin, setAssetsBase, verifyPin } from './assets'
 import { AUDIO_OVERVIEW_HEIGHT, createAudioEngine } from './audio'
 import { setCatalog } from './catalog'
 import { FLEET_SNAPSHOT, fleetToConnectors } from './ecosystem'
@@ -21,6 +21,7 @@ import { init3D } from './render3d'
 import { replayRun } from './replay'
 import { createShell, type CityShell } from './shell'
 import {
+  AGENT_STATES,
   advanceSubSteps,
   applyLayoutEdit,
   dispatchTask,
@@ -37,6 +38,12 @@ import {
 import type { CityActions, CityRenderDiagnostics, CityRenderer, SelectionHit } from './types'
 import { initUI, type CityUi } from './ui'
 import { assetsLockSchema, catalogSchema } from '../../source/schemas'
+import type { DebugResult } from '../control/debugCommands'
+import type { ActionDescriptor } from '../control/descriptors'
+import { CONTROL_TICK_S, type InputBatchResult, type InputOwner } from '../control/inputBatch'
+import type { Observation } from '../control/observe'
+import type { PlayerCommandResult, Rejection } from '../control/playerCommands'
+import { createPlayerSurface, type LogEntry } from '../control/playerSurface'
 
 /** The simulation speeds the UI offers. */
 export const SPEEDS = [0, 0.5, 1, 1.25, 1.5, 2, 4, 8, 20] as const
@@ -53,6 +60,10 @@ export interface MountOptions {
   reducedMotion?: boolean
   /** The in-game time of day the city starts at, in seconds since midnight (CITY-PACKAGE-R004.3). */
   startTime?: number
+  /** The starting speed, one of `SPEEDS`; 0 starts paused. */
+  speed?: number
+  /** The local sandbox: enables the sandbox-only debug commands (CITY-CONTROL-R004.4). */
+  sandbox?: boolean
 }
 
 /** What the host can read about the city at any time. */
@@ -93,6 +104,22 @@ interface HandleEvents {
 
 export interface CityHandle {
   dispatch(action: CityAction): void
+  /** A bounded observation of what the player may see (CITY-CONTROL-R004.1). */
+  observe(): Observation
+  /** One discrete player verb (CITY-CONTROL-R004.2). */
+  command(cmd: unknown): PlayerCommandResult
+  /** Up to 20 input samples through the person's input loop (CITY-CONTROL-R004.3). */
+  inputBatch(samples: unknown): Promise<InputBatchResult>
+  acquireInput(): Rejection | null
+  releaseInput(): void
+  /** The player verbs, `observe` and `inputBatch` for the host to register (CITY-CONTROL-R004.5). */
+  describeActions(): readonly ActionDescriptor[]
+  /** Diagnostics, and the sandbox-only commands (CITY-CONTROL-R004.4). */
+  debug(name: string, args?: unknown): DebugResult
+  /** Every applied action and input change with its control tick (CITY-CONTROL-R004.6). */
+  commandLog(): readonly LogEntry[]
+  /** Apply logged actions again through the same surface; returns how many applied. */
+  replay(log: readonly LogEntry[]): number
   getState(): CitySnapshot
   getPerf(): PerfSample
   on<E extends keyof HandleEvents>(event: E, listener: (payload: HandleEvents[E]) => void): () => void
@@ -170,6 +197,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   const quality = options.quality ?? 'auto'
   const seed = options.seed ?? 42
   const reducedMotion = options.reducedMotion ?? false
+  const sandbox = options.sandbox ?? false
   const shell: CityShell = createShell(container)
   const holder = shell.holder
   const els = shell.els
@@ -197,8 +225,11 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   let observer: ResizeObserver | null = null
   let fidelity: CityFidelityHandle | null = null
   let view: '3d' | '2d' = '3d'
-  let speed = 1
-  let resumeSpeed = 1
+  let speed = SPEEDS.includes(options.speed as (typeof SPEEDS)[number]) ? (options.speed as number) : 1
+  let resumeSpeed = speed > 0 ? speed : 1
+  let controlAccum = 0
+  let lastFrameMs = 0
+  let eventCursor = 0
   let simAccum = 0
   let selection: SelectionHit | null = null
   let bootFleet = FLEET_SNAPSHOT
@@ -210,6 +241,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
 
   const audio = createAudioEngine(() => (typeof AudioContext === 'undefined' ? null : new AudioContext()))
   const unsubscribeCues = bus.subscribe((e) => {
+    eventCursor++
     audio.cue(e.type)
   })
 
@@ -354,7 +386,10 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     },
     focus: (x, z) => renderer?.focus(x, z),
     overview: () => renderer?.overview(),
-    setSelected: (hit) => renderer?.setSelected(hit),
+    setSelected: (hit) => {
+      selection = hit
+      renderer?.setSelected(hit)
+    },
     speed: (v) => {
       if (!SPEEDS.includes(v as (typeof SPEEDS)[number])) return
       speed = v
@@ -430,6 +465,74 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     npcNearby: () => [],
   }
 
+  // spec: CITY-CONTROL-R004.6
+  const controlToggle = document.createElement('button')
+  controlToggle.type = 'button'
+  controlToggle.className = 'btn ghost city-control-toggle'
+  const showOwner = (owner: InputOwner): void => {
+    controlToggle.textContent = owner === 'agent' ? 'Agent has control: take control' : owner === 'human' ? 'You have control: hand back' : 'You have control'
+    controlToggle.setAttribute('aria-pressed', String(owner !== 'agent'))
+    controlToggle.dataset.owner = owner
+  }
+  const surface = createPlayerSurface(actions, {
+    sandbox,
+    nowMs: () => performance.now(),
+    canEnter: (id) => (world.buildings[id]?.rooms.length ?? 0) > 0,
+    view: () => ({ mode: view, cameraMode: world.cameraMode, speed }),
+    selection: () => selection,
+    resources: () => ({ ...world.stats }),
+    *entities() {
+      for (const c of world.characters) {
+        if (c.visible) yield { key: c.id, kind: 'character' as const, x: c.pos.x, z: c.pos.z, state: AGENT_STATES.indexOf(c.state) }
+      }
+      for (const a of world.avatars) yield { key: a.avatarId, kind: 'presence' as const, x: a.position.x, z: a.position.z, state: 0 }
+    },
+    paused: () => speed === 0,
+    stepSim: () => {
+      if (world.initialized) tickSim(SIM_SUBSTEP_GAME_S, SIM_SUBSTEP_GAME_S / world.timeScale, SIM_SUBSTEP_GAME_S / world.timeScale)
+    },
+    diagnostics: () => {
+      const avgFps = renderer?.diagnostics?.().avgFps ?? 0
+      return {
+        frame: { lastMs: lastFrameMs, avgMs: avgFps > 0 ? 1000 / avgFps : 0 },
+        terrainQueue: 0,
+        assetQueue: pinsInFlight(),
+        eventCursor,
+      }
+    },
+    findFixture: (name) => {
+      if (Object.hasOwn(world.buildings, name)) return { kind: 'building', id: name }
+      return world.characters.some((c) => c.id === name) ? { kind: 'character', id: name } : null
+    },
+    markTrace: (label) => {
+      performance.mark(`arbora-city:${label}`)
+    },
+    onOwnerChange: showOwner,
+  })
+  showOwner(surface.owner())
+  controlToggle.addEventListener('click', () => {
+    surface.toggleControl()
+  })
+  // The toggle stays in the control bar for the life of the mount.
+  const controlBar = shell.root.querySelector('.city-controls') ?? shell.root
+  controlBar.append(controlToggle)
+  const isTyping = (e: KeyboardEvent): boolean => {
+    const target = e.target as HTMLElement | null
+    return target !== null && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')
+  }
+  const onControlKeyDown = (e: KeyboardEvent): void => {
+    if (!e.repeat && !isTyping(e)) surface.humanKey(e.code, true)
+  }
+  const onControlKeyUp = (e: KeyboardEvent): void => {
+    if (!isTyping(e)) surface.humanKey(e.code, false)
+  }
+  const onBlur = (): void => {
+    surface.focusLost()
+  }
+  document.addEventListener('keydown', onControlKeyDown)
+  document.addEventListener('keyup', onControlKeyUp)
+  window.addEventListener('blur', onBlur)
+
   async function boot(): Promise<void> {
     let fleet = FLEET_SNAPSHOT
     let layoutDoc: LayoutOverride | null = null
@@ -484,7 +587,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         viewport: () => ({ width: holder.clientWidth, height: holder.clientHeight }),
       })
     }
-    ui = initUI(world, renderer, actions, els)
+    ui = initUI(world, renderer, surface.interfaceActions, els)
     syncSpeedButtons()
     syncViewButtons()
     observer = new ResizeObserver(() => {
@@ -523,6 +626,18 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       const canEnter = selection?.kind === 'building' ? world.buildings[selection.id].rooms.length > 0 : false
       shell.enterButton.style.display = canEnter || world.cameraMode === 'enterable' ? '' : 'none'
       shell.enterButton.textContent = world.cameraMode === 'enterable' ? 'Exit' : 'Enter'
+      lastFrameMs = dt * 1000
+      // The control tick: 20 Hz while the game runs, at most 5 catch-up ticks a frame.
+      if (speed > 0) {
+        controlAccum += dt
+        let ticks = 0
+        while (controlAccum >= CONTROL_TICK_S && ticks < 5) {
+          controlAccum -= CONTROL_TICK_S
+          surface.step()
+          ticks++
+        }
+        if (ticks === 5) controlAccum = Math.min(controlAccum, CONTROL_TICK_S)
+      }
       if (now - lastStateEmit >= 1000) {
         lastStateEmit = now
         emitState()
@@ -531,8 +646,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     }
     raf = requestAnimationFrame(frame)
     shell.enterButton.addEventListener('click', () => {
-      if (world.cameraMode === 'enterable') actions.exitInterior()
-      else actions.toggleFirstPerson()
+      if (world.cameraMode === 'enterable') surface.dispatch({ type: 'exitInterior' })
+      else surface.dispatch({ type: 'toggleFirstPerson' })
     })
     emitState()
     try {
@@ -572,8 +687,27 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         emitState()
         return
       }
-      applyAction(actions, action)
+      surface.dispatch(action)
       emitState()
+    },
+    observe: () => surface.observe(),
+    command(cmd) {
+      if (disposed) return { requestId: '', appliedTick: surface.tick(), rejection: { code: 'UNKNOWN_ACTION', message: 'The city is closed.' } }
+      const result = surface.command(cmd)
+      emitState()
+      return result
+    },
+    inputBatch: (samples) => surface.inputBatch(samples),
+    acquireInput: () => surface.acquireInput(),
+    releaseInput: () => surface.releaseInput(),
+    describeActions: () => surface.describeActions(),
+    debug: (name, args) => surface.debug(name, args),
+    commandLog: () => surface.commandLog(),
+    replay(log) {
+      if (disposed) return 0
+      const applied = surface.replay(log)
+      emitState()
+      return applied
     },
     getState: snapshot,
     getPerf: () => ({ ...(renderer?.diagnostics?.() ?? EMPTY_PERF), view }),
@@ -591,6 +725,10 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       if (scrubTimer) clearTimeout(scrubTimer)
       observer?.disconnect()
       document.removeEventListener('keydown', onEnterKey)
+      document.removeEventListener('keydown', onControlKeyDown)
+      document.removeEventListener('keyup', onControlKeyUp)
+      window.removeEventListener('blur', onBlur)
+      surface.disconnect()
       kept3d?.dispose()
       renderer?.dispose()
       fidelity?.dispose()

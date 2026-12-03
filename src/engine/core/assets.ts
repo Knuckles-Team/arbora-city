@@ -95,6 +95,11 @@ export function ensurePinned(path: string): Promise<ArrayBuffer | null> {
   return pending
 }
 
+/** Pins being fetched and verified now: the asset queue depth of the diagnostics (CITY-CONTROL-R004.4). */
+export function pinsInFlight(): number {
+  return inFlight.size
+}
+
 export function pinBytes(path: string, buf: ArrayBuffer): void {
   verified.set(path, buf)
 }

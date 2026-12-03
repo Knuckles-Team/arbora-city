@@ -9,7 +9,7 @@ import { EmbedQueryError } from './errors'
 
 export type EmbedQuality = 'low' | 'medium' | 'high' | 'auto'
 export type EmbedSourceKind = 'demo' | 'host'
-export type EmbedSpeed = 1 | 2 | 4
+export type EmbedSpeed = 0 | 1 | 2 | 4
 
 /** The parsed page query. */
 export interface EmbedQuery {
@@ -27,7 +27,7 @@ export interface EmbedQuery {
 
 // spec: CITY-PACKAGE-R004.2
 const OWNED = ['seed', 'scenario', 'speed', 'time', 'quality', 'source'] as const
-const PASSTHROUGH = ['hud', 'renderer', 'record', 'replay'] as const
+const PASSTHROUGH = ['hud', 'renderer', 'record', 'replay', 'sandbox'] as const
 /** The parameters the platform owns when the source is the host. */
 const DEMO_ONLY = ['scenario', 'seed', 'speed', 'time'] as const
 
@@ -70,7 +70,9 @@ export function parseEmbedQuery(search: string, options: ParseEmbedQueryOptions 
   const speedText = params.get('speed')
   let speed: EmbedSpeed = 1
   if (speedText !== null) {
-    if (speedText !== '1' && speedText !== '2' && speedText !== '4') throw new EmbedQueryError('BAD_QUERY', 'speed', '1, 2 or 4')
+    // 0 starts paused, and only the local sandbox may ask for it (CITY-CONTROL-R004.4).
+    const paused = speedText === '0' && params.get('sandbox') === '1'
+    if (!paused && speedText !== '1' && speedText !== '2' && speedText !== '4') throw new EmbedQueryError('BAD_QUERY', 'speed', '1, 2 or 4')
     speed = Number(speedText) as EmbedSpeed
   }
 

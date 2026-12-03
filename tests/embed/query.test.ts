@@ -40,6 +40,9 @@ describe('parseEmbedQuery', () => {
     expect(parseEmbedQuery('?scenario=outage').scenario).toBe('outage')
     expect(parseEmbedQuery('?scenario=scenarios/my-run.json').scenario).toBe('scenarios/my-run.json')
     for (const speed of [1, 2, 4]) expect(parseEmbedQuery(`?speed=${speed}`).speed).toBe(speed)
+    // 0 starts paused only in the sandbox.
+    expect(parseEmbedQuery('?sandbox=1&speed=0').speed).toBe(0)
+    expect(() => parseEmbedQuery('?speed=0')).toThrow(EmbedQueryError)
     expect(parseEmbedQuery('?time=00:00').time).toBe('00:00')
     expect(parseEmbedQuery('?time=23:59').time).toBe('23:59')
     for (const quality of ['low', 'medium', 'high', 'auto']) expect(parseEmbedQuery(`?quality=${quality}`).quality).toBe(quality)
