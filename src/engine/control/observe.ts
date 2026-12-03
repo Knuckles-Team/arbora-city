@@ -43,7 +43,7 @@ export interface ObservationView {
   mode: '3d' | '2d'
   cameraMode: string
   speed: number
-  avatar: { x: number; z: number; heading: number; mode: string }
+  avatar: { x: number; z: number; heading: number }
 }
 
 /** One verb the player may send now, with its constraints. */

@@ -29,7 +29,7 @@ describe('observe', () => {
       keys,
       origin: { x: 0, y: 0, z: 0 },
       readable: (key) => !unreadable.has(key),
-      view: { mode: '3d', cameraMode: 'overview', speed: 1, avatar: { x: 0, z: 0, heading: 0, mode: 'Street' } },
+      view: { mode: '3d', cameraMode: 'overview', speed: 1, avatar: { x: 0, z: 0, heading: 0 } },
       selection: null,
       resources: { knowledge: 3 },
       objectives: [],

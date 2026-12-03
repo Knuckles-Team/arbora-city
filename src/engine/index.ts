@@ -7,6 +7,12 @@ import './city.css'
 import { createCityRuntime, type CityHandle, type MountOptions } from './core/runtime'
 
 export type { CityAction } from './core/actions'
+export type { DebugResult, Diagnostics } from './control/debugCommands'
+export type { ActionDescriptor } from './control/descriptors'
+export type { InputBatchResult, InputOwner, InputSample, Pose } from './control/inputBatch'
+export type { Observation, ObservedEntity } from './control/observe'
+export type { PlayerCommand, PlayerCommandResult, Rejection } from './control/playerCommands'
+export type { LogEntry } from './control/playerSurface'
 export type {
   CityHandle,
   CityQuality,
