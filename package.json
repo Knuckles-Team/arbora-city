@@ -36,7 +36,8 @@
     "./embed": "./dist/embed/arbora-city.js",
     "./embed/index.html": "./dist/embed/index.html",
     "./kit.json": "./dist/kit.json",
-    "./mapping/coverage.json": "./dist/mapping/coverage.json"
+    "./mapping/coverage.json": "./dist/mapping/coverage.json",
+    "./scenarios/*": "./dist/scenarios/*"
   },
   "bin": {
     "arbora-city-kit": "./dist/bin/fetch-kit.js"
@@ -54,6 +55,7 @@
     "release:kit": "pnpm run kit:build && pnpm run kit:validate && node scripts/pack-kit.mjs",
     "playtest:planet": "pnpm run planet:build && vite --host 127.0.0.1 --open '/universe-preview/?seed=42&terrain=rust-v1'",
     "playtest:headless": "node scripts/playtest-headless.mjs",
+    "replay": "node scripts/replay.mjs",
     "build": "rm -rf dist && tsc -p tsconfig.build.json --emitDeclarationOnly && vite build -c vite.lib.config.ts && vite build -c vite.embed.config.ts && node scripts/build-data.mjs"
   },
   "peerDependencies": {

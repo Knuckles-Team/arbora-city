@@ -20,7 +20,7 @@ import * as Economy from './economy'
 import type { TaxConfig } from './economy'
 import { isNight } from './sim'
 import type { world as simWorld } from './sim'
-import type { CityActions, CityRenderer, CityUiElements, SelectionHit } from './types'
+import type { CityActions, CityRenderer, CityUiElements, DebugSample, SelectionHit } from './types'
 import { DISTRICT_DOMAINS } from './layout'
 import { ARCHETYPES, REFUSAL_TEXT, ROTATIONS, type LayoutEdit, type Rotation } from './layoutEdit'
 import type { DistrictArchetype } from '../scene3d/generators'
@@ -85,7 +85,17 @@ export interface CityUi {
   dispose(): void
 }
 
-export function initUI(world: World, renderer: CityRenderer, actions: CityActions, els: CityUiElements): CityUi {
+/** The optional HUD extras the runtime hands in. */
+export interface CityUiOptions {
+  /** The Debug section's sample, the same as `CityHandle.getDebug()` (CITY-PERF-R011.6). */
+  debug?: () => DebugSample
+  /** Open the Debug section at mount (`hud=debug`). */
+  debugOpen?: boolean
+  /** Where the Debug section mounts. */
+  hudRoot?: HTMLElement
+}
+
+export function initUI(world: World, renderer: CityRenderer, actions: CityActions, els: CityUiElements, options: CityUiOptions = {}): CityUi {
   let rendererRef = renderer
   let selected: SelectionHit | null = null
   let enteredBuildingId: string | null = null
@@ -1114,6 +1124,7 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
     acc += dt
     if (acc > 0.25) {
       acc = 0
+      if (debugOpen && debugSection && options.debug) debugSection.update(options.debug())
       updateTopBar()
       updatePopList()
       updateScrubber()
@@ -1122,6 +1133,29 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
   }
 
   let acc = 0
+
+  // spec: CITY-PERF-R011.6 -- F4 or `hud=debug` toggles the Debug section; its module loads on first open.
+  let debugOpen = false
+  let debugSection: { update(sample: DebugSample): void; setOpen(open: boolean): void; dispose(): void } | null = null
+  let debugDisposed = false
+  async function toggleDebug(): Promise<void> {
+    if (!options.debug) return
+    debugOpen = !debugOpen
+    if (!debugSection) {
+      const { createDebugSection } = await import('./debug')
+      if (debugDisposed) return
+      debugSection = createDebugSection(options.hudRoot ?? document.body)
+    }
+    debugSection.setOpen(debugOpen)
+    if (debugOpen) debugSection.update(options.debug())
+  }
+  const onDebugKey = (e: KeyboardEvent): void => {
+    if (e.code !== 'F4' || e.repeat) return
+    e.preventDefault()
+    void toggleDebug()
+  }
+  document.addEventListener('keydown', onDebugKey)
+  if (options.debugOpen) void toggleDebug()
 
   // Replay events that fired before the UI mounted (asset verification,
   // mode selection, character spawns) — they are in the bus's recent ring,
@@ -1154,6 +1188,9 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
     dispose: () => {
       unsub()
       document.removeEventListener('keydown', onModalKey)
+      document.removeEventListener('keydown', onDebugKey)
+      debugDisposed = true
+      debugSection?.dispose()
     },
   }
 }

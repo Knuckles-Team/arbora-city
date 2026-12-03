@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "sandbox-run",
+  "title": "Sandbox: the fenced test track (CITY-MAPPING-R002.15)",
+  "duration_s": 60,
+  "steps": [
+    {
+      "at_s": 1,
+      "stream": "events.list",
+      "entry": {
+        "kind": "sandbox",
+        "state": "started",
+        "attrs": {
+          "run": "run-9"
+        }
+      }
+    },
+    {
+      "at_s": 5,
+      "stream": "fleet.city.activity",
+      "entry": {
+        "subject": {
+          "role": "records-office"
+        },
+        "tool": "list_files",
+        "outcome": "ok",
+        "duration_ms": 1500,
+        "sandboxed": true
+      }
+    },
+    {
+      "at_s": 20,
+      "stream": "events.list",
+      "entry": {
+        "kind": "sandbox",
+        "state": "finished",
+        "attrs": {
+          "run": "run-9",
+          "outcome": "ok"
+        }
+      }
+    }
+  ]
+}

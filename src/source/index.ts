@@ -3,3 +3,5 @@ export { createDemoSource, type DemoSourceOptions, type ScenarioDocument } from 
 export * from './schemas'
 export { createArboraSource, type ArboraSourceOptions } from './arbora'
 export { TransportError, type ArboraTransport, type TransportErrorCode } from './transport'
+export { ScenarioError, type ScenarioErrorCode } from './errors'
+export { parseScenario, ScenarioSchema, type Scenario, type ScenarioEntry, type ScenarioStep, type ScenarioStream } from './scenario'

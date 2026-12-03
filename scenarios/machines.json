@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "id": "machines",
+  "title": "Machines: landfill, cooling towers, subway (CITY-MAPPING-R002.17-R002.20)",
+  "duration_s": 120,
+  "steps": [
+    {
+      "at_s": 1,
+      "stream": "inventory.machines.list",
+      "entry": {
+        "id": "m-1",
+        "name": "Rack host",
+        "lifecycle": "active",
+        "parts": [
+          {
+            "kind": "bmc"
+          },
+          {
+            "kind": "disk"
+          }
+        ],
+        "observations": {
+          "disk_used_fraction": 0.7,
+          "fan_rpm": [
+            1200,
+            1200
+          ],
+          "tunnel": "up"
+        }
+      }
+    },
+    {
+      "at_s": 20,
+      "stream": "inventory.machines.list",
+      "entry": {
+        "id": "m-1",
+        "name": "Rack host",
+        "lifecycle": "active",
+        "parts": [
+          {
+            "kind": "bmc"
+          },
+          {
+            "kind": "disk"
+          }
+        ],
+        "observations": {
+          "disk_used_fraction": 0.85,
+          "fan_rpm": [
+            1800,
+            1800
+          ]
+        }
+      }
+    },
+    {
+      "at_s": 40,
+      "stream": "inventory.machines.list",
+      "entry": {
+        "id": "m-1",
+        "name": "Rack host",
+        "lifecycle": "active",
+        "parts": [
+          {
+            "kind": "bmc"
+          },
+          {
+            "kind": "disk"
+          }
+        ],
+        "observations": {
+          "disk_used_fraction": 0.95,
+          "fan_rpm": [
+            2400,
+            3000
+          ],
+          "tunnel": "down"
+        }
+      }
+    },
+    {
+      "at_s": 60,
+      "stream": "inventory.machines.list",
+      "entry": {
+        "id": "m-1",
+        "name": "Rack host",
+        "lifecycle": "active",
+        "parts": [
+          {
+            "kind": "bmc"
+          },
+          {
+            "kind": "disk"
+          }
+        ],
+        "observations": {
+          "disk_used_fraction": 1.0,
+          "fan_rpm": [
+            3000,
+            3000
+          ]
+        }
+      }
+    },
+    {
+      "at_s": 80,
+      "stream": "inventory.machines.list",
+      "entry": {
+        "id": "m-1",
+        "name": "Rack host",
+        "lifecycle": "active",
+        "parts": [
+          {
+            "kind": "bmc"
+          },
+          {
+            "kind": "disk"
+          }
+        ],
+        "observations": {
+          "disk_used_fraction": 1.0,
+          "fan_rpm": [
+            1200,
+            1200
+          ],
+          "tunnel": "up"
+        }
+      }
+    }
+  ]
+}

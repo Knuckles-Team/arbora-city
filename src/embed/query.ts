@@ -34,6 +34,7 @@ const DEMO_ONLY = ['scenario', 'seed', 'speed', 'time'] as const
 export const SEED_MAX = 4294967295
 const SCENARIO_ID = /^[a-z0-9-]{1,48}$/
 const SCENARIO_PATH = /^\/?scenarios\/[a-z0-9][a-z0-9._-]{0,63}\.json$/
+const REPLAY_PATH = /^\/?[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*\.json$/
 const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/
 
 export interface ParseEmbedQueryOptions {
@@ -97,6 +98,15 @@ export function parseEmbedQuery(search: string, options: ParseEmbedQueryOptions 
     }
     // Never falls back to demo.
     if (!hostPresent) throw new EmbedQueryError('HOST_MISSING', 'source', 'the host provided no Arbora connection')
+  }
+
+  // spec: CITY-RUNTIME-R002.7 -- `record=1` keeps the whole run; `replay` plays a same-origin bundle of the demo only.
+  const record = params.get('record')
+  if (record !== null && record !== '1') throw new EmbedQueryError('BAD_QUERY', 'record', '1')
+  const replay = params.get('replay')
+  if (replay !== null) {
+    if (!REPLAY_PATH.test(replay) || replay.includes('..')) throw new EmbedQueryError('BAD_QUERY', 'replay', 'a same-origin path to a .json bundle')
+    if (sourceText === 'host' || scenario !== null) throw new EmbedQueryError('BAD_QUERY', 'replay', 'a replay takes no host source and no scenario')
   }
 
   const passthrough: EmbedQuery['passthrough'] = {}

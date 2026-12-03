@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "visitors",
+  "title": "Visitors: two operators walk the city (CITY-MAPPING-R002.24)",
+  "duration_s": 60,
+  "steps": [
+    {
+      "at_s": 1,
+      "stream": "fleet.city.presence",
+      "entry": {
+        "id": "visitor-1",
+        "kind": "human",
+        "x": 10,
+        "y": 4,
+        "heading": 0,
+        "activity_state": "walking"
+      }
+    },
+    {
+      "at_s": 2,
+      "stream": "fleet.city.presence",
+      "entry": {
+        "id": "visitor-2",
+        "kind": "human",
+        "x": -6,
+        "y": 12,
+        "heading": 90,
+        "activity_state": "walking"
+      }
+    },
+    {
+      "at_s": 30,
+      "stream": "fleet.city.presence",
+      "entry": {
+        "id": "visitor-1",
+        "kind": "human",
+        "x": 14,
+        "y": 8,
+        "heading": 45,
+        "activity_state": "inside"
+      }
+    }
+  ]
+}
