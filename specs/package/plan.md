@@ -133,6 +133,36 @@ Host page -> `mountCity` (`src/engine/index.ts`) -> `createCityRuntime` (`src/en
 
 Each tier is shippable alone; a later tier never changes an earlier tier's rows.
 
+## Live game development sandbox
+
+The live sandbox is the everyday playtest environment for the atlas and the settlement. Run the browser game with hot reload, a real local Arbora instance and its Medulla store, and the full declared core connector roster. Keep the players, credentials, graph, queues and saves isolated to the sandbox. Populate the small world through real connector operations and reads. Seeded test data can make a session repeatable while connector code, storage, events, permissions and latency remain real. A connector that needs an external account uses a dedicated development account. Readiness identifies missing connectors or credentials.
+
+### Launcher and host wiring
+
+| Step | Deliverable |
+| --- | --- |
+| 1. Boot and verify the stack | Use the existing Arbora sandbox lifecycle contract and the supported local deployment topology. Pin the service and connector versions in a sandbox manifest and give the stack its own ports, store and dev identity. Start the full roster and bootstrap only a small set of sandbox records. Readiness must prove the host can reach Arbora, query Medulla through it, and find the expected served connectors. |
+| 2. Connect the game | Provide a single playtest launcher, proposed as `pnpm dev:sandbox`. Start or reuse the stack and print the actual game URL, service readiness and seed. The host injects `ArboraTransport`. Wire the live entry point through `createArboraSource(transport)` to the same game runtime used by normal play. Use the host gateway's operation allowlist and sandbox identity. The current embed detects a host and stops before mounting on the live source. Close that wiring gap before claiming the sandbox is ready. |
+| 3. Make it repeatable | Support readiness, logs, named snapshots and an explicit sandbox reset. Keep a running stack available across frontend hot reloads. Record the seed, save revision, connector roster and live event cursor with each test session. A missing service or degraded connector is visible in the UI, and requesting live play never silently falls back to demo data. |
+| 4. Support actual device play | Keep local no-auth development on loopback. Enable an explicit authenticated device-access profile for testing on physical phones. Serve the same game build and gateway to the phone and report its measured frame timing. |
+
+The production caller chain is browser gameplay UI → game input/controller → game simulation and renderer. The parallel live data chain is host gateway → Arbora → Medulla and the actual connector runtimes → CitySource snapshots and events → the on-screen Arbora projection. The fixture driver's scenarios can drive supported real operations in the sandbox. An isolated demo or scripted data source remains a separate test entry point for deterministic checks.
+
+### Playtest tools and input
+
+| Path | Scope and proof |
+| --- | --- |
+| Human play | Launch the game in a visible browser. Play with the normal keyboard, mouse, touch or gamepad bindings as they ship. Use the debug overlay to record game state, input-to-visible response, frame intervals, long frames, streaming backlog and live event lag. Capture a trace around a reported hitch and keep screenshots as visual checkpoints. |
+| Browser automation | Run a headed Playwright route through real pointer and keyboard events for drag, scroll, focus, continuous zoom, movement and interactions. Use touch-capable runs and physical devices for pinch and input feel. Keep a seeded input replay with timestamps for repeatable animation and streaming regressions. Measure live frame intervals and camera or actor trajectories over time. |
+| Optional WebMCP | Reuse Overstory's host-owned registration adapter as a thin interface over typed game and debug actions. Start with inspecting current state and performance, focusing an entity, loading a named sandbox scenario and marking a capture. Action arguments are bounded and share the normal command path. Keep a developer-visible equivalent for each tool. Continuous steering, mouse look, movement and camera easing use the input loop. The game and browser tests must work without WebMCP. |
+
+### Sandbox acceptance
+
+1. Start from the launcher, open the actual 3D game and verify that the live badge links to healthy Arbora, Medulla and every expected core connector. Display source identity and freshness in the debug overlay.
+2. Perform an allowed operation with a real core connector against isolated state. Verify the resulting Arbora event and Medulla-backed state through the host gateway, then observe the correct change in the running game with live provenance. Restart the sandbox and confirm retained state. Exercise reset on a disposable snapshot and verify isolation.
+3. In the same browser session, play the atlas route as each slice lands. Scroll or pinch from galaxy to system and planet, reverse the zoom during streaming, zoom to the chosen settlement and walk through the entrance when available. Review the recorded motion and frame intervals alongside subjective feel.
+4. Repeat the route with WebMCP absent. If supported, run separate tool contract tests and confirm that tool invocation and UI actions reach the same controller. A tool result alone does not prove animation or input behavior.
+
 ## Cross-repo seams
 
 - `PIPE-RELEASE-R033` provides the shared npm lane that `R001.6` and `R003.1` call. Contract: [contracts/pipelines-npm-lane.md](contracts/pipelines-npm-lane.md).
