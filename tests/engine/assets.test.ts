@@ -61,27 +61,6 @@ describe.skipIf(!kitBuilt)('lockfile (R013)', () => {
     }
   })
 
-  it('the schema requires the per-file license and a non-empty allowlist', () => {
-    // A pin without a license fails the schema (licensing is a gate, not a note).
-    const noLicense = {
-      files: { 'x.glb': { source_path: 'x.glb', sha256: 'a'.repeat(64), bytes: 10 } },
-      license_allowlist: ['MIT'],
-    }
-    expect(assetsLockSchema.safeParse(noLicense).success).toBe(false)
-    // An empty allowlist fails the schema.
-    const noAllowlist = {
-      files: { 'x.glb': { source_path: 'x.glb', sha256: 'a'.repeat(64), bytes: 10, license: 'MIT' } },
-      license_allowlist: [],
-    }
-    expect(assetsLockSchema.safeParse(noAllowlist).success).toBe(false)
-    // A well-formed lock parses.
-    const ok = {
-      files: { 'x.glb': { source_path: 'x.glb', sha256: 'a'.repeat(64), bytes: 10, license: 'MIT' } },
-      license_allowlist: ['MIT', 'CC0-1.0'],
-    }
-    expect(assetsLockSchema.safeParse(ok).success).toBe(true)
-  })
-
   it('verifies every pinned file: byte count and SHA-256', () => {
     const bad: string[] = []
     let ok = 0
@@ -102,6 +81,31 @@ describe.skipIf(!kitBuilt)('lockfile (R013)', () => {
   it('stays under the 8 MB budget (R016, amended 2026-11-25: full pinned set under 8 MB)', () => {
     const total = Object.values(lock.files).reduce((sum, p) => sum + p.bytes, 0)
     expect(total).toBeLessThan(8 * 1024 * 1024)
+  })
+})
+
+// spec: CITY-KIT-R020
+// The lock schema reads no kit file, so it runs without a built kit.
+describe('lockfile schema (R013)', () => {
+  it('the schema requires the per-file license and a non-empty allowlist', () => {
+    // A pin without a license fails the schema (licensing is a gate, not a note).
+    const noLicense = {
+      files: { 'x.glb': { source_path: 'x.glb', sha256: 'a'.repeat(64), bytes: 10 } },
+      license_allowlist: ['MIT'],
+    }
+    expect(assetsLockSchema.safeParse(noLicense).success).toBe(false)
+    // An empty allowlist fails the schema.
+    const noAllowlist = {
+      files: { 'x.glb': { source_path: 'x.glb', sha256: 'a'.repeat(64), bytes: 10, license: 'MIT' } },
+      license_allowlist: [],
+    }
+    expect(assetsLockSchema.safeParse(noAllowlist).success).toBe(false)
+    // A well-formed lock parses.
+    const ok = {
+      files: { 'x.glb': { source_path: 'x.glb', sha256: 'a'.repeat(64), bytes: 10, license: 'MIT' } },
+      license_allowlist: ['MIT', 'CC0-1.0'],
+    }
+    expect(assetsLockSchema.safeParse(ok).success).toBe(true)
   })
 })
 

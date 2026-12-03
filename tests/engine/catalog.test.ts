@@ -165,13 +165,21 @@ describe.skipIf(!kitBuilt)('kit_only (R063)', () => {
   })
 })
 
-describe.skipIf(!kitBuilt)('the runtime catalog (R063): the provenance registry resolves families by pinned path', () => {
+// spec: CITY-KIT-R020
+// The registry needs only catalog data: a fixture stands in when no kit is built.
+const FIXTURE_CATALOG = [
+  { file: 'kit/building-fixture-a.glb', id: 'building.fixture-a', source: 'kit/stage06_buildings.py' },
+  { file: 'kit/prop-fixture-b.glb', id: 'prop.fixture-b', source: 'kit/stage02_props.py' },
+]
+
+describe('the runtime catalog (R063): the provenance registry resolves families by pinned path', () => {
   it('setCatalog installs the pinned-path to family map and clearCatalog empties it', () => {
+    const entries = kitBuilt ? catalog.entries : FIXTURE_CATALOG
     clearCatalog()
     expect(catalogFamilyCount()).toBe(0)
-    setCatalog(catalog.entries.map((e) => ({ file: e.file, id: e.id, source: e.source })))
-    expect(catalogFamilyCount(), 'every kit family installed').toBe(catalog.entries.length)
-    for (const entry of catalog.entries) {
+    setCatalog(entries.map((e) => ({ file: e.file, id: e.id, source: e.source })))
+    expect(catalogFamilyCount(), 'every kit family installed').toBe(entries.length)
+    for (const entry of entries) {
       expect(catalogFamily(`city-assets/${entry.file}`), entry.id).toEqual({
         id: entry.id,
         source: entry.source,

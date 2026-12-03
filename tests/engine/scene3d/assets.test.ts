@@ -1,17 +1,17 @@
 /**
  * @file assets.test.ts
  * @description The art-direction conformance (OVERSTORY-DESIGN-R012.8):
- * every locked asset carries a style-guide archetype, palette conformance
- * (every scene colour derives from a browser design token), and triangle,
- * texture and material budgets within its tier. The tokens are read from
- * `src/index.css` — the source of truth the design-system page documents —
- * so the style guide cannot drift from the tokens, and the documented
- * archetype vocabulary pins the generator code it is written for.
+ * every entry of the tracked scene manifest (CITY-KIT-R019) carries a
+ * style-guide archetype and triangle, texture and material budgets within
+ * its tier, and the documented archetype vocabulary pins the generator code
+ * it is written for. It reads only tracked data, so it runs without a built
+ * kit (CITY-KIT-R020). Palette conformance belongs to the one style file of
+ * CITY-KIT-R001.
  */
-// spec: OVERSTORY-DESIGN-R012.8
-import { existsSync, readFileSync } from 'node:fs'
+// spec: OVERSTORY-DESIGN-R012.8, CITY-KIT-R020
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { PUBLIC_DIR, kitBuilt } from '../../support/kit'
+import { REPO_ROOT } from '../../support/kit'
 import type { BufferGeometry } from 'three'
 import { describe, expect, it } from 'vitest'
 import { ARCHITECTURE, buildingAsset, propAsset, roadTileAsset, type DistrictArchetype } from '../../../src/engine/scene3d/generators'
@@ -20,14 +20,10 @@ import {
   ARCHETYPE_GUIDE,
   FAMILY_MATERIALS,
   PROP_KINDS,
-  SCENE_COLORS,
   TEXTURE_BUDGET_BYTES,
   TRIM_SHEET,
 } from '../../../src/engine/scene3d/palette'
 
-const REPO_ROOT = join(__dirname, '..', '..', '..')
-/** The palette tokens come from the host stylesheet; without one the conformance check has no reference. */
-const hostTokens = existsSync(join(REPO_ROOT, 'src', 'index.css'))
 
 interface ManifestEntry {
   id: string
@@ -45,18 +41,7 @@ interface Manifest {
 }
 
 function loadManifest(): Manifest {
-  return JSON.parse(readFileSync(join(PUBLIC_DIR, 'city-assets', 'manifest.json'), 'utf8')) as Manifest
-}
-
-/** The design tokens (name → hex) from the :root block of src/index.css. */
-function designTokens(): Record<string, string> {
-  const css = readFileSync(join(REPO_ROOT, 'src', 'index.css'), 'utf8')
-  const root = /:root\s*{[^}]*}/.exec(css)?.[0] ?? ''
-  const tokens: Record<string, string> = {}
-  for (const m of root.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{3,8})\s*;/g)) {
-    tokens[`--${m[1]}`] = m[2].toLowerCase()
-  }
-  return tokens
+  return JSON.parse(readFileSync(join(REPO_ROOT, 'kit', 'scene-manifest.json'), 'utf8')) as Manifest
 }
 
 /** Regenerate one manifest entry through its generator (the R012.10 lock). */
@@ -77,9 +62,8 @@ function regenerate(entry: ManifestEntry): { geometry: BufferGeometry; triangles
 }
 
 describe('the art direction (R012.8)', () => {
-  it.skipIf(!kitBuilt || !hostTokens)('style_guide_conformance: every locked asset carries a style-guide archetype, palette conformance, and triangle, texture and material budgets within its tier', () => {
+  it('style_guide_conformance: every locked asset carries a style-guide archetype and triangle, texture and material budgets within its tier', () => {
     const manifest = loadManifest()
-    const tokens = designTokens()
 
     // 1. The style-guide archetype: every locked asset maps to a documented
     //    guide entry, and the documented vocabulary pins the generator code
@@ -112,26 +96,14 @@ describe('the art direction (R012.8)', () => {
       expect(asset.triangles, `${entry.id} within the locked budget`).toBeLessThanOrEqual(entry.budget.triangles)
     }
 
-    // 3. Palette conformance: every scene colour is a design token, or a
-    //    declared derivative of one — verified against the real tokens.
-    for (const [role, color] of Object.entries(SCENE_COLORS)) {
-      const token = tokens[color.token]
-      expect(token, `${role} parent token ${color.token}`).toBeDefined()
-      if (color.derivation === 'direct') {
-        expect(color.hex, `${role} equals the token value`).toBe(token)
-      } else {
-        expect(color.derivation.length, `${role} derivative note`).toBeGreaterThanOrEqual(10)
-      }
-    }
-
-    // 4. Texture budget: the manifest locks one shared trim sheet, its
+    // 3. Texture budget: the manifest locks one shared trim sheet, its
     //    layout matches the guide's bands, and the sheet fits the budget.
     expect(manifest.atlas.id, 'one shared sheet').toBe(TRIM_SHEET.id)
     expect(manifest.atlas.layout, "the guide's band layout").toEqual(TRIM_SHEET.bands)
     const sheetBytes = TRIM_SHEET.sizePx * TRIM_SHEET.sizePx * 4 // RGBA8
     expect(sheetBytes, 'sheet within the texture budget').toBeLessThanOrEqual(TEXTURE_BUDGET_BYTES)
 
-    // 5. Material budget: one authored material per family — the city
+    // 4. Material budget: one authored material per family — the city
     //    families all share the single trim-sheet PBR material, so no
     //    family can grow a parallel material set.
     for (const family of ['building', 'road-tile', 'prop', 'character'] as const) {
