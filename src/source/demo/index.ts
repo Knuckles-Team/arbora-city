@@ -5,19 +5,10 @@
  */
 import { FLEET_SNAPSHOT } from '../../engine/core/ecosystem'
 import type { CitySource } from '../citySource'
+import type { Scenario } from '../scenario'
 
-/**
- * A scenario document as the embed loader hands it over (CITY-PACKAGE-R004.3).
- * The full schema and the player are CITY-SOURCE-R011.1 and R011.2.
- */
-export interface ScenarioDocument {
-  version: 1
-  id: string
-  title: string
-  seed?: number
-  duration_s: number
-  steps: unknown[]
-}
+/** A parsed scenario document (CITY-SOURCE-R011.1). */
+export type ScenarioDocument = Scenario
 
 export interface DemoSourceOptions {
   /** The parsed scenario the page loaded, or none. */
