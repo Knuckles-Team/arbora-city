@@ -7,11 +7,14 @@ export function createWorldNavigation(initialDistanceM: number, minimumDistanceM
   return {
     get distanceM() { return Math.exp(current) },
     get fraction() { return (current - min) / (max - min) },
-    zoom(delta: number) {
-      target = Math.min(max, Math.max(min, target + delta))
+    zoom(delta: number, floorM = minimumDistanceM) {
+      target = Math.min(max, Math.max(Math.log(floorM), target + delta))
     },
-    seek(fraction: number) {
-      target = min + Math.min(1, Math.max(0, fraction)) * (max - min)
+    seek(fraction: number, floorM = minimumDistanceM) {
+      target = Math.max(Math.log(floorM), min + Math.min(1, Math.max(0, fraction)) * (max - min))
+    },
+    focus(distanceM: number) {
+      target = Math.min(max, Math.max(min, Math.log(distanceM)))
     },
     update(seconds: number, immediate = false) {
       current += (target - current) * (immediate ? 1 : -Math.expm1(-18 * seconds))

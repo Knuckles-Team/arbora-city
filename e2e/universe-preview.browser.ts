@@ -60,3 +60,29 @@ test('pinch changes distance in the same scene', async ({ page, context }, info)
   await expect.poll(() => cameraDistance(canvas)).toBeLessThan(initial * 0.08)
   await expect(canvas).toHaveAttribute('data-site-id', /\/planet\/1\/site\/0$/)
 })
+
+test('finds the galactic center and selects a second system without leaving the atlas', async ({ page }) => {
+  const shaderErrors: string[] = []
+  page.on('console', message => {
+    if (message.type() === 'error' && /shader|WebGL/i.test(message.text())) shaderErrors.push(message.text())
+  })
+  await page.goto('/universe-preview/?seed=42&start=galaxy')
+  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  await expect(page.getByRole('status')).toHaveText(/Galaxy.*galaxy/)
+  await expect(page.getByText('Galactic center', { exact: true })).toBeVisible()
+  await expect(page.locator('#galactic-system')).toBeVisible()
+  await expect(canvas).toHaveAttribute('data-system-id', 'starter-v1/42/system/0')
+  await expect.poll(() => cameraDistance(canvas)).toBeGreaterThan(1.5e21)
+
+  const picker = page.getByRole('combobox', { name: 'Focus system' })
+  await picker.selectOption('1')
+  await expect(canvas).toHaveAttribute('data-system-id', 'starter-v1/42/system/1')
+  await zoomByWheel(page, canvas, -420, 6)
+  await expect(page.getByRole('status')).toHaveText(/System · System 2/)
+
+  await page.getByRole('button', { name: 'Inspect star' }).click()
+  await expect(page.getByRole('status')).toHaveText(/Star · System 2/)
+  await page.getByRole('button', { name: 'Center on survey site' }).click()
+  await expect(page.getByRole('status')).toHaveText(/System · System 2/)
+  expect(shaderErrors).toEqual([])
+})

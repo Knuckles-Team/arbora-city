@@ -1,12 +1,13 @@
 import * as THREE from 'three'
-import { terrainHeight } from './starter-world.js'
+import { terrainHeight, terrainHeightGlsl } from './starter-world.js'
+import { surfaceNoiseGlsl } from './surface-noise.js'
 
 const segments = 12
 const stride = segments + 1
 const detailLimit = 16
 const tileLimit = 102
 const cacheLimit = 192
-const targetPixelsPerSegment = 24
+const targetPixelsPerSegment = 16
 
 const faces = [
   [[1, 0, 0], [0, 0, -1], [0, 1, 0]],
@@ -35,13 +36,38 @@ function direction(face: number, u: number, v: number, out: THREE.Vector3) {
 
 export function createSphericalTerrain(radiusM: number, phase: number) {
   const group = new THREE.Group()
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })
+  const material = new THREE.MeshStandardMaterial({ roughness: 0.85 })
+  material.onBeforeCompile = shader => {
+    shader.uniforms.terrainPhase = { value: phase }
+    shader.vertexShader = 'varying vec3 bodyDirection;\n' + shader.vertexShader.replace(
+      '#include <beginnormal_vertex>',
+      '#include <beginnormal_vertex>\nbodyDirection = normal;',
+    )
+    shader.fragmentShader = `
+      uniform float terrainPhase;
+      varying vec3 bodyDirection;
+
+    ` + terrainHeightGlsl + surfaceNoiseGlsl + shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      vec3 p = normalize(bodyDirection);
+      float elevation = sampleTerrain(p, terrainPhase);
+      float coast = max(.3, fwidth(elevation));
+      float land = smoothstep(-coast, coast, elevation);
+      vec3 sea = mix(vec3(.045, .23, .24), vec3(.008, .048, .128), clamp(-elevation / 450., 0., 1.));
+      vec3 grass = mix(vec3(.065, .15, .068), vec3(.17, .23, .10), surfaceNoise(p * 171.));
+      vec3 rock = vec3(.29, .24, .17);
+      vec3 ground = mix(grass, rock, smoothstep(220., 920., elevation));
+      ground = mix(ground, vec3(.37, .29, .17), (1. - smoothstep(0., 18., abs(elevation))) * .82);
+      float footprint = length(fwidth(p));
+      float detail = 1. - smoothstep(.2, 1.2, footprint * 450000.);
+      float regionalDetail = 1. - smoothstep(.15, .8, footprint * 3200.);
+      ground *= .94 + regionalDetail * (.33 * surfaceNoise(p * 3200.) - .12);
+      ground *= .96 + detail * (.24 * surfaceNoise(p * 450000.) - .11);
+      diffuseColor.rgb *= mix(sea, ground, land);
+    `)
+  }
   const updatePoint = new THREE.Vector3()
   const cache = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>()
-  const sea = new THREE.Color(0x163f66)
-  const shallows = new THREE.Color(0x357d80)
-  const grass = new THREE.Color(0x537b4f)
-  const rock = new THREE.Color(0x897866)
 
   function height(normal: THREE.Vector3) {
     return terrainHeight([normal.x, normal.y, normal.z], phase)
@@ -66,18 +92,13 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
 
     const positions: number[] = []
     const normals: number[] = []
-    const colors: number[] = []
     const indices: number[] = []
-    const color = new THREE.Color()
 
     for (let y = 0; y <= segments; y++) {
       for (let x = 0; x <= segments; x++) {
         direction(tile.face, tile.u + x * tile.span / segments, tile.v + y * tile.span / segments, updatePoint)
         const elevation = height(updatePoint)
         normals.push(updatePoint.x, updatePoint.y, updatePoint.z)
-        if (elevation < 0) color.copy(shallows).lerp(sea, Math.min(1, -elevation / 450))
-        else color.copy(grass).lerp(rock, Math.min(1, elevation / 1000))
-        colors.push(color.r, color.g, color.b)
         updatePoint.multiplyScalar(radiusM + Math.max(0, elevation)).sub(tile.centre)
         positions.push(updatePoint.x, updatePoint.y, updatePoint.z)
 
@@ -103,7 +124,6 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
         for (let axis = i; axis < i + 3; axis++) {
           positions.push(positions[axis] - normals[axis] * skirt)
           normals.push(normals[axis])
-          colors.push(colors[axis])
         }
         if (index > 0) indices.push(edge[index - 1], start + index - 1, vertex, vertex, start + index - 1, start + index)
       })
@@ -112,7 +132,6 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
     geometry.setIndex(indices)
     const mesh = new THREE.Mesh(geometry, material)
     mesh.userData.id = tile.id
@@ -174,5 +193,12 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
     return pending
   }
 
-  return { group, update, height }
+  function dispose() {
+    for (const mesh of cache.values()) mesh.geometry.dispose()
+    cache.clear()
+    material.dispose()
+    group.clear()
+  }
+
+  return { group, update, height, dispose }
 }
