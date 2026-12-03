@@ -55,7 +55,7 @@ how a rule joins the tick, how commands reach it, and the rules that keep it det
 | `src/game/<domain>/system.ts` | The one `GameSystem` of the domain | per row |
 | `src/engine/runtime/systems.ts` | `GameSystem`, `SYSTEMS`, `runSystems` | planned (ARCH-R014) |
 | `src/engine/runtime/step.ts` | `step(state, inputs, tickMs)` and `SimState` | planned (RUNTIME-R001.1) |
-| `src/engine/control/playerCommands.ts` | `PlayerCommand`, `applyPlayerCommand` | planned (CONTROL-R004.2) |
+| `src/engine/control/playerCommands.ts` | `PlayerCommand`, `applyPlayerCommand` | built (CONTROL-R004.2) |
 | `src/engine/core/prng.ts` | The seeded generator | exists |
 | `src/engine/arch/detmath.ts` | `dsin`, `dcos`, `datan2`, `dexp`, `dlog`, `dpow` | planned (ARCH-R015) |
 | `src/engine/arch/pool.ts` | `createPool(size, make, reset)` | planned (ARCH-R017) |

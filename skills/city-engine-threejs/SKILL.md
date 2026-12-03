@@ -66,7 +66,7 @@ covers the drawing side and the rules that keep it fast.
 | `src/engine/render/materials.ts` | `materialFor(materialClass)` | planned (RENDER-R001.2) |
 | `src/engine/runtime/renderHost.ts`, `render.worker.ts` | Render worker and its state machine | planned (RUNTIME-R001.5) |
 | `src/engine/runtime/interpolate.ts` | `interpolateInto(instances, now)` | planned (RUNTIME-R001.4) |
-| `src/engine/runtime/snapshot.ts` | `readSnapshot`, the shared layout | planned (RUNTIME-R001.2) |
+| `src/engine/runtime/snapshot.ts` | `readSnapshot`, the shared layout | built (RUNTIME-R001.2) |
 | `src/engine/core/render3d/batching.ts`, `lod.ts`, `src/engine/core/chunks.ts` | Batching, LOD, chunks | planned (PERF-R001 to R004) |
 
 "Planned" means a row names the file and no change has added it yet. Check with `ls` before you

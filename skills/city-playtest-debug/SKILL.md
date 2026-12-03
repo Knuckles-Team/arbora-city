@@ -42,12 +42,12 @@ The rows below are the contract. Several are not built yet; check before you rel
 |---|---|---|
 | `pnpm run playtest:headless` | (existing script) | exists |
 | `pnpm run playtest:planet` | (existing script) | exists |
-| `pnpm dev` | [CITY-PACKAGE-R004.1](../../specs/package/requirements.md) | planned |
-| URL parameters | [CITY-PACKAGE-R004.2](../../specs/package/requirements.md) | planned |
-| `pnpm dev:sandbox` | [CITY-PACKAGE-R009.2](../../specs/package/requirements.md) | planned |
-| `pnpm dev:live` | [CITY-PACKAGE-R009.3](../../specs/package/requirements.md) | planned |
-| `node scripts/play.mjs` | [CITY-PACKAGE-R009.4](../../specs/package/requirements.md) | planned |
-| Dev model-context tools | [CITY-PACKAGE-R009.5](../../specs/package/requirements.md) | planned |
+| `pnpm dev` | [CITY-PACKAGE-R004.1](../../specs/package/requirements.md) | built |
+| URL parameters | [CITY-PACKAGE-R004.2](../../specs/package/requirements.md) | built |
+| `pnpm dev:sandbox` | [CITY-PACKAGE-R009.2](../../specs/package/requirements.md) | built |
+| `pnpm dev:live` | [CITY-PACKAGE-R009.3](../../specs/package/requirements.md) | built |
+| `node scripts/play.mjs` | [CITY-PACKAGE-R009.4](../../specs/package/requirements.md) | built |
+| Dev model-context tools | [CITY-PACKAGE-R009.5](../../specs/package/requirements.md) | built |
 | Bug report and `scripts/replay.mjs` | [CITY-RUNTIME-R002.4](../../specs/runtime/requirements.md) | planned |
 | `record=1`, `replay=<path>` | [CITY-RUNTIME-R002.7](../../specs/runtime/requirements.md) | planned |
 
@@ -57,10 +57,10 @@ The rows below are the contract. Several are not built yet; check before you rel
 |---|---|
 | `scripts/playtest-headless.mjs` | Runs the simulation with no browser for a number of ticks |
 | `src/embed/main.ts`, `src/embed/index.html` | The page every launch serves |
-| `vite.dev.config.ts`, `scripts/dev-host.mjs` | Dev server and dev host (planned) |
-| `scripts/dev-sandbox.mjs`, `scripts/dev-live.mjs` | The two launches (planned) |
-| `scripts/play.mjs` | The agent play command (planned) |
-| `src/embed/devTools.ts` | Dev model-context tools (planned) |
+| `vite.dev.config.ts`, `scripts/dev-host.mjs` | Dev server and dev host |
+| `scripts/dev-sandbox.mjs`, `scripts/dev-live.mjs` | The two launches |
+| `scripts/play.mjs` | The agent play command |
+| `src/embed/devTools.ts` | Dev model-context tools |
 
 ## Usage
 
