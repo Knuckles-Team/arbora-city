@@ -43,6 +43,8 @@
   },
   "scripts": {
     "dev": "vite --config vite.dev.config.ts",
+    "dev:sandbox": "node scripts/dev-sandbox.mjs",
+    "dev:live": "node scripts/dev-live.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",

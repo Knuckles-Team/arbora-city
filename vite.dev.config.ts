@@ -36,8 +36,13 @@ function serveDir(prefix: string, dir: string): Plugin {
       server.middlewares.use(prefix, (req, res, next) => {
         const path = decodeURIComponent((req.url ?? '/').split('?')[0])
         const file = normalize(join(dir, path))
-        if (!file.startsWith(dir + sep) || !existsSync(file) || !statSync(file).isFile()) {
+        if (!file.startsWith(dir + sep)) {
           next()
+          return
+        }
+        if (!existsSync(file) || !statSync(file).isFile()) {
+          res.statusCode = 404
+          res.end()
           return
         }
         res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream')

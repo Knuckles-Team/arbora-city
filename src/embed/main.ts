@@ -1,6 +1,7 @@
 /** Browser entry for the host-backed city and the standalone demo. */
 import { mountCity, type CityHandle } from '../engine/index'
 import { createArboraSource, createDemoSource, type CitySource, type ScenarioDocument } from '../source/index'
+import { registerDevTools } from './devTools'
 import { EmbedQueryError } from './errors'
 import { readHost, type EmbedHost } from './host'
 import { parseEmbedQuery, timeOfDaySeconds, type EmbedQuery } from './query'
@@ -91,6 +92,8 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<CityHandl
   if (demo) handle.dispatch({ type: 'setClock', action: 'speed', speed: query.speed })
   if (import.meta.env.DEV && deps.dev) {
     window.arboraCityHandle = handle
+    // spec: CITY-PACKAGE-R009.5
+    registerDevTools(handle)
   }
   window.addEventListener('pagehide', (event) => {
     if (!event.persisted) handle.dispose()
