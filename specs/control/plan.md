@@ -80,6 +80,21 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 
 `mountCity` -> `createCityRuntime` (`src/engine/core/runtime.ts`) -> `createController(source, handle)` (`src/engine/control/controller.ts`). A door trigger (`src/engine/avatar/controller.ts::onTrigger`) or the inspector (`src/engine/core/ui.ts`) -> `openPanel` (`src/engine/control/panels.ts`) -> `openToolBoard`, the approval placard or `openProposalBoard` -> `control.request` -> `ControlActionMachine` -> `source.callTool`, `source.decideApproval` or `source.decideProposal` (`src/source/arbora.ts`) -> `openConfirm` -> `Run` -> `source.confirm`. `pollEvents` -> `applyEvent` (`src/engine/core/events.ts`) -> `mission.onEvent` and `alertLevel`.
 
+## Player and agent control
+
+One typed game command and input interface serves the UI, replay runner and host adapters. Human input binds to the local game loop. An LLM observes the game and sends the same actions as a player through WebMCP when the browser supports it. A headless driver uses the interface directly and can run without a model. The existing platform operation interface continues to preview, confirm and authorize live Arbora actions through the host.
+
+| Tool family | Initial contract and expansion |
+| --- | --- |
+| Observe | Return a bounded snapshot at the latest simulation tick. Include the active view and selection, visible or discovered entities with stable IDs, relevant resources and objectives, and available actions with documented constraints. The player account determines what the agent can see. |
+| Discrete play | Start with focus and selection, then add survey, claim, placement and interaction as the player UI gains them. Return applied tick, resulting selection or entity ID, and a typed rejection when prerequisites fail. Use request IDs to prevent repeated commits on retry. |
+| Continuous play | Accept bounded tick-based input batches with movement and look axes, buttons and duration. The normal input loop applies each sample through movement, physics and animation. Start with a maximum batch of one second of simulation time and tune it from playtests. Return progress and the next observation. Expire held controls on timeout, cancellation, focus loss or disconnect. A visible control toggle lets the human pause or take over immediately. |
+| Debug | Expose diagnostics such as frame intervals, terrain and asset queues, event cursors and active simulation tick. Sandbox-only commands select a fixture, mark a trace or step a paused session. Expose debug capabilities separately from the player tool set. |
+
+Reuse the host's WebMCP registration and lifecycle. Register browser tools against the current session with bounded schemas and action names, and retire them when the page closes or the session changes. A session has one active continuous input owner at a time. Standalone simulation and browser play use the same shared action surface. Platform writes still use the existing source and authorization flow. Agent gameplay commands change the game save through normal rules.
+
+First prove an agent can observe a galaxy, choose a system and focus a planet with WebMCP, then add settlement and walking actions behind the same interface. Compare resulting observations and state with the corresponding browser input route. Exercise invalid actions, duplicate requests, partial continuous batches and human takeover. A headed run must show the resulting motion and animation over time.
+
 ## Cross-repo seams
 
 none in rows. The operations behind each panel are consumed through `CITY-SOURCE-R010.2`, whose contract is `specs/source/contracts/arbora-operations.md`.
