@@ -42,9 +42,11 @@
     "arbora-city-kit": "./dist/bin/fetch-kit.js"
   },
   "scripts": {
+    "dev": "vite --config vite.dev.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "planet:build": "node scripts/build-planet-engine.mjs",
     "playtest:planet": "pnpm run planet:build && vite --host 127.0.0.1 --open '/universe-preview/?seed=42&terrain=rust-v1'",
     "playtest:headless": "node scripts/playtest-headless.mjs",

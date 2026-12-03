@@ -51,6 +51,8 @@ export interface MountOptions {
   quality?: CityQuality
   seed?: number
   reducedMotion?: boolean
+  /** The in-game time of day the city starts at, in seconds since midnight (CITY-PACKAGE-R004.3). */
+  startTime?: number
 }
 
 /** What the host can read about the city at any time. */
@@ -68,6 +70,8 @@ export interface CitySnapshot {
   quality: CityQuality
   seed: number
   reducedMotion: boolean
+  /** The scenario the demo source plays, or null (CITY-PACKAGE-R004.4). */
+  scenario: { id: string; title: string } | null
 }
 
 /** One measurement of the renderer. */
@@ -194,6 +198,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   let fidelity: CityFidelityHandle | null = null
   let view: '3d' | '2d' = '3d'
   let speed = 1
+  let resumeSpeed = 1
   let simAccum = 0
   let selection: SelectionHit | null = null
   let bootFleet = FLEET_SNAPSHOT
@@ -222,6 +227,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     quality,
     seed,
     reducedMotion,
+    scenario: source.scenario ? { id: source.scenario.id, title: source.scenario.title } : null,
   })
   const emitState = (): void => {
     emit('state', snapshot())
@@ -445,6 +451,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     await verifyAssets()
     if (disposed) return
     initSim(fleetToConnectors(fleet))
+    // spec: CITY-PACKAGE-R004.3 -- the start time of day is set before the first tick.
+    if (options.startTime !== undefined) world.clock = options.startTime
     if (layoutDoc) applyLayoutEdit(layoutDoc)
 
     view = supportsWebGL() ? '3d' : '2d'
@@ -548,6 +556,20 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
           },
           () => undefined,
         )
+        return
+      }
+      // spec: CITY-PACKAGE-R004.3
+      if (action.type === 'setClock') {
+        if (action.action === 'pause') {
+          if (speed > 0) resumeSpeed = speed
+          actions.speed(0)
+        } else if (action.action === 'resume') {
+          actions.speed(resumeSpeed)
+        } else if (action.speed !== undefined) {
+          actions.speed(action.speed)
+          if (action.speed > 0) resumeSpeed = action.speed
+        }
+        emitState()
         return
       }
       applyAction(actions, action)

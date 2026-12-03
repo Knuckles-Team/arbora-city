@@ -1,31 +1,101 @@
 /** Browser entry for the host-backed city and the standalone demo. */
-import { mountCity } from '../engine/index'
-import { createArboraSource, createDemoSource } from '../source/index'
-import { readHost } from './host'
+import { mountCity, type CityHandle } from '../engine/index'
+import { createArboraSource, createDemoSource, type CitySource, type ScenarioDocument } from '../source/index'
+import { EmbedQueryError } from './errors'
+import { readHost, type EmbedHost } from './host'
+import { parseEmbedQuery, timeOfDaySeconds, type EmbedQuery } from './query'
+import { loadScenario } from './scenarioLoader'
 
-async function main(): Promise<void> {
-  const container = document.getElementById('city')
-  if (!container) throw new Error('The embed page needs a city mount element.')
-
-  const params = new URLSearchParams(window.location.search)
-  const source = params.get('source')
-  const host = source === 'demo' ? null : await readHost()
-  if (source === 'host' && !host) {
-    const error = document.createElement('p')
-    error.setAttribute('role', 'alert')
-    error.textContent = 'Live city unavailable. The host did not provide an Arbora connection.'
-    container.replaceChildren(error)
-    return
+declare global {
+  interface Window {
+    /** The mounted handle; set only by the development page (CITY-PACKAGE-R004.3). */
+    arboraCityHandle?: CityHandle
   }
-
-  const handle = mountCity(container, {
-    source: host ? createArboraSource(host.transport) : createDemoSource(),
-    kitBaseUrl: host?.kitBaseUrl ?? new URL('./city-kit', window.location.href).pathname,
-    reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  })
-  window.addEventListener('pagehide', event => {
-    if (!event.persisted) handle.dispose()
-  })
 }
 
-void main()
+/** What `boot` reads from the page; a test replaces any part. */
+export interface BootDeps {
+  container: HTMLElement | null
+  search: string
+  mountCity: typeof mountCity
+  readHost: () => Promise<EmbedHost | null>
+  loadScenario: (ref: string) => Promise<ScenarioDocument>
+  dev: boolean
+}
+
+/** Show one refusal in place of the city. */
+function showBanner(container: HTMLElement, err: EmbedQueryError): void {
+  const banner = document.createElement('p')
+  banner.setAttribute('role', 'alert')
+  banner.dataset.code = err.code
+  banner.dataset.param = err.param
+  banner.textContent =
+    err.code === 'HOST_MISSING'
+      ? 'Live city unavailable. The host did not provide an Arbora connection.'
+      : err.code === 'SCENARIO_NOT_FOUND'
+        ? `Scenario not found: ${err.reason}`
+        : `Bad query: ${err.param}`
+  container.replaceChildren(banner)
+}
+
+// spec: CITY-PACKAGE-R004.3
+/** Parse the query, pick and build the source, and mount the city. Resolves to the handle, or null on a refusal. */
+export async function boot(overrides: Partial<BootDeps> = {}): Promise<CityHandle | null> {
+  const deps: BootDeps = {
+    container: overrides.container !== undefined ? overrides.container : document.getElementById('city'),
+    search: overrides.search ?? window.location.search,
+    mountCity: overrides.mountCity ?? mountCity,
+    readHost: overrides.readHost ?? (() => readHost()),
+    loadScenario: overrides.loadScenario ?? ((ref) => loadScenario(ref)),
+    dev: overrides.dev ?? import.meta.env.DEV,
+  }
+  const container = deps.container
+  if (!container) throw new Error('The embed page needs a city mount element.')
+
+  let query: EmbedQuery
+  let source: CitySource
+  let host: EmbedHost | null = null
+  try {
+    // A malformed query refuses at once, before the host wait.
+    try {
+      parseEmbedQuery(deps.search, { hostPresent: true })
+    } catch (err) {
+      if (err instanceof EmbedQueryError && err.code === 'BAD_QUERY') throw err
+    }
+    const explicit = new URLSearchParams(deps.search).get('source')
+    host = explicit === 'demo' ? null : await deps.readHost()
+    query = parseEmbedQuery(deps.search, { hostPresent: host !== null })
+    if (query.source === 'host' && host) {
+      source = createArboraSource(host.transport)
+    } else {
+      const scenario = query.scenario ? await deps.loadScenario(query.scenario) : null
+      source = createDemoSource(query.seed, { scenario })
+    }
+  } catch (err) {
+    if (err instanceof EmbedQueryError) {
+      showBanner(container, err)
+      return null
+    }
+    throw err
+  }
+
+  const demo = source.kind === 'demo'
+  const handle = deps.mountCity(container, {
+    source,
+    kitBaseUrl: host?.kitBaseUrl ?? new URL('./city-kit', window.location.href).pathname,
+    reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
+    seed: query.seed,
+    quality: query.quality,
+    startTime: demo ? timeOfDaySeconds(query.time) : undefined,
+  })
+  if (demo) handle.dispatch({ type: 'setClock', action: 'speed', speed: query.speed })
+  if (import.meta.env.DEV && deps.dev) {
+    window.arboraCityHandle = handle
+  }
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) handle.dispose()
+  })
+  return handle
+}
+
+if (import.meta.env.MODE !== 'test') void boot()

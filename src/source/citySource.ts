@@ -24,6 +24,8 @@ export interface SourceCapabilities {
 export interface CitySource {
   readonly kind: 'arbora' | 'demo'
   readonly capabilities: SourceCapabilities
+  /** The scenario a demo source plays, when it plays one (CITY-PACKAGE-R004.3). */
+  readonly scenario?: { readonly id: string; readonly title: string } | null
   /** The connector fleet the city is built from. */
   fleet(): Promise<FleetServer[]>
   /** The stored layout override document, or null when none is stored. */

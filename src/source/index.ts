@@ -1,5 +1,5 @@
 export type { CitySource, SourceCapabilities, WriteOutcome } from './citySource'
-export { createDemoSource } from './demo/index'
+export { createDemoSource, type DemoSourceOptions, type ScenarioDocument } from './demo/index'
 export * from './schemas'
 export { createArboraSource, type ArboraSourceOptions } from './arbora'
 export { TransportError, type ArboraTransport, type TransportErrorCode } from './transport'

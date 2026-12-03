@@ -1,0 +1,42 @@
+/**
+ * @file playwright.config.ts
+ * @description The browser suites that need demo data run against `pnpm dev`
+ * on a free loopback port (CITY-PACKAGE-R004.4). No test intercepts a request
+ * or injects a fake host for the demo path.
+ */
+// spec: CITY-PACKAGE-R004.4
+import { createServer } from 'node:net'
+import { defineConfig } from '@playwright/test'
+
+/** A free loopback port, chosen once in the runner and inherited by its workers. */
+function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const probe = createServer()
+    probe.once('error', reject)
+    probe.listen(0, '127.0.0.1', () => {
+      const address = probe.address()
+      probe.close(() => {
+        if (address && typeof address === 'object') resolve(address.port)
+        else reject(new Error('no free port'))
+      })
+    })
+  })
+}
+
+process.env.CITY_DEV_PORT ??= String(await freePort())
+const port = Number(process.env.CITY_DEV_PORT)
+const baseURL = `http://127.0.0.1:${port}`
+
+export default defineConfig({
+  testDir: 'e2e',
+  testMatch: ['dev.browser.ts', 'devSandbox.browser.ts', 'play.browser.ts'],
+  workers: 1,
+  timeout: 120_000,
+  use: { baseURL, browserName: 'chromium' },
+  webServer: {
+    command: `pnpm dev --port ${port}`,
+    url: baseURL,
+    reuseExistingServer: false,
+    timeout: 120_000,
+  },
+})

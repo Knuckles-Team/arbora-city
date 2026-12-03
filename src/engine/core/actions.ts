@@ -29,9 +29,11 @@ export type CityAction =
   | { type: 'sendDialogue'; npcId: string; message: string }
   | { type: 'closeDialogue' }
   | { type: 'confirm'; planRef: string }
+  // spec: CITY-PACKAGE-R004.3
+  | { type: 'setClock'; action: 'pause' | 'resume' | 'speed'; speed?: number }
 
-/** Apply one action through the seam. `confirm` is handled by the runtime, not the seam. */
-export function applyAction(actions: CityActions, action: Exclude<CityAction, { type: 'confirm' }>): void {
+/** Apply one action through the seam. `confirm` and `setClock` are handled by the runtime, not the seam. */
+export function applyAction(actions: CityActions, action: Exclude<CityAction, { type: 'confirm' | 'setClock' }>): void {
   switch (action.type) {
     case 'dispatch':
       return actions.dispatch()
