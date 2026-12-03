@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-COMBAT-R006
+// CITY-NPC-R009.1
 
 /**
  * Randomly select combat dialogue from a pool.
- * GAME-NPC-DIALOGUE-COMBAT-R006
+ * CITY-NPC-R009.1
  */
 
 import type { NpcId } from '../../base-types.js';
@@ -29,7 +29,7 @@ const pools: CombatDialoguePool[] = [
 
 /**
  * Randomly select combat dialogue from a pool.
- * GAME-NPC-DIALOGUE-COMBAT-R006
+ * CITY-NPC-R009.1
  */
 export function randomCombatDialogue(
   _npcId: NpcId

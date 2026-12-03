@@ -1,5 +1,5 @@
 // Filter chat messages based on content
-// GAME-HUD-CHAT-R006
+// CITY-HUD-R022
 
 import { type ChatMessage, type ChatChannel } from '../types';
 

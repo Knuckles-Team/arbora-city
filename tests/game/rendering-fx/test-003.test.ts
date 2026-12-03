@@ -1,10 +1,10 @@
 // GAME-RENDERING-FX test — DOF via index
-// Test for GAME-RENDERING-FX-R003
+// Test for CITY-RENDER-R007.5
 
 import { describe, it, expect } from 'vitest';
 import { getEffectFlags, setAllEffects } from '../../../src/game/rendering/fx/index.js';
 
-describe('GAME-RENDERING-FX-R003 — Depth of field', () => {
+describe('CITY-RENDER-R007.5 — Depth of field', () => {
   it('should enable DOF effect', () => {
     setAllEffects({
       bloom: true, dof: true, motionBlur: false,

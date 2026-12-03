@@ -1,4 +1,4 @@
-// GAME-DEPLOY-AUTOMATION-R002 — Build game server container
+// CITY-PACKAGE-R006.1 — Build game server container
 
 export interface BuildConfig {
   /** Build target platform */

@@ -1,4 +1,3 @@
-// spec: GAME-MCP-CORE-R004
 // JSON-RPC 2.0 protocol handling — parsing, dispatching, and serializing requests/responses.
 
 import type {
@@ -21,7 +20,6 @@ export const JsonRpcErrors = {
 /**
  * Parses a raw string into a JsonRpcRequest.
  * Returns the parsed request or an error response.
- * <GAME-MCP-CORE-R004>
  */
 export function parseRequest(input: string): JsonRpcRequest | JsonRpcResponse {
   try {
@@ -63,7 +61,6 @@ export function parseRequest(input: string): JsonRpcRequest | JsonRpcResponse {
 
 /**
  * Serializes a JsonRpcResponse to a JSON-RPC string.
- * <GAME-MCP-CORE-R004>
  */
 export function serializeResponse(response: JsonRpcResponse): string {
   return JSON.stringify(response);
@@ -72,7 +69,6 @@ export function serializeResponse(response: JsonRpcResponse): string {
 /**
  * Dispatches a JsonRpcRequest to the appropriate tool in the registry.
  * Routes the request to the correct handler and returns the response.
- * <GAME-MCP-CORE-R004>
  */
 export async function dispatchRequest(
   request: JsonRpcRequest,
@@ -134,7 +130,6 @@ export async function dispatchRequest(
 
 /**
  * Creates a standard error response.
- * <GAME-MCP-CORE-R004>
  */
 export function createErrorResponse(
   id: string | number,
@@ -150,7 +145,6 @@ export function createErrorResponse(
 
 /**
  * Creates a standard success response.
- * <GAME-MCP-CORE-R004>
  */
 export function createSuccessResponse(
   id: string | number,
@@ -166,7 +160,6 @@ export function createSuccessResponse(
 /**
  * Handles batch JSON-RPC requests (multiple requests in one call).
  * Returns an array of responses.
- * <GAME-MCP-CORE-R004>
  */
 export async function handleBatchRequest(
   requests: JsonRpcRequest[],
@@ -184,7 +177,6 @@ export async function handleBatchRequest(
 
 /**
  * Checks if a raw input string is a valid JSON-RPC request.
- * <GAME-MCP-CORE-R004>
  */
 export function isValidRequest(input: string): boolean {
   const parsed = parseRequest(input);

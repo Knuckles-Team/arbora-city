@@ -1,8 +1,8 @@
-// GAME-NPC-FOLLOW-R003
+// CITY-NPC-R010.3
 
 /**
  * Stop following behavior.
- * GAME-NPC-FOLLOW-R003
+ * CITY-NPC-R010.3
  */
 
 import type { NpcId } from '../base-types.js';
@@ -16,7 +16,7 @@ export interface FollowStopResult {
 
 /**
  * Stop an NPC from following.
- * GAME-NPC-FOLLOW-R003
+ * CITY-NPC-R010.3
  */
 export function stopFollowing(npcId: NpcId, reason: string = 'manual'): FollowStopResult {
   const cmd = getCommand(npcId);

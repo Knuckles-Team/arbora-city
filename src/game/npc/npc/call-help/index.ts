@@ -1,8 +1,8 @@
-// GAME-NPC-CALL-HELP-R001
+// CITY-NPC-R004.5
 
 /**
  * Public API for the call for help subsystem.
- * GAME-NPC-CALL-HELP-R001
+ * CITY-NPC-R004.5
  */
 
 export * from './play.js';

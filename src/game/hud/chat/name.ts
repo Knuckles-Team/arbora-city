@@ -1,5 +1,5 @@
 // Show the sender name with each message
-// GAME-HUD-CHAT-R007
+// CITY-HUD-R021
 
 import { type ChatMessage } from '../types';
 

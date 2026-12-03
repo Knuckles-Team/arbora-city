@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CORE-R007 — Loop an animation
+// CITY-AVATAR-R014.1 — Loop an animation
 
 import { AnimationState, getAnimationState, setAnimationState } from './state.js';
 

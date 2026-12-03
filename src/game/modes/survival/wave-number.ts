@@ -1,4 +1,4 @@
-// GAME-MODES-SURVIVAL-R002 — Wave number management
+// CITY-ONLINE-R007.8 — Wave number management
 
 import { getSurvivalState } from './start';
 

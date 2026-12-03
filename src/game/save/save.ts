@@ -1,4 +1,4 @@
-// spec: GAME-SAVE-LOAD-R002
+// spec: CITY-RUNTIME-R004.1
 import type { PlayerState, SaveResult } from '../persistence/types.js';
 import { createBackup, registerSaveSlot } from '../persistence/index.js';
 

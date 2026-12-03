@@ -4,7 +4,7 @@ import {
   WaterZoneType,
 } from '../../../src/game/hazards/water/water';
 
-describe('GAME-HAZARDS-WATER-R001 — Water zone definition', () => {
+describe('CITY-WATER-R008.1 — Water zone definition', () => {
   it('should define a water zone', () => {
     const manager = new WaterHazardManager();
     const zone = manager.defineZone(0, 0, 20, 20, WaterZoneType.Deep, 5);
@@ -21,7 +21,7 @@ describe('GAME-HAZARDS-WATER-R001 — Water zone definition', () => {
   });
 });
 
-describe('GAME-HAZARDS-WATER-R002 — Drowning tracking', () => {
+describe('CITY-WATER-R008.3 — Drowning tracking', () => {
   it('should track drowning state', () => {
     const manager = new WaterHazardManager();
     manager.defineZone(0, 0, 20, 20, WaterZoneType.Deep, 5);
@@ -31,7 +31,7 @@ describe('GAME-HAZARDS-WATER-R002 — Drowning tracking', () => {
   });
 });
 
-describe('GAME-HAZARDS-WATER-R003 — Drowning damage', () => {
+describe('CITY-WATER-R008.3 — Drowning damage', () => {
   it('should apply damage when drowning', () => {
     const manager = new WaterHazardManager();
     manager.defineZone(0, 0, 20, 20, WaterZoneType.Deep, 10);
@@ -48,7 +48,7 @@ describe('GAME-HAZARDS-WATER-R003 — Drowning damage', () => {
   });
 });
 
-describe('GAME-HAZARDS-WATER-R005 — Water entry detection', () => {
+describe('CITY-WATER-R008.1 — Water entry detection', () => {
   it('should detect water entry', () => {
     const manager = new WaterHazardManager();
     manager.defineZone(0, 0, 20, 20, WaterZoneType.Deep, 5);
@@ -65,7 +65,7 @@ describe('GAME-HAZARDS-WATER-R005 — Water entry detection', () => {
   });
 });
 
-describe('GAME-HAZARDS-WATER-R006 — Water surface rendering', () => {
+describe('CITY-WATER-R008.1 — Water surface rendering', () => {
   it('should provide render data', () => {
     const manager = new WaterHazardManager();
     manager.defineZone(0, 0, 20, 20, WaterZoneType.Lake, 3);

@@ -1,8 +1,8 @@
-// GAME-CITY-CONSTRUCTION-R001 — Construction zone placement on road segments
-// GAME-CITY-CONSTRUCTION-R002 — Construction vehicle placement
-// GAME-CITY-CONSTRUCTION-R003 — Road closure near construction zones
-// GAME-CITY-CONSTRUCTION-R004 — Construction progress over time
-// GAME-CITY-CONSTRUCTION-R005 — Construction completion and road reopening
+// CITY-WORLD-R119.20 — Construction zone placement on road segments
+// CITY-WORLD-R119.20 — Construction vehicle placement
+// CITY-WORLD-R119.22 — Road closure near construction zones
+// CITY-WORLD-R119.21 — Construction progress over time
+// CITY-WORLD-R119.23 — Construction completion and road reopening
 
 /** Construction zone state. */
 export const ConstructionState = {

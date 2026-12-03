@@ -1,4 +1,4 @@
-// GAME-AI-SPEECH-RECOGNITION-R003
+// CITY-CONTROL-R005.2
 // Audio input: Manage microphone input for speech recognition
 
 import type { AudioInput, RecognitionResult } from './types.js';

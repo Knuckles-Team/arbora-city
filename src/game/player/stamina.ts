@@ -1,7 +1,7 @@
-// spec: GAME-PLAYER-STAMINA-R001
-// spec: GAME-PLAYER-STAMINA-R002
-// spec: GAME-PLAYER-STAMINA-R003
-// spec: GAME-PLAYER-STAMINA-R004
+// spec: CITY-AVATAR-R003
+// spec: CITY-AVATAR-R003
+// spec: CITY-AVATAR-R003
+// spec: CITY-HUD-R012
 
 import { type StaminaState } from './types.js';
 

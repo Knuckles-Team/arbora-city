@@ -1,8 +1,8 @@
-// GAME-NPC-SLEEP-R002
+// CITY-NPC-R013.6
 
 /**
  * Sleep initiation for an NPC at bedtime.
- * GAME-NPC-SLEEP-R002
+ * CITY-NPC-R013.6
  */
 
 import type { NpcId } from '../base-types.js';
@@ -23,7 +23,7 @@ const sleepStates = new Map<NpcId, SleepState>();
 
 /**
  * Initiate sleep for an NPC at bedtime.
- * GAME-NPC-SLEEP-R002
+ * CITY-NPC-R013.6
  */
 export function initiateSleep(
   npcId: NpcId,

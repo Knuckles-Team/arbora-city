@@ -1,8 +1,8 @@
-// GAME-NPC-TASK-TYPES-R001
+// CITY-NPC-R012.2
 
 /**
  * Task type definitions for NPCs.
- * GAME-NPC-TASK-TYPES-R001
+ * CITY-NPC-R012.2
  */
 
 import type { TaskType } from '../base-types.js';
@@ -109,7 +109,7 @@ const taskTypes: Record<TaskType, TaskTypeDef> = {
 
 /**
  * Define an NPC task type.
- * GAME-NPC-TASK-TYPES-R001
+ * CITY-NPC-R012.2
  */
 export function getTaskType(id: TaskType): TaskTypeDef {
   return taskTypes[id] || taskTypes.idle;

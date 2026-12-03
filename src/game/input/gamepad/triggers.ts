@@ -1,4 +1,4 @@
-// GAME-INPUT-GAMEPAD-R004 — Read triggers
+// CITY-AVATAR-R020 — Read triggers
 
 /** Represents the state of an analog trigger. */
 export interface TriggerState {

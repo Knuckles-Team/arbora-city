@@ -1,121 +1,175 @@
 # CITY-DRIVING — Vehicle physics and driving system
 
-**Owner:** arbora-city. Coordinates vehicle physics, driving controls, traffic AI, and vehicle management. Cross-repo IDs: none outside this repository.
+Owner: arbora-city. Cross-repo IDs: none outside this repository.
+Public provenance: this specification. All required detail is below.
 
 ## Delivery mapping
 
 Component: Vehicle and driving system for Arbora City
-Depends-on: CITY-AVATAR-R001 (player input, first-person/vehicle camera), CITY-RENDER-R001 (vehicle rendering), CITY-PERF-R001 (performance budgets), CITY-KIT-R001 (vehicle assets), CITY-TRAFFIC-R001 (road network), CITY-AUDIO-R001 (engine sounds, spatial audio)
+Depends-on: CITY-AVATAR-R001 (player input, first-person and vehicle camera), CITY-RENDER-R001 (vehicle rendering), CITY-PERF-R001 (performance budgets), CITY-KIT-R001 (vehicle assets), CITY-TRAFFIC-R001 (road network), CITY-AUDIO-R001 (engine sounds, spatial audio)
 
 ## Outcome
 
-Players operate vehicles on the city road network and planetary surface. The vehicle system supports sedan, sports car, truck, and motorcycle types, each with unique physics profiles (acceleration, top speed, handling, braking). The driving experience features realistic acceleration, braking, steering, and drift mechanics. Vehicles can be owned, stored in a garage, purchased and sold. NPC traffic flows along the road network with realistic behavior. A racing mode supports timed laps, checkpoints, and leaderboards. All vehicles are generated from the asset catalog as procedural meshes.
+Players drive cars, trucks and motorcycles, sail boats, fly helicopters and drive emergency vehicles on the city road network and the planet surface. Driving has a readable arcade feel built on a torque curve, a gearbox and a tyre slip model, with driver aids the player can switch off. Each type has distinct acceleration, top speed, braking and handling. Vehicles burn fuel, take damage, break down and need repair. Players own vehicles in a garage, buy, sell and customize them, lock them, and may steal them. Traffic keeps its lanes and reacts to the player, and emergency vehicles answer incidents. A racing mode records laps, checkpoints and leaderboards. All vehicles are procedural meshes from the asset catalog and run inside the phone budget.
 
 ## User Scenarios & Testing
 
-### User Story 1 — Enter and drive a vehicle (Priority: P1)
+### User Story 1 - Enter and drive a vehicle (Priority: P1)
 
-A player approaches a parked vehicle and enters it. The camera switches to a vehicle-appropriate view, controls adapt to vehicle input, and the vehicle moves according to physics.
-
-**Acceptance Scenarios**:
-1. **Given** a vehicle parked on the road, **When** the player presses the enter key within 3m, **Then** the camera switches to the vehicle view, the steering wheel/dashboard is visible, and vehicle controls take over input.
-2. **Given** the vehicle entered, **When** the player presses accelerate, **Then** the vehicle accelerates smoothly with engine sound, wheel rotation visual, and suspension compression visible.
-3. **Given** the vehicle in motion, **When** the player steers left or right, **Then** the vehicle turns with realistic turning radius based on vehicle type and speed.
-4. **Given** the vehicle entered, **When** the player presses exit, **Then** the camera returns to the first-person view, the player stands beside the vehicle, and vehicle controls release.
-
-### User Story 2 — Vehicle types and physics (Priority: P1)
-
-The game supports at least 4 vehicle types with distinct physics. Each type has unique acceleration, top speed, handling, braking distance, and weight.
+A player approaches a parked vehicle and enters it. The camera switches to a vehicle view, controls adapt to vehicle input and the vehicle moves by its physics.
 
 **Acceptance Scenarios**:
-1. **Given** 4 vehicle types (sedan, sports car, truck, motorcycle), **When** the player compares them, **Then**: sedan (accel 5m/s², top 45km/h, handling medium), sports car (accel 8m/s², top 80km/h, handling high), truck (accel 2.5m/s², top 40km/h, handling low), motorcycle (accel 7m/s², top 70km/h, handling high).
-2. **Given** a sports car on a curve, **When** the player takes the curve at high speed, **Then** the vehicle drifts with rear-wheel slide, the player can counter-steer to regain traction.
-3. **Given** a truck on a slope, **When** the player accelerates, **Then** the truck accelerates slower than lighter vehicles but maintains momentum due to weight, with engine strain visible.
-4. **Given** a motorcycle, **When** the player turns sharply at speed, **Then** the motorcycle leans into the turn with a lean angle proportional to speed and turn radius.
 
-### User Story 3 — Vehicle damage (Priority: P2)
+1. **Given** a vehicle parked on the road, **When** the player presses enter within 3 m, **Then** the camera switches to the vehicle view, the dashboard is visible and vehicle controls take the input.
+2. **Given** the vehicle entered, **When** the player accelerates, **Then** the vehicle accelerates smoothly with engine sound, wheel rotation and visible suspension compression.
+3. **Given** the vehicle in motion, **When** the player steers, **Then** the vehicle turns with a radius set by its type and speed.
+4. **Given** the vehicle entered, **When** the player exits, **Then** the camera returns to first person, the player stands beside the vehicle and controls release.
 
-Vehicles take cosmetic and performance damage from collisions. Damage affects steering, acceleration, and can render a vehicle inoperable.
+### User Story 2 - Vehicle types and physics (Priority: P1)
 
-**Acceptance Scenarios**:
-1. **Given** a vehicle colliding with a wall at 20km/h, **When** the collision occurs, **Then** the vehicle takes cosmetic damage (dents, scratches) and minor performance degradation (steering response reduced by 5%).
-2. **Given** a vehicle taking repeated damage, **When** total damage exceeds 80%, **Then** the vehicle becomes inoperable (engine will not start) and requires repair.
-3. **Given** a damaged vehicle, **When** the player reaches a repair station, **Then** the vehicle is restored to full condition for a cost proportional to damage level.
-4. **Given** a vehicle with tire damage, **When** the vehicle drives, **Then** handling is degraded (increased drift, reduced braking) until the tire is replaced.
-
-### User Story 4 — Vehicle inventory and garage (Priority: P2)
-
-Players can own multiple vehicles, stored in a garage. Vehicles can be purchased, sold, and selected from the garage.
+The game has at least 4 ground vehicle types with distinct physics: acceleration, top speed, handling, braking distance and weight.
 
 **Acceptance Scenarios**:
-1. **Given** a player with an empty garage, **When** the player purchases a vehicle, **Then** the vehicle is added to the garage inventory and a purchase confirmation displays.
-2. **Given** a player with 3 vehicles in garage, **When** the player opens the garage, **Then** all owned vehicles display with their stats and the player can select one to use.
-3. **Given** a selected vehicle in garage, **When** the player confirms, **Then** the vehicle spawns near the player's location and the player can enter it.
-4. **Given** a player owns a vehicle, **When** the player sells it, **Then** the vehicle is removed from inventory and the player receives credits proportional to the vehicle's condition.
 
-### User Story 5 — Traffic AI (Priority: P2)
+1. **Given** the sedan, sports car, truck and motorcycle, **When** the player compares them, **Then** acceleration is 5, 8, 2.5 and 7 m/s², top speed is 180, 280, 110 and 220 km/h, and handling is medium, high, low and high.
+2. **Given** a sports car in a curve at high speed, **When** the player holds the throttle, **Then** the rear slides and counter-steer regains grip.
+3. **Given** a truck on a slope, **When** the player accelerates, **Then** it accelerates slower than lighter vehicles and shows engine strain.
+4. **Given** a motorcycle turning at speed, **When** the player leans into the turn, **Then** the lean angle follows speed and turn radius up to 55 degrees.
 
-NPC vehicles drive along the road network, obey traffic rules, and avoid collisions with the player and each other.
+### User Story 3 - Vehicle damage and repair (Priority: P2)
 
-**Acceptance Scenarios**:
-1. **Given** a road with traffic, **When** the player approaches, **Then** NPC vehicles maintain their lanes, signal turns, and adjust speed based on traffic density.
-2. **Given** the player cuts in front of an NPC vehicle, **When** this occurs, **Then** the NPC vehicle brakes or swerves to avoid collision (if braking distance allows).
-3. **Given** a traffic light at an intersection, **When** the light changes, **Then** NPC vehicles stop or proceed accordingly, and the player can observe the correct behavior.
-4. **Given** a road with 10 NPC vehicles, **When** the player drives, **Then** frame rate remains at ≥30fps (optimized with instancing and lazy culling).
-
-### User Story 6 — Racing mode (Priority: P2)
-
-Players can race along a defined route with checkpoints. Lap times are recorded, leaderboards are maintained, and results are displayed.
+Vehicles take cosmetic and performance damage in collisions. Damage affects steering and power and can disable a vehicle.
 
 **Acceptance Scenarios**:
-1. **Given** a race route with 5 checkpoints, **When** the player starts the race, **Then** a countdown appears, the timer starts, and checkpoint pass-through is tracked.
-2. **Given** the player completes a lap, **When** the final checkpoint is crossed, **Then** the lap time is recorded, the player can start a new lap, and the total time is displayed.
-3. **Given** a race leaderboard, **When** the player views it, **Then** top 10 times are displayed with the player's rank highlighted.
-4. **Given** the player finishes a race, **When** the race ends, **Then** a results screen displays the player's time, rank, and any awards.
+
+1. **Given** a vehicle hitting a wall at 20 km/h, **When** the contact occurs, **Then** it shows dents and steering response falls by 5%.
+2. **Given** repeated damage, **When** total damage passes 80%, **Then** the engine will not start until repair.
+3. **Given** a damaged vehicle, **When** it reaches a repair station, **Then** it is restored for a cost proportional to damage.
+4. **Given** a punctured tyre, **When** the vehicle drives, **Then** lateral grip falls 30% and braking 20% until the tyre is replaced.
+
+### User Story 4 - Garage, purchase and customization (Priority: P2)
+
+Players own several vehicles in a garage, buy and sell them and change their look.
+
+**Acceptance Scenarios**:
+
+1. **Given** an empty garage, **When** the player buys a vehicle, **Then** it is added to the garage and a confirmation shows.
+2. **Given** 3 vehicles in the garage, **When** the player opens it, **Then** all show with their stats and one can be selected.
+3. **Given** a selected vehicle, **When** the player confirms, **Then** it spawns within 10 m of the player.
+4. **Given** a vehicle being customized, **When** the player leaves the preview without confirming, **Then** the changes are discarded.
+
+### User Story 5 - Traffic and emergency response (Priority: P2)
+
+Traffic vehicles keep lanes and obey signals, react to the player, and yield to emergency vehicles.
+
+**Acceptance Scenarios**:
+
+1. **Given** a road with traffic, **When** the player approaches, **Then** vehicles keep lanes, signal turns and adjust speed.
+2. **Given** the player cutting in front of a vehicle, **When** headway falls under 2 s, **Then** the vehicle brakes or swerves.
+3. **Given** a crash with damage above 50%, **When** the incident starts, **Then** an ambulance arrives within 60 s for a 1 km route.
+4. **Given** an emergency vehicle with its siren on, **When** it comes within 60 m, **Then** traffic pulls over within 3 s.
+
+### User Story 6 - Racing mode (Priority: P2)
+
+Players race a route of checkpoints. Lap times, leaderboards and results are kept.
+
+**Acceptance Scenarios**:
+
+1. **Given** a route of 5 checkpoints, **When** the race starts, **Then** a 3 s countdown runs and checkpoints are tracked in order.
+2. **Given** the player completes a lap, **When** the final checkpoint is crossed, **Then** the lap time is recorded to 0.01 s and a new lap starts.
+3. **Given** a leaderboard, **When** the player opens it, **Then** the top 10 times show with the player rank highlighted.
+4. **Given** the race ends, **When** the player finishes, **Then** a results screen shows time, rank and award.
+
+### User Story 7 - Doors, trunk, interior and radio (Priority: P3)
+
+Doors, the trunk, the cabin and the radio respond to the player.
+
+**Acceptance Scenarios**:
+
+1. **Given** a parked vehicle, **When** the player opens a door, **Then** it opens in 0.4 s unless a solid blocks it.
+2. **Given** an open trunk, **When** the player stores items, **Then** they stay with the vehicle record.
+3. **Given** the radio on, **When** the player changes channel, **Then** 0.3 s of static plays between stations.
+
+### User Story 8 - Theft and hotwire (Priority: P3)
+
+The player can break into a locked vehicle and hotwire it. Witnesses report the crime.
+
+**Acceptance Scenarios**:
+
+1. **Given** a locked vehicle, **When** the player breaks in, **Then** a 3 s window runs with a success chance of 0.4 plus 0.1 per skill level.
+2. **Given** a broken-in vehicle, **When** the player hotwires it, **Then** a 6 s bar runs and the engine starts on completion.
+3. **Given** a citizen within 20 m in sight, **When** the theft happens, **Then** the wanted level rises by 1.
+
+### User Story 9 - Boats and helicopters (Priority: P3)
+
+Boats float and sail, and helicopters take off, fly and land.
+
+**Acceptance Scenarios**:
+
+1. **Given** a speedboat at a pier, **When** the player gives throttle and rudder, **Then** the hull turns by speed and rudder angle.
+2. **Given** a helicopter on a pad, **When** the collective passes 55%, **Then** it lifts off and holds a hover at zero input.
+3. **Given** a police helicopter with a mounted gun, **When** the player fires, **Then** it fires through the combat pipeline at 10 rounds per second.
 
 ### Edge Cases
 
-- **Off-road driving**: Vehicles can leave the road, but handling degrades (reduced speed, increased fuel consumption).
-- **Vehicle flip**: A vehicle that rolls over can be righted by the player (time delay) or a tow service.
-- **Water crossing**: Vehicles can enter shallow water but will stall in deep water.
-- **Weather impact**: Rain reduces tire grip (increased drift, longer braking distance). Snow further reduces grip.
-- **Multi-vehicle interaction**: When the player controls one vehicle, other vehicle AI must not conflict (pathfinding avoidance).
+- Off-road driving: top speed falls 25% and fuel use rises 20%.
+- Vehicle flip: the player rights the vehicle in 3 s or a tow truck does so after 30 s for a fee.
+- Water crossing: a car stalls in water deeper than the wheel radius plus 0.4 m and the engine sends `Stall`.
+- Weather: rain cuts grip to 0.7, snow to 0.35 and ice to 0.2, so braking distance grows.
+- Multi-vehicle interaction: while the player drives, traffic must avoid the player vehicle by the reaction rules.
+- Low gravity: tyre force scales with the local gravity ratio, so grip falls on light bodies.
+- Full garage: the 13th purchase is refused with `GARAGE_FULL`.
+- Empty tank: the engine stalls and the start key refuses with `NO_FUEL` until fuel is added.
 
 ## Requirements
 
-- **R001**: Vehicle types and physics profiles. Rows: `CITY-DRIVING-R001.1`–`CITY-DRIVING-R001.4`.
-- **R002**: Vehicle physics (acceleration, braking, steering, drift, suspension). Rows: `CITY-DRIVING-R002.1`–`CITY-DRIVING-R002.6`.
-- **R003**: Vehicle damage system (cosmetic, performance, repair). Rows: `CITY-DRIVING-R003.1`–`CITY-DRIVING-R003.4`.
-- **R004**: Vehicle inventory, garage, purchase, and sale. Rows: `CITY-DRIVING-R004.1`–`CITY-DRIVING-R004.4`.
-- **R005**: Traffic AI (road-following, collision avoidance, traffic rules). Rows: `CITY-DRIVING-R005.1`–`CITY-DRIVING-R005.4`.
-- **R006**: Racing mode (laps, checkpoints, timing, leaderboards). Rows: `CITY-DRIVING-R006.1`–`CITY-DRIVING-R006.4`.
-- **R007**: Vehicle visuals (body damage, wheel rotation, exhaust, headlights). Rows: `CITY-DRIVING-R007.1`–`CITY-DRIVING-R007.4`.
-- **R008**: Vehicle sounds (engine, tire, collision, horn). Rows: `CITY-DRIVING-R008.1`–`CITY-DRIVING-R008.4`.
+- **FR-001**: Vehicle types and physics profiles. Four ground vehicle types carry distinct physics profiles on top of the avatar vehicle table. Rows: `CITY-DRIVING-R001`, `CITY-DRIVING-R001.1`, `CITY-DRIVING-R001.2`, `CITY-DRIVING-R001.3`, `CITY-DRIVING-R001.4`, `CITY-DRIVING-R001.5`.
+- **FR-002**: Vehicle physics. Acceleration, braking, steering, drift and suspension give arcade handling with a realistic feel. Rows: `CITY-DRIVING-R002`, `CITY-DRIVING-R002.1`, `CITY-DRIVING-R002.2`, `CITY-DRIVING-R002.3`, `CITY-DRIVING-R002.4`, `CITY-DRIVING-R002.5`, `CITY-DRIVING-R002.6`, `CITY-DRIVING-R002.7`.
+- **FR-003**: Vehicle damage. Collisions dent the body, degrade handling, break parts and make a vehicle inoperable until repaired. Rows: `CITY-DRIVING-R003`, `CITY-DRIVING-R003.1`, `CITY-DRIVING-R003.2`, `CITY-DRIVING-R003.3`, `CITY-DRIVING-R003.4`, `CITY-DRIVING-R003.5`, `CITY-DRIVING-R003.6`, `CITY-DRIVING-R003.7`, `CITY-DRIVING-R003.8`.
+- **FR-004**: Vehicle inventory and garage. Players own vehicles in a garage, buy, sell and spawn them. Rows: `CITY-DRIVING-R004`, `CITY-DRIVING-R004.1`, `CITY-DRIVING-R004.2`, `CITY-DRIVING-R004.3`, `CITY-DRIVING-R004.4`, `CITY-DRIVING-R004.5`, `CITY-DRIVING-R004.6`.
+- **FR-005**: Traffic behaviour around the player. Traffic vehicles keep lanes and signals, react to the player and stay inside the frame budget. Rows: `CITY-DRIVING-R005`, `CITY-DRIVING-R005.1`, `CITY-DRIVING-R005.2`, `CITY-DRIVING-R005.3`, `CITY-DRIVING-R005.4`, `CITY-DRIVING-R005.5`.
+- **FR-006**: Racing mode. Timed races on a route of checkpoints record laps, keep leaderboards and show results. Rows: `CITY-DRIVING-R006`, `CITY-DRIVING-R006.1`, `CITY-DRIVING-R006.2`, `CITY-DRIVING-R006.3`, `CITY-DRIVING-R006.4`, `CITY-DRIVING-R006.5`.
+- **FR-007**: Vehicle visuals. Body damage, wheels, exhaust and lamps show the state of the vehicle. Rows: `CITY-DRIVING-R007`, `CITY-DRIVING-R007.1`, `CITY-DRIVING-R007.2`, `CITY-DRIVING-R007.3`, `CITY-DRIVING-R007.4`, `CITY-DRIVING-R007.5`, `CITY-DRIVING-R007.6`, `CITY-DRIVING-R007.7`.
+- **FR-008**: Vehicle sound triggers. The vehicle sends engine, tyre, collision and horn parameters to the spatial audio bus. Rows: `CITY-DRIVING-R008`, `CITY-DRIVING-R008.1`, `CITY-DRIVING-R008.2`, `CITY-DRIVING-R008.3`, `CITY-DRIVING-R008.4`, `CITY-DRIVING-R008.5`.
+- **FR-009**: Drivetrain, tyres and driver aids. A torque curve, a gearbox and a tyre slip model give grip, weight and slide a believable feel, with aids that the player can switch off. Rows: `CITY-DRIVING-R009`, `CITY-DRIVING-R009.1`, `CITY-DRIVING-R009.2`, `CITY-DRIVING-R009.3`, `CITY-DRIVING-R009.4`, `CITY-DRIVING-R009.5`, `CITY-DRIVING-R009.6`.
+- **FR-010**: Fuel and range. Vehicles burn fuel by use, show a gauge, refuel at stations and stall when empty. Rows: `CITY-DRIVING-R010`, `CITY-DRIVING-R010.1`, `CITY-DRIVING-R010.2`, `CITY-DRIVING-R010.3`, `CITY-DRIVING-R010.4`, `CITY-DRIVING-R010.5`, `CITY-DRIVING-R010.6`.
+- **FR-011**: Engine state is an explicit machine. Rows: `CITY-DRIVING-R011`.
+- **FR-012**: Doors and trunk. Doors and the trunk open and close with a state and store items. Rows: `CITY-DRIVING-R012`, `CITY-DRIVING-R012.1`, `CITY-DRIVING-R012.2`, `CITY-DRIVING-R012.3`, `CITY-DRIVING-R012.4`, `CITY-DRIVING-R012.5`.
+- **FR-013**: Vehicle interior. The cabin renders, the camera moves inside it and controls and lights respond. Rows: `CITY-DRIVING-R013`, `CITY-DRIVING-R013.1`, `CITY-DRIVING-R013.2`, `CITY-DRIVING-R013.3`, `CITY-DRIVING-R013.4`, `CITY-DRIVING-R013.5`.
+- **FR-014**: Locks, theft and hotwire. Vehicles can be locked and stolen by break-in and hotwire, with witnesses and consequences. Rows: `CITY-DRIVING-R014`, `CITY-DRIVING-R014.1`, `CITY-DRIVING-R014.2`, `CITY-DRIVING-R014.3`, `CITY-DRIVING-R014.4`, `CITY-DRIVING-R014.5`, `CITY-DRIVING-R014.6`.
+- **FR-015**: Vehicle customization. Paint, decals and accessories change a vehicle and preview before purchase. Rows: `CITY-DRIVING-R015`, `CITY-DRIVING-R015.1`, `CITY-DRIVING-R015.2`, `CITY-DRIVING-R015.3`, `CITY-DRIVING-R015.4`, `CITY-DRIVING-R015.5`.
+- **FR-016**: Vehicle radio. Rows: `CITY-DRIVING-R016`.
+- **FR-017**: Flip detection and recovery. Rows: `CITY-DRIVING-R017`.
+- **FR-018**: Boats. Boats float, steer with a rudder, take throttle, resist water, carry passengers and take collision damage. Rows: `CITY-DRIVING-R018`, `CITY-DRIVING-R018.1`, `CITY-DRIVING-R018.2`, `CITY-DRIVING-R018.3`, `CITY-DRIVING-R018.4`, `CITY-DRIVING-R018.5`, `CITY-DRIVING-R018.6`, `CITY-DRIVING-R018.7`.
+- **FR-019**: Helicopters. Helicopters take off, hover, land and yaw by pedals and carry mounted weapons. Rows: `CITY-DRIVING-R019`, `CITY-DRIVING-R019.1`, `CITY-DRIVING-R019.2`, `CITY-DRIVING-R019.3`, `CITY-DRIVING-R019.4`, `CITY-DRIVING-R019.5`, `CITY-DRIVING-R019.6`.
+- **FR-020**: Motorcycles. Motorcycles lean in turns, lift the front wheel and fly stunts. Rows: `CITY-DRIVING-R020`, `CITY-DRIVING-R020.1`, `CITY-DRIVING-R020.2`, `CITY-DRIVING-R020.3`, `CITY-DRIVING-R020.4`, `CITY-DRIVING-R020.5`.
+- **FR-021**: Emergency vehicles. Police cars, ambulances and fire trucks respond to incidents with sirens, pursuit and roadblocks. Rows: `CITY-DRIVING-R021`, `CITY-DRIVING-R021.1`, `CITY-DRIVING-R021.2`, `CITY-DRIVING-R021.3`, `CITY-DRIVING-R021.4`, `CITY-DRIVING-R021.5`, `CITY-DRIVING-R021.6`, `CITY-DRIVING-R021.7`.
 
 ## Success Criteria
 
-- **SC-001**: 4 vehicle types with distinct physics, each rendered with procedural models. Rows: `CITY-DRIVING-R001.1`–`CITY-DRIVING-R002.6`.
-- **SC-002**: Vehicle damage system with cosmetic and performance degradation, repair at stations. Rows: `CITY-DRIVING-R003.1`–`CITY-DRIVING-R003.4`.
-- **SC-003**: Traffic AI with road-following, collision avoidance, and 30fps at 10 NPCs. Rows: `CITY-DRIVING-R005.1`–`CITY-DRIVING-R005.4`.
-- **SC-004**: Racing mode with laps, checkpoints, timing, and leaderboards. Rows: `CITY-DRIVING-R006.1`–`CITY-DRIVING-R006.4`.
+- **SC-001**: 4 ground vehicle types with distinct profiles reach their stated 0 to 100 km/h times within 10% and stop within the stated distances. Rows: `CITY-DRIVING-R001`, `CITY-DRIVING-R001.1`, `CITY-DRIVING-R001.2`, `CITY-DRIVING-R001.3`, `CITY-DRIVING-R001.4`, `CITY-DRIVING-R001.5`, `CITY-DRIVING-R002`, `CITY-DRIVING-R002.1`, `CITY-DRIVING-R002.2`, `CITY-DRIVING-R002.3`, `CITY-DRIVING-R002.4`, `CITY-DRIVING-R002.5`, `CITY-DRIVING-R002.6`, `CITY-DRIVING-R002.7`.
+- **SC-002**: A crash damages, degrades and disables a vehicle by the stated formula, and a repair restores it for a cost proportional to damage. Rows: `CITY-DRIVING-R003`, `CITY-DRIVING-R003.1`, `CITY-DRIVING-R003.2`, `CITY-DRIVING-R003.3`, `CITY-DRIVING-R003.4`, `CITY-DRIVING-R003.5`, `CITY-DRIVING-R003.6`, `CITY-DRIVING-R003.7`, `CITY-DRIVING-R003.8`.
+- **SC-003**: Traffic holds its lanes, reacts to the player and stays inside the frame budget with 10 vehicles in view. Rows: `CITY-DRIVING-R005`, `CITY-DRIVING-R005.1`, `CITY-DRIVING-R005.2`, `CITY-DRIVING-R005.3`, `CITY-DRIVING-R005.4`, `CITY-DRIVING-R005.5`.
+- **SC-004**: A race records lap times to 0.01 s, keeps a top 10 and shows results with an award. Rows: `CITY-DRIVING-R006`, `CITY-DRIVING-R006.1`, `CITY-DRIVING-R006.2`, `CITY-DRIVING-R006.3`, `CITY-DRIVING-R006.4`, `CITY-DRIVING-R006.5`.
+- **SC-005**: A vehicle bought, customized, saved and reloaded keeps its id, paint, damage and fuel. Rows: `CITY-DRIVING-R004`, `CITY-DRIVING-R004.1`, `CITY-DRIVING-R004.2`, `CITY-DRIVING-R004.3`, `CITY-DRIVING-R004.4`, `CITY-DRIVING-R004.5`, `CITY-DRIVING-R004.6`, `CITY-DRIVING-R015`, `CITY-DRIVING-R015.1`, `CITY-DRIVING-R015.2`, `CITY-DRIVING-R015.3`, `CITY-DRIVING-R015.4`, `CITY-DRIVING-R015.5`.
+- **SC-006**: A break-in, hotwire and witnessed theft raise the wanted level by exactly 1. Rows: `CITY-DRIVING-R014`, `CITY-DRIVING-R014.1`, `CITY-DRIVING-R014.2`, `CITY-DRIVING-R014.3`, `CITY-DRIVING-R014.4`, `CITY-DRIVING-R014.5`, `CITY-DRIVING-R014.6`.
 
 ## Assumptions
 
-- Vehicle physics use arcade-simplified car model (no full vehicle dynamics simulation).
-- Vehicles are generated from the asset catalog (CITY-KIT-R001) — no hand-crafted vehicle models.
-- NPC traffic is simplified — vehicles follow road graph with basic pathfinding, not full autonomous AI.
-- Vehicle damage is visual and performance-based — no structural simulation.
-- Mobile browser target: vehicle models ≤2000 triangles, tire particles ≤50 per vehicle.
+- The physics are arcade-simplified over a torque curve, a gearbox and a tyre slip model; there is no full multibody simulation.
+- Vehicles are procedural meshes from the asset catalog (`CITY-KIT-R001`); no hand-made vehicle model exists. A vehicle has at most 2000 triangles and at most 50 tyre and exhaust particles.
+- Wheeled suspension, hulls and flight use the physics of `CITY-AVATAR-R009`; this spec adds the driving feel on top and does not replace it.
+- Traffic flow, lanes and signals belong to `CITY-TRAFFIC`; this spec adds only the reaction to the player.
+- Money is a local game ledger. Garage purchases, fines and repairs are game commands and never Arbora writes.
+- The phone target holds the frame budget with 10 traffic vehicles in view; AI vehicles use a simpler kinematic step than the player vehicle.
+- Inventory belongs to `CITY-CRAFT`, crimes and law response to `CITY-COMBAT`, and the online leaderboard to `CITY-ONLINE`.
 
 ## Why a new spec
 
-The existing specs cover the planet, city, cosmos, and avatar — but none cover vehicle operation. The colonist needs transportation: to travel between city districts, to access remote areas on the planet, and for recreation (racing). This spec adds the vehicle layer: physics, traffic, garage, and racing. It integrates with the avatar system (first-person/vehicle camera), the render system (vehicle models), the audio system (engine sounds), and the traffic system (road network). Without this spec, the game lacks ground transportation, which is essential for the vision.
+The planet, city, cosmos and avatar specs give vehicles a base physics profile and an occupancy machine, but none own how driving feels or what a vehicle is as a possession. The colonist needs transport, a garage, repair, fuel and recreation. This spec adds the drivetrain, tyres, damage, fuel, garage, customization, theft, racing and the vehicle families, and it folds the earlier per-feature vehicle rows into capabilities with one owner.
 
 ## Scope and interfaces
 
-- **Owns**: vehicle physics (acceleration, braking, steering, drift), vehicle types (sedan, sports car, truck, motorcycle), vehicle damage, garage/inventory, traffic AI, racing mode.
-- **Does not own**: road network (CITY-TRAFFIC) — but interfaces with it for vehicle pathfinding.
-- **Does not own**: avatar controls (CITY-AVATAR) — but interfaces with it for vehicle input and camera.
-- **Does not own**: render pipeline (CITY-RENDER) — but adds vehicle-specific shaders and particles.
-- **Does not own**: asset catalog (CITY-KIT) — but consumes it for vehicle models.
-- **Does not own**: audio system (CITY-AUDIO) — but interfaces with it for engine sounds and spatial audio.
+- **Owns**: driving feel (drivetrain, tyres, aids), vehicle types, fuel, damage, repair, flip, garage and ownership, customization, locks and theft, racing, vehicle visuals and sound triggers, doors, trunk, interior, radio state, boats, helicopters, motorcycles and emergency vehicles.
+- **Does not own**: the road network, lane flow and signals (`CITY-TRAFFIC`); avatar controls, camera, occupancy and the base vehicle physics (`CITY-AVATAR`); the render pipeline (`CITY-RENDER`); the asset catalog (`CITY-KIT`); audio synthesis (`CITY-AUDIO`); inventory (`CITY-CRAFT`); crimes and law response (`CITY-COMBAT`); online leaderboards (`CITY-ONLINE`).
+- **Interfaces**: `vehicle.step` of the avatar calls `stepDriving`; the occupancy machine of `CITY-AVATAR-R005` owns enter, exit and wreck; mounted weapons call the fire pipeline of `CITY-COMBAT-R011.1`.

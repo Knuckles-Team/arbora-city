@@ -1,5 +1,5 @@
 // GAME-RENDERING-LOD test — LOD switching
-// Test for GAME-RENDERING-LOD-R002
+// Test for CITY-RENDER-R008.2
 
 import { describe, it, expect } from 'vitest';
 import { defineStandardLOD } from '../../../src/game/rendering/lod/define.js';
@@ -10,7 +10,7 @@ import {
   switchLODBatch,
 } from '../../../src/game/rendering/lod/switch.js';
 
-describe('GAME-RENDERING-LOD-R002 — LOD switching', () => {
+describe('CITY-RENDER-R008.2 — LOD switching', () => {
   it('should switch LOD level for an object based on distance', () => {
     defineStandardLOD('obj1', 4);
     const state = switchLOD('obj1', 10);

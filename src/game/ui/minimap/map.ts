@@ -1,4 +1,4 @@
-// <GAME-UI-R003>
+// <CITY-HUD-R015.1>
 // Minimap canvas — top-down view of the tile map within a radius of the player
 
 import { createElement } from '../dom.js';

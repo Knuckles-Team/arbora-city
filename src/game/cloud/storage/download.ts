@@ -1,4 +1,4 @@
-// spec: GAME-CLOUD-STORAGE-R002
+// spec: CITY-ONLINE-R010.1
 
 import type { DownloadResult } from '../../types/cloud.js';
 

@@ -1,4 +1,4 @@
-// GAME-MODES-RACE-R003 — Track lap times for each player
+// CITY-ONLINE-R007.9 — Track lap times for each player
 
 export interface PlayerLapRecord {
   playerId: string;
@@ -25,7 +25,7 @@ export function startLapTimer(playerId: string): void {
 
 /**
  * Track lap times.
- * GAME-MODES-RACE-R003
+ * CITY-ONLINE-R007.9
  */
 export function recordLapTime(playerId: string): number {
   const record = lapRecords.get(playerId);

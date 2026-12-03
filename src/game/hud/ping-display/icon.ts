@@ -1,5 +1,5 @@
 // Show a ping status icon
-// GAME-HUD-PING-DISPLAY-R003
+// CITY-HUD-R019
 
 import { type PingDisplayState, type PingQuality } from '../types';
 

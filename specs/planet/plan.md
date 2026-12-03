@@ -16,11 +16,76 @@ The starter recipe supplies a fixed survey location for the camera proof. The co
 
 ## Technical Context
 
-- **Language/Version**: TypeScript 6.0 (strict) on Node 22
+- **Language/Version**: TypeScript 6.0 (strict) on Node 22; the elevation and weather kernel is first-party Rust built for native and WebAssembly
 - **Primary Dependencies**: `three` 0.186 (peer); dev: `vitest` 5, `@playwright/test` 1.64
-- **Storage**: planet records serialize with the city state (CITY-RUNTIME-R003.1)
-- **Testing**: Vitest suites under `tests/engine/planet/`; Playwright suite `e2e/planet.browser.ts`
-- **Target Platform**: Evergreen browsers
+- **Storage**: planet records, season state, weather revision and the world clock serialize with the city state (CITY-RUNTIME-R003.1)
+- **Testing**: Vitest suites under `tests/engine/planet/` and `tests/game/weather/`; Playwright suite `e2e/planet.browser.ts`
+- **Target Platform**: Evergreen browsers, including iPhone 14 and Galaxy S20 class mobile browsers, and a 4 GB server for shared worlds
+- **Project Type**: library (one npm package with subpath exports)
+- **Performance Goals**: the globe stays interactive through a full zoom; one weather tick costs under 1 ms of simulation time; biome lookup under 2 microseconds per cell
+- **Constraints**: one body-fixed height function for every view; no unseeded random value in a simulation step; no raw shader material; quality settings never change weather or gameplay values
+- **Scale/Scope**: bodies from 1188 km to 69911 km radius; 15 biomes; 10 archetypes; 0 to 4 moons per planet; 6 local weather types; 4 seasons
+
+## Constitution Check
+
+- R-I The engine shows; the host fetches: pass. Planet data comes from the seed and the Rust kernel; no row adds network code.
+- R-II The city is a projection of classes: pass. Biomes, archetypes and weather types are catalog data, never name-keyed branches.
+- R-III Live and demo never mix unlabelled: pass. No row reads live data.
+- R-IV Generated assets are built, never committed: pass. Terrain, biome maps and moons are generated at run time from the seed.
+- R-V Budgets are gates: pass. `R002.4` applies the device profiles of CITY-PERF on the reference route.
+- R-VI Every lifecycle is an explicit machine: pass. `SeasonMachine` (`R013.1`), `StormCellMachine` (`R010.3`) and `CycloneMachine` (`R010.4`) have named states and edge tests; the weather type blend is a progress value with one target.
+- R-VII Original identity: pass. Biome and archetype values are this platform's own tables.
+- R-VIII Combat is play, never signal: pass. `R014.7` and `R014.12` only pass weather values to `CITY-COMBAT`, which acts on play characters.
+- R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
+- R-X Demo is never a fallback: pass. A missing weather snapshot uses the seeded local schedule, which is labelled sandbox weather.
+- R-XI The simulation is deterministic: pass. The random weather draw takes the seeded stream (`R014.3`); the current unseeded draw is replaced by the owning change.
+
+## Project Structure
+
+```text
+src/engine/planet/biomes.ts, biomeCatalog.ts, biomeSurface.ts, life.ts   (new, R011)
+src/engine/planet/archetypes.ts                                          (new, R012)
+src/engine/planet/seasons.ts                                             (new, R013)
+src/engine/planet/weatherEffects.ts, wind.ts, moons.ts                   (new, R014 and R001.9)
+src/game/weather/weather/weather-manager.ts, precipitation/, lightning/, time/   (existing, R014)
+src/engine/planet/starter-world.ts, spherical-terrain.ts, native-terrain.ts      (existing)
+tests/engine/planet/, tests/game/weather/                                (suites per row)
+e2e/planet.browser.ts                                                    (new scenarios)
+```
+
+## Phase 0: Research
+
+No unknowns. The biome thresholds, archetype bands and weather values are starting defaults; a measurement on the reference route replaces them. The local weather types already run in `src/game/weather/`, so the plan reuses that code and adds the missing wiring and seeded draw.
+
+## Phase 1: Design
+
+1. **Owner.** This repository; `src/engine/planet/` owns body data, biomes, seasons and local weather values. CITY-RENDER owns their presentation and CITY-WATER owns water bodies.
+2. **Cohesion.** Biome map, catalog and life change together. Archetype bands change with the classification. Weather types, wind and play effects change together. The day clock changes with the orbit and the season.
+3. **Dependency direction.** Render, audio, driving and combat read planet outputs. Planet code reads the seed, the orbit and the climate only. No planet module imports a render module.
+4. **Interface depth.** `sampleBiome`, `archetypeFor`, `SeasonMachine.step`, `weatherEffects`, `windAt`. `sampleBiome` has two call sites: `src/engine/planet/claim.ts` and `src/engine/render3d/space.ts`. `windAt` has two: the physics step in `src/engine/core/sim.ts` and the audio mixer in `src/engine/core/audio.ts`. `archetypeFor` and `weatherEffects` use concrete code with one caller each.
+5. **Special cases.** A body with no atmosphere, no tilt or no moons takes the same code path with a zero result, so no branch names a planet.
+6. **State.** `SeasonMachine` (4 states, 4 edges), `StormCellMachine` (4 states), `CycloneMachine`, and the weather type with `transitionProgress`.
+7. **Environment.** The sandbox and the scenario names are configuration; no environment variable changes a row.
+
+## Phase 2: Task approach
+
+Body data first (moons, archetypes, biome map and catalog), then life, resources and ground, then seasons and the day clock, then local weather, wind and play effects, then wiring and the browser proofs.
+
+## Complexity Tracking
+
+- R-VIII needs no exception since constitution 1.2.0: `R014.7` (lightning damage and ignition) and `R014.12` (weapon range in rain) feed play hazards owned by `CITY-COMBAT`.
+
+## Build contract
+
+Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors, including the `simDeterminism` block), `pnpm test`, `pnpm run build`, `pnpm run test:e2e -- e2e/planet.browser.ts`, `pipelines-hook spec-standard`. Organization limits apply to complexity and duplication through the shared npm lane (`PIPE-RELEASE-R033`). Biome and archetype tables are data records, and the test of each row checks the stated numbers.
+
+## Production caller chain
+
+`createCityRuntime` (`src/engine/core/runtime.ts`) -> `stepSimulation` (`src/engine/core/sim.ts`) -> `SeasonMachine.step`, `WeatherManager.tick`, `PrecipitationSystem.update`, `LightningSystem.update`, `TimeSystem.tick`. Generation: `generateStarterSystem` (`src/engine/planet/starter-world.ts`) -> `generateMoons`, `archetypeFor`, `generateBiomeMap`. Surface: `buildSurfaceTile` -> `sampleBiome` -> `groundMaterial`. Play: `weatherEffects` -> driving, avatar, audio and combat.
+
+## Cross-repo seams
+
+none
 
 ## Layer Architecture
 

@@ -1,4 +1,4 @@
-// GAME-MODDING-API-R003 — Mod code execution with sandbox and timeout
+// CITY-PACKAGE-R007.3 — Mod code execution with sandbox and timeout
 
 import { triggerHooks, registerSyncHook } from './hooks.js';
 import type { ModContext } from './hooks.js';
@@ -35,7 +35,7 @@ const MAX_EXECUTION_MS = 1000;
 
 /**
  * Creates a sandboxed execution context for a mod.
- * <GAME-MODDING-API-R003>
+ * <CITY-PACKAGE-R007.3>
  */
 function createSandbox(modId: string): SandboxContext {
   const logStore: string[] = [];
@@ -70,7 +70,7 @@ function createSandbox(modId: string): SandboxContext {
  * Executes a mod's code string within the sandbox.
  * Returns the execution result including timing info.
  * Enforces a one-second timeout.
- * <GAME-MODDING-API-R004>
+ * <CITY-PACKAGE-R007.3>
  */
 export function executeCode(
   modId: string,

@@ -1,4 +1,4 @@
-// spec: GAME-CLOUD-STORAGE-R001
+// spec: CITY-ONLINE-R010.1
 
 import type { UploadResult, CloudItemMeta } from '../../types/cloud.js';
 import { computeChecksum } from '../sync/checksum.js';

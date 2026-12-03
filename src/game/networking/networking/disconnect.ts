@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-R010>
+// <CITY-ONLINE-R002.2>
 
 import { ConnectionState } from './types.js';
 

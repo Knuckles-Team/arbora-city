@@ -1,8 +1,8 @@
-// GAME-NPC-FLEE-R001
+// CITY-NPC-R004.8
 
 /**
  * Public API for the NPC flee subsystem.
- * GAME-NPC-FLEE-R001
+ * CITY-NPC-R004.8
  */
 
 export * from './trigger.js';

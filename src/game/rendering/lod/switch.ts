@@ -1,4 +1,4 @@
-// GAME-RENDERING-LOD-R002 — LOD switching
+// CITY-RENDER-R008.2 — LOD switching
 // Switch LOD based on object distance from camera.
 
 import { getLODDefinition } from './define.js';

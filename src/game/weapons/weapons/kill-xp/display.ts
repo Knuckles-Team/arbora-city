@@ -1,4 +1,4 @@
-// GAME-WEAPONS-KILL-XP-R002
+// CITY-COMBAT-R006.7
 
 import { displayXpGain } from './award.js';
 

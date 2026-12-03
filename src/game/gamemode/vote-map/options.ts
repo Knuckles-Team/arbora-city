@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-VOTE-MAP-R001 — Present map options for voting
+// CITY-ONLINE-R008.2 — Present map options for voting
 
 export interface MapOption {
   id: string;
@@ -17,7 +17,7 @@ let state: VoteMapState | null = null;
 
 /**
  * Present map options.
- * GAME-GAMEMODE-VOTE-MAP-R001
+ * CITY-ONLINE-R008.2
  */
 export function presentOptions(mapOptions: string[]): VoteMapState {
   const options: MapOption[] = mapOptions.map(name => ({ id: name.toLowerCase().replace(/\s+/g, '-'), name, votes: 0 }));

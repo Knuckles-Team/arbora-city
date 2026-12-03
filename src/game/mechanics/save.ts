@@ -1,4 +1,4 @@
-// GAME-MECHANICS-CORE-R008 — Save game state (serializable)
+// CITY-RUNTIME-R003.2 — Save game state (serializable)
 
 import type { GameState } from './state.js';
 

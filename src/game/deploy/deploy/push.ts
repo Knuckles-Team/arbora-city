@@ -1,4 +1,4 @@
-// GAME-DEPLOY-AUTOMATION-R003 — Push container to registry
+// CITY-PACKAGE-R006.1 — Push container to registry
 
 export interface PushConfig {
   /** Registry URL */

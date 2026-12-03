@@ -1,4 +1,4 @@
-// spec: GAME-MCP-CORE-R003
+// spec: CITY-CONTROL-R004.5
 // JSON Schema generation — creates JSON schemas from TypeScript function signatures.
 
 import type { JsonValue, JsonRpcResponse } from './types.js';
@@ -6,7 +6,7 @@ import type { JsonValue, JsonRpcResponse } from './types.js';
 /**
  * Generates a JSON Schema object for a given set of parameters.
  * Maps TypeScript types to JSON Schema types.
- * <GAME-MCP-CORE-R003>
+ * <CITY-CONTROL-R004.5>
  */
 export function generateSchema(
   parameters: Record<string, { type: string; description?: string }>,
@@ -41,7 +41,7 @@ export function generateSchema(
 
 /**
  * Maps a TypeScript type string to a JSON Schema type object.
- * <GAME-MCP-CORE-R003>
+ * <CITY-CONTROL-R004.5>
  */
 export function mapTypeToSchema(type: string): Record<string, unknown> {
   switch (type) {
@@ -67,7 +67,7 @@ export function mapTypeToSchema(type: string): Record<string, unknown> {
 /**
  * Validates params against a JSON Schema.
  * Returns a validation result with details on any errors.
- * <GAME-MCP-CORE-R003>
+ * <CITY-CONTROL-R004.5>
  */
 export function validateAgainstSchema(
   params: JsonValue,
@@ -111,7 +111,7 @@ export function validateAgainstSchema(
 
 /**
  * Gets the JSON Schema type name for a JavaScript value.
- * <GAME-MCP-CORE-R003>
+ * <CITY-CONTROL-R004.5>
  */
 export function getTypeName(value: unknown): string {
   if (value === null) return 'null';
@@ -121,7 +121,7 @@ export function getTypeName(value: unknown): string {
 
 /**
  * Extracts schema from a tool's inputSchema field.
- * <GAME-MCP-CORE-R003>
+ * <CITY-CONTROL-R004.5>
  */
 export function extractToolSchema(tool: { name: string; inputSchema: Record<string, unknown> }): Record<string, unknown> {
   return tool.inputSchema;

@@ -1,5 +1,5 @@
 // Show a high-priority notification immediately
-// GAME-HUD-NOTIFICATIONS-R005
+// CITY-HUD-R016
 
 import { type Notification, type NotificationPriority } from '../types';
 

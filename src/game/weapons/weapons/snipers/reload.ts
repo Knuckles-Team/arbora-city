@@ -1,4 +1,4 @@
-// GAME-WEAPONS-SNIPERS-R004
+// CITY-COMBAT-R014.1
 
 import type { WeaponInstance, ReloadState } from '../types.js';
 

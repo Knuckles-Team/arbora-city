@@ -1,4 +1,3 @@
-// GAME-DEPLOY-AUTOMATION-R008 — Deploy to multiple regions
 
 export interface RegionDeployConfig {
   region: string;

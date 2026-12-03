@@ -1,5 +1,5 @@
-// GAME-ITEMS-STACK-DISPLAY-R002 — Position stack number on item icon
-// spec: GAME-ITEMS-STACK-DISPLAY-R002
+// CITY-CRAFT-R005.2 — Position stack number on item icon
+// spec: CITY-CRAFT-R005.2
 
 import { type StackDisplay } from '../types.js';
 

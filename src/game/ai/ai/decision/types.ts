@@ -1,4 +1,4 @@
-// GAME-AI-DECISION-R001
+// CITY-NPC-R001.3
 // Decision types: Define AI decision-related interfaces and enums
 
 export type DecisionPriority = 'critical' | 'high' | 'medium' | 'low' | 'idle';

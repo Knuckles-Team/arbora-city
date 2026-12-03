@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-CHOICES-R001
+// CITY-NPC-R008.1
 
 import { type DialogueChoiceDef, type DialogueChoiceInstance } from './types.js';
 

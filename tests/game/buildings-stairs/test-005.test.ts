@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-STAIRS-R005: Call an elevator
-// GAME-BUILDINGS-STAIRS-R005
+// Test for CITY-INTERIORS-R005.6: Call an elevator
+// CITY-INTERIORS-R005.6
 
 import { callElevator } from '../../../src/game/buildings/stairs/call';
 
-describe('GAME-BUILDINGS-STAIRS-R005: Call an elevator', () => {
+describe('CITY-INTERIORS-R005.6: Call an elevator', () => {
   it('calls nearest elevator', () => {
     const elevators: any[] = [
       { id: 'e1', buildingId: 'b1', currentFloor: 0, speed: 1, floors: [0, 1, 2], active: true },

@@ -1,5 +1,5 @@
 // Open and close doors between rooms and building entrances
-// GAME-BUILDINGS-INTERIORS-R005
+// CITY-INTERIORS-R008.1
 
 import { type DoorState, type Room } from '../types';
 import { openDoor as doorsOpenDoor } from '../doors/open';

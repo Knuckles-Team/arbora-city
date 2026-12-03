@@ -1,8 +1,8 @@
-// GAME-NPC-PATROL-R005
+// CITY-NPC-R012.3
 
 /**
  * Interrupt patrol when a threat is detected.
- * GAME-NPC-PATROL-R005
+ * CITY-NPC-R012.3
  */
 
 import type { NpcId } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface PatrolInterrupt {
 
 /**
  * Interrupt patrol when a threat is detected.
- * GAME-NPC-PATROL-R005
+ * CITY-NPC-R012.3
  */
 export function interruptPatrol(
   npcId: NpcId,

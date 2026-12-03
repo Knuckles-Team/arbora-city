@@ -1,8 +1,8 @@
-// GAME-NPC-COMBAT-ALERT-R002
+// CITY-NPC-R004.3
 
 /**
  * Alert broadcast to nearby NPCs.
- * GAME-NPC-COMBAT-ALERT-R002
+ * CITY-NPC-R004.3
  */
 
 import type { NpcId, Vec3 } from '../base-types.js';
@@ -18,7 +18,7 @@ const npcPositions = new Map<NpcId, Vec3>();
 
 /**
  * Broadcast the combat alert to nearby NPCs.
- * GAME-NPC-COMBAT-ALERT-R002
+ * CITY-NPC-R004.3
  */
 export function broadcastAlert(
   alertId: string,
@@ -58,7 +58,7 @@ export function broadcastAllAlerts(
 
 /**
  * Get NPCs that should respond to an alert.
- * GAME-NPC-COMBAT-ALERT-R002
+ * CITY-NPC-R004.3
  */
 export function getNearbyNpcs(
   origin: Vec3,

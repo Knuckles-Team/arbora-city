@@ -1,10 +1,10 @@
 // GAME-PHYSICS-PARTICLE test — Collision detection
-// Test for GAME-PHYSICS-PARTICLE-R002
+// Test for CITY-COMBAT-R025.2
 
 import { describe, it, expect } from 'vitest';
 import { detectParticleCollision, detectParticleObjectCollision, broadPhaseCollisionCheck, type ParticleBounds, type ObjectBounds } from '../../../src/game/physics/particle/collision.js';
 
-describe('GAME-PHYSICS-PARTICLE-R002 — Collision detection', () => {
+describe('CITY-COMBAT-R025.2 — Collision detection', () => {
   it('should detect collision between particles', () => {
     const a: ParticleBounds = {
       position: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 },

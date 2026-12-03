@@ -1,8 +1,8 @@
-// GAME-NPC-MEMORY-R002
+// CITY-NPC-R006.1
 
 /**
  * Memory retrieval for an NPC.
- * GAME-NPC-MEMORY-R002
+ * CITY-NPC-R006.1
  */
 
 import type { NpcId, MemoryEntry } from '../base-types.js';
@@ -23,7 +23,7 @@ export interface MemoryRetrievalResult {
 
 /**
  * Retrieve a memory for an NPC.
- * GAME-NPC-MEMORY-R002
+ * CITY-NPC-R006.1
  */
 export function retrieveMemories(
   npcId: NpcId,
@@ -53,7 +53,7 @@ export function retrieveMemories(
 
 /**
  * Get a specific memory by ID.
- * GAME-NPC-MEMORY-R002
+ * CITY-NPC-R006.1
  */
 export function getMemoryById(
   npcId: NpcId,
@@ -65,7 +65,7 @@ export function getMemoryById(
 
 /**
  * Find memories related to a specific NPC.
- * GAME-NPC-MEMORY-R002
+ * CITY-NPC-R006.1
  */
 export function getMemoriesAboutNpc(
   npcId: NpcId,

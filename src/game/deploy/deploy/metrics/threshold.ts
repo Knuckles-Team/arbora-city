@@ -1,5 +1,3 @@
-// GAME-DEPLOY-METRICS-R004 — Alert threshold
-// GAME-DEPLOY-METRICS-R005 — Trigger alert
 
 export interface Threshold {
   id: string;

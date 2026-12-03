@@ -1,10 +1,10 @@
-// GAME-MODES-KING-OF-HILL-R005 — Score points for holding a hill
+// CITY-ONLINE-R007.6 — Score points for holding a hill
 
 import { getKOTHState } from './start';
 
 /**
  * Score points for holding a hill.
- * GAME-MODES-KING-OF-HILL-R005
+ * CITY-ONLINE-R007.6
  */
 export function awardHoldPoints(team: 'red' | 'blue', points: number): void {
   const state = getKOTHState();

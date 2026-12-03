@@ -1,5 +1,5 @@
-// GAME-SERVER-CONFIG-R003 — Default configuration
-// GAME-SERVER-CONFIG-R004 — Hot-reload configuration
+// CITY-ONLINE-R009.1 — Default configuration
+// CITY-ONLINE-R009.1 — Hot-reload configuration
 
 import type { ServerConfig } from './load.js';
 import { DEFAULT_SERVER_CONFIG } from './load.js';

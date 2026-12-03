@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { TimeController, TimePhase, MoonPhase } from '../../../src/game/weather/weather/time/time';
 
-describe('GAME-WEATHER-TIME-R001 — Day-night cycle', () => {
+describe('CITY-PLANET-R014.8 — Day-night cycle', () => {
   it('should progress time', () => {
     const controller = new TimeController();
     const state = controller.progress();
@@ -20,21 +20,21 @@ describe('GAME-WEATHER-TIME-R001 — Day-night cycle', () => {
   });
 });
 
-describe('GAME-WEATHER-TIME-R002 — Sunrise', () => {
+describe('CITY-PLANET-R014.8 — Sunrise', () => {
   it('should provide sunrise color', () => {
     const controller = new TimeController();
     expect(controller.getSunriseColor()).toBe('#FF8C00');
   });
 });
 
-describe('GAME-WEATHER-TIME-R003 — Sunset', () => {
+describe('CITY-PLANET-R014.8 — Sunset', () => {
   it('should provide sunset color', () => {
     const controller = new TimeController();
     expect(controller.getSunsetColor()).toBe('#FF6347');
   });
 });
 
-describe('GAME-WEATHER-TIME-R004 — Ambient light', () => {
+describe('CITY-PLANET-R014.8 — Ambient light', () => {
   it('should adjust ambient light', () => {
     const controller = new TimeController();
     for (let i = 0; i < 30; i++) {
@@ -54,7 +54,7 @@ describe('GAME-WEATHER-TIME-R004 — Ambient light', () => {
   });
 });
 
-describe('GAME-WEATHER-TIME-R006 — Night vision', () => {
+describe('CITY-PLANET-R014.9 — Night vision', () => {
   it('should enable night vision at night', () => {
     const controller = new TimeController();
     for (let i = 0; i < 70; i++) {
@@ -72,7 +72,7 @@ describe('GAME-WEATHER-TIME-R006 — Night vision', () => {
   });
 });
 
-describe('GAME-WEATHER-TIME-R007 — Moon phase', () => {
+describe('CITY-PLANET-R014.9 — Moon phase', () => {
   it('should track moon phases', () => {
     const controller = new TimeController();
     const phase = controller.getMoonPhase();
@@ -91,7 +91,7 @@ describe('GAME-WEATHER-TIME-R007 — Moon phase', () => {
   });
 });
 
-describe('GAME-WEATHER-TIME-R008 — NPC behavior', () => {
+describe('CITY-PLANET-R014.10 — NPC behavior', () => {
   it('should modify NPC behavior at night', () => {
     const controller = new TimeController();
     for (let i = 0; i < 70; i++) {

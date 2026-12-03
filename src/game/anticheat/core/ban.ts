@@ -1,4 +1,4 @@
-// spec: GAME-ANTICHEAT-CORE-R006
+// spec: CITY-ONLINE-R006.4
 // Ban — bans a player for confirmed cheating.
 
 import type { BanAction, BanResult, SeverityLevel } from './types.js';

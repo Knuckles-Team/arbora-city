@@ -1,4 +1,4 @@
-// GAME-DEPLOY-LOGGING-R001 — Log writing
+// CITY-PACKAGE-R006.4 — Log writing
 
 const levelOrder: Record<string, number> = { debug: 0, info: 1, warn: 2, error: 3 };
 

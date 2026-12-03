@@ -1,5 +1,5 @@
-// GAME-ECONOMY-REWARDS-R008 — Claim a pending reward
-// spec: GAME-ECONOMY-REWARDS-R008
+// CITY-WORLD-R120.14 — Claim a pending reward
+// spec: CITY-WORLD-R120.14
 
 import { type InventoryItem } from '../../../items/items/types.js';
 import { earnMoney } from '../currency/earn.js';

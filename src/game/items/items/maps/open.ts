@@ -1,5 +1,5 @@
-// GAME-ITEMS-MAPS-R002 — Open a map view for the player
-// spec: GAME-ITEMS-MAPS-R002
+// CITY-CRAFT-R005.11 — Open a map view for the player
+// spec: CITY-CRAFT-R005.11
 
 import { type MapDefinition } from '../types.js';
 

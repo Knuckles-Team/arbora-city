@@ -1,5 +1,5 @@
 // Dismiss a notification manually
-// GAME-HUD-NOTIFICATIONS-R002
+// CITY-HUD-R016
 
 import { type Notification } from '../types';
 

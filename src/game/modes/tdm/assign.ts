@@ -1,10 +1,10 @@
-// GAME-MODES-TDM-R002 — Assign players to teams for TDM mode
+// CITY-ONLINE-R007.2 — Assign players to teams for TDM mode
 
 import { getTDMMatchState, type TDMPlayerState } from './start';
 
 /**
  * Assign a player to a specific team in TDM mode.
- * GAME-MODES-TDM-R002
+ * CITY-ONLINE-R007.2
  */
 export function assignTeam(playerId: string, team: 'red' | 'blue'): boolean {
   const state = getTDMMatchState();

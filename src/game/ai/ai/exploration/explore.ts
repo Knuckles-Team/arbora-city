@@ -1,4 +1,4 @@
-// GAME-AI-EXPLORATION-R002
+// CITY-NPC-R012.4
 // Exploration core: Explore areas and discover points
 
 import type { TerrainType, ExplorationZone, ExplorationPoint, ExplorationState, ExplorationResult } from './types.js';

@@ -1,4 +1,4 @@
-// GAME-MODES-KING-OF-HILL-R007 — End the KOTH match after a timer
+// CITY-ONLINE-R007.6 — End the KOTH match after a timer
 
 import { type MatchResult } from '../../types/mode';
 import { type KOTHMatchState } from './start';
@@ -15,7 +15,7 @@ let endState: KOTHMatchEndState = { ended: false, reason: '', endTime: 0 };
 
 /**
  * End the KOTH match after a timer.
- * GAME-MODES-KING-OF-HILL-R007
+ * CITY-ONLINE-R007.6
  */
 export function endKOTHMatch(reason: string, winner?: 'red' | 'blue'): MatchResult {
   endState = { ended: true, reason, winner, endTime: Date.now() };

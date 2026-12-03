@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-TIME-SPEED-R002 — Day/night ratio
+// CITY-RUNTIME-R005.3 — Day/night ratio
 
 /**
  * Day/night ratio configuration.

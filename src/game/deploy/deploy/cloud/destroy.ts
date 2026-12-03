@@ -1,4 +1,3 @@
-// GAME-DEPLOY-CLOUD-R005 — Destroy cloud instance
 
 /** Destroys cloud instances */
 export class CloudInstanceDestroyer {

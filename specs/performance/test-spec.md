@@ -35,6 +35,13 @@ Governing spec: [spec.md](spec.md).
 | T-029 | `CITY-PERF-R012.6` | Browser | The demo at seed 42; a coast-to-coast flight at 300 m and 120 m/s. | `e2e/perf.browser.ts::fly_across_the_island_within_budget`: draw calls stay at or under 300; memory stays within the `medium` budget; no frame waits on generation. |  |
 | T-030 | `CITY-PERF-R011.6` | Unit | A runtime with the demo source, the `outage` scenario and a fake frame clock. | `tests/engine/perf/debug.test.ts::debug_sample_reports_rate_lag_tail_and_selected_mapping`: a 5 s run at 20 Hz reports 20 plus or minus 1 ticks per second; 25 events leave the newest 20; a selected building reports its class, role key and form id; the HUD values equal `getDebug()`; no attribute value appears. |  |
 | T-031 | `CITY-PERF-R011.7` | Browser | The dev server, the `outage` scenario at speed 1, one selection. | `e2e/perf.browser.ts::debug_section_shows_live_values_for_a_selected_building`: the section shows a tick rate near 20, a finite worker lag, an event tail that ends with the newest alert, and the role key and form id of the selected building. |  |
+| T-032 | `CITY-PERF-R013` | Browser | The fixture named by the test. | `e2e/perf.browser.ts::telemetry_report_matches_the_run`: the rollup holds when every child row holds. |  |
+| T-033 | `CITY-PERF-R013.1` | Unit | 600 synthetic frame intervals with one spike. | `tests/engine/perf/telemetry.test.ts::ring_percentiles_and_hud_agreement`: 600 frames at 16.7 ms report p50 16.7 and 60 fps; one 100 ms frame moves p99 to 100; the report equals `getPerf()`. |  |
+| T-034 | `CITY-PERF-R013.2` | Unit | Stub memory sources and a 20 MB climb. | `tests/engine/perf/telemetry.test.ts::memory_latency_null_and_leak_flag`: a stub without `performance.memory` reports geometry and texture counts and `heap: null`; 3601 samples keep 3600; a 20 MB climb raises `perf.leak`. |  |
+| T-035 | `CITY-PERF-R013.3` | Unit | Scripted events across 3 minutes and one unknown category. | `tests/engine/perf/activity.test.ts::categories_buckets_unknown_and_duration`: 200 events over 3 minutes give 3 buckets with per-category counts; an unknown category lands in `system`; duration equals `Playing` time; no event holds chat text. |  |
+| T-036 | `CITY-PERF-R013.4` | Unit | A one-hour synthetic run and a stub sink. | `tests/engine/perf/report.test.ts::report_size_export_and_opt_in_sink`: a one-hour run builds a report under 256 KiB; export creates one file; with sharing off the sink is called 0 times and with it on 1 time. |  |
+| T-037 | `CITY-PERF-R013.5` | Integration | Spies and a 1 s run. | `tests/engine/perf/telemetryWiring.test.ts::loop_timer_and_dispatch_feed_telemetry`: 60 frames call `recordFrame` 60 times; 5 actions give 5 events; session end calls `buildReport` once. |  |
+| T-038 | `CITY-PERF-R013.6` | Browser | The embed page at seed 42. | `e2e/perf.browser.ts::telemetry_report_matches_the_run`: the report holds 10 activity events; its frame p50 is within 1 ms of the HUD value; it holds no heap value of 0. |  |
 
 ## Negative and boundary cases
 
@@ -43,6 +50,8 @@ Governing spec: [spec.md](spec.md).
 - A `perf.leak` event during the soak fails the soak.
 - A world-generation call on the main thread fails `worldgen.worker.test.ts`.
 - An SSAO pass in the composer fails `lighting.test.ts`.
+- A frame ring over 600 samples keeps the newest 600; a source that is absent reports `null`, never 0.
+- A report over 256 KiB is truncated by dropping the oldest activity buckets and sets `truncated: true`.
 
 ## Quality and release proof
 

@@ -1,4 +1,4 @@
-// GAME-MISSIONS-R002 — Allow a player to accept an available mission
+// CITY-PROGRESSION-R001.1 — Allow a player to accept an available mission
 
 import { getMission, type Mission } from './create';
 
@@ -12,7 +12,7 @@ const acceptedMissions: Map<string, AcceptedMission> = new Map();
 
 /**
  * Accept a mission.
- * GAME-MISSIONS-R002
+ * CITY-PROGRESSION-R001.1
  */
 export function acceptMission(playerId: string, missionId: string): boolean {
   const mission = getMission(missionId);

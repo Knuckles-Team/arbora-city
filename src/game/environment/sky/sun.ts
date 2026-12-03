@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-SKY-R003 — Sun position based on time
+// CITY-RENDER-R005.2 — Sun position based on time
 
 /**
  * Sun position in the sky.

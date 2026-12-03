@@ -1,4 +1,4 @@
-// GAME-AI-PERCEPTION-R003
+// CITY-NPC-R003.3
 // Perception range: set the perception range for an NPC
 
 export interface PerceptionRangeConfig {

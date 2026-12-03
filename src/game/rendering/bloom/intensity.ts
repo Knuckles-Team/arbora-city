@@ -1,4 +1,4 @@
-// GAME-RENDERING-BLOOM-R001 — Bloom intensity
+// CITY-RENDER-R007.2 — Bloom intensity
 // Set the bloom intensity level for post-processing.
 
 /** Bloom intensity value. 0 = no bloom, 1 = max bloom. */

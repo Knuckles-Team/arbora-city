@@ -1,4 +1,4 @@
-// GAME-MODES-DEFENSE-R006 — End defense when the base is destroyed or timer expires
+// CITY-ONLINE-R007.8 — End defense when the base is destroyed or timer expires
 
 import { type MatchResult } from '../../types/mode';
 import { isBaseDestroyed } from './health';
@@ -14,7 +14,7 @@ let endState: DefenseEndState = { ended: false, reason: '', wavesSurvived: 0, en
 
 /**
  * End defense mode.
- * GAME-MODES-DEFENSE-R006
+ * CITY-ONLINE-R007.8
  */
 export function endDefenseMatch(reason: string, wavesSurvived: number): MatchResult {
   endState = { ended: true, reason, wavesSurvived, endTime: Date.now() };

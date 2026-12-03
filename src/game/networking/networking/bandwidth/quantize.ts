@@ -1,4 +1,4 @@
-// GAME-NETWORKING-BANDWIDTH-R006 — Value quantization
+// CITY-ONLINE-R002.1 — Value quantization
 // Quantize floating-point values to reduce message size.
 
 /**

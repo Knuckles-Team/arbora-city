@@ -1,4 +1,4 @@
-// <GAME-ANTICHEAT-SERVER-R004>
+// <CITY-ONLINE-R006.4>
 // Kick — kicks a client with invalid state.
 
 import type { KickResult } from './types.js';

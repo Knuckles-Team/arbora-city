@@ -1,4 +1,4 @@
-// GAME-MODES-SURVIVAL-R006 — Handle player elimination during waves
+// CITY-ONLINE-R007.8 — Handle player elimination during waves
 
 import { type WorldPosition } from '../../types/mode';
 
@@ -27,7 +27,7 @@ export function registerPlayer(playerId: string): void {
 
 /**
  * Handle player elimination during waves.
- * GAME-MODES-SURVIVAL-R006
+ * CITY-ONLINE-R007.8
  */
 export function eliminatePlayer(playerId: string, position: WorldPosition): boolean {
   const record = playerRecords.get(playerId);

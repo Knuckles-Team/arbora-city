@@ -1,4 +1,4 @@
-// GAME-INPUT-R007 — Handle input events
+// CITY-AVATAR-R019 — Handle input events
 
 import { InputState } from './state.js';
 

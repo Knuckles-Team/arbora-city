@@ -1,4 +1,4 @@
-// GAME-CRAFTING-ENGINE-R008
+// CITY-CRAFT-R004.5
 // Accelerate craft time using a boost item.
 
 import { type CraftSession } from '../types.js';
@@ -17,7 +17,7 @@ export function registerSession(session: CraftSession): void {
 
 /**
  * Accelerate a craft by applying a boost item.
- * Implements GAME-CRAFTING-ENGINE-R008.
+ * Implements CITY-CRAFT-R004.5.
  * @param recipeId - The recipe being crafted.
  * @param acceleration - Time saved in seconds.
  * @returns true if the craft was accelerated.

@@ -1,4 +1,4 @@
-// GAME-SERVER-MANAGEMENT-R004 — Player management
+// CITY-ONLINE-R009.3 — Player management
 
 export interface PlayerInfo {
   playerId: string;

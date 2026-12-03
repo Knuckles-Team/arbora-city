@@ -1,8 +1,8 @@
-// GAME-NPC-ALERTNESS-R005
+// CITY-NPC-R004.1
 
 /**
  * Return an NPC to calm when threat clears.
- * GAME-NPC-ALERTNESS-R005
+ * CITY-NPC-R004.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface ReturnResult {
 
 /**
  * Return an NPC to calm when threat clears.
- * GAME-NPC-ALERTNESS-R005
+ * CITY-NPC-R004.1
  */
 export function returnToCalm(
   npcId: NpcId,

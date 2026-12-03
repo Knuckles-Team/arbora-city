@@ -1,10 +1,10 @@
-// Test for GAME-HUD-OBJECTIVES-R001: Display objective text
-// GAME-HUD-OBJECTIVES-R001
+// Test for CITY-HUD-R017: Display objective text
+// CITY-HUD-R017
 
 import { renderObjectiveText, countActiveObjectives, getAllObjectiveTexts } from '../../../src/game/hud/objectives/text';
 import { type Objective } from '../../../src/game/hud/types';
 
-describe('GAME-HUD-OBJECTIVES-R001: Display objective text', () => {
+describe('CITY-HUD-R017: Display objective text', () => {
   it('renders objective text', () => {
     const objectives: Objective[] = [
       { id: '1', text: 'Find the key', type: 'explore', progress: 0.5, complete: false, order: 0 },

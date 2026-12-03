@@ -1,4 +1,3 @@
-// spec: GAME-NPC-R001
 
 /** Unique identifier for an NPC entity */
 export type NpcId = string;

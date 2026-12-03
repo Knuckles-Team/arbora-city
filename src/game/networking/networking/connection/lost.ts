@@ -1,4 +1,4 @@
-// GAME-NETWORKING-CONNECTION-R002 — Connection lost handler
+// CITY-ONLINE-R002.4 — Connection lost handler
 // Handle a lost connection.
 
 

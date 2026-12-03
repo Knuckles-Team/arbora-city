@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-CHOICES-R004
+// CITY-NPC-R008.8
 
 import { getChoiceInstance, getChoiceDef } from './define.js';
 

@@ -1,4 +1,4 @@
-// GAME-AI-TEAMWORK-R002
+// CITY-NPC-R011.8
 // Teamwork core: Coordinate team actions and formations
 
 import type { TeamMember, TeamState, TeamCommand, TeamActionResult } from './types.js';

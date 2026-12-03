@@ -1,5 +1,5 @@
-// spec: GAME-CLOUD-STORAGE-R006
-// spec: GAME-CLOUD-SYNC-R005
+// spec: CITY-ONLINE-R010.1
+// spec: CITY-ONLINE-R010.1
 
 import type { CloudSyncStatus } from '../../persistence/types.js';
 import { SyncStatus } from '../../persistence/types.js';

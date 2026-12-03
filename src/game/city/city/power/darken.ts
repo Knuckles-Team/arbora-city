@@ -1,4 +1,4 @@
-// GAME-CITY-POWER-R005
+// CITY-WORLD-R119.2
 
 import { type PowerGrid } from './generate.js';
 

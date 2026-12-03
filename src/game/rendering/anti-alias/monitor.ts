@@ -1,4 +1,4 @@
-// GAME-RENDERING-AA-R003 — AA performance monitoring
+// CITY-RENDER-R007.8 — AA performance monitoring
 // Monitor the performance impact of the selected anti-aliasing method.
 
 import { getAAType, AAType } from './type.js';

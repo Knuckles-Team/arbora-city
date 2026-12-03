@@ -1,5 +1,5 @@
-// GAME-RENDERING-VIGNETTE-R001 — Vignette intensity
-// spec: GAME-RENDERING-VIGNETTE-R001
+// CITY-RENDER-R007.7 — Vignette intensity
+// spec: CITY-RENDER-R007.7
 
 /** Vignette intensity configuration. */
 export interface VignetteIntensityConfig {

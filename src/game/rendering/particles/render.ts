@@ -1,5 +1,5 @@
-// GAME-RENDERING-PARTICLES-R004 — Particle rendering
-// spec: GAME-RENDERING-PARTICLES-R004
+// CITY-RENDER-R009.3 — Particle rendering
+// spec: CITY-RENDER-R009.3
 
 import { type Particle } from './spawn.js';
 

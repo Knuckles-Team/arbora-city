@@ -1,4 +1,3 @@
-// GAME-DEPLOY-CLOUD-R004 — Auto-scale cloud instances
 
 export interface ScaleConfig {
   minInstances: number;

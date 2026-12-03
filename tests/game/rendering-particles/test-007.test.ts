@@ -1,12 +1,12 @@
 // GAME-RENDERING-PARTICLES test — Particle fade
-// Test for GAME-RENDERING-PARTICLES-R007
+// Test for CITY-RENDER-R009.2
 
 import { describe, it, expect } from 'vitest';
 import { defineParticleType } from '../../../src/game/rendering/particles/define.js';
 import { ParticlePool } from '../../../src/game/rendering/particles/spawn.js';
 import { calculateParticleAlpha, updateParticleFade, setFadeConfig, FadeCurve } from '../../../src/game/rendering/particles/fade.js';
 
-describe('GAME-RENDERING-PARTICLES-R007 — Particle fade', () => {
+describe('CITY-RENDER-R009.2 — Particle fade', () => {
   it('should calculate alpha based on lifetime', () => {
     const type = defineParticleType({
       id: 'fade_alpha', spawnCount: 1,

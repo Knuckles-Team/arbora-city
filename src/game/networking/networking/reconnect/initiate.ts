@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-RECONNECT-R001>
+// <CITY-ONLINE-R002.4>
 import { ExponentialBackoff } from './backoff.js';
 
 /** Initiates reconnection attempts with backoff, up to a limit. */

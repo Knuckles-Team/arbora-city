@@ -1,7 +1,7 @@
-// spec: GAME-PLAYER-HEALTH-REGEN-R001
-// spec: GAME-PLAYER-HEALTH-REGEN-R002
-// spec: GAME-PLAYER-HEALTH-REGEN-R003
-// spec: GAME-PLAYER-HEALTH-REGEN-R004
+// spec: CITY-AVATAR-R027
+// spec: CITY-AVATAR-R027
+// spec: CITY-AVATAR-R027
+// spec: CITY-AVATAR-R027
 
 import { type HealthRegenState } from './types.js';
 

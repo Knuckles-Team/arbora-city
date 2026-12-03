@@ -1,4 +1,3 @@
-// spec: GAME-MCP-NPC
 // MCP NPC type definitions — NPC interaction, dialogue, trade, and state.
 
 import type { JsonValue } from '../core/types.js';

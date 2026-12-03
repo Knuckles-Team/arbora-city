@@ -1,8 +1,8 @@
-// GAME-NPC-TASK-TYPES-R002
+// CITY-NPC-R012.2
 
 /**
  * Assign a task to an NPC.
- * GAME-NPC-TASK-TYPES-R002
+ * CITY-NPC-R012.2
  */
 
 import type { NpcId, TaskType } from '../base-types.js';
@@ -19,7 +19,7 @@ const assignments = new Map<NpcId, TaskAssignment>();
 
 /**
  * Assign a task to an NPC.
- * GAME-NPC-TASK-TYPES-R002
+ * CITY-NPC-R012.2
  */
 export function assignTask(
   npcId: NpcId,

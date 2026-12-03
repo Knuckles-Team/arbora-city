@@ -1,4 +1,4 @@
-// GAME-INPUT-GAMEPAD-R001 — Detect a connected gamepad
+// CITY-AVATAR-R020 — Detect a connected gamepad
 
 /** Represents a connected gamepad with its mapping info. */
 export interface ConnectedGamepad {

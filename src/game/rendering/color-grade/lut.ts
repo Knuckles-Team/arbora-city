@@ -1,4 +1,4 @@
-// GAME-RENDERING-COLOR-R001 — Color LUT (lookup table)
+// CITY-RENDER-R007.4 — Color LUT (lookup table)
 // Apply a color lookup table for post-processing color grading.
 
 /** A color lookup table entry. Maps input RGB to output RGB. */

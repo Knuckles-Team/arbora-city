@@ -1,4 +1,4 @@
-// GAME-INPUT-GAMEPAD-R008 — Disable gamepad input
+// CITY-AVATAR-R020 — Disable gamepad input
 
 import { type GamepadConfiguration } from './configure.js';
 

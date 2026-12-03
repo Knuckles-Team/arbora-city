@@ -1,4 +1,4 @@
-// GAME-PLATFORM-R001, GAME-PLATFORM-R004 — Engine platform types
+// CITY-RUNTIME-R001.6, CITY-RUNTIME-R006 — Engine platform types
 
 /** Render quality presets. */
 export type RenderQuality = 'low' | 'medium' | 'high';

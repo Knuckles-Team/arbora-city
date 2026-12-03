@@ -1,5 +1,5 @@
 // Show N, S, E, W directions on the compass
-// GAME-HUD-COMPASS-R002
+// CITY-HUD-R008
 
 import { type CompassDirection, type CompassState } from '../types';
 

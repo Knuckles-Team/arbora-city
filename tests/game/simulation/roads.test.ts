@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createTileMapData, TILE_MAP_SIZE } from '../../../src/game/types/tile';
 import { placeRoads, isRoad } from '../../../src/game/simulation/roads';
 
-describe('GAME-SIMULATION-R003 — Road placement', () => {
+describe('CITY-WORLD-R048.8 — Road placement', () => {
   it('should place roads on every 8th row and column', () => {
     const data = createTileMapData();
     placeRoads(data.zones);

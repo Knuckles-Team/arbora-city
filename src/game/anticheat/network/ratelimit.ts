@@ -1,4 +1,4 @@
-// <GAME-ANTICHEAT-NETWORK-R002>
+// <CITY-ONLINE-R006.2>
 // Rate limiting — limits the rate of packets from a player.
 
 import type { NetworkPacket, RateLimitResult, NetworkAntiCheatConfig } from './types.js';

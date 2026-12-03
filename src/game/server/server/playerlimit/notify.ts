@@ -1,4 +1,4 @@
-// GAME-SERVER-PLAYERLIMIT-R003 — Full server notification
+// CITY-ONLINE-R009.2 — Full server notification
 
 export interface FullNotification {
   /** Player ID receiving the notification */

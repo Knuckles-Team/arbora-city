@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-WEAPON-R004 — Play weapon reload animation
+// CITY-COMBAT-R010.4 — Play weapon reload animation
 
 import { playAnimation, registerEvent } from '../core/index.js';
 

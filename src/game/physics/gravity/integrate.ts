@@ -1,4 +1,4 @@
-// GAME-PHYSICS-GRAVITY-R002 — Integrate velocity to update position
+// CITY-AVATAR-R023 — Integrate velocity to update position
 
 import type { PhysicsBody } from '../../types/physics.js';
 

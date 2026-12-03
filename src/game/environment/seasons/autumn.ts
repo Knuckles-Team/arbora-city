@@ -1,4 +1,4 @@
-// <GAME-ENVIRONMENT-SEASONS-R003>
+// <CITY-PLANET-R013.1>
 // Autumn season configuration
 
 import { type SeasonConfig, type SeasonType } from '../types.js';

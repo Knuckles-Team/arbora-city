@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-AO-R001 — Ambient occlusion type selection
+// CITY-RENDER-R005.5 — Ambient occlusion type selection
 
 import { type AOConfig, type AOTypes } from '../types';
 

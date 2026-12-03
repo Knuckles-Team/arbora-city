@@ -8,7 +8,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City galaxy and planetary engine
-Depends-on: CITY-WORLD-R004, CITY-KIT-R001, CITY-RENDER-R002.1, CITY-AVATAR-R001, CITY-PERF-R001.1, CITY-RUNTIME-R003.1, CITY-CAPTURE-R001
+Depends-on: CITY-WORLD-R004, CITY-KIT-R001, CITY-RENDER-R002.1, CITY-AVATAR-R001, CITY-PERF-R001, CITY-RUNTIME-R003.1, CITY-CAPTURE-R001, CITY-PLANET-R001.5
 
 ## Outcome
 
@@ -72,6 +72,16 @@ A player triggers the cinematic that zooms from the full galaxy, through the sta
 3. **Given** the cinematic, **When** the player presses skip, **Then** the cinematic stops at the current stage and the player can freely navigate from that point.
 4. **Given** the same seed, **When** the player runs the cinematic twice, **Then** the same star system, same planet, and same atmospheric entry sequence occurs each time (deterministic).
 
+### User Story 6 - Judge a world before settling it (Priority: P1)
+
+A player picks a planet in a system and reads whether it can hold a city: habitable zone, goldilocks class, atmosphere, liquid water and an overall score, with the reason for the lowest terms.
+
+**Acceptance Scenarios**:
+
+1. **Given** a G-type star, **When** the player opens a planet inspector, **Then** the report shows the zone edges in AU, the goldilocks class, atmosphere class, water flag, year length and a score from 0 to 1.
+2. **Given** a planet at the zone edge with no atmosphere, **When** the report is read, **Then** the score is under 0.2 and the three lowest terms are named.
+3. **Given** a tidally locked planet, **When** the report is read, **Then** the locked flag is set and the hemisphere split is described.
+
 ### Edge Cases
 
 - An elliptical galaxy with no spiral arms: the view should show a smooth, featureless ellipsoidal star distribution with no arm patterns — only the central bulge and halo glow.
@@ -84,29 +94,31 @@ A player triggers the cinematic that zooms from the full galaxy, through the sta
 
 ## Requirements
 
-- **R001**: Galaxy types. Rows: `CITY-COSMOS-R001.1`–`CITY-COSMOS-R001.9`.
-- **R002**: Supermassive black hole. Rows: `CITY-COSMOS-R002.1`–`CITY-COSMOS-R002.6`.
-- **R003**: Stellar population. Rows: `CITY-COSMOS-R003.1`–`CITY-COSMOS-R003.14`.
-- **R004**: Star system generation. Rows: `CITY-COSMOS-R004.1`–`CITY-COSMOS-R004.7`.
-- **R005**: Habitable zone & goldilocks planets. Rows: `CITY-COSMOS-R005.1`–`CITY-COSMOS-R005.5`.
-- **R006**: Ocean generation. Rows: `CITY-COSMOS-R006.1`–`CITY-COSMOS-R006.15`.
-- **R007**: Terrain generation. Rows: `CITY-COSMOS-R007.1`–`CITY-COSMOS-R007.7`.
-- **R008**: Orbital mechanics. Rows: `CITY-COSMOS-R008.1`–`CITY-COSMOS-R008.7`.
-- **R009**: Galaxy rendering. Rows: `CITY-COSMOS-R009.1`–`CITY-COSMOS-R009.7`.
-- **R010**: Cinematic integration. Rows: `CITY-COSMOS-R010.1`–`CITY-COSMOS-R010.6`.
-- **R011**: Planet exploration. Rows: `CITY-COSMOS-R011.1`–`CITY-COSMOS-R011.6`.
-- **R012**: Each requirement has a served browser proof. Rows: `CITY-COSMOS-R001.8`, `CITY-COSMOS-R003.14`, `CITY-COSMOS-R006.15`, `CITY-COSMOS-R009.7`, `CITY-COSMOS-R010.6`, `CITY-COSMOS-R011.6`.
+- **FR-001**: Nine galaxy types, each fixed by its seed. Rows: `CITY-COSMOS-R001`, `CITY-COSMOS-R001.1`–`CITY-COSMOS-R001.9`.
+- **FR-002**: A black hole at every galaxy centre with disk, jets, lensing and beaming. Rows: `CITY-COSMOS-R002`, `CITY-COSMOS-R002.1`–`CITY-COSMOS-R002.6`.
+- **FR-003**: Eight stellar classes with temperature, colour, luminosity, radiation, lifespan, companions and a lazy 10K to 200K star catalog. Rows: `CITY-COSMOS-R003`, `CITY-COSMOS-R003.1`–`CITY-COSMOS-R003.16`.
+- **FR-004**: Star systems with planets, orbits, moons, belts and stable record IDs. Rows: `CITY-COSMOS-R004`, `CITY-COSMOS-R004.1`–`CITY-COSMOS-R004.10`.
+- **FR-005**: Habitable zone, goldilocks class, habitability score, atmosphere and water assessment and a report. Rows: `CITY-COSMOS-R005`, `CITY-COSMOS-R005.1`–`CITY-COSMOS-R005.8`.
+- **FR-006**: Planet-scale ocean coverage and the far-field ocean sphere. Rows: `CITY-COSMOS-R006`, `CITY-COSMOS-R006.1`–`CITY-COSMOS-R006.15`.
+- **FR-007**: Terrain: continents, islands, ice, biomes, elevation and mountains. Rows: `CITY-COSMOS-R007`, `CITY-COSMOS-R007.1`–`CITY-COSMOS-R007.7`.
+- **FR-008**: Orbital mechanics, tilt, rotation, moons, tides and seasons. Rows: `CITY-COSMOS-R008`, `CITY-COSMOS-R008.1`–`CITY-COSMOS-R008.7`.
+- **FR-009**: Galaxy rendering at 500 draw calls. Rows: `CITY-COSMOS-R009`, `CITY-COSMOS-R009.1`–`CITY-COSMOS-R009.7`.
+- **FR-010**: The optional five-stage cinematic tour. Rows: `CITY-COSMOS-R010`, `CITY-COSMOS-R010.1`–`CITY-COSMOS-R010.6`.
+- **FR-011**: Planets are explorable places with a continuous surface. Rows: `CITY-COSMOS-R011`, `CITY-COSMOS-R011.1`–`CITY-COSMOS-R011.6`.
+- **FR-012**: Every capability is wired to the atlas and proven in a served browser run. Rows: `CITY-COSMOS-R012`, `CITY-COSMOS-R012.1`–`CITY-COSMOS-R012.2`.
+- **FR-013**: The universe is a lazy deterministic catalog of sectors, systems and neighbour links. Rows: `CITY-COSMOS-R013`, `CITY-COSMOS-R013.1`–`CITY-COSMOS-R013.3`.
 
 ## Success Criteria
 
-- **SC-001**: A seeded galaxy generates at least 50K stars with correct spectral type distribution, visible central black hole with accretion disk, and one of the 9 galaxy types. Rows: `CITY-COSMOS-R001.1`–`CITY-COSMOS-R002.6`, `CITY-COSMOS-R003.1`–`CITY-COSMOS-R003.14`.
-- **SC-002**: A planetary surface with ocean coverage shows animated waves, caustics, Fresnel reflections, and specular highlights at playable frame rate. Rows: `CITY-COSMOS-R006.1`–`CITY-COSMOS-R006.15`.
-- **SC-003**: The 5-stage cinematic (galaxy → system → planet → entry → surface) plays smoothly from any seed and can be skipped at any point. Rows: `CITY-COSMOS-R010.1`–`CITY-COSMOS-R010.6`.
-- **SC-004**: Planet terrain renders continuously from orbital to surface scale with continents, islands, polar ice caps, and biome zones, with no LOD artifacts. Rows: `CITY-COSMOS-R007.1`–`CITY-COSMOS-R007.7`, `CITY-COSMOS-R011.2`.
+- **SC-001**: A seeded galaxy generates at least 50K stars with the right class distribution, a visible black hole and one of the 9 types. Rows: `CITY-COSMOS-R001.1`–`CITY-COSMOS-R002.6`, `CITY-COSMOS-R003.1`–`CITY-COSMOS-R003.16`.
+- **SC-002**: A planet with ocean coverage shows waves, caustics, reflections and highlights at a playable frame rate on the far-field sphere. Rows: `CITY-COSMOS-R006.1`–`CITY-COSMOS-R006.15`.
+- **SC-003**: The 5-stage tour plays from any seed and can be skipped at any point. Rows: `CITY-COSMOS-R010.1`–`CITY-COSMOS-R010.6`.
+- **SC-004**: Planet terrain renders continuously from orbit to surface with no seams. Rows: `CITY-COSMOS-R007.1`–`CITY-COSMOS-R007.7`, `CITY-COSMOS-R011.2`.
+- **SC-005**: Every planet report names its zone, class, score and limiting terms, and the same seed always gives the same system. Rows: `CITY-COSMOS-R005.1`–`CITY-COSMOS-R005.8`, `CITY-COSMOS-R004.8`.
+- **SC-006**: One served browser run proves the seeded route from galaxy to surface and back. Rows: `CITY-COSMOS-R012.1`–`CITY-COSMOS-R012.2`.
 
 ## Assumptions
 
-- Galaxy scale is relative to city scale — the galaxy is viewed from orbital distance, not astronomical.
 - World state preserves astronomical distances. The atlas may magnify markers or display schematic views with a label. Transfers and jump travel control journey duration.
 - The ocean sphere shader covers water areas only; land areas remain terrain.
 - All generation is seeded and deterministic: same seed → same galaxy, same system, same planet, same terrain.
@@ -118,6 +130,6 @@ The current planet spec (CITY-PLANET) covers individual planets but has no galax
 
 ## Scope and interfaces
 
-**Owned:** galactic rendering (9 galaxy types, star field, nebula, black hole), stellar population (IMF spectral types, binary stars), star system generation (0–30 planets, orbital mechanics), habitable zone (goldilocks classification), ocean generation (GPU wave simulation, caustics, Fresnel, refraction), terrain generation (continents, islands, biomes), cinematic integration (5-stage zoom), planet exploration.
+**Owned:** galactic rendering (9 galaxy types, star field, nebula, black hole), stellar population (IMF spectral classes with temperature, radiation, lifespan, companions), star system generation (0–30 planets, orbits, moons, asteroid and Kuiper belts, stable system records), habitable zone (goldilocks class, habitability score, atmosphere and water assessment, report), far-field ocean generation and sphere presentation, terrain generation (continents, islands, biomes), cinematic integration (5-stage zoom), planet exploration, the lazy sector catalog and neighbour links.
 
-**Not owned:** the city simulation on a local area (CITY-WORLD), the avatar controls (CITY-AVATAR), the governance simulation (CITY-EMPIRE), the asset pack (CITY-KIT), the inter-colony communication (CITY-SOURCE).
+**Not owned:** discovery, survey and mining play (CITY-EXPLORE), interstellar travel (CITY-WARP), ship flight (CITY-MULTISCALE), near-field water (CITY-WATER), the city simulation on a local area (CITY-WORLD), the avatar controls (CITY-AVATAR), the governance simulation (CITY-EMPIRE), the asset pack (CITY-KIT), the inter-colony communication (CITY-SOURCE).

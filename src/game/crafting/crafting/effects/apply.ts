@@ -1,4 +1,4 @@
-// GAME-CRAFTING-EFFECTS-R004
+// CITY-CRAFT-R004.7
 // Apply a crafted item's effect to a player.
 
 import { type EffectId, type EffectDefinition, type ActiveEffect } from '../types.js';
@@ -8,7 +8,7 @@ import { canStack, registerActive, unregisterActive } from './stack.js';
 
 /**
  * Apply an effect to a player.
- * Implements GAME-CRAFTING-EFFECTS-R004.
+ * Implements CITY-CRAFT-R004.7.
  * @param effectId - The effect to apply.
  * @param playerId - The player receiving the effect.
  * @param now - Current timestamp in milliseconds.

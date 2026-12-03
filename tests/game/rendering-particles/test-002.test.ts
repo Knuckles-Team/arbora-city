@@ -1,11 +1,11 @@
 // GAME-RENDERING-PARTICLES test — Particle spawning
-// Test for GAME-RENDERING-PARTICLES-R002
+// Test for CITY-RENDER-R009.1
 
 import { describe, it, expect } from 'vitest';
 import { defineParticleType } from '../../../src/game/rendering/particles/define.js';
 import { ParticlePool } from '../../../src/game/rendering/particles/spawn.js';
 
-describe('GAME-RENDERING-PARTICLES-R002 — Particle spawning', () => {
+describe('CITY-RENDER-R009.1 — Particle spawning', () => {
   it('should spawn particles from a type', () => {
     const type = defineParticleType({
       id: 'spawn_test', spawnCount: 5,

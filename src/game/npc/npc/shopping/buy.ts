@@ -1,8 +1,8 @@
-// GAME-NPC-SHOPPING-R003
+// CITY-NPC-R013.8
 
 /**
  * Shop purchase by an NPC.
- * GAME-NPC-SHOPPING-R003
+ * CITY-NPC-R013.8
  */
 
 import type { NpcId } from '../base-types.js';
@@ -19,7 +19,7 @@ export interface PurchaseResult {
 
 /**
  * Have an NPC buy an item from a shop.
- * GAME-NPC-SHOPPING-R003
+ * CITY-NPC-R013.8
  */
 export function buyItem(
   npcId: NpcId,

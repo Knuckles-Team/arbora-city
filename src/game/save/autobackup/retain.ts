@@ -1,4 +1,4 @@
-// spec: GAME-SAVE-AUTOBACKUP-R003
+// spec: CITY-RUNTIME-R004.3
 import type { SaveSlotId } from '../../persistence/types.js';
 import { countBackups, getAutoBackups } from './create.js';
 import { getMaxBackups } from './schedule.js';

@@ -1,8 +1,8 @@
-// GAME-NPC-ESCORT-R005
+// CITY-NPC-R010.10
 
 /**
  * Cancel escort tasks.
- * GAME-NPC-ESCORT-R005
+ * CITY-NPC-R010.10
  */
 
 import type { NpcId } from '../base-types.js';
@@ -18,7 +18,7 @@ export interface CancelResult {
 
 /**
  * Cancel the escort task.
- * GAME-NPC-ESCORT-R005
+ * CITY-NPC-R010.10
  */
 export function cancelEscort(
   escortId: string,

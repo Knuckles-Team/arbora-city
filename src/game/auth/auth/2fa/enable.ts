@@ -1,7 +1,3 @@
-// spec: GAME-AUTH-2FA-R001
-// <GAME-AUTH-2FA-R001-001>
-// <GAME-AUTH-2FA-R001-002>
-// <GAME-AUTH-2FA-R001-003>
 
 import type { PlayerId, DeviceId, IpAddress, UserAgent } from '../types.js';
 import { generateRecoveryCodes } from './recovery.js';

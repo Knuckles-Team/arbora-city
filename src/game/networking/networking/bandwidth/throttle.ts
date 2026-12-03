@@ -1,4 +1,4 @@
-// GAME-NETWORKING-BANDWIDTH-R004 — Bandwidth throttling
+// CITY-ONLINE-R002.3 — Bandwidth throttling
 // Throttle outgoing bandwidth to stay within limits.
 
 /**

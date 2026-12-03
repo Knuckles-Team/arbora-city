@@ -1,5 +1,5 @@
-// GAME-ITEMS-AMMO-R003 — Ammo consumption on fire
-// spec: GAME-ITEMS-AMMO-R003
+// CITY-CRAFT-R005.8 — Ammo consumption on fire
+// spec: CITY-CRAFT-R005.8
 
 import { type InventoryItem } from './types.js';
 

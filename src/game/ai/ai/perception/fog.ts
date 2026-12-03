@@ -1,4 +1,4 @@
-// GAME-AI-PERCEPTION-R005
+// CITY-NPC-R003.5
 // Fog of war for AI: apply fog of war to AI perception
 
 export interface FogOfWarArea {

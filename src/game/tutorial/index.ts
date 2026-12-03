@@ -1,5 +1,5 @@
 // GAME-TUTORIAL-CORE — All tutorial subsystems public API
-// GAME-TUTORIAL-CORE-R001
+// CITY-PROGRESSION-R006.1
 
 export * from './core';
 export * from './flow';

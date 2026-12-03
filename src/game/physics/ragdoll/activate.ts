@@ -1,4 +1,4 @@
-// GAME-PHYSICS-RAGDOLL-R001 — Activate ragdoll physics on a character
+// CITY-AVATAR-R024 — Activate ragdoll physics on a character
 
 import type { PhysicsBody } from '../../types/physics.js';
 

@@ -4,7 +4,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 ## Summary
 
-Chunked streaming with batched and instanced meshes keeps draw calls flat. Baked AO and cascaded shadows replace screen-space passes. Each pass has a budget, timed on the GPU. An 8 km seeded island streams through a worker queue, with impostors and terrain rings beyond the load radius. CI measures counts in software rendering and pass times on a GPU runner.
+Chunked streaming with batched and instanced meshes keeps draw calls flat. Baked AO and cascaded shadows replace screen-space passes. Each pass has a budget, timed on the GPU. An 8 km seeded island streams through a worker queue, with impostors and terrain rings beyond the load radius. CI measures counts in software rendering and pass times on a GPU runner. A telemetry ring and a one-second sampler feed the HUD and one exportable report.
 
 ## Technical Context
 
@@ -27,7 +27,7 @@ Chunked streaming with batched and instanced meshes keeps draw calls flat. Baked
 - R-V Budgets are gates: pass. Each budget names its test.
 - R-VI Every lifecycle is an explicit machine: pass. Each lifecycle row names its machine, edges and edge test.
 - R-VII Original identity: pass. Every asset comes from a kit script in this repository.
-- R-VIII No combat: pass. No row adds an action.
+- R-VIII Combat is play, never signal: pass. No row adds an action.
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
 - R-X Demo is never a fallback: pass. No row changes the source.
 - R-XI The simulation is deterministic: pass. Terrain is a pure function of seed and chunk.
@@ -53,6 +53,9 @@ src/engine/core/debug.ts             (new)
 src/engine/core/terrain.ts           (new)
 src/engine/core/genQueue.ts          (new)
 e2e/perf.browser.ts, e2e/cameras.json (new)
+src/engine/perf/telemetry.ts     (new)
+src/engine/perf/activity.ts      (new)
+src/engine/perf/report.ts        (new)
 ```
 
 ## Phase 0: Research
@@ -71,7 +74,7 @@ No unknowns. `BatchedMesh`, cascaded shadow nodes and timestamp queries ship in 
 
 ## Phase 2: Task approach
 
-Batching and instancing first, then chunks, LOD, worker, tiers, HUD, leaks, then the CI budgets. Then island terrain and the queue, pass timing and shadows, memory budgets, impostors and rings, then debug tooling.
+Batching and instancing first, then chunks, LOD, worker, tiers, HUD, leaks, then the CI budgets. Then island terrain and the queue, pass timing and shadows, memory budgets, impostors and rings, then debug tooling. Telemetry follows the HUD: the frame ring first, then the slow sampler, the activity log and the report.
 
 ## Complexity Tracking
 

@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { createWallet } from '../create.js';
 import { earnMoney } from '../earn.js';
 
-describe('GAME-ECONOMY-CURRENCY-R007', () => {
+describe('CITY-WORLD-R120.2', () => {
   it('should add money from mission completion', () => {
     createWallet('player-060', 100);
     const wallet = earnMoney('player-060', 250, 'mission-complete');

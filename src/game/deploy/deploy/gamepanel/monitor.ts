@@ -1,4 +1,3 @@
-// GAME-DEPLOY-PANEL-R005 — Real-time monitoring
 
 export interface RealTimeMetric {
   cpu: number;

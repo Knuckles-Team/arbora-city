@@ -1,8 +1,8 @@
-// GAME-NPC-MEMORY-R004
+// CITY-NPC-R006.2
 
 /**
  * Associate related memories.
- * GAME-NPC-MEMORY-R004
+ * CITY-NPC-R006.2
  */
 
 import type { NpcId, MemoryEntry } from '../base-types.js';
@@ -18,7 +18,7 @@ const associations = new Map<NpcId, MemoryAssociation[]>();
 
 /**
  * Associate related memories.
- * GAME-NPC-MEMORY-R004
+ * CITY-NPC-R006.2
  */
 export function associateMemories(
   npcId: NpcId,

@@ -1,9 +1,9 @@
-// Test for GAME-HUD-MINIMAP-ENTITIES-R002: Show NPCs on minimap
-// GAME-HUD-MINIMAP-ENTITIES-R002
+// Test for CITY-HUD-R015.2: Show NPCs on minimap
+// CITY-HUD-R015.2
 
 import { showNpcsOnMinimap } from '../../../src/game/hud/minimap/entities/npcs';
 
-describe('GAME-HUD-MINIMAP-ENTITIES-R002: Show NPCs on minimap', () => {
+describe('CITY-HUD-R015.2: Show NPCs on minimap', () => {
   it('creates NPC entities', () => {
     const entities: any[] = [];
     const npcs = [{ id: 'npc-1', position: { x: 10, y: 10 } }];

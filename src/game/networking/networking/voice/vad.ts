@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-VOICE-R008>
+// <CITY-ONLINE-R005.1>
 
 /**
  * Voice Activity Detection (VAD) — detects when a player is speaking

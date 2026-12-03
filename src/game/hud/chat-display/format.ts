@@ -1,5 +1,5 @@
 // Format chat messages differently by source
-// GAME-HUD-CHAT-DISPLAY-R002
+// CITY-HUD-R021
 
 import { type ChatMessage, type ChatSource } from '../types';
 

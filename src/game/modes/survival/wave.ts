@@ -1,4 +1,4 @@
-// GAME-MODES-SURVIVAL-R002 — Spawn enemies for a wave
+// CITY-ONLINE-R007.8 — Spawn enemies for a wave
 
 import { type WorldPosition } from '../../types/mode';
 
@@ -15,7 +15,7 @@ const currentWaveEnemies: SurvivalEnemy[] = [];
 
 /**
  * Spawn a wave of enemies.
- * GAME-MODES-SURVIVAL-R002
+ * CITY-ONLINE-R007.8
  */
 export function spawnWave(waveNumber: number, baseCount: number, difficulty: number): SurvivalEnemy[] {
   currentWaveEnemies.length = 0;

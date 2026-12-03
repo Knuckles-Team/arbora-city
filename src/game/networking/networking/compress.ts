@@ -1,5 +1,5 @@
-// <GAME-NETWORKING-R009>
-// <GAME-NETWORKING-BANDWIDTH-R002>
+// <CITY-ONLINE-R002.3>
+// <CITY-ONLINE-R002.3>
 
 /**
  * Simple run-length encoding (RLE) compression for game messages.

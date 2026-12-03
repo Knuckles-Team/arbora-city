@@ -1,10 +1,10 @@
-// Test for GAME-HUD-OBJECTIVES-R003: Show objective icon
-// GAME-HUD-OBJECTIVES-R003
+// Test for CITY-HUD-R017: Show objective icon
+// CITY-HUD-R017
 
 import { renderObjectiveIcon, getObjectiveIconColor, ObjectiveTypeIcons } from '../../../src/game/hud/objectives/icon';
 import { type Objective } from '../../../src/game/hud/types';
 
-describe('GAME-HUD-OBJECTIVES-R003: Show objective icon', () => {
+describe('CITY-HUD-R017: Show objective icon', () => {
   it('returns correct icon for combat type', () => {
     const objective: Objective = {
       id: '1',

@@ -1,4 +1,4 @@
-// GAME-NETWORKING-BANDWIDTH-R001 — Delta encoding
+// CITY-ONLINE-R002.3 — Delta encoding
 // Encode only the differences between consecutive state snapshots.
 
 /**

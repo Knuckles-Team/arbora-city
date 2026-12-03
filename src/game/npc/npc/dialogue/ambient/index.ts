@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-AMBIENT-R001
+// CITY-NPC-R009.1
 
 /**
  * Public API for ambient dialogue.
- * GAME-NPC-DIALOGUE-AMBIENT-R001
+ * CITY-NPC-R009.1
  */
 
 export * from './define.js';

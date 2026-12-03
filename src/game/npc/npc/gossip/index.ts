@@ -1,8 +1,8 @@
-// GAME-NPC-GOSSIPS-R001
+// CITY-NPC-R006.4
 
 /**
  * Public API for the NPC gossip subsystem.
- * GAME-NPC-GOSSIPS-R001
+ * CITY-NPC-R006.4
  */
 
 export * from './generate.js';

@@ -1,8 +1,8 @@
-// GAME-NPC-INVENTORY-R002
+// CITY-NPC-R017.6
 
 /**
  * Dropping items from NPCs.
- * GAME-NPC-INVENTORY-R002
+ * CITY-NPC-R017.6
  */
 
 import type { NpcId, Vec3 } from '../base-types.js';
@@ -20,7 +20,7 @@ const droppedItems: DroppedItem[] = [];
 
 /**
  * Drop items from an NPC.
- * GAME-NPC-INVENTORY-R002
+ * CITY-NPC-R017.6
  */
 export function dropItem(
   npcId: NpcId,

@@ -1,4 +1,4 @@
-// spec: GAME-PERSISTENCE-R008
+// spec: CITY-RUNTIME-R004.2
 /**
  * Validate the integrity of save data by checking its checksum.
  * @param data - The data to validate.

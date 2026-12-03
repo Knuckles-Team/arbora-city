@@ -1,9 +1,9 @@
-// Test for GAME-HUD-MINIMAP-OBJECTIVES-R004: Remove waypoint
-// GAME-HUD-MINIMAP-OBJECTIVES-R004
+// Test for CITY-HUD-R015.3: Remove waypoint
+// CITY-HUD-R015.3
 
 import { removeWaypoint, clearWaypoints, hasWaypoint, getActiveWaypointId } from '../../../src/game/hud/minimap/objectives/remove';
 
-describe('GAME-HUD-MINIMAP-OBJECTIVES-R004: Remove waypoint', () => {
+describe('CITY-HUD-R015.3: Remove waypoint', () => {
   it('removes a waypoint', () => {
     const entities: any[] = [
       { id: 'wp-1', type: 'objective' },

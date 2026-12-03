@@ -1,5 +1,5 @@
-// GAME-ITEMS-UNSTACK-R002 — Show confirmation for a stack split
-// spec: GAME-ITEMS-UNSTACK-R002
+// CITY-CRAFT-R005.2 — Show confirmation for a stack split
+// spec: CITY-CRAFT-R005.2
 
 import { type InventoryItem } from '../types.js';
 

@@ -1,4 +1,4 @@
-// spec: GAME-PERSISTENCE-R001
+// spec: CITY-RUNTIME-R004.1
 import type { PlayerState, SaveResult } from '../persistence/types.js';
 import { CURRENT_SCHEMA_VERSION } from '../persistence/types.js';
 

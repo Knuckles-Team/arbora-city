@@ -1,4 +1,4 @@
-// <GAME-UI-SETTINGS-MENU-R003>
+// <CITY-HUD-R023>
 // Save settings to player preferences
 
 export interface Preferences {

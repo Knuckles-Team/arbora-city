@@ -1,4 +1,4 @@
-// GAME-CAMERA-R003 — Field of view adjustment
+// CITY-AVATAR-R015 — Field of view adjustment
 
 /** Internal FOV state. */
 interface FovState {

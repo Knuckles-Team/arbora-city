@@ -1,10 +1,10 @@
-// GAME-TUTORIAL-CORE-R006 — Track which tutorial step the player is on
+// CITY-PROGRESSION-R006.5 — Track which tutorial step the player is on
 
 import { getTutorialState } from './start';
 
 /**
  * Track tutorial progress.
- * GAME-TUTORIAL-CORE-R006
+ * CITY-PROGRESSION-R006.5
  */
 export function getProgress(): { current: number; total: number; percentage: number; stepId: string } {
   const state = getTutorialState();

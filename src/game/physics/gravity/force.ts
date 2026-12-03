@@ -1,4 +1,4 @@
-// GAME-PHYSICS-GRAVITY-R008 — Apply an external force to a physics body
+// CITY-AVATAR-R023 — Apply an external force to a physics body
 
 import type { PhysicsBody, Vector3 } from '../../types/physics.js';
 

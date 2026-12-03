@@ -1,9 +1,9 @@
-// GAME-HAZARDS-FIRE-R001 — Fire placement at a location
-// GAME-HAZARDS-FIRE-R002 — Fire spread to adjacent flammable objects
-// GAME-HAZARDS-FIRE-R003 — Fire damage to entities near fire
-// GAME-HAZARDS-FIRE-R004 — Burn and destroy flammable objects
-// GAME-HAZARDS-FIRE-R005 — Extinguish a fire
-// GAME-HAZARDS-FIRE-R006 — Fire visual effect rendering
+// CITY-COMBAT-R026.1 — Fire placement at a location
+// CITY-COMBAT-R026.2 — Fire spread to adjacent flammable objects
+// CITY-COMBAT-R026.3 — Fire damage to entities near fire
+// CITY-COMBAT-R026.4 — Burn and destroy flammable objects
+// CITY-COMBAT-R026.5 — Extinguish a fire
+// CITY-COMBAT-R026.6 — Fire visual effect rendering
 
 /** Fire state. */
 export const FireState = {

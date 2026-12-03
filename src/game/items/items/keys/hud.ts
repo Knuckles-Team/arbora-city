@@ -1,5 +1,5 @@
-// GAME-ITEMS-KEYS-R006 — Display key on HUD
-// spec: GAME-ITEMS-KEYS-R006
+// CITY-CRAFT-R005.10 — Display key on HUD
+// spec: CITY-CRAFT-R005.10
 
 export interface KeyHudDisplay {
   keyId: string;

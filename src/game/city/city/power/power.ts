@@ -1,9 +1,9 @@
-// GAME-CITY-POWER-R001 — Power generation for the city grid
-// GAME-CITY-POWER-R002 — Power distribution to city blocks
-// GAME-CITY-POWER-R003 — Power blackout trigger
-// GAME-CITY-POWER-R004 — Power restoration after blackout
-// GAME-CITY-POWER-R005 — Darken areas during power outage
-// GAME-CITY-POWER-R006 — Blackout caused by specific events
+// CITY-WORLD-R119.1 — Power generation for the city grid
+// CITY-WORLD-R119.2 — Power distribution to city blocks
+// CITY-WORLD-R119.3 — Power blackout trigger
+// CITY-WORLD-R119.4 — Power restoration after blackout
+// CITY-WORLD-R119.2 — Darken areas during power outage
+// CITY-WORLD-R119.5 — Blackout caused by specific events
 
 /** Power grid state. */
 export const PowerState = {

@@ -1,4 +1,4 @@
-// GAME-AUDIO-PAUSE-R001 — Pause all audio output
+// CITY-AUDIO-R007 — Pause all audio output
 
 import { getAudioContext } from '../init.js';
 

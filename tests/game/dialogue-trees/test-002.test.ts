@@ -1,11 +1,11 @@
-// GAME-DIALOGUE-TREES-R002 — Test: Start dialogue
+// CITY-NPC-R008.2 — Test: Start dialogue
 // T-1002: Dialogue started
 
 import { describe, it, expect } from 'vitest';
 import { createDialogueTree, addDialogueNode } from '../../../src/game/dialogue/dialogue/define.js';
 import { startDialogue, getActiveDialogueInstance, isDialogueEnded, endDialogue } from '../../../src/game/dialogue/dialogue/start.js';
 
-describe('GAME-DIALOGUE-TREES-R002 — Start dialogue', () => {
+describe('CITY-NPC-R008.2 — Start dialogue', () => {
   it('should start a dialogue at the root node', () => {
     const tree = createDialogueTree('tree-1', 'Test', 'node-1');
     addDialogueNode(tree, { id: 'node-1', text: 'Start', speaker: 'NPC' });

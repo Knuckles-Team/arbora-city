@@ -1,7 +1,7 @@
-// spec: GAME-VEHICLE-DOORS-R001
-// spec: GAME-VEHICLE-DOORS-R002
-// spec: GAME-VEHICLE-DOORS-R003
-// spec: GAME-VEHICLE-DOORS-R004
+// spec: CITY-DRIVING-R012.1
+// spec: CITY-DRIVING-R012.1
+// spec: CITY-DRIVING-R012.1
+// spec: CITY-DRIVING-R012.2
 // Vehicle doors system — open, close, state, collision.
 
 import type { DoorState as DoorStateInterface, InteractionResult } from './interfaces.js';

@@ -1,8 +1,8 @@
-// GAME-NPC-ESCORT-R001
+// CITY-NPC-R010.6
 
 /**
  * Escort task assignment.
- * GAME-NPC-ESCORT-R001
+ * CITY-NPC-R010.6
  */
 
 import type { NpcId } from '../base-types.js';
@@ -22,7 +22,7 @@ let escortIdCounter = 0;
 
 /**
  * Assign an NPC to escort the player.
- * GAME-NPC-ESCORT-R001
+ * CITY-NPC-R010.6
  */
 export function assignEscortTask(
   escortNpcId: NpcId,

@@ -1,4 +1,4 @@
-// GAME-PHYSICS-WATER-R002 — Apply water drag to a moving object
+// CITY-WATER-R008.2 — Apply water drag to a moving object
 
 import type { PhysicsBody } from '../../types/physics.js';
 

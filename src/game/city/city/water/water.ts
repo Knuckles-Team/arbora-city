@@ -1,8 +1,8 @@
-// GAME-CITY-WATER-SYSTEM-R001 — River generation across the tile map
-// GAME-CITY-WATER-SYSTEM-R002 — Lake placement on the tile map
-// GAME-CITY-WATER-SYSTEM-R003 — Water flow simulation in rivers
-// GAME-CITY-WATER-SYSTEM-R004 — Boat navigation on water bodies
-// GAME-CITY-WATER-SYSTEM-R005 — Water surface rendering
+// CITY-WORLD-R119.8 — River generation across the tile map
+// CITY-WORLD-R119.8 — Lake placement on the tile map
+// CITY-WORLD-R119.9 — Water flow simulation in rivers
+// CITY-WORLD-R119.10 — Boat navigation on water bodies
+// CITY-WORLD-R119.11 — Water surface rendering
 
 /** Water body type. */
 export const WaterBodyType = {

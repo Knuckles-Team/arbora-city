@@ -1,4 +1,4 @@
-// GAME-MISSIONS-R004 — Complete a mission when all objectives are satisfied
+// CITY-PROGRESSION-R001.1 — Complete a mission when all objectives are satisfied
 
 import { getMission } from './create';
 import { getAcceptedRecord } from './accept';
@@ -14,7 +14,7 @@ const completions: Map<string, MissionCompletion> = new Map();
 
 /**
  * Complete a mission.
- * GAME-MISSIONS-R004
+ * CITY-PROGRESSION-R001.1
  */
 export function completeMission(playerId: string): boolean | MissionCompletion {
   const accepted = getAcceptedRecord(playerId);

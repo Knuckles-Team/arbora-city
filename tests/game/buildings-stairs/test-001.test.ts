@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-STAIRS-R001: Generate building stairs
-// GAME-BUILDINGS-STAIRS-R001
+// Test for CITY-INTERIORS-R005.2: Generate building stairs
+// CITY-INTERIORS-R005.2
 
 import { generateStaircase, getBuildingStaircases } from '../../../src/game/buildings/stairs/generate';
 
-describe('GAME-BUILDINGS-STAIRS-R001: Generate building stairs', () => {
+describe('CITY-INTERIORS-R005.2: Generate building stairs', () => {
   it('generates stairs between floors', () => {
     const stairs = generateStaircase('building-1', 0, 1, {
       buildingId: 'building-1',

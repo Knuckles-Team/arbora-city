@@ -1,4 +1,4 @@
-// GAME-SETTINGS-VIDEO-R001..R008 — Public API for video settings module
+// CITY-HUD-R024..R008 — Public API for video settings module
 
 export { QualityPreset, type QualitySettings, setQuality, setQualityOverride, getQuality, onQualityChange } from './quality.js';
 export { type Resolution, PRESET_RESOLUTIONS, setResolution, setPresetResolution, setScaling, getResolution, getScaling, onResolutionChange } from './resolution.js';

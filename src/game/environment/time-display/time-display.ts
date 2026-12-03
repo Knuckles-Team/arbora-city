@@ -1,6 +1,6 @@
-// GAME-ENVIRONMENT-TIME-DISPLAY-R001 — Clock display on HUD
-// GAME-ENVIRONMENT-TIME-DISPLAY-R002 — 12/24 hour clock format
-// GAME-ENVIRONMENT-TIME-DISPLAY-R003 — Clock placement on minimap
+// CITY-RUNTIME-R005.5 — Clock display on HUD
+// CITY-RUNTIME-R005.5 — 12/24 hour clock format
+// CITY-RUNTIME-R005.5 — Clock placement on minimap
 
 /** Clock format. */
 export const ClockFormat = {

@@ -1,7 +1,7 @@
-// <GAME-NETWORKING-R001> — Core networking types
-// <GAME-NETWORKING-R002> — Message types
-// <GAME-NETWORKING-R003> — Message types
-// <GAME-NETWORKING-R004> — Message types
+// <CITY-ONLINE-R002.4> — Core networking types
+// <CITY-ONLINE-R002.1> — Message types
+// <CITY-ONLINE-R002.1> — Message types
+// <CITY-ONLINE-R002.2> — Message types
 
 /** Message types supported by the game networking layer. */
 export const MessageType = {

@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { createWallet, getWallet } from '../create.js';
 
-describe('GAME-ECONOMY-CURRENCY-R001', () => {
+describe('CITY-WORLD-R120.1', () => {
   it('should create a wallet with initial balance', () => {
     const wallet = createWallet('player-001', 100);
     expect(wallet).toBeDefined();

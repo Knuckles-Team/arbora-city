@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-TREES-R007
+// CITY-NPC-R008.7
 // Check if dialogue choices are available based on conditions.
 
 import type { DialogueCondition } from './define.js';

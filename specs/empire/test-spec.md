@@ -1,93 +1,78 @@
-# CITY-EMPIRE — Test Specification
+# CITY-EMPIRE — Test specification
 
-Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
+Governing spec: [spec.md](spec.md).
 
-## Unit Tests
+| Test ID | Requirement | Level | Setup and input | Expected observation | Evidence |
+|---|---|---|---|---|---|
+| T-001 | `CITY-EMPIRE-R001` | Browser | The fixtures of the child rows. (planned) | / `tests/engine/empire/governance.test.ts::models`: the rollup holds when every child row holds. |  |
+| T-002 | `CITY-EMPIRE-R001.1` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/governance.test.ts::model_data`: Democracy has citizenParticipation 0.8, Autocracy has 0.3, Technocracy has 0.5; all have correct policy options. |  |
+| T-003 | `CITY-EMPIRE-R001.2` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/governance.test.ts::selection_change`: selecting a model applies its policy options; changing from Democracy to Autocracy triggers a `governance_change` event and reduces satisfaction. |  |
+| T-004 | `CITY-EMPIRE-R001.3` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/governance.test.ts::visual_identity`: Democracy has +20% green space; Autocracy has +15% fortified structures; Technocracy has +25% advanced infrastructure. |  |
+| T-005 | `CITY-EMPIRE-R001.4` | Browser | The fixture named by the test, seeded at 42. (planned) | `e2e/empire/browser.ts::governance_responsive`: governance model selection and policy application update HUD within one frame; 60+ fps with governance simulation running. |  |
+| T-006 | `CITY-EMPIRE-R002` | Browser | The fixtures of the child rows. (planned) | / `tests/engine/empire/satisfaction.test.ts::satisfaction`: the rollup holds when every child row holds. |  |
+| T-007 | `CITY-EMPIRE-R002.1` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/satisfaction.test.ts::categories`: all 8 categories calculate correctly; overall is weighted average; housing depends on infrastructure; food depends on supply. |  |
+| T-008 | `CITY-EMPIRE-R002.2` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/satisfaction.test.ts::policy_effects`: zoning increases housing by 5; taxation decreases freedom by 3; security increases safety by 8 but decreases freedom by 5. |  |
+| T-009 | `CITY-EMPIRE-R002.3` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/satisfaction.test.ts::trends`: satisfaction history tracks daily scores; trend line shows +/– from previous period; report UI displays trends. |  |
+| T-010 | `CITY-EMPIRE-R002.4` | Browser | The fixture named by the test, seeded at 42. (planned) | `e2e/empire/browser.ts::satisfaction_responsive`: policy application updates satisfaction within one frame; satisfaction report shows trends; 60+ fps. |  |
+| T-011 | `CITY-EMPIRE-R003` | Browser | The fixtures of the child rows. (planned) | / `tests/engine/empire/policies.test.ts::policies`: the rollup holds when every child row holds. |  |
+| T-012 | `CITY-EMPIRE-R003.1` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/policies.test.ts::policy_types`: zoning has 5 categories; taxation has 4; infrastructure has 5; diplomacy has 4; terraforming has 3. |  |
+| T-013 | `CITY-EMPIRE-R003.2` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/policies.test.ts::preview`: policy preview shows satisfaction effects, cost, and timeline; preview is based on current conditions. |  |
+| T-014 | `CITY-EMPIRE-R003.3` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/policies.test.ts::history`: policy history records all actions with effects; history UI displays timeline of policies; past decisions show outcomes. |  |
+| T-015 | `CITY-EMPIRE-R003.4` | Browser | The fixture named by the test, seeded at 42. (planned) | `e2e/empire/browser.ts::policies_responsive`: policy preview, application, and history update within one frame; 60+ fps. |  |
+| T-016 | `CITY-EMPIRE-R004` | Browser | The fixtures of the child rows. (planned) | / `tests/engine/empire/diplomacy.test.ts::diplomacy`: the rollup holds when every child row holds. |  |
+| T-017 | `CITY-EMPIRE-R004.1` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/diplomacy.test.ts::panel`: diplomacy panel shows governance, economy, satisfaction, trade goods for target colony. |  |
+| T-018 | `CITY-EMPIRE-R004.2` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/trade.test.ts::routes`: trade route established between colonies; goods flow between them; route has capacity and travel time. |  |
+| T-019 | `CITY-EMPIRE-R004.3` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/relations.test.ts::alliances`: alliance proposal accepted; trade bonus between allies; shared research options. |  |
+| T-020 | `CITY-EMPIRE-R004.4` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/diplomacy.test.ts::events`: diplomatic events generated; events visible in activity feed; events affect relations. |  |
+| T-021 | `CITY-EMPIRE-R004.5` | Browser | The fixture named by the test, seeded at 42. (planned) | `e2e/empire/browser.ts::diplomacy_responsive`: diplomacy panel opens and updates within one frame; trade proposals work; trade routes function; 60+ fps. |  |
+| T-022 | `CITY-EMPIRE-R005` | Browser | The fixtures of the child rows. (planned) | / `tests/engine/empire/evolution.test.ts::evolution`: the rollup holds when every child row holds. |  |
+| T-023 | `CITY-EMPIRE-R005.1` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/evolution.test.ts::independent`: AI colonies evolve independently; governance shifts based on satisfaction; infrastructure improves over time; population fluctuates. |  |
+| T-024 | `CITY-EMPIRE-R005.2` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/evolution.test.ts::crises`: natural disaster reduces infrastructure and satisfaction; economic collapse triggers protests; refugee flow from nearby crisis. |  |
+| T-025 | `CITY-EMPIRE-R005.3` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/evolution.test.ts::collapse_independence`: satisfaction zero causes collapse (citizens disperse, city ruins); subordinated colony declares independence (trade disruption, diplomatic consequences). |  |
+| T-026 | `CITY-EMPIRE-R006` | Browser | The fixtures of the child rows. (planned) | / `tests/engine/empire/identity.test.ts::identity`: the rollup holds when every child row holds. |  |
+| T-027 | `CITY-EMPIRE-R006.1` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/identity.test.ts::record`: all fields present; serialization round-trips correctly. |  |
+| T-028 | `CITY-EMPIRE-R006.2` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/engine/empire/identity.test.ts::visualization`: Democracy has green spaces; Autocracy has fortifications; Technocracy has advanced infrastructure; visual identity visible from surface and orbital views. |  |
+| T-029 | `CITY-EMPIRE-R006.3` | Browser | The fixture named by the test, seeded at 42. (planned) | `e2e/empire/browser.ts::identity_responsive`: colony selection and visualization update within one frame; colony records persist across save/load; 60+ fps. |  |
+| T-030 | `CITY-EMPIRE-R007` | Browser | The fixtures of the child rows. (planned) | / `e2e/empire/economy.browser.ts::trader_scans_previews_and_trades`: the rollup holds when every child row holds. |  |
+| T-031 | `CITY-EMPIRE-R007.1` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/market.test.ts::price_follows_demand_over_supply_within_clamp` (planned): demand twice supply doubles the price; demand ten times supply clamps at 4 times the base. |  |
+| T-032 | `CITY-EMPIRE-R007.2` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/arbitrage.test.ts::profit_after_fee_time_and_risk` (planned): a 20% price gap with a 5% fee and 10% risk gives the stated expected profit; a gap below the fee shows a loss. |  |
+| T-033 | `CITY-EMPIRE-R007.3` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/traderoute.test.ts::discover_route_with_safety_distance_profit` (planned): a scanned route lists distance, safety and profit; an active pirate event lowers its safety. |  |
+| T-034 | `CITY-EMPIRE-R007.4` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/specialization.test.ts::role_modifiers_and_monthly_change` (planned): a trader gains 25% route profit; a second change within a month is refused. |  |
+| T-035 | `CITY-EMPIRE-R007.5` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/economyWiring.test.ts::one_day_updates_markets_and_saves` (planned): one game day moves every market once; a reload gives equal prices. |  |
+| T-036 | `CITY-EMPIRE-R007.6` | Browser | The fixture named by the test, seeded at 42. (planned) | / `e2e/empire/economy.browser.ts::trader_scans_previews_and_trades` (planned): the preview profit equals the settled profit within one credit when no event fires. |  |
+| T-037 | `CITY-EMPIRE-R008` | Browser | The fixtures of the child rows. (planned) | / `e2e/empire/events.browser.ts::raid_lowers_safety_and_reaches_feed_and_news`: the rollup holds when every child row holds. |  |
+| T-038 | `CITY-EMPIRE-R008.1` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/events.test.ts::every_edge_and_seeded_draw` (planned): 3 edges hold and the other pairs raise `IllegalEventTransition`; two draws at one seed are equal; no system exceeds the rate. |  |
+| T-039 | `CITY-EMPIRE-R008.2` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/economicEvents.test.ts::crash_and_boom_multipliers_decay` (planned): a severity 5 crash starts at 0.3 and is back to 1 at its end tick. |  |
+| T-040 | `CITY-EMPIRE-R008.3` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/pirateEvents.test.ts::route_safety_drops_and_protector_halves_loss` (planned): route safety drops by 0.3 and a protector halves the loss chance. |  |
+| T-041 | `CITY-EMPIRE-R008.4` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/hazardEvents.test.ts::flare_disables_unshielded_power_and_impact_radius` (planned): a severity 3 flare disables unshielded power for 6 hours; shielded structures take half the impact damage. |  |
+| T-042 | `CITY-EMPIRE-R008.5` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/festivals.test.ts::festival_effects_and_cost` (planned): entertainment rises by 10 for the festival days and returns after; the budget is charged once. |  |
+| T-043 | `CITY-EMPIRE-R008.6` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/eventWiring.test.ts::each_kind_applies_once_and_logs` (planned): one active event of each kind applies once per tick and writes one feed entry. |  |
+| T-044 | `CITY-EMPIRE-R008.7` | Browser | The fixture named by the test, seeded at 42. (planned) | / `e2e/empire/events.browser.ts::raid_lowers_safety_and_reaches_feed_and_news` (planned): route safety drops, the feed shows the raid and the news shows a headline. |  |
+| T-045 | `CITY-EMPIRE-R009` | Browser | The fixtures of the child rows. (planned) | / `e2e/empire/mega.browser.ts::habitat_built_in_stages_survives_hazard`: the rollup holds when every child row holds. |  |
+| T-046 | `CITY-EMPIRE-R009.1` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/mega.test.ts::every_edge_staged_build_maintenance_and_damage` (planned): the legal edges hold and the other pairs raise `IllegalMegaTransition`; ten stages complete a build; unpaid maintenance lowers integrity by 1 per day. |  |
+| T-047 | `CITY-EMPIRE-R009.2` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/habitat.test.ts::four_loops_balance_or_ration` (planned): balanced loops report self-sustaining; one failed loop reports rationing; the colony population includes the habitat. |  |
+| T-048 | `CITY-EMPIRE-R009.3` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/dysonRing.test.ts::output_scales_with_built_fraction_and_integrity` (planned): a ring 50% built at integrity 80 yields 0.4 of the full output. |  |
+| T-049 | `CITY-EMPIRE-R009.4` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/orbitalElevator.test.ts::lift_cost_and_capacity_follow_integrity` (planned): a lift costs 1% of the rocket cost per tonne; capacity falls with integrity. |  |
+| T-050 | `CITY-EMPIRE-R009.5` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/shipyard.test.ts::build_needs_berth_and_repair_costs_damaged_fraction` (planned): with no free berth the order is refused; a ship at 40% damage costs 40% of its build cost to repair. |  |
+| T-051 | `CITY-EMPIRE-R009.6` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/megaWiring.test.ts::one_day_maintains_and_damages` (planned): one game day charges maintenance once and applies a hazard's damage once. |  |
+| T-052 | `CITY-EMPIRE-R009.7` | Browser | The fixture named by the test, seeded at 42. (planned) | / `e2e/empire/mega.browser.ts::habitat_built_in_stages_survives_hazard` (planned): the habitat reaches `Operational`, its loops balance and a hazard lowers integrity by the stated amount. |  |
+| T-053 | `CITY-EMPIRE-R010` | Browser | The fixtures of the child rows. (planned) | / `e2e/empire/news.browser.ts::three_headlines_reach_the_hud`: the rollup holds when every child row holds. |  |
+| T-054 | `CITY-EMPIRE-R010.1` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/news.test.ts::one_item_per_event_with_trust_label` (planned): one event gives one item; a rumour carries its label and a fact replaces it. |  |
+| T-055 | `CITY-EMPIRE-R010.2` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/celebrity.test.ts::notoriety_rises_decays_and_reports` (planned): notoriety decays 2% per day and a score above 50 produces a news item. |  |
+| T-056 | `CITY-EMPIRE-R010.3` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/politics.test.ts::election_cycle_and_scandal_effect` (planned): a Democracy holds an election every 90 days; a scandal lowers satisfaction by at most 8. |  |
+| T-057 | `CITY-EMPIRE-R010.4` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/sportsNews.test.ts::race_result_becomes_news_and_prize` (planned): a finished race gives one news item with its winner and pays the prize once. |  |
+| T-058 | `CITY-EMPIRE-R010.5` | Unit | The fixture named by the test, seeded at 42. (planned) | / `tests/engine/empire/newsWiring.test.ts::each_source_reports_once` (planned): each of the four sources produces one item per occurrence. |  |
+| T-059 | `CITY-EMPIRE-R010.6` | Browser | The fixture named by the test, seeded at 42. (planned) | / `e2e/empire/news.browser.ts::three_headlines_reach_the_hud` (planned): the HUD feed lists three headlines in tick order within one frame of each event. |  |
 
-### `tests/engine/empire/governance.test.ts`
-- `GovernanceModel` has all fields: id, name, description, policyOptions, citizenParticipation, satisfactionWeight, visualEffects
-- Democracy has citizenParticipation 0.8, 4 policy options (zoning, taxation, infrastructure, education)
-- Autocracy has citizenParticipation 0.3, 4 policy options (taxation, infrastructure, security, propaganda)
-- Technocracy has citizenParticipation 0.5, 4 policy options (research, infrastructure, automation, education)
-- Council has citizenParticipation 0.6, 4 policy options (zoning, taxation, diplomacy, welfare)
-- Selecting a model applies its policy options
-- Changing from Democracy to Autocracy triggers `governance_change` event
-- Democracy has +20% green space visual modifier; Autocracy has +15% fortified structures; Technocracy has +25% advanced infrastructure
+## Negative and boundary cases
 
-### `tests/engine/empire/satisfaction.test.ts`
-- 8 categories: housing, food, health, education, work, entertainment, safety, freedom
-- Each category 0–100
-- Overall is weighted average of categories
-- Zoning increases housing by 5
-- Taxation decreases freedom by 3
-- Security increases safety by 8 but decreases freedom by 5
-- Satisfaction history tracks daily scores
-- Trend line shows +/- from previous period
+- A governance change inside the instability window raises one political event and does not stack.
+- A policy that the model does not offer is refused with its reason.
+- An event pair outside the legal edges raises `IllegalEventTransition`; a megastructure pair outside them raises `IllegalMegaTransition`.
+- A market price never leaves 0.25 to 4 times its base.
+- A rumour in the news carries its label until a fact replaces it.
+- A colony at satisfaction zero collapses once and stays a ruin.
 
-### `tests/engine/empire/policies.test.ts`
-- Policy types: zoning (5 categories), taxation (4), infrastructure (5), diplomacy (4), terraforming (3)
-- Policy preview shows satisfaction effects, cost, and timeline
-- Policy history records all actions with effects and outcomes
+## Quality and release proof
 
-### `tests/engine/empire/diplomacy.test.ts`
-- Diplomacy panel shows governance, economy, satisfaction, trade goods for target colony
-- Diplomatic events generated (trade agreements, sanctions, alliances, conflicts, missions)
-- Events visible in activity feed
-- Events affect relations
-
-### `tests/engine/empire/trade.test.ts`
-- Trade route established between colonies
-- Goods flow between colonies with capacity and travel time
-- Trade route capacity and travel time calculated correctly
-
-### `tests/engine/empire/relations.test.ts`
-- Alliance proposal accepted
-- Trade bonus between allies
-- Shared research options
-- Conflict proposal (sanctions, blockades, war)
-- Conflict affects trade and military
-
-### `tests/engine/empire/economy.test.ts`
-- Colony economy tracks resources, trade impact, production
-- Trade goods affect colony economy (raw materials → manufactured goods)
-- Resource depletion visible to all colonies on same world
-
-### `tests/engine/empire/evolution.test.ts`
-- AI colonies evolve independently (governance shifts, infrastructure, population, satisfaction)
-- Governance shifts based on satisfaction (Democracy→Autocracy if dissatisfaction high)
-- Infrastructure improves over time
-- Population fluctuates
-- Natural disaster reduces infrastructure and satisfaction
-- Economic collapse triggers protests
-- Refugee flow from nearby crisis
-- Satisfaction zero causes colony collapse (citizens disperse, city ruins)
-- Subordinated colony declares independence (trade disruption, diplomatic consequences)
-
-### `tests/engine/empire/identity.test.ts`
-- `ColonyRecord` has all fields: id, name, governance, satisfaction, satisfactionHistory, governanceHistory, population, infrastructure, diplomacy, tradeRoutes, crises, visualIdentity
-- Serialization round-trips correctly
-- Democracy has green spaces visual modifier
-- Autocracy has fortified structures visual modifier
-- Technocracy has advanced infrastructure visual modifier
-- Visual identity visible from surface and orbital views
-
-## Browser Tests
-
-### `e2e/empire.browser.ts`
-- Mount the city
-- Open governance panel → select Democracy model
-- Policy panel applies zoning policy → satisfaction updates
-- Satisfaction report shows 8 categories with scores
-- Satisfaction trend shows +/- from previous period
-- Open diplomacy panel → see other colonies' info
-- Propose trade agreement → trade route established
-- Trade route flows goods between colonies
-- Alliance formed → trade bonus between allies
-- AI colony evolves → governance shifts based on satisfaction
-- Natural disaster crisis → infrastructure and satisfaction affected
-- Colony collapses when satisfaction hits zero → citizens disperse
-- Save city → colony records persist across reload
-- Governance panel updates within one frame (60+ fps)
-- Satisfaction report shows trends within one frame
-- Diplomacy panel opens and updates within one frame
-- Colony selection and visualization update within one frame
+`pnpm test -- tests/engine/empire` covers every row. `e2e/empire/browser.ts`, `e2e/empire/economy.browser.ts`, `e2e/empire/events.browser.ts`, `e2e/empire/mega.browser.ts` and `e2e/empire/news.browser.ts` run the served proofs. The owning change adds each new file named here.

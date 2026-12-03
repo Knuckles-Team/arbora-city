@@ -1,4 +1,4 @@
-// spec: GAME-SAVE-LOAD-R005
+// spec: CITY-RUNTIME-R004.1
 import type { SaveSlotMetadata } from '../persistence/types.js';
 import { getAllSlots } from './create.js';
 

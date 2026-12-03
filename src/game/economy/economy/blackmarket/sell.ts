@@ -1,5 +1,5 @@
-// GAME-ECONOMY-BLACKMARKET-R002 — Sell restricted items at a black market
-// spec: GAME-ECONOMY-BLACKMARKET-R002
+// CITY-WORLD-R120.11 — Sell restricted items at a black market
+// spec: CITY-WORLD-R120.11
 
 import { type InventoryItem } from '../../../items/items/types.js';
 import { getShop } from './define.js';

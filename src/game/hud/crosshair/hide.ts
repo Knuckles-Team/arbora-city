@@ -1,5 +1,5 @@
 // Hide the crosshair when not aiming
-// GAME-HUD-CROSSHAIR-R004
+// CITY-HUD-R010
 
 import { type CrosshairState } from '../types';
 

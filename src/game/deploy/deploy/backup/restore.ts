@@ -1,4 +1,4 @@
-// GAME-DEPLOY-BACKUP-R004 — Restore from backup
+// CITY-ONLINE-R009.4 — Restore from backup
 
 export interface RestoreResult {
   success: boolean;

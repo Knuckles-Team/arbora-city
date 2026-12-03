@@ -1,5 +1,5 @@
-// GAME-ECONOMY-AUCTIONS-R005 — Deliver auction item to winner
-// spec: GAME-ECONOMY-AUCTIONS-R005
+// CITY-WORLD-R120.9 — Deliver auction item to winner
+// spec: CITY-WORLD-R120.9
 
 import { type Auction, type AuctionItem } from './create.js';
 

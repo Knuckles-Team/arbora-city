@@ -1,4 +1,4 @@
-// GAME-MECHANICS-CORE-R007 — Track game elapsed time
+// CITY-RUNTIME-R005.1 — Track game elapsed time
 
 import type { GameState } from './state.js';
 

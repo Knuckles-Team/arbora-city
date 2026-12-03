@@ -1,8 +1,8 @@
-// GAME-NPC-TASKS-R006
+// CITY-NPC-R012.1
 
 /**
  * Interrupt an NPC's current task.
- * GAME-NPC-TASKS-R006
+ * CITY-NPC-R012.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface InterruptResult {
 
 /**
  * Interrupt an NPC's current task.
- * GAME-NPC-TASKS-R006
+ * CITY-NPC-R012.1
  */
 export function interruptTask(
   npcId: NpcId,

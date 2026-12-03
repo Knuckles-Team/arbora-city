@@ -1,8 +1,8 @@
-// GAME-NPC-ROUTINES-R001
+// CITY-NPC-R013.1
 
 /**
  * Public API for the NPC routines subsystem.
- * GAME-NPC-ROUTINES-R001
+ * CITY-NPC-R013.1
  */
 
 export * from './define.js';

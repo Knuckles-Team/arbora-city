@@ -1,4 +1,4 @@
-// GAME-SERVERLIST-FAVORITES-R001 — Adding a server to favorites
+// CITY-ONLINE-R004.3 — Adding a server to favorites
 
 export interface FavoriteEntry {
   serverId: string;

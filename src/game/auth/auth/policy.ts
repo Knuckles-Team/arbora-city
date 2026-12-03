@@ -1,7 +1,3 @@
-// spec: GAME-AUTH-R007
-// <GAME-AUTH-R007-001>
-// <GAME-AUTH-R007-002>
-// <GAME-AUTH-R007-003>
 
 import type { PasswordPolicy } from './types.js';
 

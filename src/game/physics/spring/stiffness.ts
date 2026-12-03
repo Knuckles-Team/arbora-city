@@ -1,5 +1,5 @@
-// GAME-PHYSICS-SPRING-R002 — Spring stiffness setting and management
-// spec: GAME-PHYSICS-SPRING-R002
+// CITY-AVATAR-R025 — Spring stiffness setting and management
+// spec: CITY-AVATAR-R025
 
 import { type SpringState } from './create.js';
 

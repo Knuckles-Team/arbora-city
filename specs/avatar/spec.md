@@ -39,6 +39,33 @@ A host tool or a gamepad drives the same paths as the keyboard.
 
 1. **Given** a host dispatching `enterVehicle`, **When** it runs, **Then** the snapshot equals the keyboard path.
 
+### User Story 4 - Characters move and the camera feels right (Priority: P2)
+
+A person sees the colonist walk, run, jump, crouch, swim, aim and interact with matching animation, and a camera that widens with speed and shakes a little on impact.
+
+**Acceptance Scenarios**:
+
+1. **Given** the colonist at 3 m/s, **When** the clip blend runs, **Then** idle and walk weigh 0.5 each.
+2. **Given** a collision, **When** reduced motion is on, **Then** the camera does not shake.
+
+### User Story 5 - The body and controls respond precisely (Priority: P2)
+
+A person crouches, rolls, uses a gamepad and feels gravity, collisions and impacts behave consistently on a planet and in orbit.
+
+**Acceptance Scenarios**:
+
+1. **Given** a low ledge, **When** the person tries to stand, **Then** the stance is refused with `STANCE_BLOCKED`.
+2. **Given** a body in orbit, **When** gravity is below 0.01 m/s2, **Then** it floats and keeps its velocity.
+
+### User Story 6 - The game remembers what the person did (Priority: P3)
+
+A person opens a profile and sees distance travelled, play time, derived ratios and how much of a world they have explored.
+
+**Acceptance Scenarios**:
+
+1. **Given** 8 wins and 2 losses, **When** the profile opens, **Then** the win rate reads 0.8.
+2. **Given** a 300 m walk, **When** the coverage updates, **Then** 3 to 4 cells are marked visited.
+
 ### Edge Cases
 
 - A transition request during a tween queues.
@@ -57,6 +84,12 @@ A host tool or a gamepad drives the same paths as the keyboard.
 - **FR-006**: Camera modes cover planning, street, chase, cockpit and cinematic views. Rows: `CITY-AVATAR-R010.1`, `CITY-AVATAR-R010.2`, `CITY-AVATAR-R010.3`, `CITY-AVATAR-R010.4`, `CITY-AVATAR-R010.5`, `CITY-AVATAR-R010.6`.
 - **FR-007**: Other people's avatars and vehicles appear at a bounded rate. Rows: `CITY-AVATAR-R011.1`, `CITY-AVATAR-R011.2`, `CITY-AVATAR-R011.3`.
 - **FR-008**: Pointer lock and a full rebinding table. Rows: `CITY-AVATAR-R012`, `CITY-AVATAR-R013`.
+- **FR-009**: Character animation plays from the avatar state through one clip player, blend trees, layers and events. Rows: `CITY-AVATAR-R014`, `CITY-AVATAR-R014.1`, `CITY-AVATAR-R014.2`, `CITY-AVATAR-R014.3`, `CITY-AVATAR-R014.4`, `CITY-AVATAR-R014.5`, `CITY-AVATAR-R014.6`, `CITY-AVATAR-R014.7`, `CITY-AVATAR-R014.8`.
+- **FR-010**: Camera feel: speed-based field of view, bounded shake and clamped, smoothed look. Rows: `CITY-AVATAR-R015`, `CITY-AVATAR-R016`, `CITY-AVATAR-R017`.
+- **FR-011**: Stances, a per-frame input snapshot, gamepad devices and vibration. Rows: `CITY-AVATAR-R018`, `CITY-AVATAR-R019`, `CITY-AVATAR-R020`, `CITY-AVATAR-R021`.
+- **FR-012**: Physics layers and contacts, gravity that follows the body, ragdoll and one spring law. Rows: `CITY-AVATAR-R022`, `CITY-AVATAR-R023`, `CITY-AVATAR-R024`, `CITY-AVATAR-R025`.
+- **FR-013**: Dodge roll and health regeneration as play actions on top of stamina. Rows: `CITY-AVATAR-R026`, `CITY-AVATAR-R027`.
+- **FR-014**: A statistics ledger with derived values, summaries and exploration coverage. Rows: `CITY-AVATAR-R028`, `CITY-AVATAR-R029`, `CITY-AVATAR-R030`, `CITY-AVATAR-R031`.
 
 ## Success Criteria
 
@@ -64,6 +97,9 @@ A host tool or a gamepad drives the same paths as the keyboard.
 - **SC-002**: No camera jump above the tween bound. Rows: `CITY-AVATAR-R002`.
 - **SC-003**: The avatar never passes through a building box. Rows: `CITY-AVATAR-R009.8`.
 - **SC-004**: No camera position inside a building box. Rows: `CITY-AVATAR-R010.6`.
+- **SC-005**: No joint exceeds its limit and at most 4 ragdolls are active on a phone. Rows: `CITY-AVATAR-R024`.
+- **SC-006**: Derived statistics are computed from the counters and never saved. Rows: `CITY-AVATAR-R029`.
+- **SC-007**: Camera shake and field-of-view widening are zero with reduced motion. Rows: `CITY-AVATAR-R015`, `CITY-AVATAR-R016`.
 
 ## Assumptions
 

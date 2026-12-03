@@ -1,4 +1,4 @@
-// GAME-DEPLOY-UPDATE-R005 — Rollback a patch
+// CITY-PACKAGE-R006.3 — Rollback a patch
 
 /** Rolls back a failed patch */
 export class PatchRollback {

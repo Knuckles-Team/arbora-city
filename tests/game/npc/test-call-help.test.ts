@@ -1,13 +1,13 @@
-// GAME-NPC-CALL-HELP-R001
-// GAME-NPC-CALL-HELP-R002
-// GAME-NPC-CALL-HELP-R003
+// CITY-NPC-R004.5
+// CITY-NPC-R004.6
+// CITY-NPC-R004.7
 
 import { describe, it, expect } from 'vitest';
 import { playDistressCall, getActiveCall, getAllActiveCalls, resolveCall, addResponder } from '../../../src/game/npc/npc/call-help/play.js';
 import { targetNearbyNpcs, findClosestNpc, findAllNearby } from '../../../src/game/npc/npc/call-help/target.js';
 import { spawnReinforcements, addReinforcementSpawned, getReinforcementStatus } from '../../../src/game/npc/npc/call-help/spawn.js';
 
-describe('GAME-NPC-CALL-HELP-R001 — Distress call', () => {
+describe('CITY-NPC-R004.5 — Distress call', () => {
   it('should play a distress call', () => {
     const call = playDistressCall('npc-distress', 'Under attack!', 5, 10, 20);
     expect(call.id).toBeDefined();
@@ -35,7 +35,7 @@ describe('GAME-NPC-CALL-HELP-R001 — Distress call', () => {
   });
 });
 
-describe('GAME-NPC-CALL-HELP-R002 — Target nearby NPCs', () => {
+describe('CITY-NPC-R004.6 — Target nearby NPCs', () => {
   it('should target nearby NPCs to distress call', () => {
     const call = playDistressCall('npc-origin', 'Alert!', 5, 10, 10);
     const allNpcs = new Map<string, { x: number; y: number; z: number }>([
@@ -70,7 +70,7 @@ describe('GAME-NPC-CALL-HELP-R002 — Target nearby NPCs', () => {
   });
 });
 
-describe('GAME-NPC-CALL-HELP-R003 — Reinforcement spawn', () => {
+describe('CITY-NPC-R004.7 — Reinforcement spawn', () => {
   it('should spawn reinforcements', () => {
     const call = playDistressCall('npc-help', 'Help!', 3, 0, 0);
     const spawn = spawnReinforcements(call.id, { x: 0, y: 0, z: 0 });

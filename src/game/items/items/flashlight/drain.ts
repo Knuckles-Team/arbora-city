@@ -1,5 +1,5 @@
-// GAME-ITEMS-FLASHLIGHT-R003 — Drain flashlight battery while active
-// spec: GAME-ITEMS-FLASHLIGHT-R003
+// CITY-CRAFT-R005.9 — Drain flashlight battery while active
+// spec: CITY-CRAFT-R005.9
 
 import { type FlashlightState } from '../types.js';
 

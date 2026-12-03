@@ -1,4 +1,4 @@
-// GAME-PHYSICS-RAGDOLL-R003 — Apply forces to a ragdoll
+// CITY-AVATAR-R024 — Apply forces to a ragdoll
 
 import type { PhysicsBody, Vector3 } from '../../types/physics.js';
 

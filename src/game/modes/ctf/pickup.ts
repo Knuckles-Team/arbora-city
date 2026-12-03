@@ -1,10 +1,10 @@
-// GAME-MODES-CTF-R003 — Allow a player to pick up an enemy flag
+// CITY-ONLINE-R007.5 — Allow a player to pick up an enemy flag
 
 import { getCTFMatchState } from './start';
 
 /**
  * A player picks up the enemy flag.
- * GAME-MODES-CTF-R003
+ * CITY-ONLINE-R007.5
  */
 export function pickupFlag(playerId: string, enemyTeam: 'red' | 'blue'): boolean {
   const state = getCTFMatchState();

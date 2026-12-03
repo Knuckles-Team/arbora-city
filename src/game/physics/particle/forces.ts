@@ -1,5 +1,5 @@
-// GAME-PHYSICS-PARTICLE-R003 — Apply forces to particles (gravity, drag, wind, etc.)
-// spec: GAME-PHYSICS-PARTICLE-R003
+// CITY-COMBAT-R025.3 — Apply forces to particles (gravity, drag, wind, etc.)
+// spec: CITY-COMBAT-R025.3
 
 import { type ParticlePosition } from './position.js';
 

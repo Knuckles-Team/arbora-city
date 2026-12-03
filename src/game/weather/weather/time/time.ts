@@ -1,11 +1,11 @@
-// GAME-WEATHER-TIME-R001 — Day-night cycle progression over time
-// GAME-WEATHER-TIME-R002 — Sunrise visual rendering
-// GAME-WEATHER-TIME-R003 — Sunset visual rendering
-// GAME-WEATHER-TIME-R004 — Ambient light adjustment based on time of day
-// GAME-WEATHER-TIME-R005 — Sun position adjustment in the sky
-// GAME-WEATHER-TIME-R006 — Night vision mode during nighttime
-// GAME-WEATHER-TIME-R007 — Moon phase tracking and display
-// GAME-WEATHER-TIME-R008 — NPC behavior modification based on time of day
+// CITY-PLANET-R014.8 — Day-night cycle progression over time
+// CITY-PLANET-R014.8 — Sunrise visual rendering
+// CITY-PLANET-R014.8 — Sunset visual rendering
+// CITY-PLANET-R014.8 — Ambient light adjustment based on time of day
+// CITY-PLANET-R014.8 — Sun position adjustment in the sky
+// CITY-PLANET-R014.9 — Night vision mode during nighttime
+// CITY-PLANET-R014.9 — Moon phase tracking and display
+// CITY-PLANET-R014.10 — NPC behavior modification based on time of day
 
 /** Time of day phase. */
 export const TimePhase = {

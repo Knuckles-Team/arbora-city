@@ -1,4 +1,4 @@
-// GAME-TUTORIAL-SKIP-R002 — Remember that the player skipped the tutorial
+// CITY-PROGRESSION-R006.5 — Remember that the player skipped the tutorial
 
 interface SkipRecord {
   skipped: boolean;
@@ -9,7 +9,7 @@ let record: SkipRecord = { skipped: false, timestamp: 0 };
 
 /**
  * Persist tutorial skip.
- * GAME-TUTORIAL-SKIP-R002
+ * CITY-PROGRESSION-R006.5
  */
 export function persistSkip(): void {
   record = { skipped: true, timestamp: Date.now() };

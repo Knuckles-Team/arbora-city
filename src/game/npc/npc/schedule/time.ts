@@ -1,8 +1,8 @@
-// GAME-NPC-SCHEDULE-R004
+// CITY-NPC-R013.1
 
 /**
  * Follow the NPC schedule based on time of day.
- * GAME-NPC-SCHEDULE-R004
+ * CITY-NPC-R013.1
  */
 
 import type { NpcId, HourOfDay } from '../base-types.js';
@@ -20,7 +20,7 @@ export interface ScheduleTimeResult {
 
 /**
  * Follow the NPC schedule based on time of day.
- * GAME-NPC-SCHEDULE-R004
+ * CITY-NPC-R013.1
  */
 export function followSchedule(
   npcId: NpcId,

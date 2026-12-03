@@ -1,5 +1,5 @@
-// GAME-PHYSICS-SPRING-R003 — Spring damping setting and management
-// spec: GAME-PHYSICS-SPRING-R003
+// CITY-AVATAR-R025 — Spring damping setting and management
+// spec: CITY-AVATAR-R025
 
 import { type SpringState } from './create.js';
 

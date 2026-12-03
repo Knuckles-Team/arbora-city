@@ -1,8 +1,8 @@
-// GAME-NPC-TRADE-R003
+// CITY-NPC-R013.9
 
 /**
  * Calculate the trade price.
- * GAME-NPC-TRADE-R003
+ * CITY-NPC-R013.9
  */
 
 import type { TradeItem } from './open.js';
@@ -29,7 +29,7 @@ const defaultConfig: TradePriceConfig = {
 
 /**
  * Calculate the trade price.
- * GAME-NPC-TRADE-R003
+ * CITY-NPC-R013.9
  */
 export function calculateTradePrice(
   items: TradeItem[],
@@ -54,7 +54,7 @@ export function calculateTradePrice(
 
 /**
  * Calculate price with selected items.
- * GAME-NPC-TRADE-R003
+ * CITY-NPC-R013.9
  */
 export function calculateSelectedPrice(
   items: TradeItem[],

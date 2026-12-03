@@ -1,5 +1,5 @@
 // Unlock a locked door
-// GAME-BUILDINGS-DOORS-R004
+// CITY-INTERIORS-R008.4
 
 import { type DoorState } from '../types';
 

@@ -1,4 +1,4 @@
-// GAME-ECONOMY-SHOPS-R006
+// CITY-WORLD-R120.7
 // Restock a shop. The game restocks a shop's inventory.
 
 import { getShop } from './define.js';

@@ -11,18 +11,64 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T005 [US1] CITY-RENDER-R001 Prove the rollup through its child rows: One renderer with two GPU backends and node materials (rollup).
 - [ ] T006 [US2] CITY-RENDER-R002.1 Implement and bind the test for One physical sky and atmosphere.
 - [ ] T007 [US2] CITY-RENDER-R002.2 Implement and bind the test for The sun, moon and lights follow the clock.
-- [ ] T008 [US2] CITY-RENDER-R002.3 Implement and bind the test for Weather is a seeded explicit machine.
+- [ ] T008 [US2] CITY-RENDER-R002.3 Implement and bind the test for City scenery weather is a seeded explicit machine.
 - [ ] T009 [US2] CITY-RENDER-R002.4 Implement and bind the test for One water surface with waves and shoreline foam.
 - [ ] T010 [US2] CITY-RENDER-R002.5 Implement and bind the test for Night streets use clustered lights.
 - [ ] T011 [US2] CITY-RENDER-R002.6 Implement and bind the test for Wiring: the frame loop updates sky, lights, weather and water.
 - [ ] T012 [US2] CITY-RENDER-R002.7 Implement and bind the test for Hot-path proof: one game day of sky, weather and water.
-- [ ] T013 [US1] CITY-RENDER-R002 Prove the rollup through its child rows: Sky, the light cycle, weather, water and night lights (rollup).
+- [ ] T013 [US2] CITY-RENDER-R002 Prove the rollup through its child rows: Sky, the light cycle, weather, water and night lights (rollup).
 - [ ] T014 [US3] CITY-RENDER-R003.1 Implement and bind the test for Photo mode is an explicit machine with a bounded free camera.
 - [ ] T015 [US3] CITY-RENDER-R003.2 Implement and bind the test for A capture saves one PNG.
 - [ ] T016 [US3] CITY-RENDER-R003.3 Implement and bind the test for Wiring: the action and the key reach photo mode.
 - [ ] T017 [US3] CITY-RENDER-R003.4 Implement and bind the test for Hot-path proof: photo mode composes and saves a PNG.
-- [ ] T018 [US1] CITY-RENDER-R003 Prove the rollup through its child rows: Photo mode (rollup).
-- [ ] T019 [US4] CITY-RENDER-R004.1 Render the planetary profile on one camera from the limb to the surface sky.
-- [ ] T020 [US4] CITY-RENDER-R004.2 Stream and blend anchored cloud layers and local volumes with terrain shadows.
-- [ ] T021 [US4] CITY-RENDER-R004.3 Render thunderstorms and hurricane structure from the shared snapshot and wire reduced-flash cues.
-- [ ] T022 [US4] CITY-RENDER-R004.4 Profile orbit-to-street weather on the reference tiers and prove the served route.
+- [ ] T018 [US3] CITY-RENDER-R003 Prove the rollup through its child rows: Photo mode (rollup).
+- [ ] T019 [US4] CITY-RENDER-R004.1 Implement and bind the test for Orbital limb to ground sky.
+- [ ] T020 [US4] CITY-RENDER-R004.2 Implement and bind the test for Clouds with real vertical depth.
+- [ ] T021 [US4] CITY-RENDER-R004.3 Implement and bind the test for Storm presentation.
+- [ ] T022 [US4] CITY-RENDER-R004.4 Implement and bind the test for Bounded weather rendering.
+- [ ] T023 [US4] CITY-RENDER-R004 Prove the rollup through its child rows: Planetary atmosphere and volumetric weather.
+- [ ] T024 [US2] CITY-RENDER-R005.1 Implement and bind the test for The light registry holds global, ambient and point lights.
+- [ ] T025 [US2] CITY-RENDER-R005.2 Bind the existing test for The sky state follows the clock.
+- [ ] T026 [US2] CITY-RENDER-R005.3 Implement and bind the test for Fog has a type, a density, distances and a colour.
+- [ ] T027 [US2] CITY-RENDER-R005.4 Bind the existing test for Reflections come from one environment probe.
+- [ ] T028 [US2] CITY-RENDER-R007.1 Bind the existing test for The pipeline orders, configures, toggles and renders effects.
+- [ ] T029 [US2] CITY-RENDER-R005.5 Implement and bind the test for Ambient occlusion is baked, with an optional screen-space term.
+- [ ] T030 [US2] CITY-RENDER-R005.6 Implement and bind the test for Debris decorates the ground and reacts to wind and contact.
+- [ ] T031 [US2] CITY-RENDER-R005.7 Implement and bind the test for Wiring: the frame loop updates the registry, sky, fog, probe, AO and debris.
+- [ ] T032 [US2] CITY-RENDER-R005.8 Implement and bind the test for Hot-path proof: a day and a storm light the street.
+- [ ] T033 [US2] CITY-RENDER-R005 Prove the rollup through its child rows: Environment lighting, sky, fog, reflections, ambient occlusion and debris (rollup).
+- [ ] T034 [US2] CITY-RENDER-R006.1 Bind the existing test for Shadow maps use cascades and a soft filter.
+- [ ] T035 [US2] CITY-RENDER-R006.2 Bind the existing test for Casters and receivers are explicit and update on change.
+- [ ] T036 [US2] CITY-RENDER-R006.3 Bind the existing test for Shadows cull, toggle and respect distance and softness.
+- [ ] T037 [US2] CITY-RENDER-R006.4 Implement and bind the test for Wiring: the frame loop builds shadows for the sun.
+- [ ] T038 [US2] CITY-RENDER-R006.5 Implement and bind the test for Hot-path proof: a building shadow crosses the street from sunrise to noon.
+- [ ] T039 [US2] CITY-RENDER-R006 Prove the rollup through its child rows: Shadows (rollup).
+- [ ] T040 [US2] CITY-RENDER-R007.2 Implement and bind the test for Bloom has intensity, threshold, colour and area.
+- [ ] T041 [US2] CITY-RENDER-R007.3 Bind the existing test for Tone mapping converts HDR to the display with an exposure.
+- [ ] T042 [US2] CITY-RENDER-R007.4 Implement and bind the test for Colour grading applies a lookup table and a tint.
+- [ ] T043 [US2] CITY-RENDER-R007.5 Implement and bind the test for Depth of field blurs by distance from a focal point.
+- [ ] T044 [US2] CITY-RENDER-R007.6 Bind the existing test for Motion blur follows a velocity buffer.
+- [ ] T045 [US2] CITY-RENDER-R007.7 Bind the existing test for Vignette darkens the edges.
+- [ ] T046 [US2] CITY-RENDER-R007.8 Implement and bind the test for Anti-aliasing has a type, a strength and a performance guard.
+- [ ] T047 [US2] CITY-RENDER-R007.9 Implement and bind the test for Chromatic aberration is a small edge offset.
+- [ ] T048 [US2] CITY-RENDER-R007.10 Implement and bind the test for Wiring: the render host runs one pipeline per frame.
+- [ ] T049 [US2] CITY-RENDER-R007.11 Implement and bind the test for Hot-path proof: each tier shows its own effect chain.
+- [ ] T050 [US2] CITY-RENDER-R007 Prove the rollup through its child rows: Post-processing pipeline (rollup).
+- [ ] T051 [US1] CITY-RENDER-R008.1 Bind the existing test for LOD levels and distances are defined per class.
+- [ ] T052 [US1] CITY-RENDER-R008.2 Bind the existing test for The LOD level switches by distance with hysteresis.
+- [ ] T053 [US1] CITY-RENDER-R008.3 Bind the existing test for LOD transitions fade.
+- [ ] T054 [US1] CITY-RENDER-R008.4 Implement and bind the test for Wiring: chunk loading and the frame loop use the LOD switch.
+- [ ] T055 [US1] CITY-RENDER-R008.5 Implement and bind the test for Hot-path proof: a street thins with distance without a pop.
+- [ ] T056 [US1] CITY-RENDER-R008 Prove the rollup through its child rows: Level of detail (rollup).
+- [ ] T057 [US2] CITY-RENDER-R009.1 Bind the existing test for Particle types are defined and spawned.
+- [ ] T058 [US2] CITY-RENDER-R009.2 Bind the existing test for Particles update, age, fade and shrink and then die.
+- [ ] T059 [US2] CITY-RENDER-R009.3 Bind the existing test for Particles render in batches.
+- [ ] T060 [US2] CITY-RENDER-R009.4 Bind the existing test for Particles collide with the ground and registered objects.
+- [ ] T061 [US2] CITY-RENDER-R009.5 Implement and bind the test for Wiring: effects and weather call one particle system.
+- [ ] T062 [US2] CITY-RENDER-R009.6 Implement and bind the test for Hot-path proof: rain and sparks share one batch within the cap.
+- [ ] T063 [US2] CITY-RENDER-R009 Prove the rollup through its child rows: Particles (rollup).
+- [ ] T064 [US2] CITY-RENDER-R010.1 Implement and bind the test for Wind visuals sway trees and lift dust.
+- [ ] T065 [US2] CITY-RENDER-R010.2 Implement and bind the test for Foliage follows the season.
+- [ ] T066 [US2] CITY-RENDER-R010.3 Implement and bind the test for Wiring: the frame loop updates wind and foliage uniforms.
+- [ ] T067 [US2] CITY-RENDER-R010.4 Implement and bind the test for Hot-path proof: a windy autumn day shows sway and falling colour.
+- [ ] T068 [US2] CITY-RENDER-R010 Prove the rollup through its child rows: Wind and seasonal visuals (rollup).

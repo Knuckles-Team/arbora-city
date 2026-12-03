@@ -1,5 +1,5 @@
 // Automatically close doors after a timeout
-// GAME-BUILDINGS-DOORS-R007
+// CITY-INTERIORS-R008.7
 
 import { type DoorState } from '../types';
 

@@ -1,4 +1,4 @@
-// GAME-PHYSICS-COLLISIONS-R002 — Detect collision between two shapes
+// CITY-AVATAR-R009.1 — Detect collision between two shapes
 
 import type { CollisionShape } from '../../types/physics.js';
 

@@ -1,5 +1,5 @@
-// GAME-ITEMS-CONSUMABLES-R004 — End a buff when its duration expires
-// spec: GAME-ITEMS-CONSUMABLES-R004
+// CITY-CRAFT-R005.7 — End a buff when its duration expires
+// spec: CITY-CRAFT-R005.7
 
 import { type BuffState } from './use.js';
 

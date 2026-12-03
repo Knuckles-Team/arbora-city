@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-REFLECTIONS-R003 — Reflection cube map generation
+// CITY-RENDER-R005.4 — Reflection cube map generation
 
 import { getReflectionTypeController } from './type';
 

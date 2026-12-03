@@ -27,3 +27,16 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T021 [US5] CITY-PACKAGE-R004.4 Implement and bind the test for The browser suite loads any scenario through one helper.
 - [ ] T022 [US5] CITY-PACKAGE-R004.5 Implement and bind the test for Hot-path proof: the dev server serves a scenario and the debug view shows it.
 - [ ] T023 CITY-PACKAGE-R005 Vendor every redistributable upstream reference under `third_party/` and bind the test for upstream references are vendored whole.
+- [ ] T024 [US3] CITY-PACKAGE-R006.1 Implement and bind the test for The server image builds on a tag and declares its memory limit.
+- [ ] T025 [US3] CITY-PACKAGE-R006.2 Implement and bind the test for A self-host bundle starts, stops, updates and backs up the server.
+- [ ] T026 [US3] CITY-PACKAGE-R006.3 Implement and bind the test for Versions are exchanged at join and updates are new image tags.
+- [ ] T027 [US3] CITY-PACKAGE-R006.4 Implement and bind the test for The server logs structured lines at a settable level and reports health.
+- [ ] T028 [US3] CITY-PACKAGE-R006.5 Implement and bind the test for Wiring: the release builds the server and the server serves both endpoints.
+- [ ] T029 [US3] CITY-PACKAGE-R006.6 Implement and bind the test for Hot-path proof: the released image starts and reports health.
+- [ ] T030 [US3] CITY-PACKAGE-R006 Prove the rollup through its child rows: The session server ships as one container image and one self-host bundle (rollup).
+- [ ] T031 [US6] CITY-PACKAGE-R007.1 Implement and bind the test for A mod manifest is validated for format, safety and version.
+- [ ] T032 [US6] CITY-PACKAGE-R007.2 Implement and bind the test for Mods are discovered, ordered by dependency and tracked by status.
+- [ ] T033 [US6] CITY-PACKAGE-R007.3 Implement and bind the test for The mod interface is data tables, read access and events.
+- [ ] T034 [US6] CITY-PACKAGE-R007.4 Implement and bind the test for Wiring: the mount loads mods before the first frame.
+- [ ] T035 [US6] CITY-PACKAGE-R007.5 Implement and bind the test for Hot-path proof: two mods load in order and a bad one is refused.
+- [ ] T036 [US6] CITY-PACKAGE-R007 Prove the rollup through its child rows: Mods are data packs that the engine validates and loads in order (rollup).

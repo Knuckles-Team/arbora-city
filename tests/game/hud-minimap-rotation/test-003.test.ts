@@ -1,9 +1,9 @@
-// Test for GAME-HUD-MINIMAP-ROTATION-R003: Animate map rotation
-// GAME-HUD-MINIMAP-ROTATION-R003
+// Test for CITY-HUD-R015.4: Animate map rotation
+// CITY-HUD-R015.4
 
 import { animateMapRotation, updateRotationAnimation } from '../../../src/game/hud/minimap-rotation/animate';
 
-describe('GAME-HUD-MINIMAP-ROTATION-R003: Animate map rotation', () => {
+describe('CITY-HUD-R015.4: Animate map rotation', () => {
   it('creates a rotation animation', () => {
     const state = { rotation: 0, northUp: false } as any;
     const result = animateMapRotation(state, 90, 300);

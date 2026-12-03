@@ -1,4 +1,4 @@
-// GAME-CRAFTING-CATEGORIES-R004
+// CITY-CRAFT-R004.3
 // Display the list of recipe categories.
 
 import { type Category } from '../types.js';
@@ -17,7 +17,7 @@ export function registerCategory(category: Category): void {
 
 /**
  * Display all categories sorted by sortOrder.
- * Implements GAME-CRAFTING-CATEGORIES-R004.
+ * Implements CITY-CRAFT-R004.3.
  * @returns Categories sorted by sort order (ascending).
  */
 export function displayCategories(): Category[] {

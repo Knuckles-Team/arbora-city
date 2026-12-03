@@ -1,7 +1,3 @@
-// spec: GAME-AUTH-R008
-// <GAME-AUTH-R008-001>
-// <GAME-AUTH-R008-002>
-// <GAME-AUTH-R008-003>
 
 import type { PlayerId, AuthError } from './types.js';
 import { hashPassword, verifyPassword, validatePassword } from './policy.js';

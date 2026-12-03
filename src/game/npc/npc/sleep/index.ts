@@ -1,8 +1,8 @@
-// GAME-NPC-SLEEP-R001
+// CITY-NPC-R013.5
 
 /**
  * Public API for the NPC sleep subsystem.
- * GAME-NPC-SLEEP-R001
+ * CITY-NPC-R013.5
  */
 
 export * from './assign.js';

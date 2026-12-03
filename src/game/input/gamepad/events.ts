@@ -1,4 +1,4 @@
-// GAME-INPUT-GAMEPAD-R007 — Gamepad connection events
+// CITY-AVATAR-R020 — Gamepad connection events
 
 import { type ConnectedGamepad, detectGamepads } from './detect.js';
 

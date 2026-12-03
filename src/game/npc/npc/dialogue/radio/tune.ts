@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-RADIO-R004
+// CITY-NPC-R009.4
 
 /**
  * Tune a radio to a specific frequency.
- * GAME-NPC-DIALOGUE-RADIO-R004
+ * CITY-NPC-R009.4
  */
 
 import type { NpcId } from '../../base-types.js';
@@ -17,7 +17,7 @@ export interface RadioTuningResult {
 
 /**
  * Tune a radio to a specific frequency.
- * GAME-NPC-DIALOGUE-RADIO-R004
+ * CITY-NPC-R009.4
  */
 export function tuneFrequency(
   npcId: NpcId,

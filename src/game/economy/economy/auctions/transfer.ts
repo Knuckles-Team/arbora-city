@@ -1,5 +1,5 @@
-// GAME-ECONOMY-AUCTIONS-R006 — Transfer auction money to seller
-// spec: GAME-ECONOMY-AUCTIONS-R006
+// CITY-WORLD-R120.9 — Transfer auction money to seller
+// spec: CITY-WORLD-R120.9
 
 import { type Auction } from './create.js';
 

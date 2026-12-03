@@ -1,4 +1,4 @@
-// GAME-MODES-TDM-R008 — Show TDM scoreboard with team and player rankings
+// CITY-ONLINE-R007.3 — Show TDM scoreboard with team and player rankings
 
 import { getTDMMatchState } from './start';
 import { buildTeamScoreboard, type TeamScoreboard } from './scores';
@@ -22,7 +22,7 @@ export interface TDMScoreboardData {
 
 /**
  * Build the full TDM scoreboard.
- * GAME-MODES-TDM-R008
+ * CITY-ONLINE-R007.3
  */
 export function buildTDMScoreboard(): TDMScoreboardData {
   const state = getTDMMatchState();

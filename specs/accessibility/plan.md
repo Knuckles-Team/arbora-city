@@ -27,7 +27,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-V Budgets are gates: pass. Glyphs render in the existing label pass.
 - R-VI Every lifecycle is an explicit machine: pass. No new lifecycle.
 - R-VII Original identity: pass. Glyphs and captions are our own.
-- R-VIII No combat: pass. No row adds an action.
+- R-VIII Combat is play, never signal: pass. No row adds an action.
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
 - R-X Demo is never a fallback: pass. No row changes the source.
 - R-XI The simulation is deterministic: pass. `R001.1` proves equal digests with reduced motion on.

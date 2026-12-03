@@ -1,4 +1,4 @@
-// GAME-ECONOMY-SHOPS-R003
+// CITY-WORLD-R120.7
 // Buy item. The game purchases an item from a shop.
 
 import { getShop } from './define.js';

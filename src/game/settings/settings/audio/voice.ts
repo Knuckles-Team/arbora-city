@@ -1,4 +1,4 @@
-// GAME-SETTINGS-AUDIO-R004 — Voice chat volume setting
+// CITY-AUDIO-R008 — Voice chat volume setting
 
 interface VoiceState {
   volume: number; // 0.0 – 1.0

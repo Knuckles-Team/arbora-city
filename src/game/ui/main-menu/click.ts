@@ -1,4 +1,4 @@
-// <GAME-UI-MAIN-MENU-R003>
+// <CITY-HUD-R027>
 // Main menu button click handling
 
 export interface MenuClickConfig {

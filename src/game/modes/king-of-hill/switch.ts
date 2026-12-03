@@ -1,10 +1,10 @@
-// GAME-MODES-KING-OF-HILL-R006 — Move the active hill after capture
+// CITY-ONLINE-R007.6 — Move the active hill after capture
 
 import { getHills, type KOTHill } from './hill';
 
 /**
  * Switch hills after capture.
- * GAME-MODES-KING-OF-HILL-R006
+ * CITY-ONLINE-R007.6
  */
 export function switchHill(): KOTHill | null {
   const hillsArr = getHills();

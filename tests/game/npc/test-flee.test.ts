@@ -1,7 +1,7 @@
-// GAME-NPC-FLEE-R001
-// GAME-NPC-FLEE-R002
-// GAME-NPC-FLEE-R003
-// GAME-NPC-FLEE-R004
+// CITY-NPC-R004.8
+// CITY-NPC-R004.9
+// CITY-NPC-R004.10
+// CITY-NPC-R004.11
 
 import { describe, it, expect } from 'vitest';
 import { triggerFlee, getFleeState, isFleeing, setFleeStopped, clearFleeState } from '../../../src/game/npc/npc/flee/trigger.js';
@@ -9,7 +9,7 @@ import { calculateFleePath, generateRandomFleePath, validatePath } from '../../.
 import { selectSafeDestination, addObstacle } from '../../../src/game/npc/npc/flee/destination.js';
 import { stopFleeOnThreatRemoved, checkThreat } from '../../../src/game/npc/npc/flee/stop.js';
 
-describe('GAME-NPC-FLEE-R001 — Flee trigger', () => {
+describe('CITY-NPC-R004.8 — Flee trigger', () => {
   it('should trigger an NPC to flee', () => {
     const result = triggerFlee({
       npcId: 'npc-flee-1',
@@ -48,7 +48,7 @@ describe('GAME-NPC-FLEE-R001 — Flee trigger', () => {
   });
 });
 
-describe('GAME-NPC-FLEE-R002 — Flee path calculation', () => {
+describe('CITY-NPC-R004.9 — Flee path calculation', () => {
   it('should calculate path away from threat', () => {
     const path = calculateFleePath({ x: 5, y: 5 }, { x: 0, y: 0 });
     expect(path.valid).toBe(true);
@@ -79,7 +79,7 @@ describe('GAME-NPC-FLEE-R002 — Flee path calculation', () => {
   });
 });
 
-describe('GAME-NPC-FLEE-R003 — Safe destination selection', () => {
+describe('CITY-NPC-R004.10 — Safe destination selection', () => {
   it('should select a safe destination', () => {
     const dest = selectSafeDestination({ x: 0, y: 0 }, { x: 5, y: 5 });
     expect(dest).toBeDefined();
@@ -106,7 +106,7 @@ describe('GAME-NPC-FLEE-R003 — Safe destination selection', () => {
   });
 });
 
-describe('GAME-NPC-FLEE-R004 — Stop flee on threat removed', () => {
+describe('CITY-NPC-R004.11 — Stop flee on threat removed', () => {
   it('should stop fleeing when threat is far enough', () => {
     triggerFlee({ npcId: 'npc-check', threatNpcId: 'threat-1', threatPositionX: 0, threatPositionY: 0, threatSeverity: 0.8, startTime: Date.now() });
     const result = stopFleeOnThreatRemoved('npc-check', { x: 100, y: 100, z: 0 }, { x: 0, y: 0, z: 0 });

@@ -1,11 +1,10 @@
-// GAME-DEPLOY-SELFHOST-R001 — Generate Docker Compose file
-// GAME-DEPLOY-SELFHOST-R002 — Deploy self-hosted server
-// GAME-DEPLOY-SELFHOST-R003 — Stop self-hosted server
-// GAME-DEPLOY-SELFHOST-R004 — Update self-hosted server
-// GAME-DEPLOY-SELFHOST-R005 — Configure self-hosted server
-// GAME-DEPLOY-SELFHOST-R006 — Self-host health check
-// GAME-DEPLOY-SELFHOST-R007 — Self-host log viewer
-// GAME-DEPLOY-SELFHOST-R008 — Self-host backup
+// CITY-PACKAGE-R006.2 — Generate Docker Compose file
+// CITY-PACKAGE-R006.2 — Deploy self-hosted server
+// CITY-PACKAGE-R006.2 — Stop self-hosted server
+// CITY-PACKAGE-R006.2 — Update self-hosted server
+// CITY-PACKAGE-R006.2 — Configure self-hosted server
+// CITY-PACKAGE-R006.4 — Self-host health check
+// CITY-ONLINE-R009.4 — Self-host backup
 
 export { DockerComposeGenerator, type ComposeConfig } from './compose.js';
 export { SelfHostStarter } from './start.js';

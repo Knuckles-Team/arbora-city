@@ -1,10 +1,10 @@
 // GAME-PHYSICS-PARTICLE test — Lifecycle management
-// Test for GAME-PHYSICS-PARTICLE-R004
+// Test for CITY-COMBAT-R025.4
 
 import { describe, it, expect } from 'vitest';
 import { type ParticlePool, createParticle, removeInactiveParticles, resetParticle, countActiveParticles, findParticle } from '../../../src/game/physics/particle/lifecycle.js';
 
-describe('GAME-PHYSICS-PARTICLE-R004 — Lifecycle management', () => {
+describe('CITY-COMBAT-R025.4 — Lifecycle management', () => {
   it('should create a particle', () => {
     const pool: ParticlePool = { particles: new Map(), capacity: 100, nextId: 0 };
     const particle = createParticle(pool, 1, 2, 3, 5.0);

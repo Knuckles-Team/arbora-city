@@ -1,4 +1,4 @@
-// GAME-MODES-FFA-R008 — Show FFA scoreboard with rankings
+// CITY-ONLINE-R007.4 — Show FFA scoreboard with rankings
 
 import { getFFAMatchState, type MatchEndResult } from './start';
 
@@ -22,7 +22,7 @@ export interface ScoreboardData {
 
 /**
  * Build the FFA scoreboard.
- * GAME-MODES-FFA-R008
+ * CITY-ONLINE-R007.4
  */
 export function buildScoreboard(): ScoreboardData {
   const state = getFFAMatchState();

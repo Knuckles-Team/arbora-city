@@ -1,10 +1,10 @@
-// GAME-MODES-FFA-R005 — Eliminate a player when they die in FFA mode
+// CITY-ONLINE-R007.4 — Eliminate a player when they die in FFA mode
 
 import { getFFAMatchState } from './start';
 
 /**
  * Eliminate a player in FFA mode.
- * GAME-MODES-FFA-R005
+ * CITY-ONLINE-R007.4
  */
 export function eliminatePlayer(playerId: string): void {
   const state = getFFAMatchState();

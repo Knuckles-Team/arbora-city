@@ -1,4 +1,4 @@
-// <GAME-UI-PAUSE-MENU-R005>
+// <CITY-HUD-R028>
 // Open settings from pause menu
 
 import { type SettingsPanelState } from '../settings/panel.js';

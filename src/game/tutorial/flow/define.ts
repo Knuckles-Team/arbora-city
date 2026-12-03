@@ -1,4 +1,4 @@
-// GAME-TUTORIAL-FLOW-R001 — Define a tutorial step
+// CITY-PROGRESSION-R006.2 — Define a tutorial step
 
 import { type TutorialStep } from '../core/start';
 
@@ -6,7 +6,7 @@ const steps: TutorialStep[] = [];
 
 /**
  * Define tutorial step.
- * GAME-TUTORIAL-FLOW-R001
+ * CITY-PROGRESSION-R006.2
  */
 export function defineStep(id: string, title: string, description: string, type: TutorialStep['type']): TutorialStep {
   const step: TutorialStep = { id, title, description, type };

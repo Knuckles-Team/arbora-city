@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-TREES-R005
+// CITY-NPC-R008.5
 // End a dialogue conversation with an NPC.
 
 import type { DialogueInstance, DialogueEntry } from './start.js';

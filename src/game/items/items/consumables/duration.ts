@@ -1,5 +1,5 @@
-// GAME-ITEMS-CONSUMABLES-R003 — Track buff duration over time
-// spec: GAME-ITEMS-CONSUMABLES-R003
+// CITY-CRAFT-R005.7 — Track buff duration over time
+// spec: CITY-CRAFT-R005.7
 
 import { type BuffState } from './use.js';
 

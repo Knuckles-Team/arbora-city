@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-DEBRIS-R003 — Debris animation
+// CITY-RENDER-R005.6 — Debris animation
 
 import { type DebrisInstance } from '../types';
 import { getDebrisPlacer } from './place';

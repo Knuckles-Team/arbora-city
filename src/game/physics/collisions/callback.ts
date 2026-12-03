@@ -1,4 +1,4 @@
-// GAME-PHYSICS-COLLISIONS-R005 — Collision callback registration
+// CITY-AVATAR-R022 — Collision callback registration
 
 import type { CollisionEvent } from '../../types/physics.js';
 

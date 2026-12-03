@@ -1,4 +1,4 @@
-// <GAME-TELEMETRY-PROFILING-R001>
+// <CITY-PERF-R013.1>
 /** Tracks FPS, frame time and memory samples. */
 export class PerformanceProfiler {
   private readonly frames: number[] = [];

@@ -1,5 +1,5 @@
-// GAME-ITEMS-AMMO-R004 — Check ammo count
-// spec: GAME-ITEMS-AMMO-R004
+// CITY-CRAFT-R005.8 — Check ammo count
+// spec: CITY-CRAFT-R005.8
 
 import { type InventoryItem } from './types.js';
 

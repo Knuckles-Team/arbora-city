@@ -1,18 +1,15 @@
-// GAME-SERVER-HOSTING-R001 — Create a dedicated server process
-// GAME-SERVER-HOSTING-R002 — Apply server configuration
-// GAME-SERVER-HOSTING-R003 — Auto-provision a new server
-// GAME-SERVER-HOSTING-R004 — Deploy a cloud-hosted server
-// GAME-SERVER-HOSTING-R005 — Monitor server health
-// GAME-SERVER-HOSTING-R006 — Restart a server gracefully
-// GAME-SERVER-HOSTING-R007 — Update a server to the latest version
-// GAME-SERVER-HOSTING-R008 — Scale server resources
-// GAME-SERVER-HOSTING-R009 — Back up server state
-// GAME-SERVER-HOSTING-R010 — Collect server logs
-// GAME-SERVER-HOSTING-R011 — Configure server networking
-// GAME-SERVER-HOSTING-R012 — Set server description
-// GAME-SERVER-HOSTING-R013 — Enable server password
-// GAME-SERVER-HOSTING-R014 — Shut down a server
-// GAME-SERVER-HOSTING-R015 — Server status page
+// CITY-PACKAGE-R006.2 — Create a dedicated server process
+// CITY-ONLINE-R009.1 — Apply server configuration
+// CITY-PACKAGE-R006.4 — Monitor server health
+// CITY-ONLINE-R009.4 — Restart a server gracefully
+// CITY-PACKAGE-R006.3 — Update a server to the latest version
+// CITY-ONLINE-R009.4 — Back up server state
+// CITY-PACKAGE-R006.4 — Collect server logs
+// CITY-ONLINE-R009.1 — Configure server networking
+// CITY-ONLINE-R009.1 — Set server description
+// CITY-ONLINE-R009.1 — Enable server password
+// CITY-ONLINE-R009.3 — Shut down a server
+// CITY-PACKAGE-R006.4 — Server status page
 
 export interface ServerConfig {
   /** Server name */

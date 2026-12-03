@@ -1,5 +1,5 @@
 // Return the number of floors in a building
-// GAME-BUILDINGS-STAIRS-R006
+// CITY-INTERIORS-R005.7
 
 import { type Staircase, type Elevator } from '../types';
 

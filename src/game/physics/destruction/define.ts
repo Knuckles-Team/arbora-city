@@ -1,4 +1,4 @@
-// GAME-PHYSICS-DESTRUCTION-R001 — Define a destructible object
+// CITY-COMBAT-R024.1 — Define a destructible object
 
 import type { Vector3 } from '../../types/physics.js';
 

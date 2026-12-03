@@ -1,4 +1,4 @@
-// <GAME-UI-DEATH-R001>
+// <CITY-HUD-R030>
 // Show death screen
 
 import { createOverlay, showOverlay, hideOverlay, createButton, createHeading, createText } from '../dom.js';

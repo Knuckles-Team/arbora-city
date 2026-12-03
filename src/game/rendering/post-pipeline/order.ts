@@ -1,5 +1,5 @@
-// GAME-RENDERING-POSTPIPELINE-R001 — Pipeline order definition
-// spec: GAME-RENDERING-POSTPIPELINE-R001
+// CITY-RENDER-R007.1 — Pipeline order definition
+// spec: CITY-RENDER-R007.1
 
 /** Post-processing effect name. */
 export type PostEffect =

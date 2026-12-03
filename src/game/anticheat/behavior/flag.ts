@@ -1,4 +1,4 @@
-// <GAME-ANTICHEAT-BEHAVIOR-R003>
+// <CITY-ONLINE-R006.3>
 // Suspicious flag — flags a player for suspicious behavior.
 
 import type {

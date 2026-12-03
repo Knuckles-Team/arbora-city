@@ -1,5 +1,5 @@
-// GAME-RENDERING-SHADOWS-R002 — Shadow cascades
-// spec: GAME-RENDERING-SHADOWS-R002
+// CITY-RENDER-R006.1 — Shadow cascades
+// spec: CITY-RENDER-R006.1
 
 /** Cascade configuration for distance-based shadow quality. */
 export interface ShadowCascadeConfig {

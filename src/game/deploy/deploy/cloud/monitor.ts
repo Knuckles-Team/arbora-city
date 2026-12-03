@@ -1,4 +1,3 @@
-// GAME-DEPLOY-CLOUD-R008 — Cloud health monitoring
 
 export interface InstanceHealth {
   instanceId: string;

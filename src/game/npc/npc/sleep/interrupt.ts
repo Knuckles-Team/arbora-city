@@ -1,8 +1,8 @@
-// GAME-NPC-SLEEP-R005
+// CITY-NPC-R013.6
 
 /**
  * Interrupt an NPC's sleep due to disturbance.
- * GAME-NPC-SLEEP-R005
+ * CITY-NPC-R013.6
  */
 
 import type { NpcId } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface SleepInterrupt {
 
 /**
  * Interrupt an NPC's sleep due to disturbance.
- * GAME-NPC-SLEEP-R005
+ * CITY-NPC-R013.6
  */
 export function interruptSleep(
   npcId: NpcId,

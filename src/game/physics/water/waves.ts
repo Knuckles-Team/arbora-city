@@ -1,4 +1,4 @@
-// GAME-PHYSICS-WATER-R003 — Simulate water waves
+// CITY-WATER-R008.2 — Simulate water waves
 
 import type { Vector3 } from '../../types/physics.js';
 

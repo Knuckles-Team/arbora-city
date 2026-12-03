@@ -1,4 +1,4 @@
-// GAME-AUDIO-R003 — Gunshot and sound effect playback
+// CITY-AUDIO-R004 — Gunshot and sound effect playback
 
 import {
   getAudioContext,

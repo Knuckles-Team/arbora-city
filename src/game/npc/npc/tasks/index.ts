@@ -1,8 +1,8 @@
-// GAME-NPC-TASKS-R001
+// CITY-NPC-R012.1
 
 /**
  * Public API for the NPC tasks subsystem.
- * GAME-NPC-TASKS-R001
+ * CITY-NPC-R012.1
  */
 
 export * from './assign.js';

@@ -1,7 +1,7 @@
-// spec: GAME-SIMULATION-R005
-// spec: GAME-SIMULATION-R005.1
-// spec: GAME-SIMULATION-R006
-// spec: GAME-SIMULATION-R006.1
+// spec: CITY-WORLD-R092
+// spec: CITY-WORLD-R092
+// spec: CITY-TRAFFIC-R008.5
+// spec: CITY-TRAFFIC-R008.5
 
 /** A single citizen with home, work, and current position. */
 export interface Citizen {

@@ -1,10 +1,10 @@
 // GAME-RENDERING-MOTIONBLUR test — Intensity
-// Test for GAME-RENDERING-MOTIONBLUR-R001
+// Test for CITY-RENDER-R007.6
 
 import { describe, it, expect } from 'vitest';
 import { setMotionBlurIntensity, getMotionBlurIntensity, setMotionBlurIntensityRange, getMotionBlurIntensityConfig } from '../../../src/game/rendering/motion-blur/intensity.js';
 
-describe('GAME-RENDERING-MOTIONBLUR-R001 — Intensity', () => {
+describe('CITY-RENDER-R007.6 — Intensity', () => {
   it('should set motion blur intensity', () => {
     setMotionBlurIntensity(0.7);
     expect(getMotionBlurIntensity()).toBe(0.7);

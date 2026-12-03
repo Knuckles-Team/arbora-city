@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-TREES-R006 — Test: Show text
+// CITY-NPC-R008.6 — Test: Show text
 // T-1006: Text displayed
 
 import { describe, it, expect } from 'vitest';
@@ -6,7 +6,7 @@ import { createDialogueTree, addDialogueNode } from '../../../src/game/dialogue/
 import { startDialogue } from '../../../src/game/dialogue/dialogue/start.js';
 import { buildDisplayState, getActiveDialogueText, getSpeakerName, getDialogueHistory } from '../../../src/game/dialogue/dialogue/display.js';
 
-describe('GAME-DIALOGUE-TREES-R006 — Show text', () => {
+describe('CITY-NPC-R008.6 — Show text', () => {
   it('should return the active dialogue text', () => {
     const tree = createDialogueTree('tree-1', 'Test', 'node-1');
     addDialogueNode(tree, { id: 'node-1', text: 'Hello world', speaker: 'NPC' });

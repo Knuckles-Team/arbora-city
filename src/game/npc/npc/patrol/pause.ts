@@ -1,8 +1,8 @@
-// GAME-NPC-PATROL-R003
+// CITY-NPC-R012.3
 
 /**
  * Pause an NPC at each patrol waypoint.
- * GAME-NPC-PATROL-R003
+ * CITY-NPC-R012.3
  */
 
 import type { NpcId } from '../base-types.js';
@@ -19,7 +19,7 @@ const pauseStates = new Map<NpcId, PauseState>();
 
 /**
  * Pause an NPC at each patrol waypoint.
- * GAME-NPC-PATROL-R003
+ * CITY-NPC-R012.3
  */
 export function pauseAtWaypoint(
   npcId: NpcId,

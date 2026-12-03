@@ -1,10 +1,10 @@
 // GAME-GAMEMODE-CORE — All game mode subsystems public API (explicit re-exports)
-// spec: GAME-GAMEMODE-SPECTATE-JOIN-R001
-// spec: GAME-GAMEMODE-TEAM-SWAP-R001
-// spec: GAME-GAMEMODE-TIMER-R001
-// spec: GAME-GAMEMODE-VOTE-KICK-R001
-// spec: GAME-GAMEMODE-VOTE-MAP-R001
-// spec: GAME-GAMEMODE-VOTE-TIME-R001
+// spec: CITY-ONLINE-R008.1
+// spec: CITY-ONLINE-R007.2
+// spec: CITY-ONLINE-R007.1
+// spec: CITY-ONLINE-R008.2
+// spec: CITY-ONLINE-R008.2
+// spec: CITY-ONLINE-R008.2
 
 export {
   joinAsSpectator, leaveSpectator, isSpectating, getSpectators, resetSpectate,

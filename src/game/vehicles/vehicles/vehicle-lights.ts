@@ -1,8 +1,8 @@
-// spec: GAME-VEHICLE-LIGHTS-R001
-// spec: GAME-VEHICLE-LIGHTS-R002
-// spec: GAME-VEHICLE-LIGHTS-R003
-// spec: GAME-VEHICLE-LIGHTS-R004
-// spec: GAME-VEHICLE-LIGHTS-R005
+// spec: CITY-DRIVING-R007.4
+// spec: CITY-DRIVING-R007.5
+// spec: CITY-DRIVING-R007.5
+// spec: CITY-DRIVING-R007.5
+// spec: CITY-DRIVING-R007.6
 // Vehicle lights system — headlights, taillights, brake, indicators, toggle.
 
 import type { VehicleLights, VehicleLightSystem } from './interfaces.js';

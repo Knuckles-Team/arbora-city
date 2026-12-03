@@ -1,10 +1,10 @@
 // GAME-RENDERING-POSTPIPELINE test — Pipeline order
-// Test for GAME-RENDERING-POSTPIPELINE-R001
+// Test for CITY-RENDER-R007.1
 
 import { describe, it, expect } from 'vitest';
 import { type OrderedEffect, definePipelineOrder, getDefaultOrder, getSortedEffects, insertEffect, removeEffect, getEffectAt, getEffectCount } from '../../../src/game/rendering/post-pipeline/order.js';
 
-describe('GAME-RENDERING-POSTPIPELINE-R001 — Pipeline order', () => {
+describe('CITY-RENDER-R007.1 — Pipeline order', () => {
   it('should define pipeline order', () => {
     const order = definePipelineOrder([
       { name: 'bloom', priority: 1 },

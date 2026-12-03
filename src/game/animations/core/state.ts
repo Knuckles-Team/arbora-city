@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CORE-R006 — Track animation state
+// CITY-AVATAR-R014.1 — Track animation state
 
 /** Animation state enum. */
 export const AnimationState = {

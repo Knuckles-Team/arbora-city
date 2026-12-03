@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-RADIO-R003
+// CITY-NPC-R009.4
 
 /**
  * Send a radio message to nearby NPCs.
- * GAME-NPC-DIALOGUE-RADIO-R003
+ * CITY-NPC-R009.4
  */
 
 import type { NpcId, Vec3 } from '../../base-types.js';
@@ -18,7 +18,7 @@ export interface RadioMessage {
 
 /**
  * Send a radio message to nearby NPCs.
- * GAME-NPC-DIALOGUE-RADIO-R003
+ * CITY-NPC-R009.4
  */
 export function sendMessage(
   senderId: NpcId,

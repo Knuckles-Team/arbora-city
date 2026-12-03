@@ -1,5 +1,5 @@
-// GAME-PHYSICS-PARTICLE-R001 — Position update for particles
-// spec: GAME-PHYSICS-PARTICLE-R001
+// CITY-COMBAT-R025.1 — Position update for particles
+// spec: CITY-COMBAT-R025.1
 
 export interface ParticlePosition {
   x: number;

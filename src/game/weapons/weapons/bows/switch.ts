@@ -1,4 +1,4 @@
-// GAME-WEAPONS-BOWS-R002
+// CITY-COMBAT-R028.2
 import type { WeaponInstance, WeaponState } from '../types.js';
 
 /** Result of a bow switch operation */

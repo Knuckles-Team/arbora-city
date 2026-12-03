@@ -1,10 +1,10 @@
-// GAME-MODES-TDM-R003 — Track kills per team in TDM mode
+// CITY-ONLINE-R007.3 — Track kills per team in TDM mode
 
 import { getTDMMatchState } from './start';
 
 /**
  * Record a kill for a player in TDM mode.
- * GAME-MODES-TDM-R003
+ * CITY-ONLINE-R007.3
  */
 export function recordTeamKill(killerId: string, victimId: string): void {
   const state = getTDMMatchState();

@@ -1,7 +1,7 @@
-// GAME-NPC-SPAWN-TYPES-R001
-// GAME-NPC-SPAWN-TYPES-R002
-// GAME-NPC-SPAWN-TYPES-R003
-// GAME-NPC-SPAWN-TYPES-R004
+// CITY-NPC-R016.1
+// CITY-NPC-R016.2
+// CITY-NPC-R016.3
+// CITY-NPC-R016.4
 
 import { describe, it, expect } from 'vitest';
 import { defineSpawnDefinition, addSpawnPoint, getSpawnDefinition, removeSpawnDefinition } from '../../../src/game/npc/npc/spawn-types/define.js';
@@ -33,7 +33,7 @@ describe('GAME-NPC-SPAWN-TYPES — Spawn point definition (R001)', () => {
   });
 });
 
-describe('GAME-NPC-SPAWN-TYPES-R002 — Spawn type assignment', () => {
+describe('CITY-NPC-R016.2 — Spawn type assignment', () => {
   beforeAll(() => {
     defineSpawnDefinition('assign-test', { maxSpawned: 10, spawnRadius: 20 });
   });
@@ -66,7 +66,7 @@ describe('GAME-NPC-SPAWN-TYPES-R002 — Spawn type assignment', () => {
   });
 });
 
-describe('GAME-NPC-SPAWN-TYPES-R003 — Spawn rate limiting', () => {
+describe('CITY-NPC-R016.3 — Spawn rate limiting', () => {
   it('should allow spawning when under rate limit', () => {
     const limiter = new SpawnRateLimiter();
     limiter.register('test-zone', { maxPerSecond: 10, burstLimit: 5, cooldownMs: 100 });
@@ -96,7 +96,7 @@ describe('GAME-NPC-SPAWN-TYPES-R003 — Spawn rate limiting', () => {
   });
 });
 
-describe('GAME-NPC-SPAWN-TYPES-R004 — Spawn point selection', () => {
+describe('CITY-NPC-R016.4 — Spawn point selection', () => {
   it('should select a random spawn point', () => {
     defineSpawnDefinition('select-test', { maxSpawned: 10, spawnRadius: 30 });
     addSpawnPoint('select-test', { id: 's1', position: { x: 0, y: 0, z: 0 }, type: 'random', enabled: true, reserved: false });

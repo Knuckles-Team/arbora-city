@@ -1,4 +1,4 @@
-// <GAME-UI-R005>
+// <CITY-HUD-R025>
 // Settings panel with volume slider and mute toggle
 
 import {

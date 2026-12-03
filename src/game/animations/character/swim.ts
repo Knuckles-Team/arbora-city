@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CHARACTER-R005 — Play swim animation when the character is in water
+// CITY-AVATAR-R014.5 — Play swim animation when the character is in water
 
 import { playAnimation, setAnimationState, AnimationState } from '../core/index.js';
 

@@ -1,5 +1,5 @@
-// GAME-RENDERING-SHADOWS-R008 — Shadow toggle
-// spec: GAME-RENDERING-SHADOWS-R008
+// CITY-RENDER-R006.3 — Shadow toggle
+// spec: CITY-RENDER-R006.3
 
 /** Shadow system state. */
 export interface ShadowToggleState {

@@ -1,4 +1,4 @@
-// GAME-RENDERING-FX-R003 — Depth of field effect
+// CITY-RENDER-R007.5 — Depth of field effect
 // Apply depth of field based on focus distance.
 
 import { applyDepthBlur } from '../depth-focus/blur.js';

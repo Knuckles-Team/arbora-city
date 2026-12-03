@@ -1,4 +1,4 @@
-// GAME-SERVERLIST-FAVORITES-R002 — Removing from favorites
+// CITY-ONLINE-R004.3 — Removing from favorites
 
 /** Removes servers from favorites */
 export class FavoriteRemover {

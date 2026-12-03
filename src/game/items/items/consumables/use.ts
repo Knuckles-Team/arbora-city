@@ -1,5 +1,5 @@
-// GAME-ITEMS-CONSUMABLES-R002 — Use a consumable to apply effects
-// spec: GAME-ITEMS-CONSUMABLES-R002
+// CITY-CRAFT-R005.7 — Use a consumable to apply effects
+// spec: CITY-CRAFT-R005.7
 
 import { type InventoryItem, type ConsumableDefinition } from '../types.js';
 

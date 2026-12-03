@@ -1,5 +1,4 @@
 // GAME-RENDERING-VIGNETTE — Vignette post-processing effect
-// spec: GAME-RENDERING-VIGNETTE
 
 export {
   type VignetteIntensityConfig,

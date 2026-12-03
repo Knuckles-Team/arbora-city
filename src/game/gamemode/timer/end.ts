@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-TIMER-R004 — End match on timer
+// CITY-ONLINE-R007.1 — End match on timer
 
 import { type MatchResult } from '../../types/mode';
 
@@ -12,7 +12,7 @@ let endState: TimerEndState = { ended: false, reason: '', endTime: 0 };
 
 /**
  * End match on timer.
- * GAME-GAMEMODE-TIMER-R004
+ * CITY-ONLINE-R007.1
  */
 export function endMatchOnTimer(): MatchResult {
   endState = { ended: true, reason: 'timer_expired', endTime: Date.now() };

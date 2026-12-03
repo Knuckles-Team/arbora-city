@@ -1,12 +1,12 @@
 // GAME-RENDERING-PARTICLES test — Destroy dead particles
-// Test for GAME-RENDERING-PARTICLES-R005
+// Test for CITY-RENDER-R009.2
 
 import { describe, it, expect } from 'vitest';
 import { defineParticleType } from '../../../src/game/rendering/particles/define.js';
 import { ParticlePool } from '../../../src/game/rendering/particles/spawn.js';
 import { destroyDeadParticles, destroyParticle, destroyAllParticles, setDestructionStrategy, DestructionStrategy } from '../../../src/game/rendering/particles/destroy.js';
 
-describe('GAME-RENDERING-PARTICLES-R005 — Particle destruction', () => {
+describe('CITY-RENDER-R009.2 — Particle destruction', () => {
   it('should destroy dead particles', () => {
     const type = defineParticleType({ id: 'destroy_test', lifetime: 0.001, spawnCount: 3 });
     const pool = new ParticlePool();

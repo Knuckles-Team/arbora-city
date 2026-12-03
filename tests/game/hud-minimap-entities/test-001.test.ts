@@ -1,9 +1,9 @@
-// Test for GAME-HUD-MINIMAP-ENTITIES-R001: Show player on minimap
-// GAME-HUD-MINIMAP-ENTITIES-R001
+// Test for CITY-HUD-R015.2: Show player on minimap
+// CITY-HUD-R015.2
 
 import { showPlayerOnMinimap, getPlayerMinimapPosition } from '../../../src/game/hud/minimap/entities/player';
 
-describe('GAME-HUD-MINIMAP-ENTITIES-R001: Show player on minimap', () => {
+describe('CITY-HUD-R015.2: Show player on minimap', () => {
   it('creates a player entity', () => {
     const entities: any[] = [];
     showPlayerOnMinimap(entities, 'player-1', { x: 10, y: 20 }, 0);

@@ -1,8 +1,8 @@
-// GAME-CITY-PARKS-R001 — Park placement on the tile map
-// GAME-CITY-PARKS-R002 — Park objects (benches, fountains, trees)
-// GAME-CITY-PARKS-R003 — Park activities
-// GAME-CITY-PARKS-R004 — Park NPC spawn
-// GAME-CITY-PARKS-R005 — Park rendering
+// CITY-WORLD-R119.16 — Park placement on the tile map
+// CITY-WORLD-R119.17 — Park objects (benches, fountains, trees)
+// CITY-WORLD-R119.18 — Park activities
+// CITY-WORLD-R119.19 — Park NPC spawn
+// CITY-WORLD-R119.16 — Park rendering
 
 import { TILE_MAP_SIZE } from '../../../types/tile.js';
 

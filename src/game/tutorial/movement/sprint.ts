@@ -1,11 +1,11 @@
-// GAME-TUTORIAL-MOVEMENT-R003 — Teach sprint with shift
+// CITY-PROGRESSION-R006.3 — Teach sprint with shift
 
 import { type TutorialStep } from '../core/start';
 import { defineStep } from '../flow/define';
 
 /**
  * Teach sprint.
- * GAME-TUTORIAL-MOVEMENT-R003
+ * CITY-PROGRESSION-R006.3
  */
 export function teachSprint(): TutorialStep {
   return defineStep('sprint', 'Sprint', 'Hold Shift to sprint. Cover the distance quickly.', 'challenge');

@@ -1,9 +1,9 @@
-// GAME-DEPLOY-UPDATE-R001 — Check for updates
-// GAME-DEPLOY-UPDATE-R002 — Download a patch
-// GAME-DEPLOY-UPDATE-R003 — Apply a patch
-// GAME-DEPLOY-UPDATE-R004 — Verify a patch
-// GAME-DEPLOY-UPDATE-R005 — Rollback a patch
-// GAME-DEPLOY-UPDATE-R006 — Schedule updates
+// CITY-PACKAGE-R006.3 — Check for updates
+// CITY-PACKAGE-R006.3 — Download a patch
+// CITY-PACKAGE-R006.3 — Apply a patch
+// CITY-PACKAGE-R006.3 — Verify a patch
+// CITY-PACKAGE-R006.3 — Rollback a patch
+// CITY-ONLINE-R009.4 — Schedule updates
 
 export { UpdateChecker } from './check.js';
 export { PatchDownloader, type DownloadedPatch } from './download.js';

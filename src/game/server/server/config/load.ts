@@ -1,4 +1,4 @@
-// GAME-SERVER-CONFIG-R001 — Server config loading
+// CITY-ONLINE-R009.1 — Server config loading
 import { validateConfig } from './validate.js';
 
 export interface ServerConfig {

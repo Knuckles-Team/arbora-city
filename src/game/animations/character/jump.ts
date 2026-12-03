@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CHARACTER-R003 — Play jump animation when the character jumps
+// CITY-AVATAR-R014.4 — Play jump animation when the character jumps
 
 import { playAnimation, setAnimationState, AnimationState } from '../core/index.js';
 

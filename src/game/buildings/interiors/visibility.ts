@@ -1,5 +1,5 @@
 // Determine if a player can see another player from an interior room
-// GAME-BUILDINGS-INTERIORS-R008
+// CITY-INTERIORS-R009.9
 
 import { type Room, type Vector3 } from '../types';
 

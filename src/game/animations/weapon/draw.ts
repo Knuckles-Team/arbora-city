@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-WEAPON-R002 — Play weapon draw animation when switching to a weapon
+// CITY-COMBAT-R010.2 — Play weapon draw animation when switching to a weapon
 
 import { playAnimation } from '../core/index.js';
 

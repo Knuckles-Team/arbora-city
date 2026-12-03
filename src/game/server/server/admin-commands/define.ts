@@ -1,4 +1,4 @@
-// GAME-SERVER-ADMIN-CMDS-R001 — Command definition registry
+// CITY-ONLINE-R009.3 — Command definition registry
 
 export interface AdminCommand {
   /** Unique command identifier */

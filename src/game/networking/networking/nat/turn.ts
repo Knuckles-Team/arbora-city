@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-NAT-R006>
+// <CITY-ONLINE-R005.2>
 import type { IceCandidate } from './gather.js';
 import type { P2PConnection } from './p2p.js';
 

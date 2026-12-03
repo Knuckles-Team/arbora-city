@@ -1,8 +1,8 @@
-// GAME-NPC-SCHEDULE-R001
+// CITY-NPC-R013.1
 
 /**
  * Schedule definition for NPCs.
- * GAME-NPC-SCHEDULE-R001
+ * CITY-NPC-R013.1
  */
 
 import type { NpcId, ScheduleEntry } from '../base-types.js';
@@ -18,7 +18,7 @@ const schedules = new Map<NpcId, NpcSchedule>();
 
 /**
  * Define an NPC schedule with time blocks and locations.
- * GAME-NPC-SCHEDULE-R001
+ * CITY-NPC-R013.1
  */
 export function defineSchedule(
   npcId: NpcId,

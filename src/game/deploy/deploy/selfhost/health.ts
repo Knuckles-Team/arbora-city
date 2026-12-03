@@ -1,4 +1,4 @@
-// GAME-DEPLOY-SELFHOST-R006 — Self-host health check
+// CITY-PACKAGE-R006.4 — Self-host health check
 
 export interface HealthStatus {
   running: boolean;

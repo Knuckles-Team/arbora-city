@@ -1,5 +1,5 @@
-// GAME-ECONOMY-AUCTIONS-R004 — Auction completion
-// spec: GAME-ECONOMY-AUCTIONS-R004
+// CITY-WORLD-R120.9 — Auction completion
+// spec: CITY-WORLD-R120.9
 
 import { type Auction } from './create.js';
 

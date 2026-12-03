@@ -1,4 +1,4 @@
-// spec: GAME-SAVE-VERSION-CHECK-R001
+// spec: CITY-RUNTIME-R004.2
 import type { SaveSlotId, SaveSlotMetadata, VersionCheckResult } from '../../persistence/types.js';
 import { CURRENT_SCHEMA_VERSION } from '../../persistence/types.js';
 

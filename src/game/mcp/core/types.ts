@@ -1,4 +1,3 @@
-// spec: GAME-MCP-CORE
 // MCP core type definitions and interfaces
 
 export type JsonValue = string | number | boolean | null | object | unknown[];

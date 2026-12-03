@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-FOG-R003 — Fog distance (near/far clipping)
+// CITY-RENDER-R005.3 — Fog distance (near/far clipping)
 
 import { getFogTypeController } from './type';
 

@@ -1,4 +1,4 @@
-// GAME-MODES-RACE-R002 — Define checkpoints for the race route
+// CITY-ONLINE-R007.9 — Define checkpoints for the race route
 
 import { type WorldPosition } from '../../types/mode';
 
@@ -13,7 +13,7 @@ const checkpoints: RaceCheckpoint[] = [];
 
 /**
  * Define checkpoints for the race route.
- * GAME-MODES-RACE-R002
+ * CITY-ONLINE-R007.9
  */
 export function defineCheckpoints(count: number, radius: number): RaceCheckpoint[] {
   checkpoints.length = 0;

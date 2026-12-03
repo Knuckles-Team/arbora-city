@@ -1,5 +1,5 @@
-// GAME-PHYSICS-PARTICLE-R002 — Collision detection between particles and objects
-// spec: GAME-PHYSICS-PARTICLE-R002
+// CITY-COMBAT-R025.2 — Collision detection between particles and objects
+// spec: CITY-COMBAT-R025.2
 
 import { type ParticlePosition } from './position.js';
 

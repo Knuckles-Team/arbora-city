@@ -1,4 +1,4 @@
-// GAME-MODES-TDM-R001 — Start team deathmatch game mode
+// CITY-ONLINE-R007.3 — Start team deathmatch game mode
 
 export interface TDMSpawnPoint {
   id: string;
@@ -38,7 +38,7 @@ let matchState: TDMMatchState | null = null;
 
 /**
  * Start a new TDM match with the given settings and players.
- * GAME-MODES-TDM-R001
+ * CITY-ONLINE-R007.3
  */
 export function startTDMMatch(
   settings: TDMSettings,

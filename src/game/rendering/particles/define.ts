@@ -1,5 +1,5 @@
-// GAME-RENDERING-PARTICLES-R001 — Particle type definition
-// spec: GAME-RENDERING-PARTICLES-R001
+// CITY-RENDER-R009.1 — Particle type definition
+// spec: CITY-RENDER-R009.1
 
 /** Particle behavior mode. */
 export const ParticleBehavior = {

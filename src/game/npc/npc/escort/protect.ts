@@ -1,8 +1,8 @@
-// GAME-NPC-ESCORT-R004
+// CITY-NPC-R010.9
 
 /**
  * Protection behavior for escort NPCs.
- * GAME-NPC-ESCORT-R004
+ * CITY-NPC-R010.9
  */
 
 import type { NpcId, Vec3 } from '../base-types.js';
@@ -21,7 +21,7 @@ const protectionStates = new Map<NpcId, ProtectionState>();
 
 /**
  * Have the escort NPC fight nearby enemies.
- * GAME-NPC-ESCORT-R004
+ * CITY-NPC-R010.9
  */
 export function setProtectionMode(
   escortNpcId: NpcId,
@@ -47,7 +47,7 @@ export function getProtectionState(escortNpcId: NpcId): ProtectionState | undefi
 
 /**
  * Check for nearby threats to engage.
- * GAME-NPC-ESCORT-R004
+ * CITY-NPC-R010.9
  */
 export function findNearbyThreats(
   escortNpcId: NpcId,

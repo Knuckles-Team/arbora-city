@@ -1,4 +1,3 @@
-// GAME-DEPLOY-PANEL-R002,003,004 — Server controls (start/stop/restart)
 
 export type ServerControlAction = 'start' | 'stop' | 'restart';
 

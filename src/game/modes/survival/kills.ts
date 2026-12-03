@@ -1,4 +1,4 @@
-// GAME-MODES-SURVIVAL-R004 — Track kills per wave
+// CITY-ONLINE-R007.8 — Track kills per wave
 
 export interface WaveKillRecord {
   waveNumber: number;
@@ -11,7 +11,7 @@ const totalKills: Map<string, number> = new Map();
 
 /**
  * Track wave kills.
- * GAME-MODES-SURVIVAL-R004
+ * CITY-ONLINE-R007.8
  */
 export function recordKill(waveNumber: number, playerId: string): void {
   waveKills.set(waveNumber, (waveKills.get(waveNumber) ?? 0) + 1);

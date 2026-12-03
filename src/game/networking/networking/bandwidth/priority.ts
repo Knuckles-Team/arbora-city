@@ -1,4 +1,4 @@
-// GAME-NETWORKING-BANDWIDTH-R005 — Message priority
+// CITY-ONLINE-R002.3 — Message priority
 // Prioritize critical messages over less important ones during congestion.
 
 /** Message priority levels. 0 = highest priority. */

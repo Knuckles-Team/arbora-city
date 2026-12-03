@@ -1,4 +1,4 @@
-// <GAME-UI-R004>
+// <CITY-HUD-R017>
 // Mission text overlay — displays the current objective at the top center
 
 import { createOverlay, showOverlay, hideOverlay, createText } from '../dom.js';

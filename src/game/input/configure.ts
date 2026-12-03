@@ -1,4 +1,4 @@
-// GAME-INPUT-R005 — Configure input bindings
+// CITY-AVATAR-R013 — Configure input bindings
 
 import { InputMapping, type ActionMapping } from './mapping.js';
 

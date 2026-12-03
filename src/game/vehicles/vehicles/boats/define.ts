@@ -1,4 +1,4 @@
-// GAME-VEHICLES-BOATS-R001
+// CITY-DRIVING-R018.1
 // Define boat types with speed, handling, and capacity.
 
 import type { BoatState, Vec3 } from '../types.js';

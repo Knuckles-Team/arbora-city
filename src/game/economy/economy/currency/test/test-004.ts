@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { createWallet } from '../create.js';
 import { removeMoney } from '../remove.js';
 
-describe('GAME-ECONOMY-CURRENCY-R004', () => {
+describe('CITY-WORLD-R120.2', () => {
   it('should remove money from wallet', () => {
     createWallet('player-030', 200);
     const wallet = removeMoney('player-030', 75);

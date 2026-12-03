@@ -1,8 +1,8 @@
-// GAME-NPC-EMOTIONS-R003
+// CITY-NPC-R005.1
 
 /**
  * Emotion transitions between states.
- * GAME-NPC-EMOTIONS-R003
+ * CITY-NPC-R005.1
  */
 
 import type { NpcId, EmotionalState } from '../base-types.js';
@@ -20,7 +20,7 @@ const activeTransitions = new Map<NpcId, EmotionTransition>();
 
 /**
  * Transition between NPC emotions.
- * GAME-NPC-EMOTIONS-R003
+ * CITY-NPC-R005.1
  */
 export function transitionEmotion(
   npcId: NpcId,

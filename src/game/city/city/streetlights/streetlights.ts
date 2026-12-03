@@ -1,8 +1,8 @@
-// GAME-CITY-STREETLIGHTS-R001 — Street light placement along road segments
-// GAME-CITY-STREETLIGHTS-R002 — Street light type definition (sodium, LED, etc.)
-// GAME-CITY-STREETLIGHTS-R003 — Toggle all street lights on and off
-// GAME-CITY-STREETLIGHTS-R004 — Dim street lights to reduce brightness
-// GAME-CITY-STREETLIGHTS-R005 — Turn off street lights during power outages
+// CITY-WORLD-R119.6 — Street light placement along road segments
+// CITY-WORLD-R119.6 — Street light type definition (sodium, LED, etc.)
+// CITY-WORLD-R119.6 — Toggle all street lights on and off
+// CITY-WORLD-R119.6 — Dim street lights to reduce brightness
+// CITY-WORLD-R119.7 — Turn off street lights during power outages
 
 /** Street light type with different characteristics. */
 export const StreetLightType = {

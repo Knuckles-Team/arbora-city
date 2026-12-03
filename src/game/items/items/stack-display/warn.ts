@@ -1,5 +1,5 @@
-// GAME-ITEMS-STACK-DISPLAY-R003 — Warn when stack exceeds maximum
-// spec: GAME-ITEMS-STACK-DISPLAY-R003
+// CITY-CRAFT-R005.2 — Warn when stack exceeds maximum
+// spec: CITY-CRAFT-R005.2
 
 import { type StackDisplay } from '../types.js';
 

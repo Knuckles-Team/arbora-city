@@ -1,4 +1,4 @@
-// GAME-MODES-ARENA-R001 — Load an arena map with spawn points and weapon pickups
+// CITY-ONLINE-R007.4 — Load an arena map with spawn points and weapon pickups
 
 export interface ArenaSpawnPoint {
   id: string;
@@ -35,7 +35,7 @@ const state: ArenaState = { map: null, status: 'idle' };
 
 /**
  * Load an arena map with spawn points and weapon pickups.
- * GAME-MODES-ARENA-R001
+ * CITY-ONLINE-R007.4
  */
 export function loadArena(map: ArenaMap): ArenaMap {
   state.map = map;

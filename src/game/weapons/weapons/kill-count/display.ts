@@ -1,4 +1,4 @@
-// GAME-WEAPONS-KILL-COUNT-R003
+// CITY-COMBAT-R006.5
 
 import { getKillCount } from './count.js';
 

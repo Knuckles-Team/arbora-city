@@ -1,10 +1,10 @@
-// GAME-MODES-TDM-R005 — Spawn players at team spawn points in TDM mode
+// CITY-ONLINE-R007.3 — Spawn players at team spawn points in TDM mode
 
 import { getTDMMatchState, type TDMSpawnPoint, type TDMPlayerState } from './start';
 
 /**
  * Spawn an alive player at a team-appropriate spawn point.
- * GAME-MODES-TDM-R005
+ * CITY-ONLINE-R007.3
  */
 export function spawnPlayerAtTeam(playerId: string): { x: number; y: number; z: number } | null {
   const state = getTDMMatchState();

@@ -1,4 +1,4 @@
-// <GAME-UI-MAIN-MENU-R004>
+// <CITY-HUD-R027>
 // Transition from main menu to game
 
 export interface TransitionConfig {

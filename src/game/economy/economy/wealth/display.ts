@@ -1,5 +1,5 @@
-// GAME-ECONOMY-WEALTH-R004 — Display player's net worth
-// spec: GAME-ECONOMY-WEALTH-R004
+// CITY-WORLD-R120.15 — Display player's net worth
+// spec: CITY-WORLD-R120.15
 
 import { type WealthState, getWealthTier } from './calc.js';
 import { getTotalAssets } from './assets.js';

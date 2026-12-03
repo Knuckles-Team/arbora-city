@@ -1,8 +1,8 @@
-// GAME-NPC-SLEEP-R006
+// CITY-NPC-R013.5
 
 /**
  * Move an NPC to their bedroom at bedtime.
- * GAME-NPC-SLEEP-R006
+ * CITY-NPC-R013.5
  */
 
 import type { NpcId, TilePos } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface NavigateToBedResult {
 
 /**
  * Move an NPC to their bedroom at bedtime.
- * GAME-NPC-SLEEP-R006
+ * CITY-NPC-R013.5
  */
 export function navigateToBed(npcId: NpcId): NavigateToBedResult {
   const bedroom = getBedroom(npcId);

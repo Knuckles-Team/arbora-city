@@ -1,8 +1,8 @@
-// <GAME-UI-VICTORY-R001>
-// <GAME-UI-VICTORY-R002>
-// <GAME-UI-VICTORY-R003>
-// <GAME-UI-VICTORY-R004>
-// <GAME-UI-VICTORY-R005>
+// <CITY-HUD-R031>
+// <CITY-HUD-R031>
+// <CITY-HUD-R031>
+// <CITY-HUD-R031>
+// <CITY-HUD-R031>
 // Player statistics display module
 
 import { createElement, createText } from '../dom.js';

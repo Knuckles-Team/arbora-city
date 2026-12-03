@@ -1,4 +1,4 @@
-// <GAME-ENVIRONMENT-LIGHTING-R005>
+// <CITY-RENDER-R005.1>
 // Light color control
 
 import { type Color3 } from '../types.js';

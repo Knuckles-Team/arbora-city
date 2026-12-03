@@ -1,8 +1,8 @@
-// GAME-SERVERLIST-FILTERS-R001 — Filter by player count
-// GAME-SERVERLIST-FILTERS-R002 — Filter by game mode
-// GAME-SERVERLIST-FILTERS-R003 — Search server name
-// GAME-SERVERLIST-FILTERS-R004 — Save filter preset
-// GAME-SERVERLIST-FILTERS-R005 — Apply filter preset
+// CITY-ONLINE-R004.3 — Filter by player count
+// CITY-ONLINE-R004.3 — Filter by game mode
+// CITY-ONLINE-R004.3 — Search server name
+// CITY-ONLINE-R004.3 — Save filter preset
+// CITY-ONLINE-R004.3 — Apply filter preset
 
 export { PlayerCountFilter } from './playercount.js';
 export { GameModeFilter } from './gamemode.js';

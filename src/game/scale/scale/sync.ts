@@ -1,4 +1,3 @@
-// spec: GAME-SCALE-ARCHITECTURE-R004
 // State sync — synchronizes game state between meshed server shards.
 
 import type { ServerId, ShardId } from './types.js';

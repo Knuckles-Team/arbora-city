@@ -117,6 +117,26 @@ Every failure path is visible and typed.
 4. Given the WebGL context is lost, When the loss is not restored, Then the
    2D schematic takes over the canvas — no dead canvas.
 
+### User Story 7 - The settlement reacts to weather, overload and works (Priority: P2)
+
+A mayor watches storm drains fill, a grid overload darken a district and a construction zone close a road. Street lights, barriers and traffic react.
+
+**Acceptance Scenarios**:
+
+1. **Given** a grid with 60 MW supply and 100 MW demand, **When** the tick runs, **Then** the lowest-priority parcels go dark and their street lights switch off.
+2. **Given** an active construction zone, **When** it closes a road edge, **Then** vehicles reroute and the edge shows barriers.
+3. **Given** heavy rain and full drains, **When** the drain check runs, **Then** a flood area appears and clears when the drains empty.
+
+### User Story 8 - A player earns, spends and trades (Priority: P2)
+
+A player starts with 500 credits, buys at a shop, bids at an auction, borrows from a bank and reads the net worth panel.
+
+**Acceptance Scenarios**:
+
+1. **Given** a transfer of 100 credits, **When** it completes, **Then** one ledger entry shows source, destination and amount.
+2. **Given** an auction bid below the top bid plus 5%, **When** it is placed, **Then** it is refused.
+3. **Given** a shop sale, **When** the player sells back, **Then** the shop pays 60% of the price.
+
 ### Edge Cases
 
 - Arbora unreachable → `SIMULATED` mode with the bundled fleet snapshot;
@@ -152,12 +172,18 @@ The [modular asset pack](asset-pack.md) expands R048.1–R048.6. A player must r
 - **FR-009**: The flagship bar: the 3D view meets the shared fidelity bar (the browser-design-system spec's R012.1–R012.9 rows), operators shape the layout through validated, animated, stored edits, and the cast reads as the fleet — one shared rig with role encoding replacing the borrowed roster. Rows: CITY-WORLD-R031, CITY-WORLD-R032, CITY-WORLD-R033.
 - **FR-010**: Closed-loop city sim (A+): the economic engine drives the visible world — demand markers spawn ghost building outlines on empty lots (R101), building economic health modulates 3D wall colour/roughness (green→red gradient, pristine/worn/run-down/abandoned tiers) and window emissive intensity (R102), occupancy state drives per-window lit patterns (R103), economy-driven vehicle generation spawns commuter/freight/construction vehicles based on economic state (R104), edge congestion tracking drives traffic slowdowns (R105), freight goods transport carries goods types on the road graph (R106), characters commute between home plots and work buildings via road paths (R107), foot traffic accumulates at commercial buildings (R108), street density maps vehicles per plot (R109), economic mood modulates character walk speed 0.7-1.2× (R110), tax and budget policy changes appear in a timeline panel with delayed visible consequences (R111), zoning paint tool previews ghost buildings before commit (R112), service network radius visualization overlays the 2D/3D view (R113), treasury projection chart displays future 50-tick treasury trajectory (R114), and integration tests verify the full economic loop demand→construction→characters→income→demand closes over 20 ticks. Rows: CITY-WORLD-R101, CITY-WORLD-R102, CITY-WORLD-R103, CITY-WORLD-R106, CITY-WORLD-R108, CITY-WORLD-R109, CITY-WORLD-R110, CITY-WORLD-R111, CITY-WORLD-R112, CITY-WORLD-R113, CITY-WORLD-R114, CITY-WORLD-R116.
 
+- **FR-011**: A seeded terrain field under every placement, and play services of power, street lights, water, drainage, parks and construction that address road edges and parcels. Rows: `CITY-WORLD-R118`, `CITY-WORLD-R119`, `CITY-WORLD-R119.1`, `CITY-WORLD-R119.2`, `CITY-WORLD-R119.3`, `CITY-WORLD-R119.4`, `CITY-WORLD-R119.5`, `CITY-WORLD-R119.6`, `CITY-WORLD-R119.7`, `CITY-WORLD-R119.8`, `CITY-WORLD-R119.9`, `CITY-WORLD-R119.10`, `CITY-WORLD-R119.11`, `CITY-WORLD-R119.12`, `CITY-WORLD-R119.13`, `CITY-WORLD-R119.14`, `CITY-WORLD-R119.15`, `CITY-WORLD-R119.16`, `CITY-WORLD-R119.17`, `CITY-WORLD-R119.18`, `CITY-WORLD-R119.19`, `CITY-WORLD-R119.20`, `CITY-WORLD-R119.21`, `CITY-WORLD-R119.22`, `CITY-WORLD-R119.23`, `CITY-WORLD-R119.24`, `CITY-WORLD-R119.25`.
+- **FR-012**: Player money and trade as play: wallet, ledger, bank, loans, shops, auctions, black market, price history, rewards and net worth. Rows: `CITY-WORLD-R120`, `CITY-WORLD-R120.1`, `CITY-WORLD-R120.2`, `CITY-WORLD-R120.3`, `CITY-WORLD-R120.4`, `CITY-WORLD-R120.5`, `CITY-WORLD-R120.6`, `CITY-WORLD-R120.7`, `CITY-WORLD-R120.8`, `CITY-WORLD-R120.9`, `CITY-WORLD-R120.10`, `CITY-WORLD-R120.11`, `CITY-WORLD-R120.12`, `CITY-WORLD-R120.13`, `CITY-WORLD-R120.14`, `CITY-WORLD-R120.15`, `CITY-WORLD-R120.16`, `CITY-WORLD-R120.17`.
+
 ## Success Criteria
 
 - **SC-001**: First load shows all 17 characters, the 7 landmarks, and one named plot per fleet connector, with the served ones built and online. Rows: CITY-WORLD-R002, CITY-WORLD-R004, CITY-WORLD-R005.
 - **SC-002**: A dispatched task produces a complete event chain (assign → travel → at least one tool call → commit → idle) within 60 real seconds at 1× speed. Rows: CITY-WORLD-R006, CITY-WORLD-R007.
 - **SC-003**: A connector building completes construction within 30 real seconds at 1× speed; the new building receives its first agent visit within 2 real minutes. Rows: CITY-WORLD-R008.
 - **SC-006**: A+ closed-loop: (1) demand markers appear as ghost building outlines on empty lots before construction, colour-coded by zone type (green=resident, blue=commercial, orange=industrial); (2) buildings show economic health through 3D visuals — healthy buildings are brighter/smoother, distressed buildings shift to red and become rougher, with four tiers (pristine ≥0.8, worn 0.5-0.8, run-down 0.2-0.5, abandoned <0.2); (3) window emissive intensity scales with occupancy state (occupied=lit, unoccupied=dark); (4) vehicles move on the road graph with economy-driven density — commuter vehicles spawn from residential↔commercial, freight trucks carry goods types industrial→commercial, construction vehicles gather at active sites; (5) character commute paths are generated via road graph from home to work building; (6) characters with economic mood walk at speed 0.7-1.2× normal; (7) foot traffic accumulates at commercial buildings during business hours; (8) tax and budget policy changes appear in a policy timeline panel with delayed visible consequences on building health and treasury; (9) zoning paint tool previews ghost buildings matching the selected zone type before commit; (10) treasury projection chart displays the next 50-tick treasury trajectory with a gradient fill; (11) service network radius visualizes funded vs unfunded coverage. The full economic loop (demand → construction → characters → income → demand) closes and stabilises over 20 ticks. Rows: CITY-WORLD-R101, CITY-WORLD-R102, CITY-WORLD-R103, CITY-WORLD-R106, CITY-WORLD-R108, CITY-WORLD-R109, CITY-WORLD-R110, CITY-WORLD-R111, CITY-WORLD-R112, CITY-WORLD-R113, CITY-WORLD-R114, CITY-WORLD-R116.
+
+- **SC-007**: A grid overload darkens the lowest-priority parcels and their lights within one tick, and restore brings them back within one tick. Rows: `CITY-WORLD-R119.3`, `CITY-WORLD-R119.4`, `CITY-WORLD-R119.7`.
+- **SC-008**: Every money move is one ledger entry and the ledger balances after each action. Rows: `CITY-WORLD-R120.2`.
 
 ## Assumptions
 

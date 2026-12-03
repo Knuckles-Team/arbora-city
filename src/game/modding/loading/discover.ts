@@ -1,4 +1,4 @@
-// GAME-MODDING-LOADING-R001 — Mod file discovery
+// CITY-PACKAGE-R007.2 — Mod file discovery
 
 export interface ModManifest {
   /** Unique mod identifier */
@@ -33,7 +33,7 @@ export interface DiscoveredMod {
 /**
  * Discovers all mod files in a given directory.
  * Scans for manifest.json in each directory/archive.
- * <GAME-MODDING-LOADING-R001>
+ * <CITY-PACKAGE-R007.2>
  */
 export function discoverMods(modDirectories: string[]): DiscoveredMod[] {
   const mods: DiscoveredMod[] = [];
@@ -56,7 +56,7 @@ export function discoverMods(modDirectories: string[]): DiscoveredMod[] {
 /**
  * Simulates finding a manifest.json in a directory.
  * In production this reads the actual file.
- * <GAME-MODDING-LOADING-R001>
+ * <CITY-PACKAGE-R007.2>
  */
 function findManifest(_dir: string): ModManifest | null {
   // Placeholder: reads manifest from disk in production

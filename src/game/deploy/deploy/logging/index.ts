@@ -1,9 +1,5 @@
-// GAME-DEPLOY-LOGGING-R001 — Write a log entry
-// GAME-DEPLOY-LOGGING-R002 — Set log level
-// GAME-DEPLOY-LOGGING-R003 — Search logs
-// GAME-DEPLOY-LOGGING-R004 — Filter logs
-// GAME-DEPLOY-LOGGING-R005 — Export logs
-// GAME-DEPLOY-LOGGING-R006 — Clear old logs
+// CITY-PACKAGE-R006.4 — Write a log entry
+// CITY-PACKAGE-R006.4 — Set log level
 
 export { LogWriter, type LogEntry } from './write.js';
 export { LogLevelManager, type LogLevel } from './level.js';

@@ -1,4 +1,4 @@
-// GAME-TELEMETRY-CORE-R008 — Telemetry data export
+// CITY-PERF-R013.4 — Telemetry data export
 
 import type { TelemetryReport } from './report.js';
 
@@ -10,7 +10,7 @@ export interface ExportFormat {
 /**
  * Exports telemetry data as JSON.
  * Returns a JSON string of the report.
- * <GAME-TELEMETRY-CORE-R008>
+ * <CITY-PERF-R013.4>
  */
 export function exportJson(report: TelemetryReport): string {
   return JSON.stringify(report, null, 2);
@@ -19,7 +19,7 @@ export function exportJson(report: TelemetryReport): string {
 /**
  * Exports telemetry data as CSV.
  * Flattens the report into comma-separated values.
- * <GAME-TELEMETRY-CORE-R008>
+ * <CITY-PERF-R013.4>
  */
 export function exportCsv(report: TelemetryReport): string {
   const header = 'timestamp,avgFps,avgLatencyMs,sessionDurationSec';
@@ -42,7 +42,7 @@ export function exportCsv(report: TelemetryReport): string {
 
 /**
  * Exports telemetry data in the specified format.
- * <GAME-TELEMETRY-CORE-R008>
+ * <CITY-PERF-R013.4>
  */
 export function exportData(
   report: TelemetryReport,

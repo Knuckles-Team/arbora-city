@@ -1,5 +1,5 @@
 // Auto-dismiss a notification after a timeout
-// GAME-HUD-NOTIFICATIONS-R003
+// CITY-HUD-R016
 
 import { type Notification } from '../types';
 

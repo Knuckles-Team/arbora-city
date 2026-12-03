@@ -1,6 +1,6 @@
-// spec: GAME-VEHICLE-CRASH-R001
-// spec: GAME-VEHICLE-CRASH-R002
-// spec: GAME-VEHICLE-CRASH-R003
+// spec: CITY-DRIVING-R003.5
+// spec: CITY-DRIVING-R003.5
+// spec: CITY-DRIVING-R008.3
 // Vehicle crash system — detect, damage calculation, sound.
 
 import type { CrashEvent } from './interfaces.js';

@@ -1,4 +1,4 @@
-// <GAME-ANTICHEAT-NETWORK-R003>
+// <CITY-ONLINE-R006.2>
 // Anomaly detection — detects anomalous packet patterns.
 
 import type {

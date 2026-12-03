@@ -1,4 +1,4 @@
-// GAME-SERVERLIST-FAVORITES-R003 — Displaying favorites
+// CITY-ONLINE-R004.3 — Displaying favorites
 
 export interface DisplayedFavorite {
   serverId: string;

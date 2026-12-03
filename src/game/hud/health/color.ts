@@ -1,5 +1,5 @@
 // Change health bar color based on health percentage
-// GAME-HUD-HEALTH-R003
+// CITY-HUD-R012
 
 import { type HealthBarState, type Color } from '../types';
 

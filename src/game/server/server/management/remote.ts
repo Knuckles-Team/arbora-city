@@ -1,4 +1,4 @@
-// GAME-SERVER-MANAGEMENT-R009 — Remote admin access via secure tunnel
+// CITY-ONLINE-R009.3 — Remote admin access via secure tunnel
 
 export interface TunnelConfig {
   /** Server ID to tunnel to */

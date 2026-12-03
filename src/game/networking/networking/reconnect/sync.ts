@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-RECONNECT-R004>
+// <CITY-ONLINE-R002.4>
 import type { EventQueue } from './queue.js';
 
 /** Syncs state on reconnect: fetches a snapshot then replays queued events. */

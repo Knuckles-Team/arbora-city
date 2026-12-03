@@ -1,4 +1,4 @@
-// GAME-AUDIO-MUTE-R001 — Toggle audio mute
+// CITY-AUDIO-R006 — Toggle audio mute
 
 import { setMute, isMuted, toggleMute as toggleMuteCore } from '../mute.js';
 import { getMuteState } from '../mute.js';

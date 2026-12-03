@@ -1,4 +1,4 @@
-// GAME-ECONOMY-SHOPS-R007
+// CITY-WORLD-R120.7
 // Set shop prices. The game sets the sell price for items in a shop.
 
 import { getShop } from './define.js';

@@ -1,4 +1,4 @@
-// GAME-PHYSICS-EXPLOSION-R002 — Apply explosion force to a physics body
+// CITY-COMBAT-R023.4 — Apply explosion force to a physics body
 
 import type { PhysicsBody, Vector3 } from '../../types/physics.js';
 import { calculateBlastForce, DEFAULT_BLAST } from './blast.js';

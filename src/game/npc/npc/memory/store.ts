@@ -1,8 +1,8 @@
-// GAME-NPC-MEMORY-R001
+// CITY-NPC-R006.1
 
 /**
  * Memory storage for NPCs.
- * GAME-NPC-MEMORY-R001
+ * CITY-NPC-R006.1
  */
 
 import type { NpcId, MemoryEntry } from '../base-types.js';
@@ -12,7 +12,7 @@ let memoryIdCounter = 0;
 
 /**
  * Store a memory for an NPC.
- * GAME-NPC-MEMORY-R001
+ * CITY-NPC-R006.1
  */
 export function storeMemory(
   npcId: NpcId,

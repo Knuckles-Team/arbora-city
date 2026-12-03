@@ -1,5 +1,5 @@
-// GAME-RENDERING-PARTICLES-R008 — Particle size variation
-// spec: GAME-RENDERING-PARTICLES-R008
+// CITY-RENDER-R009.2 — Particle size variation
+// spec: CITY-RENDER-R009.2
 
 import { type Particle } from './spawn.js';
 

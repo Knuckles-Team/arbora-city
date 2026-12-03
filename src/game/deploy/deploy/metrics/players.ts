@@ -1,4 +1,4 @@
-// GAME-DEPLOY-METRICS-R003 — Player count monitoring
+// CITY-ONLINE-R001.5 — Player count monitoring
 
 export interface PlayerCountData {
   count: number;

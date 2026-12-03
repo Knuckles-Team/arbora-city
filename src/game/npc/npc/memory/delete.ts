@@ -1,8 +1,8 @@
-// GAME-NPC-MEMORY-R006
+// CITY-NPC-R006.1
 
 /**
  * Delete very old memories.
- * GAME-NPC-MEMORY-R006
+ * CITY-NPC-R006.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface DeleteResult {
 
 /**
  * Delete very old memories.
- * GAME-NPC-MEMORY-R006
+ * CITY-NPC-R006.1
  */
 export function deleteOldMemories(
   npcId: NpcId,

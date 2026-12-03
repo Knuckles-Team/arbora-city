@@ -1,107 +1,117 @@
-# CITY-CHARACTER — Character creation and customization system
+# CITY-CHARACTER — Character creation and customization
 
-**Owner:** arbora-city. Coordinates character appearance, body customization, clothing, name generation, and personality traits. Cross-repo IDs: none outside this repository.
+Owner: arbora-city. Cross-repo IDs: none outside this repository.
+Public provenance: this specification. All required detail is below.
 
 ## Delivery mapping
 
-Component: Character creation system for Arbora City
-Depends-on: CITY-AVATAR-R001 (character rendering), CITY-RENDER-R001 (character shaders), CITY-KIT-R001 (character asset catalog), CITY-RUNTIME-R001 (character persistence)
+Component: Arbora City character creation
+Depends-on: CITY-AVATAR-R001, CITY-RENDER-R001, CITY-KIT-R001, CITY-RUNTIME-R003, CITY-HUD-R032
 
 ## Outcome
 
-Players create and customize their colonist character with detailed appearance options. The character creation system supports body type, facial features, hair, clothing, name generation, and personality traits. Characters render in first-person view (self-reflection in mirrors/reflective surfaces) and third-person view (from other characters' perspective). Personality traits influence character behavior: the brave colonist takes risks, the cautious colonist avoids danger, the creative colonist designs unique buildings, the diligent colonist works faster. The character system generates procedurally named NPCs with cultural context appropriate to the colony's origin. Character appearance affects how other colonists perceive the player.
+A person creates the mayor with a life-simulation style creator: body, face, skin, hair, clothing, a name and three traits, shown live in the game world while the game fills the whole screen behind the creator panel. The character is built from catalog parts, saves with the colony, appears in first person (reflections) and third person, and keeps its look from 1 m to the whole region. Traits are simple modifiers, not a personality simulation. Profiles show the character, a short bio, statistics and a badge.
 
 ## User Scenarios & Testing
 
-### User Story 1 — Create character appearance (Priority: P1)
+### User Story 1 - Create the character's appearance (Priority: P1)
 
-A player customizes their character's physical appearance: body type, facial features, skin tone, hair style, and hair color.
-
-**Acceptance Scenarios**:
-1. **Given** the character creation screen, **When** the player selects body type, **Then** the character model updates in real-time with height, weight, muscle, and body proportion changes.
-2. **Given** the character creation screen, **When** the player adjusts facial features (jaw, nose, eyes, mouth), **Then** the character model updates procedurally — features deform smoothly without distortion.
-3. **Given** the character creation screen, **When** the player selects skin tone from a palette, **Then** the character model updates with appropriate skin color and shading.
-4. **Given** the character creation screen, **When** the player selects hair style and color, **Then** the character model updates with hair geometry and color that matches the selected style.
-
-### User Story 2 — Clothing and equipment (Priority: P2)
-
-The player can select from various clothing and equipment options. Clothing changes based on context (work, casual, combat, formal).
+A person customizes body type, facial features, skin tone, hair and parts and watches the character update in the world.
 
 **Acceptance Scenarios**:
-1. **Given** the clothing selection screen, **When** the player selects a work outfit, **Then** the character model updates with the selected clothing (overalls, safety vest, helmet).
-2. **Given** the character in a formal setting, **When** the player selects formal wear, **Then** the character model updates with appropriate clothing (suit, dress) that matches the setting.
-3. **Given** the character in combat mode, **When** the player selects combat gear, **Then** the character model updates with tactical clothing (vest, boots, helmet) and equipment slots are highlighted.
-4. **Given** the character's clothing changes, **When** the player exits to the city view, **Then** the new clothing is visible to all NPCs and the player sees it in reflective surfaces.
 
-### User Story 3 — Name generation with cultural context (Priority: P1)
+1. **Given** the creator, **When** the person moves a body slider, **Then** the character updates in the same frame within 3000 triangles.
+2. **Given** the creator, **When** the person adjusts a facial feature, **Then** the face deforms smoothly with no vertex displaced more than 2 cm.
+3. **Given** the creator, **When** the person picks a skin swatch or hair style, **Then** the preview shows it at once.
+4. **Given** a phone, **When** the creator opens, **Then** it is a bottom sheet and the world stays visible above it.
 
-Players can choose a name or accept a procedurally generated name. The name generator considers the colony's cultural origin, planet type, and naming conventions.
+### User Story 2 - Choose clothing and equipment (Priority: P2)
 
-**Acceptance Scenarios**:
-1. **Given** the name input, **When** the player accepts a generated name, **Then** the name is procedurally generated from syllables and patterns appropriate to the colony's cultural origin (e.g., Earth-origin names vs. new-colony names).
-2. **Given** the character is on a new planet, **When** the player generates a name, **Then** the name reflects the colony's mixed cultural heritage (combination of Earth naming patterns).
-3. **Given** a valid name, **When** the player confirms, **Then** the name is validated for length (3-20 characters), characters (alphabetic), and uniqueness within the colony.
-4. **Given** an NPC colonist, **When** the player views the colonist, **Then** the colonist's name is displayed with the same generation rules.
-
-### User Story 4 — Personality traits (Priority: P2)
-
-The player assigns personality traits to their character. Traits influence behavior: task preferences, social interactions, risk tolerance, and creative output.
+A person picks outfits for work, casual, formal and combat contexts.
 
 **Acceptance Scenarios**:
-1. **Given** the personality selection screen with 8 traits (brave, cautious, creative, diligent, social, isolated, analytical, impulsive), **When** the player selects 3 traits, **Then** the character's behavior changes: brave colonist takes dangerous tasks, cautious colonist avoids them.
-2. **Given** the character has "creative" trait, **When** the player designs a building, **Then** the building has more unique elements (color variety, architectural details).
-3. **Given** the character has "diligent" trait, **When** the character works, **Then** work completion is 20% faster than a neutral character.
-4. **Given** the character has "analytical" trait, **When** the player inspects a building, **Then** the inspection reveals 50% more detail (hidden defects, optimization suggestions).
 
-### User Story 5 — Character rendering at all scales (Priority: P2)
+1. **Given** the wardrobe, **When** the person picks a work outfit, **Then** the character wears overalls, a safety vest and a helmet.
+2. **Given** a formal outfit in combat, **When** it is equipped, **Then** a warning shows and the outfit is allowed.
+3. **Given** a changed outfit, **When** the person leaves the creator, **Then** citizens and reflective surfaces show it.
 
-Characters render correctly at every scale: from close-up (room detail) to planetary overview (visible as small figures).
+### User Story 3 - Name the character (Priority: P1)
+
+A person accepts a generated name or types one that fits the colony's culture.
 
 **Acceptance Scenarios**:
-1. **Given** a close-up view of a character, **When** the player views at 1m distance, **Then** clothing texture, facial features, and equipment details are visible.
-2. **Given** a character at city scale, **When** the player views at 100m distance, **Then** the character silhouette is visible with basic clothing color, but facial features are not detailed.
-3. **Given** characters at regional scale, **When** the player zooms to view many characters, **Then** characters render as simple silhouettes with color-coded role indicators (work, leisure, transit).
-4. **Given** a character is animated (walking, working, standing), **When** the animation plays, **Then** the animation is smooth and correct at all zoom levels (no clipping or distortion).
+
+1. **Given** the name step, **When** the person accepts a generated name, **Then** it is built from syllables of the colony's cultural origin.
+2. **Given** a name already used, **When** the person confirms, **Then** `NAME_TAKEN` is returned with 3 suggestions.
+3. **Given** a name of 2 letters, **When** the person confirms, **Then** `NAME_INVALID` is returned.
+
+### User Story 4 - Assign personality traits (Priority: P2)
+
+A person picks 3 of 8 traits that shift how the character works and decides.
+
+**Acceptance Scenarios**:
+
+1. **Given** the trait step, **When** the person picks `brave` and `cautious`, **Then** `TRAIT_CONFLICT` names the other trait.
+2. **Given** a `diligent` character, **When** it works, **Then** work completes 20% faster than a neutral character.
+3. **Given** an `analytical` character, **When** it inspects a building, **Then** the inspection reveals 50% more detail.
+
+### User Story 5 - See the character at every scale (Priority: P2)
+
+A person sees the character from 1 m to the regional view without popping or clipping.
+
+**Acceptance Scenarios**:
+
+1. **Given** a view at 1 m, **When** it renders, **Then** clothing texture, face and equipment are visible.
+2. **Given** a view at 100 m, **When** it renders, **Then** the silhouette and clothing colour show without a face.
+3. **Given** a view at 5 km, **When** it renders, **Then** a colour-coded dot shows the role.
+
+### User Story 6 - Keep a profile (Priority: P3)
+
+A person opens a profile with the character portrait, name, bio, statistics and badge, and blocks another player.
+
+**Acceptance Scenarios**:
+
+1. **Given** a profile, **When** it opens, **Then** it shows the same statistics as the ledger.
+2. **Given** a blocked player, **When** that player chats, **Then** the message is dropped.
 
 ### Edge Cases
 
-- **Duplicate names**: If the player chooses a name already taken by an NPC, the system suggests alternatives.
-- **Trait conflict**: If the player selects "brave" and "cautious" simultaneously, the system assigns a neutral trait or warns the player.
-- **Clothing incompatibility**: If the player selects a formal outfit for combat mode, the system warns that the outfit may not be appropriate.
-- **Character death**: If the player character dies, a new character can be created or a replacement assigned.
-- **Multi-character**: If the colony has multiple player-controlled characters, each can have a different appearance and traits.
+- A duplicate name returns suggestions and keeps the creator open.
+- A trait conflict offers a neutral replacement or a warning.
+- A formal outfit in combat shows a warning and still equips.
+- A knocked-out character can be replaced by another or a new one.
+- Several characters in one colony keep separate looks and traits.
+- A bio of 141 characters is refused.
 
 ## Requirements
 
-- **R001**: Character appearance customization (body type, facial features, skin tone, hair). Rows: `CITY-CHARACTER-R001.1`–`CITY-CHARACTER-R001.4`.
-- **R002**: Clothing and equipment system. Rows: `CITY-CHARACTER-R002.1`–`CITY-CHARACTER-R002.4`.
-- **R003**: Name generation with cultural context. Rows: `CITY-CHARACTER-R003.1`–`CITY-CHARACTER-R003.4`.
-- **R004**: Personality traits and behavioral influence. Rows: `CITY-CHARACTER-R004.1`–`CITY-CHARACTER-R004.4`.
-- **R005**: Character rendering at all scales. Rows: `CITY-CHARACTER-R005.1`–`CITY-CHARACTER-R005.4`.
-- **R006**: Character persistence (appearance saved with colony state). Rows: `CITY-CHARACTER-R006.1`–`CITY-CHARACTER-R006.2`.
+- **FR-001**: The mayor's look is built from body, face, skin, hair and catalog parts with a live preview in the world, inside a creator that overlays the live game. Rows: `CITY-CHARACTER-R001`, `CITY-CHARACTER-R001.1`, `CITY-CHARACTER-R001.2`, `CITY-CHARACTER-R001.3`, `CITY-CHARACTER-R001.4`, `CITY-CHARACTER-R001.5`, `CITY-CHARACTER-R001.6`, `CITY-CHARACTER-R001.7`, `CITY-CHARACTER-R013`.
+- **FR-002**: Clothing and equipment by context. Rows: `CITY-CHARACTER-R002`.
+- **FR-003**: Display names are generated by culture, validated, unique, styled and renamable. Rows: `CITY-CHARACTER-R003`, `CITY-CHARACTER-R004`.
+- **FR-004**: Eight traits, pick three, with fixed behaviour modifiers. Rows: `CITY-CHARACTER-R005`, `CITY-CHARACTER-R006`.
+- **FR-005**: Characters keep their look at every scale through four detail levels. Rows: `CITY-CHARACTER-R007`.
+- **FR-006**: The character saves with the colony and several characters coexist. Rows: `CITY-CHARACTER-R008`.
+- **FR-007**: Profiles hold name, look, bio, statistics, a badge and a block list. Rows: `CITY-CHARACTER-R009`, `CITY-CHARACTER-R010`, `CITY-CHARACTER-R011`, `CITY-CHARACTER-R012`.
 
 ## Success Criteria
 
-- **SC-001**: Full character customization with body type, facial features, skin tone, hair, and clothing. Rows: `CITY-CHARACTER-R001.1`–`CITY-CHARACTER-R002.4`.
-- **SC-002**: Name generation with cultural context and trait-based behavioral influence. Rows: `CITY-CHARACTER-R003.1`–`CITY-CHARACTER-R004.4`.
-- **SC-003**: Character rendering correct at all 7 scales with appropriate detail level. Rows: `CITY-CHARACTER-R005.1`–`CITY-CHARACTER-R005.4`.
+- **SC-001**: Full customization with body, face, skin, hair and clothing, each visible in the preview in the same frame. Rows: `CITY-CHARACTER-R001`, `CITY-CHARACTER-R001.1`, `CITY-CHARACTER-R001.2`, `CITY-CHARACTER-R001.3`, `CITY-CHARACTER-R001.4`, `CITY-CHARACTER-R001.5`, `CITY-CHARACTER-R001.6`, `CITY-CHARACTER-R001.7`, `CITY-CHARACTER-R002`.
+- **SC-002**: Names are unique per save and traits change behaviour by fixed numbers. Rows: `CITY-CHARACTER-R003`, `CITY-CHARACTER-R006`.
+- **SC-003**: Characters render at four detail levels within their triangle budgets. Rows: `CITY-CHARACTER-R007`.
+- **SC-004**: The creator never replaces the world view: its panel covers at most 40% of the width. Rows: `CITY-CHARACTER-R013`.
 
 ## Assumptions
 
-- Character models are generated from the asset catalog (CITY-KIT-R001) — no hand-crafted character models.
-- Personality traits are simple modifiers (20% bonus/penalty) — not complex personality simulations.
-- Clothing changes are visual only — no gameplay impact beyond trait modifiers.
-- Name generation uses cultural pattern libraries — no full linguistic simulation.
-- Mobile browser target: character models ≤3000 triangles, ≤50 animation frames.
+- Character models come from the asset catalog (`CITY-KIT-R001`); no hand-made character model is hand-placed.
+- Traits are simple modifiers of 20% or less (and one of 50% detail); there is no personality simulation.
+- Clothing is visual only and adds no gameplay bonus beyond trait modifiers.
+- Name generation uses cultural pattern tables, not a language model.
+- Mobile browser target: character models of at most 3000 triangles and at most 50 animation frames per clip on an iPhone 14 or Galaxy S20 class device.
 
 ## Why a new spec
 
-The existing specs cover the planet, city, cosmos, and avatar — but none cover character appearance, name generation, or personality. The colonist is the player's avatar in the world, and their identity matters. This spec adds the character layer: appearance customization, naming, personality traits, and rendering. It integrates with the avatar system (character rendering), the render system (character shaders), and the runtime (character persistence). Without this spec, the game lacks a personalized colonist, which is essential for the vision.
+The planet, city, cosmos and avatar specs do not cover the character's appearance, name or traits. The mayor is the player's identity in the world, so this spec adds the character layer: a layered creator that overlays the live game, names, traits, rendering at all scales, persistence and profiles. It folds the old avatar-part, display-name and profile backlog into these rows.
 
 ## Scope and interfaces
 
-- **Owns**: character appearance customization, name generation, personality traits, character rendering at all scales, character persistence.
-- **Does not own**: avatar controls (CITY-AVATAR) — but interfaces with it for character camera and movement.
-- **Does not own**: render pipeline (CITY-RENDER) — but adds character-specific shaders and animations.
-- **Does not own**: asset catalog (CITY-KIT) — but consumes it for character models and clothing.
-- **Does not own**: runtime (CITY-RUNTIME) — but interfaces with it for character state persistence.
+Owned: the creator, appearance, clothing, names, traits, scale levels, persistence and profiles. Not owned: avatar controls and animation (`CITY-AVATAR`), the render pipeline and character shaders (`CITY-RENDER`), the asset catalog (`CITY-KIT`), the save format (`CITY-RUNTIME`) and the overlay layout (`CITY-HUD`).

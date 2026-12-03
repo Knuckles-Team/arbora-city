@@ -1,5 +1,5 @@
 // Render the compass on the HUD
-// GAME-HUD-COMPASS-R001
+// CITY-HUD-R008
 
 import { type CompassState, type Color } from '../types';
 

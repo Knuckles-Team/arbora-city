@@ -1,4 +1,4 @@
-// GAME-WEAPONS-MAG-SWAP-R002
+// CITY-COMBAT-R014.5
 
 import { getSwapProgress } from './start.js';
 

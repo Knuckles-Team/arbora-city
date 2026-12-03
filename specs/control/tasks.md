@@ -22,3 +22,17 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T016 [US4] CITY-CONTROL-R003.4 Implement and bind the test for Wiring: events reach the mission and the alert level.
 - [ ] T017 [US4] CITY-CONTROL-R003.5 Implement and bind the test for Hot-path proof: follow a run, ride along and see the alert level rise.
 - [ ] T018 [US1] CITY-CONTROL-R003 Prove the rollup through its child rows: Missions follow real work, and the alert level shows the system's threat (rollup).
+- [ ] T019 [US1] CITY-CONTROL-R004.1 Implement and bind the test for An observation is a bounded snapshot of what the player may see.
+- [ ] T020 [US1] CITY-CONTROL-R004.2 Implement and bind the test for Discrete verbs return a typed result and never repeat on retry.
+- [ ] T021 [US1] CITY-CONTROL-R004.3 Implement and bind the test for Input batches drive the same input loop as a person.
+- [ ] T022 [US1] CITY-CONTROL-R004.4 Implement and bind the test for Debug commands are separate and sandbox-only.
+- [ ] T023 [US1] CITY-CONTROL-R004.5 Implement and bind the test for The city hands the host a bounded list of action descriptors and serves no protocol.
+- [ ] T024 [US1] CITY-CONTROL-R004.6 Implement and bind the test for Wiring: one command surface serves the interface, replay and the host.
+- [ ] T025 [US1] CITY-CONTROL-R004.7 Implement and bind the test for Hot-path proof: the agent route and the player route reach equal state.
+- [ ] T026 [US1] CITY-CONTROL-R004 Prove the rollup through its child rows: Agents and people play through one typed player-action contract (rollup).
+- [ ] T027 [US1] CITY-CONTROL-R005.1 Implement and bind the test for The host supplies speech; the city keeps no audio.
+- [ ] T028 [US1] CITY-CONTROL-R005.2 Implement and bind the test for A phrase table maps speech to player commands.
+- [ ] T029 [US1] CITY-CONTROL-R005.3 Implement and bind the test for A matched phrase runs a command and shows its result.
+- [ ] T030 [US1] CITY-CONTROL-R005.4 Implement and bind the test for Wiring: the runtime offers voice when the host supplies speech.
+- [ ] T031 [US1] CITY-CONTROL-R005.5 Implement and bind the test for Hot-path proof: a spoken phrase runs a player command.
+- [ ] T032 [US1] CITY-CONTROL-R005 Prove the rollup through its child rows: Voice commands issue the same player commands (rollup).

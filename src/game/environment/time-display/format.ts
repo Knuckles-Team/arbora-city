@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-TIME-DISPLAY-R002 — 12/24 hour clock format
+// CITY-RUNTIME-R005.5 — 12/24 hour clock format
 
 /**
  * Clock format settings.

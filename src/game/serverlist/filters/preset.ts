@@ -1,4 +1,4 @@
-// GAME-SERVERLIST-FILTERS-R004 — Filter presets
+// CITY-ONLINE-R004.3 — Filter presets
 
 export interface FilterPreset {
   id: string;

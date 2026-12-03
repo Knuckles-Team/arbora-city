@@ -1,4 +1,4 @@
-// spec: GAME-SAVE-LOAD-R008
+// spec: CITY-RUNTIME-R004.5
 import type { PlayerState } from '../persistence/types.js';
 
 /**

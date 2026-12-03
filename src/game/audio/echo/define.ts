@@ -1,4 +1,4 @@
-// GAME-AUDIO-ECHO-R001 — Echo type definitions
+// CITY-AUDIO-R011 — Echo type definitions
 
 /** Supported echo types with their default parameters. */
 export interface EchoType {

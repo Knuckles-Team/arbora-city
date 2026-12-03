@@ -1,6 +1,6 @@
-// spec: GAME-VEHICLE-ENGINE-R001
-// spec: GAME-VEHICLE-ENGINE-R002
-// spec: GAME-VEHICLE-ENGINE-R003
+// spec: CITY-DRIVING-R003.6
+// spec: CITY-DRIVING-R003.6
+// spec: CITY-DRIVING-R011
 // Vehicle engine system — health, power reduction, failure.
 
 import type { VehicleEngine, VehicleEngine as VehicleEngineInterface } from './types.js';

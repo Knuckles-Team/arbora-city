@@ -1,5 +1,5 @@
-// GAME-ITEMS-DESTROY-R003 — Play a destruction visual effect
-// spec: GAME-ITEMS-DESTROY-R003
+// CITY-CRAFT-R005.5 — Play a destruction visual effect
+// spec: CITY-CRAFT-R005.5
 
 export interface DestroyEffect {
   effectId: string;

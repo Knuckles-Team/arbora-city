@@ -1,4 +1,3 @@
-// spec: GAME-MCP-MULTIPLEXER-R001
 // Tool routing — routes incoming MCP tool calls to the correct module handler.
 
 import type { JsonRpcRequest } from '../core/types.js';
@@ -21,7 +20,6 @@ interface RouterState {
 /**
  * Creates a new router with an empty routing table.
  * Initializes routing with the given registry as the source of truth.
- * <GAME-MCP-MULTIPLEXER-R001>
  */
 export function createRouter(registry: ReturnType<typeof createRegistry>): RouterState {
   return {
@@ -34,7 +32,6 @@ export function createRouter(registry: ReturnType<typeof createRegistry>): Route
 /**
  * Maps a tool name to a module.
  * Supports both explicit mapping and module-prefix convention.
- * <GAME-MCP-MULTIPLEXER-R001>
  */
 export function routeTool(
   router: RouterState,
@@ -64,7 +61,6 @@ export function routeTool(
 /**
  * Routes a full JSON-RPC request to the correct module.
  * Returns the module name that should handle this call.
- * <GAME-MCP-MULTIPLEXER-R001>
  */
 export function routeRequest(
   router: RouterState,
@@ -75,7 +71,6 @@ export function routeRequest(
 
 /**
  * Adds an explicit routing entry mapping a tool to a module.
- * <GAME-MCP-MULTIPLEXER-R001>
  */
 export function addRoute(
   router: RouterState,
@@ -88,7 +83,6 @@ export function addRoute(
 
 /**
  * Removes a routing entry.
- * <GAME-MCP-MULTIPLEXER-R001>
  */
 export function removeRoute(router: RouterState, toolName: string): boolean {
   const wasPresent = toolName in router.routingTable;
@@ -98,7 +92,6 @@ export function removeRoute(router: RouterState, toolName: string): boolean {
 
 /**
  * Clears all explicit routes, falling back to defaults.
- * <GAME-MCP-MULTIPLEXER-R001>
  */
 export function clearRoutes(router: RouterState): RouterState {
   router.routingTable = {};
@@ -107,7 +100,6 @@ export function clearRoutes(router: RouterState): RouterState {
 
 /**
  * Gets all registered routes.
- * <GAME-MCP-MULTIPLEXER-R001>
  */
 export function listRoutes(router: RouterState): { toolName: string; module: string }[] {
   return Object.entries(router.routingTable).map(([toolName, module]) => ({
@@ -118,7 +110,6 @@ export function listRoutes(router: RouterState): { toolName: string; module: str
 
 /**
  * Sets the default module for tools without explicit routes.
- * <GAME-MCP-MULTIPLEXER-R001>
  */
 export function setDefaultModule(router: RouterState, module: string): RouterState {
   router.defaultModule = module;
@@ -127,7 +118,6 @@ export function setDefaultModule(router: RouterState, module: string): RouterSta
 
 /**
  * Finds which category (module) a tool belongs to in the registry.
- * <GAME-MCP-MULTIPLEXER-R001>
  */
 function listToolCategory(registry: ReturnType<typeof createRegistry>, toolName: string): string | undefined {
   for (const [catName, cat] of registry.categories) {
@@ -141,7 +131,6 @@ function listToolCategory(registry: ReturnType<typeof createRegistry>, toolName:
 /**
  * Resolves a module name into a handler function.
  * Returns a function that can process tool calls for that module.
- * <GAME-MCP-MULTIPLEXER-R001>
  */
 export function resolveModuleHandler(
   router: RouterState,

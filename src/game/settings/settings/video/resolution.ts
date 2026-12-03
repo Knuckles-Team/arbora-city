@@ -1,4 +1,4 @@
-// GAME-SETTINGS-VIDEO-R002 — Resolution setting
+// CITY-HUD-R024 — Resolution setting
 
 /** A screen resolution with width and height. */
 export interface Resolution {

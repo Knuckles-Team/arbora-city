@@ -1,8 +1,8 @@
-// GAME-NPC-FACTION-R002
+// CITY-NPC-R007.2
 
 /**
  * Assign an NPC to a faction.
- * GAME-NPC-FACTION-R002
+ * CITY-NPC-R007.2
  */
 
 import type { NpcId } from '../base-types.js';
@@ -19,7 +19,7 @@ const assignments = new Map<NpcId, FactionAssignment>();
 
 /**
  * Assign an NPC to a faction.
- * GAME-NPC-FACTION-R002
+ * CITY-NPC-R007.2
  */
 export function assignNpcToFaction(
   npcId: NpcId,

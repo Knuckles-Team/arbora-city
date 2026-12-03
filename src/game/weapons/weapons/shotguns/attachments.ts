@@ -1,6 +1,6 @@
-// GAME-WEAPONS-SHOTGUNS-R005
-// GAME-WEAPONS-SHOTGUNS-R006
-// GAME-WEAPONS-SHOTGUNS-R008
+// CITY-COMBAT-R015.1
+// CITY-COMBAT-R015.1
+// CITY-COMBAT-R015.1
 
 import type { WeaponInstance, WeaponAttachment } from '../types.js';
 

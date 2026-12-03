@@ -1,4 +1,4 @@
-// GAME-MODDING-LOADING-R002 — Mod dependency resolution
+// CITY-PACKAGE-R007.2 — Mod dependency resolution
 
 import type { ModManifest } from './discover.js';
 
@@ -19,7 +19,7 @@ export interface VersionConflict {
  * Resolves dependencies for a list of discovered mods.
  * Performs topological sort to determine load order.
  * Returns an error if any dependency is missing or has a version conflict.
- * <GAME-MODDING-LOADING-R002>
+ * <CITY-PACKAGE-R007.2>
  */
 export function resolveDependencies(
   mods: ModManifest[],
@@ -45,7 +45,7 @@ export function resolveDependencies(
 
 /**
  * DFS visit for cycle detection and topological ordering.
- * <GAME-MODDING-LOADING-R002>
+ * <CITY-PACKAGE-R007.2>
  */
 function visit(
   mod: ModManifest,
@@ -94,7 +94,7 @@ function visit(
 /**
  * Simple semver-compatible version check.
  * Supports >= prefix.
- * <GAME-MODDING-LOADING-R003>
+ * <CITY-PACKAGE-R007.2>
  */
 function checkVersion(provided: string, required: string): boolean {
   // Support ">=X.Y.Z" syntax

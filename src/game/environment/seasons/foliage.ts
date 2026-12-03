@@ -1,4 +1,4 @@
-// <GAME-ENVIRONMENT-SEASONS-R006>
+// <CITY-RENDER-R010.2>
 // Foliage color change by season
 
 import { type Color3 } from '../types.js';

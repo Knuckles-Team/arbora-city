@@ -1,4 +1,4 @@
-// GAME-WEAPONS-EXPLOSIVES-R005
+// CITY-COMBAT-R023.3
 
 import type { ExplosionState } from '../types.js';
 

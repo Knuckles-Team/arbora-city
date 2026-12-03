@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-BW-OPT-R001>
+// <CITY-ONLINE-R002.3>
 /** Run-length compresses a byte message. Output is pairs of (count, value). */
 export class OptimizationCompressor {
   compress(data: Uint8Array): Uint8Array {

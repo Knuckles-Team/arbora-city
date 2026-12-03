@@ -1,4 +1,4 @@
-// GAME-WEAPONS-PISTOLS-R001
+// CITY-COMBAT-R001.1
 
 import type { WeaponDefinition, WeaponInstance, WeaponState } from '../types.js';
 

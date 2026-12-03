@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-SKY-R004 — Stars rendering at night
+// CITY-RENDER-R005.2 — Stars rendering at night
 
 /**
  * A single star in the night sky.

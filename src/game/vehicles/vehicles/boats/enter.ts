@@ -1,4 +1,4 @@
-// GAME-VEHICLES-BOATS-R002
+// CITY-AVATAR-R005
 // Enter a boat vehicle.
 
 import type { Vec3 } from '../types.js';

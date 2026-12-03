@@ -1,8 +1,8 @@
-// spec: GAME-VEHICLE-HOTWIRE-R001
-// spec: GAME-VEHICLE-HOTWIRE-R002
-// spec: GAME-VEHICLE-HOTWIRE-R003
-// spec: GAME-VEHICLE-HOTWIRE-R004
-// spec: GAME-VEHICLE-HOTWIRE-R005
+// spec: CITY-DRIVING-R014.4
+// spec: CITY-DRIVING-R014.4
+// spec: CITY-DRIVING-R014.4
+// spec: CITY-DRIVING-R014.4
+// spec: CITY-DRIVING-R014.5
 // Hotwire system — initiation, progress, completion, failure, tool usage.
 
 import type { InteractionResult, VehicleHotwireSystem } from './interfaces.js';

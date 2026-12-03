@@ -1,8 +1,8 @@
-// GAME-NPC-SPAWN-TYPES-R002
+// CITY-NPC-R016.2
 
 /**
  * Spawn type assignment for spawn points.
- * GAME-NPC-SPAWN-TYPES-R002
+ * CITY-NPC-R016.2
  */
 
 import type { SpawnPoint } from './define.js';

@@ -1,5 +1,5 @@
-// GAME-ITEMS-USE-ANIM-R003 — Cancel an item use animation
-// spec: GAME-ITEMS-USE-ANIM-R003
+// CITY-CRAFT-R005.4 — Cancel an item use animation
+// spec: CITY-CRAFT-R005.4
 
 import { type UseAnimation } from '../types.js';
 import { type AnimationState } from './trigger.js';

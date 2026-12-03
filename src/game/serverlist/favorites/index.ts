@@ -1,7 +1,7 @@
-// GAME-SERVERLIST-FAVORITES-R001 — Add to favorites
-// GAME-SERVERLIST-FAVORITES-R002 — Remove from favorites
-// GAME-SERVERLIST-FAVORITES-R003 — Display favorites
-// GAME-SERVERLIST-FAVORITES-R004 — Join favorite server
+// CITY-ONLINE-R004.3 — Add to favorites
+// CITY-ONLINE-R004.3 — Remove from favorites
+// CITY-ONLINE-R004.3 — Display favorites
+// CITY-ONLINE-R004.3 — Join favorite server
 
 export { FavoriteManager, type FavoriteEntry } from './add.js';
 export { FavoriteRemover } from './remove.js';

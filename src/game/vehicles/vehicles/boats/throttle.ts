@@ -1,4 +1,4 @@
-// GAME-VEHICLES-BOATS-R005
+// CITY-DRIVING-R018.3
 // Control boat throttle with forward and backward.
 
 import type { BoatState, Vec3 } from '../types.js';

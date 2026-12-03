@@ -1,4 +1,4 @@
-// GAME-RENDERING-DOF-R001 — Focal distance
+// CITY-RENDER-R007.5 — Focal distance
 // Set the focal distance for depth of field.
 
 /** Depth of field focal configuration. */

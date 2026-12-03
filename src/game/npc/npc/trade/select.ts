@@ -1,8 +1,8 @@
-// GAME-NPC-TRADE-R002
+// CITY-NPC-R013.9
 
 /**
  * Select items for trading.
- * GAME-NPC-TRADE-R002
+ * CITY-NPC-R013.9
  */
 
 import { getActiveTrade } from './open.js';
@@ -18,7 +18,7 @@ const selectedItems = new Map<string, SelectedItem>();
 
 /**
  * Select items for trading.
- * GAME-NPC-TRADE-R002
+ * CITY-NPC-R013.9
  */
 export function selectShopItem(
   sessionId: string,

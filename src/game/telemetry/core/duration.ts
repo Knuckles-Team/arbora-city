@@ -1,8 +1,8 @@
-// GAME-TELEMETRY-CORE-R004 — Session duration collection
+// CITY-PERF-R013.3 — Session duration collection
 
 /**
  * Tracks the duration of the current game session.
- * <GAME-TELEMETRY-CORE-R004>
+ * <CITY-PERF-R013.3>
  */
 export class SessionTimer {
   private startTime: number;
@@ -16,7 +16,7 @@ export class SessionTimer {
 
   /**
    * Returns the elapsed session duration in milliseconds.
-   * <GAME-TELEMETRY-CORE-R004>
+   * <CITY-PERF-R013.3>
    */
   elapsed(): number {
     if (this.paused && this.pauseStart) {
@@ -30,7 +30,7 @@ export class SessionTimer {
 
   /**
    * Returns the elapsed session duration in seconds (rounded).
-   * <GAME-TELEMETRY-CORE-R004>
+   * <CITY-PERF-R013.3>
    */
   elapsedSeconds(): number {
     return Math.round(this.elapsed() / 1000);
@@ -38,7 +38,7 @@ export class SessionTimer {
 
   /**
    * Pauses the session timer.
-   * <GAME-TELEMETRY-CORE-R004>
+   * <CITY-PERF-R013.3>
    */
   pause(): void {
     if (!this.paused) {
@@ -49,7 +49,7 @@ export class SessionTimer {
 
   /**
    * Resumes the session timer.
-   * <GAME-TELEMETRY-CORE-R004>
+   * <CITY-PERF-R013.3>
    */
   resume(): void {
     if (this.paused && this.pauseStart) {
@@ -61,7 +61,7 @@ export class SessionTimer {
 
   /**
    * Resets the session timer.
-   * <GAME-TELEMETRY-CORE-R004>
+   * <CITY-PERF-R013.3>
    */
   reset(): void {
     this.startTime = Date.now();
@@ -72,7 +72,7 @@ export class SessionTimer {
 
   /**
    * Formats the elapsed time as "HH:MM:SS".
-   * <GAME-TELEMETRY-CORE-R004>
+   * <CITY-PERF-R013.3>
    */
   format(): string {
     const totalSeconds = Math.floor(this.elapsed() / 1000);

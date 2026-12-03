@@ -1,4 +1,4 @@
-// spec: GAME-PERSISTENCE-R006
+// spec: CITY-RUNTIME-R004.1
 /**
  * Delete a save slot from IndexedDB.
  * @param slotId - The save slot identifier.

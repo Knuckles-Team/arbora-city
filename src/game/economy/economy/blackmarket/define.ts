@@ -1,5 +1,5 @@
-// GAME-ECONOMY-BLACKMARKET-R001 — Define a black market shop with restricted items
-// spec: GAME-ECONOMY-BLACKMARKET-R001
+// CITY-WORLD-R120.10 — Define a black market shop with restricted items
+// spec: CITY-WORLD-R120.10
 
 export interface BlackMarketItem {
   itemId: string;

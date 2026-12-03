@@ -4,7 +4,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 ## Summary
 
-`selectBackend` picks WebGPU or WebGL2 once, and one `WebGPURenderer` serves both. `materials.ts` builds node materials from the style file, so each material compiles for either backend. `frameEnvironment` updates sky, light cycle, weather, night lights and water each frame. Photo mode pauses the clock and saves a PNG.
+`selectBackend` picks WebGPU or WebGL2 once, and one `WebGPURenderer` serves both. `materials.ts` builds node materials from the style file, so each material compiles for either backend. `frameEnvironment` updates sky, light cycle, weather, night lights, water, the light registry, fog, the probe, AO, debris, shadows, wind and foliage each frame. Photo mode pauses the clock and saves a PNG. A light registry, fog, one reflection probe, cascaded shadows, one post-processing chain, four-level LOD, one batched particle system and wind and foliage uniforms complete the scene.
 
 ## Technical Context
 
@@ -27,7 +27,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-V Budgets are gates: pass. Each pass has a budget in `CITY-PERF-R010.1`.
 - R-VI Every lifecycle is an explicit machine: pass. `WeatherMachine` and `PhotoModeMachine` have edge tests.
 - R-VII Original identity: pass. Colours come from the style file and the rows.
-- R-VIII No combat: pass. No row adds an action.
+- R-VIII Combat is play, never signal: pass. No row adds an action.
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
 - R-X Demo is never a fallback: pass. A missing backend mounts the schematic, not demo data.
 - R-XI The city scenery weather state lives in `SimState` and follows the seed. Planetary weather is persisted per world instance in CITY-PLANET-R010.
@@ -44,6 +44,11 @@ src/engine/render/weather.ts     (new)
 src/engine/render/water.ts       (new)
 src/engine/render/nightLights.ts (new)
 src/engine/render/photo.ts       (new)
+src/engine/render/lights.ts, fog.ts, probe.ts, ao.ts, debris.ts   (new, R005)
+src/engine/render/shadowDistance.ts   (new, R006)
+src/engine/render/postPipeline.ts, bloom.ts, colorGrade.ts, depthOfField.ts, antiAlias.ts, aberration.ts   (new, R007)
+src/engine/render/windVisuals.ts, foliage.ts   (new, R010)
+src/game/environment/, src/game/rendering/   (existing sky, shadows, tone, motion blur, vignette, LOD, particles)
 src/engine/core/waves.ts         (new)
 playwright.config.ts             (new projects webgpu and webgl2)
 tests/engine/render/             (new)
@@ -59,7 +64,7 @@ No unknowns. The pinned `three` release provides one renderer with both backends
 1. **Owner.** This repository; `src/engine/render/` owns every rendering concern except budgets.
 2. **Cohesion.** Sky, light cycle and night lights change together with the clock; water changes with the wave table; photo mode changes alone.
 3. **Dependency direction.** Render modules depend on the style, the clock state and `three`; the simulation depends only on `waves.ts`, which depends on nothing.
-4. **Interface depth.** `selectBackend`, `createRenderer`, `buildScene`, `frameEnvironment` and `capturePhoto`. `buildScene` and `frameEnvironment` have two call sites: `src/engine/core/render3d.ts` and `src/engine/runtime/render.worker.ts`. `waveHeight` has two: `src/engine/render/water.ts` (the GPU parameters) and `src/engine/physics/boat.ts`.
+4. **Interface depth.** `selectBackend`, `createRenderer`, `buildScene`, `frameEnvironment` and `capturePhoto`. `buildScene` and `frameEnvironment` have two call sites: `src/engine/core/render3d.ts` and `src/engine/runtime/render.worker.ts`. `runPostPipeline` has two: `src/engine/core/render3d.ts` and `src/engine/runtime/render.worker.ts`. `LightRegistry.apply` has two: `frameEnvironment` and the night lights of `R002.5`. `waveHeight` has two: `src/engine/render/water.ts` (the GPU parameters) and `src/engine/physics/boat.ts`.
 5. **Special cases.** Both backends run one renderer and one material set; the only backend branch is the light path in `nightLights.ts`, which the WebGL2 limit forces.
 6. **State.** `WeatherMachine` (`R002.3`, 4 states, 8 edges) and `PhotoModeMachine` (`R003.1`, 3 states, 4 edges).
 7. **Environment.** The backend override is the query `?renderer=`; no environment variable exists.

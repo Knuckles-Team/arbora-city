@@ -1,4 +1,4 @@
-// GAME-SETTINGS-AUDIO-R003 — SFX channel volume setting
+// CITY-AUDIO-R008 — SFX channel volume setting
 
 interface SfxState {
   volume: number; // 0.0 – 1.0

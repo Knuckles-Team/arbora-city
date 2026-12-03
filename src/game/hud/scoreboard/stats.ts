@@ -1,5 +1,5 @@
 // Display player stats on the scoreboard
-// GAME-HUD-SCOREBOARD-R002
+// CITY-HUD-R020
 
 import { type PlayerStats, type ScoreboardState } from '../types';
 

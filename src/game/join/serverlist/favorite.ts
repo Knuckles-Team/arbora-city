@@ -1,5 +1,5 @@
-// spec: GAME-JOIN-SERVERLIST-R005
-// spec: GAME-JOIN-SERVERLIST-R006
+// spec: CITY-ONLINE-R004.3
+// spec: CITY-ONLINE-R004.3
 
 import { getServer } from './query.js';
 

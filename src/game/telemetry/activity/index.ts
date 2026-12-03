@@ -1,4 +1,4 @@
-// <GAME-TELEMETRY-ACTIVITY-R001>
+// <CITY-PERF-R013.3>
 export type ActivityCategory = 'combat' | 'movement' | 'social' | 'economy' | 'other';
 export interface ActivityEvent { playerId: string; name: string; timestamp: number; category: ActivityCategory; }
 

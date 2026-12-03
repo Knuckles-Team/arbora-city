@@ -1,4 +1,4 @@
-// GAME-MODES-KING-OF-HILL-R002 — Define a hill area for capture
+// CITY-ONLINE-R007.6 — Define a hill area for capture
 
 import { type WorldPosition } from '../../types/mode';
 
@@ -13,7 +13,7 @@ const hills: KOTHill[] = [];
 
 /**
  * Define a hill area for capture.
- * GAME-MODES-KING-OF-HILL-R002
+ * CITY-ONLINE-R007.6
  */
 export function defineHill(position: WorldPosition, radius: number): KOTHill {
   const hill: KOTHill = {

@@ -1,4 +1,4 @@
-// GAME-AI-PERCEPTION-R001 to GAME-AI-PERCEPTION-R005
+// CITY-NPC-R003.1 to CITY-NPC-R003.5
 // AI perception types: vision, hearing, range, line of sight, fog of war
 
 export type PerceptionType = 'visual' | 'auditory';

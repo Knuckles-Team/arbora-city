@@ -1,4 +1,4 @@
-// GAME-MODES-TDM-R006 — Team-only chat in TDM mode
+// CITY-ONLINE-R007.2 — Team-only chat in TDM mode
 
 import { getTDMMatchState } from './start';
 
@@ -19,7 +19,7 @@ const chatLog: TeamChatLog = { messages: [], maxSize: 50 };
 
 /**
  * Send a team-only message in TDM mode.
- * GAME-MODES-TDM-R006
+ * CITY-ONLINE-R007.2
  */
 export function sendTeamMessage(playerId: string, message: string): TeamMessage | null {
   const state = getTDMMatchState();

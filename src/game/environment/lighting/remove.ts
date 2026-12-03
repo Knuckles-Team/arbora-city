@@ -1,4 +1,4 @@
-// <GAME-ENVIRONMENT-LIGHTING-R004>
+// <CITY-RENDER-R005.1>
 // Point light removal
 
 /**

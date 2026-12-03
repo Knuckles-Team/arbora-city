@@ -1,8 +1,8 @@
-// GAME-NPC-MEMORY-R005
+// CITY-NPC-R006.3
 
 /**
  * Modify NPC behavior based on memories.
- * GAME-NPC-MEMORY-R005
+ * CITY-NPC-R006.3
  */
 
 import type { NpcId } from '../base-types.js';
@@ -25,7 +25,7 @@ export interface BehaviorFromMemory {
 
 /**
  * Modify NPC behavior based on memories.
- * GAME-NPC-MEMORY-R005
+ * CITY-NPC-R006.3
  */
 export function modifyBehaviorFromMemory(
   npcId: NpcId

@@ -1,4 +1,4 @@
-// GAME-NPC-SPAWN-TYPES-R001
+// CITY-NPC-R016.1
 
 import type { SpawnType as NpcSpawnType } from '../base-types.js';
 

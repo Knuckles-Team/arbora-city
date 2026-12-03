@@ -1,8 +1,4 @@
-// <GAME-UI-SETTINGS-AUDIO-R001>
-// <GAME-UI-SETTINGS-AUDIO-R002>
-// <GAME-UI-SETTINGS-AUDIO-R003>
-// <GAME-UI-SETTINGS-AUDIO-R004>
-// <GAME-UI-SETTINGS-AUDIO-R005>
+// <CITY-HUD-R025>
 // Music volume module
 
 import { createSlider, createSettingControl } from '../../dom.js';

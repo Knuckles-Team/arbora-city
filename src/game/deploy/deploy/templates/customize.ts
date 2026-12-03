@@ -1,4 +1,4 @@
-// GAME-DEPLOY-TEMPLATES-R003 — Template customization
+// CITY-ONLINE-R009.1 — Template customization
 
 import type { ServerTemplate } from './define.js';
 

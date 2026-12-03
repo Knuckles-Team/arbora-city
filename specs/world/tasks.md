@@ -179,3 +179,51 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [ ] T195 [US5] CITY-WORLD-R081.2 Water is data-flow volume. Bound: `tests/engine/utilities.test.ts::water_speed_follows_call_rate`.
 - [ ] T196 [US5] CITY-WORLD-R076.1 Construction sites are work in progress. Bound: `tests/engine/economy.test.ts::work_sites_cap_cranes_and_book_once`.
 - [ ] T197 [US5] CITY-WORLD-R117 Parks and streetlights are scenery and are marked. Bound: `tests/engine/scenery.test.ts::parks_and_streetlights_never_follow_data`.
+
+## Play systems folded from the game backlog
+
+- [ ] T198 [US7] CITY-WORLD-R118 Implement and bind the test for A seeded terrain field under every placement.
+- [ ] T199 [US7] CITY-WORLD-R119.1 Implement and bind the test for Power sources feed one grid.
+- [ ] T200 [US7] CITY-WORLD-R119.2 Implement and bind the test for Power reaches parcels and unpowered parcels go dark.
+- [ ] T201 [US7] CITY-WORLD-R119.3 Implement and bind the test for A blackout is triggered by overload.
+- [ ] T202 [US7] CITY-WORLD-R119.4 Implement and bind the test for Power is restored after a blackout.
+- [ ] T203 [US7] CITY-WORLD-R119.5 Implement and bind the test for A blackout records its cause.
+- [ ] T204 [US7] CITY-WORLD-R119.6 Implement and bind the test for Street lights stand along road edges by type.
+- [ ] T205 [US7] CITY-WORLD-R119.7 Implement and bind the test for Street lights go dark in an outage.
+- [ ] T206 [US7] CITY-WORLD-R119.8 Implement and bind the test for Rivers and lakes follow the terrain.
+- [ ] T207 [US7] CITY-WORLD-R119.9 Implement and bind the test for River water flows.
+- [ ] T208 [US7] CITY-WORLD-R119.10 Implement and bind the test for Boats navigate water bodies.
+- [ ] T209 [US7] CITY-WORLD-R119.11 Implement and bind the test for Any point reports whether it is water.
+- [ ] T210 [US7] CITY-WORLD-R119.12 Implement and bind the test for Storm drains stand at low points.
+- [ ] T211 [US7] CITY-WORLD-R119.13 Implement and bind the test for Drains empty their water.
+- [ ] T212 [US7] CITY-WORLD-R119.14 Implement and bind the test for Flooding appears where drains are full.
+- [ ] T213 [US7] CITY-WORLD-R119.15 Implement and bind the test for Drains block and the drain count is capped.
+- [ ] T214 [US7] CITY-WORLD-R119.16 Implement and bind the test for Parks are placed and drawn.
+- [ ] T215 [US7] CITY-WORLD-R119.17 Implement and bind the test for Parks hold objects.
+- [ ] T216 [US7] CITY-WORLD-R119.18 Implement and bind the test for Parks host activities.
+- [ ] T217 [US7] CITY-WORLD-R119.19 Implement and bind the test for Parks have visitors.
+- [ ] T218 [US7] CITY-WORLD-R119.20 Implement and bind the test for Construction zones stand on road edges with vehicles.
+- [ ] T219 [US7] CITY-WORLD-R119.21 Implement and bind the test for Construction progresses over time.
+- [ ] T220 [US7] CITY-WORLD-R119.22 Implement and bind the test for An active zone closes its road edge.
+- [ ] T221 [US7] CITY-WORLD-R119.23 Implement and bind the test for A finished zone reopens its road.
+- [ ] T222 [US7] CITY-WORLD-R119.24 Implement and bind the test for Wiring: services address places by road edge and parcel.
+- [ ] T223 [US7] CITY-WORLD-R119.25 Implement and bind the test for Hot-path proof: the city runs its services.
+- [ ] T224 [US8] CITY-WORLD-R120.1 Implement and bind the test for A player holds a wallet.
+- [ ] T225 [US8] CITY-WORLD-R120.2 Implement and bind the test for Every money move is a ledger entry.
+- [ ] T226 [US8] CITY-WORLD-R120.3 Implement and bind the test for Bank accounts keep savings.
+- [ ] T227 [US8] CITY-WORLD-R120.4 Implement and bind the test for Loans are applied for and approved.
+- [ ] T228 [US8] CITY-WORLD-R120.5 Implement and bind the test for Loans accrue interest and are repaid.
+- [ ] T229 [US8] CITY-WORLD-R120.6 Implement and bind the test for Shops come in types and stand on parcels.
+- [ ] T230 [US8] CITY-WORLD-R120.7 Implement and bind the test for Shops buy, sell, restock and price goods.
+- [ ] T231 [US8] CITY-WORLD-R120.8 Implement and bind the test for Auctions run with bids and a timer.
+- [ ] T232 [US8] CITY-WORLD-R120.9 Implement and bind the test for Auctions settle once.
+- [ ] T233 [US8] CITY-WORLD-R120.10 Implement and bind the test for Black market shops hide.
+- [ ] T234 [US8] CITY-WORLD-R120.11 Implement and bind the test for Illicit trade carries a markup and a wanted level.
+- [ ] T235 [US8] CITY-WORLD-R120.12 Implement and bind the test for Prices keep a history and show trends.
+- [ ] T236 [US8] CITY-WORLD-R120.13 Implement and bind the test for Reward tables roll deterministic rewards.
+- [ ] T237 [US8] CITY-WORLD-R120.14 Implement and bind the test for Rewards are granted and claimed.
+- [ ] T238 [US8] CITY-WORLD-R120.15 Implement and bind the test for Net worth counts assets and liabilities.
+- [ ] T239 [US8] CITY-WORLD-R120.16 Implement and bind the test for Wiring: one economy step and one save.
+- [ ] T240 [US8] CITY-WORLD-R120.17 Implement and bind the test for Hot-path proof: a player trades.
+- [ ] T241 [US7] CITY-WORLD-R119 Prove the rollup through its child rows: City services and works as play (rollup).
+- [ ] T242 [US8] CITY-WORLD-R120 Prove the rollup through its child rows: Player money and trade as play (rollup).

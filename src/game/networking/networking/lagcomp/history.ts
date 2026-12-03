@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-LAG-COMP-R004>
+// <CITY-ONLINE-R003.3>
 export interface PositionSnapshot { tick: number; time: number; x: number; y: number; z: number; }
 
 /** Stores a bounded history of entity positions for rewinding. */

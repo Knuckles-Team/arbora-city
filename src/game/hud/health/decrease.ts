@@ -1,5 +1,5 @@
 // Animate health bar decreasing when damaged
-// GAME-HUD-HEALTH-R004
+// CITY-HUD-R012
 
 import { type HealthBarState } from '../types';
 

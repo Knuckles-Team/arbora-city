@@ -1,8 +1,8 @@
-// GAME-NPC-FACTION-R004
+// CITY-NPC-R007.3
 
 /**
  * Execute a conflict between factions.
- * GAME-NPC-FACTION-R004
+ * CITY-NPC-R007.3
  */
 
 import type { FactionId } from '../base-types.js';
@@ -32,7 +32,7 @@ const conflicts: FactionConflict[] = [];
 
 /**
  * Execute a conflict between factions.
- * GAME-NPC-FACTION-R004
+ * CITY-NPC-R007.3
  */
 export function executeFactionConflict(
   factionA: FactionId,

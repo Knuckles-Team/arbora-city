@@ -1,8 +1,8 @@
-// GAME-NPC-INVENTORY-R001
+// CITY-NPC-R017.5
 
 /**
  * Equipping items on NPCs.
- * GAME-NPC-INVENTORY-R001
+ * CITY-NPC-R017.5
  */
 
 import type { NpcId, NpcInventoryItem, NpcSlot } from '../base-types.js';
@@ -21,7 +21,7 @@ const npcInventories = new Map<NpcId, NpcInventoryItem[]>();
 
 /**
  * Equip items on an NPC.
- * GAME-NPC-INVENTORY-R001
+ * CITY-NPC-R017.5
  */
 export function equipItem(
   npcId: NpcId,

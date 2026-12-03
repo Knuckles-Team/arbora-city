@@ -1,4 +1,4 @@
-// GAME-NPC-SPAWN-TYPES-R003
+// CITY-NPC-R016.3
 
 export interface SpawnRateConfig {
   maxPerSecond: number;

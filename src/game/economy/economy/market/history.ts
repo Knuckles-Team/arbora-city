@@ -1,4 +1,4 @@
-// GAME-ECONOMY-MARKET-R005
+// CITY-WORLD-R120.12
 // Track price history. The game tracks historical prices for an item.
 
 import { getMarketState } from './supply.js';

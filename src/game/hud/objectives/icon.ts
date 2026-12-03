@@ -1,5 +1,5 @@
 // Show objective type icon
-// GAME-HUD-OBJECTIVES-R003
+// CITY-HUD-R017
 
 import { type Objective } from '../types';
 

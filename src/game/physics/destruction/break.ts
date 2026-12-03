@@ -1,4 +1,4 @@
-// GAME-PHYSICS-DESTRUCTION-R003 — Break a destructible object
+// CITY-COMBAT-R024.3 — Break a destructible object
 
 import type { DestructibleObject } from './define.js';
 import { generateDebris } from './debris.js';

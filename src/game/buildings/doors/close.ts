@@ -1,5 +1,5 @@
 // Close a door after a player passes or on timer
-// GAME-BUILDINGS-DOORS-R002
+// CITY-INTERIORS-R008.2
 
 import { type DoorState } from '../types';
 

@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-AMBIENT-R002
+// CITY-NPC-R009.2
 
 /**
  * Play ambient idle chatter from an NPC.
- * GAME-NPC-DIALOGUE-AMBIENT-R002
+ * CITY-NPC-R009.2
  */
 
 import type { NpcId, DialogueLine } from '../../base-types.js';
@@ -30,7 +30,7 @@ function defaultDialogue(npcId: NpcId): DialogueLine {
 
 /**
  * Play ambient idle chatter from an NPC.
- * GAME-NPC-DIALOGUE-AMBIENT-R002
+ * CITY-NPC-R009.2
  */
 export function playChatter(
   npcId: NpcId

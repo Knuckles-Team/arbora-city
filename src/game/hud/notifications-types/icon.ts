@@ -1,5 +1,5 @@
 // Assign a type-specific icon to a notification
-// GAME-HUD-NOTIFICATION-TYPES-R002
+// CITY-HUD-R016
 
 import { type NotificationType } from '../types';
 

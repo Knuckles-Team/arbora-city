@@ -1,4 +1,4 @@
-// GAME-INPUT-R006 — Detect key press
+// CITY-AVATAR-R019 — Detect key press
 
 import { InputState, type KeyState } from './state.js';
 

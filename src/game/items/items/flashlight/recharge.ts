@@ -1,5 +1,5 @@
-// GAME-ITEMS-FLASHLIGHT-R004 — Recharge the flashlight battery
-// spec: GAME-ITEMS-FLASHLIGHT-R004
+// CITY-CRAFT-R005.9 — Recharge the flashlight battery
+// spec: CITY-CRAFT-R005.9
 
 import { type FlashlightState } from '../types.js';
 

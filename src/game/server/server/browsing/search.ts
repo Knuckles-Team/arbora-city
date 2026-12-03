@@ -1,4 +1,4 @@
-// GAME-SERVER-BROWSING-R003 — Server search
+// CITY-ONLINE-R004.3 — Server search
 
 import type { ServerInfo } from './browser.js';
 

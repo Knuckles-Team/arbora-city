@@ -1,4 +1,4 @@
-// GAME-DEPLOY-UPDATE-R006 — Schedule updates
+// CITY-ONLINE-R009.4 — Schedule updates
 
 /** Schedules updates for off-peak hours */
 export class UpdateScheduler {

@@ -1,4 +1,4 @@
-// spec: GAME-PERSISTENCE-COMPRESSION-R002
+// spec: CITY-RUNTIME-R004.5
 
 import { DEFAULT_COMPRESSION_LEVEL } from '../../persistence/types.js';
 

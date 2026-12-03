@@ -1,9 +1,9 @@
-// GAME-WEATHER-LIGHTNING-R001 — Lightning strike generation at random location
-// GAME-WEATHER-LIGHTNING-R002 — Thunder sound after lightning strike
-// GAME-WEATHER-LIGHTNING-R003 — Sky flash with bright light during lightning
-// GAME-WEATHER-LIGHTNING-R004 — Fire ignition at strike location
-// GAME-WEATHER-LIGHTNING-R005 — Damage to entities hit by lightning
-// GAME-WEATHER-LIGHTNING-R006 — Lightning chain to nearby conductive objects
+// CITY-PLANET-R014.6 — Lightning strike generation at random location
+// CITY-PLANET-R014.6 — Thunder sound after lightning strike
+// CITY-PLANET-R014.6 — Sky flash with bright light during lightning
+// CITY-PLANET-R014.7 — Fire ignition at strike location
+// CITY-PLANET-R014.7 — Damage to entities hit by lightning
+// CITY-PLANET-R014.7 — Lightning chain to nearby conductive objects
 
 /** Lightning strike data. */
 export interface LightningStrike {

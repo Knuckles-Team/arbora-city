@@ -1,4 +1,4 @@
-// GAME-WEAPONS-BOWS-R004
+// CITY-COMBAT-R028.4
 import type { WeaponInstance, ReloadState } from '../types.js';
 
 /** Result of a bow reload operation */

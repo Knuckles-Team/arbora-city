@@ -1,5 +1,4 @@
 // Scroll the chat log when full
-// GAME-HUD-CHAT-DISPLAY-R004
 
 import { type ChatMessage } from '../types';
 

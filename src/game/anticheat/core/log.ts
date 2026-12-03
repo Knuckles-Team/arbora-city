@@ -1,4 +1,4 @@
-// spec: GAME-ANTICHEAT-CORE-R004
+// spec: CITY-ONLINE-R006.4
 // Behavior logging — logs suspicious player behavior for review.
 
 import type { BehaviorLogEntry, SuspiciousBehavior } from './types.js';

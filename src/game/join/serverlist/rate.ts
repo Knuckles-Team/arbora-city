@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-SERVERLIST-R007
+// spec: CITY-ONLINE-R004.3
 
 import type { ServerRating } from '../../types/join.js';
 import { getServer } from './query.js';

@@ -1,4 +1,4 @@
-// GAME-MODES-ARENA-R002 — Spawn players at arena spawn points
+// CITY-ONLINE-R007.4 — Spawn players at arena spawn points
 
 import { getSpawnPoints } from './load';
 
@@ -11,7 +11,7 @@ export interface ArenaPlayerState {
 
 /**
  * Spawn a player at an arena spawn point.
- * GAME-MODES-ARENA-R002
+ * CITY-ONLINE-R007.4
  */
 export function spawnPlayer(_playerId: string, index?: number): { x: number; y: number; z: number } {
   const spawnPoints = getSpawnPoints();

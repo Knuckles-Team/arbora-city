@@ -1,4 +1,4 @@
-// GAME-MISSIONS-R008 — List all available missions for a player
+// CITY-PROGRESSION-R001.4 — List all available missions for a player
 
 import { getMission } from './create';
 import { getAvailableMissions } from './create';
@@ -15,7 +15,7 @@ export interface MissionListItem {
 
 /**
  * List available missions.
- * GAME-MISSIONS-R008
+ * CITY-PROGRESSION-R001.4
  */
 export function listAvailableMissions(requiredLevel?: number): MissionListItem[] {
   const missions = getAvailableMissions();

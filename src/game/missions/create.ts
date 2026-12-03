@@ -1,4 +1,4 @@
-// GAME-MISSIONS-R001 — Create a mission with objectives and rewards
+// CITY-PROGRESSION-R001.1 — Create a mission with objectives and rewards
 
 import type { WorldPosition } from '../types/mode';
 
@@ -34,7 +34,7 @@ let nextId = 1;
 
 /**
  * Create a mission.
- * GAME-MISSIONS-R001
+ * CITY-PROGRESSION-R001.1
  */
 export function createMission(title: string, description: string, objectives: Omit<MissionObjective, 'progress' | 'completed'>[], rewards: MissionReward[], requiredLevel: number = 1, giver: string = 'npc'): Mission {
   const id = `mission-${nextId++}`;

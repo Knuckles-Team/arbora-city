@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-TIME-DISPLAY-R001 — In-game clock display on HUD
+// CITY-RUNTIME-R005.5 — In-game clock display on HUD
 
 /**
  * Clock display state on the HUD.

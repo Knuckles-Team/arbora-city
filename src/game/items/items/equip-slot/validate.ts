@@ -1,5 +1,5 @@
-// GAME-ITEMS-EQUIP-SLOT-R003 — Validate that an item fits in an assigned slot
-// spec: GAME-ITEMS-EQUIP-SLOT-R003
+// CITY-CRAFT-R005.3 — Validate that an item fits in an assigned slot
+// spec: CITY-CRAFT-R005.3
 
 import { type EquipSlot, type ItemCategory } from '../types.js';
 

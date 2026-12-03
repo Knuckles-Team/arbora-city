@@ -1,4 +1,4 @@
-// GAME-CITY-POWER-R002
+// CITY-WORLD-R119.2
 
 import { type TileMap } from '../../../types/tile.js';
 import { type PowerGrid } from './generate.js';

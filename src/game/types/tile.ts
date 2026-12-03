@@ -1,5 +1,5 @@
-// GAME-SIMULATION-R001 — Tile type definition for the 512x512 tile map
-// GAME-SIMULATION-R001.1 — Tile type with zone, elevation, and road fields
+// CITY-WORLD-R059 — Tile type definition for the 512x512 tile map
+// CITY-WORLD-R059 — Tile type with zone, elevation, and road fields
 
 /** Zone type constants for tile map tiles. */
 export const TileZone = {

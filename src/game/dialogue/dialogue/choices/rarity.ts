@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-CHOICES-R006
+// CITY-NPC-R008.9
 
 import { ChoiceRarity, RARITY_WEIGHTS } from './types.js';
 

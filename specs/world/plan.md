@@ -901,3 +901,9 @@ Initial planning defaults are proposed tuning values. Begin with 12 m local righ
 - Test a coastal delta beside defensible high ground and a viable inland alternative. The generator keeps roads on buildable slopes and preserves route connectivity. On each site, place a civic building and enter from the generated street. Scroll or pinch out to frame the whole globe, then return to the same entrance with no change of view, site, or camera focus.
 - Reload the city after upgrading a road. The same parcels and building IDs resolve from the atlas and the street. Compare account balances after a daily tick with and without a view change. Reject a budget-insufficient edit and check that both the graph revision and ledger are unchanged.
 - The live platform projection uses the source contract under this spec. It can display compute and service facts alongside the municipal simulation. A test with disconnected and read-only hosts still completes the city loop and sends no live operations.
+
+## City services and player economy as play
+
+The game backlog held tile-based city services and a player economy. The tile map is gone: a freeform, terrain-following road graph and parcels (`CITY-WORLD-R048.8`, `CITY-WORLD-R087`) address every place. `CITY-WORLD-R118` keeps the one terrain field. `CITY-WORLD-R119.24` ticks the six service managers through `stepCityServices` and moves them from tile indices to edge and parcel ids. `CITY-WORLD-R120.16` ticks wallet, loans, auctions, prices and shops through `stepEconomy`. Both state sets save with `CITY-RUNTIME-R003.1`. Play rows are labelled as play and never pay for platform work.
+
+Production caller chain: the sim worker -> `step` -> `stepCityServices` | `stepEconomy` -> the managers; `CITY-CONTROL` verbs -> the economy functions.

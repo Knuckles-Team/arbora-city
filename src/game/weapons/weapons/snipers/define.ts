@@ -1,4 +1,4 @@
-// GAME-WEAPONS-SNIPERS-R001
+// CITY-COMBAT-R001.5
 
 import type { WeaponDefinition, WeaponInstance, WeaponState } from '../types.js';
 

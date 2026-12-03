@@ -1,4 +1,4 @@
-// GAME-SETTINGS-AUDIO-R002 — Music channel volume setting
+// CITY-AUDIO-R008 — Music channel volume setting
 
 interface MusicState {
   volume: number; // 0.0 – 1.0

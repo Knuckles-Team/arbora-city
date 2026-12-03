@@ -1,4 +1,3 @@
-// spec: GAME-MCP-CORE
 // MCP core public API — server host, tool registry, schema generation, JSON-RPC handling.
 
 export type {

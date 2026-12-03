@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-BW-OPT-R005>
+// <CITY-ONLINE-R002.3>
 /** Orders messages by priority (higher first), FIFO within a priority. */
 export class MessagePrioritizer<T> {
   private readonly items: { priority: number; seq: number; value: T }[] = [];

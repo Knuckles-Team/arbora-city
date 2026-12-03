@@ -1,5 +1,5 @@
 // Toggle health bar visibility on the HUD
-// GAME-HUD-HEALTH-R006
+// CITY-HUD-R012
 
 import { type HealthBarState } from '../types';
 

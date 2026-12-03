@@ -1,11 +1,11 @@
-// GAME-CRAFTING-ENGINE-R006
+// CITY-CRAFT-R004.4
 // Consume ingredients on craft completion.
 
 import { type Resource } from '../types.js';
 
 /**
  * Consume ingredients from the player's inventory.
- * Implements GAME-CRAFTING-ENGINE-R006.
+ * Implements CITY-CRAFT-R004.4.
  * @param ingredients - Required ingredients.
  * @param playerInventory - Player's resource inventory (mutated).
  * @returns true if all ingredients were consumed successfully.

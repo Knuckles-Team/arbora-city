@@ -1,5 +1,5 @@
 // Store chat history for scrolling
-// GAME-HUD-CHAT-R005
+// CITY-HUD-R022
 
 import { type ChatMessage } from '../types';
 

@@ -1,8 +1,8 @@
-// GAME-NPC-SHOPPING-R001
+// CITY-NPC-R013.7
 
 /**
  * Shop visit by an NPC.
- * GAME-NPC-SHOPPING-R001
+ * CITY-NPC-R013.7
  */
 
 import type { NpcId, ShoppingSession } from '../base-types.js';
@@ -23,7 +23,7 @@ let visitIdCounter = 0;
 
 /**
  * Have an NPC visit a shop.
- * GAME-NPC-SHOPPING-R001
+ * CITY-NPC-R013.7
  */
 export function visitShop(
   npcId: NpcId,

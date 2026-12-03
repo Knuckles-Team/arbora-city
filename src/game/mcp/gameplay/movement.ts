@@ -1,4 +1,4 @@
-// spec: GAME-MCP-GAMEPLAY-R001
+// spec: CITY-CONTROL-R004.3
 // WASD movement tool — exposes player movement controls via MCP.
 
 import type { JsonValue, JsonRpcResponse } from '../core/types.js';
@@ -11,7 +11,7 @@ const MAX_SPEED = 20.0;
 
 /**
  * Creates a new player position state.
- * <GAME-MCP-GAMEPLAY-R001>
+ * <CITY-CONTROL-R004.3>
  */
 export function createPlayerState(): PlayerState {
   return {
@@ -28,7 +28,7 @@ export function createPlayerState(): PlayerState {
 /**
  * Processes WASD movement input and updates the player state.
  * Supports direction keys (w/a/s/d), combined diagonal movement, and camera-relative rotation.
- * <GAME-MCP-GAMEPLAY-R001>
+ * <CITY-CONTROL-R004.3>
  */
 export function processMovement(
   state: PlayerState,
@@ -96,7 +96,7 @@ export function processMovement(
 
 /**
  * Updates player camera rotation (yaw and pitch) from input.
- * <GAME-MCP-GAMEPLAY-R001>
+ * <CITY-CONTROL-R004.3>
  */
 export function rotateCamera(
   state: PlayerState,
@@ -110,7 +110,7 @@ export function rotateCamera(
 
 /**
  * Calculates the movement delta for a given direction and duration.
- * <GAME-MCP-GAMEPLAY-R001>
+ * <CITY-CONTROL-R004.3>
  */
 export function calculateMovementDelta(
   direction: string,

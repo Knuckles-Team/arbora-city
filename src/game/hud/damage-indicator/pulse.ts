@@ -1,5 +1,5 @@
 // Pulse the screen edge when hit
-// GAME-HUD-DAMAGE-INDICATOR-R004
+// CITY-HUD-R013
 
 import { type DamageIndicatorState } from '../types';
 

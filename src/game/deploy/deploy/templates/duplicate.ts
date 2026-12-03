@@ -1,4 +1,4 @@
-// GAME-DEPLOY-TEMPLATES-R005 — Template duplication
+// CITY-ONLINE-R009.1 — Template duplication
 
 import type { ServerTemplate } from './define.js';
 

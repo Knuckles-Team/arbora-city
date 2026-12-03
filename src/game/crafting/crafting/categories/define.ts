@@ -1,4 +1,4 @@
-// GAME-CRAFTING-CATEGORIES-R001
+// CITY-CRAFT-R004.3
 // Define recipe categories for organizing recipes.
 
 import { type Category, type CategoryId } from '../types.js';
@@ -7,7 +7,7 @@ const categories: Map<CategoryId, Category> = new Map();
 
 /**
  * Define a new recipe category.
- * Implements GAME-CRAFTING-CATEGORIES-R001.
+ * Implements CITY-CRAFT-R004.3.
  */
 export function defineCategory(
   id: CategoryId,

@@ -1,5 +1,5 @@
-// GAME-ECONOMY-AUCTIONS-R003 — Auction timer tracking
-// spec: GAME-ECONOMY-AUCTIONS-R003
+// CITY-WORLD-R120.8 — Auction timer tracking
+// spec: CITY-WORLD-R120.8
 
 import { type Auction, type AuctionStatus } from './create.js';
 

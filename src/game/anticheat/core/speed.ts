@@ -1,4 +1,4 @@
-// spec: GAME-ANTICHEAT-CORE-R002
+// spec: CITY-ONLINE-R006.1
 // Speed check — verifies player movement speed is within valid range.
 
 import type { MovementRecord, SpeedResult, PlayerPosition } from './types.js';

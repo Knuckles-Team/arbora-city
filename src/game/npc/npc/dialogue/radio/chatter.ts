@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-RADIO-R002
+// CITY-NPC-R009.5
 
 /**
  * Play radio chatter from an NPC.
- * GAME-NPC-DIALOGUE-RADIO-R002
+ * CITY-NPC-R009.5
  */
 
 import type { NpcId, DialogueLine } from '../../base-types.js';
@@ -19,7 +19,7 @@ export interface RadioChatter {
 
 /**
  * Play radio chatter from an NPC.
- * GAME-NPC-DIALOGUE-RADIO-R002
+ * CITY-NPC-R009.5
  */
 export function playRadioChatter(
   npcId: NpcId,

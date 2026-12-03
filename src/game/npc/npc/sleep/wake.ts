@@ -1,8 +1,8 @@
-// GAME-NPC-SLEEP-R004
+// CITY-NPC-R013.6
 
 /**
  * Wake an NPC.
- * GAME-NPC-SLEEP-R004
+ * CITY-NPC-R013.6
  */
 
 import type { NpcId } from '../base-types.js';
@@ -18,7 +18,7 @@ export interface WakeResult {
 
 /**
  * Wake an NPC.
- * GAME-NPC-SLEEP-R004
+ * CITY-NPC-R013.6
  */
 export function wakeNpc(npcId: NpcId): WakeResult {
   const state = getSleepState(npcId);

@@ -1,9 +1,9 @@
-// Test for GAME-HUD-MINIMAP-OBJECTIVES-R001: Place a waypoint
-// GAME-HUD-MINIMAP-OBJECTIVES-R001
+// Test for CITY-HUD-R015.3: Place a waypoint
+// CITY-HUD-R015.3
 
 import { placeWaypoint, getWaypoint, isAtWaypoint } from '../../../src/game/hud/minimap/objectives/place';
 
-describe('GAME-HUD-MINIMAP-OBJECTIVES-R001: Place a waypoint', () => {
+describe('CITY-HUD-R015.3: Place a waypoint', () => {
   it('places a waypoint', () => {
     const entities: any[] = [];
     const waypoint = placeWaypoint(entities, { x: 10, y: 20 });

@@ -1,5 +1,5 @@
 // Define room types for interiors
-// GAME-BUILDINGS-INTERIOR-TYPES-R001
+// CITY-INTERIORS-R009.1
 
 export type InteriorRoomType =
   | 'office'
@@ -156,7 +156,7 @@ export function getAllRoomTypes(): InteriorRoomType[] {
 }
 
 // ============================================================
-// Room connections (GAME-BUILDINGS-INTERIOR-TYPES-R002)
+// Room connections (CITY-INTERIORS-R009.2)
 // ============================================================
 
 export interface RoomConnection {
@@ -212,7 +212,7 @@ export function canConnect(
 }
 
 // ============================================================
-// Room furnishing (GAME-BUILDINGS-INTERIOR-TYPES-R003)
+// Room furnishing (CITY-INTERIORS-R009.3)
 // ============================================================
 
 export interface RoomFurnishingConfig {
@@ -255,7 +255,7 @@ export function getDefaultFurniture(
 }
 
 // ============================================================
-// Room interactivity (GAME-BUILDINGS-INTERIOR-TYPES-R004)
+// Room interactivity (CITY-INTERIORS-R009.4)
 // ============================================================
 
 export interface RoomInteractiveConfig {

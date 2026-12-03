@@ -1,322 +1,133 @@
-# Galaxy & Cosmos Test Specification
-
-## Test Architecture
-
-Tests run in two contexts:
-1. **Node.js** — deterministic generation, seed reproducibility, IMF distribution, orbital mechanics
-2. **Browser (Playwright)** — WebGL rendering, frame rate, draw call count, cinematic smoothness
-
-## Test 1: Galaxy Type Generation (Node.js)
-
-### T1.1: Spiral Galaxy Seed Determinism
-
-**Given** seed = 42, **When** galaxy type is selected, **Then** type = "spiral" (deterministic).
-**Then** arm count ∈ [2, 4], pitch angle ∈ [15°, 45°], bar presence = false (for seed 42).
-**Given** seed = 42 again, **When** galaxy regenerates, **Then** identical arm count, pitch, bar presence.
-
-```typescript
-// Test: galaxy seed → type mapping
-it('deterministic spiral galaxy from seed 42', () => {
-  const g1 = generateGalaxy(42)
-  const g2 = generateGalaxy(42)
-  expect(g1.type).toBe('spiral')
-  expect(g1).toEqual(g2) // Deep equality
-})
-```
-
-### T1.2: All 9 Galaxy Types
-
-**Given** seeds [0, 1, 2, 3, 4, 5, 6, 7, 8], **When** galaxies generate, **Then** each produces a different type from the set {spiral, barred-spiral, elliptical, lenticular, double-spiral, four-arm, six-arm, eight-arm, irregular}.
-
-```typescript
-it('all 9 galaxy types are reachable from different seeds', () => {
-  const types = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8].map(s => generateGalaxy(s).type))
-  expect(types.size).toBeGreaterThan(1) // At least 2 distinct types
-})
-```
-
-### T1.3: Elliptical Galaxy Parameters
-
-**Given** an elliptical galaxy, **When** inspecting parameters, **Then** ellipticity ∈ [0, 0.8] (E0 → E7), core radius > 0, no spiral arm data.
-
-### T1.4: Irregular Galaxy Parameters
-
-**Given** an irregular galaxy, **When** inspecting structure, **Then** arm data = null, clump_count ∈ [3, 15], asymmetry > 0.3.
-
-## Test 2: Star Population (Node.js)
-
-### T2.1: IMF Distribution
-
-**Given** 10000 stars generated from seed, **When** counting by spectral type, **Then** relative frequencies approximate:
-- O: < 0.01%, B: ~0.02%, A: ~0.06%, F: ~0.3%, G: ~1.4%, K: ~6.5%, M: ~72%, L: ~16%
-
-### T2.2: Star Count by Galaxy Type
-
-| Galaxy Type | Min Stars | Max Stars |
-|---|---|---|
-| Spiral | 50000 | 200000 |
-| Barred Spiral | 50000 | 200000 |
-| Elliptical | 100000 | 200000 |
-| Lenticular | 30000 | 100000 |
-| Double-Spiral | 50000 | 200000 |
-| Four-Arm | 80000 | 200000 |
-| Six-Arm | 80000 | 200000 |
-| Eight-Arm | 50000 | 150000 |
-| Irregular | 20000 | 50000 |
-
-### T2.3: Binary Star Ratio
-
-**Given** 10000 stars, **When** counting binary/multiple systems, **Then** binary + multiple ≥ 10% and ≤ 50%.
-
-### T2.4: Spectral Type Colors
-
-**Given** each spectral type, **When** converting to hex color, **Then** color matches expected range:
-- O: #A0A8FF (blue-white), B: #A5C8FF (blue), A: #FFFFFF (white)
-- F: #FFFCE0 (yellow-white), G: #FFF0A0 (yellow), K: #FFC882 (orange)
-- M: #FF7744 (red), L: #883333 (deep red/IR)
-
-## Test 3: Star System Generation (Node.js)
-
-### T3.1: Planet Count Range
-
-**Given** a star system, **When** counting planets, **Then** count ∈ [0, 30].
-
-### T3.2: Orbital Spacing
-
-**Given** a system with 5+ planets, **When** checking adjacent orbit radii, **Then** Δr ≥ 0.1 AU for all pairs.
-
-### T3.3: Kepler's Third Law
-
-**Given** orbital radius a (AU) and star mass M (M☉), **When** calculating year period T, **Then** T² = a³ / M (within 5% tolerance).
-
-### T3.4: Goldilocks Year Range
-
-**Given** a planet classified as goldilocks, **When** checking orbital period, **Then** year ∈ [100, 900] days.
-
-### T3.5: Planet Type by Distance
-
-| Distance from Star | Planet Type |
-|---|---|
-| < 0.3 AU | Lava |
-| 0.3–0.7 AU | Rocky |
-| 0.7–1.5 AU | Ocean (if water) or Desert |
-| 1.5–3.0 AU | Barren |
-| 3.0–5.0 AU | Ice |
-| > 5.0 AU | Gas Giant / Ice Giant |
-
-### T3.6: Moon Count by Planet Type
-
-| Planet Type | Moon Count |
-|---|---|
-| Rocky | 0–4 |
-| Ice | 0–6 |
-| Gas Giant | 5–95 |
-| Ice Giant | 5–30 |
-
-## Test 4: Ocean Simulation (Node.js + Browser)
-
-### T4.1: Wave Determinism
-
-**Given** seed 42, **When** generating 100 wave frames, **Then** each frame is deterministic (same height field).
-
-### T4.2: Wave Amplitude Range
-
-**Given** a wave simulation at time t, **When** inspecting height field, **Then** all heights ∈ [-1, 1] (normalized).
-
-### T4.3: Caustic Intensity Range
-
-**Given** a caustics render, **When** inspecting intensity texture, **Then** all values ∈ [0, 5] (clamped per shader).
-
-### T4.4: Ocean Coverage Distribution
-
-**Given** 100 planets generated from different seeds, **When** classifying ocean coverage, **Then** distribution approximates:
-- 0% (Pangea): 5–10%
-- 10–30%: 10–15%
-- 30–70%: 25–35%
-- 70–90%: 20–30%
-- 90–100% (water world): 10–15%
-
-## Test 5: Galaxy Rendering (Browser)
-
-### T5.1: Galaxy Frame Rate
-
-**Given** a galaxy view with 100K stars, **When** rendering continuously, **Then** frame time ≤ 16.67 ms (≥ 60 fps).
-
-### T5.2: Galaxy Draw Calls
-
-**Given** a galaxy view, **When** counting draw calls, **Then** ≤ 500 (including black hole, nebula, lensing).
-
-### T5.3: Star Sprite Batching
-
-**Given** a galaxy with 100K stars, **When** profiling render, **Then** stars use ≤ 1 draw call (single batch).
-
-### T5.4: Black Hole Visibility
-
-**Given** a galaxy view, **When** centering camera on galaxy center, **Then** black hole is visible (not off-screen, not clipped).
-
-### T5.5: Gravitational Lensing
-
-**Given** a camera orbit around black hole, **When** passing near lensing zone, **Then** background stars show distortion (measurable via pixel color change).
-
-## Test 6: Ocean Rendering (Browser)
-
-### T6.1: Ocean Frame Rate
-
-**Given** an ocean planet view at 100m altitude, **When** rendering continuously, **Then** frame time ≤ 16.67 ms (≥ 60 fps).
-
-### T6.2: Ocean Draw Calls
-
-**Given** an ocean render, **When** counting draw calls, **Then** ≤ 100 (wave sim: 2 ping-pong + normal, caustics: 1, surface: 1 + post).
-
-### T6.3: Caustics Visible
-
-**Given** an ocean view with waves, **When** looking at shallow areas, **Then** caustic patterns are visible (non-zero intensity).
-
-### T6.4: Fresnel Angle Correct
-
-**Given** a camera moving from nadir (overhead) to grazing angle, **When** inspecting reflection strength, **Then** reflectance increases as θ → 90° (Schlick formula).
-
-### T6.5: Specular Sun Glint
-
-**Given** sun direction, **When** camera aligns with reflection direction, **Then** specular highlight appears (brightness spike).
-
-### T6.6: Ocean vs Pangea Distinct
-
-**Given** two planets from different seeds (one ocean-heavy, one Pangea), **When** comparing screenshots, **Then** ocean planet shows water shader, Pangea shows only terrain.
-
-## Test 7: Cinematic (Browser)
-
-### T7.1: Five Stages Play
-
-**Given** cinematic start, **When** running full cinematic, **Then** all 5 stages complete (galaxy → system → planet → entry → surface).
-
-### T7.2: Smooth Transitions
-
-**Given** a stage transition, **When** observing cross-fade, **Then** no frame drops ≥ 2 consecutive frames during transition.
-
-### T7.3: Skip at Any Time
-
-**Given** cinematic stage N, **When** player skips, **Then** camera jumps to surface view immediately (no waiting for stage N to finish).
-
-### T7.4: Deterministic Path
-
-**Given** seed 42, cinematic stages [S1, S2, S3, S4, S5], **When** running twice, **Then** each stage's camera position at time t is identical (within 0.1° tolerance).
-
-### T7.5: Cinematic Frame Rate
-
-**Given** full cinematic playing, **When** monitoring frame time, **Then** average frame time ≤ 18 ms (allowing margin for complex scenes).
-
-## Test 8: Terrain Generation (Browser + Node.js)
-
-### T8.1: Continent Shapes Vary
-
-**Given** 3 different seeds, **When** generating continents, **Then** coastlines are visually distinct (no identical shapes).
-
-### T8.2: Biome Colors Map Correctly
-
-**Given** a planet with known latitude/biome data, **When** rendering surface, **Then** biome color matches:
-- Tundra (> 60°): white/light grey
-- Taiga (50–60°): dark green
-- Temperate (30–50°): green
-- Subtropical (10–30°): yellow-green
-- Tropical (-10–10°): deep green
-- Desert (20–35° with low rainfall): brown/orange
-
-### T8.3: Polar Ice Caps
-
-**Given** a terrestrial planet, **When** viewing high latitudes, **Then** ice caps present at latitudes > 60°.
-
-## Test 9: Performance Budgets
-
-### T9.1: Total Draw Call Budget
-
-| Component | Budget |
-|---|---|
-| Galaxy | ≤ 500 |
-| Black hole | ≤ 50 (included) |
-| Star system | ≤ 200 |
-| Ocean system | ≤ 100 |
-| Planet sphere | ≤ 300 |
-| Atmospheric entry | ≤ 150 |
-
-### T9.2: Total Frame Time Budget
-
-| View | Budget |
-|---|---|
-| Galaxy | ≤ 16.67 ms (60 fps) |
-| Star system | ≤ 16.67 ms (60 fps) |
-| Ocean close | ≤ 16.67 ms (60 fps) |
-| Planet sphere | ≤ 16.67 ms (60 fps) |
-| Atmospheric entry | ≤ 25 ms (40 fps minimum) |
-
-### T9.3: Memory Budget
-
-| Resource | Budget |
-|---|---|
-| Galaxy star data | ≤ 50 MB (200K stars × 256 bytes) |
-| Wave sim textures | ≤ 4 MB (256×256×2 × RGBA float) |
-| Caustics texture | ≤ 4 MB (512×512 × RGBA float) |
-| Terrain heightmap | ≤ 4 MB (1024×1024 × float) |
-
-## Test 10: Edge Cases
-
-### T10.1: Empty System (0 planets)
-
-**Given** a star with 0 planets, **When** viewing system, **Then** only the star renders (no orbit lines, no planet models).
-
-### T10.2: Edge-On Galaxy
-
-**Given** an edge-on galaxy view, **When** rendering, **Then** disk appears as thin line, dust lanes visible, central bulge as bright knot.
-
-### T10.3: Extreme Axial Tilt (45°)
-
-**Given** a planet with 45° tilt, **When** observing seasons, **Then** poles receive more direct sunlight than equator at solstice.
-
-### T10.4: Tidally Locked Planet
-
-**Given** a tidally locked planet (< 0.3× HZ inner edge), **When** observing rotation, **Then** one face always points to star (no rotation relative to star).
-
-### T10.5: Retrograde Moon
-
-**Given** a retrograde moon (5% chance), **When** observing orbit direction, **Then** moon moves opposite to planet rotation.
-
-## Test Execution
-
-### Run All Tests
-```bash
-# Node.js tests
-npx vitest run tests/arch-proto/
-
-# Browser tests (need dev server running)
-npx playwright test tests/arch-proto-browser/ --config=playwright-arch-proto.config.ts
-
-# Full suite
-npx vitest run tests/arch-proto/ && npx playwright test tests/arch-proto-browser/ --config=playwright-arch-proto.config.ts
-```
-
-### Run Specific Test Categories
-```bash
-# Ocean engine tests
-npx vitest run tests/arch-proto/ --grep "ocean|wave|caustic"
-
-# Galaxy rendering tests (browser)
-npx playwright test tests/arch-proto-browser/ --grep "galaxy|star"
-
-# Ocean rendering tests (browser)
-npx playwright test tests/arch-proto-browser/ --grep "ocean|planet"
-```
-
-## Visual Verification
-
-Golden renders for each galaxy type (5000×5000 px):
-```bash
-# Generate golden renders
-npx playwright test tests/arch-proto-browser/ --grep "golden|galaxy" --update-snapshots
-```
-
-Screenshot validation (from Test 6.6):
-```bash
-# Take screenshot of ocean planet
-# Compare with Pangea planet screenshot
-# Verify water shader visible on ocean, terrain visible on Pangea
-```
+# CITY-COSMOS — Test specification
+
+Governing spec: [spec.md](spec.md).
+
+| Test ID | Requirement | Level | Setup and input | Expected observation | Evidence |
+|---|---|---|---|---|---|
+| T-001 | `CITY-COSMOS-R001` | Browser | The fixture named by the test. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the rollup holds when every child row holds. |  |
+| T-002 | `CITY-COSMOS-R001.1` | Unit | A seeded fixture for spiral (sa, sb, sc) galaxy type. | `tests/engine/cosmos/galaxyTypes.test.ts::spiral_is_deterministic`: seed 42 gives type `spiral`, 2 to 4 arms, pitch in [15, 45] degrees and no bar; a second run of seed 42 is identical. |  |
+| T-003 | `CITY-COSMOS-R001.2` | Unit | A seeded fixture for barred spiral (sba, sbb, sbc) galaxy type. | `tests/engine/cosmos/galaxyTypes.test.ts::barred_spiral_arms_leave_the_bar`: every arm start lies within 0.5 kpc of a bar end; bar length is within 3 to 8 kpc. |  |
+| T-004 | `CITY-COSMOS-R001.3` | Unit | A seeded fixture for elliptical (e0 to e7) galaxy type. | `tests/engine/cosmos/galaxyTypes.test.ts::elliptical_has_no_arms`: axis ratio is in [0.3, 1.0]; the angular power at arm frequencies stays below 5% of the mean. |  |
+| T-005 | `CITY-COSMOS-R001.4` | Unit | A seeded fixture for lenticular (s0) galaxy type. | `tests/engine/cosmos/galaxyTypes.test.ts::lenticular_disk_without_arms`: arm density contrast is at most 10%; scale height is within 0.2 to 0.6 kpc. |  |
+| T-006 | `CITY-COSMOS-R001.5` | Unit | A seeded fixture for double-spiral (grand design) galaxy type. | `tests/engine/cosmos/galaxyTypes.test.ts::double_spiral_has_two_primary_arms`: exactly 2 primary arms with mass ratio in [0.8, 1.0]. |  |
+| T-007 | `CITY-COSMOS-R001.6` | Unit | A seeded fixture for four-arm galaxy type. | `tests/engine/cosmos/galaxyTypes.test.ts::four_arm_has_two_plus_two`: 4 arms; secondary brightness is within 0.4 to 0.8 of primary. |  |
+| T-008 | `CITY-COSMOS-R001.7` | Unit | A seeded fixture for six-arm galaxy type. | `tests/engine/cosmos/galaxyTypes.test.ts::six_arm_is_tightly_wound`: 6 arms; pitch is within 8 to 15 degrees. |  |
+| T-009 | `CITY-COSMOS-R001.8` | Unit | A seeded fixture for eight-arm galaxy type. | `tests/engine/cosmos/galaxyTypes.test.ts::eight_arm_fragments`: 8 arms; each arm has 2 to 5 segments. |  |
+| T-010 | `CITY-COSMOS-R001.9` | Unit | A seeded fixture for irregular galaxy type. | `tests/engine/cosmos/galaxyTypes.test.ts::irregular_has_clumps_only`: clump count is within 3 to 12; no arm frequency exceeds 5% of the mean. |  |
+| T-011 | `CITY-COSMOS-R002` | Browser | The fixture named by the test. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the rollup holds when every child row holds. |  |
+| T-012 | `CITY-COSMOS-R002.1` | Unit | A seeded fixture for singularity. | `tests/engine/cosmos/blackHole.test.ts::horizon_radius_follows_mass`: a 4e6 solar-mass hole has `rs` of 0.082 AU within 1%. |  |
+| T-013 | `CITY-COSMOS-R002.2` | Unit | A seeded fixture for accretion disk. | `tests/engine/cosmos/blackHole.test.ts::disk_temperature_gradient`: inner colour temperature is 30000 K and outer 3000 K; the disk spans 3 to 100 `rs`. |  |
+| T-014 | `CITY-COSMOS-R002.3` | Unit | A seeded fixture for relativistic jets. | `tests/engine/cosmos/blackHole.test.ts::jets_are_perpendicular_to_disk`: jet axes are within 0.1 degrees of the disk normal; the emitter holds at most 4000 points. |  |
+| T-015 | `CITY-COSMOS-R002.4` | Unit | A seeded fixture for gravitational lensing. | `tests/engine/cosmos/blackHole.test.ts::lensing_pass_bends_background`: a star behind the hole moves by the Einstein-ring formula within 5%; the photon ring radius is 1.5 `rs` within 2%. |  |
+| T-016 | `CITY-COSMOS-R002.5` | Unit | A seeded fixture for doppler beaming. | `tests/engine/cosmos/blackHole.test.ts::doppler_side_is_brighter`: the approaching-to-receding brightness ratio is at least 3 for orbital speed 0.3 c. |  |
+| T-017 | `CITY-COSMOS-R002.6` | Unit | A seeded fixture for mass variance. | `tests/engine/cosmos/blackHole.test.ts::mass_scales_with_type`: mean mass ordering is elliptical > spiral > irregular over 100 seeds. |  |
+| T-018 | `CITY-COSMOS-R003` | Browser | The fixture named by the test. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the rollup holds when every child row holds. |  |
+| T-019 | `CITY-COSMOS-R003.1` | Unit | A seeded fixture for spectral class o. | `tests/engine/cosmos/stars.test.ts::class_o_row_matches_table`: a class O star has mass, temperature, colour #A0A8FF and lifespan range 3 to 10 Myr as stated; its habitable band is 300 to 430 AU within 5%. |  |
+| T-020 | `CITY-COSMOS-R003.2` | Unit | A seeded fixture for spectral class b. | `tests/engine/cosmos/stars.test.ts::class_b_row_matches_table`: a class B star has mass, temperature, colour #A5C8FF and lifespan range 50 to 500 Myr as stated; its habitable band is 30 to 43 AU within 5%. |  |
+| T-021 | `CITY-COSMOS-R003.3` | Unit | A seeded fixture for spectral class a. | `tests/engine/cosmos/stars.test.ts::class_a_row_matches_table`: a class A star has mass, temperature, colour #FFFFFF and lifespan range 0.5 to 2 Gyr as stated; its habitable band is 4.3 to 6.1 AU within 5%. |  |
+| T-022 | `CITY-COSMOS-R003.4` | Unit | A seeded fixture for spectral class f. | `tests/engine/cosmos/stars.test.ts::class_f_row_matches_table`: a class F star has mass, temperature, colour #FFFCE0 and lifespan range 2 to 6 Gyr as stated; its habitable band is 1.65 to 2.4 AU within 5%. |  |
+| T-023 | `CITY-COSMOS-R003.5` | Unit | A seeded fixture for spectral class g. | `tests/engine/cosmos/stars.test.ts::class_g_row_matches_table`: a class G star has mass, temperature, colour #FFF0A0 and lifespan range 6 to 15 Gyr as stated; its habitable band is 0.95 to 1.4 AU within 5%. |  |
+| T-024 | `CITY-COSMOS-R003.6` | Unit | A seeded fixture for spectral class k. | `tests/engine/cosmos/stars.test.ts::class_k_row_matches_table`: a class K star has mass, temperature, colour #FFC882 and lifespan range 15 to 70 Gyr as stated; its habitable band is 0.5 to 0.8 AU within 5%. |  |
+| T-025 | `CITY-COSMOS-R003.7` | Unit | A seeded fixture for spectral class m. | `tests/engine/cosmos/stars.test.ts::class_m_row_matches_table`: a class M star has mass, temperature, colour #FF7744 and lifespan range 70 Gyr to 1 Tyr as stated; its habitable band is 0.19 to 0.27 AU within 5%. |  |
+| T-026 | `CITY-COSMOS-R003.8` | Unit | A seeded fixture for spectral class l. | `tests/engine/cosmos/stars.test.ts::class_l_row_matches_table`: a class L star has mass, temperature, colour #883333 and lifespan range none as stated; its habitable band is none (too cold) within 5%. |  |
+| T-027 | `CITY-COSMOS-R003.9` | Unit | A seeded fixture for total star count. | `tests/engine/cosmos/stars.test.ts::star_counts_per_type`: spiral 100K, elliptical 200K and irregular 50K within 1%; resident stars never exceed 5000. |  |
+| T-028 | `CITY-COSMOS-R003.10` | Unit | A seeded fixture for star placement. | `tests/engine/cosmos/stars.test.ts::placement_follows_profile`: a radial histogram of 10K stars matches the profile within 10% per bin. |  |
+| T-029 | `CITY-COSMOS-R003.11` | Unit | A seeded fixture for stellar luminosity. | `tests/engine/cosmos/stars.test.ts::luminosity_mass_law`: a 2 solar-mass star has luminosity 11.3 within 1%; a 0.5 solar-mass star 0.088 within 1%. |  |
+| T-030 | `CITY-COSMOS-R003.12` | Unit | A seeded fixture for star size. | `tests/engine/cosmos/stars.test.ts::radius_mass_law`: a 1 solar-mass star has radius 1.0 and a 16 solar-mass star 9.2 within 1%; sprite size stays within 1 to 12 px. |  |
+| T-031 | `CITY-COSMOS-R003.13` | Unit | A seeded fixture for star colour. | `tests/engine/cosmos/stars.test.ts::colour_matches_class`: each class returns its table colour; a K-star system tints the sun light orange. |  |
+| T-032 | `CITY-COSMOS-R003.14` | Unit | A seeded fixture for binary and multiple stars. | `tests/engine/cosmos/stars.test.ts::companion_fractions`: over 10K stars the companion fraction is in [0.10, 0.50] and the binary, triple, multiple split is 50/20/30 within 3 points. |  |
+| T-033 | `CITY-COSMOS-R003.15` | Unit | A seeded fixture for stellar radiation. | `tests/engine/cosmos/stars.test.ts::radiation_index_by_class`: G gives 1.0; O gives 400; an M star gives 3 or 0.3 by its flare flag. |  |
+| T-034 | `CITY-COSMOS-R003.16` | Unit | A seeded fixture for stellar lifespan. | `tests/engine/cosmos/stars.test.ts::lifespan_law_and_clamp`: a 1 solar-mass star lives 10 Gyr; a 10 solar-mass star lives about 32 Myr and clamps to 50 Myr by class B; a 0.1 solar-mass star clamps to 1 Tyr. |  |
+| T-035 | `CITY-COSMOS-R004` | Browser | The fixture named by the test. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the rollup holds when every child row holds. |  |
+| T-036 | `CITY-COSMOS-R004.1` | Unit | A seeded fixture for system selection. | `tests/engine/cosmos/system.test.ts::host_probability_by_class`: host rate for each class is within 3 points of the stated value over 5000 stars. |  |
+| T-037 | `CITY-COSMOS-R004.2` | Unit | A seeded fixture for planet count. | `tests/engine/cosmos/system.test.ts::planet_count_bounds`: counts are within 0 to 30 over 5000 systems and the G mean is within 1 of 8. |  |
+| T-038 | `CITY-COSMOS-R004.3` | Unit | A seeded fixture for orbital spacing. | `tests/engine/cosmos/system.test.ts::spacing_and_minimum_gap`: adjacent orbits are at least 0.1 AU apart in every generated system. |  |
+| T-039 | `CITY-COSMOS-R004.4` | Unit | A seeded fixture for orbital eccentricity. | `tests/engine/cosmos/system.test.ts::eccentricity_range`: all e are within 0 to 0.6; the mean e of the outer half exceeds the inner half. |  |
+| T-040 | `CITY-COSMOS-R004.5` | Unit | A seeded fixture for orbital inclination. | `tests/engine/cosmos/system.test.ts::inclination_range`: inner planets are within 5 degrees and outer within 15. |  |
+| T-041 | `CITY-COSMOS-R004.6` | Unit | A seeded fixture for planet types. | `tests/engine/cosmos/system.test.ts::types_follow_frost_line`: no gas giant lies inside half the frost line distance; over 2000 systems at least 70% of giants lie outside it. |  |
+| T-042 | `CITY-COSMOS-R004.7` | Unit | A seeded fixture for moon systems. | `tests/engine/cosmos/system.test.ts::moon_counts`: rocky counts are within 0 to 4 and giants within 5 to 95; the retrograde share is 5% within 1 point. |  |
+| T-043 | `CITY-COSMOS-R004.8` | Unit | A seeded fixture for system record and stable ids. | `tests/engine/cosmos/system.test.ts::system_record_is_stable`: the record for one ID is deep-equal across two runs and after a cache eviction; the cache holds at most 64. |  |
+| T-044 | `CITY-COSMOS-R004.9` | Unit | A seeded fixture for asteroid belts. | `tests/engine/cosmos/belts.test.ts::belt_location_density_composition`: belts lie in gaps, widths are within 0.3 to 1.2 AU and composition follows the distance bands. |  |
+| T-045 | `CITY-COSMOS-R004.10` | Unit | A seeded fixture for kuiper belt. | `tests/engine/cosmos/belts.test.ts::kuiper_after_outer_giant`: the belt begins past 1.5 times the outer giant orbit; comet eccentricity and period are in range. |  |
+| T-046 | `CITY-COSMOS-R005` | Browser | The fixture named by the test. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the rollup holds when every child row holds. |  |
+| T-047 | `CITY-COSMOS-R005.1` | Unit | A seeded fixture for habitable zone position and width. | `tests/engine/cosmos/habitable.test.ts::zone_edges_from_luminosity`: a G star gives 0.95 to 1.37 AU within 2%; luminosity 0.04 gives 0.19 to 0.27 AU. |  |
+| T-048 | `CITY-COSMOS-R005.2` | Unit | A seeded fixture for goldilocks classification. | `tests/engine/cosmos/habitable.test.ts::goldilocks_classification`: planets inside the zone with year in 100 to 900 days classify `habitable`; a 50-day year classifies `year_out_of_range`. |  |
+| T-049 | `CITY-COSMOS-R005.3` | Unit | A seeded fixture for year length. | `tests/engine/cosmos/habitable.test.ts::year_length_kepler`: 1 AU around 1 solar mass gives 365.25 days within 0.1%. |  |
+| T-050 | `CITY-COSMOS-R005.4` | Unit | A seeded fixture for habitability score. | `tests/engine/cosmos/habitable.test.ts::score_terms_and_range`: the score is within 0 to 1; an Earth-like fixture scores at least 0.85; a planet at the zone edge with no atmosphere scores under 0.2. |  |
+| T-051 | `CITY-COSMOS-R005.5` | Unit | A seeded fixture for tidal locking. | `tests/engine/cosmos/habitable.test.ts::tidal_locking_limit`: a planet at 0.29 times the inner edge is locked and at 0.31 is not. |  |
+| T-052 | `CITY-COSMOS-R005.6` | Unit | A seeded fixture for atmosphere assessment. | `tests/engine/cosmos/habitable.test.ts::atmosphere_assessment_classes`: an N2/O2 fixture at 1 bar is `breathable`; 8 bar CO2 is `hostile`; 0.4 bar with 21% O2 is `filterable`. |  |
+| T-053 | `CITY-COSMOS-R005.7` | Unit | A seeded fixture for liquid water. | `tests/engine/cosmos/habitable.test.ts::liquid_water_phase_window`: 288 K at 1 bar is true; 288 K at 0.003 bar is false; 400 K at 1 bar is false. |  |
+| T-054 | `CITY-COSMOS-R005.8` | Unit | A seeded fixture for habitability report. | `tests/engine/cosmos/habitable.test.ts::report_record_fields`: the report has every field, the limiting terms are the three lowest score terms, and two calls give equal records. |  |
+| T-055 | `CITY-COSMOS-R006` | Browser | The fixture named by the test. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the rollup holds when every child row holds. |  |
+| T-056 | `CITY-COSMOS-R006.1` | Unit | A seeded fixture for ocean coverage. | `tests/engine/cosmos/ocean.test.ts::coverage_by_zone`: a planet at the zone centre has mean coverage above 40% over 1000 seeds; one beyond the outer edge has none. |  |
+| T-057 | `CITY-COSMOS-R006.2` | Unit | A seeded fixture for coverage distribution. | `tests/engine/cosmos/ocean.test.ts::coverage_classes`: the three classes are within 5 points of 90, 50 and 0. |  |
+| T-058 | `CITY-COSMOS-R006.3` | Unit | A seeded fixture for ocean basin. | `tests/engine/cosmos/ocean.test.ts::basin_matches_continents`: the share of cells below sea level equals the coverage within 1 point. |  |
+| T-059 | `CITY-COSMOS-R006.4` | Unit | A seeded fixture for shelf depth. | `tests/engine/cosmos/ocean.test.ts::depth_profile`: shelf depth is 200 m, mean depth 3800 m within 5%, and the maximum 11000 m. |  |
+| T-060 | `CITY-COSMOS-R006.5` | Unit | A seeded fixture for wave simulation. | `tests/engine/cosmos/ocean.test.ts::wave_targets`: default targets are 256 x 256 and close-up 512 x 512 with 2 ping-pong targets. |  |
+| T-061 | `CITY-COSMOS-R006.6` | Unit | A seeded fixture for wave spectrum. | `tests/engine/cosmos/ocean.test.ts::gerstner_three_directions`: 3 wave directions are present and amplitude rises with wind speed. |  |
+| T-062 | `CITY-COSMOS-R006.7` | Unit | A seeded fixture for wind forcing. | `tests/engine/cosmos/ocean.test.ts::wind_forcing_range`: zero wind gives flat water; 25 m/s gives the largest amplitude. |  |
+| T-063 | `CITY-COSMOS-R006.8` | Unit | A seeded fixture for caustics. | `tests/engine/cosmos/ocean.test.ts::caustics_area_ratio`: a compressed wavefront gives intensity above 1; an expanded one below 1. |  |
+| T-064 | `CITY-COSMOS-R006.9` | Unit | A seeded fixture for caustics resolution. | `tests/engine/cosmos/ocean.test.ts::caustics_resolution`: a 100 m camera uses 512 x 512 and a 600 m camera 256 x 256. |  |
+| T-065 | `CITY-COSMOS-R006.10` | Unit | A seeded fixture for fresnel reflection. | `tests/engine/cosmos/ocean.test.ts::fresnel_schlick`: R at normal incidence is 0.02 and at 85 degrees above 0.5. |  |
+| T-066 | `CITY-COSMOS-R006.11` | Unit | A seeded fixture for refraction. | `tests/engine/cosmos/ocean.test.ts::snell_ratio`: a 30 degree ray refracts to 22.0 degrees within 0.1. |  |
+| T-067 | `CITY-COSMOS-R006.12` | Unit | A seeded fixture for specular highlights. | `tests/engine/cosmos/ocean.test.ts::specular_shininess`: a larger shininess gives a narrower, brighter peak. |  |
+| T-068 | `CITY-COSMOS-R006.13` | Unit | A seeded fixture for subsurface scattering. | `tests/engine/cosmos/ocean.test.ts::shallow_tint`: the weight is 1 at 0 m and 0.37 at 8 m. |  |
+| T-069 | `CITY-COSMOS-R006.14` | Unit | A seeded fixture for foam. | `tests/engine/cosmos/ocean.test.ts::foam_threshold`: crest and shoreline cells have foam; open flat water has none. |  |
+| T-070 | `CITY-COSMOS-R006.15` | Unit | A seeded fixture for depth-based colour. | `tests/engine/cosmos/ocean.test.ts::depth_colour`: 0 m gives shallow, 200 m or deeper gives deep, within 2 per channel. |  |
+| T-071 | `CITY-COSMOS-R007` | Browser | The fixture named by the test. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the rollup holds when every child row holds. |  |
+| T-072 | `CITY-COSMOS-R007.1` | Unit | A seeded fixture for continents. | `tests/engine/cosmos/terrain.test.ts::continents_from_noise`: two seeds give different land masks; one seed gives the same mask twice. |  |
+| T-073 | `CITY-COSMOS-R007.2` | Unit | A seeded fixture for islands. | `tests/engine/cosmos/terrain.test.ts::islands_share`: island share is within 2% to 10% and no island exceeds 5% of the largest continent. |  |
+| T-074 | `CITY-COSMOS-R007.3` | Unit | A seeded fixture for polar ice caps. | `tests/engine/cosmos/terrain.test.ts::ice_above_60`: ice cells lie only above 60 degrees; thickness is within 100 to 3000 m. |  |
+| T-075 | `CITY-COSMOS-R007.4` | Unit | A seeded fixture for biome zones. | `tests/engine/cosmos/terrain.test.ts::biome_by_latitude_and_rain`: the equator band with rain is tropical; high latitude is tundra; low rainfall is desert. |  |
+| T-076 | `CITY-COSMOS-R007.5` | Unit | A seeded fixture for elevation. | `tests/engine/cosmos/terrain.test.ts::heightmap_1024`: the heightmap is 1024 x 1024 and erosion lowers maximum slope below the talus angle of 35 degrees. |  |
+| T-077 | `CITY-COSMOS-R007.6` | Unit | A seeded fixture for coastline. | `tests/engine/cosmos/terrain.test.ts::coastline_roughness`: the length ratio is at least 1.3 for 20 seeds. |  |
+| T-078 | `CITY-COSMOS-R007.7` | Unit | A seeded fixture for mountain ranges. | `tests/engine/cosmos/terrain.test.ts::ridge_ranges`: at least one range per continent has length within 200 to 2000 km. |  |
+| T-079 | `CITY-COSMOS-R008` | Browser | The fixture named by the test. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the rollup holds when every child row holds. |  |
+| T-080 | `CITY-COSMOS-R008.1` | Unit | A seeded fixture for keplerian orbits. | `tests/engine/cosmos/orbits.test.ts::kepler_solution`: at e = 0.5 the radius at perihelion is a(1-e) and the mean anomaly round trip error is under 1e-8. |  |
+| T-081 | `CITY-COSMOS-R008.2` | Unit | A seeded fixture for axial tilt. | `tests/engine/cosmos/orbits.test.ts::tilt_range`: tilt is within 0 to 45 degrees and subsolar latitude peaks at the tilt. |  |
+| T-082 | `CITY-COSMOS-R008.3` | Unit | A seeded fixture for day and night rotation. | `tests/engine/cosmos/orbits.test.ts::rotation_range`: periods are within 2 to 1000 hours; a locked planet equals its year. |  |
+| T-083 | `CITY-COSMOS-R008.4` | Unit | A seeded fixture for moon systems. | `tests/engine/cosmos/orbits.test.ts::moon_periods`: a moon at 384,400 km around 1 Earth mass has a 27.3 day period within 1%. |  |
+| T-084 | `CITY-COSMOS-R008.5` | Unit | A seeded fixture for tidal effects. | `tests/engine/cosmos/orbits.test.ts::tide_amplitude`: the Earth-Moon fixture gives 0.5 m; doubling the distance divides it by 8. |  |
+| T-085 | `CITY-COSMOS-R008.6` | Unit | A seeded fixture for seasons. | `tests/engine/cosmos/orbits.test.ts::season_length`: a 365 day year gives 91.3 day seasons; zero tilt gives zero amplitude. |  |
+| T-086 | `CITY-COSMOS-R008.7` | Unit | A seeded fixture for retrograde orbits. | `tests/engine/cosmos/orbits.test.ts::retrograde_share`: the share is 5% within 1 point. |  |
+| T-087 | `CITY-COSMOS-R009` | Browser | The fixture named by the test. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the rollup holds when every child row holds. |  |
+| T-088 | `CITY-COSMOS-R009.1` | Unit | A seeded fixture for star field. | `tests/engine/cosmos/galaxyRender.test.ts::star_field_budget`: a 200K-star galaxy draws in at most 500 calls with each star coloured by its class. |  |
+| T-089 | `CITY-COSMOS-R009.2` | Unit | A seeded fixture for nebula. | `tests/engine/cosmos/galaxyRender.test.ts::nebula_texture`: the first frame uses the coarse texture; the worker texture is 2048 x 1024. |  |
+| T-090 | `CITY-COSMOS-R009.3` | Unit | A seeded fixture for galaxy glow. | `tests/engine/cosmos/galaxyRender.test.ts::glow_layers`: three layers exist and the elliptical halo exceeds the lenticular one. |  |
+| T-091 | `CITY-COSMOS-R009.4` | Unit | A seeded fixture for dust lanes. | `tests/engine/cosmos/galaxyRender.test.ts::dust_lane_opacity`: opacity is 0.6 edge-on and 0 face-on. |  |
+| T-092 | `CITY-COSMOS-R009.5` | Unit | A seeded fixture for background stars. | `tests/engine/cosmos/galaxyRender.test.ts::background_parallax`: the layer moves at 0.05 of camera translation. |  |
+| T-093 | `CITY-COSMOS-R009.6` | Unit | A seeded fixture for camera controls. | `tests/engine/cosmos/galaxyRender.test.ts::controller_routes_gestures`: wheel, pinch and keyboard produce the same zoom state; a drag during an ease cancels it. |  |
+| T-094 | `CITY-COSMOS-R009.7` | Unit | A seeded fixture for particle effects. | `tests/engine/cosmos/galaxyRender.test.ts::particle_cap`: the total never exceeds 2000. |  |
+| T-095 | `CITY-COSMOS-R010` | Browser | The fixture named by the test. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the rollup holds when every child row holds. |  |
+| T-096 | `CITY-COSMOS-R010.1` | Unit | A seeded fixture for zoom stages. | `tests/engine/cosmos/cinematic.test.ts::five_stages`: the path has 5 stages in that order. |  |
+| T-097 | `CITY-COSMOS-R010.2` | Unit | A seeded fixture for stage transitions. | `tests/engine/cosmos/cinematic.test.ts::crossfade_duration`: each transition lasts 2 to 5 s and the blend never jumps by more than 0.05 per frame at 60 Hz. |  |
+| T-098 | `CITY-COSMOS-R010.3` | Unit | A seeded fixture for camera path. | `tests/engine/cosmos/cinematic.test.ts::path_precomputed`: the same seed gives the same sample list; speed varies. |  |
+| T-099 | `CITY-COSMOS-R010.4` | Unit | A seeded fixture for star system placement. | `tests/engine/cosmos/cinematic.test.ts::spawn_regions`: over 1000 seeds the three regions appear. |  |
+| T-100 | `CITY-COSMOS-R010.5` | Unit | A seeded fixture for deterministic sequence. | `tests/engine/cosmos/cinematic.test.ts::sequence_is_deterministic`: two runs of seed 42 are equal. |  |
+| T-101 | `CITY-COSMOS-R010.6` | Unit | A seeded fixture for skip support. | `tests/engine/cosmos/cinematic.test.ts::skip_stops_at_stage`: skipping at stage 2 leaves the controller free at stage 2. |  |
+| T-102 | `CITY-COSMOS-R011` | Browser | The fixture named by the test. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the rollup holds when every child row holds. |  |
+| T-103 | `CITY-COSMOS-R011.1` | Unit | A seeded fixture for fully explorable 3d. | `tests/engine/cosmos/planetExploration.test.ts::any_point_visitable`: a random surface point resolves to a ground frame at metre precision. |  |
+| T-104 | `CITY-COSMOS-R011.2` | Unit | A seeded fixture for continuous surface. | `tests/engine/cosmos/planetExploration.test.ts::no_seams_between_tiles`: shared tile edges have zero gap and segment count is within 64 to 96. |  |
+| T-105 | `CITY-COSMOS-R011.3` | Unit | A seeded fixture for atmospheric entry. | `tests/engine/cosmos/planetExploration.test.ts::entry_glow_scale`: 3 km/s gives 0, 8 km/s gives 1. |  |
+| T-106 | `CITY-COSMOS-R011.4` | Unit | A seeded fixture for day and night cycle. | `tests/engine/cosmos/planetExploration.test.ts::sun_follows_rotation`: the sun returns to its start azimuth after one rotation period. |  |
+| T-107 | `CITY-COSMOS-R011.5` | Unit | A seeded fixture for weather. | `tests/engine/cosmos/planetExploration.test.ts::weather_by_planet_type`: a planet without atmosphere has no weather; an ocean world has storms. |  |
+| T-108 | `CITY-COSMOS-R011.6` | Unit | A seeded fixture for celestial bodies in the sky. | `tests/engine/cosmos/planetExploration.test.ts::sky_bodies_visible`: a moon above the horizon appears at its azimuth and elevation within 0.1 degrees. |  |
+| T-109 | `CITY-COSMOS-R012` | Browser | The fixture named by the test. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the rollup holds when every child row holds. |  |
+| T-110 | `CITY-COSMOS-R012.1` | Unit | A seeded fixture for wiring: the preview routes input through the controller and reads the catalog. | `tests/engine/cosmos/wiring.test.ts::gesture_to_pose`: one wheel event changes the controller distance and the frame pose without any DOM camera write. |  |
+| T-111 | `CITY-COSMOS-R012.2` | Browser | A seeded fixture for hot-path proof: seeded galaxy to surface route. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the body ID is kept across the route; the previous coarse content stays visible during the delay; the galaxy view returns to the start pose. |  |
+| T-112 | `CITY-COSMOS-R013` | Browser | The fixture named by the test. | `e2e/atlas.browser.ts::seeded_galaxy_to_surface_route`: the rollup holds when every child row holds. |  |
+| T-113 | `CITY-COSMOS-R013.1` | Unit | A seeded fixture for sectors and systems are generated lazily. | `tests/engine/cosmos/catalog.test.ts::lazy_sector_generation`: requesting a sector builds it once; resident sectors never exceed 25; a second run gives the same IDs. |  |
+| T-114 | `CITY-COSMOS-R013.2` | Unit | A seeded fixture for systems link to their neighbours. | `tests/engine/cosmos/catalog.test.ts::links_within_five_light_years`: every system has 3 to 8 links, all within 5 ly, and links are symmetric. |  |
+| T-115 | `CITY-COSMOS-R013.3` | Unit | A seeded fixture for the universe is deterministic across instances. | `tests/engine/cosmos/catalog.test.ts::start_is_seed_stable`: two instances of seed 42 start at the same system ID and planet ID; a save changes no catalog output. |  |
+
+## Negative and boundary cases
+
+- A seed that yields an elliptical galaxy shows no arm pattern; an irregular galaxy shows clumps only.
+- A star system with 0 planets shows only the star and no orbit markers.
+- A system older than its star lifespan is refused with `STAR_EXPIRED`.
+- A planet at the zone edge with no atmosphere scores under 0.2.
+- A request for a sector beyond the 25 resident sectors evicts the oldest and never exceeds the cap.
+
+## Quality and release proof
+
+`pnpm test -- tests/engine/cosmos` covers every row and `pnpm run test:e2e -- atlas` runs the served route.

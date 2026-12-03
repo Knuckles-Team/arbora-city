@@ -1,5 +1,5 @@
-// GAME-RENDERING-MOTIONBLUR-R002 — Motion vector calculation
-// spec: GAME-RENDERING-MOTIONBLUR-R002
+// CITY-RENDER-R007.6 — Motion vector calculation
+// spec: CITY-RENDER-R007.6
 
 /** Motion vector for a pixel. */
 export interface MotionVector {

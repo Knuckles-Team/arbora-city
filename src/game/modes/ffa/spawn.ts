@@ -1,10 +1,10 @@
-// GAME-MODES-FFA-R004 — Spawn a player at a random location in FFA mode
+// CITY-ONLINE-R007.4 — Spawn a player at a random location in FFA mode
 
 import { getFFAMatchState, type WorldPosition } from './start';
 
 /**
  * Spawn a player at a random spawn point in FFA mode.
- * GAME-MODES-FFA-R004
+ * CITY-ONLINE-R007.4
  */
 export function spawnPlayer(playerId: string): WorldPosition | null {
   const state = getFFAMatchState();

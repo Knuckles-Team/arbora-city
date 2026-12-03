@@ -1,8 +1,8 @@
-// GAME-WEAPONS-TURRETS-R001
-// GAME-WEAPONS-TURRETS-R002
-// GAME-WEAPONS-TURRETS-R003
-// GAME-WEAPONS-TURRETS-R004
-// GAME-WEAPONS-TURRETS-R005
+// CITY-COMBAT-R027.1
+// CITY-COMBAT-R027.2
+// CITY-COMBAT-R027.3
+// CITY-COMBAT-R027.4
+// CITY-COMBAT-R027.4
 
 import type { WeaponDefinition, WeaponInstance, WeaponState } from '../types.js';
 import type { TurretDeployState } from '../types.js';

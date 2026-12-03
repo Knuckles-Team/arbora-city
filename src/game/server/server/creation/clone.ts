@@ -1,4 +1,3 @@
-// GAME-SERVER-CREATION-R009 — Clone a server
 
 import type { TemplateConfig } from './config-form.js';
 import { ConfigForm } from './config-form.js';

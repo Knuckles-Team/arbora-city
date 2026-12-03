@@ -1,4 +1,4 @@
-// GAME-SETTINGS-VIDEO-R004 — Render distance setting
+// CITY-HUD-R024 — Render distance setting
 
 /** Internal render distance state. */
 interface DistanceState {

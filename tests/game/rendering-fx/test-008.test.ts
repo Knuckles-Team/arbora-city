@@ -1,10 +1,10 @@
 // GAME-RENDERING-FX test — Effect toggling (via index)
-// Test for GAME-RENDERING-FX-R008
+// Test for CITY-RENDER-R007.1
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { getEffectFlags, setAllEffects } from '../../../src/game/rendering/fx/index.js';
 
-describe('GAME-RENDERING-FX-R008 — Effect toggling', () => {
+describe('CITY-RENDER-R007.1 — Effect toggling', () => {
   beforeEach(() => {
     // Reset to known state
     setAllEffects({

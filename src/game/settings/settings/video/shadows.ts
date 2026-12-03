@@ -1,4 +1,4 @@
-// GAME-SETTINGS-VIDEO-R005 — Shadow toggle
+// CITY-HUD-R024 — Shadow toggle
 
 /** Shadow rendering modes. */
 export const ShadowMode = {

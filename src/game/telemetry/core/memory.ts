@@ -1,9 +1,9 @@
-// GAME-TELEMETRY-CORE-R002 — Memory usage collection
+// CITY-PERF-R013.2 — Memory usage collection
 
 /**
  * Collects current memory usage from the browser's Performance API.
  * Returns available memory stats or null if unavailable.
- * <GAME-TELEMETRY-CORE-R002>
+ * <CITY-PERF-R013.2>
  */
 export function collectMemory(): MemoryUsage | null {
   const perf: PerformanceWithMemory = performance;
@@ -37,7 +37,7 @@ export interface MemoryUsage {
 
 /**
  * Formats memory usage into a human-readable string.
- * <GAME-TELEMETRY-CORE-R002>
+ * <CITY-PERF-R013.2>
  */
 export function formatMemory(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -47,7 +47,7 @@ export function formatMemory(bytes: number): string {
 
 /**
  * Calculates memory pressure as a percentage (0–100).
- * <GAME-TELEMETRY-CORE-R002>
+ * <CITY-PERF-R013.2>
  */
 export function getMemoryPressure(memory: MemoryUsage): number {
   if (memory.jsHeapLimit === 0) return 0;

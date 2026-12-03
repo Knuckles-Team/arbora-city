@@ -1,10 +1,10 @@
-// GAME-TUTORIAL-CORE-R003 — Advance to the next tutorial step
+// CITY-PROGRESSION-R006.1 — Advance to the next tutorial step
 
 import { getTutorialState, type TutorialStep } from './start';
 
 /**
  * Advance tutorial step.
- * GAME-TUTORIAL-CORE-R003
+ * CITY-PROGRESSION-R006.1
  */
 export function advanceStep(): boolean {
   const state = getTutorialState();

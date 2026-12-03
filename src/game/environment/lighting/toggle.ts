@@ -1,4 +1,4 @@
-// <GAME-ENVIRONMENT-LIGHTING-R007>
+// <CITY-RENDER-R005.1>
 // Light toggle system
 
 import { type LightConfig } from '../types.js';

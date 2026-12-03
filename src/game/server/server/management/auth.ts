@@ -1,4 +1,4 @@
-// GAME-SERVER-MANAGEMENT-R001 — Admin authentication
+// CITY-ONLINE-R009.3 — Admin authentication
 
 export interface AdminCredentials {
   /** Admin username or email */

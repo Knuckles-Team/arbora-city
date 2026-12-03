@@ -1,8 +1,8 @@
-// <GAME-UI-PAUSE-MENU-R001>
-// <GAME-UI-PAUSE-MENU-R002>
-// <GAME-UI-PAUSE-MENU-R003>
-// <GAME-UI-PAUSE-MENU-R004>
-// <GAME-UI-PAUSE-MENU-R005>
+// <CITY-HUD-R028>
+// <CITY-HUD-R028>
+// <CITY-HUD-R028>
+// <CITY-HUD-R028>
+// <CITY-HUD-R028>
 // Pause menu module public API
 
 export { createPauseMenu, type PauseMenuConfig, type PauseMenuState } from './trigger.js';

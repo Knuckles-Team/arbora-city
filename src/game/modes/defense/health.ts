@@ -1,10 +1,10 @@
-// GAME-MODES-DEFENSE-R005 — Track base health during waves
+// CITY-ONLINE-R007.8 — Track base health during waves
 
 import { getBase, type DefenseBase } from './start';
 
 /**
  * Track base health during waves.
- * GAME-MODES-DEFENSE-R005
+ * CITY-ONLINE-R007.8
  */
 export function damageBase(amount: number): { destroyed: boolean } {
   const base = getBase();

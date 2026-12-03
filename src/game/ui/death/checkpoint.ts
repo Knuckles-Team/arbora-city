@@ -1,4 +1,4 @@
-// <GAME-UI-DEATH-R004>
+// <CITY-HUD-R030>
 // Load checkpoint option — loads the last saved checkpoint
 
 export interface Checkpoint {

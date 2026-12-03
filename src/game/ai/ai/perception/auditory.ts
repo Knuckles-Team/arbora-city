@@ -1,4 +1,4 @@
-// GAME-AI-PERCEPTION-R002
+// CITY-NPC-R003.2
 // Auditory detection: detect the player auditorily by an NPC
 
 import type { Vec3 } from '../types.js';

@@ -71,7 +71,7 @@ Two players can establish colonies on the same procedurally generated world. The
 1. **Given** an Earth-sized world with two colonies, **When** one colony extracts a shared resource (e.g., rare minerals), **Then** the other colony sees the resource depletion and can negotiate access or find alternative sources.
 2. **Given** two colonies on the same world, **When** one colony experiences a planetary event (volcanic eruption, meteor strike, climate shift), **Then** the other colony sees the consequences (atmospheric dust, temperature change, resource disruption).
 
-### User Story 7 - Follow a storm from orbit to the waterfront
+### User Story 7 - Follow a storm from orbit to the waterfront (Priority: P2)
 
 From orbit, a player sees weather as part of the planet's geography. They can identify a mature hurricane by its eye and spiral bands, inspect its likely track, and descend through a nearby bank of towering clouds to the settlement observing the same weather.
 
@@ -79,6 +79,27 @@ From orbit, a player sees weather as part of the planet's geography. They can id
 2. **Given** a mature thunderstorm, **when** the player descends past its anvil and into the rain below, **then** cloud shape, lightning position, rain shafts, and wind agree with the cell visible from orbit. Nearby settlements can receive different conditions under the same storm.
 3. **Given** a hurricane forecast near the chosen coast, **when** the player compares a harbor with an inland site, **then** local alerts distinguish wind, rainfall, visibility, and coastal exposure. As the eyewall arrives, its conditions differ from those inside the calmer eye. Both views follow the same advancing storm and world clock.
 4. **Given** two saved development instances with the same starting seed, **when** they advance independently, **then** each resumes its own weather upon reload. Players who join one shared world see its current authoritative storm state and timestamp.
+
+### User Story 8 - Arrive on a world that feels different (Priority: P2)
+
+A player flies to a jungle world, a lava world and an ocean world and finds different air, gravity, relief, resources, life and ground on each. Inside one world, the biome changes with latitude, height and water.
+
+**Acceptance Scenarios**:
+
+1. **Given** a generated system, **When** the player opens each solid world, **Then** each shows one of 10 archetypes with its own atmosphere band, gravity band and base habitability.
+2. **Given** a coastal site, **When** the player walks inland and uphill to 3000 m, **Then** the ground, flora and fauna change at each biome border without a seam.
+3. **Given** a desert cell and a rainforest cell on one planet, **When** the player compares their resources, **Then** the desert holds twice the metals and the rainforest 2.0 times the organics.
+
+### User Story 9 - Live through seasons and weather (Priority: P2)
+
+A mayor sees the year turn. Winter snow slows the roads, a summer storm brings lightning and rain, and citizens keep to their day. The effects are values the player can read before a decision.
+
+**Acceptance Scenarios**:
+
+1. **Given** a world with a 23 degree axial tilt, **When** a year passes, **Then** the season machine visits spring, summer, autumn and winter in order and the temperature swings by 15 C.
+2. **Given** a Rain type, **When** the player drives, **Then** traction reads 0.7 and falls to 0.4 in a Storm.
+3. **Given** a storm at dusk, **When** lightning strikes, **Then** thunder arrives after distance divided by 343 m/s and the reduced-flash setting shows a caption.
+4. **Given** the clock at midday and at 02:00, **When** citizens choose activity, **Then** the activity levels are 1.0 and 0.2.
 
 ### Edge Cases
 
@@ -103,16 +124,25 @@ From orbit, a player sees weather as part of the planet's geography. They can id
 - **FR-009**: Colony identity and persistence. Rows: `CITY-PLANET-R009.1`, `CITY-PLANET-R009.2`.
 - **FR-010**: Each rollup has a served browser proof. Rows: `CITY-PLANET-R001.8`, `CITY-PLANET-R002.4`, `CITY-PLANET-R003.6`, `CITY-PLANET-R007.4`.
 - **FR-011**: The solar system is 1:1 scale. Rows: `CITY-PLANET-R006.3`.
-- **FR-012**: A body-fixed atmosphere and evolving planetary weather support continuous viewing, forecasts, gameplay inputs, and sandbox control. Rows: `CITY-PLANET-R010.1`–`CITY-PLANET-R010.5`, `CITY-RENDER-R004.1`–`CITY-RENDER-R004.4`.
+- **FR-012**: A body-fixed atmosphere and evolving planetary weather support continuous viewing, forecasts, gameplay inputs, and sandbox control. CITY-RENDER presents them in its own rows. Rows: `CITY-PLANET-R010.1`–`CITY-PLANET-R010.5`.
+- **FR-013**: Biomes: a 15-biome map, catalog, procedural life, resource bias and ground appearance. Rows: `CITY-PLANET-R011.1`–`CITY-PLANET-R011.5`.
+- **FR-014**: Ten planet archetypes with atmosphere, gravity, relief, resources and habitability. Rows: `CITY-PLANET-R012.1`–`CITY-PLANET-R012.4`.
+- **FR-015**: Seasons as an explicit four-state machine with blended effects. Rows: `CITY-PLANET-R013.1`–`CITY-PLANET-R013.3`.
+- **FR-016**: Local weather types, precipitation, lightning, the day clock, wind outputs and play effects. Rows: `CITY-PLANET-R014.1`–`CITY-PLANET-R014.12`.
+- **FR-017**: Moons and satellites of each planet. Rows: `CITY-PLANET-R001.9`.
+- **FR-018**: Each new rollup has a wiring row and a served browser proof. Rows: `CITY-PLANET-R011.6`, `CITY-PLANET-R011.7`, `CITY-PLANET-R012.5`, `CITY-PLANET-R012.6`, `CITY-PLANET-R013.4`, `CITY-PLANET-R013.5`, `CITY-PLANET-R014.13`, `CITY-PLANET-R014.14`.
 
 ## Success Criteria
 
-- **SC-001**: The fixture catalog includes dwarf, Earth-sized and giant bodies with gravity, atmosphere and terrain descriptors appropriate to each type. Rows: `CITY-PLANET-R001.9`.
+- **SC-001**: The fixture catalog includes dwarf, Earth-sized and giant bodies with gravity, atmosphere and terrain descriptors appropriate to each type. Rows: `CITY-PLANET-R001.2`, `CITY-PLANET-R001.9`.
 - **SC-002**: A 1:1 scale map of an Earth-sized world renders continuously from orbital view to surface without pop-in or LOD artifacts. Rows: `CITY-PLANET-R002.4`.
 - **SC-003**: Colonies on dwarf worlds, terrestrial planets, and gas giant floating platforms all render with distinct visual identities appropriate to their scale and environment. Rows: `CITY-PLANET-R003.6`.
-- **SC-004**: A full planetary-scale pan (one circumference) on a dwarf world completes without rendering artifacts, and on an Earth-sized world the continuous surface renders at playable frame rate. Rows: `CITY-PLANET-R002.3`, `CITY-PERF-R001.1`.
+- **SC-004**: A full planetary-scale pan (one circumference) on a dwarf world completes without rendering artifacts, and on an Earth-sized world the continuous surface renders at playable frame rate. Rows: `CITY-PLANET-R002.3`. CITY-PERF owns the frame-rate budget.
 - **SC-005**: A terraforming project on a dwarf world progresses visibly through the classification chain over decades of simulated time. Rows: `CITY-PLANET-R004.4`.
 - **SC-006**: An orbital coastline, nearby shore, survey boundary, and walkable terrain agree at common body-fixed points. Detail changes with view scale and the same seed and recipe recreate the starting geography. Rows: `CITY-PLANET-R002.5`, `CITY-PLANET-R002.6`.
+- **SC-007**: No seam wider than 2 percent of pixels appears on the coast-to-mountain biome route, and the final cell is alpine at or above 2500 m. Rows: `CITY-PLANET-R011.7`.
+- **SC-008**: All 10 archetypes appear in 50 generated systems with gravity and pressure inside their bands. Rows: `CITY-PLANET-R012.2`, `CITY-PLANET-R012.6`.
+- **SC-009**: A 365-day year shows four seasons in order and the weather values change driving traction to 0.7 in rain and 0.4 in a storm. Rows: `CITY-PLANET-R013.1`, `CITY-PLANET-R014.12`.
 
 ## Assumptions
 
@@ -129,5 +159,5 @@ The current city spec assumes one planet, one city, one scale. The vision requir
 
 ## Scope and interfaces
 
-Owned: planetary generation (dwarf to gas giant, 1:1 scale), 1:1 scale surface maps, colonization (surface cities, floating platforms, dome networks), terraforming (atmosphere thickening, ice melting, green zone expansion), multi-colony sharing (resources, events, terrain), solar system generation, space view (orbital map), planet-to-surface transition, colony identity and persistence, atmospheric simulation for gas giants.
+Owned: planetary generation (dwarf to gas giant, 1:1 scale), 1:1 scale surface maps, colonization (surface cities, floating platforms, dome networks), terraforming (atmosphere thickening, ice melting, green zone expansion), multi-colony sharing (resources, events, terrain), solar system generation, space view (orbital map), planet-to-surface transition, colony identity and persistence, atmospheric simulation for gas giants, a 15-biome map with procedural life and resources, ten planet archetypes, moons, seasons, and the local weather layer with its day clock and play effects.
 CITY-PLANET owns the planetary weather model and publishes local conditions to CITY-WORLD and other gameplay consumers. CITY-RENDER owns atmosphere, cloud and storm presentation. The city simulation, avatar controls, assets, governance, and host transport remain with their respective domains.

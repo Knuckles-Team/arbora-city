@@ -1,10 +1,10 @@
-// GAME-TUTORIAL-CORE-R004 — Allow the player to skip the tutorial
+// CITY-PROGRESSION-R006.1 — Allow the player to skip the tutorial
 
 import { getTutorialState } from './start';
 
 /**
  * Skip tutorial.
- * GAME-TUTORIAL-CORE-R004
+ * CITY-PROGRESSION-R006.1
  */
 export function skipTutorial(): boolean {
   const state = getTutorialState();

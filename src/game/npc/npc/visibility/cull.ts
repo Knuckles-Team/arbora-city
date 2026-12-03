@@ -1,8 +1,8 @@
-// GAME-NPC-VISIBILITY-R003
+// CITY-NPC-R016.7
 
 /**
  * Occlusion culling for NPCs.
- * GAME-NPC-VISIBILITY-R003
+ * CITY-NPC-R016.7
  */
 
 import type { NpcId, Vec3 } from '../base-types.js';
@@ -22,7 +22,7 @@ export interface OcclusionResult {
 
 /**
  * Simple occlusion test using a set of obstacles.
- * GAME-NPC-VISIBILITY-R003
+ * CITY-NPC-R016.7
  */
 export function checkOcclusion(
   npcPos: Vec3,
@@ -50,7 +50,7 @@ export function checkOcclusion(
 
 /**
  * Cull a list of NPCs based on occlusion.
- * GAME-NPC-VISIBILITY-R003
+ * CITY-NPC-R016.7
  */
 export function cullNpcs(
   npcPositions: { id: NpcId; pos: Vec3 }[],

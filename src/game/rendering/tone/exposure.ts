@@ -1,5 +1,5 @@
-// GAME-RENDERING-TONE-R002 — Exposure adjustment
-// spec: GAME-RENDERING-TONE-R002
+// CITY-RENDER-R007.3 — Exposure adjustment
+// spec: CITY-RENDER-R007.3
 
 /** Exposure configuration. */
 export interface ExposureConfig {

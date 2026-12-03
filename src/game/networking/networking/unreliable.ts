@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-R005>
+// <CITY-ONLINE-R002.2>
 
 import { type GameMessage } from './types.js';
 import { serialize } from './serialize.js';

@@ -1,5 +1,5 @@
-// <GAME-NETWORKING-LATENCY-R002>
-// <GAME-NETWORKING-LATENCY-R003>
+// <CITY-ONLINE-R003.1>
+// <CITY-ONLINE-R003.1>
 
 import { type ActionEntry } from './predict.js';
 

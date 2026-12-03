@@ -1,4 +1,4 @@
-// GAME-ECONOMY-CURRENCY-R001
+// CITY-WORLD-R120.1
 // Create a player wallet. The game creates a new wallet with an initial balance for a player.
 
 export interface Wallet {

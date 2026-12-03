@@ -1,10 +1,10 @@
 // GAME-RENDERING-TONE test — Tone mapping type
-// Test for GAME-RENDERING-TONE-R001
+// Test for CITY-RENDER-R007.3
 
 import { describe, it, expect } from 'vitest';
 import { ToneMappingType, selectToneMappingType, getToneMappingType, applyToneMapping, applyToneMappingToBuffer, getToneMappingConfig } from '../../../src/game/rendering/tone/type.js';
 
-describe('GAME-RENDERING-TONE-R001 — Tone mapping type', () => {
+describe('CITY-RENDER-R007.3 — Tone mapping type', () => {
   it('should select Reinhard tone mapping', () => {
     selectToneMappingType(ToneMappingType.Reinhard);
     expect(getToneMappingType()).toBe(ToneMappingType.Reinhard);

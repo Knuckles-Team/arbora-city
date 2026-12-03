@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-COMBAT-R005
+// CITY-NPC-R009.3
 
 /**
  * Play an NPC death cry sound.
- * GAME-NPC-DIALOGUE-COMBAT-R005
+ * CITY-NPC-R009.3
  */
 
 import type { NpcId, DialogueLine } from '../../base-types.js';
@@ -16,7 +16,7 @@ export interface DeathCry {
 
 /**
  * Play an NPC death cry sound.
- * GAME-NPC-DIALOGUE-COMBAT-R005
+ * CITY-NPC-R009.3
  */
 export function playDeathCry(
   npcId: NpcId,

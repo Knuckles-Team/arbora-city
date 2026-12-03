@@ -1,11 +1,3 @@
-// <GAME-AUTH-2FA-R001-004>
-// <GAME-AUTH-2FA-R002-004>
-// <GAME-AUTH-2FA-R003-004>
-// <GAME-AUTH-2FA-R004-004>
-// <GAME-AUTH-2FA-R005-004>
-// <GAME-AUTH-2FA-R006-004>
-// <GAME-AUTH-2FA-R007-004>
-// <GAME-AUTH-2FA-R008-004>
 
 /**
  * Two-factor authentication module — public API.

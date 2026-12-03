@@ -1,4 +1,4 @@
-// GAME-CRAFTING-CATEGORIES-R002
+// CITY-CRAFT-R004.3
 // Assign recipes to categories.
 
 import { type CategoryId, type RecipeId } from '../types.js';
@@ -10,7 +10,7 @@ const recipeCategoryMap: Map<RecipeId, CategoryId> = new Map();
 
 /**
  * Assign a recipe to a category.
- * Implements GAME-CRAFTING-CATEGORIES-R002.
+ * Implements CITY-CRAFT-R004.3.
  * @returns true if assignment succeeded, false if category doesn't exist.
  */
 export function assignRecipeToCategory(

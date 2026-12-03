@@ -1,5 +1,5 @@
-// GAME-ECONOMY-BANK-R003 — Withdraw currency from a bank account
-// spec: GAME-ECONOMY-BANK-R003
+// CITY-WORLD-R120.3 — Withdraw currency from a bank account
+// spec: CITY-WORLD-R120.3
 
 import { getAccount } from './create.js';
 

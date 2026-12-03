@@ -1,4 +1,4 @@
-// <GAME-ANTICHEAT-SERVER-R001>
+// <CITY-ONLINE-R006.1>
 // Position validation — validates player position on the server side.
 
 import type {

@@ -1,4 +1,4 @@
-// GAME-MODDING-VALIDATION-R003 — Mod security permission checking
+// CITY-PACKAGE-R007.1 — Mod security permission checking
 
 export type SecurityLevel = 'trusted' | 'reviewed' | 'untrusted';
 
@@ -16,7 +16,7 @@ export interface SecurityCheckResult {
  * - No network access attempts
  * - No filesystem access
  * - No DOM manipulation beyond allowed scope
- * <GAME-MODDING-VALIDATION-R003>
+ * <CITY-PACKAGE-R007.1>
  */
 export function checkSecurity(code: string): SecurityCheckResult {
   const modId = 'unverified'; // In production, this is the mod's ID
@@ -51,7 +51,6 @@ export function checkSecurity(code: string): SecurityCheckResult {
 /**
  * Validates a mod's manifest against security rules.
  * Checks for suspicious author names, descriptions, etc.
- * <GAME-MODDING-VALIDATION-R004>
  */
 export function checkManifestSecurity(manifest: { id: string; author: string }): SecurityCheckResult {
   const reasons: string[] = [];

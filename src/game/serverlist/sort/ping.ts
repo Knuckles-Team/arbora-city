@@ -1,4 +1,4 @@
-// GAME-SERVERLIST-SORT-R002 — Sort by ping
+// CITY-ONLINE-R004.3 — Sort by ping
 
 /** Sorts servers by ping */
 export class PingSort {

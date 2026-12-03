@@ -1,4 +1,4 @@
-// <GAME-ANTICHEAT-BEHAVIOR-R002>
+// <CITY-ONLINE-R006.3>
 // Threshold check — checks if behavior exceeds defined thresholds.
 
 import type { BehaviorProfile, BehaviorCheckResult } from './types.js';

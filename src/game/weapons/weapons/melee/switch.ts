@@ -1,4 +1,4 @@
-// GAME-WEAPONS-MELEE-R002
+// CITY-COMBAT-R011.4
 
 import type { WeaponInstance, WeaponState } from '../types.js';
 

@@ -12,7 +12,11 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - **Primary Dependencies**: `three` 0.186 (peer); dev: `vitest` 5, `@playwright/test` 1.64
 - **Storage**: browser `localStorage` for session and settings
 - **Testing**: Vitest suites under `tests/engine/hud/`; Playwright suite `e2e/hud.browser.ts`
-- **Target Platform**: Evergreen browsers; panels are DOM on the main thread
+- **Target Platform**: Evergreen browsers; panels are DOM on the main thread; the minimap and effects use small 2D canvases
+- **Project Type**: library (one npm package with subpath exports)
+- **Performance Goals**: the HUD update under 1 ms per frame; the minimap draw under 0.5 ms at 10 Hz
+- **Constraints**: the canvas always fills the viewport; a panel covers at most 40% of the width; no network code
+- **Scale/Scope**: 33 rows, 18 panels, one overlay machine of 7 states
 
 ## HUD Panel Structure
 
@@ -94,7 +98,7 @@ Each panel gets:
 - `aria-modal="true"` for the tour overlay
 - Visible focus ring of at least 2 px
 
-## File Structure
+## Test files
 
 | File | Purpose |
 |---|---|
@@ -108,3 +112,64 @@ Each panel gets:
 | `tests/engine/hud/captions.test.ts` | Caption key lookup, directional, muted tests |
 | `tests/engine/hud/accessibility.test.ts` | ARIA roles and names on all panels |
 | `e2e/hud.browser.ts` | Browser test: full HUD integration |
+
+## Constitution Check
+
+- R-I The engine shows; the host fetches: pass. No row adds network code; chat sends through `CityHandle.sendChat`.
+- R-II The city is a projection of classes: pass. The HUD reads the snapshot and the encoding table.
+- R-III Live and demo never mix unlabelled: pass. The mode badge and feed carry provenance.
+- R-V Budgets are gates: pass. Each budget names its test.
+- R-VI Every lifecycle is an explicit machine: pass. `OverlayMachine` (`R033`) lists its 17 edges.
+- R-VIII Combat is play: pass. The event feed and scoreboard only show it.
+- R-IX The city never decides; Arbora authorizes: pass. No HUD row writes to the platform.
+- R-XI The simulation is deterministic: pass. The HUD reads interpolated state and writes nothing back.
+
+## Project Structure
+
+```text
+src/engine/core/ui.ts            (existing panels: inspector, feed, stat bar, tour, legend, badge, captions)
+src/engine/hud/mount.ts, layout.ts, overlay.ts (new)
+src/engine/hud/compass.ts, reticle.ts, prompt.ts, vitals.ts, damage.ts (new)
+src/engine/hud/killfeed.ts, notifications.ts, objectives.ts, stars.ts, ping.ts, scoreboard.ts (new)
+src/engine/hud/minimap.ts, waypoints.ts (new)
+src/engine/hud/chat.ts (new)
+src/engine/hud/settings.ts, videoSettings.ts, audioSettings.ts, inputSettings.ts (new)
+src/engine/hud/mainMenu.ts, pauseMenu.ts, loading.ts, incapacitated.ts, results.ts (new)
+src/game/hud/, src/game/ui/      (kept implemented modules)
+tests/engine/hud/                (new)
+e2e/hud.browser.ts, e2e/minimap.browser.ts (new)
+```
+
+## Phase 0: Research
+
+No unknowns. The layout rule comes from the vision: the game fills the viewport and the interface overlays it. Region placement, scrim opacity and the 40% panel width are starting values checked on a 390 by 844 and a 1280 by 720 viewport.
+
+## Phase 1: Design
+
+1. **Owner.** This repository; `src/engine/hud/` owns presentation.
+2. **Cohesion.** Panels share the layout contract and the prose formatters; menus change with the overlay machine.
+3. **Dependency direction.** The HUD reads the snapshot and settings; nothing depends on the HUD but the host page.
+4. **Interface depth.** `mountHud`, `OverlayMachine.send`, `notify` and the settings `apply*` functions. `notify` has many callers by design; `OverlayMachine.send` has the menu cards and the runtime events as its callers.
+5. **Special cases.** Every menu is a card over the live view; no menu has its own screen.
+6. **State.** `OverlayMachine` (`R033`, 7 states, 17 edges).
+7. **Environment.** Settings persist in `localStorage` key `arbora-city.settings`; no environment variable exists.
+
+## Phase 2: Task approach
+
+The layout contract and overlay machine first, then the always-on panels (compass, reticle, vitals, minimap), the feeds (notifications, objectives, chat, scoreboard), the settings overlay and its tabs, and the menu cards last.
+
+## Complexity Tracking
+
+none
+
+## Build contract
+
+Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors, including the network-free rule), `pnpm test`, `pnpm run build`, `pnpm run test:e2e -- hud minimap`, `pipelines-hook spec-standard`. Organization limits apply to complexity and duplication through the shared npm lane (`PIPE-RELEASE-R033`).
+
+## Production caller chain
+
+`CityPage` -> `mountHud` (`src/engine/hud/mount.ts`) -> `layoutRegions` and the render loop -> each panel's `update`. Runtime events (`Defeat`, `Finish`, `Loaded`) and menu actions -> `OverlayMachine.send` -> the matching card. Settings tabs -> `apply*` -> the renderer, audio and input modules.
+
+## Cross-repo seams
+
+none

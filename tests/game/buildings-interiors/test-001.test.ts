@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-INTERIORS-R001: Generate building rooms
-// GAME-BUILDINGS-INTERIORS-R001
+// Test for CITY-INTERIORS-R004.1: Generate building rooms
+// CITY-INTERIORS-R004.1
 
 import { generateRooms, getRoomsForBuilding, countRooms } from '../../../src/game/buildings/interiors/rooms';
 
-describe('GAME-BUILDINGS-INTERIORS-R001: Generate building rooms', () => {
+describe('CITY-INTERIORS-R004.1: Generate building rooms', () => {
   it('generates rooms in a building', () => {
     const rooms = generateRooms('building-1', 0, {
       buildingId: 'building-1',

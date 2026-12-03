@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-VOTE-KICK-R003 — Resolve the vote kick based on results
+// CITY-ONLINE-R008.2 — Resolve the vote kick based on results
 
 import { getVoteKickState } from './initiate';
 
@@ -12,7 +12,7 @@ export interface VoteResult {
 
 /**
  * Resolve vote kick.
- * GAME-GAMEMODE-VOTE-KICK-R003
+ * CITY-ONLINE-R008.2
  */
 export function resolveVoteKick(): VoteResult {
   const s = getVoteKickState();

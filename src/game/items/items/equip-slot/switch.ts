@@ -1,5 +1,5 @@
-// GAME-ITEMS-EQUIP-SLOT-R002 — Switch an item between equipment slots
-// spec: GAME-ITEMS-EQUIP-SLOT-R002
+// CITY-CRAFT-R005.3 — Switch an item between equipment slots
+// spec: CITY-CRAFT-R005.3
 
 import { type EquipSlot } from '../types.js';
 import { validateSlot as validateSlotFn } from './validate.js';

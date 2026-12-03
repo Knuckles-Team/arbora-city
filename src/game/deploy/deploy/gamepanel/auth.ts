@@ -1,4 +1,3 @@
-// GAME-DEPLOY-PANEL-R008 — Panel user authentication
 
 export interface PanelCredentials {
   username: string;

@@ -1,4 +1,4 @@
-// GAME-SERVER-ADMIN-CMDS-R004 — Admin command logging
+// CITY-ONLINE-R009.3 — Admin command logging
 
 export interface AdminCommandLog {
   /** When the command was executed (ms since epoch) */

@@ -1,6 +1,6 @@
-// spec: GAME-VEHICLE-HORN-R001
-// spec: GAME-VEHICLE-HORN-R002
-// spec: GAME-VEHICLE-HORN-R003
+// spec: CITY-DRIVING-R008.4
+// spec: CITY-DRIVING-R008.4
+// spec: CITY-DRIVING-R008.4
 // Vehicle horn system — activate, deactivate, duration.
 
 /**

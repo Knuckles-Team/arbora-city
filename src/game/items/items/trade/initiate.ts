@@ -1,5 +1,5 @@
-// GAME-ITEMS-TRADE-R001 — Initiate a trade between two players
-// spec: GAME-ITEMS-TRADE-R001
+// CITY-CRAFT-R005.6 — Initiate a trade between two players
+// spec: CITY-CRAFT-R005.6
 
 
 export interface TradeSession {

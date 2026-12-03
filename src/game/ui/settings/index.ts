@@ -1,8 +1,8 @@
-// <GAME-UI-SETTINGS-MENU-R001>
-// <GAME-UI-SETTINGS-MENU-R002>
-// <GAME-UI-SETTINGS-MENU-R003>
-// <GAME-UI-SETTINGS-MENU-R004>
-// <GAME-UI-SETTINGS-MENU-R005>
+// <CITY-HUD-R023>
+// <CITY-HUD-R023>
+// <CITY-HUD-R023>
+// <CITY-HUD-R023>
+// <CITY-HUD-R023>
 // Settings menu module public API
 
 export { createSettingsMenu, type SettingsMenuConfig, type SettingsMenuState } from './show.js';

@@ -1,8 +1,8 @@
-// GAME-ITEMS-AMMO-R001
-// GAME-ITEMS-CONSUMABLES-R001
-// GAME-ITEMS-HEALTH-R001
-// GAME-ITEMS-KEYS-R001
-// GAME-ITEMS-MAPS-R001
+// CITY-CRAFT-R005.8
+// CITY-CRAFT-R005.7
+// CITY-CRAFT-R005.7
+// CITY-CRAFT-R005.10
+// CITY-CRAFT-R005.11
 // Shared type definitions for the items system.
 
 /** Unique identifier for an item. */

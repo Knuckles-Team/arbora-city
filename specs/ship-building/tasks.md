@@ -1,0 +1,79 @@
+# CITY-SHIPBUILD — Implementation tasks
+
+Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
+
+Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run producer first: a row's tasks follow the tasks of every row in its `Depends:` clause.
+
+- [ ] T001 [US1] CITY-SHIPBUILD-R001.1 Implement and bind the test for Engine component family.
+- [ ] T002 [US1] CITY-SHIPBUILD-R001.2 Implement and bind the test for Hull component family.
+- [ ] T003 [US1] CITY-SHIPBUILD-R001.3 Implement and bind the test for Cockpit component family.
+- [ ] T004 [US1] CITY-SHIPBUILD-R001.4 Implement and bind the test for Weapons pod component family.
+- [ ] T005 [US1] CITY-SHIPBUILD-R001.5 Implement and bind the test for Cargo bay component family.
+- [ ] T006 [US1] CITY-SHIPBUILD-R001.6 Implement and bind the test for Life support component family.
+- [ ] T007 [US1] CITY-SHIPBUILD-R001.7 Implement and bind the test for Shield generator component family.
+- [ ] T008 [US1] CITY-SHIPBUILD-R001.8 Implement and bind the test for Solar array component family.
+- [ ] T009 [US1] CITY-SHIPBUILD-R001.9 Implement and bind the test for Sensor component family.
+- [ ] T010 [US1] CITY-SHIPBUILD-R001 Prove the rollup through its child rows: Component catalog (rollup).
+- [ ] T011 [US2] CITY-SHIPBUILD-R002.1 Implement and bind the test for Sockets decide where parts attach.
+- [ ] T012 [US2] CITY-SHIPBUILD-R002.2 Implement and bind the test for Thrust and mass add up.
+- [ ] T013 [US2] CITY-SHIPBUILD-R002.3 Implement and bind the test for Structural integrity and compatibility.
+- [ ] T014 [US2] CITY-SHIPBUILD-R002.4 Implement and bind the test for Launch readiness.
+- [ ] T015 [US2] CITY-SHIPBUILD-R002 Prove the rollup through its child rows: Modular assembly (rollup).
+- [ ] T016 [US3] CITY-SHIPBUILD-R003.1 Implement and bind the test for Scout class.
+- [ ] T017 [US3] CITY-SHIPBUILD-R003.2 Implement and bind the test for Corvette class.
+- [ ] T018 [US3] CITY-SHIPBUILD-R003.3 Implement and bind the test for Frigate class.
+- [ ] T019 [US3] CITY-SHIPBUILD-R003.4 Implement and bind the test for Mothership class.
+- [ ] T020 [US3] CITY-SHIPBUILD-R003 Prove the rollup through its child rows: Ship scale progression (rollup).
+- [ ] T021 [US4] CITY-SHIPBUILD-R004.1 Implement and bind the test for Paint.
+- [ ] T022 [US4] CITY-SHIPBUILD-R004.2 Implement and bind the test for Markings.
+- [ ] T023 [US4] CITY-SHIPBUILD-R004.3 Implement and bind the test for Antennas and sensors.
+- [ ] T024 [US4] CITY-SHIPBUILD-R004.4 Implement and bind the test for Attached parts rotate with the ship.
+- [ ] T025 [US4] CITY-SHIPBUILD-R004 Prove the rollup through its child rows: Ship customization (rollup).
+- [ ] T026 [US5] CITY-SHIPBUILD-R005.1 Implement and bind the test for Acceleration is thrust over mass.
+- [ ] T027 [US5] CITY-SHIPBUILD-R005.2 Implement and bind the test for Fuel use by distance.
+- [ ] T028 [US5] CITY-SHIPBUILD-R005.3 Implement and bind the test for Shields absorb damage.
+- [ ] T029 [US5] CITY-SHIPBUILD-R005.4 Implement and bind the test for Cargo load changes handling.
+- [ ] T030 [US5] CITY-SHIPBUILD-R005 Prove the rollup through its child rows: Ship physics (rollup).
+- [ ] T031 [US6] CITY-SHIPBUILD-R006.1 Implement and bind the test for Save a build.
+- [ ] T032 [US6] CITY-SHIPBUILD-R006.2 Implement and bind the test for Load a build.
+- [ ] T033 [US6] CITY-SHIPBUILD-R006.3 Implement and bind the test for Browse builds.
+- [ ] T034 [US6] CITY-SHIPBUILD-R006.4 Implement and bind the test for Edit a build.
+- [ ] T035 [US6] CITY-SHIPBUILD-R006 Prove the rollup through its child rows: Ship build save, load and browse (rollup).
+- [ ] T036 [US7] CITY-SHIPBUILD-R007.1 Implement and bind the test for Rooms and corridors follow the hull.
+- [ ] T037 [US7] CITY-SHIPBUILD-R007.2 Implement and bind the test for Rooms render in detail.
+- [ ] T038 [US7] CITY-SHIPBUILD-R007.3 Implement and bind the test for Walking is continuous.
+- [ ] T039 [US7] CITY-SHIPBUILD-R007.4 Implement and bind the test for Walk time grows with ship size.
+- [ ] T040 [US7] CITY-SHIPBUILD-R007 Prove the rollup through its child rows: Ship interior generation (rollup).
+- [ ] T041 [US7] CITY-SHIPBUILD-R008.1 Implement and bind the test for Triangle budget.
+- [ ] T042 [US7] CITY-SHIPBUILD-R008.2 Implement and bind the test for Shader complexity.
+- [ ] T043 [US7] CITY-SHIPBUILD-R008.3 Implement and bind the test for Draw calls.
+- [ ] T044 [US7] CITY-SHIPBUILD-R008 Prove the rollup through its child rows: Mobile optimization (rollup).
+- [ ] T045 [US8] CITY-SHIPBUILD-R009.1 Implement and bind the test for Skiff preset.
+- [ ] T046 [US8] CITY-SHIPBUILD-R009.2 Implement and bind the test for Courier preset.
+- [ ] T047 [US8] CITY-SHIPBUILD-R009.3 Implement and bind the test for Freighter preset.
+- [ ] T048 [US8] CITY-SHIPBUILD-R009.4 Implement and bind the test for Crusher preset.
+- [ ] T049 [US8] CITY-SHIPBUILD-R009.5 Implement and bind the test for Warship preset.
+- [ ] T050 [US8] CITY-SHIPBUILD-R009.6 Implement and bind the test for Colony ship preset.
+- [ ] T051 [US8] CITY-SHIPBUILD-R009.7 Implement and bind the test for Capital ship preset.
+- [ ] T052 [US8] CITY-SHIPBUILD-R009.8 Implement and bind the test for Ship stats record and registry.
+- [ ] T053 [US8] CITY-SHIPBUILD-R009 Prove the rollup through its child rows: Ship class presets and the stats record (rollup).
+- [ ] T054 [US8] CITY-SHIPBUILD-R010.1 Implement and bind the test for Approach and velocity matching.
+- [ ] T055 [US8] CITY-SHIPBUILD-R010.2 Implement and bind the test for Docking is an explicit machine.
+- [ ] T056 [US8] CITY-SHIPBUILD-R010.3 Implement and bind the test for Undocking and clearance.
+- [ ] T057 [US8] CITY-SHIPBUILD-R010 Prove the rollup through its child rows: Docking (rollup).
+- [ ] T058 [US9] CITY-SHIPBUILD-R011.1 Implement and bind the test for A drone is a small unmanned ship.
+- [ ] T059 [US9] CITY-SHIPBUILD-R011.2 Implement and bind the test for Drone roles.
+- [ ] T060 [US9] CITY-SHIPBUILD-R011.3 Implement and bind the test for Drone caps.
+- [ ] T061 [US9] CITY-SHIPBUILD-R011 Prove the rollup through its child rows: Drones (rollup).
+- [ ] T062 [US9] CITY-SHIPBUILD-R012.1 Implement and bind the test for Suit life support.
+- [ ] T063 [US9] CITY-SHIPBUILD-R012.2 Implement and bind the test for Jetpack mobility in zero gravity.
+- [ ] T064 [US9] CITY-SHIPBUILD-R012.3 Implement and bind the test for Airlock cycle.
+- [ ] T065 [US9] CITY-SHIPBUILD-R012 Prove the rollup through its child rows: EVA suit and airlock (rollup).
+- [ ] T066 [US9] CITY-SHIPBUILD-R013.1 Implement and bind the test for A rover is assembled from parts.
+- [ ] T067 [US9] CITY-SHIPBUILD-R013.2 Implement and bind the test for Rover mobility follows the planet.
+- [ ] T068 [US9] CITY-SHIPBUILD-R013.3 Implement and bind the test for Rover mining equipment.
+- [ ] T069 [US9] CITY-SHIPBUILD-R013.4 Implement and bind the test for Habitat module.
+- [ ] T070 [US9] CITY-SHIPBUILD-R013 Prove the rollup through its child rows: Surface rover (rollup).
+- [ ] T071 [US1] CITY-SHIPBUILD-R014.1 Implement and bind the test for Wiring: the shipyard feeds the simulation and travel.
+- [ ] T072 [US1] CITY-SHIPBUILD-R014.2 Implement and bind the test for Hot-path proof: build, walk, dock and fly.
+- [ ] T073 [US1] CITY-SHIPBUILD-R014 Prove the rollup through its child rows: Shipyard wiring and browser proof (rollup).

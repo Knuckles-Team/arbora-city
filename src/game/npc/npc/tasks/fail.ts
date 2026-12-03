@@ -1,8 +1,8 @@
-// GAME-NPC-TASKS-R004
+// CITY-NPC-R012.1
 
 /**
  * Mark a task as failed.
- * GAME-NPC-TASKS-R004
+ * CITY-NPC-R012.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface FailResult {
 
 /**
  * Mark a task as failed.
- * GAME-NPC-TASKS-R004
+ * CITY-NPC-R012.1
  */
 export function failTask(
   npcId: NpcId,

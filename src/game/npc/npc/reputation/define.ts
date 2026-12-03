@@ -1,8 +1,8 @@
-// GAME-NPC-REPUTATION-R001
+// CITY-NPC-R006.5
 
 /**
  * Define trust levels for an NPC.
- * GAME-NPC-REPUTATION-R001
+ * CITY-NPC-R006.5
  */
 
 import type { NpcId, ReputationRecord, ReputationValue } from '../base-types.js';
@@ -38,7 +38,7 @@ const reputationData = new Map<NpcId, Map<NpcId, ReputationRecord>>();
 
 /**
  * Define trust levels for an NPC.
- * GAME-NPC-REPUTATION-R001
+ * CITY-NPC-R006.5
  */
 export function getTrustLevel(score: ReputationValue): TrustLevel {
   for (const level of defaultConfig.levels) {

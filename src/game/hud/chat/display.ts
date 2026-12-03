@@ -1,5 +1,5 @@
 // Display a chat message in the chat window
-// GAME-HUD-CHAT-R001
+// CITY-HUD-R021
 
 import { type ChatMessage, type ChatChannel } from '../types';
 

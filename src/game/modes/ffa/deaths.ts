@@ -1,10 +1,10 @@
-// GAME-MODES-FFA-R003 — Track FFA deaths
+// CITY-ONLINE-R007.4 — Track FFA deaths
 
 import { getFFAMatchState } from './start';
 
 /**
  * Track a death for the specified player (separate from kill tracking).
- * GAME-MODES-FFA-R003
+ * CITY-ONLINE-R007.4
  */
 export function recordDeath(playerId: string): void {
   const state = getFFAMatchState();

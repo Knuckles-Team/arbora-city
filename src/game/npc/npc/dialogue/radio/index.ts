@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-RADIO-R001
+// CITY-NPC-R009.4
 
 /**
  * Public API for radio dialogue.
- * GAME-NPC-DIALOGUE-RADIO-R001
+ * CITY-NPC-R009.4
  */
 
 export * from './define.js';

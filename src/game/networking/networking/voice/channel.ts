@@ -1,5 +1,5 @@
-// <GAME-NETWORKING-VOICE-R004>
-// <GAME-NETWORKING-VOICE-R005>
+// <CITY-ONLINE-R005.1>
+// <CITY-ONLINE-R005.1>
 
 /**
  * Voice channels — manage groups of players who can hear each other.

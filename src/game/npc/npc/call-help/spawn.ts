@@ -1,8 +1,8 @@
-// GAME-NPC-CALL-HELP-R003
+// CITY-NPC-R004.7
 
 /**
  * Spawn reinforcement NPCs for help calls.
- * GAME-NPC-CALL-HELP-R003
+ * CITY-NPC-R004.7
  */
 
 import type { NpcId, Vec3 } from '../base-types.js';
@@ -33,7 +33,7 @@ const pendingSpawns = new Map<string, ReinforcementSpawn>();
 
 /**
  * Spawn reinforcement NPCs near a distress call origin.
- * GAME-NPC-CALL-HELP-R003
+ * CITY-NPC-R004.7
  */
 export function spawnReinforcements(
   callId: string,

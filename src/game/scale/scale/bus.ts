@@ -1,14 +1,3 @@
-// spec: GAME-SCALE-BUS-R001
-// spec: GAME-SCALE-BUS-R002
-// spec: GAME-SCALE-BUS-R003
-// spec: GAME-SCALE-BUS-R004
-// spec: GAME-SCALE-BUS-R005
-// spec: GAME-SCALE-BUS-R006
-// spec: GAME-SCALE-BUS-R007
-// spec: GAME-SCALE-BUS-R008
-// spec: GAME-SCALE-BUS-R009
-// spec: GAME-SCALE-BUS-R010
-// spec: GAME-SCALE-ARCHITECTURE-R012
 // Message bus for inter-server communication.
 
 import type {

@@ -1,10 +1,10 @@
-// GAME-TUTORIAL-SKIP-R003 — Allow restarting the tutorial
+// CITY-PROGRESSION-R006.5 — Allow restarting the tutorial
 
 import { startTutorial } from '../core/start';
 
 /**
  * Restart tutorial.
- * GAME-TUTORIAL-SKIP-R003
+ * CITY-PROGRESSION-R006.5
  */
 export function restartTutorial(): void {
   startTutorial();

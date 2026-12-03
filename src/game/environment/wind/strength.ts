@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-WIND-R001 — Wind strength setting
+// CITY-PLANET-R010.2 — Wind strength setting
 
 import { type WindForce } from '../types';
 

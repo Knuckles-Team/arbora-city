@@ -1,4 +1,4 @@
-// <GAME-ANTICHEAT-SERVER-R002>
+// <CITY-ONLINE-R006.1>
 // Damage validation — validates damage dealt on the server side.
 
 import type { ServerDamageRecord, DamageResult } from './types.js';

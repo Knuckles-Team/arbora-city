@@ -1,5 +1,5 @@
 // Display the current ping value
-// GAME-HUD-PING-DISPLAY-R001
+// CITY-HUD-R019
 
 import { type PingDisplayState } from '../types';
 

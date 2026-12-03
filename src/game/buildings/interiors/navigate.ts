@@ -1,5 +1,5 @@
 // Move the player between interior rooms
-// GAME-BUILDINGS-INTERIORS-R002
+// CITY-INTERIORS-R005.1
 
 import { type Room, type Vector3 } from '../types';
 

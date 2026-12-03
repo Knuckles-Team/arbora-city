@@ -1,5 +1,5 @@
-// GAME-ECONOMY-REWARDS-R007 — Apply daily login bonus reward
-// spec: GAME-ECONOMY-REWARDS-R007
+// CITY-WORLD-R120.14 — Apply daily login bonus reward
+// spec: CITY-WORLD-R120.14
 
 export interface DailyBonusState {
   playerId: string;

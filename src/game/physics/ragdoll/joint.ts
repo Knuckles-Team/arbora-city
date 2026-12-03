@@ -1,4 +1,4 @@
-// GAME-PHYSICS-RAGDOLL-R002 — Set joint limits for ragdoll bones
+// CITY-AVATAR-R024 — Set joint limits for ragdoll bones
 
 
 /** Angular joint limit between two ragdoll bones. */

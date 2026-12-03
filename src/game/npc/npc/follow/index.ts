@@ -1,8 +1,8 @@
-// GAME-NPC-FOLLOW-R001
+// CITY-NPC-R010.1
 
 /**
  * Public API for the NPC follow subsystem.
- * GAME-NPC-FOLLOW-R001
+ * CITY-NPC-R010.1
  */
 
 export * from './command.js';

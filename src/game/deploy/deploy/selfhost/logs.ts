@@ -1,4 +1,3 @@
-// GAME-DEPLOY-SELFHOST-R007 — Self-host log viewer
 
 export interface SelfHostLogEntry {
   timestamp: number;

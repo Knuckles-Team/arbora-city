@@ -1,8 +1,4 @@
-// <GAME-UI-SETTINGS-VIDEO-R001>
-// <GAME-UI-SETTINGS-VIDEO-R002>
-// <GAME-UI-SETTINGS-VIDEO-R003>
-// <GAME-UI-SETTINGS-VIDEO-R004>
-// <GAME-UI-SETTINGS-VIDEO-R005>
+// <CITY-AVATAR-R015>
 // Video resolution selection module
 
 import { createSelect } from '../../dom.js';

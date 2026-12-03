@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-DEBRIS-R001 — Debris type definitions
+// CITY-RENDER-R005.6 — Debris type definitions
 
 import { type DebrisType } from '../types';
 

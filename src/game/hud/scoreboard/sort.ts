@@ -1,5 +1,5 @@
 // Sort the scoreboard by a selected column
-// GAME-HUD-SCOREBOARD-R003
+// CITY-HUD-R020
 
 import { type ScoreboardState, type PlayerStats } from '../types';
 

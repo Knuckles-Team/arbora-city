@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-TIME-SPEED-R001 — Time progression speed
+// CITY-RUNTIME-R005.2 — Time progression speed
 
 /**
  * Time speed configuration.

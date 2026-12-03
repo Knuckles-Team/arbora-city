@@ -1,4 +1,4 @@
-// GAME-CITY-TRAFFIC-R005
+// CITY-TRAFFIC-R006
 
 import { type TrafficVehicle } from './generate.js';
 import { type TileMap } from '../../../types/tile.js';

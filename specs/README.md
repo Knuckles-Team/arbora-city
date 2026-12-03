@@ -4,7 +4,7 @@ Each directory follows the [spec standard](https://github.com/Knuckles-Team/pipe
 
 ## Vision
 
-[Game vision](VISION.md) defines the player experience from the galaxy atlas to first person. [Implementation decisions](../docs/vision-reconciliation.md) resolve competing draft requirements and define milestone gates. [Reference projects](../docs/engine-references.md) records candidate code and ideas. The ownership below applies to new work and to consolidation of the older rows.
+[Game vision](VISION.md) defines the player experience from the galaxy atlas to first person. [Implementation decisions](../docs/vision-reconciliation.md) resolve competing draft requirements and define milestone gates. [Reference projects](../docs/engine-references.md) records candidate code and ideas. The ownership below applies to all work.
 
 ## Execution plan
 
@@ -32,6 +32,7 @@ Milestones 0 and 1 can proceed together. Every gameplay slice should carry the U
 |---|---|---|
 | [multiscale](multiscale/spec.md) | `CITY-MULTISCALE` | Coordinate frames, transitions, flight and interplanetary travel |
 | [planet](planet/spec.md) | `CITY-PLANET` | Body surfaces, climate, resources, settlement suitability and claimed sites |
+| [explore](explore/spec.md) | `CITY-EXPLORE` | Exploration, surveys, scanning, anomalies and mining across bodies and belts |
 | [cosmos](cosmos/spec.md) | `CITY-COSMOS` | Galaxy and system catalogs, stellar populations, orbits, planetary descriptors and atlas presentation |
 
 ### Empire — The Governance Layer
@@ -45,6 +46,8 @@ Milestones 0 and 1 can proceed together. Every gameplay slice should carry the U
 | [world](world/spec.md) | `CITY-WORLD` | Settlement planning, road graph and parcels, zoning, services and municipal economy |
 | [traffic](traffic/spec.md) | `CITY-TRAFFIC` | Road classes, junctions, control, vehicle flow, interplanetary routes, citizen commuting |
 | [interiors](interiors/spec.md) | `CITY-INTERIORS` | Building interiors, templates, look rules, entry — works on any planetary surface type |
+| [craft](craft/spec.md) | `CITY-CRAFT` | Crafting, items, inventory, equipment and freeform construction pieces |
+| [npc](npc/spec.md) | `CITY-NPC` | Citizens and NPCs: the settlement governor network, schedules, behaviour, dialogue and pathfinding |
 | [kit](kit/spec.md) | `CITY-KIT` | The asset style, headless build, asset gates, family catalog — includes planetary landscape modules |
 
 ### Agent Platform — The Administrative Layer
@@ -68,6 +71,7 @@ Milestones 0 and 1 can proceed together. Every gameplay slice should carry the U
 | [character-creation](character-creation/spec.md) | `CITY-CHARACTER` | Character creation and customization: appearance, body type, face, clothing, name generation, personality traits |
 | [combat](combat/spec.md) | `CITY-COMBAT` | First-person combat system: weapons, health/shields, enemy AI, cover system, scoring |
 | [driving](driving/spec.md) | `CITY-DRIVING` | Vehicle physics and driving: acceleration, braking, steering, drift, traffic AI, racing mode |
+| [progression](progression/spec.md) | `CITY-PROGRESSION` | Missions, experience and levels, achievements, milestones, seasons, ranks and the tutorial |
 | [ship-building](ship-building/spec.md) | `CITY-SHIPBUILD` | Modular spaceship assembly: component catalog, ship customization, ship physics, interior generation |
 
 ### Cross-Cutting
@@ -77,6 +81,7 @@ Milestones 0 and 1 can proceed together. Every gameplay slice should carry the U
 | [render](render/spec.md) | `CITY-RENDER` | The renderer: backends, materials, sky, weather, water, night lights, space view, atmospheric effects |
 | [performance](performance/spec.md) | `CITY-PERF` | Mobile and desktop profile gates, frame and memory budgets, streaming and soak tests |
 | [accessibility](accessibility/spec.md) | `CITY-ACCESS` | Reduced motion, color-encoding, captions, screen-reader text, keyboard reach, planetary scale UI |
+| [online](online/spec.md) | `CITY-ONLINE` | Multiplayer sessions on a light server: protocol, latency hiding, joining, voice, anti-cheat, modes and cloud saves |
 | [runtime](runtime/spec.md) | `CITY-RUNTIME` | Engine infrastructure: simulation worker, tick, snapshots, clock, saves, replay, multi-colony state |
 | [package](package/spec.md) | `CITY-PACKAGE` | The npm package shape, extraction from overstory, release flow |
 | [water](water/spec.md) | `CITY-WATER` | GPU water rendering: wave simulation, caustics, reflections, refraction, rivers, shore effects, tides |
@@ -84,4 +89,4 @@ Milestones 0 and 1 can proceed together. Every gameplay slice should carry the U
 
 ## Backlog
 
-The `game-*` directories preserve the earlier feature inventory and IDs. Use the owning domains above for new design and delivery. A legacy row becomes active for delivery when it is reconciled into an owning domain with a milestone and acceptance proof.
+The 501 generated `game-*` backlog folders were folded into the owners above on 2026-12-03. Their 2,720 rows were reconciled: 2,330 now live in an owner row and 390 were pruned as boilerplate, duplicates or ownership conflicts. Every row whose code exists under `src/game/` keeps its test binding under the new ID.

@@ -1,14 +1,13 @@
-// GAME-SERVER-HOSTING-R001 — Server host exports
-// GAME-SERVER-MANAGEMENT-R001 — Management exports
-// GAME-SERVER-BROWSING-R001 — Browsing exports
-// GAME-SERVER-CREATION-R001 — Creation exports
-// GAME-SERVER-CONFIG-R001 — Config exports
-// GAME-SERVER-ADMIN-CMDS-R001 — Admin command exports
-// GAME-SERVER-MOTD-R001 — MOTD exports
-// GAME-SERVER-PLAYERLIMIT-R001 — Player limit exports
-// GAME-SERVER-RESTART-R001 — Restart exports
-// GAME-SERVER-RULES-R001 — Rules exports
-// GAME-SERVER-SCHEDULING-R001 — Scheduling exports
+// CITY-PACKAGE-R006.2 — Server host exports
+// CITY-ONLINE-R009.3 — Management exports
+// CITY-ONLINE-R004.3 — Browsing exports
+// CITY-ONLINE-R009.1 — Config exports
+// CITY-ONLINE-R009.3 — Admin command exports
+// CITY-ONLINE-R009.1 — MOTD exports
+// CITY-ONLINE-R009.2 — Player limit exports
+// CITY-ONLINE-R009.4 — Restart exports
+// CITY-ONLINE-R009.2 — Rules exports
+// CITY-ONLINE-R009.4 — Scheduling exports
 
 export { ServerHost, type ServerConfig, type ServerProcess, type ServerMetrics, type ServerStatus, type LogEntry, type BackupStatus } from './hosting.js';
 export * from './management/index.js';

@@ -1,4 +1,4 @@
-// GAME-RENDERING-AA-R001 — AA type selection
+// CITY-RENDER-R007.8 — AA type selection
 // Select the anti-aliasing method for the rendering pipeline.
 
 export const AAType = {

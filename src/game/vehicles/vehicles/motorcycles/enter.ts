@@ -1,4 +1,4 @@
-// GAME-VEHICLES-MOTO-R002
+// CITY-AVATAR-R005
 // Enter a motorcycle vehicle.
 
 import type { Vec3 } from '../types.js';

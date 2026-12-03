@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createTileMapData } from '../../../src/game/types/tile';
 import { generateTerrain } from '../../../src/game/simulation/terrain';
 
-describe('GAME-SIMULATION-R002 — Terrain generation', () => {
+describe('CITY-WORLD-R118 — Terrain generation', () => {
   it('should generate elevation values between 0 and 10', () => {
     const data = createTileMapData();
     generateTerrain(data.elevation);

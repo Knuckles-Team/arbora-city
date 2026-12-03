@@ -1,10 +1,10 @@
 // GAME-RENDERING-SHADOWS test — Shadow toggle
-// Test for GAME-RENDERING-SHADOWS-R008
+// Test for CITY-RENDER-R006.3
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { toggleAllShadows, toggleShadowCasting, toggleShadowReceiving, toggleShadowCascades, toggleShadowFiltering, areShadowsEnabled, isCastingEnabled, isReceivingEnabled, getShadowToggleState, resetShadowToggles } from '../../../src/game/rendering/shadows/toggle.js';
 
-describe('GAME-RENDERING-SHADOWS-R008 — Shadow toggle', () => {
+describe('CITY-RENDER-R006.3 — Shadow toggle', () => {
   beforeEach(() => {
     resetShadowToggles();
   });

@@ -1,4 +1,4 @@
-// <GAME-UI-LOADING-R002>
+// <CITY-HUD-R029>
 // Update loading progress bar
 
 import { createElement } from '../dom.js';

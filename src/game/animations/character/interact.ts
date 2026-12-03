@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CHARACTER-R008 — Play interact animation when the character interacts
+// CITY-AVATAR-R014.6 — Play interact animation when the character interacts
 
 import { playAnimation, setAnimationState, AnimationState } from '../core/index.js';
 

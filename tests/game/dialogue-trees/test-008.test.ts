@@ -1,11 +1,11 @@
-// GAME-DIALOGUE-TREES-R008 — Test: Trigger actions
+// CITY-NPC-R008.8 — Test: Trigger actions
 // T-1008: Actions triggered
 
 import { describe, it, expect } from 'vitest';
 import { executeAction, executeActions, executeNodeActions } from '../../../src/game/dialogue/dialogue/actions.js';
 import { createDialogueState } from '../../../src/game/dialogue/dialogue/start.js';
 
-describe('GAME-DIALOGUE-TREES-R008 — Trigger actions', () => {
+describe('CITY-NPC-R008.8 — Trigger actions', () => {
   it('should set a flag', () => {
     const state = createDialogueState();
     const result = executeAction({ type: 'setFlag', target: 'helped_npc' }, state);

@@ -1,5 +1,5 @@
-// GAME-RENDERING-PARTICLES-R006 — Particle collision detection
-// spec: GAME-RENDERING-PARTICLES-R006
+// CITY-RENDER-R009.4 — Particle collision detection
+// spec: CITY-RENDER-R009.4
 
 import { type Particle } from './spawn.js';
 

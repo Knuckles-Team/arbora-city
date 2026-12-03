@@ -1,8 +1,8 @@
-// GAME-NPC-FACTION-R005
+// CITY-NPC-R007.2
 
 /**
  * Allow the player to join a faction.
- * GAME-NPC-FACTION-R005
+ * CITY-NPC-R007.2
  */
 
 import type { NpcId } from '../base-types.js';
@@ -18,7 +18,7 @@ export interface JoinResult {
 
 /**
  * Allow the player to join a faction.
- * GAME-NPC-FACTION-R005
+ * CITY-NPC-R007.2
  */
 export function joinFaction(
   playerNpcId: NpcId,

@@ -1,4 +1,4 @@
-// <GAME-ENVIRONMENT-LIGHTING-R001>
+// <CITY-RENDER-R005.1>
 // Global lighting system
 
 import { type Color3, type LightConfig } from '../types.js';

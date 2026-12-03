@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-INTERIOR-TYPES-R004: Make room interactive
-// GAME-BUILDINGS-INTERIOR-TYPES-R004
+// Test for CITY-INTERIORS-R009.4: Make room interactive
+// CITY-INTERIORS-R009.4
 
 import { makeRoomInteractive, isInteractiveRoomType } from '../../../src/game/buildings/interior-types';
 
-describe('GAME-BUILDINGS-INTERIOR-TYPES-R004: Make room interactive', () => {
+describe('CITY-INTERIORS-R009.4: Make room interactive', () => {
   it('makes a room interactive', () => {
     const config = makeRoomInteractive('office', { interactiveObjects: ['desk', 'computer'] });
     expect(config.type).toBe('office');

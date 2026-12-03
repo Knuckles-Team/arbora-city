@@ -1,8 +1,8 @@
-// GAME-NPC-TASKS-R003
+// CITY-NPC-R012.1
 
 /**
  * Mark a task as complete.
- * GAME-NPC-TASKS-R003
+ * CITY-NPC-R012.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -16,7 +16,7 @@ export interface CompleteResult {
 
 /**
  * Mark a task as complete.
- * GAME-NPC-TASKS-R003
+ * CITY-NPC-R012.1
  */
 export function completeTask(
   npcId: NpcId,

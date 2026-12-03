@@ -1,4 +1,4 @@
-// GAME-MODES-CTF-R004 — Track a player carrying a flag and limit their movement
+// CITY-ONLINE-R007.5 — Track a player carrying a flag and limit their movement
 
 import { getCTFMatchState } from './start';
 
@@ -12,7 +12,7 @@ export interface FlagCarryState {
 
 /**
  * Get the flag carry state for a player.
- * GAME-MODES-CTF-R004
+ * CITY-ONLINE-R007.5
  */
 export function getFlagCarryState(playerId: string): FlagCarryState | null {
   const state = getCTFMatchState();

@@ -1,4 +1,4 @@
-// GAME-MECHANICS-CORE-R002 — Update game state each tick
+// CITY-RUNTIME-R001.1 — Update game state each tick
 
 import type { GameState } from './state.js';
 

@@ -1,4 +1,4 @@
-// GAME-RENDERING-FX-R002 — Motion blur effect
+// CITY-RENDER-R007.6 — Motion blur effect
 // Apply motion blur based on camera velocity.
 
 /**

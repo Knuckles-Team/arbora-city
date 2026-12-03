@@ -1,7 +1,7 @@
-// GAME-NPC-VISIBILITY-R001
-// GAME-NPC-VISIBILITY-R002
-// GAME-NPC-VISIBILITY-R003
-// GAME-NPC-VISIBILITY-R004
+// CITY-NPC-R016.5
+// CITY-NPC-R016.6
+// CITY-NPC-R016.7
+// CITY-NPC-R016.8
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { cacheVisibility, isVisible, setDrawDistance, getVisibilityState, clearCache } from '../../../src/game/npc/npc/visibility/distance.js';
@@ -9,7 +9,7 @@ import { toggleLodVisibility, getLodState, resetLodState, getLodLevelByDistance 
 import { checkOcclusion, cullNpcs } from '../../../src/game/npc/npc/visibility/cull.js';
 import { buildVisibilityGrid, getVisibleInArea, getGridSize, setGridSize, clearGrid } from '../../../src/game/npc/npc/visibility/optimize.js';
 
-describe('GAME-NPC-VISIBILITY-R001 — NPC draw distance', () => {
+describe('CITY-NPC-R016.5 — NPC draw distance', () => {
   beforeEach(() => clearCache());
 
   it('should cache visibility state', () => {
@@ -45,7 +45,7 @@ describe('GAME-NPC-VISIBILITY-R001 — NPC draw distance', () => {
   });
 });
 
-describe('GAME-NPC-VISIBILITY-R002 — LOD visibility', () => {
+describe('CITY-NPC-R016.6 — LOD visibility', () => {
   it('should toggle LOD visibility', () => {
     toggleLodVisibility('npc-1', 'mid');
     const state = getLodState('npc-1');
@@ -76,7 +76,7 @@ describe('GAME-NPC-VISIBILITY-R002 — LOD visibility', () => {
   });
 });
 
-describe('GAME-NPC-VISIBILITY-R003 — Occlusion culling', () => {
+describe('CITY-NPC-R016.7 — Occlusion culling', () => {
   it('should detect occlusion', () => {
     const obstacle = { position: { x: 5, y: 5, z: 0 }, radius: 2, height: 5 };
     const result = checkOcclusion(
@@ -110,7 +110,7 @@ describe('GAME-NPC-VISIBILITY-R003 — Occlusion culling', () => {
   });
 });
 
-describe('GAME-NPC-VISIBILITY-R004 — Visibility optimization', () => {
+describe('CITY-NPC-R016.8 — Visibility optimization', () => {
   beforeEach(() => clearGrid());
 
   it('should build a visibility grid', () => {

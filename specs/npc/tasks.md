@@ -1,0 +1,167 @@
+# CITY-NPC — Implementation tasks
+
+Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
+
+Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run producer first: a row's tasks follow the tasks of every row in its `Depends:` clause.
+
+- [ ] T001 [US1] CITY-NPC-R001.1 Implement and bind the test for The settlement governor ranks six goal classes.
+- [ ] T002 [US1] CITY-NPC-R001.2 Implement and bind the test for Priorities become one goal per citizen.
+- [ ] T003 [US1] CITY-NPC-R001.3 Implement and bind the test for A utility layer scores the actions a goal allows.
+- [ ] T004 [US1] CITY-NPC-R001.4 Implement and bind the test for Decisions keep a priority order and accept overrides.
+- [ ] T005 [US1] CITY-NPC-R001.5 Implement and bind the test for Choice randomness is seeded.
+- [ ] T006 [US1] CITY-NPC-R001.6 Implement and bind the test for A rule-based governor is the baseline and the fallback.
+- [ ] T007 [US1] CITY-NPC-R002.1 Bind the existing test and wire the code for Define a behaviour tree.
+- [ ] T008 [US1] CITY-NPC-R002.2 Bind the existing test and wire the code for Tick a behaviour tree.
+- [ ] T009 [US1] CITY-NPC-R002.4 Bind the existing test and wire the code for Sequence nodes.
+- [ ] T010 [US1] CITY-NPC-R002.5 Bind the existing test and wire the code for Selector nodes.
+- [ ] T011 [US1] CITY-NPC-R012.1 Implement and bind the test for A task is an explicit machine with priorities.
+- [ ] T012 [US1] CITY-NPC-R002.7 Implement and bind the test for Each goal class owns one tree.
+- [ ] T013 [US1] CITY-NPC-R001.7 Implement and bind the test for Wiring: the step runs the governor, the allocator and the citizen layers.
+- [ ] T014 [US1] CITY-NPC-R001.8 Implement and bind the test for Hot-path proof: citizens follow the governor.
+- [ ] T015 [US1] CITY-NPC-R001 Prove the rollup through its child rows: Citizens take goals from a settlement governor and lower layers act on them (rollup).
+- [ ] T016 [US1] CITY-NPC-R002.3 Bind the existing test and wire the code for Run a behaviour node.
+- [ ] T017 [US1] CITY-NPC-R002.6 Bind the existing test and wire the code for Debug a behaviour tree.
+- [ ] T018 [US1] CITY-NPC-R002.8 Implement and bind the test for Wiring: citizens tick their goal tree.
+- [ ] T019 [US1] CITY-NPC-R002.9 Implement and bind the test for Hot-path proof: goal trees drive citizens.
+- [ ] T020 [US1] CITY-NPC-R002 Prove the rollup through its child rows: Behaviour trees turn goals into actions (rollup).
+- [ ] T021 [US2] CITY-NPC-R003.1 Bind the existing test and wire the code for Detect the player visually.
+- [ ] T022 [US2] CITY-NPC-R003.2 Bind the existing test and wire the code for Detect the player by sound.
+- [ ] T023 [US2] CITY-NPC-R003.3 Bind the existing test and wire the code for Set the perception range.
+- [ ] T024 [US2] CITY-NPC-R003.4 Bind the existing test and wire the code for Check line of sight.
+- [ ] T025 [US2] CITY-NPC-R003.5 Bind the existing test and wire the code for Apply fog of war to citizens.
+- [ ] T026 [US2] CITY-NPC-R004.1 Implement and bind the test for Alertness is an explicit machine.
+- [ ] T027 [US2] CITY-NPC-R003.6 Implement and bind the test for Wiring: perception runs on a bounded budget and feeds alertness.
+- [ ] T028 [US2] CITY-NPC-R003.7 Implement and bind the test for Hot-path proof: citizens notice only what they can sense.
+- [ ] T029 [US2] CITY-NPC-R003 Prove the rollup through its child rows: Citizens perceive the player and the world within real limits (rollup).
+- [ ] T030 [US2] CITY-NPC-R004.2 Bind the existing test and wire the code for Trigger a combat alert.
+- [ ] T031 [US2] CITY-NPC-R004.3 Bind the existing test and wire the code for Broadcast an alert.
+- [ ] T032 [US2] CITY-NPC-R004.4 Bind the existing test and wire the code for Respond to an alert.
+- [ ] T033 [US2] CITY-NPC-R004.5 Bind the existing test and wire the code for Play a call for help.
+- [ ] T034 [US2] CITY-NPC-R004.6 Bind the existing test and wire the code for Target nearby NPCs for help.
+- [ ] T035 [US2] CITY-NPC-R004.7 Bind the existing test and wire the code for Spawn reinforcements.
+- [ ] T036 [US2] CITY-NPC-R004.8 Bind the existing test and wire the code for Trigger an NPC flee.
+- [ ] T037 [US2] CITY-NPC-R004.9 Bind the existing test and wire the code for Calculate the flee path.
+- [ ] T038 [US2] CITY-NPC-R004.10 Bind the existing test and wire the code for Select a flee destination.
+- [ ] T039 [US2] CITY-NPC-R004.11 Bind the existing test and wire the code for Stop fleeing when the threat is gone.
+- [ ] T040 [US2] CITY-NPC-R004.12 Implement and bind the test for Panic builds and fades, and civilians clear the way for officers.
+- [ ] T041 [US2] CITY-NPC-R004.13 Implement and bind the test for Wiring: threats raise alertness, alerts broadcast and fleeing citizens move.
+- [ ] T042 [US2] CITY-NPC-R004.14 Implement and bind the test for Hot-path proof: the alarm spreads and civilians flee.
+- [ ] T043 [US2] CITY-NPC-R004 Prove the rollup through its child rows: Play citizens grow alert, call for help and flee (rollup).
+- [ ] T044 [US5] CITY-NPC-R005.1 Implement and bind the test for Emotion is an explicit machine.
+- [ ] T045 [US5] CITY-NPC-R005.2 Implement and bind the test for Mood is a decaying value that events move.
+- [ ] T046 [US5] CITY-NPC-R005.3 Implement and bind the test for An emotion shows as a clip and a glyph.
+- [ ] T047 [US5] CITY-NPC-R005.4 Implement and bind the test for An emotion changes behaviour.
+- [ ] T048 [US5] CITY-NPC-R005.5 Implement and bind the test for A reaction line follows the mood band.
+- [ ] T049 [US5] CITY-NPC-R005.6 Implement and bind the test for Wiring: events feed mood and mood feeds the machine and the view.
+- [ ] T050 [US5] CITY-NPC-R005.7 Implement and bind the test for Hot-path proof: emotions show and change behaviour.
+- [ ] T051 [US5] CITY-NPC-R005 Prove the rollup through its child rows: Citizens show moods and emotions (rollup).
+- [ ] T052 [US5] CITY-NPC-R006.1 Implement and bind the test for A citizen holds 32 memories that fade.
+- [ ] T053 [US5] CITY-NPC-R006.2 Implement and bind the test for Memories link by subject and time.
+- [ ] T054 [US5] CITY-NPC-R006.3 Implement and bind the test for Memory changes where a citizen walks.
+- [ ] T055 [US5] CITY-NPC-R006.5 Implement and bind the test for Trust has five levels per citizen.
+- [ ] T056 [US5] CITY-NPC-R006.4 Implement and bind the test for Gossip spreads through conversation and fades.
+- [ ] T057 [US5] CITY-NPC-R006.6 Implement and bind the test for Trust changes prices, choices and aid.
+- [ ] T058 [US5] CITY-NPC-R006.7 Implement and bind the test for Wiring: events write memory, gossip and trust.
+- [ ] T059 [US5] CITY-NPC-R006.8 Implement and bind the test for Hot-path proof: gossip spreads and trust changes prices.
+- [ ] T060 [US5] CITY-NPC-R006 Prove the rollup through its child rows: Citizens remember, gossip and trust (rollup).
+- [ ] T061 [US5] CITY-NPC-R007.1 Implement and bind the test for A faction is data.
+- [ ] T062 [US5] CITY-NPC-R007.2 Implement and bind the test for Citizens join and leave factions.
+- [ ] T063 [US5] CITY-NPC-R007.3 Implement and bind the test for Faction relations decide who is hostile.
+- [ ] T064 [US5] CITY-NPC-R007.4 Implement and bind the test for Wiring: spawners and the loader assign factions.
+- [ ] T065 [US5] CITY-NPC-R007.5 Implement and bind the test for Hot-path proof: hostile factions turn alert.
+- [ ] T066 [US5] CITY-NPC-R007 Prove the rollup through its child rows: Play citizens belong to factions (rollup).
+- [ ] T067 [US4] CITY-NPC-R008.1 Bind the existing test and wire the code for Define a dialogue tree.
+- [ ] T068 [US4] CITY-NPC-R008.2 Bind the existing test and wire the code for Start a dialogue.
+- [ ] T069 [US4] CITY-NPC-R008.3 Bind the existing test and wire the code for Present dialogue choices.
+- [ ] T070 [US4] CITY-NPC-R008.4 Bind the existing test and wire the code for Follow a dialogue branch.
+- [ ] T071 [US4] CITY-NPC-R008.5 Bind the existing test and wire the code for End a dialogue.
+- [ ] T072 [US4] CITY-NPC-R008.6 Bind the existing test and wire the code for Show dialogue text.
+- [ ] T073 [US4] CITY-NPC-R008.7 Bind the existing test and wire the code for Check dialogue conditions.
+- [ ] T074 [US4] CITY-NPC-R008.8 Bind the existing test and wire the code for Trigger dialogue actions.
+- [ ] T075 [US4] CITY-NPC-R008.9 Implement and bind the test for A choice has a type and a rarity.
+- [ ] T076 [US4] CITY-NPC-R008.10 Implement and bind the test for A used choice is disabled.
+- [ ] T077 [US4] CITY-NPC-R008.11 Implement and bind the test for Choices follow context.
+- [ ] T078 [US4] CITY-NPC-R008.12 Implement and bind the test for Only play characters open a tree.
+- [ ] T079 [US4] CITY-NPC-R008.13 Implement and bind the test for Wiring: the dialogue panel runs a tree for a play character.
+- [ ] T080 [US4] CITY-NPC-R008.14 Implement and bind the test for Hot-path proof: talk to a play character through a tree.
+- [ ] T081 [US4] CITY-NPC-R008 Prove the rollup through its child rows: Play characters talk through authored dialogue trees (rollup).
+- [ ] T082 [US4] CITY-NPC-R009.1 Implement and bind the test for A bark is chosen by trigger, seed and cooldown.
+- [ ] T083 [US4] CITY-NPC-R009.2 Implement and bind the test for Two calm citizens chat.
+- [ ] T084 [US4] CITY-NPC-R009.3 Implement and bind the test for Combat barks follow state changes.
+- [ ] T085 [US4] CITY-NPC-R009.4 Implement and bind the test for Radio devices, channels and tuning.
+- [ ] T086 [US4] CITY-NPC-R009.5 Implement and bind the test for Radio chatter and static.
+- [ ] T087 [US4] CITY-NPC-R009.6 Implement and bind the test for Wiring: barks and radios reach captions and the audio engine.
+- [ ] T088 [US4] CITY-NPC-R009.7 Implement and bind the test for Hot-path proof: barks, chatter and radio play.
+- [ ] T089 [US4] CITY-NPC-R009 Prove the rollup through its child rows: Citizens bark, chat and use radios (rollup).
+- [ ] T090 [US3] CITY-NPC-R010.1 Bind the existing test and wire the code for Command a follow.
+- [ ] T091 [US3] CITY-NPC-R010.2 Bind the existing test and wire the code for Set the follow distance.
+- [ ] T092 [US3] CITY-NPC-R010.3 Bind the existing test and wire the code for Stop following.
+- [ ] T093 [US3] CITY-NPC-R010.4 Bind the existing test and wire the code for Wait on command.
+- [ ] T094 [US3] CITY-NPC-R010.5 Bind the existing test and wire the code for Stay at a location.
+- [ ] T095 [US3] CITY-NPC-R010.6 Bind the existing test and wire the code for Assign an escort task.
+- [ ] T096 [US3] CITY-NPC-R010.7 Bind the existing test and wire the code for Escort follows the player.
+- [ ] T097 [US3] CITY-NPC-R010.8 Bind the existing test and wire the code for Find the escort path.
+- [ ] T098 [US3] CITY-NPC-R010.9 Bind the existing test and wire the code for Escort protects the player.
+- [ ] T099 [US3] CITY-NPC-R010.10 Bind the existing test and wire the code for Cancel an escort.
+- [ ] T100 [US3] CITY-NPC-R010.11 Implement and bind the test for A companion takes a mission and walks its route.
+- [ ] T101 [US3] CITY-NPC-R010.12 Implement and bind the test for A companion adds to mission progress and finishes it.
+- [ ] T102 [US3] CITY-NPC-R010.13 Implement and bind the test for Wiring: player orders and missions reach companions.
+- [ ] T103 [US3] CITY-NPC-R010.14 Implement and bind the test for Hot-path proof: a companion follows, waits and escorts.
+- [ ] T104 [US3] CITY-NPC-R010 Prove the rollup through its child rows: Companions follow, wait, escort and join missions (rollup).
+- [ ] T105 [US2] CITY-NPC-R011.1 Implement and bind the test for Cover candidates come from props.
+- [ ] T106 [US2] CITY-NPC-R011.2 Implement and bind the test for The best cover scores highest.
+- [ ] T107 [US2] CITY-NPC-R011.3 Implement and bind the test for Cover use is an explicit machine.
+- [ ] T108 [US2] CITY-NPC-R011.4 Implement and bind the test for Weapon choice follows range and situation.
+- [ ] T109 [US2] CITY-NPC-R011.5 Implement and bind the test for Switching takes time.
+- [ ] T110 [US3] CITY-NPC-R017.5 Bind the existing test and wire the code for Equip NPC items.
+- [ ] T111 [US3] CITY-NPC-R017.6 Bind the existing test and wire the code for Drop NPC items.
+- [ ] T112 [US2] CITY-NPC-R011.6 Implement and bind the test for An NPC picks up a free weapon.
+- [ ] T113 [US2] CITY-NPC-R011.7 Implement and bind the test for Squads keep a formation.
+- [ ] T114 [US2] CITY-NPC-R011.8 Implement and bind the test for Squads move together.
+- [ ] T115 [US2] CITY-NPC-R011.9 Implement and bind the test for The leader makes tactical calls.
+- [ ] T116 [US2] CITY-NPC-R011.10 Implement and bind the test for Squad roles follow order and weapon.
+- [ ] T117 [US2] CITY-NPC-R011.11 Implement and bind the test for Wiring: the combat step runs cover, weapons and squads.
+- [ ] T118 [US2] CITY-NPC-R011.12 Implement and bind the test for Hot-path proof: a squad takes cover and switches weapons.
+- [ ] T119 [US2] CITY-NPC-R011 Prove the rollup through its child rows: Play combatants take cover, choose weapons and fight as a squad (rollup).
+- [ ] T120 [US1] CITY-NPC-R012.2 Implement and bind the test for Task types: guard, patrol, follow, attack and explore.
+- [ ] T121 [US1] CITY-NPC-R012.3 Implement and bind the test for Patrols walk routes and loop.
+- [ ] T122 [US1] CITY-NPC-R012.4 Implement and bind the test for Explorers map the city and share what they know.
+- [ ] T123 [US1] CITY-NPC-R012.5 Implement and bind the test for Wiring: tasks drive the citizen layers.
+- [ ] T124 [US1] CITY-NPC-R012.6 Implement and bind the test for Hot-path proof: tasks, patrols and explorers work.
+- [ ] T125 [US1] CITY-NPC-R012 Prove the rollup through its child rows: Citizens hold tasks, walk patrols and explore (rollup).
+- [ ] T126 [US1] CITY-NPC-R013.1 Implement and bind the test for A day plan is a seeded table.
+- [ ] T127 [US1] CITY-NPC-R013.2 Implement and bind the test for A workplace is a building of the right function.
+- [ ] T128 [US1] CITY-NPC-R013.3 Implement and bind the test for A plan entry sends schedule events.
+- [ ] T129 [US1] CITY-NPC-R013.4 Implement and bind the test for A broken plan entry is skipped.
+- [ ] T130 [US1] CITY-NPC-R013.5 Implement and bind the test for A citizen has a bedroom.
+- [ ] T131 [US1] CITY-NPC-R013.6 Implement and bind the test for Sleep is an explicit machine.
+- [ ] T132 [US1] CITY-NPC-R013.7 Implement and bind the test for A citizen visits and browses a shop.
+- [ ] T133 [US1] CITY-NPC-R013.8 Implement and bind the test for A purchase moves money and goods and is recorded.
+- [ ] T134 [US4] CITY-NPC-R013.9 Implement and bind the test for Trade with a play character is an explicit machine.
+- [ ] T135 [US1] CITY-NPC-R013.10 Implement and bind the test for Wiring: the day plan drives the sleep, shop and trade layers.
+- [ ] T136 [US1] CITY-NPC-R013.11 Implement and bind the test for Day-plan cost stays inside the tick.
+- [ ] T137 [US1] CITY-NPC-R013.12 Implement and bind the test for Hot-path proof: a citizen lives a full day.
+- [ ] T138 [US1] CITY-NPC-R013 Prove the rollup through its child rows: Citizens live a day: plan, work, shop, trade and sleep (rollup).
+- [ ] T139 [US1] CITY-NPC-R014 Implement and bind the test for A blocked walker re-plans.
+- [ ] T140 [US1] CITY-NPC-R015 Implement and bind the test for Active paths re-plan when the navmesh changes.
+- [ ] T141 [US1] CITY-NPC-R016.1 Bind the existing test and wire the code for Define a spawn point.
+- [ ] T142 [US1] CITY-NPC-R016.2 Bind the existing test and wire the code for Assign a spawn type.
+- [ ] T143 [US1] CITY-NPC-R016.3 Bind the existing test and wire the code for Limit the spawn rate.
+- [ ] T144 [US1] CITY-NPC-R016.4 Bind the existing test and wire the code for Select a spawn point.
+- [ ] T145 [US1] CITY-NPC-R016.5 Bind the existing test and wire the code for Set the NPC draw distance.
+- [ ] T146 [US1] CITY-NPC-R016.6 Bind the existing test and wire the code for Toggle level-of-detail visibility.
+- [ ] T147 [US1] CITY-NPC-R016.7 Bind the existing test and wire the code for Cull occluded NPCs.
+- [ ] T148 [US1] CITY-NPC-R016.8 Bind the existing test and wire the code for Optimise visibility in batches.
+- [ ] T149 [US1] CITY-NPC-R016.9 Implement and bind the test for Wiring: the spawner and the visibility pass run each tick.
+- [ ] T150 [US1] CITY-NPC-R016.10 Implement and bind the test for Hot-path proof: spawning and visibility hold the budget.
+- [ ] T151 [US1] CITY-NPC-R016 Prove the rollup through its child rows: NPCs spawn by type and draw by distance (rollup).
+- [ ] T152 [US3] CITY-NPC-R017.1 Bind the existing test and wire the code for Render an NPC name tag.
+- [ ] T153 [US3] CITY-NPC-R017.2 Bind the existing test and wire the code for Cull distant name tags.
+- [ ] T154 [US3] CITY-NPC-R017.3 Bind the existing test and wire the code for Style a name tag.
+- [ ] T155 [US3] CITY-NPC-R017.4 Bind the existing test and wire the code for Track a name tag position.
+- [ ] T156 [US3] CITY-NPC-R017.7 Bind the existing test and wire the code for Loot an NPC.
+- [ ] T157 [US3] CITY-NPC-R017.8 Bind the existing test and wire the code for Search an NPC.
+- [ ] T158 [US3] CITY-NPC-R017.9 Bind the existing test and wire the code for Give NPCs varied items.
+- [ ] T159 [US3] CITY-NPC-R017.10 Implement and bind the test for Wiring: tags and inventories reach the view and the player.
+- [ ] T160 [US3] CITY-NPC-R017.11 Implement and bind the test for Hot-path proof: name tags and loot work.
+- [ ] T161 [US3] CITY-NPC-R017 Prove the rollup through its child rows: Play citizens carry names and belongings (rollup).

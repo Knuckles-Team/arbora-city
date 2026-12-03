@@ -1,4 +1,4 @@
-// GAME-AUDIO-REVERB-R001 — Define reverb types (room, hall, cave, etc.)
+// CITY-AUDIO-R010 — Define reverb types (room, hall, cave, etc.)
 
 /** Predefined reverb types. */
 export const REVERB_TYPES = {

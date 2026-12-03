@@ -1,8 +1,8 @@
-// GAME-NPC-NAME-TAG-R001
+// CITY-NPC-R017.1
 
 /**
  * Name tag rendering for NPCs.
- * GAME-NPC-NAME-TAG-R001
+ * CITY-NPC-R017.1
  */
 
 import type { NpcId, Vec3 } from '../base-types.js';
@@ -47,7 +47,7 @@ export function getRenderCache(): Map<NpcId, NameTagRenderInfo> {
 
 /**
  * Render a name tag above an NPC at a given position.
- * GAME-NPC-NAME-TAG-R001
+ * CITY-NPC-R017.1
  */
 export function renderNameTag(
   npcId: NpcId,
@@ -70,7 +70,7 @@ export function renderNameTag(
 
 /**
  * Get cached name tag render info.
- * GAME-NPC-NAME-TAG-R001
+ * CITY-NPC-R017.1
  */
 export function getNameTagInfo(npcId: NpcId): NameTagRenderInfo | undefined {
   return renderCache.get(npcId);
@@ -78,7 +78,7 @@ export function getNameTagInfo(npcId: NpcId): NameTagRenderInfo | undefined {
 
 /**
  * Remove a name tag for an NPC.
- * GAME-NPC-NAME-TAG-R001
+ * CITY-NPC-R017.1
  */
 export function removeNameTag(npcId: NpcId): boolean {
   return renderCache.delete(npcId);
@@ -86,7 +86,7 @@ export function removeNameTag(npcId: NpcId): boolean {
 
 /**
  * Clear all name tags.
- * GAME-NPC-NAME-TAG-R001
+ * CITY-NPC-R017.1
  */
 export function clearAllNameTags(): void {
   renderCache.clear();

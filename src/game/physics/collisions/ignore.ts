@@ -1,4 +1,4 @@
-// GAME-PHYSICS-COLLISIONS-R006 — Ignore specified collision pairs
+// CITY-AVATAR-R022 — Ignore specified collision pairs
 
 import type { CollisionIgnorePair } from '../../types/physics.js';
 

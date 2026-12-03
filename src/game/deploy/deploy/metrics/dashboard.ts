@@ -1,4 +1,3 @@
-// GAME-DEPLOY-METRICS-R006 — Metrics dashboard
 
 export interface DashboardEntry {
   serverId: string;

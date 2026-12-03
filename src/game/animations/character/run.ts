@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CHARACTER-R002 — Play run animation based on movement speed
+// CITY-AVATAR-R014.3 — Play run animation based on movement speed
 
 import { playAnimation, setAnimationState, AnimationState } from '../core/index.js';
 

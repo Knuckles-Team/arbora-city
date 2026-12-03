@@ -1,4 +1,4 @@
-// GAME-SERVER-MANAGEMENT-R006 — Maintenance scheduling
+// CITY-ONLINE-R009.4 — Maintenance scheduling
 
 export type TaskAction = 'restart' | 'backup' | 'update' | 'maintenance' | 'custom';
 

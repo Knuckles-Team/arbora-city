@@ -1,8 +1,8 @@
-// GAME-NPC-INVENTORY-R001
-// GAME-NPC-INVENTORY-R002
-// GAME-NPC-INVENTORY-R003
-// GAME-NPC-INVENTORY-R004
-// GAME-NPC-INVENTORY-R005
+// CITY-NPC-R017.5
+// CITY-NPC-R017.6
+// CITY-NPC-R017.7
+// CITY-NPC-R017.8
+// CITY-NPC-R017.9
 
 import { describe, it, expect } from 'vitest';
 import { equipItem, getEquippedItem, getEquippedForNpc, getInventory, setInventory, unequipItem, clearInventory } from '../../../src/game/npc/npc/inventory/equip.js';
@@ -11,7 +11,7 @@ import { lootNpc, partialLoot } from '../../../src/game/npc/npc/inventory/loot.j
 import { searchNpc } from '../../../src/game/npc/npc/inventory/search.js';
 import { assignVariedItems, addItemPool } from '../../../src/game/npc/npc/inventory/variety.js';
 
-describe('GAME-NPC-INVENTORY-R001 — Equip items', () => {
+describe('CITY-NPC-R017.5 — Equip items', () => {
   it('should equip items on NPC', () => {
     setInventory('npc-equip', [
       { itemId: 'sword-1', quantity: 1, equipSlot: 'weapon', equipped: false },
@@ -50,7 +50,7 @@ describe('GAME-NPC-INVENTORY-R001 — Equip items', () => {
   });
 });
 
-describe('GAME-NPC-INVENTORY-R002 — Drop items', () => {
+describe('CITY-NPC-R017.6 — Drop items', () => {
   it('should drop an item', () => {
     const dropped = dropItem('npc-drop', 'item-1', { x: 0, y: 0, z: 0 }, 2);
     expect(dropped.itemId).toBe('item-1');
@@ -76,7 +76,7 @@ describe('GAME-NPC-INVENTORY-R002 — Drop items', () => {
   });
 });
 
-describe('GAME-NPC-INVENTORY-R003 — Loot from NPC', () => {
+describe('CITY-NPC-R017.7 — Loot from NPC', () => {
   it('should loot NPC inventory', () => {
     setInventory('npc-loot', [
       { itemId: 'loot-1', quantity: 2, equipSlot: null, equipped: false },
@@ -95,7 +95,7 @@ describe('GAME-NPC-INVENTORY-R003 — Loot from NPC', () => {
   });
 });
 
-describe('GAME-NPC-INVENTORY-R004 — Search NPC', () => {
+describe('CITY-NPC-R017.8 — Search NPC', () => {
   it('should search NPC inventory', () => {
     setInventory('npc-search', [
       { itemId: 'search-1', quantity: 1, equipSlot: null, equipped: false },
@@ -116,7 +116,7 @@ describe('GAME-NPC-INVENTORY-R004 — Search NPC', () => {
   });
 });
 
-describe('GAME-NPC-INVENTORY-R005 — Item variety', () => {
+describe('CITY-NPC-R017.9 — Item variety', () => {
   it('should assign varied items to NPC', () => {
     const items = assignVariedItems('npc-varied', 3);
     expect(items.length).toBe(3);

@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-SPECTATE-JOIN-R001 — Spectator join functionality
+// CITY-ONLINE-R008.1 — Spectator join functionality
 
 import { type WorldPosition } from '../../types/mode';
 
@@ -23,7 +23,7 @@ const state: SpectateState = {
 
 /**
  * Join as spectator.
- * GAME-GAMEMODE-SPECTATE-JOIN-R001
+ * CITY-ONLINE-R008.1
  */
 export function joinAsSpectator(playerId: string, playerName: string): boolean {
   if (state.spectators.has(playerId)) return false;

@@ -1,5 +1,5 @@
-// GAME-ECONOMY-REWARDS-R006 — Display reward summary
-// spec: GAME-ECONOMY-REWARDS-R006
+// CITY-WORLD-R120.14 — Display reward summary
+// spec: CITY-WORLD-R120.14
 
 import { type RewardEntry } from './define.js';
 

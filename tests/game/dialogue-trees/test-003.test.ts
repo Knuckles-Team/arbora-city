@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-TREES-R003 — Test: Present choices
+// CITY-NPC-R008.3 — Test: Present choices
 // T-1003: Choices displayed
 
 import { describe, it, expect } from 'vitest';
@@ -6,7 +6,7 @@ import { createDialogueTree, addDialogueNode } from '../../../src/game/dialogue/
 import { startDialogue } from '../../../src/game/dialogue/dialogue/start.js';
 import { presentChoices, hasAvailableChoices, choiceCount } from '../../../src/game/dialogue/dialogue/choices.js';
 
-describe('GAME-DIALOGUE-TREES-R003 — Present choices', () => {
+describe('CITY-NPC-R008.3 — Present choices', () => {
   it('should return choice texts', () => {
     const tree = createDialogueTree('tree-1', 'Test', 'node-1');
     addDialogueNode(tree, {

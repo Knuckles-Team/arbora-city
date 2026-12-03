@@ -1,7 +1,7 @@
-// GAME-SERVER-RULES-R001 — Define game rules
-// GAME-SERVER-RULES-R002 — Enforce game rules
-// GAME-SERVER-RULES-R003 — Customize rules
-// GAME-SERVER-RULES-R004 — Display rules
+// CITY-ONLINE-R009.2 — Define game rules
+// CITY-ONLINE-R009.2 — Enforce game rules
+// CITY-ONLINE-R009.2 — Customize rules
+// CITY-ONLINE-R009.2 — Display rules
 
 export { ServerRuleManager, type ServerRule, type RuleDefinition, type RuleCategory } from './define.js';
 export { RuleEnforcer, type RuleContext, type RuleViolation, type RuleResult } from './enforce.js';

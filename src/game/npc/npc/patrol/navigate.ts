@@ -1,8 +1,8 @@
-// GAME-NPC-PATROL-R002
+// CITY-NPC-R012.3
 
 /**
  * Navigate an NPC along patrol waypoints.
- * GAME-NPC-PATROL-R002
+ * CITY-NPC-R012.3
  */
 
 import type { NpcId, TilePos } from '../base-types.js';
@@ -18,7 +18,7 @@ export interface PatrolNavigation {
 
 /**
  * Navigate an NPC along patrol waypoints.
- * GAME-NPC-PATROL-R002
+ * CITY-NPC-R012.3
  */
 export function navigatePatrol(
   npcId: NpcId

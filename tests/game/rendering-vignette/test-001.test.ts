@@ -1,10 +1,10 @@
 // GAME-RENDERING-VIGNETTE test — Intensity
-// Test for GAME-RENDERING-VIGNETTE-R001
+// Test for CITY-RENDER-R007.7
 
 import { describe, it, expect } from 'vitest';
 import { setVignetteIntensity, getVignetteIntensity, setVignetteIntensityRange, applyVignetteToPixel, applyVignetteToBuffer } from '../../../src/game/rendering/vignette/intensity.js';
 
-describe('GAME-RENDERING-VIGNETTE-R001 — Vignette intensity', () => {
+describe('CITY-RENDER-R007.7 — Vignette intensity', () => {
   it('should set vignette intensity', () => {
     setVignetteIntensity(0.7);
     expect(getVignetteIntensity()).toBe(0.7);

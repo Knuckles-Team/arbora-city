@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-COMBAT-R001
+// CITY-NPC-R009.3
 
 /**
  * Public API for combat dialogue.
- * GAME-NPC-DIALOGUE-COMBAT-R001
+ * CITY-NPC-R009.3
  */
 
 export * from './alert.js';

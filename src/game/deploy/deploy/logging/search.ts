@@ -1,4 +1,3 @@
-// GAME-DEPLOY-LOGGING-R003 — Search logs
 
 import type { LogEntry } from './write.js';
 

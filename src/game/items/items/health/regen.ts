@@ -1,5 +1,5 @@
-// GAME-ITEMS-HEALTH-R003 — Health regeneration over time
-// spec: GAME-ITEMS-HEALTH-R003
+// CITY-CRAFT-R005.7 — Health regeneration over time
+// spec: CITY-CRAFT-R005.7
 
 export interface RegenConfig {
   /** How many health points regenerated per tick. */

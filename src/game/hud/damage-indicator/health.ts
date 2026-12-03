@@ -1,5 +1,5 @@
 // Update the health bar to reflect current health
-// GAME-HUD-DAMAGE-INDICATOR-R003
+// CITY-HUD-R012
 
 import { type HealthBarState } from '../types';
 

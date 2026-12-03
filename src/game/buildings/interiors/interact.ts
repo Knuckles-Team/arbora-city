@@ -1,5 +1,5 @@
 // Allow interaction with interior objects (doors, lockers, computers)
-// GAME-BUILDINGS-INTERIORS-R004
+// CITY-INTERIORS-R009.5
 
 import { type InteractiveObject, type Room } from '../types';
 

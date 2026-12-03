@@ -1,4 +1,4 @@
-// <GAME-UI-PAUSE-MENU-R003>
+// <CITY-HUD-R028>
 // Save and quit — saves game state then quits
 
 export interface SaveQuitConfig {

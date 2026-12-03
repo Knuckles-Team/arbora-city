@@ -1,8 +1,8 @@
-// GAME-NPC-COMBAT-ALERT-R001
+// CITY-NPC-R004.2
 
 /**
  * Public API for the combat alert subsystem.
- * GAME-NPC-COMBAT-ALERT-R001
+ * CITY-NPC-R004.2
  */
 
 export * from './trigger.js';

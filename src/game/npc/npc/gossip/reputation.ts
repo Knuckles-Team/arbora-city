@@ -1,8 +1,8 @@
-// GAME-NPC-GOSSIPS-R003
+// CITY-NPC-R006.4
 
 /**
  * Modify reputation based on gossip received.
- * GAME-NPC-GOSSIPS-R003
+ * CITY-NPC-R006.4
  */
 
 import type { NpcId } from '../base-types.js';
@@ -19,7 +19,7 @@ const reputationMap = new Map<NpcId, number>();
 
 /**
  * Modify reputation based on gossip received.
- * GAME-NPC-GOSSIPS-R003
+ * CITY-NPC-R006.4
  */
 export function modifyReputationOnGossip(
   npcId: NpcId,

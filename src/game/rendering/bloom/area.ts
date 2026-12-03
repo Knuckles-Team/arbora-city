@@ -1,4 +1,4 @@
-// GAME-RENDERING-BLOOM-R004 — Bloom area calculation
+// CITY-RENDER-R007.2 — Bloom area calculation
 // Calculate the bloom area for each bright surface.
 
 import { evaluateBloom } from './threshold.js';

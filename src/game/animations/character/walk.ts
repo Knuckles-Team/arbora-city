@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CHARACTER-R001 — Play walk animation based on movement direction
+// CITY-AVATAR-R014.3 — Play walk animation based on movement direction
 
 import { playAnimation, setAnimationState, AnimationState } from '../core/index.js';
 

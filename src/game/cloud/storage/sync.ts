@@ -1,5 +1,5 @@
-// spec: GAME-CLOUD-STORAGE-R003
-// spec: GAME-CLOUD-STORAGE-R004
+// spec: CITY-ONLINE-R010.1
+// spec: CITY-ONLINE-R010.2
 
 import type { SyncOpResult } from '../../types/cloud.js';
 import { uploadSaveData } from './upload.js';

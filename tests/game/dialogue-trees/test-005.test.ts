@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-TREES-R005 — Test: End dialogue
+// CITY-NPC-R008.5 — Test: End dialogue
 // T-1005: Dialogue ended
 
 import { describe, it, expect } from 'vitest';
@@ -6,7 +6,7 @@ import { createDialogueTree, addDialogueNode } from '../../../src/game/dialogue/
 import { startDialogue } from '../../../src/game/dialogue/dialogue/start.js';
 import { endDialogueConversation, isDialogueEnded, getDialogueSummary } from '../../../src/game/dialogue/dialogue/end.js';
 
-describe('GAME-DIALOGUE-TREES-R005 — End dialogue', () => {
+describe('CITY-NPC-R008.5 — End dialogue', () => {
   it('should end an active dialogue', () => {
     const tree = createDialogueTree('tree-1', 'Test', 'node-1');
     addDialogueNode(tree, { id: 'node-1', text: 'Start', speaker: 'NPC' });

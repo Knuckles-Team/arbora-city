@@ -1,5 +1,5 @@
-// GAME-RENDERING-PARTICLES-R003 — Particle update
-// spec: GAME-RENDERING-PARTICLES-R003
+// CITY-RENDER-R009.2 — Particle update
+// spec: CITY-RENDER-R009.2
 
 import { type Particle } from './spawn.js';
 import { ParticleBehavior } from './define.js';

@@ -1,4 +1,4 @@
-// GAME-MODES-SURVIVAL-R003 — Increase difficulty each wave
+// CITY-ONLINE-R007.8 — Increase difficulty each wave
 
 import { getSurvivalState } from './start';
 
@@ -12,7 +12,7 @@ let difficultyState: DifficultyState = { currentDifficulty: 1, baseDifficulty: 1
 
 /**
  * Increase wave difficulty.
- * GAME-MODES-SURVIVAL-R003
+ * CITY-ONLINE-R007.8
  */
 export function increaseDifficulty(): number {
   difficultyState.currentDifficulty = Math.pow(difficultyState.scale, getSurvivalState().currentWave - 1);

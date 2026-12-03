@@ -1,4 +1,4 @@
-// GAME-NETWORKING-CONNECTION-R003 — Connection restored handler
+// CITY-ONLINE-R002.4 — Connection restored handler
 // Handle a restored connection.
 
 

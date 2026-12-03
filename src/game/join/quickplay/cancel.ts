@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-QUICKPLAY-R006
+// spec: CITY-ONLINE-R004.4
 
 import { quickPlayState, setSearchTimer } from './start.js';
 

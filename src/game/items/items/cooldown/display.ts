@@ -1,5 +1,5 @@
-// GAME-ITEMS-COOLDOWN-R002 — Display cooldown timer on HUD
-// spec: GAME-ITEMS-COOLDOWN-R002
+// CITY-CRAFT-R005.4 — Display cooldown timer on HUD
+// spec: CITY-CRAFT-R005.4
 
 import { type ItemCooldown } from '../types.js';
 

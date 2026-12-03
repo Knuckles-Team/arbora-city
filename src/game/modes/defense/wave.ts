@@ -1,4 +1,4 @@
-// GAME-MODES-DEFENSE-R003 — Spawn an enemy wave attacking the base
+// CITY-ONLINE-R007.8 — Spawn an enemy wave attacking the base
 
 import { type WorldPosition } from '../../types/mode';
 import { getDefenseState } from './start';
@@ -21,7 +21,7 @@ let lastSpawnedWave = 0;
 
 /**
  * Spawn an enemy wave attacking the base.
- * GAME-MODES-DEFENSE-R003
+ * CITY-ONLINE-R007.8
  */
 export function spawnWave(waveNumber: number, enemyCount: number): EnemyWave {
   const enemies: EnemySpawn[] = [];

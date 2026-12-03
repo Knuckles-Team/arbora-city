@@ -1,4 +1,4 @@
-// GAME-MODES-DEFENSE-R001 — Start a defense game mode
+// CITY-ONLINE-R007.8 — Start a defense game mode
 
 import { type WorldPosition } from '../../types/mode';
 
@@ -38,7 +38,7 @@ const state: DefenseMatchState = {
 
 /**
  * Start a defense game mode.
- * GAME-MODES-DEFENSE-R001
+ * CITY-ONLINE-R007.8
  */
 export function startDefenseMatch(settings?: Partial<DefenseSettings>): DefenseMatchState {
   state.status = 'active';

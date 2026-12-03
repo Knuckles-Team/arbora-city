@@ -1,5 +1,3 @@
-// spec: GAME-SCALE-ARCHITECTURE-R001
-// spec: GAME-SCALE-ARCHITECTURE-R012
 // Server mesh — core infrastructure for multi-shard game instances.
 
 import type { ServerId, ServerNode, ShardId, MeshConfig } from './types.js';

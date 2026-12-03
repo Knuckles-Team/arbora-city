@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-TEAM-SWAP-R004 — Reset player position on the new team
+// CITY-ONLINE-R007.2 — Reset player position on the new team
 
 import { type WorldPosition } from '../../types/mode';
 
@@ -12,7 +12,7 @@ const resets: Map<string, PlayerReset> = new Map();
 
 /**
  * Reset player position on the new team.
- * GAME-GAMEMODE-TEAM-SWAP-R004
+ * CITY-ONLINE-R007.2
  */
 export function resetPlayerPosition(playerId: string, position: WorldPosition): boolean {
   if (resets.has(playerId)) return false;

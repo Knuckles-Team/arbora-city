@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-WIND-R004 — Wind physics on objects
+// CITY-PLANET-R014.11 — Wind physics on objects
 
 import { type Position3 } from '../types';
 

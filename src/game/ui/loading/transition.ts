@@ -1,4 +1,4 @@
-// <GAME-UI-LOADING-R004>
+// <CITY-HUD-R029>
 // Transition from loading screen to game
 
 export interface LoadingTransitionConfig {

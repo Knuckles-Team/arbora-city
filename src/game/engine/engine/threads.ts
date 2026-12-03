@@ -1,5 +1,5 @@
-// GAME-PLATFORM-R002 — Thread split: worker creation and message port setup
-// GAME-PLATFORM-R002.1 — Message serialization uses typed data structures
+// CITY-RUNTIME-R001.1 — Thread split: worker creation and message port setup
+// CITY-RUNTIME-R001.2 — Message serialization uses typed data structures
 
 /** Options for creating the simulation worker. */
 export interface WorkerOptions {

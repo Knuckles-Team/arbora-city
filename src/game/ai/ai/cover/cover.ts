@@ -1,4 +1,4 @@
-// GAME-AI-COVER-R001
+// CITY-NPC-R011.1
 // Cover types: Define cover-related interfaces and enums
 
 export type CoverType = 'hard' | 'soft' | 'partial' | 'none';

@@ -1,4 +1,3 @@
-// GAME-DEPLOY-AUTOMATION-R004 — Provision server infrastructure
 
 export interface InfrastructureConfig {
   /** Cloud provider (or 'bare-metal' / 'self-hosted') */

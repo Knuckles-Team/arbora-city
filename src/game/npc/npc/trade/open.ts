@@ -1,8 +1,8 @@
-// GAME-NPC-TRADE-R001
+// CITY-NPC-R013.9
 
 /**
  * Trade menu operations.
- * GAME-NPC-TRADE-R001
+ * CITY-NPC-R013.9
  */
 
 import type { NpcId } from '../base-types.js';
@@ -30,7 +30,7 @@ export { activeSessions };
 
 /**
  * Open the trade menu with an NPC.
- * GAME-NPC-TRADE-R001
+ * CITY-NPC-R013.9
  */
 export function openTradeMenu(
   playerNpcId: NpcId,

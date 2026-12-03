@@ -1,5 +1,5 @@
 // GAME-MODES-CTF — Capture the flag game mode public API
-// GAME-MODES-CTF-R001 through GAME-MODES-CTF-R008
+// CITY-ONLINE-R007.5 through CITY-ONLINE-R007.5
 
 export {
   startCTFMatch,

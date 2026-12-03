@@ -1,7 +1,3 @@
-// spec: GAME-AUTH-R006
-// <GAME-AUTH-R006-001>
-// <GAME-AUTH-R006-002>
-// <GAME-AUTH-R006-003>
 
 import type { AuthError, AuthErrorCode, PlayerId, IpAddress } from './types.js';
 

@@ -1,4 +1,4 @@
-// GAME-SERVER-CONFIG-R002 — Server config validation
+// CITY-ONLINE-R009.1 — Server config validation
 
 import { ConfigLoader, type ServerConfig } from './load.js';
 

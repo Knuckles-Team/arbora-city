@@ -1,5 +1,5 @@
-// GAME-ITEMS-MAPS-R001 — Define a map item with area and detail level
-// spec: GAME-ITEMS-MAPS-R001
+// CITY-CRAFT-R005.11 — Define a map item with area and detail level
+// spec: CITY-CRAFT-R005.11
 
 import { type MapDefinition } from '../types.js';
 

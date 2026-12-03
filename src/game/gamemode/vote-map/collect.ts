@@ -1,10 +1,10 @@
-// GAME-GAMEMODE-VOTE-MAP-R002 — Collect a player's vote for a map
+// CITY-ONLINE-R008.2 — Collect a player's vote for a map
 
 import { getVoteOptions } from './options';
 
 /**
  * Collect vote.
- * GAME-GAMEMODE-VOTE-MAP-R002
+ * CITY-ONLINE-R008.2
  */
 export function collectVote(_playerId: string, mapId: string): boolean {
   const options = getVoteOptions();

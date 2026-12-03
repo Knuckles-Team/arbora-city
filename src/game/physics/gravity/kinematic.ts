@@ -1,4 +1,4 @@
-// GAME-PHYSICS-GRAVITY-R004 — Move a kinematic body
+// CITY-AVATAR-R023 — Move a kinematic body
 
 import type { PhysicsBody, Vector3 } from '../../types/physics.js';
 

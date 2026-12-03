@@ -19,3 +19,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T013 [US3] CITY-TRAFFIC-R008.6 Implement and bind the test for Hot-path proof: citizens commute and avoid each other.
 - [ ] T014 [US1] CITY-TRAFFIC-R008 Prove the rollup through its child rows: Pedestrians walk a navmesh, avoid each other and keep schedules (rollup).
 - [ ] T015 [US1] CITY-TRAFFIC-R003.1 Implement and bind the test for Junction surfaces close against each arm's real end edge.
+- [ ] T016 [US4] CITY-TRAFFIC-R009 Implement and bind the test for Traffic generation is seeded and capped.
+- [ ] T017 [US4] CITY-TRAFFIC-R010 Implement and bind the test for Vehicles reroute around congestion.

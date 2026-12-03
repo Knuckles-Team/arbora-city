@@ -1,4 +1,4 @@
-// GAME-PHYSICS-GRAVITY-R003 — Apply linear drag to a physics body
+// CITY-AVATAR-R023 — Apply linear drag to a physics body
 
 import type { PhysicsBody } from '../../types/physics.js';
 

@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-IP-R002
+// spec: CITY-ONLINE-R004.1
 
 import type { IpRestriction } from '../../types/join.js';
 

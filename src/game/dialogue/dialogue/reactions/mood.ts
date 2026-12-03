@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-REACTIONS-R001
+// CITY-NPC-R005.2
 
 /** Mood levels for an NPC during dialogue. */
 export const MoodLevel = {

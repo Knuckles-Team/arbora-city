@@ -1,5 +1,5 @@
-// GAME-ITEMS-HEALTH-R004 — Show health on HUD
-// spec: GAME-ITEMS-HEALTH-R004
+// CITY-CRAFT-R005.7 — Show health on HUD
+// spec: CITY-CRAFT-R005.7
 
 export interface HealthHudDisplay {
   current: number;

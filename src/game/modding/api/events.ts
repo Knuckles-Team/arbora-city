@@ -1,5 +1,5 @@
-// spec: GAME-MODDING-API-R004
-// GAME-MODDING-API-R004 — Mod event system for inter-mod communication
+// spec: CITY-PACKAGE-R007.3
+// CITY-PACKAGE-R007.3 — Mod event system for inter-mod communication
 
 export interface ModEvent {
   id: string;
@@ -24,7 +24,6 @@ let eventCounter = 0;
 
 /**
  * Fires an event to all subscribed listeners.
- * <GAME-MODDING-API-R007>
  */
 export function emitEvent(sourceMod: string, type: string, data: unknown): ModEvent {
   eventCounter++;
@@ -58,7 +57,6 @@ export function emitEvent(sourceMod: string, type: string, data: unknown): ModEv
 /**
  * Subscribes to events of a given type (or types).
  * Returns an unsubscribe function.
- * <GAME-MODDING-API-R007>
  */
 export function subscribe(
   types: string | string[],
@@ -89,7 +87,6 @@ export function subscribe(
 
 /**
  * Returns all events that have been emitted (in-memory log).
- * <GAME-MODDING-API-R008>
  */
 export function getEventLog(): ModEvent[] {
   // In a full implementation, events would be stored in a buffer

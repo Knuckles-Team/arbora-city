@@ -1,4 +1,4 @@
-// GAME-SERVERLIST-SORT-R003 — Sort by rating
+// CITY-ONLINE-R004.3 — Sort by rating
 
 /** Sorts servers by rating */
 export class RatingSort {

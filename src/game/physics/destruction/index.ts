@@ -1,4 +1,4 @@
-// GAME-PHYSICS-DESTRUCTION-R001 — Physics destruction index module
+// CITY-COMBAT-R024.1 — Physics destruction index module
 
 export type { DestructibleDefinition, DestructibleObject } from './define.js';
 export { createDestructibleDefinition } from './define.js';

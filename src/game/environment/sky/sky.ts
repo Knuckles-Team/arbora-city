@@ -1,8 +1,8 @@
-// GAME-ENVIRONMENT-SKY-R001 — Skybox based on time
-// GAME-ENVIRONMENT-SKY-R002 — Sky colors based on time of day
-// GAME-ENVIRONMENT-SKY-R003 — Sun position based on time
-// GAME-ENVIRONMENT-SKY-R004 — Stars at night
-// GAME-ENVIRONMENT-SKY-R005 — Clouds in the sky
+// CITY-RENDER-R005.2 — Skybox based on time
+// CITY-RENDER-R005.2 — Sky colors based on time of day
+// CITY-RENDER-R005.2 — Sun position based on time
+// CITY-RENDER-R005.2 — Stars at night
+// CITY-RENDER-R004.2 — Clouds in the sky
 
 /** Sky rendering data. */
 export interface SkyData {

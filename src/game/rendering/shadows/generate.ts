@@ -1,5 +1,5 @@
-// GAME-RENDERING-SHADOWS-R001 — Shadow map generation
-// spec: GAME-RENDERING-SHADOWS-R001
+// CITY-RENDER-R006.1 — Shadow map generation
+// spec: CITY-RENDER-R006.1
 
 /** Shadow map resolution presets. */
 export const ShadowMapResolution = {

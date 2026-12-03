@@ -1,4 +1,4 @@
-// GAME-NPC-ROUTINES-R001
+// CITY-NPC-R013.1
 
 /**
  * Main NPC system index.
@@ -176,7 +176,7 @@ const npcRegistry = new Map<string, import('./base-types.js').NpcState>();
 
 /**
  * Register a new NPC in the registry.
- * GAME-NPC-ROUTINES-R001
+ * CITY-NPC-R013.1
  */
 export function registerNpc(npc: import('./base-types.js').NpcState): void {
   if (npcRegistry.has(npc.id)) {
@@ -187,7 +187,7 @@ export function registerNpc(npc: import('./base-types.js').NpcState): void {
 
 /**
  * Get an NPC by its ID.
- * GAME-NPC-ROUTINES-R001
+ * CITY-NPC-R013.1
  */
 export function getNpc(id: string): import('./base-types.js').NpcState | undefined {
   return npcRegistry.get(id);
@@ -195,7 +195,7 @@ export function getNpc(id: string): import('./base-types.js').NpcState | undefin
 
 /**
  * Update an NPC's position.
- * GAME-NPC-ROUTINES-R001
+ * CITY-NPC-R013.1
  */
 export function updateNpcPosition(id: string, pos: import('./base-types.js').TilePos): import('./base-types.js').NpcResult<void> {
   const npc = npcRegistry.get(id);
@@ -209,7 +209,7 @@ export function updateNpcPosition(id: string, pos: import('./base-types.js').Til
 
 /**
  * Get all registered NPCs.
- * GAME-NPC-ROUTINES-R001
+ * CITY-NPC-R013.1
  */
 export function getAllNpcs(): ReadonlyArray<import('./base-types.js').NpcState> {
   return Array.from(npcRegistry.values());
@@ -217,7 +217,7 @@ export function getAllNpcs(): ReadonlyArray<import('./base-types.js').NpcState> 
 
 /**
  * Remove an NPC from the registry.
- * GAME-NPC-ROUTINES-R001
+ * CITY-NPC-R013.1
  */
 export function removeNpc(id: string): boolean {
   return npcRegistry.delete(id);

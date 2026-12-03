@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-TREES-R008
+// CITY-NPC-R008.8
 // Execute actions when entering a dialogue node.
 
 import type { DialogueAction } from './define.js';

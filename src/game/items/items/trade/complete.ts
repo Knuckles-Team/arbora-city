@@ -1,5 +1,5 @@
-// GAME-ITEMS-TRADE-R003 — Complete a trade and update inventories
-// spec: GAME-ITEMS-TRADE-R003
+// CITY-CRAFT-R005.6 — Complete a trade and update inventories
+// spec: CITY-CRAFT-R005.6
 
 import { type InventoryItem } from '../types.js';
 import { type TradeSession } from './initiate.js';

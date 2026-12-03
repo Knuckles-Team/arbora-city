@@ -1,4 +1,4 @@
-// GAME-SETTINGS-AUDIO-R001 — Master volume setting
+// CITY-AUDIO-R001.1 — Master volume setting
 
 /** Internal master volume state. */
 interface MasterState {

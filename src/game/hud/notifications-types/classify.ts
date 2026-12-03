@@ -1,5 +1,5 @@
 // Classify a notification as info/warning/error
-// GAME-HUD-NOTIFICATION-TYPES-R001
+// CITY-HUD-R016
 
 import { type NotificationType, type Notification } from '../types';
 

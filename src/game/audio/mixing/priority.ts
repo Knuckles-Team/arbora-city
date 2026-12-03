@@ -1,4 +1,4 @@
-// GAME-AUDIO-MIXING-R004 — Channel prioritization
+// CITY-AUDIO-R009 — Channel prioritization
 
 /** Priority levels for audio channels. */
 export const ChannelPriority = {

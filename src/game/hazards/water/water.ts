@@ -1,9 +1,9 @@
-// GAME-HAZARDS-WATER-R001 — Water zone definition with depth and type
-// GAME-HAZARDS-WATER-R002 — Track player drowning state in water
-// GAME-HAZARDS-WATER-R003 — Apply damage when player is drowning
-// GAME-HAZARDS-WATER-R004 — Track swimming exhaustion
-// GAME-HAZARDS-WATER-R005 — Detect when a player enters a water zone
-// GAME-HAZARDS-WATER-R006 — Water surface rendering
+// CITY-WATER-R008.1 — Water zone definition with depth and type
+// CITY-WATER-R008.3 — Track player drowning state in water
+// CITY-WATER-R008.3 — Apply damage when player is drowning
+// CITY-WATER-R008.3 — Track swimming exhaustion
+// CITY-WATER-R008.1 — Detect when a player enters a water zone
+// CITY-WATER-R008.1 — Water surface rendering
 
 /** Water zone type. */
 export const WaterZoneType = {

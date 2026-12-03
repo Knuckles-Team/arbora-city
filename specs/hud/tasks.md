@@ -1,30 +1,45 @@
-# CITY-HUD — Tasks
+# CITY-HUD — Implementation tasks
 
-Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
+Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
 
-Each task is one atomic change. A task is a function or a test file. A task must compile.
+Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run producer first: a row's tasks follow the tasks of every row in its `Depends:` clause.
 
-| # | Task | Depends on | Spec row |
-|---|---|---|---|
-| T001 | Add prose formatting functions in `src/engine/core/ui.ts`: `provenanceLabel()`, `stateLabel()`, `budgetLabel()`, `modeLabel()` | — | FR-001, FR-006 |
-| T002 | Add `tests/engine/hud/prose.test.ts` verifying all formatting functions produce operator-facing prose, never raw enums | T001 | FR-001, FR-006 |
-| T003 | Add DOM fragment creation for the mode badge in `ui.ts` with `role="status"` and `aria-live="polite"` | T001 | FR-006, FR-008 |
-| T004 | Add DOM fragment creation for the stat bar in `ui.ts` with sections for mode, connectors, speed, time, quality | T003 | FR-003 |
-| T005 | Add `tests/engine/hud/statbar.test.ts` verifying all five sections render | T004 | FR-003 |
-| T006 | Add DOM fragment creation for the mode badge in `ui.ts` with proper ARIA attributes | T003 | FR-006 |
-| T007 | Add DOM fragment creation for the feed panel in `ui.ts` with `role="log"` and `aria-live="polite"` and the simulated badge | T004 | FR-002 |
-| T008 | Add `tests/engine/hud/feed.test.ts` verifying bounded ring and simulated badge | T007 | FR-002 |
-| T009 | Add DOM fragment creation for the inspector panel in `ui.ts` with sections for character and building data | T007 | FR-001 |
-| T010 | Add `tests/engine/hud/inspector.test.ts` verifying character inspector, building inspector and removed entity | T009 | FR-001 |
-| T011 | Add DOM fragment creation for the legend overlay panel in `ui.ts` derived from the encoding table | T004 | FR-005 |
-| T012 | Add `tests/engine/hud/legend.test.ts` verifying legend rows match encoding table | T011 | FR-005 |
-| T013 | Add DOM fragment creation for the caption panel in `ui.ts` with `aria-live="polite"` and at most 3 simultaneous captions | T004 | FR-007 |
-| T014 | Add `tests/engine/hud/captions.test.ts` verifying key lookup, directional info and muted mode | T013 | FR-007 |
-| T015 | Add DOM fragment creation for the tour overlay in `ui.ts` with step navigation and skip button | T004 | FR-004 |
-| T016 | Add `tests/engine/hud/tour.test.ts` verifying first-visit, skip, re-open and session storage | T015 | FR-004 |
-| T017 | Wire all HUD panels to their data sources in `ui.ts`: selected changes → inspector, event bus → feed, mode → badge, cues → captions | T001, T003, T007, T009, T013, T015 | All |
-| T018 | Add `tests/engine/hud/wiring.test.ts` verifying data flows to panels | T017 | All |
-| T019 | Add ARIA roles and labels to all HUD panels: inspector, feed, stat bar, legend, tour, captions | T003, T007, T009, T011, T013, T015 | FR-008 |
-| T020 | Add `tests/engine/hud/accessibility.test.ts` verifying every panel has a role and a name | T019 | FR-008 |
-| T021 | Add `e2e/hud.browser.ts` Playwright suite testing the full HUD integration | T017 | All |
-| T022 | Add `specs/hud/test-spec.md` covering all HUD rows | T017 | All |
+- [ ] T001 [US1] CITY-HUD-R001 Implement and bind the test for Selection inspector panel.
+- [ ] T002 [US2] CITY-HUD-R002 Implement and bind the test for Activity feed panel.
+- [ ] T003 [US3] CITY-HUD-R006 Implement and bind the test for Mode badge.
+- [ ] T004 [US3] CITY-HUD-R003 Implement and bind the test for Stat bar panel.
+- [ ] T005 [US4] CITY-HUD-R005 Implement and bind the test for Encoding legend panel.
+- [ ] T006 [US6] CITY-HUD-R004 Implement and bind the test for First-visit tour overlay.
+- [ ] T007 [US5] CITY-HUD-R007 Implement and bind the test for Caption panel.
+- [ ] T008 [US8] CITY-HUD-R032 Implement and bind the test for The game fills the viewport and every panel overlays it.
+- [ ] T009 [US7] CITY-HUD-R008 Implement and bind the test for The compass strip shows heading and cardinal marks.
+- [ ] T010 [US7] CITY-HUD-R017 Implement and bind the test for The objective tracker shows text, progress and completion.
+- [ ] T011 [US7] CITY-HUD-R009 Implement and bind the test for The compass marks the active objective by bearing.
+- [ ] T012 [US7] CITY-HUD-R010 Implement and bind the test for The reticle shows aim state and hit feedback on foot.
+- [ ] T013 [US7] CITY-HUD-R011 Implement and bind the test for An interaction prompt names the target and its key.
+- [ ] T014 [US7] CITY-HUD-R012 Implement and bind the test for Vitals bars show health and stamina.
+- [ ] T015 [US7] CITY-HUD-R013 Implement and bind the test for Damage feedback flashes the screen edge and points at the source.
+- [ ] T016 [US7] CITY-HUD-R014 Implement and bind the test for The combat event feed lists recent kills.
+- [ ] T017 [US7] CITY-HUD-R015.1 Implement and bind the test for The minimap renders a top-down tile around the player.
+- [ ] T018 [US7] CITY-HUD-R015.2 Implement and bind the test for Entity icons show the player, citizens and vehicles with a filter.
+- [ ] T019 [US7] CITY-HUD-R015.3 Implement and bind the test for Waypoints are placed, tracked and removed on the minimap.
+- [ ] T020 [US7] CITY-HUD-R015.4 Implement and bind the test for The minimap rotates with the heading or stays north-up.
+- [ ] T021 [US7] CITY-HUD-R015.5 Implement and bind the test for Wiring: the render loop drives the minimap.
+- [ ] T022 [US7] CITY-HUD-R015.6 Implement and bind the test for Hot-path proof: the minimap follows the world.
+- [ ] T023 [US7] CITY-HUD-R015 Prove the rollup through its child rows: The minimap shows the surroundings, entities and waypoints (rollup).
+- [ ] T024 [US7] CITY-HUD-R016 Implement and bind the test for Notifications are typed, queued and timed.
+- [ ] T025 [US7] CITY-HUD-R018 Implement and bind the test for Wanted stars show the crime level.
+- [ ] T026 [US7] CITY-HUD-R019 Implement and bind the test for The ping indicator shows network quality.
+- [ ] T027 [US7] CITY-HUD-R020 Implement and bind the test for The scoreboard overlay lists players and teams.
+- [ ] T028 [US7] CITY-HUD-R021 Implement and bind the test for The chat panel shows messages by source.
+- [ ] T029 [US7] CITY-HUD-R022 Implement and bind the test for Chat input, channels, history and filtering.
+- [ ] T030 [US8] CITY-HUD-R033 Implement and bind the test for The overlay stack is an explicit machine.
+- [ ] T031 [US8] CITY-HUD-R023 Implement and bind the test for The settings overlay saves, restores and previews.
+- [ ] T032 [US8] CITY-HUD-R024 Implement and bind the test for Video settings set quality, render scale, distance and effects.
+- [ ] T033 [US8] CITY-HUD-R025 Implement and bind the test for Audio settings drive the buses and the mute toggle.
+- [ ] T034 [US8] CITY-HUD-R026 Implement and bind the test for Input settings tune sensitivity, dead zones and bindings.
+- [ ] T035 [US8] CITY-HUD-R027 Implement and bind the test for The main menu overlays a live view of the world.
+- [ ] T036 [US8] CITY-HUD-R028 Implement and bind the test for The pause overlay freezes the view without hiding it.
+- [ ] T037 [US8] CITY-HUD-R029 Implement and bind the test for The loading overlay streams in over the world.
+- [ ] T038 [US8] CITY-HUD-R030 Implement and bind the test for The incapacitated overlay offers respawn, load or quit.
+- [ ] T039 [US8] CITY-HUD-R031 Implement and bind the test for The results overlay shows the outcome of a match or mission.

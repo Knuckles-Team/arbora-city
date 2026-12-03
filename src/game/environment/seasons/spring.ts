@@ -1,4 +1,4 @@
-// <GAME-ENVIRONMENT-SEASONS-R001>
+// <CITY-PLANET-R013.1>
 // Spring season configuration
 
 import { type SeasonConfig, type SeasonType } from '../types.js';

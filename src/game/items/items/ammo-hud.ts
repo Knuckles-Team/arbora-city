@@ -1,5 +1,5 @@
-// GAME-ITEMS-AMMO-R005 — Show ammo on HUD
-// spec: GAME-ITEMS-AMMO-R005
+// CITY-CRAFT-R005.8 — Show ammo on HUD
+// spec: CITY-CRAFT-R005.8
 
 import { type InventoryItem } from './types.js';
 import { getAmmoCount } from './ammo-count.js';

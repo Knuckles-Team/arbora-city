@@ -1,15 +1,15 @@
-// GAME-NPC-DIALOGUE-AMBIENT-R004
+// CITY-NPC-R009.1
 
 /**
  * Randomly select ambient dialogue.
- * GAME-NPC-DIALOGUE-AMBIENT-R004
+ * CITY-NPC-R009.1
  */
 
 import type { DialogueLine } from '../../base-types.js';
 
 /**
  * Randomly select ambient dialogue from a pool.
- * GAME-NPC-DIALOGUE-AMBIENT-R004
+ * CITY-NPC-R009.1
  */
 export function randomDialogueSelect(
   lines: DialogueLine[]
@@ -20,7 +20,7 @@ export function randomDialogueSelect(
 
 /**
  * Alias for compatibility.
- * GAME-NPC-DIALOGUE-AMBIENT-R004
+ * CITY-NPC-R009.1
  */
 export function getRandomDialogue(
   lines: DialogueLine[]
@@ -30,7 +30,7 @@ export function getRandomDialogue(
 
 /**
  * Randomly select without replacement (until pool is exhausted).
- * GAME-NPC-DIALOGUE-AMBIENT-R004
+ * CITY-NPC-R009.1
  */
 export function randomDialogueNoRepeat(
   lines: DialogueLine[],

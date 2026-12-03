@@ -1,4 +1,4 @@
-// GAME-MODES-BATTLE-ROYALE-R006 — Eliminate players who die
+// CITY-ONLINE-R007.7 — Eliminate players who die
 
 import { type WorldPosition } from '../../types/mode';
 
@@ -27,7 +27,7 @@ export function registerPlayer(playerId: string): void {
 
 /**
  * Eliminate a player who dies.
- * GAME-MODES-BATTLE-ROYALE-R006
+ * CITY-ONLINE-R007.7
  */
 export function eliminatePlayer(playerId: string, position: WorldPosition): boolean {
   const record = playerRecords.get(playerId);

@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-DEBRIS-R004 — Player interaction with debris
+// CITY-RENDER-R005.6 — Player interaction with debris
 
 import { type DebrisInstance, type DebrisType } from '../types';
 import type { Position3 } from '../types';

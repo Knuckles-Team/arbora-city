@@ -1,4 +1,4 @@
-// GAME-AI-SPEECH-RECOGNITION-R002
+// CITY-CONTROL-R005.1
 // Recognition core: Process speech input and extract commands
 
 import type { SpeechIntent, RecognitionResult, SpeechStatus } from './types.js';

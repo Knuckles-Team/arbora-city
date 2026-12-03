@@ -1,5 +1,5 @@
-// GAME-ECONOMY-BLACKMARKET-R004 — Mark up prices at black market shops
-// spec: GAME-ECONOMY-BLACKMARKET-R004
+// CITY-WORLD-R120.11 — Mark up prices at black market shops
+// spec: CITY-WORLD-R120.11
 
 import { type BlackMarketShop, type BlackMarketItem } from './define.js';
 

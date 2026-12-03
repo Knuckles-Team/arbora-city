@@ -1,8 +1,8 @@
-// GAME-NPC-ESCORT-R003
+// CITY-NPC-R010.8
 
 /**
  * Pathfinding for escort routes.
- * GAME-NPC-ESCORT-R003
+ * CITY-NPC-R010.8
  */
 
 import type { TilePos } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface EscortPath {
 
 /**
  * Pathfind an escort route for the NPC.
- * GAME-NPC-ESCORT-R003
+ * CITY-NPC-R010.8
  */
 export function findEscortPath(
   start: TilePos,
@@ -52,7 +52,7 @@ export function findEscortPath(
 
 /**
  * Generate a path that follows a leader with offset.
- * GAME-NPC-ESCORT-R003
+ * CITY-NPC-R010.8
  */
 export function generateEscortFollowPath(
   _leaderPos: TilePos,

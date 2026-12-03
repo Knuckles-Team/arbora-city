@@ -1,8 +1,8 @@
-// spec: GAME-VEHICLE-DAMAGE-R001
-// spec: GAME-VEHICLE-DAMAGE-R002
-// spec: GAME-VEHICLE-DAMAGE-R003
-// spec: GAME-VEHICLE-DAMAGE-R004
-// spec: GAME-VEHICLE-DAMAGE-R005
+// spec: CITY-DRIVING-R003.5
+// spec: CITY-DRIVING-R003.7
+// spec: CITY-DRIVING-R003.2
+// spec: CITY-DRIVING-R003.7
+// spec: CITY-DRIVING-R003.7
 // Vehicle damage system — apply, visualize, affect handling, smoke, destroy.
 
 import type {

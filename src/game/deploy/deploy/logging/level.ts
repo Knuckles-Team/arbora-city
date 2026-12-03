@@ -1,4 +1,4 @@
-// GAME-DEPLOY-LOGGING-R002 — Log level management
+// CITY-PACKAGE-R006.4 — Log level management
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 

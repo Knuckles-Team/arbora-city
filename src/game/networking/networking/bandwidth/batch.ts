@@ -1,4 +1,4 @@
-// GAME-NETWORKING-BANDWIDTH-R007 — Message batching
+// CITY-ONLINE-R002.3 — Message batching
 // Batch small messages into a single packet to reduce overhead.
 
 /** A batch entry representing one message within a batch. */

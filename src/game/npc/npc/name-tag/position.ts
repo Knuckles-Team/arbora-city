@@ -1,8 +1,8 @@
-// GAME-NPC-NAME-TAG-R004
+// CITY-NPC-R017.4
 
 /**
  * Track NPC position for name tag placement.
- * GAME-NPC-NAME-TAG-R004
+ * CITY-NPC-R017.4
  */
 
 import type { NpcId, Vec3 } from '../base-types.js';
@@ -12,7 +12,7 @@ const positionCache = new Map<NpcId, Vec3>();
 
 /**
  * Track the NPC position for name tag placement.
- * GAME-NPC-NAME-TAG-R004
+ * CITY-NPC-R017.4
  */
 export function trackPosition(npcId: NpcId, position: Vec3): void {
   positionCache.set(npcId, { ...position });
@@ -29,7 +29,7 @@ export function removeTracking(npcId: NpcId): boolean {
 
 /**
  * Update name tag position based on NPC position.
- * GAME-NPC-NAME-TAG-R004
+ * CITY-NPC-R017.4
  */
 export function syncPositionToNameTag(npcId: NpcId, name: string): void {
   const pos = positionCache.get(npcId);

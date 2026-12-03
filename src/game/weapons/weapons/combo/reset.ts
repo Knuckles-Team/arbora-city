@@ -1,4 +1,4 @@
-// GAME-WEAPONS-COMBO-R004
+// CITY-COMBAT-R022.4
 
 import { checkComboTimeout } from './start.js';
 

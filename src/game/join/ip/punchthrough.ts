@@ -1,4 +1,3 @@
-// spec: GAME-JOIN-IP-R004
 
 /**
  * NAT punch-through simulation.

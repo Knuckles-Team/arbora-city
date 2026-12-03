@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-REACTIONS-R007
+// CITY-NPC-R005.2
 
 import { MoodLevel } from './mood.js';
 import { getMoodState, getAllMoods } from './mood.js';

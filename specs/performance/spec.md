@@ -39,10 +39,21 @@ A maintainer opens the HUD to see draw calls, triangles and heap.
 
 1. **Given** `?hud=perf`, **When** the city runs, **Then** the HUD shows the sample `getPerf()` returns.
 
+### User Story 4 - A maintainer reads a telemetry report (Priority: P3)
+
+A maintainer asks for the report of a play session and reads frame, memory, latency and activity figures.
+
+**Acceptance Scenarios**:
+
+1. **Given** a 20 s demo run with 10 scripted actions, **When** the maintainer exports the report, **Then** it holds 10 activity events and a frame p50 within 1 ms of the HUD.
+2. **Given** a host with no telemetry sink, **When** the session ends, **Then** nothing leaves the device.
+
 ### Edge Cases
 
 - A slow device steps down one tier at most every 10 s.
 - A leaked geometry raises `perf.leak`.
+- A source that is missing reports `null` and never 0.
+- A report over 256 KiB drops the oldest activity buckets and sets `truncated`.
 
 ## Requirements
 
@@ -54,6 +65,7 @@ A maintainer opens the HUD to see draw calls, triangles and heap.
 - **FR-006**: Debug tooling breaks down passes, captures frames and proves churn leaks nothing. Rows: `CITY-PERF-R011.1`, `CITY-PERF-R011.2`, `CITY-PERF-R011.3`, `CITY-PERF-R011.4`, `CITY-PERF-R011.5`.
 - **FR-007**: The city is an 8 km island of seeded terrain, streamed through a worker queue with far impostors. Rows: `CITY-PERF-R012.1`, `CITY-PERF-R012.2`, `CITY-PERF-R012.3`, `CITY-PERF-R012.4`, `CITY-PERF-R012.5`, `CITY-PERF-R012.6`.
 - **FR-008**: The Debug section shows tick rate, worker lag, the event tail and the selected entity's mapping. Rows: `CITY-PERF-R011.6`, `CITY-PERF-R011.7`.
+- **FR-009**: Telemetry samples frame, memory, latency and activity, and exports one local report; sending needs a host sink and the player's consent. Rows: `CITY-PERF-R013.1`, `CITY-PERF-R013.2`, `CITY-PERF-R013.3`, `CITY-PERF-R013.4`, `CITY-PERF-R013.5`, `CITY-PERF-R013.6`.
 
 ## Success Criteria
 
@@ -62,10 +74,12 @@ A maintainer opens the HUD to see draw calls, triangles and heap.
 - **SC-003**: p50 frame time at or under 8.3 ms on the GPU runner. Rows: `CITY-PERF-R008`.
 - **SC-004**: Every pass p50 within 110% of its budget on the GPU runner. Rows: `CITY-PERF-R010.6`.
 - **SC-005**: Scene churn returns geometry and texture counts to baseline. Rows: `CITY-PERF-R011.3`.
+- **SC-006**: A 20 s run reports 10 activity events and a frame p50 within 1 ms of the HUD value. Rows: `CITY-PERF-R013.6`.
 
 ## Assumptions
 
 - A GPU runner with integrated graphics exists for the frame-time check; software WebGL checks counts only.
+- Telemetry is opt-in for sending; the engine opens no connection of its own.
 
 ## Why a new spec
 
@@ -75,3 +89,4 @@ Overstory's `OVERSTORY-CITY-R028`, `R065` and `R115` set 60 frames per second an
 
 Owned: batching, instancing, chunks, LOD, worker generation, lighting tiers, HUD, budgets and leaks. Not owned: asset triangle budgets (`CITY-KIT-R004`).
 
+Also owned: the telemetry sampler, the activity log and the local report. Not owned: the host sink and any analysis service.

@@ -1,4 +1,4 @@
-// GAME-ECONOMY-SHOPS-R001
+// CITY-WORLD-R120.6
 // Shop item definition
 
 export interface ShopItem {

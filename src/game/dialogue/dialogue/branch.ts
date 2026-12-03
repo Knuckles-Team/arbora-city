@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-TREES-R004
+// CITY-NPC-R008.4
 // Follow a dialogue branch to the next node based on the player's choice.
 
 import type { DialogueInstance } from './start.js';

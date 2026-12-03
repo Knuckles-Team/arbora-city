@@ -1,4 +1,4 @@
-// GAME-RENDERING-AA-R002 — AA application
+// CITY-RENDER-R007.8 — AA application
 // Apply the selected anti-aliasing to the rendered image.
 
 import { getAAType, AAType } from './type.js';

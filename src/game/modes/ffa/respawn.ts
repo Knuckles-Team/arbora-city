@@ -1,11 +1,11 @@
-// GAME-MODES-FFA-R006 — Respawn a player after a delay
+// CITY-ONLINE-R007.4 — Respawn a player after a delay
 
 import { getFFAMatchState, type WorldPosition } from './start';
 import { spawnPlayer } from './spawn';
 
 /**
  * Respawn an eliminated player after the delay has elapsed.
- * GAME-MODES-FFA-R006
+ * CITY-ONLINE-R007.4
  */
 export function respawnPlayer(playerId: string): WorldPosition | null {
   const state = getFFAMatchState();

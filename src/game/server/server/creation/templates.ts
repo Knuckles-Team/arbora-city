@@ -1,7 +1,7 @@
-// GAME-SERVER-CREATION-R002 — Server templates
-// GAME-SERVER-CREATION-R003 — Template configuration
-// GAME-SERVER-CREATION-R008 — Custom template creation
-// GAME-SERVER-CREATION-R010 — Template deletion
+// CITY-ONLINE-R009.1 — Server templates
+// CITY-ONLINE-R009.1 — Template configuration
+// CITY-ONLINE-R009.1 — Custom template creation
+// CITY-ONLINE-R009.1 — Template deletion
 
 export interface GameTemplate {
   /** Unique template identifier */

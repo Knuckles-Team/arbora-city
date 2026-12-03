@@ -1,4 +1,4 @@
-// GAME-PHYSICS-RAGDOLL-R004 — Stabilize a ragdoll after impact
+// CITY-AVATAR-R024 — Stabilize a ragdoll after impact
 
 import type { PhysicsBody } from '../../types/physics.js';
 

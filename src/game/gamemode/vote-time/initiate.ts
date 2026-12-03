@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-VOTE-TIME-R001 — Initiate a vote to extend time limit
+// CITY-ONLINE-R008.2 — Initiate a vote to extend time limit
 
 export interface VoteTimeState {
   active: boolean;
@@ -20,7 +20,7 @@ let state: VoteTimeState | null = null;
 
 /**
  * Initiate time vote.
- * GAME-GAMEMODE-VOTE-TIME-R001
+ * CITY-ONLINE-R008.2
  */
 export function initiateTimeVote(playerId: string, playerCount: number): VoteTimeState {
   state = {

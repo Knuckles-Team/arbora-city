@@ -1,4 +1,4 @@
-// GAME-SERVER-BROWSING-R001 — Server browser listing
+// CITY-ONLINE-R004.3 — Server browser listing
 
 export interface ServerInfo {
   /** Unique server identifier */

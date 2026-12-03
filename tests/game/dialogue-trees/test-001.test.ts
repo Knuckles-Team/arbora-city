@@ -1,10 +1,10 @@
-// GAME-DIALOGUE-TREES-R001 — Test: Define tree
+// CITY-NPC-R008.1 — Test: Define tree
 // T-1001: Dialogue tree created
 
 import { describe, it, expect } from 'vitest';
 import { createDialogueTree, addDialogueNode, getDialogueNode } from '../../../src/game/dialogue/dialogue/define.js';
 
-describe('GAME-DIALOGUE-TREES-R001 — Define tree', () => {
+describe('CITY-NPC-R008.1 — Define tree', () => {
   it('should create a dialogue tree with id, name, and root node', () => {
     const tree = createDialogueTree('tree-1', 'Test Tree', 'node-1');
     expect(tree.id).toBe('tree-1');

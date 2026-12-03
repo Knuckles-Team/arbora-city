@@ -1,4 +1,4 @@
-// spec: GAME-AI-MISSION-PLAY-R001
+// spec: CITY-NPC-R010.11
 // Mission types: Define mission-related interfaces and enums
 
 export type MissionStatus = 'available' | 'active' | 'completed' | 'failed' | 'abandoned';

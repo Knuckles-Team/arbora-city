@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { TimeDisplay, ClockFormat } from '../../../src/game/environment/time-display/time-display';
 
-describe('GAME-ENVIRONMENT-TIME-DISPLAY-R001 — Clock display', () => {
+describe('CITY-RUNTIME-R005.5 — Clock display', () => {
   it('should display time', () => {
     const display = new TimeDisplay();
     const time = display.displayTime(14, 30);
@@ -15,7 +15,7 @@ describe('GAME-ENVIRONMENT-TIME-DISPLAY-R001 — Clock display', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-TIME-DISPLAY-R002 — Clock format', () => {
+describe('CITY-RUNTIME-R005.5 — Clock format', () => {
   it('should display 12-hour format', () => {
     const display = new TimeDisplay();
     display.setFormat(ClockFormat.Hour12);
@@ -29,7 +29,7 @@ describe('GAME-ENVIRONMENT-TIME-DISPLAY-R002 — Clock format', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-TIME-DISPLAY-R003 — Clock placement', () => {
+describe('CITY-RUNTIME-R005.5 — Clock placement', () => {
   it('should place clock on minimap', () => {
     const display = new TimeDisplay();
     display.setMinimapPosition();

@@ -1,6 +1,6 @@
-// GAME-ENVIRONMENT-SHADOWS-R001 — Shadow casting from an object
-// GAME-ENVIRONMENT-SHADOWS-R002 — Shadow softness setting
-// GAME-ENVIRONMENT-SHADOWS-R003 — Shadow render distance setting
+// CITY-RENDER-R006.2 — Shadow casting from an object
+// CITY-RENDER-R006.3 — Shadow softness setting
+// CITY-RENDER-R006.3 — Shadow render distance setting
 
 /** Shadow type. */
 export const ShadowType = {

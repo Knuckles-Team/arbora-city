@@ -1,5 +1,5 @@
 // GAME-MODES-ARENA — Arena game mode public API
-// GAME-MODES-ARENA-R001 through GAME-MODES-ARENA-R006
+// CITY-ONLINE-R007.4 through CITY-ONLINE-R007.4
 
 export {
   loadArena,

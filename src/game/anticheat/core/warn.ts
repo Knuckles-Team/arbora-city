@@ -1,4 +1,4 @@
-// spec: GAME-ANTICHEAT-CORE-R005
+// spec: CITY-ONLINE-R006.4
 // Warning — issues a warning for detected suspicious behavior.
 
 import type { Warning, WarningResult } from './types.js';

@@ -1,5 +1,5 @@
-// GAME-ECONOMY-BLACKMARKET-R006 — Hide black market shop locations on minimap
-// spec: GAME-ECONOMY-BLACKMARKET-R006
+// CITY-WORLD-R120.10 — Hide black market shop locations on minimap
+// spec: CITY-WORLD-R120.10
 
 import { type BlackMarketShop, getShop } from './define.js';
 

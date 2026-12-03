@@ -1,4 +1,4 @@
-// GAME-TUTORIAL-CORE-R001 — Start the tutorial on first session or via menu
+// CITY-PROGRESSION-R006.1 — Start the tutorial on first session or via menu
 
 export interface TutorialStep {
   id: string;
@@ -35,7 +35,7 @@ let state: TutorialState = {
 
 /**
  * Start the tutorial.
- * GAME-TUTORIAL-CORE-R001
+ * CITY-PROGRESSION-R006.1
  */
 export function startTutorial(): TutorialState {
   state = {

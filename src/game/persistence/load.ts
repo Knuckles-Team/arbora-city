@@ -1,4 +1,4 @@
-// spec: GAME-PERSISTENCE-R002
+// spec: CITY-RUNTIME-R004.1
 import type { LoadResult, PlayerState } from '../persistence/types.js';
 
 /**

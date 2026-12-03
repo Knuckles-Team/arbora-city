@@ -1,4 +1,3 @@
-// GAME-SERVER-CREATION-R001 — Server creation wizard flow
 
 export interface WizardStep {
   /** Step identifier */

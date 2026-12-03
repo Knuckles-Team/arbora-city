@@ -5,7 +5,7 @@ import {
   ReflectionQuality,
 } from '../../../src/game/environment/reflections/reflections';
 
-describe('GAME-ENVIRONMENT-REFLECTIONS-R001 — Reflection type', () => {
+describe('CITY-RENDER-R005.4 — Reflection type', () => {
   it('should set reflection type', () => {
     const manager = new ReflectionManager();
     manager.setType(ReflectionType.Cubemap);
@@ -18,7 +18,7 @@ describe('GAME-ENVIRONMENT-REFLECTIONS-R001 — Reflection type', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-REFLECTIONS-R002 — Reflection quality', () => {
+describe('CITY-RENDER-R005.4 — Reflection quality', () => {
   it('should set reflection quality', () => {
     const manager = new ReflectionManager();
     manager.setQuality(ReflectionQuality.High);
@@ -35,7 +35,7 @@ describe('GAME-ENVIRONMENT-REFLECTIONS-R002 — Reflection quality', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-REFLECTIONS-R003 — Cube map generation', () => {
+describe('CITY-RENDER-R005.4 — Cube map generation', () => {
   it('should generate a cube map', () => {
     const manager = new ReflectionManager();
     const cubemap = manager.generateCubeMap();

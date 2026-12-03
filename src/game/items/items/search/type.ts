@@ -1,5 +1,5 @@
-// GAME-ITEMS-SEARCH-R002 — Search items by type/category
-// spec: GAME-ITEMS-SEARCH-R002
+// CITY-CRAFT-R005.1 — Search items by type/category
+// spec: CITY-CRAFT-R005.1
 
 import { type InventoryItem, type ItemDefinition, type ItemCategory } from '../types.js';
 

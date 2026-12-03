@@ -1,4 +1,3 @@
-// spec: GAME-MCP-MULTIPLEXER
 // MCP multiplexer public API — tool routing, composition, and parallel execution.
 
 export type {

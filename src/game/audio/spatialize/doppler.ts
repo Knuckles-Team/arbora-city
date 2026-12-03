@@ -1,4 +1,4 @@
-// GAME-AUDIO-SPATIALIZE-R003 — Doppler frequency shift for moving sources
+// CITY-AUDIO-R013 — Doppler frequency shift for moving sources
 
 import { type AudioPosition } from '../types.js';
 

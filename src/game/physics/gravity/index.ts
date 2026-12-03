@@ -1,4 +1,4 @@
-// GAME-PHYSICS-GRAVITY-R001 — Physics gravity index module
+// CITY-AVATAR-R023 — Physics gravity index module
 
 export type { PhysicsBody, Vector3 } from '../../types/physics.js';
 

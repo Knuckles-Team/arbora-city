@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CORE-R004 — Trigger animation event at a specific frame
+// CITY-AVATAR-R014.2 — Trigger animation event at a specific frame
 
 import { getAnimationState } from './state.js';
 

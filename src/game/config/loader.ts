@@ -1,5 +1,5 @@
-// GAME-PLATFORM-R004 — Configuration file loading
-// GAME-PLATFORM-R004.1 — Config defaults used on failure
+// CITY-RUNTIME-R006 — Configuration file loading
+// CITY-RUNTIME-R006 — Config defaults used on failure
 
 import { DEFAULT_CONFIG } from './defaults.js';
 import type { EngineConfig } from '../types/index.js';

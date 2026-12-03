@@ -1,4 +1,4 @@
-// GAME-TUTORIAL-CORE-R008 — Trigger tutorial steps based on player actions
+// CITY-PROGRESSION-R006.2 — Trigger tutorial steps based on player actions
 
 import { getTutorialState } from './start';
 
@@ -18,7 +18,7 @@ export function registerTrigger(action: string, stepId: string): void {
 
 /**
  * Trigger tutorial by action.
- * GAME-TUTORIAL-CORE-R008
+ * CITY-PROGRESSION-R006.2
  */
 export function triggerByAction(action: string): boolean {
   const state = getTutorialState();

@@ -1,4 +1,4 @@
-// GAME-PLATFORM-R002.1 — Simulation worker loop running at 10 Hz
+// CITY-RUNTIME-R001.2 — Simulation worker loop running at 10 Hz
 // Uses typed arrays for all numeric data sent across the message port
 
 interface InitData {
@@ -41,7 +41,7 @@ function runTick(): void {
   state.tick++;
 
   // Build the message to send to the main thread
-  // Using typed arrays as specified in GAME-PLATFORM-R002.1
+  // Using typed arrays as specified in CITY-RUNTIME-R001.2
   const tileMap = new Uint8Array(512 * 512); // All zero — terrain would be populated here
 
   const msg = {

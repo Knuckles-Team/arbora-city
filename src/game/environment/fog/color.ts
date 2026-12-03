@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-FOG-R004 — Fog color setting
+// CITY-RENDER-R005.3 — Fog color setting
 
 import { type Color3 } from '../types';
 import { getFogTypeController } from './type';

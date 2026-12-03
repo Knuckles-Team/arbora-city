@@ -1,4 +1,4 @@
-// GAME-CRAFTING-ENGINE-R004
+// CITY-CRAFT-R004.4
 // Cancel an in-progress craft.
 
 import { type CraftSession } from '../types.js';
@@ -17,7 +17,7 @@ export function registerSession(session: CraftSession): void {
 
 /**
  * Cancel a craft session.
- * Implements GAME-CRAFTING-ENGINE-R004.
+ * Implements CITY-CRAFT-R004.4.
  * @param recipeId - The recipe being crafted.
  * @param playerId - The player who initiated the craft.
  * @returns true if the craft was cancelled.

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { SkyManager } from '../../../src/game/environment/sky/sky';
 
-describe('GAME-ENVIRONMENT-SKY-R001 — Skybox', () => {
+describe('CITY-RENDER-R005.2 — Skybox', () => {
   it('should set skybox based on time', () => {
     const manager = new SkyManager();
     const data = manager.setSkybox(0.5);
@@ -16,7 +16,7 @@ describe('GAME-ENVIRONMENT-SKY-R001 — Skybox', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-SKY-R002 — Sky colors', () => {
+describe('CITY-RENDER-R005.2 — Sky colors', () => {
   it('should return sky colors', () => {
     const manager = new SkyManager();
     const colors = manager.getSkyColors(0.5);
@@ -33,7 +33,7 @@ describe('GAME-ENVIRONMENT-SKY-R002 — Sky colors', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-SKY-R003 — Sun position', () => {
+describe('CITY-RENDER-R005.2 — Sun position', () => {
   it('should position sun during day', () => {
     const manager = new SkyManager();
     const data = manager.setSkybox(0.5);
@@ -42,7 +42,7 @@ describe('GAME-ENVIRONMENT-SKY-R003 — Sun position', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-SKY-R004 — Stars', () => {
+describe('CITY-RENDER-R005.2 — Stars', () => {
   it('should render stars at night', () => {
     const manager = new SkyManager();
     const stars = manager.getStarData(0);
@@ -56,7 +56,7 @@ describe('GAME-ENVIRONMENT-SKY-R004 — Stars', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-SKY-R005 — Clouds', () => {
+describe('CITY-RENDER-R004.2 — Clouds', () => {
   it('should render clouds', () => {
     const manager = new SkyManager();
     const clouds = manager.getCloudData(0.5);

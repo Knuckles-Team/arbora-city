@@ -1,9 +1,9 @@
-// GAME-DEPLOY-BACKUP-R001 — Schedule a backup
-// GAME-DEPLOY-BACKUP-R002 — Execute a backup
-// GAME-DEPLOY-BACKUP-R003 — Store a backup
-// GAME-DEPLOY-BACKUP-R004 — Restore a backup
-// GAME-DEPLOY-BACKUP-R005 — List backups
-// GAME-DEPLOY-BACKUP-R006 — Delete a backup
+// CITY-ONLINE-R009.4 — Schedule a backup
+// CITY-ONLINE-R009.4 — Execute a backup
+// CITY-ONLINE-R009.4 — Store a backup
+// CITY-ONLINE-R009.4 — Restore a backup
+// CITY-ONLINE-R009.4 — List backups
+// CITY-ONLINE-R009.4 — Delete a backup
 
 export { BackupScheduler, type ScheduledBackup } from './schedule.js';
 export { BackupExecutor, type BackupExecution } from './execute.js';

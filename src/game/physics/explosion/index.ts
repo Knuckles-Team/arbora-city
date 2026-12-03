@@ -1,4 +1,4 @@
-// GAME-PHYSICS-EXPLOSION-R001 — Physics explosion index module
+// CITY-COMBAT-R023.3 — Physics explosion index module
 
 export type { PhysicsBody, Vector3 } from '../../types/physics.js';
 export type { DestructibleObject } from '../destruction/define.js';

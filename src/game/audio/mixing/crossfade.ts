@@ -1,4 +1,4 @@
-// GAME-AUDIO-MIXING-R005 — Crossfade between audio channels
+// CITY-AUDIO-R009 — Crossfade between audio channels
 
 import { getAudioContext } from '../init.js';
 import { getChannel } from './mix.js';

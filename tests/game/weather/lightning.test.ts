@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { LightningManager } from '../../../src/game/weather/weather/lightning/lightning';
 
-describe('GAME-WEATHER-LIGHTNING-R001 — Lightning strike', () => {
+describe('CITY-PLANET-R014.6 — Lightning strike', () => {
   it('should generate a lightning strike', () => {
     const manager = new LightningManager();
     const strike = manager.generateStrike(100, 100);
@@ -19,7 +19,7 @@ describe('GAME-WEATHER-LIGHTNING-R001 — Lightning strike', () => {
   });
 });
 
-describe('GAME-WEATHER-LIGHTNING-R002 — Thunder sound', () => {
+describe('CITY-PLANET-R014.6 — Thunder sound', () => {
   it('should play thunder after lightning', () => {
     const manager = new LightningManager();
     const strike = manager.generateStrike(100, 100);
@@ -28,7 +28,7 @@ describe('GAME-WEATHER-LIGHTNING-R002 — Thunder sound', () => {
   });
 });
 
-describe('GAME-WEATHER-LIGHTNING-R003 — Sky flash', () => {
+describe('CITY-PLANET-R014.6 — Sky flash', () => {
   it('should flash the sky', () => {
     const manager = new LightningManager();
     const flash = manager.flashSky(1.0, 5);
@@ -43,7 +43,7 @@ describe('GAME-WEATHER-LIGHTNING-R003 — Sky flash', () => {
   });
 });
 
-describe('GAME-WEATHER-LIGHTNING-R004 — Fire ignition', () => {
+describe('CITY-PLANET-R014.7 — Fire ignition', () => {
   it('should ignite fire at strike location', () => {
     const manager = new LightningManager();
     const result = manager.igniteFire(100, 100);
@@ -51,7 +51,7 @@ describe('GAME-WEATHER-LIGHTNING-R004 — Fire ignition', () => {
   });
 });
 
-describe('GAME-WEATHER-LIGHTNING-R005 — Lightning damage', () => {
+describe('CITY-PLANET-R014.7 — Lightning damage', () => {
   it('should deal damage to entities', () => {
     const manager = new LightningManager();
     const damages = manager.damageEntities(100, 100, 5);
@@ -62,7 +62,7 @@ describe('GAME-WEATHER-LIGHTNING-R005 — Lightning damage', () => {
   });
 });
 
-describe('GAME-WEATHER-LIGHTNING-R006 — Lightning chain', () => {
+describe('CITY-PLANET-R014.7 — Lightning chain', () => {
   it('should chain lightning to nearby objects', () => {
     const manager = new LightningManager();
     const chains = manager.chainLightning(100, 100, 3);

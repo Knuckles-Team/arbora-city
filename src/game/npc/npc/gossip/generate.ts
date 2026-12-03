@@ -1,8 +1,8 @@
-// GAME-NPC-GOSSIPS-R001
+// CITY-NPC-R006.4
 
 /**
  * Gossip generation based on player actions.
- * GAME-NPC-GOSSIPS-R001
+ * CITY-NPC-R006.4
  */
 
 import type { NpcId } from '../base-types.js';
@@ -23,7 +23,7 @@ let gossipIdCounter = 0;
 
 /**
  * Generate gossip based on player actions.
- * GAME-NPC-GOSSIPS-R001
+ * CITY-NPC-R006.4
  */
 export function generateGossip(
   creatorId: NpcId,

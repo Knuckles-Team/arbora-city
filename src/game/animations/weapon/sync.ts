@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-WEAPON-R007 — Sync weapon fire animation with muzzle flash
+// CITY-COMBAT-R010.7 — Sync weapon fire animation with muzzle flash
 
 import { type AnimationEventListener } from '../core/event.js';
 

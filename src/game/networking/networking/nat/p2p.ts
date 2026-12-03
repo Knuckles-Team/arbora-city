@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-NAT-R005>
+// <CITY-ONLINE-R005.2>
 import type { IceCandidate } from './gather.js';
 
 export type P2PState = 'idle' | 'connecting' | 'connected' | 'failed' | 'closed';

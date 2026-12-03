@@ -1,9 +1,9 @@
-// Test for GAME-HUD-MINIMAP-ENTITIES-R004: Filter minimap entities
-// GAME-HUD-MINIMAP-ENTITIES-R004
+// Test for CITY-HUD-R015.2: Filter minimap entities
+// CITY-HUD-R015.2
 
 import { filterMinimapEntities, countByType, getUniqueTypes } from '../../../src/game/hud/minimap/entities/filter';
 
-describe('GAME-HUD-MINIMAP-ENTITIES-R004: Filter minimap entities', () => {
+describe('CITY-HUD-R015.2: Filter minimap entities', () => {
   it('filters by type', () => {
     const entities: any[] = [
       { id: '1', type: 'player', visible: true },

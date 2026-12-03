@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-SKY-R005 — Cloud rendering in the sky
+// CITY-RENDER-R004.2 — Cloud rendering in the sky
 
 /**
  * A cloud layer in the sky.

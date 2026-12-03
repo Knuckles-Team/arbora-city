@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-VOTE-KICK-R001 — Initiate a vote to kick a player
+// CITY-ONLINE-R008.2 — Initiate a vote to kick a player
 
 export interface VoteKickState {
   targetPlayerId: string;
@@ -16,7 +16,7 @@ let state: VoteKickState | null = null;
 
 /**
  * Initiate vote kick.
- * GAME-GAMEMODE-VOTE-KICK-R001
+ * CITY-ONLINE-R008.2
  */
 export function initiateVoteKick(targetPlayerId: string, targetPlayerName: string, initiatorId: string, playerCount: number): boolean {
   if (state?.active) return false;

@@ -1,8 +1,8 @@
-// GAME-NPC-ROUTINES-R005
+// CITY-NPC-R013.4
 
 /**
  * Break an NPC's routine for an emergency.
- * GAME-NPC-ROUTINES-R005
+ * CITY-NPC-R013.4
  */
 
 import type { NpcId } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface RoutineBreak {
 
 /**
  * Break an NPC's routine for an emergency.
- * GAME-NPC-ROUTINES-R005
+ * CITY-NPC-R013.4
  */
 export function breakRoutine(
   npcId: NpcId,

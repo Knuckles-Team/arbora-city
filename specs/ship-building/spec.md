@@ -1,40 +1,163 @@
-# CITY-SHIPBUILD — Modular spaceship assembly and customization
+# CITY-SHIPBUILD — Modular ships, stations docking, drones, EVA and rovers
 
-**Owner:** arbora-city. Coordinates spaceship component catalog, modular assembly, ship customization, ship physics, and ship interior generation. Cross-repo IDs: none outside this repository.
+**Owner:** arbora-city. Owns the component catalog, modular assembly, ship classes, customization, ship physics, build save and load, ship interiors, docking, drones, EVA and the surface rover. Cross-repo IDs: none outside this repository.
+Public provenance: this specification. All required detail is below.
 
 ## Delivery mapping
 
-Component: Modular spaceship assembly system for Arbora City
-Depends-on: CITY-RENDER-R001 (renderer, shaders, LOD), CITY-PERF-R001 (performance budgets), CITY-KIT-R001 (ship component asset catalog), CITY-MULTISCALE-R001 (spaceship interplanetary travel), CITY-AUDIO-R001 (engine sounds, spatial audio), CITY-RUNTIME-R001 (ship state persistence)
+Component: Modular spaceship assembly for Arbora City
+Depends-on: CITY-RENDER-R001, CITY-PERF-R001, CITY-KIT-R014, CITY-INTERIORS-R001, CITY-AUDIO-R001, CITY-RUNTIME-R003, CITY-AVATAR-R001
 
 ## Outcome
 
-Players assemble and customize spaceships from modular components. The component catalog includes engines, hulls, cockpits, weapons, cargo bays, life support systems, shield generators, solar panels, and sensors. Ships range from motorcycle-sized scouts to kilometer-wide motherships. Each ship's physics (thrust, fuel capacity, shield capacity, cargo capacity, sensor range) are derived from its components. Players can customize ship exteriors with paint colors, markings, antennas, and weapon pods. Ship interiors are automatically generated based on the ship's hull configuration: rooms (cockpit, engine room, cargo bay, living quarters, medical bay) connect via corridors. Players can walk between rooms or use a cockpit view to pilot the ship. Ship builds can be saved, loaded, and browsed from a catalog. All ships are rendered with procedural geometry optimized for mobile browsers.
+Players assemble spaceships from nine component families at sockets, from a one-seat skiff to a kilometre-long capital ship, and read the stats that other systems use: thrust, mass, fuel, shields, cargo, crew, sensor range, cruise speed and maximum warp. Interiors generate from the hull and can be walked. Ships can be painted, saved, loaded and browsed. Seven role presets give a quick start. Ships dock at stations with velocity matching, launch drones, send crew out on EVA and, on a surface, a modular rover drives, mines and houses a crew. Everything renders in a mobile budget.
 
 ## User Scenarios & Testing
 
-### User Story 1 — Browse and select components (Priority: P1)
+### User Story 1 - Browse and select components (Priority: P1)
 
-Players open the ship catalog, browse available components, and select components for their ship.\n\n**Acceptance Scenarios**:\n1. **Given** the ship catalog is open, **When** the player browses, **Then** components display with their name, type, stats (thrust, mass, cost), and a 3D preview model.\n2. **Given** the player selects an engine component, **When** the engine is added, **Then** the ship's total thrust, mass, and fuel capacity update, and the engine model appears on the ship preview.\n3. **Given** the player selects a hull component, **When** the hull is added, **Then** the ship's size, cargo capacity, and interior layout update, and the hull model appears on the ship preview.\n4. **Given** the catalog has 50+ components, **When** the player filters by type, **Then** only the selected type's components display (engine, hull, cockpit, etc.).\n\n### User Story 2 — Assemble a ship (Priority: P1)
+A player opens the catalog, filters by family and adds parts to a ship.
 
-Players assemble components into a complete ship. Components attach to the hull at predefined connection points.\n\n**Acceptance Scenarios**:\n1. **Given** a player with 5 components selected, **When** the player assembles the ship, **Then** the engine attaches to the rear of the hull, the cockpit attaches to the front, and cargo bays attach to the sides.\n2. **Given** a ship assembled with 3 engines, **When** the ship is active, **Then** the ship's total thrust is the sum of all 3 engine thrusts (assuming same-direction alignment).\n3. **Given** a ship with mismatched components (excess mass, insufficient thrust), **When** the ship attempts launch, **Then** the launch fails with a \"insufficient thrust\" warning, and the player must add more engines or reduce mass.\n4. **Given** a ship assembled with a cockpit, **When** the player enters the cockpit, **Then** the view switches to the cockpit interior, and ship controls become available.\n\n### User Story 3 — Ship scale progression (Priority: P1)
+**Acceptance Scenarios**:
 
-Ships range from small scouts (motorcycle size) to massive motherships (kilometer scale). Each scale supports different component counts and interior sizes.\n\n**Acceptance Scenarios**:\n1. **Given** a scout-class ship, **When** assembled, **Then** the ship is 5-15m in length, supports 1-3 engines, 1 cockpit, 0-2 weapon pods, and 0-2 cargo bays.\n2. **Given** a corvette-class ship, **When** assembled, **Then** the ship is 50-100m in length, supports 2-6 engines, 1 cockpit, 2-4 weapon pods, 2-4 cargo bays, and a living quarter.\n3. **Given** a frigate-class ship, **When** assembled, **Then** the ship is 200-500m in length, supports 4-10 engines, 1-2 cockpits, 4-8 weapon pods, 4-8 cargo bays, living quarters, and a medical bay.\n4. **Given** a mothership-class ship, **When** assembled, **Then** the ship is 1000-5000m in length, supports 10-20 engines, 3-5 cockpits, 8-16 weapon pods, 10-20 cargo bays, multiple living quarters, a medical bay, and a command center.\n\n### User Story 4 — Ship customization (Priority: P2)
+1. **Given** the catalog is open, **When** the player browses, **Then** each part shows its name, family, stats and a 3D preview.
+2. **Given** the player adds an engine, **When** it is placed, **Then** total thrust, mass and fuel update.
+3. **Given** 50 or more parts, **When** the player filters by family, **Then** only that family shows.
 
-Players customize ship exteriors with paint colors, markings, and decorative components.\n\n**Acceptance Scenarios**:\n1. **Given** a ship, **When** the player opens the paint menu, **Then** 20+ color options display, and selecting a color changes the ship's hull color in the preview.\n2. **Given** a ship, **When** the player adds markings, **Then** markings (stripes, symbols, colony insignia) appear on the ship's hull in the selected pattern.\n3. **Given** a ship, **When** the player adds antennas or sensors, **Then** these visual components attach to the hull at predefined points, and the ship's sensor range updates.\n4. **Given** a ship with weapon pods, **When** the player rotates the view, **Then** the weapon pods remain visually attached at their connection points and rotate with the ship.\n\n### User Story 5 — Ship physics (Priority: P2)
+### User Story 2 - Assemble a ship (Priority: P1)
 
-A ship's flight characteristics are determined by its components. Thrust, fuel, shields, and cargo all affect maneuverability.\n\n**Acceptance Scenarios**:\n1. **Given** a ship with 3 engines (total 3000N thrust), 1000kg mass, **When** the ship accelerates, **Then** acceleration = 3.0 m/s² (thrust / mass), and the player feels smooth acceleration (no pop).\n2. **Given** a ship with 500 fuel units, **When** the ship travels, **Then** fuel decreases by 1 unit per 10km traveled, and the fuel gauge updates in real-time.\n3. **Given** a ship with 200 shield units, **When** the ship takes 50 damage, **Then** shields decrease by 50 (to 150), and a shield hit effect plays.\n4. **Given** a heavily loaded ship (cargo at max), **When** the ship maneuvers, **Then** turning radius increases by 20% compared to an unloaded ship of the same hull.\n\n### User Story 6 — Save, load, and browse ship builds (Priority: P2)
+A player attaches parts at the hull sockets.
 
-Players can save their ship build, load a previous build, and browse a catalog of saved builds.\n\n**Acceptance Scenarios**:\n1. **Given** a player's ship build, **When** the player saves it, **Then** the build is stored with its name, component list, and cosmetic customizations, and appears in the player's ship catalog.\n2. **Given** a saved ship, **When** the player loads it, **Then** the ship assembles with all saved components and customizations, and the player can enter the cockpit.\n3. **Given** 5 saved builds, **When** the player opens the catalog, **Then** all 5 builds display with their name, class, and a thumbnail preview.\n4. **Given** the player wants to edit a build, **When** the player selects it, **Then** the build opens in edit mode with all components already placed, and the player can modify them.\n\n### User Story 7 — Ship interior generation (Priority: P2)
+**Acceptance Scenarios**:
 
-Ship interiors are automatically generated based on the hull configuration. Rooms connect via corridors.\n\n**Acceptance Scenarios**:\n1. **Given** a corvette with a living quarter and medical bay, **When** the ship generates, **Then** a corridor connects the cockpit to the living quarter, another corridor connects the cockpit to the medical bay, and the engine room is at the rear.\n2. **Given** a ship interior room, **When** viewed up close, **Then** the room renders with detailed geometry (walls, floor, ceiling, equipment, lighting), appropriate materials, and interactive objects.\n3. **Given** a ship interior, **When** the player moves from cockpit to living quarter, **Then** the player walks through the connecting corridor without loading screens (continuous geometry).\n4. **Given** a mothership interior, **When** the player walks from cockpit to cargo bay, **Then** the walk takes 30-60 seconds (proportional to ship size), and the player passes through 3-5 rooms along the way.\n\n### Edge Cases
+1. **Given** 5 parts, **When** the player assembles, **Then** the engine is at the rear, the cockpit at the front and cargo bays at the sides.
+2. **Given** 3 engines of 1000 N, **When** the ship is active, **Then** thrust is 3000 N.
+3. **Given** a ship with thrust-to-weight under 1.2, **When** it tries to launch, **Then** it is refused with `INSUFFICIENT_THRUST`.
+4. **Given** a ship with a cockpit, **When** the player enters, **Then** the view switches to the cockpit and controls are available.
 
-- **Component incompatibility**: Some components cannot coexist (e.g., a large engine and a small hull). The system shows a \"component mismatch\" warning.\n- **Over-thrusted ship**: If thrust exceeds structural limits, the ship takes damage on launch. The player must reduce thrust or reinforce the hull.\n- **Empty cockpit**: If a ship is assembled without a cockpit, the ship cannot be piloted. The player must add a cockpit.\n- **Corridor overflow**: If too many rooms connect to a single corridor, the corridor widens (procedural geometry adjustment).\n- **Ship collision**: If two ships collide, both take structural damage. Structural integrity loss = mass * velocity / collision area.\n- **Warp-capable ship**: If a ship has a warp drive component, it can initiate warp travel. Without it, the ship is limited to sub-light speeds.\n\n## Requirements
+### User Story 3 - Ship scale progression (Priority: P1)
 
-- **R001**: Component catalog (engine, hull, cockpit, weapons, cargo, life support, shield, solar, sensor). Rows: `CITY-SHIPBUILD-R001.1`–`CITY-SHIPBUILD-R001.9`.\n- **R002**: Modular assembly (component attachment, connection points, structural integrity). Rows: `CITY-SHIPBUILD-R002.1`–`CITY-SHIPBUILD-R002.4`.\n- **R003**: Ship scale progression (scout to mothership). Rows: `CITY-SHIPBUILD-R003.1`–`CITY-SHIPBUILD-R003.4`.\n- **R004**: Ship customization (paint, markings, antennas, weapons). Rows: `CITY-SHIPBUILD-R004.1`–`CITY-SHIPBUILD-R004.4`.\n- **R005**: Ship physics (thrust, fuel, shields, cargo). Rows: `CITY-SHIPBUILD-R005.1`–`CITY-SHIPBUILD-R005.4`.\n- **R006**: Ship build save/load/browse. Rows: `CITY-SHIPBUILD-R006.1`–`CITY-SHIPBUILD-R006.4`.\n- **R007**: Ship interior generation (rooms, corridors, navigation). Rows: `CITY-SHIPBUILD-R007.1`–`CITY-SHIPBUILD-R007.4`.\n- **R008**: Mobile optimization (geometry count, shader complexity). Rows: `CITY-SHIPBUILD-R008.1`–`CITY-SHIPBUILD-R008.3`.\n\n## Success Criteria
+Ships grow from scout to mothership with more engines, rooms and weapons.
 
-- **SC-001**: Full component catalog (9 types) with modular assembly and ship physics derived from components. Rows: `CITY-SHIPBUILD-R001.1`–`CITY-SHIPBUILD-R005.4`.\n- **SC-002**: Ship scale progression from scout to mothership with appropriate interior generation. Rows: `CITY-SHIPBUILD-R003.1`–`CITY-SHIPBUILD-R007.4`.\n- **SC-003**: Ship customization, build save/load, and mobile optimization. Rows: `CITY-SHIPBUILD-R004.1`–`CITY-SHIPBUILD-R008.3`.\n\n## Assumptions
+**Acceptance Scenarios**:
 
-- Ship assembly uses predefined connection points on each component — no free-form placement (simplifies geometry and physics).\n- Ship physics are arcade-simplified (no full rigid body simulation). Thrust, fuel, and shields are derived from component stats.\n- Interior generation is automatic — the player does not design rooms manually. The hull configuration determines the layout.\n- Ship models are procedurally generated from the component catalog (CITY-KIT-R001) — no hand-crafted ship models.\n- Mobile browser target: scout ship ≤5000 triangles, mothership ≤50000 triangles (with LOD).\n\n## Why a new spec
+1. **Given** a scout, **When** assembled, **Then** it is 5 to 15 m long with 1 to 3 engines and 1 cockpit.
+2. **Given** a corvette, **When** assembled, **Then** it is 50 to 100 m long with a living quarter.
+3. **Given** a mothership, **When** assembled, **Then** it is 1000 to 5000 m long with 3 to 5 cockpits and a command centre.
 
-The existing specs cover the planet, city, cosmos, and avatar — but none cover spaceship assembly or customization. Players need ships to travel between planets and star systems. This spec adds the ship assembly layer: component catalog, modular assembly, customization, physics, and interior generation. It integrates with the multiscale system (interplanetary travel), the render system (ship models, LOD), the audio system (engine sounds), and the runtime (ship state persistence). Without this spec, the game lacks spaceships, which is essential for the multi-scale universe vision.\n\n## Scope and interfaces\n\n- **Owns**: component catalog, modular assembly, ship scale, ship customization, ship physics, build save/load, interior generation.\n- **Does not own**: interplanetary travel (CITY-MULTISCALE) — but interfaces with it for ship deployment.\n- **Does not own**: render pipeline (CITY-RENDER) — but adds ship-specific shaders and LOD.\n- **Does not own**: asset catalog (CITY-KIT) — but consumes it for component models.\n- **Does not own**: audio system (CITY-AUDIO) — but interfaces with it for engine sounds.\n- **Does not own**: runtime (CITY-RUNTIME) — but interfaces with it for ship state persistence.\n\n
+### User Story 4 - Customize a ship (Priority: P2)
+
+A player paints and marks the hull and adds antennas.
+
+**Acceptance Scenarios**:
+
+1. **Given** the paint menu, **When** the player picks a colour, **Then** the hull changes at once from 20 or more colours.
+2. **Given** an antenna, **When** added, **Then** scan strength rises per 2 antennas to a maximum of 3.
+
+### User Story 5 - Fly by the numbers (Priority: P2)
+
+Thrust, fuel, shields and cargo decide how a ship flies.
+
+**Acceptance Scenarios**:
+
+1. **Given** 3000 N and 1000 kg, **When** the ship accelerates, **Then** acceleration is 3.0 m/s2 with no pop.
+2. **Given** 500 fuel units, **When** the ship cruises 1000 km, **Then** 400 remain.
+3. **Given** 200 shield units, **When** 50 damage lands, **Then** 150 remain and a hit effect plays.
+4. **Given** a full cargo load, **When** the ship turns, **Then** the radius is 20% larger.
+
+### User Story 6 - Save, load and browse builds (Priority: P2)
+
+A player saves a build, loads it and browses saved builds with thumbnails.
+
+**Acceptance Scenarios**:
+
+1. **Given** a build, **When** saved, **Then** it appears in the catalog with name, class and thumbnail.
+2. **Given** a saved build, **When** loaded, **Then** the ship assembles with the same parts and paint.
+
+### User Story 7 - Walk through the ship (Priority: P2)
+
+Interiors generate from the hull and render in budget on a phone.
+
+**Acceptance Scenarios**:
+
+1. **Given** a corvette, **When** it generates, **Then** corridors join the cockpit to the living quarter and medical bay.
+2. **Given** a mothership, **When** the player walks from cockpit to cargo bay, **Then** the walk takes 30 to 60 s through 3 to 5 rooms with no loading screen.
+3. **Given** a scout, **When** drawn, **Then** it uses at most 5000 triangles and 12 draw calls.
+
+### User Story 8 - Pick a preset and dock (Priority: P1)
+
+A player starts from a role preset and docks at a station.
+
+**Acceptance Scenarios**:
+
+1. **Given** the freighter preset, **When** assembled, **Then** its mass is 20 to 200 tonnes with 50 to 500 cargo slots.
+2. **Given** a ship at 0.4 m/s with 0.2 m offset, **When** it reaches the port, **Then** it soft-captures and hard-docks.
+3. **Given** a ship at 0.6 m/s, **When** it reaches the port, **Then** it bounces with `DOCK_TOO_FAST`.
+
+### User Story 9 - Drones, EVA and rovers (Priority: P2)
+
+A player launches a mining drone, steps out on EVA and drives a rover.
+
+**Acceptance Scenarios**:
+
+1. **Given** a mining drone at a body, **When** it works, **Then** it extracts 2 kg of ore per second.
+2. **Given** a suit with 480 oxygen units, **When** 8 hours pass, **Then** the warning fires at 20% and the tank empties at 8 hours.
+3. **Given** a rover with a mining arm, **When** a deposit is within 3 m, **Then** it extracts 1 kg per second.
+
+### Edge Cases
+
+- A component larger than its socket class is refused with `COMPONENT_MISMATCH`.
+- An over-thrusted ship takes 10% hull damage on launch until thrust is reduced.
+- A ship with no cockpit cannot launch (`NO_COCKPIT`).
+- Scrapping a ship with occupants is refused (`SHIP_OCCUPIED`).
+- A ninth drone on one ship or a 65th in the world is refused (`DRONE_CAP`).
+- The airlock outer and inner doors never open together.
+
+## Requirements
+
+- **FR-001**: Nine component families with stats, previews and sockets. Rows: `CITY-SHIPBUILD-R001`, `CITY-SHIPBUILD-R001.1`–`CITY-SHIPBUILD-R001.9`.
+- **FR-002**: Parts attach at sockets, add up, stay in structural limits and gate launch. Rows: `CITY-SHIPBUILD-R002`, `CITY-SHIPBUILD-R002.1`–`CITY-SHIPBUILD-R002.4`.
+- **FR-003**: Four size classes from scout to mothership. Rows: `CITY-SHIPBUILD-R003`, `CITY-SHIPBUILD-R003.1`–`CITY-SHIPBUILD-R003.4`.
+- **FR-004**: Paint, markings, antennas and attached parts. Rows: `CITY-SHIPBUILD-R004`, `CITY-SHIPBUILD-R004.1`–`CITY-SHIPBUILD-R004.4`.
+- **FR-005**: Arcade ship physics from component stats. Rows: `CITY-SHIPBUILD-R005`, `CITY-SHIPBUILD-R005.1`–`CITY-SHIPBUILD-R005.4`.
+- **FR-006**: Build save, load, browse and edit. Rows: `CITY-SHIPBUILD-R006`, `CITY-SHIPBUILD-R006.1`–`CITY-SHIPBUILD-R006.4`.
+- **FR-007**: Ship interior generation from the hull. Rows: `CITY-SHIPBUILD-R007`, `CITY-SHIPBUILD-R007.1`–`CITY-SHIPBUILD-R007.4`.
+- **FR-008**: Mobile geometry, shader and draw-call budgets. Rows: `CITY-SHIPBUILD-R008`, `CITY-SHIPBUILD-R008.1`–`CITY-SHIPBUILD-R008.3`.
+- **FR-009**: Seven role presets and the one stats record. Rows: `CITY-SHIPBUILD-R009`, `CITY-SHIPBUILD-R009.1`–`CITY-SHIPBUILD-R009.8`.
+- **FR-010**: Docking. Rows: `CITY-SHIPBUILD-R010`, `CITY-SHIPBUILD-R010.1`–`CITY-SHIPBUILD-R010.3`.
+- **FR-011**: Drones. Rows: `CITY-SHIPBUILD-R011`, `CITY-SHIPBUILD-R011.1`–`CITY-SHIPBUILD-R011.3`.
+- **FR-012**: EVA suit and airlock. Rows: `CITY-SHIPBUILD-R012`, `CITY-SHIPBUILD-R012.1`–`CITY-SHIPBUILD-R012.3`.
+- **FR-013**: Surface rover. Rows: `CITY-SHIPBUILD-R013`, `CITY-SHIPBUILD-R013.1`–`CITY-SHIPBUILD-R013.4`.
+- **FR-014**: Everything wired and proven in the served page. Rows: `CITY-SHIPBUILD-R014`, `CITY-SHIPBUILD-R014.1`–`CITY-SHIPBUILD-R014.2`.
+
+## Success Criteria
+
+- **SC-001**: A full catalog of 9 families assembles into ships whose physics derive from the parts. Rows: `CITY-SHIPBUILD-R001.1`–`CITY-SHIPBUILD-R002.4`, `CITY-SHIPBUILD-R005.1`–`CITY-SHIPBUILD-R005.4`.
+- **SC-002**: Ships range from scout to mothership with generated interiors that can be walked without a load. Rows: `CITY-SHIPBUILD-R003.1`–`CITY-SHIPBUILD-R003.4`, `CITY-SHIPBUILD-R007.1`–`CITY-SHIPBUILD-R007.4`.
+- **SC-003**: Customization, build save and load, and mobile budgets hold. Rows: `CITY-SHIPBUILD-R004.1`–`CITY-SHIPBUILD-R004.4`, `CITY-SHIPBUILD-R006.1`–`CITY-SHIPBUILD-R006.4`, `CITY-SHIPBUILD-R008.1`–`CITY-SHIPBUILD-R008.3`.
+- **SC-004**: Every preset assembles inside its mass, cargo and crew ranges and publishes one stats record. Rows: `CITY-SHIPBUILD-R009.1`–`CITY-SHIPBUILD-R009.8`.
+- **SC-005**: A ship docks inside the 0.5 m/s window and drones, EVA and rovers obey their caps and rates. Rows: `CITY-SHIPBUILD-R010.1`–`CITY-SHIPBUILD-R013.4`.
+
+## Assumptions
+
+- Assembly uses predefined sockets on the hull; the player does not place parts freely. Freeform construction pieces belong to the crafting domain.
+- Ship physics are arcade: thrust, fuel and shields derive from component stats, with no rigid-body simulation.
+- Interiors generate automatically from the hull; the player does not lay out rooms.
+- Ship models come from the asset kit (CITY-KIT-R014.6) and kit scripts, with no hand-made models.
+- Mobile target: scout at most 5000 triangles, mothership at most 50000 with distance levels, at most 12 draw calls per ship.
+- Weapon and combat-drone rows hold data only (damage and rate); the harm action itself belongs to CITY-COMBAT.
+- Role presets are play content and need no ecosystem analogy.
+
+## Why a new spec
+
+The vision calls for buildable ships from small to massive, walkable inside and flyable between worlds. No other spec owns the parts, sockets, stats record, interiors or the docking, drone, EVA and rover play around them. This spec adds them and gives every other module one stats record to read.
+
+## Scope and interfaces
+
+- Owns the component catalog, assembly, size classes, role presets and the `ShipStats` record.
+- Owns customization, ship physics, build save and load, and ship interior generation.
+- Owns docking, drones, the EVA suit and airlock, and the surface rover.
+- Does not own frames, boarding, journeys, launch or landing (CITY-MULTISCALE) or interstellar travel (CITY-WARP).
+- Does not own vehicle physics of road vehicles (CITY-DRIVING) or avatar physics (CITY-AVATAR).
+- Does not own combat rules (CITY-COMBAT) or crafting and inventory (CITY-CRAFT).
+- Does not own mining formulas (CITY-EXPLORE-R005), which drones and rovers call.

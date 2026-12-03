@@ -1,4 +1,4 @@
-// GAME-AI-COVER-R003
+// CITY-NPC-R011.3
 // Cover management: Track active cover and update status
 
 import type { CoverPoint, CoverStatus } from './cover.js';

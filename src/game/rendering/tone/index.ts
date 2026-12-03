@@ -1,5 +1,4 @@
 // GAME-RENDERING-TONE — Tone mapping and HDR system
-// spec: GAME-RENDERING-TONE
 
 export {
   ToneMappingType,

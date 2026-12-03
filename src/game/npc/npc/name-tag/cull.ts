@@ -1,8 +1,8 @@
-// GAME-NPC-NAME-TAG-R002
+// CITY-NPC-R017.2
 
 /**
  * Distance culling for name tags.
- * GAME-NPC-NAME-TAG-R002
+ * CITY-NPC-R017.2
  */
 
 import type { NpcId, Vec3 } from '../base-types.js';
@@ -13,7 +13,7 @@ let maxDistance = defaultMaxDistance;
 
 /**
  * Hide name tags too far from the player.
- * GAME-NPC-NAME-TAG-R002
+ * CITY-NPC-R017.2
  */
 export function cullNameTags(playerPos: Vec3, maxDist: number = maxDistance): NpcId[] {
   const culled: NpcId[] = [];

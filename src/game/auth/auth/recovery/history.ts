@@ -1,7 +1,3 @@
-// spec: GAME-AUTH-RECOVERY-R006
-// <GAME-AUTH-RECOVERY-R006-001>
-// <GAME-AUTH-RECOVERY-R006-002>
-// <GAME-AUTH-RECOVERY-R006-003>
 
 import type { PlayerId, IpAddress, UserAgent, DeviceId, LoginHistoryEntry, LocationInfo } from '../types.js';
 

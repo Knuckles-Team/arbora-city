@@ -1,4 +1,4 @@
-// GAME-DEPLOY-TEMPLATES-R006 — Template deletion
+// CITY-ONLINE-R009.1 — Template deletion
 
 /** Deletes server templates */
 export class TemplateDeleter {

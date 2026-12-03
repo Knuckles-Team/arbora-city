@@ -1,4 +1,3 @@
-// spec: GAME-MCP-MULTIPLEXER
 // Multiplexer type definitions and interfaces
 
 import type { JsonValue, JsonRpcResponse } from '../core/types.js';

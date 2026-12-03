@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-TREES-R006
+// CITY-NPC-R008.6
 // Display NPC dialogue text in the UI.
 
 import type { DialogueInstance } from './start.js';

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { TimeSpeedController } from '../../../src/game/environment/time-speed/time-speed';
 
-describe('GAME-ENVIRONMENT-TIME-SPEED-R001 — Time speed', () => {
+describe('CITY-RUNTIME-R005.2 — Time speed', () => {
   it('should set time speed', () => {
     const controller = new TimeSpeedController();
     controller.setSpeed(2);
@@ -15,7 +15,7 @@ describe('GAME-ENVIRONMENT-TIME-SPEED-R001 — Time speed', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-TIME-SPEED-R002 — Day/night ratio', () => {
+describe('CITY-RUNTIME-R005.3 — Day/night ratio', () => {
   it('should set day/night ratio', () => {
     const controller = new TimeSpeedController();
     controller.setDayNightRatio(0.7);
@@ -31,7 +31,7 @@ describe('GAME-ENVIRONMENT-TIME-SPEED-R002 — Day/night ratio', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-TIME-SPEED-R003 — Accelerated time', () => {
+describe('CITY-RUNTIME-R005.3 — Accelerated time', () => {
   it('should enable acceleration', () => {
     const controller = new TimeSpeedController();
     controller.enableAcceleration(true);

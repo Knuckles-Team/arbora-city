@@ -60,12 +60,23 @@ A city developer runs `pnpm dev`, opens the page with a URL such as `?scenario=o
 1. **Given** the dev server on loopback, **When** the developer opens `/?scenario=outage&speed=4`, **Then** the city plays the bundled `outage` scenario at speed 4 and the Debug section lists each event.
 2. **Given** a recorded run, **When** it is replayed, **Then** the replay reports `Matched`.
 
+### User Story 6 - An operator self-hosts the session server and a modder extends the data (Priority: P3)
+
+An operator starts the released server image with a 4 GiB limit. A modder adds a data pack that loads in order and cannot run code.
+
+**Acceptance Scenarios**:
+
+1. **Given** the released image and one config, **When** the operator starts it, **Then** `/health` answers `ok` within 10 s.
+2. **Given** two valid mods and one with a script file, **When** the city loads, **Then** two load in dependency order and one fails with `MOD_EXECUTABLE`.
+
 ### Edge Cases
 
 - A host without `three` fails at install with an unmet peer dependency.
 - A kit download over plain HTTP is refused.
 - An extraction that would track a GLB stops before the merge.
 - A version tag whose `package.json` version differs publishes nothing.
+- A client at another protocol number is refused with `PROTOCOL_MISMATCH`.
+- A mod that holds code is refused and never read.
 
 ## Requirements
 
@@ -78,6 +89,11 @@ A city developer runs `pnpm dev`, opens the page with a URL such as `?scenario=o
 - **FR-007**: The city moves with history, its imports resolve, its specs keep resolving and the scaffolding is removed. Rows: `CITY-PACKAGE-R002.1`, `CITY-PACKAGE-R002.2`, `CITY-PACKAGE-R002.3`, `CITY-PACKAGE-R002.4`.
 - **FR-008**: A tag publishes the package and a reproducible kit artifact that hosts verify. Rows: `CITY-PACKAGE-R003.1`, `CITY-PACKAGE-R003.2`, `CITY-PACKAGE-R003.3`.
 - **FR-009**: Upstream reference projects are vendored whole, pinned and license-checked under `third_party/`. Game code copies from them and never imports them. Rows: `CITY-PACKAGE-R005`.
+- **FR-010**: The session server builds into one non-root container image on a tag, with a declared 4 GiB limit. Rows: `CITY-PACKAGE-R006.1`.
+- **FR-011**: A self-host bundle starts, stops, updates and rolls back the server; versions are checked at join. Rows: `CITY-PACKAGE-R006.2`, `CITY-PACKAGE-R006.3`.
+- **FR-012**: The server writes structured logs and answers a health endpoint. Rows: `CITY-PACKAGE-R006.4`.
+- **FR-013**: Mods are validated data packs, loaded in dependency order with read-only access and no code. Rows: `CITY-PACKAGE-R007.1`, `CITY-PACKAGE-R007.2`, `CITY-PACKAGE-R007.3`.
+- **FR-014**: Each new rollup has wiring and a served proof. Rows: `CITY-PACKAGE-R006.5`, `CITY-PACKAGE-R006.6`, `CITY-PACKAGE-R007.4`, `CITY-PACKAGE-R007.5`.
 
 ## Success Criteria
 
@@ -85,12 +101,16 @@ A city developer runs `pnpm dev`, opens the page with a URL such as `?scenario=o
 - **SC-002**: Two kit packs of one tree have the same SHA-256. Rows: `CITY-PACKAGE-R003.2`.
 - **SC-003**: Zero `OVERSTORY-CITY-` IDs remain in `specs/` after the move. Rows: `CITY-PACKAGE-R002.3`.
 - **SC-004**: Every `third_party/` directory names a pinned revision and a license, and no file under `src/`, `tests/`, `e2e/` or `planet-engine/` imports from `third_party/`. Rows: `CITY-PACKAGE-R005`.
+- **SC-005**: `/health` answers `ok` within 10 s of image start with a 4096 MiB limit. Rows: `CITY-PACKAGE-R006.6`.
+- **SC-006**: Every executable mod file is refused by name. Rows: `CITY-PACKAGE-R007.1`.
 
 ## Assumptions
 
 - The npm name `@knuckles-team/arbora-city` is in the organization's scope, which the organization owns, and the package publishes as public.
 - Overstory keeps the page shell, navigation, WebMCP tools and its Python gateway (`OVERSTORY-CITYHOST-R001`).
 - The extraction runs after the city procedural asset pack lands on overstory `main`.
+- The platform host owns provisioning, cloud accounts, regions, scaling and the server control panel; the package ships only the image, the self-host bundle and the health and metrics endpoints.
+- The old build-pipeline rows (compile, bundle, assets, index, output path) are the existing `CITY-PACKAGE-R001.2` build; no second pipeline exists.
 
 ## Why a new spec
 
@@ -100,3 +120,4 @@ No spec in this repository existed. In overstory, `specs/arbora-city/` owns the 
 
 Owned: the package manifest, the build, the lint rule, the mount API, the embed page, CI wiring, the extraction, the spec move and the release. Not owned: the shared npm lane (pipelines), the host page shell (overstory), the desktop web view (axil).
 
+Also owned: the session server image, the self-host bundle, version exchange, server logs and health, and the mod loader. Not owned: deployment, provisioning and observability (the platform host).

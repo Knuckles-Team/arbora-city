@@ -1,38 +1,105 @@
-# CITY-WARP — Warp visual effects and fast travel visuals
+# CITY-WARP — Interstellar travel: warp drive, fuel, gates, wormholes and the warp visuals
 
-**Owner:** arbora-city. Coordinates warp speed visual effects, star field distortion, tunnel effects, Doppler shift visuals, and fast travel transitions. Cross-repo IDs: none outside this repository.
+**Owner:** arbora-city. Owns faster-than-light travel between systems (drive, fuel, warp gates, player-built jump gates, natural wormholes) and the star field distortion, tunnel, Doppler and audio presentation of warp. Cross-repo IDs: none outside this repository.
+Public provenance: this specification. All required detail is below.
 
 ## Delivery mapping
 
-Component: Warp visual system for Arbora City
-Depends-on: CITY-RENDER-R001 (post-processing, shaders), CITY-PERF-R001 (performance budgets), CITY-COSMOS-R001 (galaxy view, star field), CITY-AUDIO-R001 (warp audio, Doppler shift), CITY-MULTISCALE-R001 (interplanetary travel, warp transitions)
+Component: Interstellar travel and warp presentation for Arbora City
+Depends-on: CITY-RENDER-R001, CITY-PERF-R006, CITY-COSMOS-R013, CITY-AUDIO-R001, CITY-MULTISCALE-R003, CITY-SHIPBUILD-R009, CITY-EXPLORE-R002
 
 ## Outcome
 
-When the player's spacecraft travels at warp speed, the visual system produces star field distortion effects that scale with velocity. At warp factor 1, stars appear as faint streaks. At warp factor 10, stars elongate into visible streaks with slight blue shift. At warp factor 100, stars form long streaks converging toward the travel direction with pronounced blue shift and a tunnel effect ahead. At warp factor 1000, an extreme tunnel effect compresses the star field ahead, with time dilation visual effects. The system includes a visual toggle setting and Doppler-shifted engine audio. Warp effects render as a post-processing pass over the star field, using shaders optimized for mobile browsers.
+A player plots a jump to a neighbouring system, spools the drive, and travels at warp 10, 100 or 1000, watching the star field turn from points into streaks and then a tunnel, with Doppler-shifted engine audio, and arrives without a hard cut. Jumps cost fuel by distance, mass and factor, and take game time by distance over factor. Fixed warp gates, player-built jump gates and rare natural wormholes offer other ways between systems. The effects are a post-process pass that the player can switch off and that stays inside a mobile budget. This is play content: interstellar travel here is a game mechanic, while the live platform layer is shown by CITY-VOYAGE.
 
 ## User Scenarios & Testing
 
-### User Story 1 — Warp factor visual progression (Priority: P1)
+### User Story 1 - See the warp factor (Priority: P1)
 
-As warp speed increases, the star field transitions from static dots to streaks to a tunnel effect. Each warp factor produces a distinct visual profile.
+As warp speed rises the star field changes from static points to streaks to a tunnel, and each factor has a distinct look.
 
-**Acceptance Scenarios**:\n1. **Given** the spacecraft is at rest (warp 1x), **When** viewed in space, **Then** the star field shows static point lights (or small textured sprites), with no motion or distortion.\n2. **Given** the spacecraft is at warp 10x, **When** the player views forward, **Then** stars appear as short streaks (2-5px elongation) in the travel direction, with a subtle blue tint on stars ahead.\n3. **Given** the spacecraft is at warp 100x, **When** the player views forward, **Then** stars appear as long streaks (50-200px elongation) converging toward the center of the screen (travel direction), with pronounced blue shift (stars ahead are blue, stars behind are red-shifted).\n4. **Given** the spacecraft is at warp 1000x, **When** the player views forward, **Then** an extreme tunnel effect forms: all streaks converge to a single bright point ahead, the surrounding void is black, and a time-dilation pulse effect (subtle screen ripple) appears at the center.\n\n### User Story 2 — Warp effect parameters (Priority: P1)
+**Acceptance Scenarios**:
 
-The warp system adjusts visual parameters based on ship direction, speed, and proximity to celestial bodies.\n\n**Acceptance Scenarios**:\n1. **Given** the ship rotates during warp, **When** the ship changes direction, **Then** the streak convergence point follows the ship's facing direction within 100ms, and the tunnel center shifts smoothly.\n2. **Given** the ship accelerates during warp, **When** the warp factor increases, **Then** streak length increases proportionally (10x = 5px, 100x = 100px, 1000x = 500px elongation), and blue shift intensity increases.\n3. **Given** the ship passes near a star during warp, **When** the star is within 1000km, **Then** the star's gravitational lensing effect bends nearby star streaks (light bending), creating a gravitational lens halo around the star.\n4. **Given** the ship exits warp, **When** the ship decelerates, **Then** streaks shorten smoothly over 2 seconds, blue shift fades, and stars return to static points.\n\n### User Story 3 — Warp visual toggle (Priority: P2)
+1. **Given** warp 1x, **When** the player looks around, **Then** the stars are static points with no streak.
+2. **Given** warp 10x, **When** the player looks forward, **Then** stars are streaks of 2 to 5 px with a subtle blue tint ahead.
+3. **Given** warp 100x, **When** the player looks forward, **Then** streaks of 50 to 200 px converge on the travel direction, stars ahead are blue and stars behind red-shifted.
+4. **Given** warp 1000x, **When** the player looks forward, **Then** the streaks converge to one bright point in a black void with a slow screen ripple.
+5. **Given** the ship rotates during warp, **When** it changes heading, **Then** the convergence point follows within 100 ms.
 
-Players can enable or disable warp visual effects in settings. Disabling the effects reduces GPU usage.\n\n**Acceptance Scenarios**:\n1. **Given** warp effects are enabled, **When** the player disables them in settings, **Then** all warp streaks, tunnel effects, and Doppler visual shifts stop immediately.\n2. **Given** warp effects are disabled, **When** the player enables them in settings, **Then** warp effects resume with full quality.\n3. **Given** warp effects are disabled, **When** the ship travels at warp, **Then** the star field shows static dots only, with no motion, streaks, or distortion.\n4. **Given** warp effects are disabled, **When** the player opens the performance panel, **Then** the system shows 10-15% lower GPU usage compared to warp effects enabled.\n\n### User Story 4 — Warp speed transition (Priority: P2)
+### User Story 2 - Enter, leave and control warp comfortably (Priority: P2)
 
-Transitioning from normal space to warp speed and back produces smooth visual transitions (no hard cut).\n\n**Acceptance Scenarios**:\n1. **Given** the ship is in normal space, **When** the player initiates warp, **Then** a 3-second transition plays: stars begin to streak, blue shift appears gradually, and the tunnel effect builds.\n2. **Given** the ship is at full warp, **When** the player initiates deceleration, **Then** a 3-second transition plays: streaks shorten, blue shift fades, and stars return to points.\n3. **Given** the ship exits warp near a planet, **When** the transition completes, **Then** the planet surface appears smoothly (no pop-in, no hard cut), and the camera transitions from warp view to orbital view.\n4. **Given** the ship enters warp from a planet orbit, **When** the transition starts, **Then** the planet recedes (zooms out smoothly over 3 seconds), and the star field fills the view.\n\n### User Story 5 — Warp audio (Priority: P2)
+Entering and leaving warp is smooth, with matching audio, and the player can switch the effects off.
 
-Warp audio produces engine roar and Doppler-shifted ambient sounds that match the visual warp effects.\n\n**Acceptance Scenarios**:\n1. **Given** the ship is at rest, **When** the player listens, **Then** only quiet ambient space audio plays (subtle hum, star field soundscape).\n2. **Given** the ship is at warp 100x, **When** the player listens, **Then** a loud engine roar plays at 70% volume, Doppler-shifted ambient audio plays (higher pitch ahead, lower pitch behind), and a wind-like whoosh plays proportional to speed.\n3. **Given** the ship accelerates to warp, **When** the transition plays, **Then** engine volume increases smoothly from ambient to full roar over 3 seconds.\n4. **Given** the ship exits warp, **When** the deceleration plays, **Then** engine volume decreases smoothly to ambient over 3 seconds.\n\n### Edge Cases
+**Acceptance Scenarios**:
 
-- **Warp abort**: If warp is aborted mid-transition, effects reverse immediately.\n- **Multiple stars**: Near a star cluster, each star's gravitational lensing effect compounds (up to 5 stacked).\n- **Warp in atmosphere**: Warp cannot be initiated in atmosphere. Attempting warp below the atmosphere layer produces an error message.\n- **Black hole warp**: Warp near a black hole produces extreme gravitational lensing (star streaks curve around the black hole).\n- **Warp crash**: If the ship enters warp too close to a planet or star, the effects glitch (screen distortion, particle noise) and warp is aborted.\n\n## Requirements
+1. **Given** the ship in normal space, **When** the player starts a jump, **Then** a 3 s transition builds the streaks, the blue shift and the roar together.
+2. **Given** full warp, **When** the ship decelerates, **Then** a 3 s transition returns the stars to points and the audio to ambient.
+3. **Given** the effects are switched off, **When** the ship travels at warp, **Then** the star field stays static, the journey still advances and GPU time is 10% to 15% lower.
+4. **Given** the ship exits warp near a planet, **When** the transition ends, **Then** the planet appears without a pop and the camera moves to the orbital view.
 
-- **R001**: Warp factor visual progression (static to streaks to tunnel). Rows: `CITY-WARP-R001.1`–`CITY-WARP-R001.4`.\n- **R002**: Warp effect parameters (direction, acceleration, gravity lensing). Rows: `CITY-WARP-R002.1`–`CITY-WARP-R002.4`.\n- **R003**: Warp visual toggle (enable/disable in settings). Rows: `CITY-WARP-R003.1`–`CITY-WARP-R003.4`.\n- **R004**: Warp speed transition (smooth enter/exit). Rows: `CITY-WARP-R004.1`–`CITY-WARP-R004.4`.\n- **R005**: Warp audio (engine roar, Doppler shift, volume transitions). Rows: `CITY-WARP-R005.1`–`CITY-WARP-R005.4`.\n- **R006**: Mobile optimization (post-processing shader complexity). Rows: `CITY-WARP-R006.1`–`CITY-WARP-R006.2`.\n\n## Success Criteria
+### User Story 3 - Travel between systems (Priority: P1)
 
-- **SC-001**: Warp visual progression from static stars to tunnel effect at all 4 warp factors with smooth transitions. Rows: `CITY-WARP-R001.1`–`CITY-WARP-R004.4`.\n- **SC-002**: Warp audio matching visual intensity with Doppler shift and smooth transitions. Rows: `CITY-WARP-R005.1`–`CITY-WARP-R005.4`.\n- **SC-003**: Warp effects optional and optimized for mobile browsers. Rows: `CITY-WARP-R003.1`–`CITY-WARP-R006.2`.\n\n## Assumptions
+The player jumps along links to neighbouring systems, pays fuel, and may use gates or wormholes.
 
-- Warp effects use post-processing (full-screen quad overlay) — not a separate render pass.\n- Gravitational lensing is a simplified shader effect (ray bending), not full general relativity simulation.\n- Doppler audio uses pitch shifting on the ambient audio track (not spectral analysis).\n- Warp is a visual effect only — no gameplay impact on combat or navigation.\n- Mobile browser target: post-processing shader complexity ≤200 instructions, no more than 1 full-screen pass.\n\n## Why a new spec
+**Acceptance Scenarios**:
 
-The existing specs cover the planet, city, cosmos, and avatar — but none detail the visual effects of traveling between stars. Warp speed is a key part of the multi-scale universe vision. Without this spec, interplanetary travel is a hard cut (loading screen), which contradicts the vision of a continuous, explorable universe. This spec adds the warp visual layer: star streaks, tunnel effects, Doppler visuals, and transitions. It integrates with the cosmos system (star field), the render system (post-processing shaders), the audio system (engine audio), and the multiscale system (interplanetary travel). Without this spec, the game lacks immersive space travel visuals, which is essential for the vision.\n\n## Scope and interfaces\n\n- **Owns**: warp visual effects (streaks, tunnel, Doppler), warp transitions, warp audio, warp visual toggle.\n- **Does not own**: star field (CITY-COSMOS) — but interfaces with it for star positions.\n- **Does not own**: render pipeline (CITY-RENDER) — but adds post-processing shaders.\n- **Does not own**: audio system (CITY-AUDIO) — but interfaces with it for engine audio and spatial audio.\n- **Does not own**: travel system (CITY-MULTISCALE) — but interfaces with it for travel triggers.\n\n
+1. **Given** a link 5 ly long and a ship at warp 100, **When** the player jumps, **Then** the trip takes 18.26 game days and costs the quoted fuel.
+2. **Given** a ship below the atmosphere top, **When** the player tries to jump, **Then** the jump is refused with `WARP_IN_ATMOSPHERE`.
+3. **Given** a paired warp gate, **When** a ship within 5 km uses it, **Then** it arrives at the far gate after 60 s at no fuel cost.
+4. **Given** two player-built gates 8 ly apart, **When** both are online, **Then** ships may pass between them one per 30 s.
+5. **Given** a detected wormhole, **When** a ship enters it, **Then** it arrives at the far mouth after 120 s and may take 10% hull damage with 5% chance.
+
+### Edge Cases
+
+- A jump aborted mid-transition reverses the effects at once from their current value.
+- Near a star cluster the lensing of up to 5 stars stacks; more are ignored.
+- A jump started below the atmosphere top is refused; a jump within 10 body radii glitches the screen for 0.5 s and aborts.
+- Near a black hole the streaks curve around it.
+- An empty tank refuses a jump with `OUT_OF_FUEL`.
+- A collapsing wormhole lets a ship inside finish its transit.
+
+## Requirements
+
+- **FR-001**: Visual progression from static points to tunnel at warp 1, 10, 100 and 1000. Rows: `CITY-WARP-R001`, `CITY-WARP-R001.1`–`CITY-WARP-R001.4`.
+- **FR-002**: Heading, factor, lensing and exit change the star field smoothly. Rows: `CITY-WARP-R002`, `CITY-WARP-R002.1`–`CITY-WARP-R002.4`.
+- **FR-003**: A player toggle for the effects. Rows: `CITY-WARP-R003`, `CITY-WARP-R003.1`–`CITY-WARP-R003.4`.
+- **FR-004**: Smooth enter and leave transitions, reversible on abort. Rows: `CITY-WARP-R004`, `CITY-WARP-R004.1`–`CITY-WARP-R004.4`.
+- **FR-005**: Warp audio with Doppler pitch and ramps. Rows: `CITY-WARP-R005`, `CITY-WARP-R005.1`–`CITY-WARP-R005.4`.
+- **FR-006**: A mobile-budget post-process pass. Rows: `CITY-WARP-R006`, `CITY-WARP-R006.1`–`CITY-WARP-R006.2`.
+- **FR-007**: Faster-than-light travel along links with time, fuel, a drive machine and refusals. Rows: `CITY-WARP-R007`, `CITY-WARP-R007.1`–`CITY-WARP-R007.5`.
+- **FR-008**: Fuel consumption, refuelling and alternative fuels. Rows: `CITY-WARP-R008`, `CITY-WARP-R008.1`–`CITY-WARP-R008.4`.
+- **FR-009**: Fixed warp gates. Rows: `CITY-WARP-R009`, `CITY-WARP-R009.1`–`CITY-WARP-R009.3`.
+- **FR-010**: Player-built jump gates. Rows: `CITY-WARP-R010`, `CITY-WARP-R010.1`–`CITY-WARP-R010.4`.
+- **FR-011**: Natural wormholes. Rows: `CITY-WARP-R011`, `CITY-WARP-R011.1`–`CITY-WARP-R011.4`.
+- **FR-012**: Everything wired and proven in the served page. Rows: `CITY-WARP-R012`, `CITY-WARP-R012.1`–`CITY-WARP-R012.2`.
+
+## Success Criteria
+
+- **SC-001**: The star field shows a distinct look at each of the 4 warp factors with smooth transitions. Rows: `CITY-WARP-R001.1`–`CITY-WARP-R001.4`, `CITY-WARP-R004.1`–`CITY-WARP-R004.4`.
+- **SC-002**: Warp audio matches visual intensity with Doppler shift and ramps. Rows: `CITY-WARP-R005.1`–`CITY-WARP-R005.4`.
+- **SC-003**: The effects are optional and stay inside the mobile budget. Rows: `CITY-WARP-R003.1`–`CITY-WARP-R003.4`, `CITY-WARP-R006.1`–`CITY-WARP-R006.2`.
+- **SC-004**: A 5 ly jump at warp 100 takes 18.26 days and costs 100 fuel units for a 100 t ship. Rows: `CITY-WARP-R007.2`–`CITY-WARP-R007.3`.
+- **SC-005**: Gates, jump gates and wormholes each carry a ship between systems under their stated rules. Rows: `CITY-WARP-R009.2`, `CITY-WARP-R010.1`, `CITY-WARP-R011.4`.
+
+## Assumptions
+
+- Warp effects use one full-screen post-process pass, not a separate scene pass.
+- Gravitational lensing is a simplified ray-bending shader, not general relativity.
+- Doppler audio pitch-shifts the ambient bed; it does no spectral analysis.
+- The journey clock advances by game days for interstellar travel; colonies keep simulating at their aggregate rate during a jump.
+- Gates, jump gates and wormholes are play content. The live platform layer (runs as ships, routes as gates) belongs to CITY-VOYAGE and shows only live facts.
+- The warp factor choices are 1, 10, 100 and 1000, capped by the ship `maxWarp`.
+
+## Why a new spec
+
+The vision calls for a continuous universe. Without this spec, travel between stars is a hard cut and nothing says what a jump costs, how long it takes, or which ways between systems exist. This spec adds the drive, fuel, gates and wormholes with their rules and the star field effects that make travel visible.
+
+## Scope and interfaces
+
+- Owns the drive machine, link model, jump time and fuel cost, refusals and fuel types.
+- Owns warp gates, player-built jump gates and natural wormholes.
+- Owns the warp post-process pass, the toggle, the transitions and the warp audio.
+- Does not own in-system flight, time compression within a system or launch (CITY-MULTISCALE).
+- Does not own system links and the catalog (CITY-COSMOS-R013).
+- Does not own ship stats (CITY-SHIPBUILD-R009.8) or scan strength (CITY-EXPLORE).
+- Does not own the live platform projection of runs (CITY-VOYAGE).

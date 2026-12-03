@@ -1,10 +1,10 @@
 // GAME-RENDERING-POSTPIPELINE test — Pipeline configuration
-// Test for GAME-RENDERING-POSTPIPELINE-R002
+// Test for CITY-RENDER-R007.1
 
 import { describe, it, expect } from 'vitest';
 import { configureEffect, getEffectConfig, getAllEffectConfigs, setPipelineResolution, getPipelineResolution, setMaxPasses, getPipelineConfig } from '../../../src/game/rendering/post-pipeline/configure.js';
 
-describe('GAME-RENDERING-POSTPIPELINE-R002 — Pipeline configuration', () => {
+describe('CITY-RENDER-R007.1 — Pipeline configuration', () => {
   it('should configure an effect', () => {
     const result = configureEffect('bloom', { enabled: true, intensity: 0.8 });
     expect(result).toBe(true);

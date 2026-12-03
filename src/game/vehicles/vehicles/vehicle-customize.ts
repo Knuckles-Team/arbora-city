@@ -1,7 +1,7 @@
-// spec: GAME-VEHICLE-CUSTOMIZE-R001
-// spec: GAME-VEHICLE-CUSTOMIZE-R002
-// spec: GAME-VEHICLE-CUSTOMIZE-R003
-// spec: GAME-VEHICLE-CUSTOMIZE-R004
+// spec: CITY-DRIVING-R015.1
+// spec: CITY-DRIVING-R015.2
+// spec: CITY-DRIVING-R015.3
+// spec: CITY-DRIVING-R015.4
 // Vehicle customize system — paint, decal, accessory, preview.
 
 import type {

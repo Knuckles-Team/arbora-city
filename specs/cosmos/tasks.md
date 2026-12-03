@@ -1,188 +1,121 @@
-# Galaxy & Cosmos Tasks
+# CITY-COSMOS — Implementation tasks
 
-## Task 1: Ocean Engine (ABSORBED) ✅ COMPLETE
+Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
 
-| ID | Task | Status |
-|---|---|---|
-| T001 | Absorb `jeantimex/threejs-water` wave simulation into `waveSimulation.ts` | ✅ Done |
-| T002 | Absorb `martinRenou/threejs-caustics` caustics into `oceanCaustics.ts` | ✅ Done |
-| T003 | Absorb jeantimex water surface shaders into `oceanSurface.ts` | ✅ Done |
-| T004 | Create ocean engine integration `oceanEngine.ts` | ✅ Done |
-| T005 | Create planetary ocean sphere shader `oceanSphere.ts` | ✅ Done |
-| T006 | Export barrel `index.ts` | ✅ Done |
-| T007 | Integrate ocean sphere with `sphere-scene.ts` | ✅ Done |
-| T008 | Add ocean update to animation loop in `render3d.ts` | ✅ Done |
-| T009 | Fix GLSL shader error (fresnelSchlick return type) | ✅ Done |
-| T010 | TypeScript typecheck passes (0 errors) | ✅ Done |
-| T011 | Browser test: 2 canvases rendered, 0 JS errors | ✅ Done |
-| T012 | Visual proof: screenshot shows ocean sphere | ✅ Done |
+Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run producer first: a row's tasks follow the tasks of every row in its `Depends:` clause.
 
-## Task 2: Galaxy Types
-
-| ID | Task | Depends | Priority |
-|---|---|---|---|
-| T020 | Implement spiral arm density function | — | P0 |
-| T021 | Implement barred spiral (arm generation from bar) | T020 | P0 |
-| T022 | Implement elliptical (Plummer sphere + ellipticity) | — | P0 |
-| T023 | Implement lenticular (disk + bulge, no arms) | T020 | P1 |
-| T024 | Implement double-spiral (two dominant arms) | T020 | P1 |
-| T025 | Implement four-arm (primary + secondary arms) | T020 | P1 |
-| T026 | Implement six-arm (multi-arm density) | T020 | P1 |
-| T027 | Implement eight-arm (fragmented arms) | T026 | P2 |
-| T028 | Implement irregular (random density clumps) | — | P1 |
-| T029 | Galaxy type selector (seed → type mapping) | T020–T028 | P0 |
-| T030 | Galaxy type metadata (exposed via inspector) | T029 | P1 |
-
-## Task 3: Supermassive Black Hole
-
-| ID | Task | Depends | Priority |
-|---|---|---|---|
-| T031 | Create black hole event horizon sphere | — | P0 |
-| T032 | Create accretion disk (temperature gradient shader) | T031 | P0 |
-| T033 | Create relativistic jets (bipolar particle beams) | T032 | P1 |
-| T034 | Implement gravitational lensing (post-process shader) | T031 | P0 |
-| T035 | Implement Doppler beaming (asymmetric disk brightness) | T032 | P2 |
-| T036 | Black hole mass scales with galaxy type | T031 | P1 |
-
-## Task 4: Stellar Population
-
-| ID | Task | Depends | Priority |
-|---|---|---|---|
-| T040 | Implement IMF probability table (Salpeter/Kroupa) | — | P0 |
-| T041 | Spectral type star rendering (OBAFGKM colors) | T040 | P0 |
-| T042 | Star density function (galaxy profile per type) | T040 | P0 |
-| T043 | Binary star generation (paired sprites) | T040 | P1 |
-| T044 | Star luminosity from mass (L ∝ M^3.5) | T041 | P1 |
-| T045 | Star size from mass (R ∝ M^0.8) | T041 | P2 |
-| T046 | Star sprite batching (single draw call per cluster) | T042 | P0 |
-
-## Task 5: Star System Generation
-
-| ID | Task | Depends | Priority |
-|---|---|---|---|
-| T050 | System selection (G, K, F, M-type stars) | T040 | P0 |
-| T051 | Planet count 0–30 per system | — | P0 |
-| T052 | Titus-Bode orbital spacing | T051 | P0 |
-| T053 | Orbital eccentricity 0–0.6 | T052 | P0 |
-| T054 | Orbital inclination ±5–15° | T053 | P1 |
-| T055 | Planet type by distance (rocky, ice, gas, ice-giant) | T052 | P0 |
-| T056 | Moon system 0–4 (rocky), 5–95 (gas giant) | T055 | P1 |
-
-## Task 6: Habitable Zone
-
-| ID | Task | Depends | Priority |
-|---|---|---|---|
-| T060 | HZ inner edge (Venus runaway greenhouse) | T044 | P0 |
-| T061 | HZ outer edge (Mars minimum greenhouse) | T060 | P0 |
-| T062 | Goldilocks classification (HZ + year 100–900 days) | T060, T054 | P0 |
-| T063 | Habitability score 0–100 | T062 | P1 |
-| T064 | Tidally locked detection (< 0.3× HZ inner) | T060 | P1 |
-
-## Task 7: Terrain Enhancements
-
-| ID | Task | Depends | Priority |
-|---|---|---|---|
-| T070 | Continent generation (fractal noise) | — | P0 |
-| T071 | Island generation (secondary landmasses) | T070 | P1 |
-| T072 | Polar ice caps (lat > 60°) | T070 | P1 |
-| T073 | Biome zone classification | T070 | P1 |
-| T074 | Mountain range generation | T070 | P2 |
-| T075 | Coastline smoothing | T070 | P2 |
-
-## Task 8: Orbital Mechanics
-
-| ID | Task | Depends | Priority |
-|---|---|---|---|
-| T080 | Keplerian elliptical orbits | — | P0 |
-| T081 | Axial tilt 0–45° per planet | — | P1 |
-| T082 | Day/night rotation (2–1000 hours) | T081 | P1 |
-| T083 | Moon orbit perturbation | T056 | P2 |
-| T084 | Retrograde moon detection (5% chance) | T083 | P2 |
-| T085 | Season calculation from tilt + orbit | T081 | P2 |
-
-## Task 9: Tidal Effects
-
-| ID | Task | Depends | Priority |
-|---|---|---|---|
-| T090 | Moon gravity tidal calculation | T083, T064 | P1 |
-| T091 | Tidal wave propagation on ocean | T090, T001 | P1 |
-| T092 | Dual tidal bulge (facing/opposite) | T090 | P1 |
-| T093 | Tidal amplitude based on moon mass | T090 | P2 |
-
-## Task 10: Galaxy Rendering
-
-| ID | Task | Depends | Priority |
-|---|---|---|---|
-| T100 | Star field renderer (50K–200K sprites) | T046 | P0 |
-| T101 | Nebula cloud generator | T100 | P1 |
-| T102 | Central bulge glow | T031 | P0 |
-| T103 | Disk glow for spirals | T102 | P1 |
-| T104 | Dust lane shader | T103 | P2 |
-| T105 | Background star parallax layer | — | P1 |
-| T106 | Camera orbit controls for galaxy | — | P0 |
-| T107 | Star formation region effects | T101 | P2 |
-
-## Task 11: Cinematic Integration
-
-| ID | Task | Depends | Priority |
-|---|---|---|---|
-| T110 | 5-stage cinematic timeline | — | P0 |
-| T111 | Galaxy → solar system transition | T110 | P0 |
-| T112 | Solar system → planet transition | T111 | P0 |
-| T113 | Planet → atmospheric entry transition | T112 | P0 |
-| T114 | Atmospheric entry → surface transition | T113 | P0 |
-| T115 | Camera path pre-computation | T110 | P0 |
-| T116 | Skip cinematic support | T110 | P0 |
-| T117 | Deterministic cinematic (same seed → same path) | T110, T115 | P0 |
-
-## Task 12: Planet Exploration
-
-| ID | Task | Depends | Priority |
-|---|---|---|---|
-| T120 | Atmospheric entry visual effects | T115 | P1 |
-| T121 | Day/night sun movement | T082 | P1 |
-| T122 | Shadow rotation with sun | T121 | P1 |
-| T123 | Night city lights | T122 | P2 |
-| T124 | Cloud layer rendering | T073 | P2 |
-| T125 | Rain/storm weather effects | T124 | P2 |
-| T126 | Celestial sky (stars, planets, moons) | T081 | P1 |
-
-## Task 13: Tests
-
-| ID | Task | Depends | Priority |
-|---|---|---|---|
-| T130 | Seed determinism tests (galaxy, system, planet) | All | P0 |
-| T131 | Galaxy rendering browser test (60 fps) | T100, T106 | P0 |
-| T132 | Ocean frame rate test (wave sim at 60 fps) | T001, T010 | ✅ Done |
-| T133 | Golden render comparison (each galaxy type) | T020–T028 | P0 |
-| T134 | Performance budget tests (draw calls, frame time) | All | P0 |
-| T135 | Cinematic smoothness test (no frame drops) | T110–T117 | P1 |
-
-## Task 14: Documentation
-
-| ID | Task | Depends | Priority |
-|---|---|---|---|
-| T140 | Update AGENTS.md with new paths | — | P1 |
-| T141 | Update specs/README.md with cosmos section | T140 | P1 |
-| T142 | Update VISION.md with cosmos description | T141 | P2 |
-| T143 | License attribution for absorbed repos | — | P1 |
-| T144 | Developer documentation for ocean engine | T001–T012 | P1 |
-
-## Critical Path
-
-```
-T001 → T005 → T007 → T008 (Ocean Engine, DONE ✅)
-T040 → T041 → T046 → T100 (Star field pipeline)
-T020 → T029 → T106 (Galaxy types + camera)
-T031 → T032 → T034 (Black hole)
-T110 → T115 → T116 (Cinematic)
-T051 → T055 → T062 (Habitable zone)
-```
-
-## Parallelization Opportunities
-
-- Ocean engine (T001–T012) runs independently → parallelized ✅
-- Galaxy types (T020–T028) can be developed in parallel (each type is a standalone algorithm)
-- Black hole (T031–T036) parallel with star field (T040–T046)
-- Star system (T050–T056) parallel with terrain (T070–T075)
-- Tests (T130–T135) parallel with implementation (run concurrently)
+- [ ] T001 [US1] CITY-COSMOS-R001.1 Implement and bind the test for Spiral (Sa, Sb, Sc) galaxy type.
+- [ ] T002 [US1] CITY-COSMOS-R001.2 Implement and bind the test for Barred spiral (SBa, SBb, SBc) galaxy type.
+- [ ] T003 [US1] CITY-COSMOS-R001.3 Implement and bind the test for Elliptical (E0 to E7) galaxy type.
+- [ ] T004 [US1] CITY-COSMOS-R001.4 Implement and bind the test for Lenticular (S0) galaxy type.
+- [ ] T005 [US1] CITY-COSMOS-R001.5 Implement and bind the test for Double-spiral (grand design) galaxy type.
+- [ ] T006 [US1] CITY-COSMOS-R001.6 Implement and bind the test for Four-arm galaxy type.
+- [ ] T007 [US1] CITY-COSMOS-R001.7 Implement and bind the test for Six-arm galaxy type.
+- [ ] T008 [US1] CITY-COSMOS-R001.8 Implement and bind the test for Eight-arm galaxy type.
+- [ ] T009 [US1] CITY-COSMOS-R001.9 Implement and bind the test for Irregular galaxy type.
+- [ ] T010 [US1] CITY-COSMOS-R001 Prove the rollup through its child rows: Galaxy types (rollup).
+- [ ] T011 [US1] CITY-COSMOS-R002.1 Implement and bind the test for Singularity.
+- [ ] T012 [US1] CITY-COSMOS-R002.2 Implement and bind the test for Accretion disk.
+- [ ] T013 [US1] CITY-COSMOS-R002.3 Implement and bind the test for Relativistic jets.
+- [ ] T014 [US1] CITY-COSMOS-R002.4 Implement and bind the test for Gravitational lensing.
+- [ ] T015 [US1] CITY-COSMOS-R002.5 Implement and bind the test for Doppler beaming.
+- [ ] T016 [US1] CITY-COSMOS-R002.6 Implement and bind the test for Mass variance.
+- [ ] T017 [US1] CITY-COSMOS-R002 Prove the rollup through its child rows: Supermassive black hole (rollup).
+- [ ] T018 [US1] CITY-COSMOS-R003.1 Implement and bind the test for Spectral class O.
+- [ ] T019 [US1] CITY-COSMOS-R003.2 Implement and bind the test for Spectral class B.
+- [ ] T020 [US1] CITY-COSMOS-R003.3 Implement and bind the test for Spectral class A.
+- [ ] T021 [US1] CITY-COSMOS-R003.4 Implement and bind the test for Spectral class F.
+- [ ] T022 [US1] CITY-COSMOS-R003.5 Implement and bind the test for Spectral class G.
+- [ ] T023 [US1] CITY-COSMOS-R003.6 Implement and bind the test for Spectral class K.
+- [ ] T024 [US1] CITY-COSMOS-R003.7 Implement and bind the test for Spectral class M.
+- [ ] T025 [US1] CITY-COSMOS-R003.8 Implement and bind the test for Spectral class L.
+- [ ] T026 [US1] CITY-COSMOS-R003.9 Implement and bind the test for Total star count.
+- [ ] T027 [US1] CITY-COSMOS-R003.10 Implement and bind the test for Star placement.
+- [ ] T028 [US1] CITY-COSMOS-R003.11 Implement and bind the test for Stellar luminosity.
+- [ ] T029 [US1] CITY-COSMOS-R003.12 Implement and bind the test for Star size.
+- [ ] T030 [US1] CITY-COSMOS-R003.13 Implement and bind the test for Star colour.
+- [ ] T031 [US1] CITY-COSMOS-R003.14 Implement and bind the test for Binary and multiple stars.
+- [ ] T032 [US1] CITY-COSMOS-R003.15 Implement and bind the test for Stellar radiation.
+- [ ] T033 [US1] CITY-COSMOS-R003.16 Implement and bind the test for Stellar lifespan.
+- [ ] T034 [US1] CITY-COSMOS-R003 Prove the rollup through its child rows: Stellar population (rollup).
+- [ ] T035 [US1] CITY-COSMOS-R004.1 Implement and bind the test for System selection.
+- [ ] T036 [US1] CITY-COSMOS-R004.2 Implement and bind the test for Planet count.
+- [ ] T037 [US1] CITY-COSMOS-R004.3 Implement and bind the test for Orbital spacing.
+- [ ] T038 [US1] CITY-COSMOS-R004.4 Implement and bind the test for Orbital eccentricity.
+- [ ] T039 [US1] CITY-COSMOS-R004.5 Implement and bind the test for Orbital inclination.
+- [ ] T040 [US1] CITY-COSMOS-R004.6 Implement and bind the test for Planet types.
+- [ ] T041 [US1] CITY-COSMOS-R004.7 Implement and bind the test for Moon systems.
+- [ ] T042 [US1] CITY-COSMOS-R004.8 Implement and bind the test for System record and stable IDs.
+- [ ] T043 [US1] CITY-COSMOS-R004.9 Implement and bind the test for Asteroid belts.
+- [ ] T044 [US1] CITY-COSMOS-R004.10 Implement and bind the test for Kuiper belt.
+- [ ] T045 [US1] CITY-COSMOS-R004 Prove the rollup through its child rows: Star system generation (rollup).
+- [ ] T046 [US1] CITY-COSMOS-R005.1 Implement and bind the test for Habitable zone position and width.
+- [ ] T047 [US1] CITY-COSMOS-R008.1 Implement and bind the test for Keplerian orbits.
+- [ ] T048 [US1] CITY-COSMOS-R005.3 Implement and bind the test for Year length.
+- [ ] T049 [US1] CITY-COSMOS-R005.2 Implement and bind the test for Goldilocks classification.
+- [ ] T050 [US1] CITY-COSMOS-R005.4 Implement and bind the test for Habitability score.
+- [ ] T051 [US1] CITY-COSMOS-R005.5 Implement and bind the test for Tidal locking.
+- [ ] T052 [US1] CITY-COSMOS-R005.6 Implement and bind the test for Atmosphere assessment.
+- [ ] T053 [US1] CITY-COSMOS-R005.7 Implement and bind the test for Liquid water.
+- [ ] T054 [US1] CITY-COSMOS-R005.8 Implement and bind the test for Habitability report.
+- [ ] T055 [US1] CITY-COSMOS-R005 Prove the rollup through its child rows: Habitable zone and goldilocks planets (rollup).
+- [ ] T056 [US1] CITY-COSMOS-R006.1 Implement and bind the test for Ocean coverage.
+- [ ] T057 [US1] CITY-COSMOS-R006.2 Implement and bind the test for Coverage distribution.
+- [ ] T058 [US1] CITY-COSMOS-R007.1 Implement and bind the test for Continents.
+- [ ] T059 [US1] CITY-COSMOS-R006.3 Implement and bind the test for Ocean basin.
+- [ ] T060 [US1] CITY-COSMOS-R006.4 Implement and bind the test for Shelf depth.
+- [ ] T061 [US1] CITY-COSMOS-R006.5 Implement and bind the test for Wave simulation.
+- [ ] T062 [US1] CITY-COSMOS-R006.6 Implement and bind the test for Wave spectrum.
+- [ ] T063 [US1] CITY-COSMOS-R006.7 Implement and bind the test for Wind forcing.
+- [ ] T064 [US1] CITY-COSMOS-R006.8 Implement and bind the test for Caustics.
+- [ ] T065 [US1] CITY-COSMOS-R006.9 Implement and bind the test for Caustics resolution.
+- [ ] T066 [US1] CITY-COSMOS-R006.10 Implement and bind the test for Fresnel reflection.
+- [ ] T067 [US1] CITY-COSMOS-R006.11 Implement and bind the test for Refraction.
+- [ ] T068 [US1] CITY-COSMOS-R006.12 Implement and bind the test for Specular highlights.
+- [ ] T069 [US1] CITY-COSMOS-R006.15 Implement and bind the test for Depth-based colour.
+- [ ] T070 [US1] CITY-COSMOS-R006.13 Implement and bind the test for Subsurface scattering.
+- [ ] T071 [US1] CITY-COSMOS-R006.14 Implement and bind the test for Foam.
+- [ ] T072 [US1] CITY-COSMOS-R006 Prove the rollup through its child rows: Ocean generation and far-field presentation (rollup).
+- [ ] T073 [US1] CITY-COSMOS-R007.2 Implement and bind the test for Islands.
+- [ ] T074 [US1] CITY-COSMOS-R007.3 Implement and bind the test for Polar ice caps.
+- [ ] T075 [US1] CITY-COSMOS-R007.4 Implement and bind the test for Biome zones.
+- [ ] T076 [US1] CITY-COSMOS-R007.5 Implement and bind the test for Elevation.
+- [ ] T077 [US1] CITY-COSMOS-R007.6 Implement and bind the test for Coastline.
+- [ ] T078 [US1] CITY-COSMOS-R007.7 Implement and bind the test for Mountain ranges.
+- [ ] T079 [US1] CITY-COSMOS-R007 Prove the rollup through its child rows: Terrain generation (rollup).
+- [ ] T080 [US1] CITY-COSMOS-R008.2 Implement and bind the test for Axial tilt.
+- [ ] T081 [US1] CITY-COSMOS-R008.3 Implement and bind the test for Day and night rotation.
+- [ ] T082 [US1] CITY-COSMOS-R008.4 Implement and bind the test for Moon systems.
+- [ ] T083 [US1] CITY-COSMOS-R008.5 Implement and bind the test for Tidal effects.
+- [ ] T084 [US1] CITY-COSMOS-R008.6 Implement and bind the test for Seasons.
+- [ ] T085 [US1] CITY-COSMOS-R008.7 Implement and bind the test for Retrograde orbits.
+- [ ] T086 [US1] CITY-COSMOS-R008 Prove the rollup through its child rows: Orbital mechanics (rollup).
+- [ ] T087 [US1] CITY-COSMOS-R009.1 Implement and bind the test for Star field.
+- [ ] T088 [US1] CITY-COSMOS-R009.2 Implement and bind the test for Nebula.
+- [ ] T089 [US1] CITY-COSMOS-R009.3 Implement and bind the test for Galaxy glow.
+- [ ] T090 [US1] CITY-COSMOS-R009.4 Implement and bind the test for Dust lanes.
+- [ ] T091 [US1] CITY-COSMOS-R009.5 Implement and bind the test for Background stars.
+- [ ] T092 [US1] CITY-COSMOS-R009.6 Implement and bind the test for Camera controls.
+- [ ] T093 [US1] CITY-COSMOS-R009.7 Implement and bind the test for Particle effects.
+- [ ] T094 [US1] CITY-COSMOS-R009 Prove the rollup through its child rows: Galaxy rendering (rollup).
+- [ ] T095 [US1] CITY-COSMOS-R010.1 Implement and bind the test for Zoom stages.
+- [ ] T096 [US1] CITY-COSMOS-R010.2 Implement and bind the test for Stage transitions.
+- [ ] T097 [US1] CITY-COSMOS-R010.3 Implement and bind the test for Camera path.
+- [ ] T098 [US1] CITY-COSMOS-R010.4 Implement and bind the test for Star system placement.
+- [ ] T099 [US1] CITY-COSMOS-R010.5 Implement and bind the test for Deterministic sequence.
+- [ ] T100 [US1] CITY-COSMOS-R010.6 Implement and bind the test for Skip support.
+- [ ] T101 [US1] CITY-COSMOS-R010 Prove the rollup through its child rows: Cinematic integration (rollup).
+- [ ] T102 [US1] CITY-COSMOS-R011.1 Implement and bind the test for Fully explorable 3D.
+- [ ] T103 [US1] CITY-COSMOS-R011.2 Implement and bind the test for Continuous surface.
+- [ ] T104 [US1] CITY-COSMOS-R011.3 Implement and bind the test for Atmospheric entry.
+- [ ] T105 [US1] CITY-COSMOS-R011.4 Implement and bind the test for Day and night cycle.
+- [ ] T106 [US1] CITY-COSMOS-R011.5 Implement and bind the test for Weather.
+- [ ] T107 [US1] CITY-COSMOS-R011.6 Implement and bind the test for Celestial bodies in the sky.
+- [ ] T108 [US1] CITY-COSMOS-R011 Prove the rollup through its child rows: Planet exploration (rollup).
+- [ ] T109 [US1] CITY-COSMOS-R012.1 Implement and bind the test for Wiring: the preview routes input through the controller and reads the catalog.
+- [ ] T110 [US1] CITY-COSMOS-R012.2 Implement and bind the test for Hot-path proof: seeded galaxy to surface route.
+- [ ] T111 [US1] CITY-COSMOS-R012 Prove the rollup through its child rows: Atlas wiring and browser proof (rollup).
+- [ ] T112 [US1] CITY-COSMOS-R013.1 Implement and bind the test for Sectors and systems are generated lazily.
+- [ ] T113 [US1] CITY-COSMOS-R013.2 Implement and bind the test for Systems link to their neighbours.
+- [ ] T114 [US1] CITY-COSMOS-R013.3 Implement and bind the test for The universe is deterministic across instances.
+- [ ] T115 [US1] CITY-COSMOS-R013 Prove the rollup through its child rows: Universe catalog: sectors, systems and links (rollup).

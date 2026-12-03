@@ -1,4 +1,4 @@
-// spec: GAME-MCP-GAMEPLAY-R004
+// spec: CITY-CONTROL-R004.3
 // Movement actions — crouch, jump, and sprint toggle controls via MCP.
 
 import type { JsonRpcResponse } from '../core/types.js';
@@ -12,7 +12,7 @@ const SPRINT_MULTIPLIER = 1.5;
 
 /**
  * Toggles the crouch state.
- * <GAME-MCP-GAMEPLAY-R004>
+ * <CITY-CONTROL-R004.3>
  */
 export function toggleCrouch(
   state: PlayerState,
@@ -37,7 +37,7 @@ export function toggleCrouch(
 /**
  * Initiates a jump action.
  * Sets the jumping state and returns the jump parameters.
- * <GAME-MCP-GAMEPLAY-R004>
+ * <CITY-CONTROL-R004.3>
  */
 export function performJump(
   state: PlayerState,
@@ -61,7 +61,7 @@ export function performJump(
 
 /**
  * Lands the player, clearing the jump state.
- * <GAME-MCP-GAMEPLAY-R004>
+ * <CITY-CONTROL-R004.3>
  */
 export function landPlayer(state: PlayerState): { state: PlayerState } {
   state.isJumping = false;
@@ -71,7 +71,7 @@ export function landPlayer(state: PlayerState): { state: PlayerState } {
 /**
  * Toggles sprint mode on or off.
  * When active, movement speed is multiplied by SPRINT_MULTIPLIER.
- * <GAME-MCP-GAMEPLAY-R004>
+ * <CITY-CONTROL-R004.3>
  */
 export function toggleSprint(
   state: PlayerState,
@@ -97,7 +97,7 @@ export function toggleSprint(
 /**
  * Executes a sequence of movement actions in order.
  * Useful for complex maneuver sequences.
- * <GAME-MCP-GAMEPLAY-R004>
+ * <CITY-CONTROL-R004.3>
  */
 export function executeActionSequence(
   state: PlayerState,
@@ -140,7 +140,7 @@ export function executeActionSequence(
 
 /**
  * Gets the current effective movement speed based on state modifiers.
- * <GAME-MCP-GAMEPLAY-R004>
+ * <CITY-CONTROL-R004.3>
  */
 export function getEffectiveSpeed(baseSpeed: number): number {
   const multiplier = 1.0;

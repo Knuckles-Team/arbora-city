@@ -1,10 +1,10 @@
-// GAME-TUTORIAL-CORE-R005 — Mark the tutorial as complete
+// CITY-PROGRESSION-R006.1 — Mark the tutorial as complete
 
 import { getTutorialState } from './start';
 
 /**
  * Complete tutorial.
- * GAME-TUTORIAL-CORE-R005
+ * CITY-PROGRESSION-R006.1
  */
 export function completeTutorial(): boolean {
   const state = getTutorialState();

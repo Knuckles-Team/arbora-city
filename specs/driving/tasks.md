@@ -1,0 +1,133 @@
+# CITY-DRIVING — Vehicle physics and driving system — Implementation tasks
+
+Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
+
+Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run producer first: a row's tasks follow the tasks of every row in its `Depends:` clause.
+
+- [ ] T001 [US2] CITY-DRIVING-R001.1 Implement and bind the test for Sedan profile.
+- [ ] T002 [US2] CITY-DRIVING-R001.2 Implement and bind the test for Sports car profile.
+- [ ] T003 [US2] CITY-DRIVING-R001.3 Implement and bind the test for Truck profile.
+- [ ] T004 [US2] CITY-DRIVING-R001.4 Implement and bind the test for Motorcycle profile.
+- [ ] T005 [US1] CITY-DRIVING-R002.5 Implement and bind the test for Suspension.
+- [ ] T006 [US3] CITY-DRIVING-R003.5 Implement and bind the test for Crash detection and damage formula.
+- [ ] T007 [US3] CITY-DRIVING-R003.1 Implement and bind the test for Cosmetic damage and minor loss.
+- [ ] T008 [US3] CITY-DRIVING-R003.7 Implement and bind the test for Damage visualization and smoke.
+- [ ] T009 [US4] CITY-DRIVING-R004.1 Implement and bind the test for Purchase a vehicle.
+- [ ] T010 [US4] CITY-DRIVING-R004.2 Implement and bind the test for Open the garage.
+- [ ] T011 [US4] CITY-DRIVING-R004.3 Implement and bind the test for Spawn the selected vehicle.
+- [ ] T012 [US4] CITY-DRIVING-R004.4 Implement and bind the test for Sell a vehicle.
+- [ ] T013 [US4] CITY-DRIVING-R004.5 Implement and bind the test for Garage service zone.
+- [ ] T014 [US4] CITY-DRIVING-R004.6 Implement and bind the test for Wiring and hot-path proof: garage.
+- [ ] T015 [US4] CITY-DRIVING-R004 Prove the rollup through its child rows: Vehicle inventory and garage (rollup).
+- [ ] T016 [US5] CITY-DRIVING-R005.3 Implement and bind the test for Obey lights around the player.
+- [ ] T017 [US5] CITY-DRIVING-R005.4 Implement and bind the test for Frame budget for traffic.
+- [ ] T018 [US6] CITY-DRIVING-R006.1 Implement and bind the test for Race is an explicit machine with checkpoints.
+- [ ] T019 [US6] CITY-DRIVING-R006.2 Implement and bind the test for Lap times.
+- [ ] T020 [US6] CITY-DRIVING-R006.3 Implement and bind the test for Leaderboard.
+- [ ] T021 [US6] CITY-DRIVING-R006.4 Implement and bind the test for Race results.
+- [ ] T022 [US6] CITY-DRIVING-R006.5 Implement and bind the test for Wiring and hot-path proof: racing.
+- [ ] T023 [US6] CITY-DRIVING-R006 Prove the rollup through its child rows: Racing mode (rollup).
+- [ ] T024 [US1] CITY-DRIVING-R007.1 Implement and bind the test for Body damage decals.
+- [ ] T025 [US1] CITY-DRIVING-R007.2 Implement and bind the test for Wheel rotation.
+- [ ] T026 [US1] CITY-DRIVING-R007.4 Implement and bind the test for Headlights.
+- [ ] T027 [US1] CITY-DRIVING-R007.5 Implement and bind the test for Tail, brake and indicator lights.
+- [ ] T028 [US5] CITY-DRIVING-R005.1 Implement and bind the test for Lane keeping and turn signals.
+- [ ] T029 [US1] CITY-DRIVING-R007.6 Implement and bind the test for Toggle lights.
+- [ ] T030 [US1] CITY-DRIVING-R008.3 Implement and bind the test for Collision and crash sound.
+- [ ] T031 [US1] CITY-DRIVING-R008.4 Implement and bind the test for Horn.
+- [ ] T032 [US5] CITY-DRIVING-R005.2 Implement and bind the test for Avoid the player.
+- [ ] T033 [US5] CITY-DRIVING-R005.5 Implement and bind the test for Wiring and hot-path proof: traffic reaction.
+- [ ] T034 [US5] CITY-DRIVING-R005 Prove the rollup through its child rows: Traffic behaviour around the player (rollup).
+- [ ] T035 [US1] CITY-DRIVING-R009.1 Implement and bind the test for Torque curve and gearbox.
+- [ ] T036 [US1] CITY-DRIVING-R002.1 Implement and bind the test for Acceleration.
+- [ ] T037 [US1] CITY-DRIVING-R007.3 Implement and bind the test for Exhaust.
+- [ ] T038 [US1] CITY-DRIVING-R007.7 Implement and bind the test for Wiring and hot-path proof: vehicle visuals.
+- [ ] T039 [US1] CITY-DRIVING-R007 Prove the rollup through its child rows: Vehicle visuals (rollup).
+- [ ] T040 [US1] CITY-DRIVING-R008.1 Implement and bind the test for Engine sound parameters.
+- [ ] T041 [US1] CITY-DRIVING-R009.2 Implement and bind the test for Tyre slip model.
+- [ ] T042 [US1] CITY-DRIVING-R002.2 Implement and bind the test for Braking.
+- [ ] T043 [US1] CITY-DRIVING-R002.3 Implement and bind the test for Steering.
+- [ ] T044 [US1] CITY-DRIVING-R002.4 Implement and bind the test for Drift.
+- [ ] T045 [US1] CITY-DRIVING-R002.7 Implement and bind the test for Wiring and hot-path proof: vehicle physics.
+- [ ] T046 [US2] CITY-DRIVING-R001.5 Implement and bind the test for Wiring and hot-path proof: vehicle types.
+- [ ] T047 [US2] CITY-DRIVING-R001 Prove the rollup through its child rows: Vehicle types and physics profiles (rollup).
+- [ ] T048 [US3] CITY-DRIVING-R003.4 Implement and bind the test for Tyre damage.
+- [ ] T049 [US1] CITY-DRIVING-R008.2 Implement and bind the test for Tyre sound parameters.
+- [ ] T050 [US1] CITY-DRIVING-R008.5 Implement and bind the test for Wiring and hot-path proof: vehicle sounds.
+- [ ] T051 [US1] CITY-DRIVING-R008 Prove the rollup through its child rows: Vehicle sound triggers (rollup).
+- [ ] T052 [US1] CITY-DRIVING-R009.3 Implement and bind the test for Driver aids.
+- [ ] T053 [US1] CITY-DRIVING-R009.4 Implement and bind the test for Weather and surface grip.
+- [ ] T054 [US1] CITY-DRIVING-R002.6 Implement and bind the test for Surfaces and slopes.
+- [ ] T055 [US1] CITY-DRIVING-R002 Prove the rollup through its child rows: Vehicle physics (rollup).
+- [ ] T056 [US1] CITY-DRIVING-R009.5 Implement and bind the test for Touch and gamepad driving.
+- [ ] T057 [US1] CITY-DRIVING-R009.6 Implement and bind the test for Wiring and hot-path proof: drivetrain.
+- [ ] T058 [US1] CITY-DRIVING-R009 Prove the rollup through its child rows: Drivetrain, tyres and driver aids (rollup).
+- [ ] T059 [US1] CITY-DRIVING-R010.1 Implement and bind the test for Fuel capacity.
+- [ ] T060 [US1] CITY-DRIVING-R010.2 Implement and bind the test for Fuel consumption.
+- [ ] T061 [US1] CITY-DRIVING-R010.3 Implement and bind the test for Fuel gauge readout.
+- [ ] T062 [US1] CITY-DRIVING-R010.4 Implement and bind the test for Refuel at a station.
+- [ ] T063 [US1] CITY-DRIVING-R011 Implement and bind the test for Engine state is an explicit machine.
+- [ ] T064 [US3] CITY-DRIVING-R003.2 Implement and bind the test for Inoperable above 80% damage.
+- [ ] T065 [US3] CITY-DRIVING-R003.3 Implement and bind the test for Repair at a station.
+- [ ] T066 [US3] CITY-DRIVING-R003.6 Implement and bind the test for Engine health and power loss.
+- [ ] T067 [US3] CITY-DRIVING-R003.8 Implement and bind the test for Wiring and hot-path proof: vehicle damage.
+- [ ] T068 [US3] CITY-DRIVING-R003 Prove the rollup through its child rows: Vehicle damage (rollup).
+- [ ] T069 [US1] CITY-DRIVING-R010.5 Implement and bind the test for Run out of fuel.
+- [ ] T070 [US1] CITY-DRIVING-R010.6 Implement and bind the test for Wiring and hot-path proof: fuel.
+- [ ] T071 [US1] CITY-DRIVING-R010 Prove the rollup through its child rows: Fuel and range (rollup).
+- [ ] T072 [US7] CITY-DRIVING-R012.1 Implement and bind the test for Door state is an explicit machine.
+- [ ] T073 [US7] CITY-DRIVING-R012.2 Implement and bind the test for Door collision.
+- [ ] T074 [US7] CITY-DRIVING-R012.3 Implement and bind the test for Open and close the trunk.
+- [ ] T075 [US7] CITY-DRIVING-R012.4 Implement and bind the test for Trunk storage and access.
+- [ ] T076 [US7] CITY-DRIVING-R012.5 Implement and bind the test for Wiring and hot-path proof: doors and trunk.
+- [ ] T077 [US7] CITY-DRIVING-R012 Prove the rollup through its child rows: Doors and trunk (rollup).
+- [ ] T078 [US7] CITY-DRIVING-R013.1 Implement and bind the test for Render the interior.
+- [ ] T079 [US7] CITY-DRIVING-R013.2 Implement and bind the test for Switch to the interior camera.
+- [ ] T080 [US7] CITY-DRIVING-R013.3 Implement and bind the test for Interior controls.
+- [ ] T081 [US7] CITY-DRIVING-R013.4 Implement and bind the test for Interior lighting.
+- [ ] T082 [US7] CITY-DRIVING-R013.5 Implement and bind the test for Wiring and hot-path proof: interior.
+- [ ] T083 [US7] CITY-DRIVING-R013 Prove the rollup through its child rows: Vehicle interior (rollup).
+- [ ] T084 [US8] CITY-DRIVING-R014.1 Implement and bind the test for Lock and unlock.
+- [ ] T085 [US8] CITY-DRIVING-R014.2 Implement and bind the test for Break in.
+- [ ] T086 [US8] CITY-DRIVING-R014.3 Implement and bind the test for Witnesses and wanted level.
+- [ ] T087 [US8] CITY-DRIVING-R014.4 Implement and bind the test for Hotwire.
+- [ ] T088 [US8] CITY-DRIVING-R014.5 Implement and bind the test for Hotwire tool.
+- [ ] T089 [US8] CITY-DRIVING-R014.6 Implement and bind the test for Wiring and hot-path proof: theft.
+- [ ] T090 [US8] CITY-DRIVING-R014 Prove the rollup through its child rows: Locks, theft and hotwire (rollup).
+- [ ] T091 [US4] CITY-DRIVING-R015.1 Implement and bind the test for Paint.
+- [ ] T092 [US4] CITY-DRIVING-R015.2 Implement and bind the test for Decals.
+- [ ] T093 [US4] CITY-DRIVING-R015.3 Implement and bind the test for Accessories.
+- [ ] T094 [US4] CITY-DRIVING-R015.4 Implement and bind the test for Preview and confirm.
+- [ ] T095 [US4] CITY-DRIVING-R015.5 Implement and bind the test for Wiring and hot-path proof: customization.
+- [ ] T096 [US4] CITY-DRIVING-R015 Prove the rollup through its child rows: Vehicle customization (rollup).
+- [ ] T097 [US7] CITY-DRIVING-R016 Implement and bind the test for Vehicle radio.
+- [ ] T098 [US3] CITY-DRIVING-R017 Implement and bind the test for Flip detection and recovery.
+- [ ] T099 [US9] CITY-DRIVING-R018.1 Implement and bind the test for Boat types.
+- [ ] T100 [US9] CITY-DRIVING-R018.2 Implement and bind the test for Steer a boat.
+- [ ] T101 [US9] CITY-DRIVING-R018.3 Implement and bind the test for Throttle.
+- [ ] T102 [US9] CITY-DRIVING-R018.4 Implement and bind the test for Water resistance.
+- [ ] T103 [US9] CITY-DRIVING-R018.5 Implement and bind the test for Passengers.
+- [ ] T104 [US9] CITY-DRIVING-R018.6 Implement and bind the test for Boat collision.
+- [ ] T105 [US9] CITY-DRIVING-R018.7 Implement and bind the test for Wiring and hot-path proof: boats.
+- [ ] T106 [US9] CITY-DRIVING-R018 Prove the rollup through its child rows: Boats (rollup).
+- [ ] T107 [US9] CITY-DRIVING-R019.1 Implement and bind the test for Helicopter types.
+- [ ] T108 [US9] CITY-DRIVING-R019.2 Implement and bind the test for Take off.
+- [ ] T109 [US9] CITY-DRIVING-R019.3 Implement and bind the test for Land.
+- [ ] T110 [US9] CITY-DRIVING-R019.4 Implement and bind the test for Rotate and fly.
+- [ ] T111 [US9] CITY-DRIVING-R019.5 Implement and bind the test for Mounted weapons.
+- [ ] T112 [US9] CITY-DRIVING-R019.6 Implement and bind the test for Wiring and hot-path proof: helicopters.
+- [ ] T113 [US9] CITY-DRIVING-R019 Prove the rollup through its child rows: Helicopters (rollup).
+- [ ] T114 [US2] CITY-DRIVING-R020.1 Implement and bind the test for Motorcycle types.
+- [ ] T115 [US2] CITY-DRIVING-R020.2 Implement and bind the test for Lean physics.
+- [ ] T116 [US2] CITY-DRIVING-R020.3 Implement and bind the test for Wheelie.
+- [ ] T117 [US2] CITY-DRIVING-R020.4 Implement and bind the test for Stunts.
+- [ ] T118 [US2] CITY-DRIVING-R020.5 Implement and bind the test for Wiring and hot-path proof: motorcycles.
+- [ ] T119 [US2] CITY-DRIVING-R020 Prove the rollup through its child rows: Motorcycles (rollup).
+- [ ] T120 [US5] CITY-DRIVING-R021.1 Implement and bind the test for Emergency vehicle types.
+- [ ] T121 [US5] CITY-DRIVING-R021.2 Implement and bind the test for Lights and siren.
+- [ ] T122 [US5] CITY-DRIVING-R021.3 Implement and bind the test for Deploy a response.
+- [ ] T123 [US5] CITY-DRIVING-R021.4 Implement and bind the test for Pursue a target.
+- [ ] T124 [US5] CITY-DRIVING-R021.5 Implement and bind the test for Roadblock.
+- [ ] T125 [US5] CITY-DRIVING-R021.6 Implement and bind the test for Traffic yields to sirens.
+- [ ] T126 [US5] CITY-DRIVING-R021.7 Implement and bind the test for Wiring and hot-path proof: emergency response.
+- [ ] T127 [US5] CITY-DRIVING-R021 Prove the rollup through its child rows: Emergency vehicles (rollup).

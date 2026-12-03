@@ -1,4 +1,4 @@
-// <GAME-ENVIRONMENT-LIGHTING-R003>
+// <CITY-RENDER-R005.1>
 // Point light system
 
 import { type Color3, type Position3, type LightConfig } from '../types.js';

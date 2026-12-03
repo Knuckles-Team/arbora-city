@@ -1,4 +1,4 @@
-// GAME-AUDIO-MUTE-R003 — Show mute indicator on HUD
+// CITY-AUDIO-R006 — Show mute indicator on HUD
 
 /** Mute indicator state. */
 export interface MuteIndicatorState {

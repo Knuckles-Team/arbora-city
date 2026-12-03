@@ -1,5 +1,5 @@
 // Change minimap zoom level
-// GAME-HUD-MINIMAP-ENTITIES-R005
+// CITY-HUD-R015.2
 
 import { type MinimapState } from '../../types';
 

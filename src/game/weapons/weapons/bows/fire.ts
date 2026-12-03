@@ -1,4 +1,4 @@
-// GAME-WEAPONS-BOWS-R003
+// CITY-COMBAT-R028.3
 import type { WeaponInstance, ArrowState } from '../types.js';
 
 /** Result of a bow fire operation */

@@ -1,5 +1,5 @@
 // Widen the crosshair when the player moves
-// GAME-HUD-CROSSHAIR-R005
+// CITY-HUD-R010
 
 import { type CrosshairState } from '../types';
 

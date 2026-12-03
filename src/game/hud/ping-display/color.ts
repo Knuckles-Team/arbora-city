@@ -1,5 +1,5 @@
 // Color code the ping indicator by quality
-// GAME-HUD-PING-DISPLAY-R002
+// CITY-HUD-R019
 
 import { type PingDisplayState, type Color } from '../types';
 

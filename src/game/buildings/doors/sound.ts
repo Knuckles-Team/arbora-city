@@ -1,5 +1,5 @@
 // Play sound effects when doors open or close
-// GAME-BUILDINGS-DOORS-R008
+// CITY-INTERIORS-R008.8
 
 import { type DoorState } from '../types';
 

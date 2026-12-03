@@ -1,4 +1,4 @@
-// GAME-DEPLOY-SELFHOST-R004 — Self-host update
+// CITY-PACKAGE-R006.2 — Self-host update
 
 /** Updates a self-hosted server */
 export class SelfHostUpdater {

@@ -1,13 +1,13 @@
-// GAME-WEATHER-SYSTEM-R001 — Clear sky weather with no precipitation
-// GAME-WEATHER-SYSTEM-R002 — Cloudy sky weather with reduced visibility
-// GAME-WEATHER-SYSTEM-R003 — Rainy weather with particle effects and wet surfaces
-// GAME-WEATHER-SYSTEM-R004 — Snowy weather with snow particles and white surfaces
-// GAME-WEATHER-SYSTEM-R005 — Foggy weather with reduced visibility distance
-// GAME-WEATHER-SYSTEM-R006 — Storm weather with rain, wind, and lightning
-// GAME-WEATHER-SYSTEM-R007 — Smooth transition between weather types
-// GAME-WEATHER-SYSTEM-R008 — Random weather selection based on probabilities
-// GAME-WEATHER-SYSTEM-R009 — Weather impacts on gameplay (visibility, traction, sound)
-// GAME-WEATHER-SYSTEM-R010 — Weather duration before transitioning
+// CITY-PLANET-R014.1 — Clear sky weather with no precipitation
+// CITY-PLANET-R014.1 — Cloudy sky weather with reduced visibility
+// CITY-PLANET-R014.1 — Rainy weather with particle effects and wet surfaces
+// CITY-PLANET-R014.1 — Snowy weather with snow particles and white surfaces
+// CITY-PLANET-R014.1 — Foggy weather with reduced visibility distance
+// CITY-PLANET-R014.1 — Storm weather with rain, wind, and lightning
+// CITY-PLANET-R014.2 — Smooth transition between weather types
+// CITY-PLANET-R014.3 — Random weather selection based on probabilities
+// CITY-PLANET-R014.12 — Weather impacts on gameplay (visibility, traction, sound)
+// CITY-PLANET-R014.2 — Weather duration before transitioning
 
 /** Weather type enum. */
 export const WeatherType = {

@@ -1,8 +1,8 @@
-// GAME-NPC-FLEE-R001
+// CITY-NPC-R004.8
 
 /**
  * Flee trigger for NPCs.
- * GAME-NPC-FLEE-R001
+ * CITY-NPC-R004.8
  */
 
 import type { NpcId } from '../base-types.js';
@@ -34,7 +34,7 @@ const fleeStates = new Map<NpcId, { state: FleeState; request: FleeRequest }>();
 
 /**
  * Trigger an NPC to flee from a threat.
- * GAME-NPC-FLEE-R001
+ * CITY-NPC-R004.8
  */
 export function triggerFlee(request: FleeRequest): FleeRequest {
   if (request.threatSeverity < defaultConfig.minThreatSeverity) {

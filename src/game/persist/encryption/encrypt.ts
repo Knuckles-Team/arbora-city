@@ -1,4 +1,4 @@
-// spec: GAME-PERSISTENCE-ENCRYPTION-R001
+// spec: CITY-RUNTIME-R004.5
 import type { PlayerState } from '../../persistence/types.js';
 
 /**

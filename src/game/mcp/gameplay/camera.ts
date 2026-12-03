@@ -1,4 +1,4 @@
-// spec: GAME-MCP-GAMEPLAY-R003
+// spec: CITY-CONTROL-R004.3
 // Camera control tool — exposes camera angle and view mode changes via MCP.
 
 import type { JsonValue, JsonRpcResponse } from '../core/types.js';
@@ -11,7 +11,7 @@ const DEFAULT_FOV = 90;
 /**
  * Updates the camera angle (pitch and yaw) and optionally distance.
  * Clamps pitch to valid range and returns the new view state.
- * <GAME-MCP-GAMEPLAY-R003>
+ * <CITY-CONTROL-R004.3>
  */
 export function setCameraAngle(
   state: PlayerState,
@@ -45,7 +45,7 @@ export function setCameraAngle(
 
 /**
  * Changes the camera view mode (first-person or third-person).
- * <GAME-MCP-GAMEPLAY-R003>
+ * <CITY-CONTROL-R004.3>
  */
 export function setViewMode(
   state: PlayerState,
@@ -67,7 +67,7 @@ export function setViewMode(
 
 /**
  * Sets the camera distance from the player.
- * <GAME-MCP-GAMEPLAY-R003>
+ * <CITY-CONTROL-R004.3>
  */
 export function setCameraDistance(
   state: PlayerState,
@@ -89,7 +89,7 @@ export function setCameraDistance(
 
 /**
  * Resets the camera to default position and angles.
- * <GAME-MCP-GAMEPLAY-R003>
+ * <CITY-CONTROL-R004.3>
  */
 export function resetCamera(state: PlayerState): { state: PlayerState } {
   state.position.yaw = 0;
@@ -99,7 +99,7 @@ export function resetCamera(state: PlayerState): { state: PlayerState } {
 
 /**
  * Pans the camera by a given delta (yaw, pitch) without changing mode.
- * <GAME-MCP-GAMEPLAY-R003>
+ * <CITY-CONTROL-R004.3>
  */
 export function panCamera(
   state: PlayerState,
@@ -117,7 +117,7 @@ export function panCamera(
 
 /**
  * Gets the current camera FOV (field of view).
- * <GAME-MCP-GAMEPLAY-R003>
+ * <CITY-CONTROL-R004.3>
  */
 export function getCameraFOV(_params: { mode?: string }): number {
   return DEFAULT_FOV;

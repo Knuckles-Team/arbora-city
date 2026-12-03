@@ -1,5 +1,5 @@
-// GAME-RENDERING-PARTICLES-R005 — Particle destruction
-// spec: GAME-RENDERING-PARTICLES-R005
+// CITY-RENDER-R009.2 — Particle destruction
+// spec: CITY-RENDER-R009.2
 
 import { type Particle } from './spawn.js';
 

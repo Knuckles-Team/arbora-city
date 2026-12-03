@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-WEAPON-R006 — Play weapon holster animation when switching away
+// CITY-COMBAT-R010.6 — Play weapon holster animation when switching away
 
 import { playAnimation } from '../core/index.js';
 

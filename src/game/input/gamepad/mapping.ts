@@ -1,4 +1,4 @@
-// GAME-INPUT-GAMEPAD-R002 — Map gamepad buttons to actions
+// CITY-AVATAR-R013 — Map gamepad buttons to actions
 
 import { type ActionMapping } from '../../input/mapping.js';
 

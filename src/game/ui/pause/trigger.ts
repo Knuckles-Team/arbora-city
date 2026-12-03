@@ -1,4 +1,4 @@
-// <GAME-UI-PAUSE-MENU-R001>
+// <CITY-HUD-R028>
 // Trigger pause — pauses the game and shows the pause menu
 
 import { createOverlay, showOverlay, hideOverlay, createButton, createHeading } from '../dom.js';

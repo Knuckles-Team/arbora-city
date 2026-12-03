@@ -1,4 +1,4 @@
-// GAME-NETWORKING-BANDWIDTH-R002 — Message compression
+// CITY-ONLINE-R002.3 — Message compression
 // Compress a network message using a compression algorithm.
 
 /**

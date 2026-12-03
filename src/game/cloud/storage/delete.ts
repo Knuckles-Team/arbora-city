@@ -1,4 +1,4 @@
-// spec: GAME-CLOUD-STORAGE-R008
+// spec: CITY-ONLINE-R010.1
 
 import type { CloudVersion } from '../../persistence/types.js';
 

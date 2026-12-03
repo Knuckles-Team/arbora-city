@@ -1,8 +1,8 @@
-// GAME-NPC-ROUTINES-R004
+// CITY-NPC-R013.1
 
 /**
  * Randomize routine activities for variety.
- * GAME-NPC-ROUTINES-R004
+ * CITY-NPC-R013.1
  */
 
 import type { NpcId, RoutineStep } from '../base-types.js';
@@ -15,7 +15,7 @@ export interface RandomizeResult {
 
 /**
  * Randomize routine activities for variety.
- * GAME-NPC-ROUTINES-R004
+ * CITY-NPC-R013.1
  */
 export function randomizeRoutine(npcId: NpcId): RandomizeResult {
   const routine = getRoutine(npcId);
@@ -36,7 +36,7 @@ export function randomizeRoutine(npcId: NpcId): RandomizeResult {
 
 /**
  * Create a randomized routine from a template.
- * GAME-NPC-ROUTINES-R004
+ * CITY-NPC-R013.1
  */
 export function randomizeFromTemplate(
   npcId: NpcId,

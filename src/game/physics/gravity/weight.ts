@@ -1,4 +1,4 @@
-// GAME-PHYSICS-GRAVITY-R007 — Simulate weight (effective gravitational force)
+// CITY-AVATAR-R023 — Simulate weight (effective gravitational force)
 
 import type { PhysicsBody, Vector3 } from '../../types/physics.js';
 

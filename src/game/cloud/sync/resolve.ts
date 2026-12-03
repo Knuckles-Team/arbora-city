@@ -1,4 +1,4 @@
-// spec: GAME-CLOUD-SYNC-R004
+// spec: CITY-ONLINE-R010.2
 
 import { resolveConflict as storageResolveConflict } from '../storage/conflict.js';
 

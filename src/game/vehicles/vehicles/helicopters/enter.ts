@@ -1,4 +1,4 @@
-// GAME-VEHICLES-HELI-R002
+// CITY-AVATAR-R005
 // Enter a helicopter vehicle.
 
 import type { Vec3 } from '../types.js';

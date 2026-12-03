@@ -1,4 +1,4 @@
-// GAME-NETWORKING-CONNECTION-R005 — Connection quality estimation
+// CITY-ONLINE-R002.4 — Connection quality estimation
 // Estimate connection quality.
 
 import { type ConnectionQuality, QualityRating } from '../types.js';

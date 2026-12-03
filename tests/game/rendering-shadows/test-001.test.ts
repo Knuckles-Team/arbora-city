@@ -1,10 +1,10 @@
 // GAME-RENDERING-SHADOWS test — Shadow map generation
-// Test for GAME-RENDERING-SHADOWS-R001
+// Test for CITY-RENDER-R006.1
 
 import { describe, it, expect } from 'vitest';
 import { generateShadowMap, getShadowMap, getShadowMapsForLight, destroyShadowMap, getShadowMapCount, type ShadowLightSource, ShadowMapResolution } from '../../../src/game/rendering/shadows/generate.js';
 
-describe('GAME-RENDERING-SHADOWS-R001 — Shadow map generation', () => {
+describe('CITY-RENDER-R006.1 — Shadow map generation', () => {
   it('should generate a shadow map for a light source', () => {
     const light: ShadowLightSource = {
       id: 'sun',

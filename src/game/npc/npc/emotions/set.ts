@@ -1,8 +1,8 @@
-// GAME-NPC-EMOTIONS-R001
+// CITY-NPC-R005.1
 
 /**
  * Set NPC emotion states.
- * GAME-NPC-EMOTIONS-R001
+ * CITY-NPC-R005.1
  */
 
 import type { NpcId, EmotionalState } from '../base-types.js';
@@ -19,7 +19,7 @@ const emotionStates = new Map<NpcId, EmotionConfig>();
 
 /**
  * Set an NPC's current emotion state.
- * GAME-NPC-EMOTIONS-R001
+ * CITY-NPC-R005.1
  */
 export function setEmotion(
   npcId: NpcId,

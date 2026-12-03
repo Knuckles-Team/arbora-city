@@ -1,5 +1,5 @@
-// GAME-INPUT-R003 — Read key state
-// GAME-INPUT-R004 — Read mouse state
+// CITY-AVATAR-R019 — Read key state
+// CITY-AVATAR-R019 — Read mouse state
 
 /** Represents the current pressed state of a key. */
 export interface KeyState {

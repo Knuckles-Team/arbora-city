@@ -1,4 +1,4 @@
-// GAME-DEPLOY-SELFHOST-R003 — Self-host stop
+// CITY-PACKAGE-R006.2 — Self-host stop
 
 /** Stops a self-hosted server */
 export class SelfHostStopper {

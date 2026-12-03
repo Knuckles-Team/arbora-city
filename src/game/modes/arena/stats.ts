@@ -1,4 +1,4 @@
-// GAME-MODES-ARENA-R005 — Track kills and deaths in arena mode
+// CITY-ONLINE-R007.4 — Track kills and deaths in arena mode
 
 export interface ArenaStats {
   kills: Map<string, number>;
@@ -16,7 +16,7 @@ const stats: ArenaStats = {
 
 /**
  * Record a kill for the specified player.
- * GAME-MODES-ARENA-R005
+ * CITY-ONLINE-R007.4
  */
 export function recordKill(killerId: string, victimId?: string): void {
   stats.kills.set(killerId, (stats.kills.get(killerId) ?? 0) + 1);

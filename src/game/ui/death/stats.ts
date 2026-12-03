@@ -1,4 +1,4 @@
-// <GAME-UI-DEATH-R002>
+// <CITY-HUD-R030>
 // Display death statistics
 
 export interface DeathStats {

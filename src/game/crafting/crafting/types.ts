@@ -1,5 +1,5 @@
-// GAME-CRAFTING-ENGINE-R001
-// GAME-CRAFTING-RECIPES-R001
+// CITY-CRAFT-R004.4
+// CITY-CRAFT-R004.1
 // Shared type definitions for the crafting system.
 
 /** Unique identifier for a recipe. */

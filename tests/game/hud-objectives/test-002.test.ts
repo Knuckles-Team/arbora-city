@@ -1,10 +1,10 @@
-// Test for GAME-HUD-OBJECTIVES-R002: Show objective progress
-// GAME-HUD-OBJECTIVES-R002
+// Test for CITY-HUD-R017: Show objective progress
+// CITY-HUD-R017
 
 import { renderObjectiveProgress, updateObjectiveProgress } from '../../../src/game/hud/objectives/progress';
 import { type Objective } from '../../../src/game/hud/types';
 
-describe('GAME-HUD-OBJECTIVES-R002: Show objective progress', () => {
+describe('CITY-HUD-R017: Show objective progress', () => {
   it('renders progress for partial objective', () => {
     const objective: Objective = {
       id: '1',

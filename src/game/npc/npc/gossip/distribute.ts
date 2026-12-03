@@ -1,8 +1,8 @@
-// GAME-NPC-GOSSIPS-R002
+// CITY-NPC-R006.4
 
 /**
  * Distribute gossip to nearby NPCs.
- * GAME-NPC-GOSSIPS-R002
+ * CITY-NPC-R006.4
  */
 
 import type { NpcId } from '../base-types.js';
@@ -16,7 +16,7 @@ export interface GossipDistribution {
 
 /**
  * Distribute gossip to nearby NPCs.
- * GAME-NPC-GOSSIPS-R002
+ * CITY-NPC-R006.4
  */
 export function distributeGossip(
   gossipId: string,

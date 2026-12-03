@@ -1,4 +1,4 @@
-// GAME-WEAPONS-KILLFEED-TEXT-R003
+// CITY-COMBAT-R006.1
 
 /**
  * Gets the killfeed color for a kill type.

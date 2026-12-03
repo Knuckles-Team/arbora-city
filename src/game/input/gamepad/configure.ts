@@ -1,4 +1,4 @@
-// GAME-INPUT-GAMEPAD-R006 — Configure gamepad bindings
+// CITY-AVATAR-R013 — Configure gamepad bindings
 
 import { type ActionMapping } from '../../input/mapping.js';
 import { GamepadButtonMapping } from './mapping.js';

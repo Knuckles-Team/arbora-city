@@ -1,4 +1,4 @@
-// GAME-WEAPONS-TURRETS-R005
+// CITY-COMBAT-R027.4
 
 import { removeDeployedTurret, isTurretDeployed } from './pickup.js';
 

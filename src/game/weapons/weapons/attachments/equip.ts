@@ -1,7 +1,7 @@
-// GAME-WEAPONS-ATTACHMENTS-R002
-// GAME-WEAPONS-ATTACHMENTS-R003
-// GAME-WEAPONS-ATTACHMENTS-R004
-// GAME-WEAPONS-ATTACHMENTS-R007
+// CITY-COMBAT-R015.2
+// CITY-COMBAT-R015.2
+// CITY-COMBAT-R015.3
+// CITY-COMBAT-R015.2
 
 import type { AttachmentId, AttachmentSlot, WeaponDef } from '../types.js';
 import { getAttachment } from './define.js';

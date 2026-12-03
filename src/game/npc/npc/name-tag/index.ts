@@ -1,8 +1,8 @@
-// GAME-NPC-NAME-TAG-R001
+// CITY-NPC-R017.1
 
 /**
  * Public API for the NPC name tag subsystem.
- * GAME-NPC-NAME-TAG-R001
+ * CITY-NPC-R017.1
  */
 
 export * from './render.js';

@@ -1,4 +1,4 @@
-// GAME-PHYSICS-COLLISIONS-R004 — Raycast collision detection
+// CITY-AVATAR-R009.1 — Raycast collision detection
 
 import type { Vector3, RaycastResult, CollisionShape } from '../../types/physics.js';
 

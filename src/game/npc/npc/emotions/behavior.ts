@@ -1,8 +1,8 @@
-// GAME-NPC-EMOTIONS-R004
+// CITY-NPC-R005.4
 
 /**
  * Change NPC behavior based on current emotion.
- * GAME-NPC-EMOTIONS-R004
+ * CITY-NPC-R005.4
  */
 
 import type { NpcId, EmotionalState } from '../base-types.js';
@@ -36,7 +36,7 @@ const emotionBehaviorMap: Record<EmotionalState, EmotionBehavior> = {
 
 /**
  * Change NPC behavior based on current emotion.
- * GAME-NPC-EMOTIONS-R004
+ * CITY-NPC-R005.4
  */
 export function getBehaviorFromEmotion(
   npcId: NpcId
@@ -54,7 +54,7 @@ export function getBehaviorFromEmotion(
 
 /**
  * Override the default behavior mapping.
- * GAME-NPC-EMOTIONS-R004
+ * CITY-NPC-R005.4
  */
 export function overrideBehavior(
   emotion: EmotionalState,

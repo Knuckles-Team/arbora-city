@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-NAT-R002>
+// <CITY-ONLINE-R005.2>
 /** A local or reflexive transport address candidate. */
 export interface IceCandidate { address: string; port: number; kind: 'host' | 'srflx' | 'relay'; priority: number; }
 

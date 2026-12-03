@@ -1,4 +1,4 @@
-// GAME-MODES-CTF-R001 — Start capture the flag game mode
+// CITY-ONLINE-R007.5 — Start capture the flag game mode
 
 export interface CTFBase {
   id: string;
@@ -43,7 +43,7 @@ let matchState: CTFMatchState | null = null;
 
 /**
  * Start a new CTF match.
- * GAME-MODES-CTF-R001
+ * CITY-ONLINE-R007.5
  */
 export function startCTFMatch(
   settings: { redBasePos: { x: number; y: number; z: number }; blueBasePos: { x: number; y: number; z: number }; scoreLimit: number },

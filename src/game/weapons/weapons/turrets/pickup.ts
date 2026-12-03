@@ -1,5 +1,5 @@
-// GAME-WEAPONS-TURRETS-R004
-// GAME-WEAPONS-TURRETS-R005
+// CITY-COMBAT-R027.4
+// CITY-COMBAT-R027.4
 
 import type { TurretDeployState } from '../types.js';
 import { pickupTurret, removeTurret, getDeployedTurret } from './deploy.js';

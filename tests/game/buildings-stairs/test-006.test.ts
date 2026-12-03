@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-STAIRS-R006: Count building floors
-// GAME-BUILDINGS-STAIRS-R006
+// Test for CITY-INTERIORS-R005.7: Count building floors
+// CITY-INTERIORS-R005.7
 
 import { countBuildingFloors, getBuildingFloors } from '../../../src/game/buildings/stairs/count';
 
-describe('GAME-BUILDINGS-STAIRS-R006: Count building floors', () => {
+describe('CITY-INTERIORS-R005.7: Count building floors', () => {
   it('counts floors from staircases', () => {
     const staircases: any[] = [
       { buildingId: 'b1', fromFloor: 0, toFloor: 1 },

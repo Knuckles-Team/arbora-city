@@ -1,4 +1,4 @@
-// GAME-PHYSICS-COLLISIONS-R001 — Shared physics types for collision, gravity, and dynamics
+// CITY-AVATAR-R009.1 — Shared physics types for collision, gravity, and dynamics
 
 /** Collision shape types supported by the physics engine. */
 export const CollisionShapeType = {

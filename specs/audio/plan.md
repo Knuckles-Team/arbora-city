@@ -27,7 +27,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-V Budgets are gates: pass. The voice cap is tested.
 - R-VI Every lifecycle is an explicit machine: pass. Audio has no lifecycle beyond the context state the browser owns.
 - R-VII Original identity: pass. Every patch is our own.
-- R-VIII No combat: pass. No cue represents harm.
+- R-VIII Combat is play, never signal: pass. No cue represents harm.
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
 - R-X Demo is never a fallback: pass. No row changes the source.
 - R-XI The simulation is deterministic: pass. Audio reads the snapshot and never writes the state.
@@ -41,6 +41,9 @@ src/engine/audio/beds.json, beds.ts (new)
 src/engine/audio/engines.ts  (new)
 src/engine/audio/cues.json, cues.ts (new)
 src/engine/audio/patches.json, synth.ts (new)
+src/engine/audio/mixer.ts, echo.ts, spatial.ts, ambientEvents.ts (new)
+src/engine/audio/footsteps.ts, hitsounds.ts, impacts.ts, music.ts, vehicleSound.ts (new)
+src/game/audio/                (kept: init, ambient, effects, mute, pause, reverb, routing, occlusion)
 tests/engine/audio/          (new)
 e2e/audio.browser.ts         (new)
 ```
@@ -56,12 +59,12 @@ No unknowns. Web Audio synthesis covers wind, hum, engines and sirens with oscil
 3. **Dependency direction.** Audio depends on the clock state, the snapshot and the event stream; nothing depends on audio but the runtime.
 4. **Interface depth.** `startAudio`, `frameAudio`, `playCue`, `playUiCue` and `setBusVolume`. `playCue` has two call sites: `src/engine/core/events.ts` and `src/engine/control/alertLevel.ts`; `playUiCue` has four: the control, mission, photo and save modules.
 5. **Special cases.** Every sound is one patch through one synth; no cue has its own playback path.
-6. **State.** none: the context state is the browser's; settings are values, not a lifecycle.
+6. **State.** none: the context state is the browser's; settings, mute and pause flags are values, not a lifecycle, and the mixer's ducking is a pure function of the voices playing.
 7. **Environment.** Settings persist in `localStorage`; no environment variable exists.
 
 ## Phase 2: Task approach
 
-Engine and synth first, then spatial voices, beds, engines, cues, interface cues, wiring and the proof.
+Engine and synth first, then spatial voices, beds, engines, cues, interface cues, wiring and the proof. Then the kept game module (patch pool, ambient, mute, pause, groups, reverb, occlusion), the mixer, echo, Doppler, ambient events, footsteps, impacts, hit sounds, music and vehicle sound.
 
 ## Complexity Tracking
 

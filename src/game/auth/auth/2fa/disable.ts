@@ -1,7 +1,3 @@
-// spec: GAME-AUTH-2FA-R007
-// <GAME-AUTH-2FA-R007-001>
-// <GAME-AUTH-2FA-R007-002>
-// <GAME-AUTH-2FA-R007-003>
 
 import type { PlayerId } from '../types.js';
 

@@ -1,7 +1,3 @@
-// spec: GAME-AUTH-R002
-// <GAME-AUTH-R002-001>
-// <GAME-AUTH-R002-002>
-// <GAME-AUTH-R002-003>
 
 import type { RegisterPayload, PlayerId } from './types.js';
 import { hashPassword, validatePassword, passwordPolicy } from './policy.js';

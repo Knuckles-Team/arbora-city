@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-REFLECTIONS-R001 — Reflection type selection
+// CITY-RENDER-R005.4 — Reflection type selection
 
 import { type ReflectionConfig, type ReflectionType } from '../types';
 

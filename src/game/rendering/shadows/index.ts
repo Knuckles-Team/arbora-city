@@ -1,5 +1,4 @@
 // GAME-RENDERING-SHADOWS — Shadow rendering module
-// spec: GAME-RENDERING-SHADOWS
 
 export {
   ShadowMapResolution,

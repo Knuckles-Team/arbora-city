@@ -1,0 +1,78 @@
+# CITY-ONLINE — Implementation tasks
+
+Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
+
+Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run producer first: a row's tasks follow the tasks of every row in its `Depends:` clause.
+
+- [ ] T001 [US1] CITY-ONLINE-R001.1 Implement and bind the test for The capacity budget is a table of constants and admission obeys it.
+- [ ] T002 [US1] CITY-ONLINE-R001.2 Implement and bind the test for Each session follows one explicit machine.
+- [ ] T003 [US1] CITY-ONLINE-R001.3 Implement and bind the test for Replication sends each client only what is near.
+- [ ] T004 [US1] CITY-ONLINE-R001.4 Implement and bind the test for AI players use the same actions as humans and are always labelled.
+- [ ] T005 [US1] CITY-ONLINE-R001.5 Implement and bind the test for A metrics sample reports the budget every 5 seconds.
+- [ ] T006 [US1] CITY-ONLINE-R001.6 Implement and bind the test for Wiring: the server tick loop runs the session, replication and metrics modules.
+- [ ] T007 [US1] CITY-ONLINE-R001.7 Implement and bind the test for Hot-path proof: four humans and four AI players share one settlement.
+- [ ] T008 [US1] CITY-ONLINE-R001 Prove the rollup through its child rows: One authoritative session server fits a 4 GiB budget (rollup).
+- [ ] T009 [US1] CITY-ONLINE-R002.1 Implement and bind the test for One envelope and one codec carry every message.
+- [ ] T010 [US1] CITY-ONLINE-R002.2 Implement and bind the test for Reliable and unreliable channels order, detect loss and resend.
+- [ ] T011 [US1] CITY-ONLINE-R002.3 Implement and bind the test for Bandwidth stays under a per-client cap.
+- [ ] T012 [US1] CITY-ONLINE-R002.4 Implement and bind the test for The connection is one machine with backoff, queueing and resync.
+- [ ] T013 [US1] CITY-ONLINE-R002.5 Implement and bind the test for Wiring: the runtime sends and receives through the connection.
+- [ ] T014 [US1] CITY-ONLINE-R002.6 Implement and bind the test for Hot-path proof: a dropped link resumes with no lost action.
+- [ ] T015 [US1] CITY-ONLINE-R002 Prove the rollup through its child rows: The wire protocol is typed, budgeted and survives drops (rollup).
+- [ ] T016 [US1] CITY-ONLINE-R003.1 Implement and bind the test for The client predicts and reconciles its own movement.
+- [ ] T017 [US1] CITY-ONLINE-R003.2 Implement and bind the test for Other players are drawn from an interpolation buffer.
+- [ ] T018 [US1] CITY-ONLINE-R003.3 Implement and bind the test for The server rewinds state to judge a hit.
+- [ ] T019 [US1] CITY-ONLINE-R003.4 Implement and bind the test for Wiring: actions carry a view tick and the server judges them.
+- [ ] T020 [US1] CITY-ONLINE-R003.5 Implement and bind the test for Hot-path proof: movement and hits hold at 120 ms round trip.
+- [ ] T021 [US1] CITY-ONLINE-R003 Prove the rollup through its child rows: Latency is hidden by prediction, interpolation and server rewind (rollup).
+- [ ] T022 [US2] CITY-ONLINE-R004.1 Implement and bind the test for Join by address validates, times out and remembers recent servers.
+- [ ] T023 [US2] CITY-ONLINE-R004.2 Implement and bind the test for Lobbies have a code, a link and a lifecycle.
+- [ ] T024 [US2] CITY-ONLINE-R004.3 Implement and bind the test for The server directory is read from the host, then filtered, sorted and favourited.
+- [ ] T025 [US2] CITY-ONLINE-R004.4 Implement and bind the test for Quick play picks the best server or falls back.
+- [ ] T026 [US2] CITY-ONLINE-R004.5 Implement and bind the test for Admission accepts a host-issued token and nothing else.
+- [ ] T027 [US5] CITY-ONLINE-R006.1 Implement and bind the test for The server validates position, damage, hit timing and client state.
+- [ ] T028 [US5] CITY-ONLINE-R006.2 Implement and bind the test for Packets are validated and rate-limited.
+- [ ] T029 [US5] CITY-ONLINE-R006.3 Implement and bind the test for Behaviour is scored from fixed signals.
+- [ ] T030 [US5] CITY-ONLINE-R006.4 Implement and bind the test for Sanctions follow one ladder and bans persist.
+- [ ] T031 [US2] CITY-ONLINE-R004.6 Implement and bind the test for Joins are rate-limited, banned principals are refused and attempts are logged.
+- [ ] T032 [US2] CITY-ONLINE-R004.7 Implement and bind the test for Wiring: every join path ends at the same admission.
+- [ ] T033 [US2] CITY-ONLINE-R004.8 Implement and bind the test for Hot-path proof: each join path reaches a session.
+- [ ] T034 [US2] CITY-ONLINE-R004 Prove the rollup through its child rows: Players join by address, lobby code, directory or quick play (rollup).
+- [ ] T035 [US4] CITY-ONLINE-R005.1 Implement and bind the test for Voice channels, activation and mixing follow fixed rules.
+- [ ] T036 [US4] CITY-ONLINE-R005.2 Implement and bind the test for Peers connect through ICE with a relay fallback.
+- [ ] T037 [US4] CITY-ONLINE-R005.3 Implement and bind the test for Wiring: the voice panel and the server signalling are connected.
+- [ ] T038 [US4] CITY-ONLINE-R005.4 Implement and bind the test for Hot-path proof: two pages hear each other by channel.
+- [ ] T039 [US4] CITY-ONLINE-R005 Prove the rollup through its child rows: Voice chat connects players by channel (rollup).
+- [ ] T040 [US5] CITY-ONLINE-R006.5 Implement and bind the test for Wiring: validation, scoring and sanctions run in the tick loop.
+- [ ] T041 [US5] CITY-ONLINE-R006.6 Implement and bind the test for Hot-path proof: a speed hack is corrected, then the player is kicked.
+- [ ] T042 [US5] CITY-ONLINE-R006 Prove the rollup through its child rows: The server holds authority and answers cheating with a fixed ladder (rollup).
+- [ ] T043 [US3] CITY-ONLINE-R007.1 Implement and bind the test for A match follows one machine and one timer.
+- [ ] T044 [US3] CITY-ONLINE-R007.2 Implement and bind the test for Teams assign, swap and rebalance.
+- [ ] T045 [US3] CITY-ONLINE-R007.3 Implement and bind the test for Team deathmatch scores team kills to a limit.
+- [ ] T046 [US3] CITY-ONLINE-R007.4 Implement and bind the test for Free for all and arena modes score kills with weapon spawns.
+- [ ] T047 [US3] CITY-ONLINE-R007.5 Implement and bind the test for Capture the flag tracks pick up, carry, drop and return.
+- [ ] T048 [US3] CITY-ONLINE-R007.6 Implement and bind the test for King of the hill scores for holding a hill.
+- [ ] T049 [US3] CITY-ONLINE-R007.7 Implement and bind the test for Battle royale shrinks a safe zone and eliminates the last player.
+- [ ] T050 [US3] CITY-ONLINE-R007.8 Implement and bind the test for Survival and defense modes run waves against players.
+- [ ] T051 [US3] CITY-ONLINE-R007.9 Implement and bind the test for Race mode times checkpoints and laps.
+- [ ] T052 [US3] CITY-ONLINE-R007.10 Implement and bind the test for Wiring: the match machine runs the mode named by the lobby.
+- [ ] T053 [US3] CITY-ONLINE-R007.11 Implement and bind the test for Hot-path proof: a team match runs from start to scoreboard.
+- [ ] T054 [US3] CITY-ONLINE-R007 Prove the rollup through its child rows: Matches run in rule-driven modes (rollup).
+- [ ] T055 [US3] CITY-ONLINE-R008.1 Implement and bind the test for Spectators join, follow and fly a free camera.
+- [ ] T056 [US3] CITY-ONLINE-R008.2 Implement and bind the test for Votes have a kind, a threshold and a result.
+- [ ] T057 [US3] CITY-ONLINE-R008.3 Implement and bind the test for Wiring: spectate and vote commands reach the server.
+- [ ] T058 [US3] CITY-ONLINE-R008.4 Implement and bind the test for Hot-path proof: a spectator follows and a vote passes.
+- [ ] T059 [US3] CITY-ONLINE-R008 Prove the rollup through its child rows: Spectators watch and players vote (rollup).
+- [ ] T060 [US6] CITY-ONLINE-R009.1 Implement and bind the test for Configuration loads, validates, falls back and reloads safe keys.
+- [ ] T061 [US6] CITY-ONLINE-R009.2 Implement and bind the test for Capacity and rules are enforced at join and in play.
+- [ ] T062 [US6] CITY-ONLINE-R009.3 Implement and bind the test for Admin commands are permissioned, logged and cover player management.
+- [ ] T063 [US6] CITY-ONLINE-R009.4 Implement and bind the test for Scheduled tasks run restarts and backups and keep their history.
+- [ ] T064 [US6] CITY-ONLINE-R009.5 Implement and bind the test for Wiring: the server reads configuration and runs the scheduler at start.
+- [ ] T065 [US6] CITY-ONLINE-R009.6 Implement and bind the test for Hot-path proof: an admin restarts with a countdown and nothing is lost.
+- [ ] T066 [US6] CITY-ONLINE-R009 Prove the rollup through its child rows: The server is configured, administered and scheduled from data (rollup).
+- [ ] T067 [US7] CITY-ONLINE-R010.1 Implement and bind the test for Saves upload and download through the host store with a queue and status.
+- [ ] T068 [US7] CITY-ONLINE-R010.2 Implement and bind the test for Conflicts are detected by revision and resolved by the player.
+- [ ] T069 [US7] CITY-ONLINE-R010.3 Implement and bind the test for Versions list, roll back and migrate through the runtime.
+- [ ] T070 [US7] CITY-ONLINE-R010.4 Implement and bind the test for Wiring: save and start call the cloud sync.
+- [ ] T071 [US7] CITY-ONLINE-R010.5 Implement and bind the test for Hot-path proof: a second device continues the save.
+- [ ] T072 [US7] CITY-ONLINE-R010 Prove the rollup through its child rows: Saves sync to the host store with conflict handling and versions (rollup).

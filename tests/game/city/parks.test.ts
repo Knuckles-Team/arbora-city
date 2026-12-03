@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ParkManager, ParkObjectType } from '../../../src/game/city/city/parks/parks.js';
 
-describe('GAME-CITY-PARKS-R001 — Park placement', () => {
+describe('CITY-WORLD-R119.16 — Park placement', () => {
   it('should place a park', () => {
     const manager = new ParkManager();
     const park = manager.placePark(10, 10, 8, 8, 'Central Park');
@@ -33,7 +33,7 @@ describe('GAME-CITY-PARKS-R001 — Park placement', () => {
   });
 });
 
-describe('GAME-CITY-PARKS-R002 — Park objects', () => {
+describe('CITY-WORLD-R119.17 — Park objects', () => {
   it('should add a bench to a park', () => {
     const manager = new ParkManager();
     const park = manager.placePark(10, 10, 8, 8, 'Park')!;
@@ -50,7 +50,7 @@ describe('GAME-CITY-PARKS-R002 — Park objects', () => {
   });
 });
 
-describe('GAME-CITY-PARKS-R003 — Park activities', () => {
+describe('CITY-WORLD-R119.18 — Park activities', () => {
   it('should start an activity', () => {
     const manager = new ParkManager();
     const park = manager.placePark(10, 10, 8, 8, 'Park')!;
@@ -68,7 +68,7 @@ describe('GAME-CITY-PARKS-R003 — Park activities', () => {
   });
 });
 
-describe('GAME-CITY-PARKS-R004 — Park NPCs', () => {
+describe('CITY-WORLD-R119.19 — Park NPCs', () => {
   it('should spawn an NPC in a park', () => {
     const manager = new ParkManager();
     const park = manager.placePark(10, 10, 8, 8, 'Park')!;

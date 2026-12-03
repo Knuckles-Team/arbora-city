@@ -1,5 +1,5 @@
-// GAME-RENDERING-SHADOWS-R006 — Shadow receiving on surfaces
-// spec: GAME-RENDERING-SHADOWS-R006
+// CITY-RENDER-R006.2 — Shadow receiving on surfaces
+// spec: CITY-RENDER-R006.2
 
 import { type ShadowMap } from './generate.js';
 

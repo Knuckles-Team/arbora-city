@@ -1,4 +1,4 @@
-// GAME-WEAPONS-PICKUP-R001
+// CITY-COMBAT-R029
 
 import type { WeaponDefinition } from './types.js';
 import { getPistolDefinition, PISTOL_DEFINITIONS } from './pistols/define.js';

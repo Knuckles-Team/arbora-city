@@ -1,4 +1,4 @@
-// GAME-MODES-RACE-R005 — Show the player's current race position
+// CITY-ONLINE-R007.9 — Show the player's current race position
 
 import { getLapCount as getLaps } from './lap';
 
@@ -12,7 +12,7 @@ export interface RacePositionEntry {
 
 /**
  * Show race position.
- * GAME-MODES-RACE-R005
+ * CITY-ONLINE-R007.9
  */
 export function getRacePositions(playerIds: string[]): RacePositionEntry[] {
   return playerIds

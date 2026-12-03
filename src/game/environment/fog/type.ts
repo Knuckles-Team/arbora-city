@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-FOG-R001 — Fog type selection
+// CITY-RENDER-R005.3 — Fog type selection
 
 import { type FogConfig, type FogType } from '../types';
 

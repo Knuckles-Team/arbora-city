@@ -1,9 +1,9 @@
-// GAME-TELEMETRY-CORE-R001 — Framerate collection
+// CITY-PERF-R013.1 — Framerate collection
 
 /**
  * Collects the current frames per second (FPS) from the render loop.
  * Maintains a rolling window of FPS samples.
- * <GAME-TELEMETRY-CORE-R001>
+ * <CITY-PERF-R013.1>
  */
 export function collectFramerate(frameCount: number, elapsedMs: number): number {
   if (elapsedMs === 0) return 0;
@@ -12,7 +12,7 @@ export function collectFramerate(frameCount: number, elapsedMs: number): number 
 
 /**
  * Collects a single frame's FPS contribution and updates the rolling average.
- * <GAME-TELEMETRY-CORE-R001>
+ * <CITY-PERF-R013.1>
  */
 export class FramerateCollector {
   private frames = 0;
@@ -23,7 +23,7 @@ export class FramerateCollector {
   /**
    * Updates the collector with a new frame.
    * Returns the current FPS average.
-   * <GAME-TELEMETRY-CORE-R001>
+   * <CITY-PERF-R013.1>
    */
   update(): number {
     this.frames++;
@@ -53,7 +53,7 @@ export class FramerateCollector {
 
   /**
    * Returns the last N FPS samples.
-   * <GAME-TELEMETRY-CORE-R001>
+   * <CITY-PERF-R013.1>
    */
   getHistory(): number[] {
     return [...this.recent];

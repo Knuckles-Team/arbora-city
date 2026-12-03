@@ -1,4 +1,4 @@
-// GAME-NETWORKING-CONNECTION-R001 — Connection state tracking
+// CITY-ONLINE-R002.4 — Connection state tracking
 // Track the connection state.
 
 import { ConnectionState, type ConnectionQuality, QualityRating } from '../types.js';

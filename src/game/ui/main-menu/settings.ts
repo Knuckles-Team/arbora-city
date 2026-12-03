@@ -1,4 +1,4 @@
-// <GAME-UI-MAIN-MENU-R005>
+// <CITY-HUD-R027>
 // Transition from main menu to settings
 
 import { type TransitionState } from './transition.js';

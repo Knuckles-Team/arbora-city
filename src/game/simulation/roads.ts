@@ -1,4 +1,4 @@
-// GAME-SIMULATION-R003 — Grid road placement (every 8th row and column)
+// CITY-WORLD-R048.8 — Grid road placement (every 8th row and column)
 
 import { TILE_MAP_SIZE } from '../types/tile.js';
 
@@ -66,7 +66,7 @@ export function placeRoads(zones: Uint8Array): boolean {
 
 /**
  * Whether (x, y) is a grid intersection: both its column and its row lie on
- * the road grid for the given interval (GAME-SIMULATION-R003).
+ * the road grid for the given interval (CITY-WORLD-R048.8).
  */
 export function isOnRoadGrid(x: number, y: number, interval: number = ROAD_INTERVAL): boolean {
   return x >= 0 && y >= 0 && x % interval === 0 && y % interval === 0;

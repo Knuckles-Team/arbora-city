@@ -1,5 +1,5 @@
 // GAME-MODES-TDM — Team deathmatch game mode public API
-// GAME-MODES-TDM-R001 through GAME-MODES-TDM-R008
+// CITY-ONLINE-R007.3 through CITY-ONLINE-R007.3
 
 export {
   startTDMMatch,

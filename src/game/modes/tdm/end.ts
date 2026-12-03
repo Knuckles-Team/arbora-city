@@ -1,4 +1,4 @@
-// GAME-MODES-TDM-R007 — End TDM match when score limit reached or timer expires
+// CITY-ONLINE-R007.3 — End TDM match when score limit reached or timer expires
 
 import { getTDMMatchState } from './start';
 import { buildTeamScoreboard, hasTeamReachedScoreLimit } from './scores';
@@ -14,7 +14,7 @@ export interface TDMMatchEndResult {
 
 /**
  * End the TDM match.
- * GAME-MODES-TDM-R007
+ * CITY-ONLINE-R007.3
  */
 export function endTDMMatch(): TDMMatchEndResult {
   const state = getTDMMatchState();

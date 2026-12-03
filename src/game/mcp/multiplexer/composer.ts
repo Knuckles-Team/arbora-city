@@ -1,4 +1,3 @@
-// spec: GAME-MCP-MULTIPLEXER-R002
 // Tool composition — chains multiple MCP tool calls with dependency resolution.
 
 import type { JsonValue, JsonRpcResponse } from '../core/types.js';
@@ -7,7 +6,6 @@ import { createRegistry, getTool } from '../core/registry.js';
 
 /**
  * Creates a new tool workflow with the given name and steps.
- * <GAME-MCP-MULTIPLEXER-R002>
  */
 export function createWorkflow(
   name: string,
@@ -20,7 +18,6 @@ export function createWorkflow(
 /**
  * Validates a workflow's dependency graph for circular references.
  * Returns an error message if a cycle is detected, or null if valid.
- * <GAME-MCP-MULTIPLEXER-R002>
  */
 export function validateWorkflow(workflow: ToolWorkflow): string | null {
   // Build dependency graph
@@ -69,7 +66,6 @@ export function validateWorkflow(workflow: ToolWorkflow): string | null {
 /**
  * Resolves the execution order of workflow steps using topological sort.
  * Returns steps in the correct order respecting dependencies.
- * <GAME-MCP-MULTIPLEXER-R002>
  */
 export function resolveExecutionOrder(workflow: ToolWorkflow): ToolStep[] {
   const stepMap = new Map<string, ToolStep>();
@@ -107,7 +103,6 @@ export function resolveExecutionOrder(workflow: ToolWorkflow): ToolStep[] {
  * Executes a workflow step by step, passing results between dependent steps.
  * Resolves parameter references (e.g., "${step1.result}") in params.
  * Returns the workflow execution result.
- * <GAME-MCP-MULTIPLEXER-R002>
  */
 export async function executeWorkflow(
   workflow: ToolWorkflow,
@@ -162,7 +157,6 @@ export async function executeWorkflow(
 
 /**
  * Resolves string references like "${stepAlias.result}" in parameter values.
- * <GAME-MCP-MULTIPLEXER-R002>
  */
 export function resolveReferences(
   params: JsonValue,

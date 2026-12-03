@@ -1,4 +1,3 @@
-// spec: GAME-MCP-MISSION
 // MCP mission type definitions — mission state, objectives, and progress exposed via MCP.
 
 import type { JsonValue } from '../core/types.js';

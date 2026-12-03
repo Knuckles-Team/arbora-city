@@ -1,5 +1,5 @@
-// GAME-ITEMS-DESTROY-R001 — Destroy an item
-// spec: GAME-ITEMS-DESTROY-R001
+// CITY-CRAFT-R005.5 — Destroy an item
+// spec: CITY-CRAFT-R005.5
 
 import { type InventoryItem } from '../types.js';
 

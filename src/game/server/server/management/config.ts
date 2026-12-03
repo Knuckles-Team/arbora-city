@@ -1,5 +1,5 @@
-// GAME-SERVER-MANAGEMENT-R007 — Server config management
-// GAME-SERVER-MANAGEMENT-R008 — Admin activity logging (audit)
+// CITY-ONLINE-R009.1 — Server config management
+// CITY-ONLINE-R009.3 — Admin activity logging (audit)
 
 export interface ServerConfigUpdate {
   /** Server ID to update */

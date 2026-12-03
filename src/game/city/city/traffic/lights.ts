@@ -1,4 +1,4 @@
-// GAME-CITY-TRAFFIC-R004
+// CITY-TRAFFIC-R005
 
 /** Traffic light states. */
 export const LightState = {

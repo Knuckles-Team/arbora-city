@@ -1,8 +1,8 @@
-// GAME-NPC-ALERTNESS-R003
+// CITY-NPC-R004.1
 
 /**
  * Set an NPC to suspicious state.
- * GAME-NPC-ALERTNESS-R003
+ * CITY-NPC-R004.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -19,7 +19,7 @@ const suspiciousStates = new Map<NpcId, SuspiciousState>();
 
 /**
  * Set an NPC to suspicious state.
- * GAME-NPC-ALERTNESS-R003
+ * CITY-NPC-R004.1
  */
 export function setSuspiciousState(
   npcId: NpcId,

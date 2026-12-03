@@ -1,8 +1,8 @@
-// GAME-NPC-INVENTORY-R001
+// CITY-NPC-R017.5
 
 /**
  * Public API for the NPC inventory subsystem.
- * GAME-NPC-INVENTORY-R001
+ * CITY-NPC-R017.5
  */
 
 export * from './equip.js';

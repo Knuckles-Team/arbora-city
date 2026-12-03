@@ -1,4 +1,4 @@
-// GAME-DEPLOY-AUTOMATION-R005 — Configure server settings during deploy
+// CITY-ONLINE-R009.1 — Configure server settings during deploy
 
 export interface DeployConfig {
   /** Server name */

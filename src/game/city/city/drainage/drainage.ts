@@ -1,7 +1,7 @@
-// GAME-CITY-DRAINAGE-R001 — Storm drain placement at low points
-// GAME-CITY-DRAINAGE-R002 — Water drainage simulation
-// GAME-CITY-DRAINAGE-R003 — Flooding detection
-// GAME-CITY-DRAINAGE-R004 — Storm drain blocking when full
+// CITY-WORLD-R119.12 — Storm drain placement at low points
+// CITY-WORLD-R119.13 — Water drainage simulation
+// CITY-WORLD-R119.14 — Flooding detection
+// CITY-WORLD-R119.15 — Storm drain blocking when full
 
 /** Drain state. */
 export const DrainState = {

@@ -4,7 +4,7 @@ import {
   PrecipitationType,
 } from '../../../src/game/weather/weather/precipitation/precipitation';
 
-describe('GAME-WEATHER-PRECIPITATION-R001 — Rain particles', () => {
+describe('CITY-PLANET-R014.4 — Rain particles', () => {
   it('should generate rain particles', () => {
     const manager = new PrecipitationManager();
     const particles = manager.generateRain(100);
@@ -21,7 +21,7 @@ describe('GAME-WEATHER-PRECIPITATION-R001 — Rain particles', () => {
   });
 });
 
-describe('GAME-WEATHER-PRECIPITATION-R002 — Snow particles', () => {
+describe('CITY-PLANET-R014.4 — Snow particles', () => {
   it('should generate snow particles', () => {
     const manager = new PrecipitationManager();
     const particles = manager.generateSnow(50);
@@ -40,7 +40,7 @@ describe('GAME-WEATHER-PRECIPITATION-R002 — Snow particles', () => {
   });
 });
 
-describe('GAME-WEATHER-PRECIPITATION-R003 — Particle physics', () => {
+describe('CITY-PLANET-R014.4 — Particle physics', () => {
   it('should apply gravity to particles', () => {
     const manager = new PrecipitationManager();
     manager.generateRain(10);
@@ -61,7 +61,7 @@ describe('GAME-WEATHER-PRECIPITATION-R003 — Particle physics', () => {
   });
 });
 
-describe('GAME-WEATHER-PRECIPITATION-R005 — Wet surface effect', () => {
+describe('CITY-PLANET-R014.5 — Wet surface effect', () => {
   it('should apply wet surface effects', () => {
     const manager = new PrecipitationManager();
     manager.applyWetEffects();
@@ -69,7 +69,7 @@ describe('GAME-WEATHER-PRECIPITATION-R005 — Wet surface effect', () => {
   });
 });
 
-describe('GAME-WEATHER-PRECIPITATION-R006 — Puddle formation', () => {
+describe('CITY-PLANET-R014.5 — Puddle formation', () => {
   it('should form puddles on low surfaces', () => {
     const manager = new PrecipitationManager();
     const elevation = new Float32Array(512 * 512);
@@ -80,7 +80,7 @@ describe('GAME-WEATHER-PRECIPITATION-R006 — Puddle formation', () => {
   });
 });
 
-describe('GAME-WEATHER-PRECIPITATION-R008 — Particle collision', () => {
+describe('CITY-PLANET-R014.4 — Particle collision', () => {
   it('should detect collisions', () => {
     const manager = new PrecipitationManager();
     manager.generateRain(5);

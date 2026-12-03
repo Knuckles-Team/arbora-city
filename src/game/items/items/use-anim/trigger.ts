@@ -1,5 +1,5 @@
-// GAME-ITEMS-USE-ANIM-R002 — Trigger an item use animation
-// spec: GAME-ITEMS-USE-ANIM-R002
+// CITY-CRAFT-R005.4 — Trigger an item use animation
+// spec: CITY-CRAFT-R005.4
 
 import { type UseAnimation } from '../types.js';
 

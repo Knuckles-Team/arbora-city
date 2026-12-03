@@ -1,10 +1,10 @@
 // GAME-RENDERING-SHADOWS test — Shadow receiving
-// Test for GAME-RENDERING-SHADOWS-R006
+// Test for CITY-RENDER-R006.2
 
 import { describe, it, expect } from 'vitest';
 import { receiveShadow, getShadowReceivers, countShadowReceivers } from '../../../src/game/rendering/shadows/receive.js';
 
-describe('GAME-RENDERING-SHADOWS-R006 — Shadow receiving', () => {
+describe('CITY-RENDER-R006.2 — Shadow receiving', () => {
   it('should register a shadow receiver', () => {
     const receiver = receiveShadow(
       'ground', { x: 0, y: 0, z: 0 },

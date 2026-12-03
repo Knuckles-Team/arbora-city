@@ -27,7 +27,7 @@ One controller owns the mode machine and hands frames to the walker or the activ
 - R-V Budgets are gates: pass. Each budget names its test.
 - R-VI Every lifecycle is an explicit machine: pass. Each lifecycle row names its machine, edges and edge test.
 - R-VII Original identity: pass. Every asset comes from a kit script in this repository.
-- R-VIII No combat: pass. Collisions are cosmetic; no vehicle or person has health.
+- R-VIII Combat is play: pass. Combat is a fictional activity owned by `CITY-COMBAT`; the avatar rows carry only body state (stamina, health regeneration, dodge, ragdoll, statistics) and no weapon logic.
 - R-IX The city never decides; Arbora authorizes: pass. Presence is the only write, through `CITY-SOURCE-R007`.
 - R-X Demo is never a fallback: pass. Remote avatars come only from the live presence read.
 - R-XI The simulation is deterministic: pass. Physics runs inside `step` with plain numbers; replay covers it.
@@ -54,6 +54,12 @@ src/engine/physics/triggers.ts      (new)
 tests/engine/physics/               (new)
 e2e/physics.browser.ts, e2e/camera.browser.ts, e2e/presence.browser.ts (new)
 tests/engine/avatar/                (new)
+src/engine/avatar/animation/player.ts, blend.ts, driver.ts (new)
+src/engine/avatar/cameras/fov.ts, shake.ts, look.ts (new)
+src/engine/avatar/stance.ts, gamepad.ts, haptics.ts, dodge.ts, health.ts, ragdoll.ts (new)
+src/engine/avatar/stats.ts, coverage.ts (new)
+src/engine/physics/layers.ts, integrate.ts, spring.ts (new)
+e2e/animation.browser.ts           (new)
 ```
 
 ## Phase 0: Research
@@ -67,12 +73,12 @@ One unknown was resolved in [research.md](research.md): a bounded kinematic solv
 3. **Dependency direction.** Controllers depend on input and terrain queries; nothing depends on controllers but the runtime.
 4. **Interface depth.** `avatar.send(event)` and `CityHandle.dispatch`. Callers: input and hosts. `world.raycast` has three call sites: `moveCapsule`, `stepWheeled` and the street camera's sphere cast.
 5. **Special cases.** Every vehicle kind uses one physics step with a profile table; the medium picks one of three solvers (wheeled, hull, flight).
-6. **State.** `AvatarModeMachine` (`R001`), `VehicleOccupancyMachine` (`R005`) and `CinematicMachine` (`R010.4`).
+6. **State.** `AvatarModeMachine` (`R001`), `VehicleOccupancyMachine` (`R005`), `CinematicMachine` (`R010.4`), `ClipPlayerMachine` (`R014.1`), `StanceMachine` (`R018`), `RagdollMachine` (`R024`) and `DodgeMachine` (`R026`).
 7. **Environment.** Bindings persist in `localStorage` key `arbora-city.bindings`. No environment variable exists.
 
 ## Phase 2: Task approach
 
-Make the kept modules type-check, then the mode machine, camera, walking, vehicles, occupancy, input, actions and presence. Then the collision world and capsule, the vehicle solvers, triggers and their wiring; camera modes; bindings and pointer lock; remote avatars last.
+Make the kept modules type-check, then the mode machine, camera, walking, vehicles, occupancy, input, actions and presence. Then the collision world and capsule, the vehicle solvers, triggers and their wiring; camera modes; bindings and pointer lock; remote avatars last. Then the animation system and camera feel, the stance, input snapshot, gamepad and haptics, the physics layers, integration, ragdoll and springs, the dodge and health rules, and the statistics ledger with its derived values and coverage.
 
 ## Complexity Tracking
 
@@ -80,11 +86,15 @@ none
 
 ## Build contract
 
-Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors, including the network-free rule), `pnpm test`, `pnpm run build`, `pnpm run test:e2e -- physics camera presence`, `pipelines-hook spec-standard`. Organization limits apply to complexity and duplication through the shared npm lane (`PIPE-RELEASE-R033`).
+Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors, including the network-free rule), `pnpm test`, `pnpm run build`, `pnpm run test:e2e -- physics camera presence animation`, `pipelines-hook spec-standard`. Organization limits apply to complexity and duplication through the shared npm lane (`PIPE-RELEASE-R033`).
 
 ## Production caller chain
 
 Input -> `inputSystem.poll` -> `avatar.send` -> `transition` -> `cameraRig.tweenTo`. The sim worker -> `step` (`src/engine/runtime/step.ts`) -> `walkController.step` -> `moveCapsule`, or `vehicle.step` -> `stepWheeled`, `stepHull`, `stepPlane` or `stepHeli` -> `triggers.test` -> `onTrigger`. The render loop -> `cameraRig.update`. `presenceLoop` -> `source.heartbeat` and `source.presence` -> `applyPresence`.
+
+## Feel, animation and statistics
+
+Animation, camera feel and look smoothing run on the render thread from interpolated poses, so they never alter the simulation. The kept spring modules under `src/game/physics/spring/` are the one spring law for suspension, the chase arm, ragdoll joints and camera roll. Stamina, health and statistics are plain numbers in `SimState`, so replay and saves cover them. The statistics ledger and derived values feed the profile of `CITY-CHARACTER` and the scoreboard of `CITY-HUD`.
 
 ## Planetary settlement walking
 

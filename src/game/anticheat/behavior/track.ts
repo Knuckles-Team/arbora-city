@@ -1,4 +1,4 @@
-// <GAME-ANTICHEAT-BEHAVIOR-R001>
+// <CITY-ONLINE-R006.3>
 // Behavior tracking — tracks a player's actions and patterns.
 
 import type {

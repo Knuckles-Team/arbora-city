@@ -1,5 +1,5 @@
-// GAME-ITEMS-MAPS-R003 — Show player position on the map
-// spec: GAME-ITEMS-MAPS-R003
+// CITY-CRAFT-R005.11 — Show player position on the map
+// spec: CITY-CRAFT-R005.11
 
 import { type PlayerPosition } from '../types.js';
 import { type MapViewState, isMapOpen } from './open.js';

@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-TREES-R004 — Test: Follow branch
+// CITY-NPC-R008.4 — Test: Follow branch
 // T-1004: Dialogue advances
 
 import { describe, it, expect } from 'vitest';
@@ -6,7 +6,7 @@ import { createDialogueTree, addDialogueNode } from '../../../src/game/dialogue/
 import { startDialogue } from '../../../src/game/dialogue/dialogue/start.js';
 import { followBranch, getDialoguePath } from '../../../src/game/dialogue/dialogue/branch.js';
 
-describe('GAME-DIALOGUE-TREES-R004 — Follow branch', () => {
+describe('CITY-NPC-R008.4 — Follow branch', () => {
   it('should advance to the next node', () => {
     const tree = createDialogueTree('tree-1', 'Test', 'node-1');
     addDialogueNode(tree, {

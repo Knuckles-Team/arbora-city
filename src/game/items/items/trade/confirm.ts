@@ -1,5 +1,5 @@
-// GAME-ITEMS-TRADE-R002 — Confirm a player's trade items
-// spec: GAME-ITEMS-TRADE-R002
+// CITY-CRAFT-R005.6 — Confirm a player's trade items
+// spec: CITY-CRAFT-R005.6
 
 import { type TradeSession } from './initiate.js';
 

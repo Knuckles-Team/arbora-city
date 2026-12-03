@@ -1,5 +1,5 @@
-// GAME-ITEMS-MAPS-R005 — Show item icons on the map
-// spec: GAME-ITEMS-MAPS-R005
+// CITY-CRAFT-R005.11 — Show item icons on the map
+// spec: CITY-CRAFT-R005.11
 
 import { type MapMarker } from '../types.js';
 import { type MapViewState } from './open.js';

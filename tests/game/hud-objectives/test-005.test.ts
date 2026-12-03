@@ -1,10 +1,10 @@
-// Test for GAME-HUD-OBJECTIVES-R005: Reorder objectives
-// GAME-HUD-OBJECTIVES-R005
+// Test for CITY-HUD-R017: Reorder objectives
+// CITY-HUD-R017
 
 import { reorderObjectives, getOrdering } from '../../../src/game/hud/objectives/reorder';
 import { type Objective } from '../../../src/game/hud/types';
 
-describe('GAME-HUD-OBJECTIVES-R005: Reorder objectives', () => {
+describe('CITY-HUD-R017: Reorder objectives', () => {
   it('reorders objectives by order property', () => {
     const objectives: Objective[] = [
       { id: '2', text: 'Second', type: 'default', progress: 0, complete: false, order: 1 },

@@ -1,5 +1,5 @@
-// GAME-PHYSICS-PARTICLE-R004 — Manage particle lifetime and removal
-// spec: GAME-PHYSICS-PARTICLE-R004
+// CITY-COMBAT-R025.4 — Manage particle lifetime and removal
+// spec: CITY-COMBAT-R025.4
 
 export interface ParticleDefinition {
   id: string;

@@ -1,4 +1,4 @@
-// spec: GAME-PERSISTENCE-ENCRYPTION-R003
+// spec: CITY-RUNTIME-R004.5
 import type { EncryptionKey } from '../../persistence/types.js';
 
 /**

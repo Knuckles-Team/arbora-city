@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-RECONNECT-R002>
+// <CITY-ONLINE-R002.4>
 /** Exponential backoff delays with a cap. */
 export class ExponentialBackoff {
   private attempt = 0;

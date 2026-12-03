@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-SPECTATE-JOIN-R002 — Display spectator list
+// CITY-ONLINE-R008.1 — Display spectator list
 
 import { getSpectators, type SpectatorPlayer } from './join';
 
@@ -11,7 +11,7 @@ export interface SpectatorListItem {
 
 /**
  * Display spectator list.
- * GAME-GAMEMODE-SPECTATE-JOIN-R002
+ * CITY-ONLINE-R008.1
  */
 export function getSpectatorList(): SpectatorListItem[] {
   return getSpectators().map(s => ({

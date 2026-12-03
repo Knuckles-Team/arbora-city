@@ -1,5 +1,5 @@
 // Place a waypoint on the minimap
-// GAME-HUD-MINIMAP-OBJECTIVES-R001
+// CITY-HUD-R015.3
 
 import { type MinimapEntity, type Vector2 } from '../../types';
 

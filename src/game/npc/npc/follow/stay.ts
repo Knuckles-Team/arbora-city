@@ -1,8 +1,8 @@
-// GAME-NPC-FOLLOW-R005
+// CITY-NPC-R010.5
 
 /**
  * Stay at location command.
- * GAME-NPC-FOLLOW-R005
+ * CITY-NPC-R010.5
  */
 
 import type { NpcId, TilePos } from '../base-types.js';
@@ -19,7 +19,7 @@ const stayStates = new Map<NpcId, StayState>();
 
 /**
  * Order an NPC to stay at a location.
- * GAME-NPC-FOLLOW-R005
+ * CITY-NPC-R010.5
  */
 export function orderStay(
   npcId: NpcId,

@@ -1,8 +1,8 @@
-// GAME-NPC-SCHEDULE-R006
+// CITY-NPC-R013.1
 
 /**
  * Randomize an NPC schedule for variety.
- * GAME-NPC-SCHEDULE-R006
+ * CITY-NPC-R013.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -34,7 +34,7 @@ const activityTemplates: ScheduleTemplate[] = [
 
 /**
  * Randomize an NPC schedule for variety.
- * GAME-NPC-SCHEDULE-R006
+ * CITY-NPC-R013.1
  */
 export function randomizeSchedule(
   npcId: NpcId

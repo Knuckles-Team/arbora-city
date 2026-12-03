@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CHARACTER-R006 — Play prone animation when the character goes prone
+// CITY-AVATAR-R014.4 — Play prone animation when the character goes prone
 
 import { playAnimation, setAnimationState, AnimationState } from '../core/index.js';
 

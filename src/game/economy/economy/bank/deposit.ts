@@ -1,5 +1,5 @@
-// GAME-ECONOMY-BANK-R002 — Deposit currency into a bank account
-// spec: GAME-ECONOMY-BANK-R002
+// CITY-WORLD-R120.3 — Deposit currency into a bank account
+// spec: CITY-WORLD-R120.3
 
 import { getAccount } from './create.js';
 

@@ -1,7 +1,7 @@
-// spec: GAME-AUTH-R001
-// <GAME-AUTH-R001-001>
-// <GAME-AUTH-R001-002>
-// <GAME-AUTH-R001-003>
+// spec: CITY-ONLINE-R004.5
+// <CITY-ONLINE-R004.5-001>
+// <CITY-ONLINE-R004.5-002>
+// <CITY-ONLINE-R004.5-003>
 
 import type { AuthResult, SessionToken, RefreshToken, PlayerId } from './types.js';
 import { verifyPassword } from './policy.js';

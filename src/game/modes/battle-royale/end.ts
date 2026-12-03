@@ -1,4 +1,4 @@
-// GAME-MODES-BATTLE-ROYALE-R007 — End the BR match when one player remains
+// CITY-ONLINE-R007.7 — End the BR match when one player remains
 
 import { type MatchResult } from '../../types/mode';
 import { isLastPlayerStanding } from './eliminate';
@@ -14,7 +14,7 @@ let endState: BRMatchEndState = { ended: false, reason: '', endTime: 0 };
 
 /**
  * End the BR match when one player remains.
- * GAME-MODES-BATTLE-ROYALE-R007
+ * CITY-ONLINE-R007.7
  */
 export function endBRMatch(winner: string | null, reason: string): MatchResult {
   endState = { ended: true, reason, winner: winner ?? undefined, endTime: Date.now() };

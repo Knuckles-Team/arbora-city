@@ -1,5 +1,5 @@
 // Change crosshair visual style
-// GAME-HUD-CROSSHAIR-R002
+// CITY-HUD-R010
 
 import { type CrosshairState, type CrosshairStyle } from '../types';
 

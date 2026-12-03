@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-VOTE-MAP-R003 — Change the map based on vote results
+// CITY-ONLINE-R008.2 — Change the map based on vote results
 
 import { getVoteOptions } from './options';
 
@@ -11,7 +11,7 @@ export interface MapChangeResult {
 
 /**
  * Change map on vote.
- * GAME-GAMEMODE-VOTE-MAP-R003
+ * CITY-ONLINE-R008.2
  */
 export function changeMap(): MapChangeResult | null {
   const options = getVoteOptions();

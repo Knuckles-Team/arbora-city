@@ -6,7 +6,7 @@ import { createWallet } from '../create.js';
 import { transferMoney } from '../transfer.js';
 import { queryBalance } from '../query.js';
 
-describe('GAME-ECONOMY-CURRENCY-R005', () => {
+describe('CITY-WORLD-R120.2', () => {
   it('should transfer money between wallets', () => {
     createWallet('player-040', 500);
     createWallet('player-041', 0);

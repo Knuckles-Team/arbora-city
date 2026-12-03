@@ -1,4 +1,4 @@
-// GAME-AUDIO-OCCLUSION-R002 — Apply occlusion attenuation (reduce volume through surfaces)
+// CITY-AUDIO-R012 — Apply occlusion attenuation (reduce volume through surfaces)
 
 import { detectOcclusion } from './detect.js';
 import type { AudioPosition } from '../types.js';

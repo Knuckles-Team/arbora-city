@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-DOORS-R003: Lock a door
-// GAME-BUILDINGS-DOORS-R003
+// Test for CITY-INTERIORS-R008.3: Lock a door
+// CITY-INTERIORS-R008.3
 
 import { lockDoor, isDoorLocked, hasValidKey, hasValidCode } from '../../../src/game/buildings/doors/lock';
 
-describe('GAME-BUILDINGS-DOORS-R003: Lock a door', () => {
+describe('CITY-INTERIORS-R008.3: Lock a door', () => {
   const createDoor = (overrides = {}) => ({
     id: 'door-1',
     buildingId: 'b1',

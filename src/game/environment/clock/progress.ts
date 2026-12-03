@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-CLOCK-R002 — Time progression
+// CITY-RUNTIME-R002.3 — Time progression
 
 import { getClockTickController } from './tick';
 

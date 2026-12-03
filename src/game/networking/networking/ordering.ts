@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-R006>
+// <CITY-ONLINE-R002.2>
 
 import { type GameMessage, MessageType } from './types.js';
 

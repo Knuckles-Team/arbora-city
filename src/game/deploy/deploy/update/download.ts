@@ -1,4 +1,4 @@
-// GAME-DEPLOY-UPDATE-R002 — Download a patch
+// CITY-PACKAGE-R006.3 — Download a patch
 
 export interface DownloadedPatch {
   patchId: string;

@@ -1,4 +1,3 @@
-// <GAME-NETWORKING-NAT-PUNCH-R001>
 export type NatType = 'open' | 'full-cone' | 'restricted' | 'symmetric';
 
 /** Detects NAT type from mapped ports observed by two STUN servers and a filtering probe. */

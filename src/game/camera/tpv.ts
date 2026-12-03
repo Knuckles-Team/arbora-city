@@ -1,4 +1,4 @@
-// GAME-CAMERA-R002 — Third-person view mode
+// CITY-AVATAR-R010.2 — Third-person view mode
 
 import { setViewMode } from './transition.js';
 import { ViewMode } from './view-mode.js';

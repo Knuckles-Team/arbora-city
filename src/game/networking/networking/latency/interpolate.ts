@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-LATENCY-R006>
+// <CITY-ONLINE-R003.2>
 
 /**
  * State interpolation — smoothly interpolates between two server

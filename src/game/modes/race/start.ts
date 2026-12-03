@@ -1,4 +1,4 @@
-// GAME-MODES-RACE-R001 — Start a race game mode
+// CITY-ONLINE-R007.9 — Start a race game mode
 
 export interface RaceSettings {
   lapsRequired: number;
@@ -22,7 +22,7 @@ const state: RaceMatchState = {
 
 /**
  * Start a race game mode.
- * GAME-MODES-RACE-R001
+ * CITY-ONLINE-R007.9
  */
 export function startRaceMatch(settings?: Partial<RaceSettings>): RaceMatchState {
   state.status = 'active';

@@ -1,4 +1,4 @@
-// GAME-VEHICLES-BOATS-R006
+// CITY-DRIVING-R018.4
 // Apply water resistance to slow the boat.
 
 import type { BoatState } from '../types.js';

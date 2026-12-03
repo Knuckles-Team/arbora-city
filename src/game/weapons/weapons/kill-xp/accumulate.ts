@@ -1,4 +1,4 @@
-// GAME-WEAPONS-KILL-XP-R003
+// CITY-COMBAT-R006.7
 
 import { accumulateWeaponXp } from './award.js';
 

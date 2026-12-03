@@ -1,5 +1,5 @@
-// <GAME-NETWORKING-R003>
-// <GAME-NETWORKING-BANDWIDTH-R003>
+// <CITY-ONLINE-R002.1>
+// <CITY-ONLINE-R002.3>
 
 import { type GameMessage, MessageType } from './types.js';
 

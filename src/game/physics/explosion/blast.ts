@@ -1,4 +1,4 @@
-// GAME-PHYSICS-EXPLOSION-R001 — Calculate blast radius of an explosion
+// CITY-COMBAT-R023.3 — Calculate blast radius of an explosion
 
 /**
  * Explosion blast parameters.

@@ -1,4 +1,4 @@
-// GAME-PHYSICS-RAGDOLL-R001 — Physics ragdoll index module
+// CITY-AVATAR-R024 — Physics ragdoll index module
 
 export type { PhysicsBody, Vector3 } from '../../types/physics.js';
 

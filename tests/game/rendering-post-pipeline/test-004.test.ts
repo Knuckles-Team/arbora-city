@@ -1,10 +1,10 @@
 // GAME-RENDERING-POSTPIPELINE test — Pipeline rendering
-// Test for GAME-RENDERING-POSTPIPELINE-R004
+// Test for CITY-RENDER-R007.1
 
 import { describe, it, expect } from 'vitest';
 import { registerEffectRenderer, renderPipeline, getRegisteredEffectCount, unregisterEffect } from '../../../src/game/rendering/post-pipeline/render.js';
 
-describe('GAME-RENDERING-POSTPIPELINE-R004 — Pipeline rendering', () => {
+describe('CITY-RENDER-R007.1 — Pipeline rendering', () => {
   it('should render the pipeline', () => {
     const buffer = new Uint8Array([200, 150, 100, 255, 100, 80, 60, 255]);
     const result = renderPipeline(buffer, 2, 2);

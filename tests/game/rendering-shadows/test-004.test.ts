@@ -1,11 +1,11 @@
 // GAME-RENDERING-SHADOWS test — Shadow update
-// Test for GAME-RENDERING-SHADOWS-R004
+// Test for CITY-RENDER-R006.2
 
 import { describe, it, expect } from 'vitest';
 import { generateShadowMap, ShadowMapResolution } from '../../../src/game/rendering/shadows/generate.js';
 import { updateShadowPosition, updateAllShadows, setShadowDirection, getShadowTransform } from '../../../src/game/rendering/shadows/update.js';
 
-describe('GAME-RENDERING-SHADOWS-R004 — Shadow update', () => {
+describe('CITY-RENDER-R006.2 — Shadow update', () => {
   it('should update shadow position', () => {
     updateShadowPosition('test_light', { x: 5, y: 10, z: 0 }, { x: 0, y: -1, z: 0.5 });
     const transform = getShadowTransform();

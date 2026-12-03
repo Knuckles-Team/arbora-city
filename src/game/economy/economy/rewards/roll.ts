@@ -1,5 +1,5 @@
-// GAME-ECONOMY-REWARDS-R002 — Roll a reward from a reward table
-// spec: GAME-ECONOMY-REWARDS-R002
+// CITY-WORLD-R120.13 — Roll a reward from a reward table
+// spec: CITY-WORLD-R120.13
 
 import { type RewardEntry, getTable } from './define.js';
 

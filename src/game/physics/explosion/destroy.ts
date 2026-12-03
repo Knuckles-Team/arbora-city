@@ -1,4 +1,4 @@
-// GAME-PHYSICS-EXPLOSION-R005 — Destroy objects in blast radius
+// CITY-COMBAT-R024.2 — Destroy objects in blast radius
 
 import type { DestructibleObject } from '../destruction/define.js';
 import { isInBlastRadius, DEFAULT_BLAST } from './blast.js';

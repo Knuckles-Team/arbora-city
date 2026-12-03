@@ -1,4 +1,4 @@
-// GAME-ECONOMY-MARKET-R002
+// CITY-WORLD-R082
 // Update supply. The game updates the supply level of an item.
 
 import { getMarketState } from './price.js';

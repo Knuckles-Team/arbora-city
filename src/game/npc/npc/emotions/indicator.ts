@@ -1,8 +1,8 @@
-// GAME-NPC-EMOTIONS-R005
+// CITY-NPC-R005.3
 
 /**
  * Show emotion indicator for the NPC.
- * GAME-NPC-EMOTIONS-R005
+ * CITY-NPC-R005.3
  */
 
 import type { NpcId, EmotionalState } from '../base-types.js';
@@ -40,7 +40,7 @@ const emotionColors: Record<EmotionalState, string> = {
 
 /**
  * Show an emotion indicator for the NPC.
- * GAME-NPC-EMOTIONS-R005
+ * CITY-NPC-R005.3
  */
 export function showEmotionIndicator(
   npcId: NpcId,

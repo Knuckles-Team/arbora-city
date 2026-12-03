@@ -1,8 +1,8 @@
-// GAME-NPC-PATROL-R001
+// CITY-NPC-R012.3
 
 /**
  * Patrol route definition with waypoints.
- * GAME-NPC-PATROL-R001
+ * CITY-NPC-R012.3
  */
 
 import type { NpcId, PatrolRoute, TilePos } from '../base-types.js';
@@ -13,7 +13,7 @@ let routeIdCounter = 0;
 
 /**
  * Define a patrol route with waypoints.
- * GAME-NPC-PATROL-R001
+ * CITY-NPC-R012.3
  */
 export function definePatrolRoute(
   name: string,

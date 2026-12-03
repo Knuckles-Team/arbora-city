@@ -1,8 +1,8 @@
-// GAME-NPC-TRADE-R004
+// CITY-NPC-R013.9
 
 /**
  * Complete a trade and exchange items and currency.
- * GAME-NPC-TRADE-R004
+ * CITY-NPC-R013.9
  */
 
 import type { NpcId } from '../base-types.js';
@@ -35,7 +35,7 @@ export interface MerchantTradeData {
 
 /**
  * Complete a trade and exchange items and currency.
- * GAME-NPC-TRADE-R004
+ * CITY-NPC-R013.9
  */
 export function completeTrade(
   sessionId: string,

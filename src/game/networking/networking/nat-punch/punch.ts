@@ -1,4 +1,3 @@
-// <GAME-NETWORKING-NAT-PUNCH-R002>
 import type { NatType } from './detect.js';
 
 /** Decides whether a direct punchthrough is feasible between two NAT types. */

@@ -1,5 +1,5 @@
 // Auto-scroll chat to the latest message
-// GAME-HUD-CHAT-R008
+// CITY-HUD-R021
 
 import { type ChatDisplayState } from './display';
 

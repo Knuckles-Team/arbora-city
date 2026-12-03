@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-RADIO-R006
+// CITY-NPC-R009.5
 
 /**
  * Add static noise to radio transmission.
- * GAME-NPC-DIALOGUE-RADIO-R006
+ * CITY-NPC-R009.5
  */
 
 
@@ -14,7 +14,7 @@ export interface StaticProfile {
 
 /**
  * Add static noise to radio transmission.
- * GAME-NPC-DIALOGUE-RADIO-R006
+ * CITY-NPC-R009.5
  */
 export function generateStatic(
   distance: number,

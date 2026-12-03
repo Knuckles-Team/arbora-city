@@ -1,4 +1,4 @@
-// spec: GAME-ANTICHEAT-CORE-R003
+// spec: CITY-ONLINE-R006.1
 // Hit timing — checks if hit timing is consistent with human reaction time.
 
 import type { HitRecord, HitTimingResult } from './types.js';

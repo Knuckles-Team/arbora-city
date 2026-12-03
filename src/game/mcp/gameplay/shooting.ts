@@ -1,4 +1,4 @@
-// spec: GAME-MCP-GAMEPLAY-R002
+// spec: CITY-CONTROL-R004.3
 // Weapon fire tool — exposes shooting, reload, and weapon selection via MCP.
 
 import type { JsonValue, JsonRpcResponse } from '../core/types.js';
@@ -14,7 +14,7 @@ const DEFAULT_SHOT_DAMAGE = 25;
 /**
  * Fires a weapon shot from the current position.
  * Performs raycast-like hit detection and returns the result.
- * <GAME-MCP-GAMEPLAY-R002>
+ * <CITY-CONTROL-R004.3>
  */
 export function fireShot(
   state: PlayerState,
@@ -46,7 +46,7 @@ export function fireShot(
 
 /**
  * Reloads the current weapon's magazine.
- * <GAME-MCP-GAMEPLAY-R002>
+ * <CITY-CONTROL-R004.3>
  */
 export function reloadWeapon(state: PlayerState): { state: PlayerState; reloadTimeMs: number } {
   state.ammo = MAX_AMMO;
@@ -61,7 +61,7 @@ export function reloadWeapon(state: PlayerState): { state: PlayerState; reloadTi
 /**
  * Selects a weapon by ID.
  * Updates the player's current weapon and resets ammo for that weapon.
- * <GAME-MCP-GAMEPLAY-R002>
+ * <CITY-CONTROL-R004.3>
  */
 export function selectWeapon(
   state: PlayerState,
@@ -87,7 +87,7 @@ export function selectWeapon(
 
 /**
  * Fires a burst of shots with the given count.
- * <GAME-MCP-GAMEPLAY-R002>
+ * <CITY-CONTROL-R004.3>
  */
 export function fireBurst(
   state: PlayerState,
@@ -115,7 +115,7 @@ export function fireBurst(
 
 /**
  * Gets the current ammo count for the active weapon.
- * <GAME-MCP-GAMEPLAY-R002>
+ * <CITY-CONTROL-R004.3>
  */
 export function getAmmoCount(state: PlayerState): number {
   return state.ammo;
@@ -123,7 +123,7 @@ export function getAmmoCount(state: PlayerState): number {
 
 /**
  * Calculates the remaining shots before reload is needed.
- * <GAME-MCP-GAMEPLAY-R002>
+ * <CITY-CONTROL-R004.3>
  */
 export function getRemainingShots(state: PlayerState): number {
   return Math.max(0, state.ammo);

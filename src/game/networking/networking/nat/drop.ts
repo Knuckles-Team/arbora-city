@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-NAT-R008>
+// <CITY-ONLINE-R005.2>
 import type { P2PConnection } from './p2p.js';
 
 /** Handles a dropped peer connection, retrying a bounded number of times. */

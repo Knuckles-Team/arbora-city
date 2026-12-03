@@ -1,4 +1,3 @@
-// spec: GAME-MCP-WEBMCP
 // MCP WebMCP type definitions — WebSocket transport, connection management, protocol.
 
 import type { JsonValue, JsonRpcResponse } from '../core/types.js';

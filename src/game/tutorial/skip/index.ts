@@ -1,5 +1,5 @@
 // GAME-TUTORIAL-SKIP — Tutorial skip public API
-// GAME-TUTORIAL-SKIP-R001 through GAME-TUTORIAL-SKIP-R003
+// CITY-PROGRESSION-R006.5 through CITY-PROGRESSION-R006.5
 
 export {
   shouldShowSkip,

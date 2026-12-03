@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-DOORS-R005: Jam a door
-// GAME-BUILDINGS-DOORS-R005
+// Test for CITY-INTERIORS-R008.5: Jam a door
+// CITY-INTERIORS-R008.5
 
 import { jamDoor, unjamDoor, isDoorJammed, getJamStatus } from '../../../src/game/buildings/doors/jam';
 
-describe('GAME-BUILDINGS-DOORS-R005: Jam a door', () => {
+describe('CITY-INTERIORS-R008.5: Jam a door', () => {
   const createDoor = (overrides = {}) => ({
     id: 'door-1',
     buildingId: 'b1',

@@ -1,8 +1,8 @@
-// GAME-NPC-CALL-HELP-R001
+// CITY-NPC-R004.5
 
 /**
  * Distress sound / call for help.
- * GAME-NPC-CALL-HELP-R001
+ * CITY-NPC-R004.5
  */
 
 import type { NpcId, HelpCall } from '../base-types.js';
@@ -33,7 +33,7 @@ let callIdCounter = 0;
 
 /**
  * Play a distress sound / initiate a call for help.
- * GAME-NPC-CALL-HELP-R001
+ * CITY-NPC-R004.5
  */
 export function playDistressCall(
   npcId: NpcId,

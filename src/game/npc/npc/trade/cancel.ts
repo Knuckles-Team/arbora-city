@@ -1,8 +1,8 @@
-// GAME-NPC-TRADE-R005
+// CITY-NPC-R013.9
 
 /**
  * Cancel a trade in progress.
- * GAME-NPC-TRADE-R005
+ * CITY-NPC-R013.9
  */
 
 import type { NpcId } from '../base-types.js';
@@ -18,7 +18,7 @@ export interface TradeCancellation {
 
 /**
  * Cancel a trade in progress.
- * GAME-NPC-TRADE-R005
+ * CITY-NPC-R013.9
  */
 export function cancelTrade(
   sessionId: string,

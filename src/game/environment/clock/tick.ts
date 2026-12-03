@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-CLOCK-R001 — Clock tick system
+// CITY-RUNTIME-R002.3 — Clock tick system
 
 /**
  * Configuration for the in-game clock.

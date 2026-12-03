@@ -1,8 +1,8 @@
-// GAME-NPC-INVENTORY-R003
+// CITY-NPC-R017.7
 
 /**
  * Looting items from an NPC.
- * GAME-NPC-INVENTORY-R003
+ * CITY-NPC-R017.7
  */
 
 import type { NpcId, NpcInventoryItem } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface LootResult {
 
 /**
  * Allow looting items from an NPC.
- * GAME-NPC-INVENTORY-R003
+ * CITY-NPC-R017.7
  */
 export function lootNpc(
   npcId: NpcId,
@@ -44,7 +44,7 @@ export function lootNpc(
 
 /**
  * Partial loot from an NPC.
- * GAME-NPC-INVENTORY-R003
+ * CITY-NPC-R017.7
  */
 export function partialLoot(
   npcId: NpcId,

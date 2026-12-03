@@ -1,5 +1,5 @@
-// spec: GAME-MODDING-API-R003
-// GAME-MODDING-API-R003 — Data access permission enforcement
+// spec: CITY-PACKAGE-R007.3
+// CITY-PACKAGE-R007.3 — Data access permission enforcement
 
 export type PermissionLevel = 'none' | 'read' | 'readWrite' | 'admin';
 
@@ -16,7 +16,6 @@ const rulesByMod: Map<string, AccessRule[]> = new Map();
 
 /**
  * Registers an access rule for a mod.
- * <GAME-MODDING-API-R005>
  */
 export function grantAccess(
   modId: string,
@@ -31,7 +30,6 @@ export function grantAccess(
 /**
  * Checks whether a mod has the required permission for a path.
  * Returns true if the mod has at least the required permission level.
- * <GAME-MODDING-API-R006>
  */
 export function hasAccess(
   modId: string,
@@ -53,7 +51,6 @@ export function hasAccess(
 
 /**
  * Returns all access rules for a mod.
- * <GAME-MODDING-API-R005>
  */
 export function getAccessRules(modId: string): AccessRule[] {
   return rulesByMod.get(modId) ?? [];
@@ -61,7 +58,6 @@ export function getAccessRules(modId: string): AccessRule[] {
 
 /**
  * Revokes all access for a mod.
- * <GAME-MODDING-API-R005>
  */
 export function revokeAccess(modId: string): void {
   rulesByMod.delete(modId);

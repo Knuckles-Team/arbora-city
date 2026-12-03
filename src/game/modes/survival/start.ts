@@ -1,4 +1,4 @@
-// GAME-MODES-SURVIVAL-R001 — Start a survival game mode
+// CITY-ONLINE-R007.8 — Start a survival game mode
 
 export interface SurvivalSettings {
   initialWaveCount: number;
@@ -24,7 +24,7 @@ const state: SurvivalMatchState = {
 
 /**
  * Start a survival game mode.
- * GAME-MODES-SURVIVAL-R001
+ * CITY-ONLINE-R007.8
  */
 export function startSurvivalMatch(settings?: Partial<SurvivalSettings>, playerCount?: number): SurvivalMatchState {
   state.status = 'active';

@@ -1,8 +1,8 @@
-// GAME-NPC-ALERTNESS-R004
+// CITY-NPC-R004.1
 
 /**
  * Transition an NPC from calm to alert on threat.
- * GAME-NPC-ALERTNESS-R004
+ * CITY-NPC-R004.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -19,7 +19,7 @@ export interface ThreatTransition {
 
 /**
  * Transition an NPC from calm to alert on threat.
- * GAME-NPC-ALERTNESS-R004
+ * CITY-NPC-R004.1
  */
 export function transitionCalmToAlert(
   npcId: NpcId,

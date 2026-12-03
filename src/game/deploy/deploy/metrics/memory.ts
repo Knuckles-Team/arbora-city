@@ -1,4 +1,4 @@
-// GAME-DEPLOY-METRICS-R002 — Memory usage monitoring
+// CITY-ONLINE-R001.5 — Memory usage monitoring
 
 export interface MemoryData {
   usedMb: number;

@@ -1,5 +1,5 @@
 // Show player on minimap
-// GAME-HUD-MINIMAP-ENTITIES-R001
+// CITY-HUD-R015.2
 
 import { type MinimapEntity, type Vector2 } from '../../types';
 

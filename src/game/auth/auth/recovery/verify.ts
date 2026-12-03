@@ -1,7 +1,3 @@
-// spec: GAME-AUTH-RECOVERY-R003
-// <GAME-AUTH-RECOVERY-R003-001>
-// <GAME-AUTH-RECOVERY-R003-002>
-// <GAME-AUTH-RECOVERY-R003-003>
 
 import type { PlayerId, AuthError } from '../types.js';
 

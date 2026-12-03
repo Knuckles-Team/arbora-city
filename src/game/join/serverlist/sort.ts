@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-SERVERLIST-R003
+// spec: CITY-ONLINE-R004.3
 
 import type { ServerEntry, ServerSort } from '../../types/join.js';
 

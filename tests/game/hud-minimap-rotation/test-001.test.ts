@@ -1,9 +1,9 @@
-// Test for GAME-HUD-MINIMAP-ROTATION-R001: Toggle north-up mode
-// GAME-HUD-MINIMAP-ROTATION-R001
+// Test for CITY-HUD-R015.4: Toggle north-up mode
+// CITY-HUD-R015.4
 
 import { toggleNorthUp, getNorthUpHeading, isNorthUpActive } from '../../../src/game/hud/minimap-rotation/northup';
 
-describe('GAME-HUD-MINIMAP-ROTATION-R001: Toggle north-up mode', () => {
+describe('CITY-HUD-R015.4: Toggle north-up mode', () => {
   it('toggles north-up mode on', () => {
     const state = { northUp: false } as any;
     const result = toggleNorthUp(state, true);

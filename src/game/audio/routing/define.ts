@@ -1,4 +1,4 @@
-// GAME-AUDIO-ROUTING-R001 — Define audio output groups
+// CITY-AUDIO-R008 — Define audio output groups
 
 /** Audio group categories. */
 export const AUDIO_GROUPS = {

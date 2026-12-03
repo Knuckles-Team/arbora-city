@@ -1,4 +1,4 @@
-// GAME-SERVER-RESTART-R001 — Restart execution
+// CITY-ONLINE-R009.4 — Restart execution
 
 export interface RestartExecutionResult {
   success: boolean;

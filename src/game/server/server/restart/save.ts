@@ -1,4 +1,4 @@
-// GAME-SERVER-RESTART-R003 — Save state before restart
+// CITY-ONLINE-R009.4 — Save state before restart
 
 export interface GameState {
   [key: string]: unknown;

@@ -1,5 +1,5 @@
-// GAME-ECONOMY-WEALTH-R002 — Track player assets (vehicles, property, etc.)
-// spec: GAME-ECONOMY-WEALTH-R002
+// CITY-WORLD-R120.15 — Track player assets (vehicles, property, etc.)
+// spec: CITY-WORLD-R120.15
 
 import { type WealthState } from './calc.js';
 

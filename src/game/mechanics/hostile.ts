@@ -1,4 +1,4 @@
-// GAME-MECHANICS-R002 — Hostile detection: increase wanted level on civilian hit
+// CITY-COMBAT-R030.2 — Hostile detection: increase wanted level on civilian hit
 
 import type { WantedState } from './wanted.js';
 import { onCivilianHit } from './wanted.js';

@@ -1,4 +1,4 @@
-// GAME-ECONOMY-CURRENCY-R005
+// CITY-WORLD-R120.2
 // Transfer money between players. The game transfers money from one player's wallet to another.
 
 import type { Wallet } from './types.js';

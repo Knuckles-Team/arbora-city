@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-VOICE-R001> — Voice module public API
+// <CITY-ONLINE-R005.2> — Voice module public API
 
 export { VoiceStream, type VoiceStreamInfo } from './stream.js';
 export { VoiceChannelManager, type VoiceChannel } from './channel.js';

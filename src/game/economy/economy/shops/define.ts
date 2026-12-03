@@ -1,4 +1,4 @@
-// GAME-ECONOMY-SHOPS-R001
+// CITY-WORLD-R120.6
 // Define shop. The game creates a shop definition.
 
 import type { ShopItem } from './types.js';

@@ -1,9 +1,9 @@
-// Test for GAME-HUD-MINIMAP-ENTITIES-R005: Change minimap zoom
-// GAME-HUD-MINIMAP-ENTITIES-R005
+// Test for CITY-HUD-R015.2: Change minimap zoom
+// CITY-HUD-R015.2
 
 import { changeMinimapZoom, zoomIn, zoomOut, resetZoom } from '../../../src/game/hud/minimap/entities/zoom';
 
-describe('GAME-HUD-MINIMAP-ENTITIES-R005: Change minimap zoom', () => {
+describe('CITY-HUD-R015.2: Change minimap zoom', () => {
   it('changes zoom level', () => {
     const state = { zoom: 1.0 } as any;
     const result = changeMinimapZoom(state, 2.0);

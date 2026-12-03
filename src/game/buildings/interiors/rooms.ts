@@ -1,5 +1,5 @@
 // Generate interior rooms within a building structure
-// GAME-BUILDINGS-INTERIORS-R001
+// CITY-INTERIORS-R004.1
 
 import { type Room } from '../types';
 

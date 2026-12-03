@@ -26,6 +26,24 @@ Governing spec: [spec.md](spec.md).
 | T-020 | `CITY-RUNTIME-R003.4` | Unit | Spies on the save module functions; dispatch each of the 5 actions; one `arbora` mount. | `tests/engine/runtime/wiring.test.ts::save_actions_reach_the_save_module`: each of the 5 actions calls its function once; an `arbora` mount calls `loadLiveCity` once. |  |
 | T-021 | `CITY-RUNTIME-R003.5` | Browser | The embed page: a demo run saved at tick 2400 and reloaded; a stub live transport whose heartbeat fixture records the last pose. | `e2e/save.browser.ts::demo_save_and_live_reload_restore_the_city`: the demo digest after load equals the digest at save; the live avatar starts at the pose of the last accepted heartbeat. |  |
 | T-022 | `CITY-RUNTIME-R002.7` | Browser | A `record=1` run of the `outage` scenario at seed 7, its exported bundle, and an altered copy. | `e2e/replay.browser.ts::replay_param_replays_a_bundle_and_flags_a_divergent_one`: a recorded `outage` run replays to `Matched`; a bundle with one altered input shows `Diverged` at that tick; a live bundle refuses `REPLAY_NEEDS_DEMO`. |  |
+| T-023 | `CITY-RUNTIME-R004` | Browser | The fixture named by the test. | `e2e/save.browser.ts::slots_backups_and_checkpoints_restore_the_city`: the rollup holds when every child row holds. |  |
+| T-024 | `CITY-RUNTIME-R004.1` | Unit | A fake IndexedDB, 12 saves and one injected write failure. | `tests/engine/runtime/slots.test.ts::ten_manual_slots_quick_auto_and_atomic_write`: 10 manual slots fill and the 11th refuses `SLOT_FULL`; a write that fails midway leaves the old record equal by digest; listing returns name, time, tick and thumbnail for each. |  |
+| T-025 | `CITY-RUNTIME-R004.2` | Unit | Fixtures at versions 1 to current, a version 99 save and a failing step. | `tests/engine/runtime/migrate.test.ts::verify_newer_older_and_failed_step`: a version 1 fixture upgrades to the current version with a valid digest; version 99 refuses `SAVE_VERSION_NEWER`; an injected failing step restores the pre-migration copy; an edited digest refuses. |  |
+| T-026 | `CITY-RUNTIME-R004.3` | Unit | A fake clock advanced 40 minutes and a damaged save. | `tests/engine/runtime/backup.test.ts::rolling_five_restore_and_rejected_label`: 6 backups keep the newest 5; restore creates a slot equal by digest; a rejected save appears with the `rejected` label. |  |
+| T-027 | `CITY-RUNTIME-R004.4` | Unit | Four trigger events and one handoff in progress. | `tests/engine/runtime/checkpoint.test.ts::kinds_interval_cap_and_handoff_hold`: each of the 4 triggers writes one checkpoint; a 4th of one kind evicts the oldest; a trigger during a handoff writes after it ends; load restores the digest. |  |
+| T-028 | `CITY-RUNTIME-R004.5` | Unit | A 1 MiB sample save and two passphrases. | `tests/engine/runtime/seal.test.ts::compress_levels_and_encrypt_round_trip`: a 1 MiB save compresses below 300 KiB and round-trips; an encrypted save round-trips with the passphrase and refuses a wrong one; two seals of one text differ. |  |
+| T-029 | `CITY-RUNTIME-R004.6` | Integration | Spies on the three modules. | `tests/engine/runtime/slotWiring.test.ts::actions_reach_slots_backups_and_checkpoints`: each of the 6 actions calls its function once; a manual save writes one backup. |  |
+| T-030 | `CITY-RUNTIME-R004.7` | Browser | The embed page at seed 42 and a damaged slot. | `e2e/save.browser.ts::slots_backups_and_checkpoints_restore_the_city`: each restore returns the digest of the saved tick; the damaged slot is refused and appears as `rejected`. |  |
+| T-031 | `CITY-RUNTIME-R005` | Browser | The fixture named by the test. | `e2e/runtime.browser.ts::session_pause_speed_and_clock_display_work`: the rollup holds when every child row holds. |  |
+| T-032 | `CITY-RUNTIME-R005.1` | Unit | Drive 35 state and event pairs with a fake clock. | `tests/engine/runtime/session.test.ts::every_edge_play_time_and_pause_freeze`: the 7 listed edges hold and every other pair of the 5 states and 7 events raises; a 10 s pause adds 0 to play time and 0 ticks; reset clears play time. |  |
+| T-033 | `CITY-RUNTIME-R005.2` | Unit | A new controller, one valid and two invalid speeds. | `tests/game/environment/time-speed.test.ts::Time speed should set time speed`: `setSpeed(2)` is accepted and the speed reads 2; a call with 0 or 61 returns `false` and leaves the speed unchanged. |  |
+| T-034 | `CITY-RUNTIME-R005.3` | Unit | A controller with the ratio and acceleration calls. | `tests/game/environment/time-speed.test.ts::Day/night ratio should set day/night ratio`: ratio 0.7 is stored and -0.5 and 1.5 clamp to 0 and 1; enabling acceleration raises the effective speed ten times; disabling restores it. |  |
+| T-035 | `CITY-RUNTIME-R005.4` | Unit | A 24 game-hour run at speed 1 and at 10. | `tests/engine/runtime/timeEvents.test.ts::boundaries_once_per_tick_and_replay_equality`: a 24-game-hour run fires 1440 `minute`, 24 `hour` and one each of the four day marks; a 10-minute tick span fires each crossed event once; two seeded runs fire identical sequences. |  |
+| T-036 | `CITY-RUNTIME-R005.5` | Unit | Clock samples at minute 810 and a paused session. | `tests/engine/runtime/hudClock.test.ts::format_pin_pause_mark_and_announce`: game minute 810 reads `13:30` and `1:30 PM`; pinning moves the clock to the minimap frame; a paused session shows the mark. |  |
+| T-037 | `CITY-RUNTIME-R005.6` | Integration | Spies on the machines and a 20-tick run. | `tests/engine/runtime/sessionWiring.test.ts::actions_reach_session_clock_and_events`: each of the 8 actions calls its target once; `advanceTimeEvents` runs once per tick. |  |
+| T-038 | `CITY-RUNTIME-R005.7` | Browser | The embed page at seed 42. | `e2e/runtime.browser.ts::session_pause_speed_and_clock_display_work`: ticks stand still during the pause; the clock advances 4 game minutes per real second after resume; the format toggle changes the text. |  |
+| T-039 | `CITY-RUNTIME-R006` | Unit | Four stored files and one URL query. | `tests/engine/runtime/settings.test.ts::validate_default_and_override`: a valid file loads; a file with `volume` 300 keeps the other four fields and sets volume 80; invalid JSON gives all defaults; a URL parameter wins without writing. |  |
+| T-040 | `CITY-RUNTIME-R007` | Unit | Four stub loaders with fake timers; the render loader held back. | `tests/engine/runtime/boot.test.ts::order_and_five_second_timeout`: four modules load in the listed order; a module held for 5001 ms stops the boot with `BOOT_TIMEOUT` and its name; the two earlier workers terminate. |  |
 
 ## Negative and boundary cases
 
@@ -37,6 +55,11 @@ Governing spec: [spec.md](spec.md).
 - One changed input in a replay log changes every later digest.
 - A demo save over 2000000 characters refuses `SAVE_TOO_LARGE`; an edited digest refuses `SAVE_DIGEST_MISMATCH`.
 - `SetSpeed` in `live` refuses `LIVE_SPEED_FIXED`.
+- A slot write that fails midway leaves the old slot unchanged by digest.
+- Save version 99 refuses `SAVE_VERSION_NEWER`; a failing migration step restores the pre-migration copy.
+- An eleventh manual slot refuses `SLOT_FULL`; a wrong passphrase refuses `SAVE_DECRYPT_FAILED`.
+- A module that does not load within 5000 ms stops the boot with `BOOT_TIMEOUT`.
+- `setSpeed` with 0 or 61 refuses and keeps the old speed.
 
 ## Quality and release proof
 

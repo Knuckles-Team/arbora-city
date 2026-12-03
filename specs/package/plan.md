@@ -4,7 +4,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 ## Summary
 
-The package splits into `src/engine`, `src/source`, `src/embed` and `src/bin`. The extraction uses `git filter-repo` path filters and renames on a fresh overstory clone, then an unrelated-history merge. The release reuses the shared npm lane and attaches the kit built by `CITY-KIT-R008`.
+The package splits into `src/engine`, `src/source`, `src/embed` and `src/bin`. The extraction uses `git filter-repo` path filters and renames on a fresh overstory clone, then an unrelated-history merge. The release reuses the shared npm lane and attaches the kit built by `CITY-KIT-R008`. The release also builds the headless session server into one container image, ships a self-host bundle, and loads data-only mods.
 
 ## Technical Context
 
@@ -27,7 +27,7 @@ The package splits into `src/engine`, `src/source`, `src/embed` and `src/bin`. T
 - R-V Budgets are gates: pass. Each budget names its test.
 - R-VI Every lifecycle is an explicit machine: pass. Each lifecycle row names its machine, edges and edge test.
 - R-VII Original identity: pass. Every asset comes from a kit script in this repository.
-- R-VIII No combat: pass. No row adds an action.
+- R-VIII Combat is play, never signal: pass. No row adds an action.
 - R-IX The city never decides; Arbora authorizes: pass. The mount API carries actions to the source; it decides none.
 - R-X Demo is never a fallback: pass. The embed picks the demo source only with no transport or `?source=demo`.
 - R-XI The simulation is deterministic: pass. No row adds simulation state.
@@ -57,11 +57,19 @@ kit/                              (moved from overstory scripts/asset-kit/)
 tests/engine/, tests/package/     (moved and new)
 e2e/                              (moved and new)
 specs/world/                      (moved from overstory specs/arbora-city/)
+Containerfile                    (new)
+deploy/selfhost/                 (new)
+src/server/version.ts            (new)
+src/server/log.ts                (new)
+src/engine/mods/validate.ts      (new)
+src/engine/mods/load.ts          (new)
+src/engine/mods/tables.ts        (new)
+e2e/package.server.ts            (new)
 ```
 
 ## Phase 0: Research
 
-No unknowns. The extraction method, the package layout and the release path follow the decisions recorded in Phase 1.
+One unknown is resolved in [research.md](research.md): how the no-GLB rule holds across history. The extraction method, the package layout and the release path follow the decisions recorded in Phase 1.
 
 ## Phase 1: Design
 
@@ -111,7 +119,7 @@ The economy rows `R069` to `R116` move to `CITY-WORLD` unchanged in meaning. In 
 
 ## Phase 2: Task approach
 
-Tasks follow `Depends:` order: the manifest first, then the extraction, then the mount API and the embed, then CI, then the release rows. The extraction rows run in one lane because they share one merge.
+Tasks follow `Depends:` order: the manifest first, then the extraction, then the mount API and the embed, then CI, then the release rows. The extraction rows run in one lane because they share one merge. The server image and bundle follow the session server entry point. Mods follow the data registries.
 
 ## Complexity Tracking
 

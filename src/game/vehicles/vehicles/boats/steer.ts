@@ -1,4 +1,4 @@
-// GAME-VEHICLES-BOATS-R004
+// CITY-DRIVING-R018.2
 // Steer a boat based on input direction.
 
 import type { BoatState, Rotation, VehicleInput } from '../types.js';

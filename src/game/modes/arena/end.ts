@@ -1,4 +1,4 @@
-// GAME-MODES-ARENA-R006 — End arena match after timer or kill limit
+// CITY-ONLINE-R007.4 — End arena match after timer or kill limit
 
 import { type MatchResult } from '../../types/mode';
 
@@ -37,7 +37,7 @@ export function startMatch(): void {
 
 /**
  * End the arena match.
- * GAME-MODES-ARENA-R006
+ * CITY-ONLINE-R007.4
  */
 export function endArenaMatch(reason: string, winner?: string, scores?: Record<string, number>): MatchResult {
   matchEnded = true;

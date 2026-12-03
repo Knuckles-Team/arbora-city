@@ -1,6 +1,6 @@
-// GAME-WEAPONS-BOWS-R005
-// GAME-WEAPONS-BOWS-R006
-// GAME-WEAPONS-BOWS-R007
+// CITY-COMBAT-R028.5
+// CITY-COMBAT-R028.6
+// CITY-COMBAT-R028.7
 import type { WeaponInstance, WeaponAttachment } from '../types.js';
 
 /** Default bow attachments */

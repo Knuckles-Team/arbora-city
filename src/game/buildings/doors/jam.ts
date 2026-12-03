@@ -1,5 +1,5 @@
 // Jam a door so it cannot be opened
-// GAME-BUILDINGS-DOORS-R005
+// CITY-INTERIORS-R008.5
 
 import { type DoorState } from '../types';
 

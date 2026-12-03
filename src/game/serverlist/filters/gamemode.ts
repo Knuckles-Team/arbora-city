@@ -1,4 +1,4 @@
-// GAME-SERVERLIST-FILTERS-R002 — Filter by game mode
+// CITY-ONLINE-R004.3 — Filter by game mode
 
 /** Filters servers by game mode */
 export class GameModeFilter {

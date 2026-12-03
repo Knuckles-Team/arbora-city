@@ -1,4 +1,4 @@
-// GAME-WEAPONS-ATTACHMENTS-R006
+// CITY-COMBAT-R015.5
 
 import type { WeaponRarity } from '../types.js';
 import { getAttachment } from './define.js';

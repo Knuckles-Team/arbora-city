@@ -1,4 +1,4 @@
-// GAME-SERVER-BROWSING-R004 — Server sorting
+// CITY-ONLINE-R004.3 — Server sorting
 
 import type { ServerInfo } from './browser.js';
 

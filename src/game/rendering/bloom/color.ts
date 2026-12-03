@@ -1,4 +1,4 @@
-// GAME-RENDERING-BLOOM-R003 — Bloom color
+// CITY-RENDER-R007.2 — Bloom color
 // Set the bloom color tint for post-processing.
 
 /** Bloom color represented as RGB values (0-255). */

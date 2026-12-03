@@ -1,4 +1,4 @@
-// GAME-MODES-BATTLE-ROYALE-R003 — Shrink the safe zone over time
+// CITY-ONLINE-R007.7 — Shrink the safe zone over time
 
 import { getBRMatchState } from './start';
 
@@ -11,7 +11,7 @@ const shrinkState: ShrinkState = { scheduled: false, countdownMs: 0 };
 
 /**
  * Schedule zone shrink.
- * GAME-MODES-BATTLE-ROYALE-R003
+ * CITY-ONLINE-R007.7
  */
 export function scheduleShrink(): void {
   const state = getBRMatchState();

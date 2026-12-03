@@ -2,7 +2,7 @@
 
 This repository inherits the [organization constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md) version 1.13.1. Every article of that constitution applies here. This file adds only the rules and limits of this repository.
 
-**Inherits**: organization constitution v1.13.1 | **Version**: 1.1.0 | **Ratified**: 2026-11-28 | **Last amended**: 2026-11-28
+**Inherits**: organization constitution v1.13.1 | **Version**: 1.2.0 | **Ratified**: 2026-11-28 | **Last amended**: 2026-12-03
 
 ## Organization standards
 
@@ -68,13 +68,13 @@ The art direction, names, audio and assets are our own. Every kit asset comes fr
 
 **Plan check:** Is every new asset produced by a kit script in this repository?
 
-### R-VIII. No combat
+### R-VIII. Combat is play, never signal
 
-The city represents the Arbora harness. It has no weapon, no attack, no health of a person and no action that harms another entity. Alerts and incidents show the system's state, never a score against the player.
+The city is an open-ended game, so combat, weapons, damage and law response are allowed as play content. They act only on play characters, play vehicles and play structures in a play session. An entity projected from Arbora (an agent, a machine, a run, a tenant, a connector or a landmark) is never a target. It takes no damage, has no health, is never scored against and is never reachable from a combat action. A combat action never calls an Arbora operation. Alerts and incidents show the system's state, never a score against the player.
 
-**Enforced by:** `tests/engine/control/noCombat.test.ts::no_action_harms_an_entity` (`CITY-CONTROL-R001.3`).
+**Enforced by:** `CITY-COMBAT-R033` and `CITY-COMBAT-R004.7`, whose proofs assert that combat writes nothing to Arbora and that no projected entity is ever a target, and `CITY-CONTROL-R001.3`, which keeps every Arbora write on the confirm path.
 
-**Plan check:** Does the change add an action, state or asset whose purpose is to harm an entity?
+**Plan check:** Can the change let a play action damage, score or call anything projected from Arbora?
 
 ### R-IX. The city never decides; Arbora authorizes
 

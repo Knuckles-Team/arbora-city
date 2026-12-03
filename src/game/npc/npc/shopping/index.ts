@@ -1,8 +1,8 @@
-// GAME-NPC-SHOPPING-R001
+// CITY-NPC-R013.7
 
 /**
  * Public API for the NPC shopping subsystem.
- * GAME-NPC-SHOPPING-R001
+ * CITY-NPC-R013.7
  */
 
 export * from './visit.js';

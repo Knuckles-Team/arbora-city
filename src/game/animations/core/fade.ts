@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CORE-R008 — Fade an animation in or out over time
+// CITY-AVATAR-R014.1 — Fade an animation in or out over time
 
 import { getAnimationState, setAnimationState, AnimationState } from './state.js';
 

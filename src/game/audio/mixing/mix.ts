@@ -1,4 +1,4 @@
-// GAME-AUDIO-MIXING-R001 — Audio channel mixing
+// CITY-AUDIO-R009 — Audio channel mixing
 
 import { getAudioContext, getMasterGain } from '../init.js';
 

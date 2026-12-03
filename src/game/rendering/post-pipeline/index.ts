@@ -1,5 +1,4 @@
 // GAME-RENDERING-POSTPIPELINE — Post-processing pipeline system
-// spec: GAME-RENDERING-POSTPIPELINE
 
 export {
   type PostEffect,

@@ -1,4 +1,4 @@
-// GAME-WEAPONS-KILLSTREAK-R003
+// CITY-COMBAT-R006.6
 
 import { grantKillstreakReward } from './count.js';
 

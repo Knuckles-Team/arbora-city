@@ -1,4 +1,3 @@
-// <GAME-NETWORKING-NAT-PUNCH-R003>
 /** Tracks open NAT holes to remote peers and expires idle ones. */
 export class HolepunchOpener {
   private readonly holes = new Map<string, number>();

@@ -1,5 +1,5 @@
-// GAME-ECONOMY-REWARDS-R003 — Grant currency reward to a player
-// spec: GAME-ECONOMY-REWARDS-R003
+// CITY-WORLD-R120.14 — Grant currency reward to a player
+// spec: CITY-WORLD-R120.14
 
 import { type RewardEntry } from './define.js';
 import { earnMoney } from '../currency/earn.js';

@@ -1,10 +1,10 @@
 // GAME-RENDERING-FX test — Motion blur effect
-// Test for GAME-RENDERING-FX-R002
+// Test for CITY-RENDER-R007.6
 
 import { describe, it, expect } from 'vitest';
 import { applyMotionBlurEffect, applyMotionBlurToBuffer, velocityFromRotationDelta } from '../../../src/game/rendering/fx/blur.js';
 
-describe('GAME-RENDERING-FX-R002 — Motion blur', () => {
+describe('CITY-RENDER-R007.6 — Motion blur', () => {
   it('should apply motion blur with velocity > 0', () => {
     const [r, g, b] = applyMotionBlurEffect(200, 150, 100, 100, 75, 50, 0.5);
     // Should blend toward previous frame

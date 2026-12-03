@@ -1,4 +1,4 @@
-// GAME-MECHANICS-CORE-R005 — End a game session and return to menu
+// CITY-RUNTIME-R005.1 — End a game session and return to menu
 
 import type { GameState } from './state.js';
 

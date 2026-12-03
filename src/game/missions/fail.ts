@@ -1,11 +1,11 @@
-// GAME-MISSIONS-R007 — Mark a mission as failed
+// CITY-PROGRESSION-R001.5 — Mark a mission as failed
 
 import { getMission } from './create';
 import { getAcceptedRecord } from './accept';
 
 /**
  * Fail a mission.
- * GAME-MISSIONS-R007
+ * CITY-PROGRESSION-R001.5
  */
 export function failMission(playerId: string): boolean {
   const accepted = getAcceptedRecord(playerId);

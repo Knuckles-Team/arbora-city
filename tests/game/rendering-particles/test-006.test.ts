@@ -1,12 +1,12 @@
 // GAME-RENDERING-PARTICLES test — Particle collision
-// Test for GAME-RENDERING-PARTICLES-R006
+// Test for CITY-RENDER-R009.4
 
 import { describe, it, expect } from 'vitest';
 import { defineParticleType } from '../../../src/game/rendering/particles/define.js';
 import { ParticlePool } from '../../../src/game/rendering/particles/spawn.js';
 import { detectParticleCollision, detectAllCollisions, broadPhaseCollisionCheck, resolveCollision, type CollisionObject } from '../../../src/game/rendering/particles/collision.js';
 
-describe('GAME-RENDERING-PARTICLES-R006 — Particle collision', () => {
+describe('CITY-RENDER-R009.4 — Particle collision', () => {
   it('should detect collision between particle and object', () => {
     const type = defineParticleType({ id: 'coll_test', spawnCount: 1 });
     const pool = new ParticlePool();

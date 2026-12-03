@@ -1,10 +1,10 @@
 // GAME-RENDERING-VIGNETTE test — Style
-// Test for GAME-RENDERING-VIGNETTE-R003
+// Test for CITY-RENDER-R007.7
 
 import { describe, it, expect } from 'vitest';
 import { setVignetteStyle, getVignetteStyle, setVignetteSharpness, setVignetteAspectRatio, calculateVignetteFactor, getVignetteStyleConfig, VignetteStyle } from '../../../src/game/rendering/vignette/style.js';
 
-describe('GAME-RENDERING-VIGNETTE-R003 — Vignette style', () => {
+describe('CITY-RENDER-R007.7 — Vignette style', () => {
   it('should set vignette style to soft', () => {
     setVignetteStyle(VignetteStyle.Soft);
     expect(getVignetteStyle()).toBe(VignetteStyle.Soft);

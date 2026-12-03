@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-AMBIENT-R005
+// CITY-NPC-R009.1
 
 /**
  * Set a cooldown between ambient dialogues.
- * GAME-NPC-DIALOGUE-AMBIENT-R005
+ * CITY-NPC-R009.1
  */
 
 import type { NpcId } from '../../base-types.js';
@@ -17,7 +17,7 @@ let globalCooldownMs = 30000; // 30 seconds default
 
 /**
  * Set a cooldown between ambient dialogues.
- * GAME-NPC-DIALOGUE-AMBIENT-R005
+ * CITY-NPC-R009.1
  */
 export function setCooldown(npcId: NpcId): void {
   cooldowns.set(npcId, {

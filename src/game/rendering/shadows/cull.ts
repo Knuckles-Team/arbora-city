@@ -1,5 +1,5 @@
-// GAME-RENDERING-SHADOWS-R007 — Shadow culling
-// spec: GAME-RENDERING-SHADOWS-R007
+// CITY-RENDER-R006.3 — Shadow culling
+// spec: CITY-RENDER-R006.3
 
 /** Frustum plane. */
 export interface FrustumPlane {

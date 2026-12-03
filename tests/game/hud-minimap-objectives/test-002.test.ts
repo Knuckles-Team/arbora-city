@@ -1,9 +1,9 @@
-// Test for GAME-HUD-MINIMAP-OBJECTIVES-R002: Navigate to waypoint
-// GAME-HUD-MINIMAP-OBJECTIVES-R002
+// Test for CITY-HUD-R015.3: Navigate to waypoint
+// CITY-HUD-R015.3
 
 import { navigateToWaypoint, getDirectionToWaypoint } from '../../../src/game/hud/minimap/objectives/navigate';
 
-describe('GAME-HUD-MINIMAP-OBJECTIVES-R002: Navigate to waypoint', () => {
+describe('CITY-HUD-R015.3: Navigate to waypoint', () => {
   it('navigates to waypoint', () => {
     const result = navigateToWaypoint({ x: 0, y: 0 }, { x: 10, y: 10 });
     expect(result.arrived).toBe(false);

@@ -1,4 +1,3 @@
-// GAME-DEPLOY-CLOUD-R006 — Monitor cloud costs
 
 export interface CostReport {
   period: string;

@@ -1,10 +1,10 @@
-// GAME-TUTORIAL-CORE-R002 — Display a tutorial step with instructions
+// CITY-PROGRESSION-R006.1 — Display a tutorial step with instructions
 
 import { getTutorialState } from './start';
 
 /**
  * Show tutorial step.
- * GAME-TUTORIAL-CORE-R002
+ * CITY-PROGRESSION-R006.1
  */
 export function showStep(): { id: string; title: string; description: string; type: string } | null {
   const state = getTutorialState();

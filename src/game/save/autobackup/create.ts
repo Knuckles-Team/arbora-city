@@ -1,4 +1,4 @@
-// spec: GAME-SAVE-AUTOBACKUP-R001
+// spec: CITY-RUNTIME-R004.3
 import type { BackupId, SaveSlotId, BackupRecord } from '../../persistence/types.js';
 import { createBackup } from '../../persistence/backup.js';
 

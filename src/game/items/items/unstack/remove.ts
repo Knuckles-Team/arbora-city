@@ -1,5 +1,5 @@
-// GAME-ITEMS-UNSTACK-R003 — Remove a partial item stack from inventory
-// spec: GAME-ITEMS-UNSTACK-R003
+// CITY-CRAFT-R005.2 — Remove a partial item stack from inventory
+// spec: CITY-CRAFT-R005.2
 
 import { type InventoryItem } from '../types.js';
 

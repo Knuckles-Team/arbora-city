@@ -1,8 +1,8 @@
-// GAME-NPC-SCHEDULE-R005
+// CITY-NPC-R013.4
 
 /**
  * Skip a schedule if the NPC cannot reach the location.
- * GAME-NPC-SCHEDULE-R005
+ * CITY-NPC-R013.4
  */
 
 import type { NpcId, TilePos } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface ScheduleSkipResult {
 
 /**
  * Skip a schedule if the NPC cannot reach the location.
- * GAME-NPC-SCHEDULE-R005
+ * CITY-NPC-R013.4
  */
 export function skipBrokenSchedule(
   npcId: NpcId,

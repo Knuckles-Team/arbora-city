@@ -1,5 +1,5 @@
-// GAME-ITEMS-KEYS-R004 — Unlock a door with a key
-// spec: GAME-ITEMS-KEYS-R004
+// CITY-INTERIORS-R008.4 — Unlock a door with a key
+// spec: CITY-INTERIORS-R008.4
 
 export interface DoorState {
   doorId: string;

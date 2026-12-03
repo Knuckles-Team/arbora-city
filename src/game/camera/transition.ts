@@ -1,4 +1,4 @@
-// GAME-CAMERA-R008 — View mode transitions (first-person ↔ third-person)
+// CITY-AVATAR-R002 — View mode transitions (first-person ↔ third-person)
 
 import { ViewMode } from './view-mode.js';
 

@@ -1,7 +1,7 @@
-// spec: GAME-VEHICLE-INTERIOR-R001
-// spec: GAME-VEHICLE-INTERIOR-R002
-// spec: GAME-VEHICLE-INTERIOR-R003
-// spec: GAME-VEHICLE-INTERIOR-R004
+// spec: CITY-DRIVING-R013.1
+// spec: CITY-DRIVING-R013.2
+// spec: CITY-DRIVING-R013.3
+// spec: CITY-DRIVING-R013.4
 // Vehicle interior system — render, camera, controls, light.
 
 import type { VehicleInteriorSystem } from './interfaces.js';

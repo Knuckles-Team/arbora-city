@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createCitizenPool, updateCitizens, validateCitizens, simulateArrival } from '../../../src/game/simulation/citizens';
 
-describe('GAME-SIMULATION-R005 — Citizen pool creation', () => {
+describe('CITY-WORLD-R092 — Citizen pool creation', () => {
   it('should initialize 1000 citizens', () => {
     const pool = createCitizenPool();
     expect(pool.count).toBe(1000);
@@ -32,7 +32,7 @@ describe('GAME-SIMULATION-R005 — Citizen pool creation', () => {
   });
 });
 
-describe('GAME-SIMULATION-R006 — Citizen movement', () => {
+describe('CITY-TRAFFIC-R008.5 — Citizen movement', () => {
   it('should move citizens one tile per tick', () => {
     const pool = createCitizenPool();
     updateCitizens(pool);

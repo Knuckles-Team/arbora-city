@@ -1,10 +1,10 @@
-// GAME-MODES-KING-OF-HILL-R004 — Track the hold timer for a captured hill
+// CITY-ONLINE-R007.6 — Track the hold timer for a captured hill
 
 import { getKOTHState } from './start';
 
 /**
  * Track the hold timer for a captured hill.
- * GAME-MODES-KING-OF-HILL-R004
+ * CITY-ONLINE-R007.6
  */
 export function startHoldTimer(): void {
   const state = getKOTHState();

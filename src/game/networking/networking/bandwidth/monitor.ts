@@ -1,4 +1,4 @@
-// GAME-NETWORKING-BANDWIDTH-R008 — Bandwidth monitoring
+// CITY-ONLINE-R002.3 — Bandwidth monitoring
 // Monitor bandwidth usage and adapt message frequency.
 
 /**

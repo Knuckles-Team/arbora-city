@@ -1,8 +1,8 @@
-// GAME-NPC-ROUTINES-R001
+// CITY-NPC-R013.1
 
 /**
  * Routine definition with time blocks.
- * GAME-NPC-ROUTINES-R001
+ * CITY-NPC-R013.1
  */
 
 import type { NpcId, Routine, RoutineStep } from '../base-types.js';
@@ -12,7 +12,7 @@ let routineIdCounter = 0;
 
 /**
  * Define a daily routine with time blocks.
- * GAME-NPC-ROUTINES-R001
+ * CITY-NPC-R013.1
  */
 export function defineDailyRoutine(
   npcId: NpcId,

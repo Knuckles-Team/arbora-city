@@ -1,4 +1,4 @@
-// GAME-MISSIONS-R006 — Display the current mission and objectives
+// CITY-PROGRESSION-R001.4 — Display the current mission and objectives
 
 import { getMission } from './create';
 import { getAcceptedRecord } from './accept';
@@ -15,7 +15,7 @@ export interface MissionDisplay {
 
 /**
  * Display mission status.
- * GAME-MISSIONS-R006
+ * CITY-PROGRESSION-R001.4
  */
 export function displayMission(playerId: string): MissionDisplay | null {
   const accepted = getAcceptedRecord(playerId);

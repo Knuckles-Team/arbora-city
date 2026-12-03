@@ -1,5 +1,5 @@
 // Destroy a door through explosion or force
-// GAME-BUILDINGS-DOORS-R006
+// CITY-INTERIORS-R008.6
 
 import { type DoorState } from '../types';
 

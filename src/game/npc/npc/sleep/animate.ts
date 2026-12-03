@@ -1,8 +1,8 @@
-// GAME-NPC-SLEEP-R003
+// CITY-NPC-R013.6
 
 /**
  * Sleep animation for an NPC.
- * GAME-NPC-SLEEP-R003
+ * CITY-NPC-R013.6
  */
 
 import type { NpcId } from '../base-types.js';
@@ -18,7 +18,7 @@ const sleepAnimations = new Map<NpcId, SleepAnimationState>();
 
 /**
  * Play a sleep animation for an NPC.
- * GAME-NPC-SLEEP-R003
+ * CITY-NPC-R013.6
  */
 export function playSleepAnimation(
   npcId: NpcId

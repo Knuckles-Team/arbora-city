@@ -1,8 +1,8 @@
-// GAME-NPC-FLEE-R002
+// CITY-NPC-R004.9
 
 /**
  * Calculate flee path away from threat.
- * GAME-NPC-FLEE-R002
+ * CITY-NPC-R004.9
  */
 
 import type { TilePos } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface FleePath {
 
 /**
  * Calculate a path away from the threat.
- * GAME-NPC-FLEE-R002
+ * CITY-NPC-R004.9
  */
 export function calculateFleePath(
   npcPos: TilePos,
@@ -58,7 +58,7 @@ export function calculateFleePath(
 
 /**
  * Generate a random flee path when cannot determine direction.
- * GAME-NPC-FLEE-R002
+ * CITY-NPC-R004.9
  */
 export function generateRandomFleePath(
   npcPos: TilePos,
@@ -87,7 +87,7 @@ export function generateRandomFleePath(
 
 /**
  * Validate a path against obstacles.
- * GAME-NPC-FLEE-R002
+ * CITY-NPC-R004.9
  */
 export function validatePath(
   path: FleePath,

@@ -1,8 +1,8 @@
-// GAME-NPC-VISIBILITY-R001
+// CITY-NPC-R016.5
 
 /**
  * NPC draw distance management.
- * GAME-NPC-VISIBILITY-R001
+ * CITY-NPC-R016.5
  */
 
 import type { NpcId, Vec3 } from '../base-types.js';

@@ -1,8 +1,8 @@
-// GAME-NPC-REPUTATION-R003
+// CITY-NPC-R006.5
 
 /**
  * Decrease trust with an NPC based on actions.
- * GAME-NPC-REPUTATION-R003
+ * CITY-NPC-R006.5
  */
 
 import type { NpcId } from '../base-types.js';
@@ -19,7 +19,7 @@ export interface TrustDecrease {
 
 /**
  * Decrease trust with an NPC based on actions.
- * GAME-NPC-REPUTATION-R003
+ * CITY-NPC-R006.5
  */
 export function decreaseTrust(
   subjectId: NpcId,

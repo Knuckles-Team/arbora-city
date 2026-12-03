@@ -1,4 +1,4 @@
-// GAME-PLATFORM-R003 — Canvas setup for the WebGL renderer
+// CITY-RUNTIME-R001.5 — Canvas setup for the WebGL renderer
 
 /**
  * Create and configure the game canvas element.

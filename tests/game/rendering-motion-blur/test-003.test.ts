@@ -1,10 +1,10 @@
 // GAME-RENDERING-MOTIONBLUR test — Rendering
-// Test for GAME-RENDERING-MOTIONBLUR-R003
+// Test for CITY-RENDER-R007.6
 
 import { describe, it, expect } from 'vitest';
 import { renderMotionBlur, setMotionBlurQuality, getMotionBlurQuality, MotionBlurQuality } from '../../../src/game/rendering/motion-blur/render.js';
 
-describe('GAME-RENDERING-MOTIONBLUR-R003 — Rendering', () => {
+describe('CITY-RENDER-R007.6 — Rendering', () => {
   it('should render motion blur to buffer', () => {
     const source = new Uint8Array([200, 150, 100, 255, 100, 80, 60, 255]);
     const previous = new Uint8Array([100, 80, 60, 255, 50, 40, 30, 255]);

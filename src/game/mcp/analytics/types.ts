@@ -1,4 +1,3 @@
-// spec: GAME-MCP-ANALYTICS
 // MCP analytics type definitions — telemetry events, metrics, and performance data.
 
 import type { JsonValue } from '../core/types.js';

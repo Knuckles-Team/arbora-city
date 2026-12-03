@@ -1,4 +1,4 @@
-// GAME-TUTORIAL-FLOW-R003 — Branch the tutorial based on player action
+// CITY-PROGRESSION-R006.2 — Branch the tutorial based on player action
 
 
 export interface Branch {
@@ -19,7 +19,7 @@ export function registerBranch(condition: string, stepId: string, description: s
 
 /**
  * Branch tutorial.
- * GAME-TUTORIAL-FLOW-R003
+ * CITY-PROGRESSION-R006.2
  */
 export function branchTo(condition: string): Branch | null {
   const branch = branches.find(b => b.condition === condition);

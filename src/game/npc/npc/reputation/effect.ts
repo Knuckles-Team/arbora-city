@@ -1,8 +1,8 @@
-// GAME-NPC-REPUTATION-R005
+// CITY-NPC-R006.6
 
 /**
  * Apply effects based on NPC reputation.
- * GAME-NPC-REPUTATION-R005
+ * CITY-NPC-R006.6
  */
 
 import type { NpcId } from '../base-types.js';
@@ -27,7 +27,7 @@ export interface ReputationEffectResult {
 
 /**
  * Apply effects based on NPC reputation.
- * GAME-NPC-REPUTATION-R005
+ * CITY-NPC-R006.6
  */
 export function applyReputationEffect(
   subjectId: NpcId,

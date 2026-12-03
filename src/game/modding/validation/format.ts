@@ -1,4 +1,4 @@
-// GAME-MODDING-VALIDATION-R001 — Mod file format validation
+// CITY-PACKAGE-R007.1 — Mod file format validation
 
 import type { ModManifest } from '../loading/discover.js';
 
@@ -24,7 +24,7 @@ const REQUIRED_FIELDS: (keyof ModManifest)[] = [
 /**
  * Validates a mod manifest's format and required fields.
  * Returns a ValidationResult with all errors and warnings.
- * <GAME-MODDING-VALIDATION-R001>
+ * <CITY-PACKAGE-R007.1>
  */
 export function validateFormat(manifest: ModManifest): ValidationResult {
   const errors: string[] = [];
@@ -70,7 +70,7 @@ export function validateFormat(manifest: ModManifest): ValidationResult {
 /**
  * Validates a mod file's binary content.
  * Checks file signature, size limits, and format.
- * <GAME-MODDING-VALIDATION-R002>
+ * <CITY-PACKAGE-R007.1>
  */
 export function validateModFile(data: Uint8Array, fileName: string): ValidationResult {
   const errors: string[] = [];

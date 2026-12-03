@@ -1,4 +1,4 @@
-// GAME-CRAFTING-CATEGORIES-R003
+// CITY-CRAFT-R004.3
 // Filter recipes by category.
 
 import { type CategoryId, type Recipe, type RecipeId } from '../types.js';
@@ -19,7 +19,7 @@ export function registerRecipe(recipe: Recipe): void {
 
 /**
  * Filter recipes by category.
- * Implements GAME-CRAFTING-CATEGORIES-R003.
+ * Implements CITY-CRAFT-R004.3.
  * @param recipes - All recipes to filter from.
  * @param categoryId - The category to filter by.
  * @returns Recipes that belong to the given category.

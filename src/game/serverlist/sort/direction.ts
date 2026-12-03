@@ -1,4 +1,4 @@
-// GAME-SERVERLIST-SORT-R005 — Toggle sort direction
+// CITY-ONLINE-R004.3 — Toggle sort direction
 
 export type Direction = 'asc' | 'desc';
 

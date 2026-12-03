@@ -1,4 +1,4 @@
-// GAME-WEAPONS-SNIPERS-R005
+// CITY-COMBAT-R016.2
 
 import type { WeaponInstance } from '../types.js';
 

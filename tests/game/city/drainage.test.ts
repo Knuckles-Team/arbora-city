@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { DrainageManager, DrainState } from '../../../src/game/city/city/drainage/drainage.js';
 
-describe('GAME-CITY-DRAINAGE-R001 — Storm drain placement', () => {
+describe('CITY-WORLD-R119.12 — Storm drain placement', () => {
   it('should place a storm drain', () => {
     const manager = new DrainageManager();
     const drain = manager.placeDrain(100, 100, 100, 5);
@@ -19,7 +19,7 @@ describe('GAME-CITY-DRAINAGE-R001 — Storm drain placement', () => {
   });
 });
 
-describe('GAME-CITY-DRAINAGE-R002 — Drainage simulation', () => {
+describe('CITY-WORLD-R119.13 — Drainage simulation', () => {
   it('should drain water from full drains', () => {
     const manager = new DrainageManager();
     const drain = manager.placeDrain(100, 100, 100, 10);
@@ -37,7 +37,7 @@ describe('GAME-CITY-DRAINAGE-R002 — Drainage simulation', () => {
   });
 });
 
-describe('GAME-CITY-DRAINAGE-R003 — Flooding detection', () => {
+describe('CITY-WORLD-R119.14 — Flooding detection', () => {
   it('should detect flooding from full drains', () => {
     const manager = new DrainageManager();
     const drain = manager.placeDrain(100, 100, 10, 1);
@@ -56,7 +56,7 @@ describe('GAME-CITY-DRAINAGE-R003 — Flooding detection', () => {
   });
 });
 
-describe('GAME-CITY-DRAINAGE-R004 — Drain blocking', () => {
+describe('CITY-WORLD-R119.15 — Drain blocking', () => {
   it('should block a drain', () => {
     const manager = new DrainageManager();
     const drain = manager.placeDrain(100, 100, 100, 5);

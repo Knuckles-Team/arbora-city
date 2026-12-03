@@ -1,5 +1,5 @@
 // Place furniture objects in an interior room
-// GAME-BUILDINGS-INTERIORS-R003
+// CITY-INTERIORS-R004.2
 
 import { type Furniture, type Room } from '../types';
 

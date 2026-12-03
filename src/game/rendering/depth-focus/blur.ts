@@ -1,4 +1,4 @@
-// GAME-RENDERING-DOF-R003 — Depth blur
+// CITY-RENDER-R007.5 — Depth blur
 // Apply blur proportional to distance from focal plane.
 
 import { getDOFFocalDistance, computeBlurFactor } from './focal.js';

@@ -1,4 +1,4 @@
-// GAME-RENDERING-FX-R005 — Vignette effect
+// CITY-RENDER-R007.7 — Vignette effect
 // Apply a vignette darkening at screen edges.
 
 /**

@@ -1,5 +1,5 @@
 // Switch the current chat channel
-// GAME-HUD-CHAT-R004
+// CITY-HUD-R022
 
 import { type ChatChannel, type ChatDisplayState } from '../types';
 

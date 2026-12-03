@@ -1,8 +1,8 @@
-// GAME-NPC-SHOPPING-R006
+// CITY-NPC-R013.7
 
 /**
  * Random shop selection for an NPC.
- * GAME-NPC-SHOPPING-R006
+ * CITY-NPC-R013.7
  */
 
 import type { NpcId } from '../base-types.js';
@@ -25,7 +25,7 @@ const availableShops: ShopDefinition[] = [
 
 /**
  * Randomly select a shop for an NPC to visit.
- * GAME-NPC-SHOPPING-R006
+ * CITY-NPC-R013.7
  */
 export function randomShopSelection(
   npcId: NpcId,

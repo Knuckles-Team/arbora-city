@@ -1,5 +1,5 @@
 // Draw player icon on the minimap
-// GAME-HUD-MINIMAP-R002
+// CITY-HUD-R015.1
 
 import { type MinimapEntity, type Vector2, type Color } from '../types';
 

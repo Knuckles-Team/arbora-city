@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-SKY-R002 — Sky color changes based on time
+// CITY-RENDER-R005.2 — Sky color changes based on time
 
 import { type Color3 } from '../types';
 

@@ -1,5 +1,5 @@
-// GAME-ITEMS-AMMO-R002 — Ammo pickup
-// spec: GAME-ITEMS-AMMO-R002
+// CITY-CRAFT-R005.8 — Ammo pickup
+// spec: CITY-CRAFT-R005.8
 
 import { type InventoryItem } from './types.js';
 import { getAmmoDefinition, isAmmoCompatible } from './ammo.js';

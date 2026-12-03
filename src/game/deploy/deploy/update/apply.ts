@@ -1,4 +1,4 @@
-// GAME-DEPLOY-UPDATE-R003 — Apply a patch
+// CITY-PACKAGE-R006.3 — Apply a patch
 
 export interface ApplyResult {
   success: boolean;

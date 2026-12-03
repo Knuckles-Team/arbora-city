@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-CHOICES-R002
+// CITY-NPC-R008.3
 
 import { type DialogueChoiceInstance, MAX_VISIBLE_CHOICES } from './types.js';
 import { getChoiceInstance } from './define.js';

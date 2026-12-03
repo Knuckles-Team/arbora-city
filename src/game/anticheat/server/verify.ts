@@ -1,4 +1,4 @@
-// <GAME-ANTICHEAT-SERVER-R003>
+// <CITY-ONLINE-R006.1>
 // Client state verification — verifies the client state matches the server state.
 
 import type {

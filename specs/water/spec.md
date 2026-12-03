@@ -1,42 +1,134 @@
-# CITY-WATER — GPU water rendering and hydrological simulation
+# CITY-WATER — Water surfaces, underwater view and swimming
 
-CITY-PLANET owns drainage, flood extents and water levels. This spec owns visible surface effects and their [rendering tiers](../../docs/vision-reconciliation.md#streets-assets-and-progression).
+CITY-PLANET owns drainage, flood extents and water levels. This spec owns visible surface effects, the underwater view, their [rendering tiers](../../docs/vision-reconciliation.md#streets-assets-and-progression), and the play rules for swimming and floating.
 
-**Owner:** arbora-city. Coordinates water surface rendering, wave simulation, caustics, reflections, and hydrological systems. Cross-repo IDs: none outside this repository.
+**Owner:** arbora-city. Coordinates water surface rendering, wave simulation, caustics, reflections, shore effects and swimming. Cross-repo IDs: none outside this repository.
+Public provenance: this specification. All required detail is below.
 
 ## Delivery mapping
 
-Component: Water rendering system for Arbora City
-Depends-on: CITY-RENDER-R001 (WebGL2 renderer, custom shaders), CITY-PERF-R001 (performance budgets), CITY-PLANET-R001 (planet surface elevation, river paths), CITY-AUDIO-R001 (water ambient, wave sounds), CITY-KIT-R001 (water asset materials)
+Component: Water rendering and swimming for Arbora City
+Depends-on: CITY-RENDER-R001, CITY-RENDER-R002.4, CITY-PERF-R010.1, CITY-PLANET-R002.5, CITY-PLANET-R002.6, CITY-AUDIO-R001, CITY-KIT-R001
 
 ## Outcome
 
-All water bodies on procedurally generated planets render with real-time GPU-accelerated water simulation. Oceans, lakes, rivers, and waterfalls all use the same underlying water shader with appropriate parameters. Water rendering includes GPU wave simulation (Gerstner waves), Fresnel reflections, specular highlights, refraction, shore interaction effects, and underwater caustics. Rivers flow along procedural terrain paths with realistic current. The water system integrates with the planet elevation system to generate ocean basins, coastlines, and inland water bodies. Water reflections show the sky, terrain, and nearby structures. Caustic light patterns appear on shallow seabeds and river floors. All water rendering is optimized for mobile browsers.
+All water bodies on generated planets render as one node material with per-body parameters, on both graphics backends. Oceans, lakes, rivers and waterfalls share it. The surface uses 4 wind-driven Gerstner waves, Fresnel reflection, sun glint, depth colour, foam and tide. Rivers follow the planet drainage with a visible current and end in deltas. Under water, baked caustics, a visibility table and a bright surface window show depth. Water reflects the single environment probe and bends submerged objects on the mid and high tiers. The water pass costs at most 0.8 ms on the reference touch profile. Play rules give zones, buoyancy, drag, breath and drowning that read the same surface the shader draws.
 
 ## User Scenarios & Testing
 
-### User Story 1 — Ocean rendering at planet scale (Priority: P1)
+### User Story 1 - Ocean rendering at planet scale (Priority: P1)
 
-When viewing a planet from orbit or from the surface, oceans render with waves, reflections, and color variation based on depth and wind conditions.
+A player views a planet from orbit and from the beach. The ocean has waves, reflections and colour that follow depth and wind.
 
-**Acceptance Scenarios**:\n1. **Given** a planet with 60% water coverage (goldilocks class), **When** viewed from orbit, **Then** the oceans render as a continuous surface with subtle wave patterns, depth-based color variation (deep blue to teal at shallows), and specular highlights from the sun.\n2. **Given** a planet with water, **When** viewed from the surface, **Then** the ocean extends to the horizon with waves that increase in amplitude with wind strength, and the horizon shows atmospheric haze matching the planet's atmosphere.\n3. **Given** wind direction changes, **When** the wind speed increases, **Then** wave amplitude increases proportionally (1x wind = 0.5m waves, 2x wind = 1.5m waves, 3x wind = 3m waves), and wave direction matches wind direction.\n4. **Given** calm weather, **When** the wind is zero, **Then** the water surface shows gentle ripple effects only, and reflections are mirror-clear.\n\n### User Story 2 — River rendering along terrain (Priority: P1)
+**Acceptance Scenarios**:
 
-Rivers flow along procedural terrain paths, with realistic current, width variation, and shore interaction. Rivers connect lakes and flow to oceans.\n\n**Acceptance Scenarios**:\n1. **Given** a terrain with river paths, **When** the planet generates, **Then** rivers follow terrain valleys from high elevation (mountains) to low elevation (oceans), with width proportional to accumulated flow volume.\n2. **Given** a river, **When** viewed from the bank, **Then** the river renders with current direction visible (flowing water texture), color based on depth and sediment content, and shore foam where water meets land.\n3. **Given** a river narrowing (canyon section), **When** the river flows through, **Then** water speed increases (visible flow lines), and the river width narrows proportionally to the canyon width.\n4. **Given** a river mouth (delta), **When** the river enters an ocean, **Then** the river fans out into multiple channels, sediment deposits form at the mouth, and freshwater/saltwater color boundary is visible.\n\n### User Story 3 — Caustics and underwater effects (Priority: P2)
+1. **Given** a planet with 60 percent water, **When** viewed from orbit, **Then** the ocean is one continuous surface with subtle waves, deep blue that turns teal in the shallows, and a sun glint.
+2. **Given** a planet with water, **When** viewed from the surface, **Then** the ocean reaches the horizon and the haze matches the planet atmosphere.
+3. **Given** the wind rises from factor 1 to 3, **When** waves respond, **Then** wave height grows from 0.5 m to 1.5 m to 3 m and the wave direction matches the wind.
+4. **Given** no wind, **When** the player looks at the water, **Then** only ripples show and reflections are mirror-clear.
 
-Underwater rendering shows caustic light patterns on the seabed, light rays penetrating the surface, and underwater terrain visibility based on water clarity.\n\n**Acceptance Scenarios**:\n1. **Given** a shallow ocean area (<10m depth), **When** viewed underwater, **Then** caustic light patterns from the sun move across the seabed, pattern density increases with wind strength, and patterns shift with wave direction.\n2. **Given** a clear ocean (goldilocks), **When** viewed from below, **Then** the water surface appears bright above with visible wave distortion, and terrain within 50m is visible through the water.\n3. **Given** a deep ocean area (>100m), **When** viewed from below, **Then** visibility decreases with depth (50m = 50% visibility, 100m = 10% visibility, 200m = 2% visibility), and color shifts to deep blue.\n4. **Given** a waterfall, **When** water crashes into a pool, **Then** splash particles generate, caustics intensify in the pool below, and the water surface shows turbulence.\n\n### User Story 4 — Reflection and refraction (Priority: P2)
+### User Story 2 - Rivers and lakes along the terrain (Priority: P1)
 
-Water surfaces reflect the sky, terrain, and nearby structures. Objects partially submerged appear distorted due to refraction.\n\n**Acceptance Scenarios**:\n1. **Given** a building near water, **When** viewed from an angle, **Then** the building's reflection appears on the water surface with wave distortion, and the reflection quality matches the water's current state (calm = clear reflection, rough = distorted).\n2. **Given** a pole partially in water, **When** viewed at the waterline, **Then** the pole appears bent at the surface due to refraction, and the underwater portion shows appropriate color tint and reduced visibility.\n3. **Given** a clear sky, **When** viewed on calm water, **Then** the sky reflection shows accurate cloud position, color, and density. At sunset, the reflection shows the sunset color gradient.\n4. **Given** wind creates waves, **When** viewed on rough water, **Then** the reflection is fragmented and distorted, breaking into separate wave-facet reflections.\n\n### User Story 5 — Shore and wave interaction (Priority: P2)\
+A player follows a river from the hills to the sea and visits lakes in warm and cold climates.
 
-Waves interact with shorelines, creating foam, surf, and erosion effects. The water level changes with tides.\n\n**Acceptance Scenarios**:\n1. **Given** waves approaching shore, **When** waves reach shallow water (<2m depth), **Then** waves break (white foam), foam spreads onto the beach up to 1m, and foam dissipates over 5 seconds.\n2. **Given** a beach with waves, **When** wind direction shifts, **Then** wave approach direction changes, and the shoreline erosion pattern adjusts accordingly.\n3. **Given** a tide system, **When** the tide rises, **Then** the shoreline moves inland proportionally to tide height (high tide = shoreline at highest point, low tide = shoreline at lowest point).\n4. **Given** a cliff shore (no beach), **When** waves crash into the cliff base, **Then** spray particles generate, and splash marks appear on the cliff face.\n\n### User Story 6 — Lake rendering (Priority: P3)
+**Acceptance Scenarios**:
 
-Inland lakes render with the same water shader but without wave effects (lakes are sheltered, smaller). Lakes reflect surrounding terrain.\n\n**Acceptance Scenarios**:\n1. **Given** a lake in a depression, **When** the lake generates, **Then** the lake renders with calm water surface, terrain reflection, and depth-based color variation.\n2. **Given** a lake with river inflow, **When** viewed at the inflow point, **Then** the river enters the lake smoothly, and the inflow turbulence dissipates within 10m.\n3. **Given** a lake with waterfall inflow, **When** the waterfall enters the lake, **Then** splash particles generate, and the water surface shows continuous turbulence at the inflow point.\n4. **Given** a frozen lake (snow biome), **When** the biome changes to snow, **Then** the lake surface becomes ice (white, opaque, terrain-like).\n\n### Edge Cases
+1. **Given** a generated planet, **When** rivers render, **Then** they follow valleys from high ground to a lake or the sea with width that grows with flow.
+2. **Given** a river in a canyon, **When** the width halves, **Then** the current speed doubles and flow lines show it.
+3. **Given** a river mouth, **When** the river enters the sea, **Then** it fans into 2 to 5 channels with a visible fresh and salt water boundary.
+4. **Given** a lake, **When** the mean temperature stays under -2 C, **Then** the lake renders as opaque ice. A dry basin shows its bed.
 
-- **Drying lake**: A lake can dry up if the water table drops (procedural terrain change), exposing the lakebed.\n- **Ocean level change**: Global sea level changes affect all coastlines simultaneously (e.g., ice melt, tectonic activity).\n- **Underwater structures**: Buildings or structures placed underwater render correctly with refraction and caustics.\n- **Multiple water bodies**: A planet with 100+ lakes renders all of them without frame rate degradation (instancing + lazy culling).\n- **Black hole proximity**: Near a black hole, water shows gravitational lensing effects (light bending).\n\n## Requirements
+### User Story 3 - Caustics and the underwater view (Priority: P2)
 
-- **R001**: GPU wave simulation (Gerstner waves, wind-driven). Rows: `CITY-WATER-R001.1`–`CITY-WATER-R001.4`.\n- **R002**: Ocean rendering (reflections, specular, depth color, horizon). Rows: `CITY-WATER-R002.1`–`CITY-WATER-R002.4`.\n- **R003**: River rendering (flow, current, shore foam, delta formation). Rows: `CITY-WATER-R003.1`–`CITY-WATER-R003.4`.\n- **R004**: Caustics and underwater effects (light patterns, visibility, color). Rows: `CITY-WATER-R004.1`–`CITY-WATER-R004.4`.\n- **R005**: Reflection and refraction (sky, terrain, objects). Rows: `CITY-WATER-R005.1`–`CITY-WATER-R005.4`.\n- **R006**: Shore interaction (waves breaking, foam, tides, spray). Rows: `CITY-WATER-R006.1`–`CITY-WATER-R006.4`.\n- **R007**: Lake rendering (calm water, inflow, frozen lakes). Rows: `CITY-WATER-R007.1`–`CITY-WATER-R007.4`.\n- **R008**: Mobile optimization (shader complexity, draw call limits). Rows: `CITY-WATER-R008.1`–`CITY-WATER-R008.3`.\n\n## Success Criteria
+A player dives and sees light patterns on the sea floor, colour that deepens, and a bright window above.
 
-- **SC-001**: Ocean rendering with Gerstner waves, reflections, and specular at playable frame rate on mobile browsers. Rows: `CITY-WATER-R001.1`–`CITY-WATER-R002.4`.\n- **SC-002**: River rendering with flow, current, shore foam, and delta formation along terrain paths. Rows: `CITY-WATER-R003.1`–`CITY-WATER-R003.4`.\n- **SC-003**: Caustics and underwater effects in shallow water at 30fps on target mobile devices. Rows: `CITY-WATER-R004.1`–`CITY-WATER-R004.4`.\n- **SC-004**: All water types (ocean, lake, river, waterfall) rendering correctly at all scales. Rows: `CITY-WATER-R005.1`–`CITY-WATER-R008.3`.\n\n## Assumptions
+**Acceptance Scenarios**:
 
-- GPU wave simulation requires WebGL2. WebGL1 devices use a simplified static water shader.\n- Caustics use a pre-baked texture projected onto the seabed — no real-time caustic simulation (too expensive for mobile).\n- Reflections use screen-space reflection (SSR) where possible, falling back to a simple cube map reflection on mobile.\n- River flow uses a 1D flow simulation along the river path (not full 2D fluid dynamics).\n- Tides are a simple sine wave based on time (no full gravitational simulation).\n- Mobile browser target: water shader complexity ≤100 instructions, reflection resolution ≤512x512px.\n\n## Why a new spec
+1. **Given** water shallower than 10 m, **When** the player looks at the floor, **Then** caustic patterns move with the sun and wind.
+2. **Given** clear water, **When** the player looks 100 m ahead, **Then** visibility is 10 percent and the colour is deep blue.
+3. **Given** the player below the surface, **When** the player looks up, **Then** a bright window with wave distortion shows.
+4. **Given** a waterfall, **When** water strikes the pool, **Then** splash particles, mist and doubled caustics show.
 
-The existing specs cover the planet, city, cosmos, and avatar — but none detail water rendering. Water is essential for planet visualization (goldilocks planets are 50-90% water), for river systems, and for environmental immersion. This spec adds the water layer: GPU waves, caustics, reflections, rivers, and shore effects. It integrates with the planet system (elevation, ocean basins), the render system (shaders, particles), the audio system (water sounds), and the kit (water materials). Without this spec, planets render as dry spheres with water as a flat blue color, which contradicts the vision.\n\n## Scope and interfaces\n\n- **Owns**: GPU water shader, Gerstner waves, river flow simulation, caustics, reflections, refraction, shore effects, tides.\n- **Does not own**: planet elevation (CITY-PLANET) — but interfaces with it for basin detection and river paths.\n- **Does not own**: render pipeline (CITY-RENDER) — but adds water-specific shaders and post-processing.\n- **Does not own**: asset catalog (CITY-KIT) — but consumes it for water materials and shore props.\n- **Does not own**: audio system (CITY-AUDIO) — but interfaces with it for water sounds and spatial audio.\n- **Does not own**: weather system (CITY-WORLD) — but interfaces with it for wind conditions and rain.\n\n
+### User Story 4 - Reflection and refraction (Priority: P2)
+
+A player sees buildings and clouds in calm water, and a broken image in a rough sea.
+
+**Acceptance Scenarios**:
+
+1. **Given** calm water near a building, **When** viewed at an angle, **Then** the building appears in the water with little distortion.
+2. **Given** a rough sea, **When** viewed at the same angle, **Then** the reflection breaks into wave facets.
+3. **Given** a pole at the waterline, **When** viewed on the high tier, **Then** the pole appears bent at the surface.
+
+### User Story 5 - Shore and tide (Priority: P2)
+
+A player watches waves break, foam run up the beach and the tide move the shoreline.
+
+**Acceptance Scenarios**:
+
+1. **Given** waves reaching depth under 2 m, **When** they break, **Then** foam spreads up to 1 m up the beach and fades over 5 s.
+2. **Given** a body with a moon, **When** the clock runs, **Then** the shoreline moves with a tide that has the moon orbital period.
+3. **Given** a cliff, **When** waves strike its base, **Then** spray and splash marks show.
+
+### User Story 6 - Water on a phone (Priority: P2)
+
+A player on a phone sees a lake district and a long river without a drop in frame rate.
+
+**Acceptance Scenarios**:
+
+1. **Given** the reference touch profile and 120 lakes in view, **When** water renders, **Then** the pass costs at most 0.8 ms and makes at most 4 draw calls.
+2. **Given** the low tier, **When** water renders, **Then** refraction, building reflections and caustics are off and the water still reads as water.
+
+### User Story 7 - Swim, float and drown (Priority: P3)
+
+A player swims, floats a crate and surfaces for air before drowning.
+
+**Acceptance Scenarios**:
+
+1. **Given** the player in water of depth 4, **When** a tick passes, **Then** breath falls by 2.
+2. **Given** breath at 0, **When** a tick passes, **Then** drowning damage grows by the depth.
+3. **Given** a crate of density 500 kg/m3, **When** it enters water, **Then** it floats and rides the waves.
+
+### Edge Cases
+
+- **Drying lake**: a lake dries when its water level reaches the bed, and the bed shows.
+- **Sea level change**: a global sea level change moves every coastline at once.
+- **Underwater structures**: structures placed under water render with the underwater fog and caustics.
+- **Many water bodies**: a planet with 100 or more lakes in range draws them in one instanced call.
+- **No atmosphere**: an airless body renders no ocean and no tide without a moon.
+
+## Requirements
+
+- **FR-001**: Wind-driven Gerstner waves with distance bands. Rows: `CITY-WATER-R001.1`, `CITY-WATER-R001.2`.
+- **FR-002**: Ocean colour, glint and horizon at planet scale. Rows: `CITY-WATER-R002.1`, `CITY-WATER-R002.2`.
+- **FR-003**: Rivers, current, deltas and lakes. Rows: `CITY-WATER-R003.1`, `CITY-WATER-R003.2`, `CITY-WATER-R003.3`, `CITY-WATER-R003.4`.
+- **FR-004**: Foam, tide and cliff spray. Rows: `CITY-WATER-R004.1`, `CITY-WATER-R004.2`, `CITY-WATER-R004.3`.
+- **FR-005**: Caustics, underwater visibility, the surface window and waterfalls. Rows: `CITY-WATER-R005.1`, `CITY-WATER-R005.2`, `CITY-WATER-R005.3`, `CITY-WATER-R005.4`.
+- **FR-006**: Reflection and refraction. Rows: `CITY-WATER-R006.1`, `CITY-WATER-R006.2`.
+- **FR-007**: Pass budget, tier features and lake instancing. Rows: `CITY-WATER-R007.1`, `CITY-WATER-R007.2`, `CITY-WATER-R007.3`.
+- **FR-008**: Zones, buoyancy, drag, breath and drowning. Rows: `CITY-WATER-R008.1`, `CITY-WATER-R008.2`, `CITY-WATER-R008.3`.
+- **FR-009**: Each rollup has a wiring row and a served browser proof. Rows: `CITY-WATER-R001.3`, `CITY-WATER-R001.4`, `CITY-WATER-R002.3`, `CITY-WATER-R002.4`, `CITY-WATER-R003.5`, `CITY-WATER-R003.6`, `CITY-WATER-R004.4`, `CITY-WATER-R004.5`, `CITY-WATER-R005.5`, `CITY-WATER-R005.6`, `CITY-WATER-R006.3`, `CITY-WATER-R006.4`, `CITY-WATER-R007.4`, `CITY-WATER-R007.5`, `CITY-WATER-R008.4`, `CITY-WATER-R008.5`.
+
+## Success Criteria
+
+- **SC-001**: Wave height reads 0.02, 0.5, 1.5 and 3.0 m at wind factors 0 to 3 within 0.05 m, and CPU and GPU heights agree within 0.02 m. Rows: `CITY-WATER-R001.1`, `CITY-WATER-R001.4`.
+- **SC-002**: A river followed from the hills widens, shows a delta of 2 to 5 channels and leaves no gap at a tile edge. Rows: `CITY-WATER-R003.1`, `CITY-WATER-R003.6`.
+- **SC-003**: Underwater visibility reads 50, 10 and 2 percent at 50, 100 and 200 m of view distance. Rows: `CITY-WATER-R005.2`, `CITY-WATER-R005.6`.
+- **SC-004**: The water pass stays at or under 0.8 ms with at most 4 draw calls on the reference touch profile with 120 lakes. Rows: `CITY-WATER-R007.1`, `CITY-WATER-R007.5`.
+- **SC-005**: Breath falls by 0.5 times the zone depth per tick and recovers 5 per tick on land. Rows: `CITY-WATER-R008.3`, `CITY-WATER-R008.5`.
+
+## Assumptions
+
+- Water is one node material of `CITY-RENDER-R001.2` that compiles for the WebGPU and WebGL2 backends. No raw shader source is used.
+- Caustics are a pre-baked tileable texture projected onto the floor. No real-time caustic simulation runs.
+- Reflections sample the one environment probe of `CITY-RENDER-R005.4`. No planar or screen-space reflection is added.
+- River flow is a 1-D flow along the river path, not a 2-D fluid.
+- The tide is one sine wave of the world clock with the period of the first moon.
+- The mobile target is the iPhone 14 and Galaxy S20 class touch profile of `CITY-PERF-R010.1`.
+
+## Why a new spec
+
+The search `git grep -n "water\|ocean\|river\|tide\|caustic" -- specs` found `CITY-PLANET-R002.6` (water appearance from one elevation and sea level), `CITY-PLANET-R002.5` (drainage) and `CITY-RENDER-R002.4` (one water surface with waves and foam). None owns river and lake bodies, the tide, caustics, the underwater view, reflection and refraction rules, the water budget or the swimming rules. This spec extends those rows and does not replace them. Planets without a water layer render as dry spheres with a flat blue colour, which contradicts the vision of coasts and river deltas.
+
+## Scope and interfaces
+
+Owned: the wave set, ocean, river, lake and waterfall rendering, shore effects and tide, the underwater view and caustics, water reflection and refraction, the water budget, and the swimming, buoyancy and drowning rules. Not owned: drainage, lake basins and sea level (`CITY-PLANET`), the probe and the pass timers (`CITY-RENDER`, `CITY-PERF`), the particle batch (`CITY-RENDER-R009`), water sounds (`CITY-AUDIO`) and the boat physics (`CITY-RENDER-R002.4`).

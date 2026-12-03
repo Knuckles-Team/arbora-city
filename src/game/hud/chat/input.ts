@@ -1,5 +1,5 @@
 // Accept chat input from the keyboard
-// GAME-HUD-CHAT-R002
+// CITY-HUD-R022
 
 import { type ChatDisplayState } from './display';
 

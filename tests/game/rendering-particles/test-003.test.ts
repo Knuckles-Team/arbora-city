@@ -1,12 +1,12 @@
 // GAME-RENDERING-PARTICLES test — Update particles
-// Test for GAME-RENDERING-PARTICLES-R003
+// Test for CITY-RENDER-R009.2
 
 import { describe, it, expect } from 'vitest';
 import { defineParticleType } from '../../../src/game/rendering/particles/define.js';
 import { ParticlePool } from '../../../src/game/rendering/particles/spawn.js';
 import { updateParticles, clampParticlePositions } from '../../../src/game/rendering/particles/update.js';
 
-describe('GAME-RENDERING-PARTICLES-R003 — Particle update', () => {
+describe('CITY-RENDER-R009.2 — Particle update', () => {
   it('should update particle positions', () => {
     const type = defineParticleType({ id: 'update_test', spawnCount: 2 });
     const pool = new ParticlePool();

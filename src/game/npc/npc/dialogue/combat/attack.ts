@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-COMBAT-R002
+// CITY-NPC-R009.3
 
 /**
  * Play an attack command from an NPC leader.
- * GAME-NPC-DIALOGUE-COMBAT-R002
+ * CITY-NPC-R009.3
  */
 
 import type { NpcId, DialogueLine } from '../../base-types.js';
@@ -16,7 +16,7 @@ export interface AttackCommand {
 
 /**
  * Play an attack command from an NPC leader.
- * GAME-NPC-DIALOGUE-COMBAT-R002
+ * CITY-NPC-R009.3
  */
 export function playAttackCommand(
   npcId: NpcId,

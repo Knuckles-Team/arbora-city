@@ -1,9 +1,9 @@
-// Test for GAME-HUD-MINIMAP-ENTITIES-R003: Show vehicles on minimap
-// GAME-HUD-MINIMAP-ENTITIES-R003
+// Test for CITY-HUD-R015.2: Show vehicles on minimap
+// CITY-HUD-R015.2
 
 import { showVehiclesOnMinimap } from '../../../src/game/hud/minimap/entities/vehicles';
 
-describe('GAME-HUD-MINIMAP-ENTITIES-R003: Show vehicles on minimap', () => {
+describe('CITY-HUD-R015.2: Show vehicles on minimap', () => {
   it('creates vehicle entities', () => {
     const entities: any[] = [];
     const vehicles = [{ id: 'car-1', position: { x: 30, y: 40 }, heading: 45 }];

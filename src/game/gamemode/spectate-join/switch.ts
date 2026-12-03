@@ -1,8 +1,8 @@
-// GAME-GAMEMODE-SPECTATE-JOIN-R003 — Switch spectator target
+// CITY-ONLINE-R008.1 — Switch spectator target
 
 /**
  * Switch spectator target.
- * GAME-GAMEMODE-SPECTATE-JOIN-R003
+ * CITY-ONLINE-R008.1
  */
 export function switchTarget(spectatorId: string, targetPlayerId: string): boolean {
   if (!spectatorId || !targetPlayerId) return false;

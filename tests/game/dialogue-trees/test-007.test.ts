@@ -1,11 +1,11 @@
-// GAME-DIALOGUE-TREES-R007 — Test: Check conditions
+// CITY-NPC-R008.7 — Test: Check conditions
 // T-1007: Conditions evaluated
 
 import { describe, it, expect } from 'vitest';
 import { createCondition, flagCondition, variableCondition, evaluateCondition, evaluateAllConditions, filterValidConditions } from '../../../src/game/dialogue/dialogue/conditions.js';
 import { createDialogueState } from '../../../src/game/dialogue/dialogue/start.js';
 
-describe('GAME-DIALOGUE-TREES-R007 — Check conditions', () => {
+describe('CITY-NPC-R008.7 — Check conditions', () => {
   it('should evaluate a custom condition', () => {
     const cond = createCondition('test', () => true);
     expect(evaluateCondition(cond, createDialogueState())).toBe(true);

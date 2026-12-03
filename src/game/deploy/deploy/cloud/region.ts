@@ -1,4 +1,3 @@
-// GAME-DEPLOY-CLOUD-R007 — Cloud region selection
 
 export interface CloudRegion {
   code: string;

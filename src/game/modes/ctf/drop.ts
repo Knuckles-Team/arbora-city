@@ -1,10 +1,10 @@
-// GAME-MODES-CTF-R005 — Drop a flag when the carrier is eliminated
+// CITY-ONLINE-R007.5 — Drop a flag when the carrier is eliminated
 
 import { getCTFMatchState } from './start';
 
 /**
  * Drop the flag when the carrier is eliminated (dies).
- * GAME-MODES-CTF-R005
+ * CITY-ONLINE-R007.5
  */
 export function dropFlagOnElimination(playerId: string): void {
   const state = getCTFMatchState();

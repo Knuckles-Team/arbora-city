@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-RECONNECT-R003>
+// <CITY-ONLINE-R002.4>
 /** Queues network events raised while disconnected and replays them in order. */
 export class EventQueue<T> {
   private readonly events: T[] = [];

@@ -1,5 +1,5 @@
-// GAME-ECONOMY-BANK-R004 — Display bank balance
-// spec: GAME-ECONOMY-BANK-R004
+// CITY-WORLD-R120.3 — Display bank balance
+// spec: CITY-WORLD-R120.3
 
 import { getAccount } from './create.js';
 

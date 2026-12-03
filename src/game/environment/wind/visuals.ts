@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-WIND-R002 — Wind visual effects
+// CITY-RENDER-R010.1 — Wind visual effects
 
 /**
  * Wind visual effect state.

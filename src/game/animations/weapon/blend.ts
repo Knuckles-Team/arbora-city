@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-WEAPON-R008 — Blend the reload animation per weapon type
+// CITY-COMBAT-R010.8 — Blend the reload animation per weapon type
 
 import { setAnimationState, AnimationState } from '../core/index.js';
 

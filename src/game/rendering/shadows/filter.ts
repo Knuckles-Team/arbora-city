@@ -1,5 +1,5 @@
-// GAME-RENDERING-SHADOWS-R003 — Shadow filtering
-// spec: GAME-RENDERING-SHADOWS-R003
+// CITY-RENDER-R006.1 — Shadow filtering
+// spec: CITY-RENDER-R006.1
 
 /** Filter types for shadow edge softening. */
 export const ShadowFilterType = {

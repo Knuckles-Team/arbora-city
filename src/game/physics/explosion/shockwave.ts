@@ -1,4 +1,4 @@
-// GAME-PHYSICS-EXPLOSION-R004 — Propagate a shockwave through physics objects
+// CITY-COMBAT-R023.5 — Propagate a shockwave through physics objects
 
 import type { PhysicsBody, Vector3 } from '../../types/physics.js';
 import { applyExplosionForce } from './force.js';

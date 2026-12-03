@@ -1,4 +1,4 @@
-// spec: GAME-PERSISTENCE-COMPRESSION-R001
+// spec: CITY-RUNTIME-R004.5
 
 import { getCompressionLevel } from './level.js';
 

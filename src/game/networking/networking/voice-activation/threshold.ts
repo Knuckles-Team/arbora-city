@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-VOICE-ACT-R002>
+// <CITY-ONLINE-R005.1>
 /** Sets the voice activation threshold (0..1). */
 export class ThresholdSetter {
   private level = 0.2;

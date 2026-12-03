@@ -1,5 +1,5 @@
-// GAME-ECONOMY-LOANS-R001 — Apply for a loan
-// spec: GAME-ECONOMY-LOANS-R001
+// CITY-WORLD-R120.4 — Apply for a loan
+// spec: CITY-WORLD-R120.4
 
 export interface LoanApplication {
   applicationId: string;

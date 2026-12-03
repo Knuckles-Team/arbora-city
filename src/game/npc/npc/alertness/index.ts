@@ -1,8 +1,8 @@
-// GAME-NPC-ALERTNESS-R001
+// CITY-NPC-R004.1
 
 /**
  * Public API for the NPC alertness subsystem.
- * GAME-NPC-ALERTNESS-R001
+ * CITY-NPC-R004.1
  */
 
 export * from './calm.js';

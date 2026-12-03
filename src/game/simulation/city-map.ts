@@ -1,5 +1,5 @@
-// GAME-SIMULATION-R001 — Tile map creation with 512x512 grid
-// GAME-SIMULATION-R001.1 — Load time measurement under 200ms
+// CITY-WORLD-R059 — Tile map creation with 512x512 grid
+// CITY-WORLD-R059 — Load time measurement under 200ms
 
 import {
   TILE_MAP_SIZE,

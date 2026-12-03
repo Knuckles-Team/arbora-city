@@ -1,8 +1,8 @@
-// GAME-NPC-NAME-TAG-R003
+// CITY-NPC-R017.3
 
 /**
  * Name tag style customization.
- * GAME-NPC-NAME-TAG-R003
+ * CITY-NPC-R017.3
  */
 
 import type { NpcId } from '../base-types.js';
@@ -29,7 +29,7 @@ const factionColors: Record<string, string> = {
 
 /**
  * Customize the name tag visual style.
- * GAME-NPC-NAME-TAG-R003
+ * CITY-NPC-R017.3
  */
 export function customizeNameTag(
   npcId: NpcId,

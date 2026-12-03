@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-WEAPON-R005 — Play weapon ready animation when equipping
+// CITY-COMBAT-R010.5 — Play weapon ready animation when equipping
 
 import { playAnimation } from '../core/index.js';
 

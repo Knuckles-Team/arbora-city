@@ -1,4 +1,4 @@
-// GAME-SERVER-BROWSING-R002 — Server filtering
+// CITY-ONLINE-R004.3 — Server filtering
 
 import type { ServerInfo } from './browser.js';
 

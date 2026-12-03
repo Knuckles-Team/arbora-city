@@ -1,11 +1,11 @@
-// GAME-MISSIONS-R003 — Track progress on mission objectives
+// CITY-PROGRESSION-R001.2 — Track progress on mission objectives
 
 import { getMission } from './create';
 import { getAcceptedRecord } from './accept';
 
 /**
  * Track mission objectives.
- * GAME-MISSIONS-R003
+ * CITY-PROGRESSION-R001.2
  */
 export function updateObjective(playerId: string, objectiveId: string, amount: number = 1): boolean {
   const accepted = getAcceptedRecord(playerId);

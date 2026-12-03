@@ -1,11 +1,11 @@
-// GAME-MODES-CTF-R002 — Place flags at each team's base
+// CITY-ONLINE-R007.5 — Place flags at each team's base
 
 import { getCTFMatchState } from './start';
 import type { CTFFlag, CTFBase } from './start';
 
 /**
  * Get the flag for a specific team.
- * GAME-MODES-CTF-R002
+ * CITY-ONLINE-R007.5
  */
 export function getTeamFlag(team: 'red' | 'blue'): CTFFlag | null {
   const state = getCTFMatchState();

@@ -1,4 +1,4 @@
-// GAME-ECONOMY-MARKET-R007
+// CITY-WORLD-R120.12
 // Market event. The game triggers a market event that affects prices.
 
 import { getMarketState } from './supply.js';

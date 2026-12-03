@@ -1,8 +1,3 @@
-// <GAME-UI-NOTIFICATION-R001>
-// <GAME-UI-NOTIFICATION-R002>
-// <GAME-UI-NOTIFICATION-R003>
-// <GAME-UI-NOTIFICATION-R004>
-// <GAME-UI-NOTIFICATION-R005>
 // Notification display module — manages rendering and lifecycle
 
 import { type NotificationEntry, type NotificationOptions, createAndShowNotification, renderNotification } from './create.js';

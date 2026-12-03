@@ -1,11 +1,11 @@
-// GAME-SERVER-SCHEDULING-R001 — Create a scheduled task
-// GAME-SERVER-SCHEDULING-R002 — Delete a scheduled task
-// GAME-SERVER-SCHEDULING-R003 — Edit a scheduled task
-// GAME-SERVER-SCHEDULING-R004 — List scheduled tasks
-// GAME-SERVER-SCHEDULING-R005 — Execute a scheduled task
-// GAME-SERVER-SCHEDULING-R006 — Pause a scheduled task
-// GAME-SERVER-SCHEDULING-R007 — Resume a scheduled task
-// GAME-SERVER-SCHEDULING-R008 — Task history
+// CITY-ONLINE-R009.4 — Create a scheduled task
+// CITY-ONLINE-R009.4 — Delete a scheduled task
+// CITY-ONLINE-R009.4 — Edit a scheduled task
+// CITY-ONLINE-R009.4 — List scheduled tasks
+// CITY-ONLINE-R009.4 — Execute a scheduled task
+// CITY-ONLINE-R009.4 — Pause a scheduled task
+// CITY-ONLINE-R009.4 — Resume a scheduled task
+// CITY-ONLINE-R009.4 — Task history
 
 export type ScheduledActionType = 'restart' | 'backup' | 'maintenance' | 'update' | 'custom';
 

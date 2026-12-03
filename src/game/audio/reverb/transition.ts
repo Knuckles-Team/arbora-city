@@ -1,4 +1,4 @@
-// GAME-AUDIO-REVERB-R006 — Transition between reverb types smoothly
+// CITY-AUDIO-R010 — Transition between reverb types smoothly
 
 import { getAudioContext } from '../init.js';
 

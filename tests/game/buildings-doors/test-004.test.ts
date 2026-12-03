@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-DOORS-R004: Unlock a door
-// GAME-BUILDINGS-DOORS-R004
+// Test for CITY-INTERIORS-R008.4: Unlock a door
+// CITY-INTERIORS-R008.4
 
 import { unlockDoor, forceUnlock } from '../../../src/game/buildings/doors/unlock';
 
-describe('GAME-BUILDINGS-DOORS-R004: Unlock a door', () => {
+describe('CITY-INTERIORS-R008.4: Unlock a door', () => {
   const createDoor = (overrides = {}) => ({
     id: 'door-1',
     buildingId: 'b1',

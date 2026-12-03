@@ -27,7 +27,7 @@ Templates are data. `generateInterior` lays out rooms from a template and seed; 
 - R-V Budgets are gates: pass. Each budget names its test.
 - R-VI Every lifecycle is an explicit machine: pass. Each lifecycle row names its machine, edges and edge test.
 - R-VII Original identity: pass. Every asset comes from a kit script in this repository.
-- R-VIII No combat: pass. No row adds an action.
+- R-VIII Combat is play, never signal: pass. No row adds an action.
 - R-IX The city never decides; Arbora authorizes: pass. Interior props show data and write nothing.
 - R-X Demo is never a fallback: pass. No row changes the source.
 - R-XI The simulation is deterministic: pass. Interiors generate from the seed and the building id.
@@ -43,6 +43,11 @@ src/engine/interiors/render.ts     (new)
 src/engine/interiors/nav.ts        (kept work in progress)
 src/engine/interiors/data.ts       (new)
 src/engine/interiors/entry.ts      (new)
+src/engine/interiors/doors.ts      (new)
+src/game/buildings/doors/          (kept: close, lock, unlock, jam, destroy, autoclose, sound; new: open)
+src/game/buildings/interiors/      (kept: rooms, furniture, navigate; new: interact, lighting, npcs, visibility)
+src/game/buildings/stairs/         (kept)
+src/game/buildings/interior-types.ts (kept)
 ```
 
 ## Phase 0: Research
@@ -73,7 +78,7 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 
 ## Production caller chain
 
-`avatar.send(EnterBuilding)` -> `entry.transition` -> `generateInterior` -> `renderInterior` -> `bindInteriorData`.
+`avatar.send(EnterBuilding)` -> `entry.transition` -> `generateInterior` -> `generateRooms` -> `furnishRoom` -> `lightInteriorRoom` -> `renderInterior` -> `bindInteriorData`; the door verb -> `openDoor` -> `interiorNav.resolve`.
 
 ## Cross-repo seams
 

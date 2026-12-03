@@ -1,4 +1,4 @@
-// GAME-PHYSICS-GRAVITY-R006 — Zero gravity for a body or area
+// CITY-AVATAR-R023 — Zero gravity for a body or area
 
 import type { PhysicsBody, Vector3 } from '../../types/physics.js';
 

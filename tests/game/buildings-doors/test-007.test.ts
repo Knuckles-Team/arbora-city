@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-DOORS-R007: Auto-close doors
-// GAME-BUILDINGS-DOORS-R007
+// Test for CITY-INTERIORS-R008.7: Auto-close doors
+// CITY-INTERIORS-R008.7
 
 import { enableAutoClose, disableAutoClose } from '../../../src/game/buildings/doors/autoclose';
 
-describe('GAME-BUILDINGS-DOORS-R007: Auto-close doors', () => {
+describe('CITY-INTERIORS-R008.7: Auto-close doors', () => {
   const createDoor = (overrides = {}) => ({
     id: 'door-1',
     buildingId: 'b1',

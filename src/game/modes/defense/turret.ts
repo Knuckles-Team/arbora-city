@@ -1,4 +1,4 @@
-// GAME-MODES-DEFENSE-R004 — Allow players to deploy turrets
+// CITY-ONLINE-R007.8 — Allow players to deploy turrets
 
 import { type WorldPosition } from '../../types/mode';
 
@@ -16,7 +16,7 @@ let turretIdCounter = 0;
 
 /**
  * Deploy a turret at the specified position.
- * GAME-MODES-DEFENSE-R004
+ * CITY-ONLINE-R007.8
  */
 export function deployTurret(position: WorldPosition, cost: number, playerCredits: number): { success: boolean; turret?: DeployedTurret; remainingCredits: number } {
   if (playerCredits < cost) {

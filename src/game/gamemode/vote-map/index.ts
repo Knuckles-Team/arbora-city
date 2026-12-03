@@ -1,5 +1,5 @@
 // GAME-GAMEMODE-VOTE-MAP — Vote map public API
-// GAME-GAMEMODE-VOTE-MAP-R001 through GAME-GAMEMODE-VOTE-MAP-R003
+// CITY-ONLINE-R008.2 through CITY-ONLINE-R008.2
 
 export {
   presentOptions,

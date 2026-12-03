@@ -1,5 +1,5 @@
-// GAME-ECONOMY-REWARDS-R005 — Grant XP reward
-// spec: GAME-ECONOMY-REWARDS-R005
+// CITY-WORLD-R120.14 — Grant XP reward
+// spec: CITY-WORLD-R120.14
 
 import { type RewardEntry } from './define.js';
 

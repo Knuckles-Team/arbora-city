@@ -1,4 +1,4 @@
-// <GAME-UI-MAIN-MENU-R001>
+// <CITY-HUD-R027>
 // Show the main menu
 
 import { createMainMenu, type MainMenuState } from '../menu/main-menu.js';

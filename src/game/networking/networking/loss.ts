@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-R007>
+// <CITY-ONLINE-R002.2>
 
 /**
  * Packet loss detector — monitors gaps in sequence numbers

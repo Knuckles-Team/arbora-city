@@ -1,4 +1,3 @@
-// GAME-SERVER-MANAGEMENT-R002 — Server list display
 
 export interface ServerSummary {
   serverId: string;

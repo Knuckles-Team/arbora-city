@@ -1,8 +1,8 @@
-// GAME-NPC-FOLLOW-R002
+// CITY-NPC-R010.2
 
 /**
  * Set the follow distance for an NPC.
- * GAME-NPC-FOLLOW-R002
+ * CITY-NPC-R010.2
  */
 
 import type { NpcId, Vec3 } from '../base-types.js';
@@ -21,7 +21,7 @@ const maxDistance = 15;
 
 /**
  * Set the follow distance for an NPC.
- * GAME-NPC-FOLLOW-R002
+ * CITY-NPC-R010.2
  */
 export function setFollowDistance(npcId: NpcId, distance: number): void {
   const clamped = Math.max(minDistance, Math.min(maxDistance, distance));

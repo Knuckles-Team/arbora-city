@@ -34,3 +34,29 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T028 [US1] CITY-AVATAR-R011 Prove the rollup through its child rows: Other people's avatars and vehicles appear in the city (rollup).
 - [ ] T029 [US1] CITY-AVATAR-R012 Implement and bind the test for Pointer lock for looking around.
 - [ ] T030 [US3] CITY-AVATAR-R013 Implement and bind the test for Every action is rebindable.
+- [ ] T031 [US4] CITY-AVATAR-R014.1 Implement and bind the test for One clip player machine plays, loops, fades and stops clips.
+- [ ] T032 [US4] CITY-AVATAR-R014.2 Implement and bind the test for Blend trees, layers and clip events.
+- [ ] T033 [US4] CITY-AVATAR-R014.3 Implement and bind the test for Walk and run clips follow ground speed.
+- [ ] T034 [US5] CITY-AVATAR-R018 Implement and bind the test for Standing, crouching and prone stances are an explicit machine.
+- [ ] T035 [US4] CITY-AVATAR-R014.4 Implement and bind the test for Jump, crouch and prone clips follow the stance.
+- [ ] T036 [US4] CITY-AVATAR-R014.5 Implement and bind the test for The swim clip plays in water.
+- [ ] T037 [US4] CITY-AVATAR-R014.6 Implement and bind the test for Aim and interact clips use the upper layer.
+- [ ] T038 [US4] CITY-AVATAR-R014.7 Implement and bind the test for Wiring: the avatar state feeds the animation driver every frame.
+- [ ] T039 [US4] CITY-AVATAR-R014.8 Implement and bind the test for Hot-path proof: clips follow the avatar state.
+- [ ] T040 [US4] CITY-AVATAR-R014 Prove the rollup through its child rows: Character animation plays from the avatar state (rollup).
+- [ ] T041 [US4] CITY-AVATAR-R015 Implement and bind the test for Field of view follows speed and the player setting.
+- [ ] T042 [US4] CITY-AVATAR-R016 Implement and bind the test for Camera shake is bounded and obeys reduced motion.
+- [ ] T043 [US4] CITY-AVATAR-R017 Implement and bind the test for Look smoothing and angle limits.
+- [ ] T044 [US5] CITY-AVATAR-R019 Implement and bind the test for Input state is a per-frame snapshot with edges and deltas.
+- [ ] T045 [US5] CITY-AVATAR-R020 Implement and bind the test for Gamepads connect, disconnect and read analog values.
+- [ ] T046 [US5] CITY-AVATAR-R021 Implement and bind the test for Vibration feedback is bounded and optional.
+- [ ] T047 [US5] CITY-AVATAR-R022 Implement and bind the test for Collision layers, ignored pairs and contact callbacks.
+- [ ] T048 [US5] CITY-AVATAR-R023 Implement and bind the test for Gravity, integration, drag and weight follow the body.
+- [ ] T049 [US5] CITY-AVATAR-R025 Implement and bind the test for Springs give suspension, camera arms and joints one force law.
+- [ ] T050 [US5] CITY-AVATAR-R024 Implement and bind the test for Ragdoll after a knockout is an explicit machine.
+- [ ] T051 [US5] CITY-AVATAR-R026 Implement and bind the test for Dodge roll is an explicit machine with invincibility frames and a cooldown.
+- [ ] T052 [US5] CITY-AVATAR-R027 Implement and bind the test for Health regenerates after a pause without damage.
+- [ ] T053 [US6] CITY-AVATAR-R028 Implement and bind the test for A statistics ledger counts what the player does.
+- [ ] T054 [US6] CITY-AVATAR-R029 Implement and bind the test for Derived statistics are computed, never stored.
+- [ ] T055 [US6] CITY-AVATAR-R030 Implement and bind the test for Career summary, breakdowns and local rankings.
+- [ ] T056 [US6] CITY-AVATAR-R031 Implement and bind the test for Exploration coverage counts visited cells per body.

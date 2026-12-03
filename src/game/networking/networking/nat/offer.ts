@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-NAT-R003>
+// <CITY-ONLINE-R005.2>
 import type { IceCandidate } from './gather.js';
 
 /** An ICE offer sent to a remote peer. */

@@ -1,4 +1,4 @@
-// spec: GAME-CLOUD-STORAGE-R004
+// spec: CITY-ONLINE-R010.2
 
 import type { ConflictDecision } from '../../types/cloud.js';
 import { computeChecksum } from '../sync/checksum.js';

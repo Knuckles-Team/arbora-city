@@ -1,8 +1,8 @@
-// GAME-NPC-INVENTORY-R004
+// CITY-NPC-R017.8
 
 /**
  * Searching an NPC for items.
- * GAME-NPC-INVENTORY-R004
+ * CITY-NPC-R017.8
  */
 
 import type { NpcId, NpcInventoryItem } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface SearchResult {
 
 /**
  * Allow searching an NPC for items.
- * GAME-NPC-INVENTORY-R004
+ * CITY-NPC-R017.8
  */
 export function searchNpc(
   npcId: NpcId,
@@ -51,7 +51,7 @@ export function searchNpc(
 
 /**
  * Get all items (including hidden).
- * GAME-NPC-INVENTORY-R004
+ * CITY-NPC-R017.8
  */
 export function getAllItems(npcId: NpcId): NpcInventoryItem[] {
   return getInventory(npcId);

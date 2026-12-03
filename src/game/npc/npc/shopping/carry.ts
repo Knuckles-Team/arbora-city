@@ -1,8 +1,8 @@
-// GAME-NPC-SHOPPING-R005
+// CITY-NPC-R013.8
 
 /**
  * Show an NPC carrying purchased items.
- * GAME-NPC-SHOPPING-R005
+ * CITY-NPC-R013.8
  */
 
 import type { NpcId, ShopItem } from '../base-types.js';
@@ -18,7 +18,7 @@ const carriedItems = new Map<NpcId, CarriedItems>();
 
 /**
  * Show an NPC carrying purchased items.
- * GAME-NPC-SHOPPING-R005
+ * CITY-NPC-R013.8
  */
 export function carryPurchasedItem(
   npcId: NpcId,

@@ -1,7 +1,3 @@
-// spec: GAME-AUTH-RECOVERY-R007
-// <GAME-AUTH-RECOVERY-R007-001>
-// <GAME-AUTH-RECOVERY-R007-002>
-// <GAME-AUTH-RECOVERY-R007-003>
 
 import type { PlayerId, SessionToken } from '../types.js';
 

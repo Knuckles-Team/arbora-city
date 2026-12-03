@@ -1,4 +1,3 @@
-// spec: GAME-SCALE-ARCHITECTURE-R010
 // Mesh failover — handles a server mesh failure by redistributing to surviving servers.
 
 import type { ServerId, ShardId } from './types.js';

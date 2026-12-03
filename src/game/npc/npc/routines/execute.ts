@@ -1,8 +1,8 @@
-// GAME-NPC-ROUTINES-R002
+// CITY-NPC-R013.3
 
 /**
  * Execute an NPC's daily routine.
- * GAME-NPC-ROUTINES-R002
+ * CITY-NPC-R013.3
  */
 
 import type { NpcId } from '../base-types.js';
@@ -18,7 +18,7 @@ export interface RoutineExecution {
 
 /**
  * Execute an NPC's daily routine.
- * GAME-NPC-ROUTINES-R002
+ * CITY-NPC-R013.3
  */
 export function executeRoutine(npcId: NpcId, timeMs: number): RoutineExecution {
   const routine = getRoutine(npcId);

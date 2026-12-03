@@ -1,5 +1,5 @@
 // Show objective progress bar
-// GAME-HUD-OBJECTIVES-R002
+// CITY-HUD-R017
 
 import { type Objective } from '../types';
 

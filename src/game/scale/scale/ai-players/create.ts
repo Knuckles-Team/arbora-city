@@ -1,4 +1,4 @@
-// spec: GAME-SCALE-AI-PLAYERS-R001
+// spec: CITY-ONLINE-R001.4
 // AI player creation — creates an AI player with a behavior profile.
 
 import type { AiRole, AiBehaviorProfile, AiPlayerState } from '../types';

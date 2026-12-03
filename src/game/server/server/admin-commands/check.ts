@@ -1,4 +1,4 @@
-// GAME-SERVER-ADMIN-CMDS-R002 — Admin permission checks
+// CITY-ONLINE-R009.3 — Admin permission checks
 
 import type { AdminCommand } from './define.js';
 

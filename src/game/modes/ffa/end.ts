@@ -1,4 +1,4 @@
-// GAME-MODES-FFA-R007 — End FFA match
+// CITY-ONLINE-R007.4 — End FFA match
 
 import {
   getFFAMatchState,
@@ -9,7 +9,7 @@ import { isLastManStanding, getLastManStanding } from './eliminate';
 
 /**
  * End the FFA match with the given reason.
- * GAME-MODES-FFA-R007
+ * CITY-ONLINE-R007.4
  */
 export function endFFAMatch(reason: 'timer' | 'last-man-standing'): MatchEndResult {
   const state = getFFAMatchState();

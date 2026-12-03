@@ -1,5 +1,4 @@
-// GAME-DEPLOY-AUTOMATION-R006 — Deploy status tracking
-// GAME-DEPLOY-AUTOMATION-R009 — Deploy health check
+// CITY-PACKAGE-R006.4 — Deploy health check
 
 export type DeployStep = 'building' | 'pushing' | 'provisioning' | 'configuring' | 'verifying' | 'completed' | 'failed';
 

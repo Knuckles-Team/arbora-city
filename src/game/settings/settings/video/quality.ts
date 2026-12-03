@@ -1,4 +1,4 @@
-// GAME-SETTINGS-VIDEO-R001 — Quality setting with preset levels
+// CITY-HUD-R024 — Quality setting with preset levels
 
 /** Graphics quality presets available in the game. */
 export const QualityPreset = {

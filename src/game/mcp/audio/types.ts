@@ -1,4 +1,3 @@
-// spec: GAME-MCP-AUDIO
 // MCP audio type definitions — audio state, volume, SFX, and spatial audio controls.
 
 import type { JsonValue } from '../core/types.js';

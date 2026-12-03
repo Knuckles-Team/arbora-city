@@ -1,5 +1,5 @@
-// GAME-RENDERING-TONE-R003 — HDR pipeline integration
-// spec: GAME-RENDERING-TONE-R003
+// CITY-RENDER-R007.3 — HDR pipeline integration
+// spec: CITY-RENDER-R007.3
 
 import { ToneMappingType, applyToneMapping } from './type.js';
 import { adjustExposure, applyExposure, computeAverageLuminance } from './exposure.js';

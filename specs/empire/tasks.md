@@ -1,47 +1,65 @@
-# CITY-EMPIRE — Tasks
+# CITY-EMPIRE — Implementation tasks
 
-Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
+Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
 
-Each task is one atomic change. A task is a function or a test file. A task must compile.
+Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run producer first: a row's tasks follow the tasks of every row in its `Depends:` clause.
 
-| # | Task | Depends on | Spec row |
-|---|---|---|---|
-| T001 | Add `GovernanceModel` type and model definitions in `src/engine/empire/governance.ts` | — | FR-001 |
-| T002 | Add `tests/engine/empire/governance.test.ts` verifying governance model data | T001 | FR-001 |
-| T003 | Add governance model selection and change logic in `src/engine/empire/governance.ts` (`selectGovernanceModel`, `governance_change` event) | T001 | FR-001 |
-| T004 | Add `tests/engine/empire/governance.test.ts` verifying model selection and change | T003 | FR-001 |
-| T005 | Add governance visual identity modifiers in `src/engine/empire/governance.ts` (`getVisualModifiers`) | T001 | FR-001 |
-| T006 | Add `src/engine/empire/satisfaction.ts` with 8 satisfaction categories | T004 | FR-002 |
-| T007 | Add `tests/engine/empire/satisfaction.test.ts` verifying category calculation | T006 | FR-002 |
-| T008 | Add policy effects on satisfaction in `src/engine/empire/policies.ts` | T006 | FR-003 |
-| T009 | Add `tests/engine/empire/satisfaction.test.ts` verifying policy effects | T008 | FR-002 |
-| T010 | Add satisfaction trends tracking in `src/engine/empire/satisfaction.ts` (`recordSatisfaction`, `satisfactionHistory[]`) | T006 | FR-002 |
-| T011 | Add policy types (zoning, taxation, infrastructure, diplomacy, terraforming) in `src/engine/empire/policies.ts` | T008 | FR-003 |
-| T012 | Add `tests/engine/empire/policies.test.ts` verifying policy types | T011 | FR-003 |
-| T013 | Add policy preview logic in `src/engine/empire/policies.ts` (`previewPolicy`) | T008 | FR-003 |
-| T014 | Add policy history in `src/engine/empire/policies.ts` (`recordPolicy`, `policyHistory[]`) | T013 | FR-003 |
-| T015 | Add diplomacy panel logic in `src/engine/empire/diplomacy.ts` (`openDiplomacy`, `colonyInfo`) | T008 | FR-004 |
-| T016 | Add `tests/engine/empire/diplomacy.test.ts` verifying diplomacy panel | T015 | FR-004 |
-| T017 | Add trade route management in `src/engine/empire/trade.ts` (`establishTradeRoute`, resource flow) | T015 | FR-004 |
-| T018 | Add `tests/engine/empire/trade.test.ts` verifying trade routes | T017 | FR-004 |
-| T019 | Add alliance and conflict management in `src/engine/empire/relations.ts` (`proposeAlliance`, diplomatic state) | T017 | FR-004 |
-| T020 | Add diplomatic event generation in `src/engine/empire/diplomacy.ts` (`generateDiplomaticEvent`) | T019 | FR-004 |
-| T021 | Add colony evolution simulation in `src/engine/empire/evolution.ts` (`evolveColony`, independent AI simulation) | T008 | FR-005 |
-| T022 | Add `tests/engine/empire/evolution.test.ts` verifying independent colony simulation | T021 | FR-005 |
-| T023 | Add colony crisis generation in `src/engine/empire/evolution.ts` (`generateColonyCrisis`) | T021 | FR-005 |
-| T024 | Add `tests/engine/empire/evolution.test.ts` verifying crises | T023 | FR-005 |
-| T025 | Add colony collapse and independence in `src/engine/empire/evolution.ts` (satisfaction zero → collapse, subordinated → independence) | T021 | FR-005 |
-| T026 | Add `tests/engine/empire/evolution.test.ts` verifying collapse and independence | T025 | FR-005 |
-| T027 | Add `ColonyRecord` type and serialization in `src/engine/empire/colony.ts` | T008 | FR-006 |
-| T028 | Add `tests/engine/empire/identity.test.ts` verifying colony serialization | T027 | FR-006 |
-| T029 | Add colony visualization modifiers in `src/engine/empire/colony.ts` (`getColonyVisuals`) | T027 | FR-006 |
-| T030 | Add `tests/engine/empire/identity.test.ts` verifying colony visualization | T029 | FR-006 |
-| T031 | Wire governance to HUD: satisfaction report panel in `src/engine/core/ui.ts` | T010 | FR-002 |
-| T032 | Wire policies to HUD: policy panel in `src/engine/core/ui.ts` | T013 | FR-003 |
-| T033 | Wire diplomacy to HUD: diplomacy panel in `src/engine/core/ui.ts` | T015 | FR-004 |
-| T034 | Wire colony records to save/load: integrate with CITY-RUNTIME-R003.1 | T028 | FR-006 |
-| T035 | Wire governance visuals to render: apply governance modifiers in `src/engine/render3d/` | T005, T029 | FR-001, FR-006 |
-| T036 | Add `src/engine/empire/economy.ts` for colony economy and resource management | T017 | FR-004 |
-| T037 | Add `tests/engine/empire/economy.test.ts` verifying colony economy | T036 | FR-004 |
-| T038 | Add `e2e/empire.browser.ts` Playwright suite: governance, satisfaction, diplomacy, evolution, identity | T031, T032, T033, T034, T035 | All |
-| T039 | Add `specs/empire/test-spec.md` covering all empire rows | T038 | All |
+- [ ] T001 [US1] CITY-EMPIRE-R001.1 Implement and bind the test for Governance model data.
+- [ ] T002 [US1] CITY-EMPIRE-R001.2 Implement and bind the test for Model selection and change.
+- [ ] T003 [US1] CITY-EMPIRE-R001.3 Implement and bind the test for Model visual identity.
+- [ ] T004 [US1] CITY-EMPIRE-R001.4 Implement and bind the test for Hot-path proof: governance model is responsive.
+- [ ] T005 [US2] CITY-EMPIRE-R002.1 Implement and bind the test for Satisfaction categories.
+- [ ] T006 [US2] CITY-EMPIRE-R002.2 Implement and bind the test for Policy effects on satisfaction.
+- [ ] T007 [US2] CITY-EMPIRE-R002.3 Implement and bind the test for Satisfaction trends.
+- [ ] T008 [US2] CITY-EMPIRE-R002.4 Implement and bind the test for Hot-path proof: satisfaction is responsive.
+- [ ] T009 [US3] CITY-EMPIRE-R003.1 Implement and bind the test for Policy types.
+- [ ] T010 [US3] CITY-EMPIRE-R003.2 Implement and bind the test for Policy preview.
+- [ ] T011 [US3] CITY-EMPIRE-R003.3 Implement and bind the test for Policy history.
+- [ ] T012 [US3] CITY-EMPIRE-R003.4 Implement and bind the test for Hot-path proof: policies are responsive.
+- [ ] T013 [US4] CITY-EMPIRE-R004.1 Implement and bind the test for Diplomacy panel.
+- [ ] T014 [US4] CITY-EMPIRE-R004.2 Implement and bind the test for Trade routes.
+- [ ] T015 [US4] CITY-EMPIRE-R004.3 Implement and bind the test for Alliances and conflicts.
+- [ ] T016 [US4] CITY-EMPIRE-R004.4 Implement and bind the test for Diplomatic events.
+- [ ] T017 [US4] CITY-EMPIRE-R004.5 Implement and bind the test for Hot-path proof: diplomacy is responsive.
+- [ ] T018 [US5] CITY-EMPIRE-R005.1 Implement and bind the test for Independent colony simulation.
+- [ ] T019 [US5] CITY-EMPIRE-R005.2 Implement and bind the test for Colony crises and events.
+- [ ] T020 [US5] CITY-EMPIRE-R005.3 Implement and bind the test for Colony collapse and independence.
+- [ ] T021 [US5] CITY-EMPIRE-R006.1 Implement and bind the test for Colony record.
+- [ ] T022 [US5] CITY-EMPIRE-R006.2 Implement and bind the test for Colony visualization.
+- [ ] T023 [US5] CITY-EMPIRE-R006.3 Implement and bind the test for Hot-path proof: colony identity is responsive.
+- [ ] T024 [US6] CITY-EMPIRE-R007.1 Implement and bind the test for Each system keeps a market with supply, demand and price.
+- [ ] T025 [US6] CITY-EMPIRE-R007.2 Implement and bind the test for Arbitrage between systems has risk.
+- [ ] T026 [US6] CITY-EMPIRE-R007.3 Implement and bind the test for Trade routes are discovered with safety, distance and profit.
+- [ ] T027 [US6] CITY-EMPIRE-R007.4 Implement and bind the test for Players specialise.
+- [ ] T028 [US6] CITY-EMPIRE-R007.5 Implement and bind the test for Wiring: one economy step moves markets, routes and roles.
+- [ ] T029 [US6] CITY-EMPIRE-R007.6 Implement and bind the test for Hot-path proof: a trader finds and runs a route.
+- [ ] T030 [US6] CITY-EMPIRE-R008.1 Implement and bind the test for World events run as an explicit machine.
+- [ ] T031 [US6] CITY-EMPIRE-R008.2 Implement and bind the test for Economic crashes and booms move prices.
+- [ ] T032 [US6] CITY-EMPIRE-R008.3 Implement and bind the test for Pirates raid trade routes.
+- [ ] T033 [US6] CITY-EMPIRE-R008.4 Implement and bind the test for Natural and cosmic hazards strike systems.
+- [ ] T034 [US6] CITY-EMPIRE-R008.5 Implement and bind the test for Festivals raise satisfaction.
+- [ ] T035 [US6] CITY-EMPIRE-R008.6 Implement and bind the test for Wiring: events act through the empire step.
+- [ ] T036 [US6] CITY-EMPIRE-R008.7 Implement and bind the test for Hot-path proof: an event reaches the player.
+- [ ] T037 [US7] CITY-EMPIRE-R009.1 Implement and bind the test for Megastructures share one lifecycle.
+- [ ] T038 [US7] CITY-EMPIRE-R009.2 Implement and bind the test for A habitat colony houses over a thousand people.
+- [ ] T039 [US7] CITY-EMPIRE-R009.3 Implement and bind the test for A Dyson ring collects star energy.
+- [ ] T040 [US7] CITY-EMPIRE-R009.4 Implement and bind the test for An orbital elevator lifts cargo to orbit.
+- [ ] T041 [US7] CITY-EMPIRE-R009.5 Implement and bind the test for A shipyard builds and repairs ships.
+- [ ] T042 [US7] CITY-EMPIRE-R009.6 Implement and bind the test for Wiring: megastructures age in the empire step.
+- [ ] T043 [US7] CITY-EMPIRE-R009.7 Implement and bind the test for Hot-path proof: a megastructure is built and runs.
+- [ ] T044 [US8] CITY-EMPIRE-R010.1 Implement and bind the test for News reports what happened.
+- [ ] T045 [US8] CITY-EMPIRE-R010.2 Implement and bind the test for Celebrity follows what players do.
+- [ ] T046 [US8] CITY-EMPIRE-R010.3 Implement and bind the test for Political news follows governance.
+- [ ] T047 [US8] CITY-EMPIRE-R010.4 Implement and bind the test for Sports news reports races and tournaments.
+- [ ] T048 [US8] CITY-EMPIRE-R010.5 Implement and bind the test for Wiring: the news desk reads the empire step.
+- [ ] T049 [US8] CITY-EMPIRE-R010.6 Implement and bind the test for Hot-path proof: a player reads the news.
+- [ ] T050 [US1] CITY-EMPIRE-R001 Prove the rollup through its child rows: Governance models (rollup).
+- [ ] T051 [US2] CITY-EMPIRE-R002 Prove the rollup through its child rows: Citizen satisfaction (rollup).
+- [ ] T052 [US3] CITY-EMPIRE-R003 Prove the rollup through its child rows: Policy actions (rollup).
+- [ ] T053 [US4] CITY-EMPIRE-R004 Prove the rollup through its child rows: Inter-colony diplomacy (rollup).
+- [ ] T054 [US5] CITY-EMPIRE-R005 Prove the rollup through its child rows: Colony evolution (rollup).
+- [ ] T055 [US5] CITY-EMPIRE-R006 Prove the rollup through its child rows: Colony identity and persistence (rollup).
+- [ ] T056 [US6] CITY-EMPIRE-R007 Prove the rollup through its child rows: Interstellar economy (rollup).
+- [ ] T057 [US6] CITY-EMPIRE-R008 Prove the rollup through its child rows: World events (rollup).
+- [ ] T058 [US7] CITY-EMPIRE-R009 Prove the rollup through its child rows: Megastructures (rollup).
+- [ ] T059 [US8] CITY-EMPIRE-R010 Prove the rollup through its child rows: In-world news (rollup).

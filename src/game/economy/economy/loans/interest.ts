@@ -1,5 +1,5 @@
-// GAME-ECONOMY-LOANS-R003 — Calculate interest on an active loan
-// spec: GAME-ECONOMY-LOANS-R003
+// CITY-WORLD-R120.5 — Calculate interest on an active loan
+// spec: CITY-WORLD-R120.5
 
 export interface LoanState {
   loanId: string;

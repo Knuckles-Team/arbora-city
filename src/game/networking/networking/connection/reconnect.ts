@@ -1,4 +1,4 @@
-// GAME-NETWORKING-CONNECTION-R004 — Reconnection attempt handler
+// CITY-ONLINE-R002.4 — Reconnection attempt handler
 // Attempt to reconnect after a disconnect.
 
 

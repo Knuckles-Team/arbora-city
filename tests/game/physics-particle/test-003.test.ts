@@ -1,10 +1,10 @@
 // GAME-PHYSICS-PARTICLE test — Apply forces
-// Test for GAME-PHYSICS-PARTICLE-R003
+// Test for CITY-COMBAT-R025.3
 
 import { describe, it, expect } from 'vitest';
 import { applyForce, applyForces, calculateTerminalVelocity, clampVelocity, type ForceVector, type ParticleForceConfig } from '../../../src/game/physics/particle/forces.js';
 
-describe('GAME-PHYSICS-PARTICLE-R003 — Apply forces', () => {
+describe('CITY-COMBAT-R025.3 — Apply forces', () => {
   it('should apply a force vector', () => {
     const particle = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 };
     const force: ForceVector = { fx: 10, fy: 0, fz: 0 };

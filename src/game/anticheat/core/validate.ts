@@ -1,4 +1,4 @@
-// spec: GAME-ANTICHEAT-CORE-R001
+// spec: CITY-ONLINE-R006.1
 // Input validation — validates player input for consistency.
 
 import type { PlayerInput, ValidationResult } from './types.js';

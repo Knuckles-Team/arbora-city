@@ -1,4 +1,3 @@
-// GAME-SERVER-CREATION-R004 — Deploy a server
 // GAME-SERVER-CREATION — Deployment action
 
 export interface DeploymentResult {

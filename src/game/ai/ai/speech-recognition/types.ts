@@ -1,4 +1,4 @@
-// GAME-AI-SPEECH-RECOGNITION-R001
+// CITY-CONTROL-R005.1
 // Speech recognition types: Define speech-related interfaces and enums
 
 export type SpeechIntent = 'move' | 'attack' | 'follow' | 'stop' | 'help' | 'scan' | 'rest';

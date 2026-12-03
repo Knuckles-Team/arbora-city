@@ -1,4 +1,4 @@
-// <GAME-UI-LOADING-R001>
+// <CITY-HUD-R029>
 // Show loading screen
 
 import { createOverlay, showOverlay, createText } from '../dom.js';

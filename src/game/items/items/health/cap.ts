@@ -1,5 +1,5 @@
-// GAME-ITEMS-HEALTH-R005 — Block health above maximum
-// spec: GAME-ITEMS-HEALTH-R005
+// CITY-CRAFT-R005.7 — Block health above maximum
+// spec: CITY-CRAFT-R005.7
 
 export interface CapResult {
   clamped: boolean;

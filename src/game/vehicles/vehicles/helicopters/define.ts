@@ -1,4 +1,4 @@
-// GAME-VEHICLES-HELI-R001
+// CITY-DRIVING-R019.1
 // Define helicopter types with max altitude, speed, and weapon types.
 
 import type { HelicopterState, Vec3 } from '../types.js';

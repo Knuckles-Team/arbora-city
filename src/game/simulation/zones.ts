@@ -1,4 +1,4 @@
-// GAME-SIMULATION-R004 — Zone assignment for non-road tiles
+// CITY-WORLD-R087 — Zone assignment for non-road tiles
 // Ratio: at least 2 residential for every 1 commercial
 
 import { TILE_MAP_SIZE } from '../types/tile.js';

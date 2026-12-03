@@ -1,4 +1,3 @@
-// spec: GAME-SCALE-ARCHITECTURE-R005
 // Cross-shard handling — handles a player moving between server shards.
 
 import type { PlayerId, ShardId, ServerId } from './types.js';

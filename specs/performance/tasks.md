@@ -35,3 +35,10 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T029 [US1] CITY-PERF-R012 Prove the rollup through its child rows: The city is a large island streamed in chunks (rollup).
 - [ ] T030 [US3] CITY-PERF-R011.6 Implement and bind the test for The Debug section shows tick rate, worker lag, the event tail and the selected mapping.
 - [ ] T031 [US3] CITY-PERF-R011.7 Implement and bind the test for Hot-path proof: the Debug section shows live values for a selected building.
+- [ ] T032 [US3] CITY-PERF-R013.1 Implement and bind the test for Frame rate and frame time are sampled into a ring.
+- [ ] T033 [US3] CITY-PERF-R013.2 Implement and bind the test for Memory and latency are sampled once per second.
+- [ ] T034 [US3] CITY-PERF-R013.3 Implement and bind the test for Player activity is captured, categorised and aggregated.
+- [ ] T035 [US3] CITY-PERF-R013.4 Implement and bind the test for The report is generated, exported and sent only through a host sink.
+- [ ] T036 [US3] CITY-PERF-R013.5 Implement and bind the test for Wiring: the frame loop, the timer and the session end feed telemetry.
+- [ ] T037 [US3] CITY-PERF-R013.6 Implement and bind the test for Hot-path proof: the exported report matches the run.
+- [ ] T038 [US3] CITY-PERF-R013 Prove the rollup through its child rows: Telemetry measures frames, memory, latency and activity (rollup).

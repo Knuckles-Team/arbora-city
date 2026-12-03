@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CHARACTER-R004 — Play crouch animation when the character crouches
+// CITY-AVATAR-R014.4 — Play crouch animation when the character crouches
 
 import { playAnimation, setAnimationState, AnimationState } from '../core/index.js';
 

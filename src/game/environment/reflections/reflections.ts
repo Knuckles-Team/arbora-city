@@ -1,6 +1,6 @@
-// GAME-ENVIRONMENT-REFLECTIONS-R001 — Reflection type selection
-// GAME-ENVIRONMENT-REFLECTIONS-R002 — Reflection quality level
-// GAME-ENVIRONMENT-REFLECTIONS-R003 — Cube map generation for reflections
+// CITY-RENDER-R005.4 — Reflection type selection
+// CITY-RENDER-R005.4 — Reflection quality level
+// CITY-RENDER-R005.4 — Cube map generation for reflections
 
 /** Reflection type. */
 export const ReflectionType = {

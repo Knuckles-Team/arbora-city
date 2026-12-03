@@ -1,8 +1,8 @@
-// GAME-NPC-FACTION-R001
+// CITY-NPC-R007.1
 
 /**
  * Faction definition.
- * GAME-NPC-FACTION-R001
+ * CITY-NPC-R007.1
  */
 
 import type { FactionId } from '../base-types.js';
@@ -24,7 +24,7 @@ let factionIdCounter = 0;
 
 /**
  * Define a faction with members and goals.
- * GAME-NPC-FACTION-R001
+ * CITY-NPC-R007.1
  */
 export function defineFaction(
   name: string,

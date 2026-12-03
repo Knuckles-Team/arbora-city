@@ -1,4 +1,4 @@
-// GAME-PHYSICS-GRAVITY-R005 — Bounce a body on collision
+// CITY-AVATAR-R023 — Bounce a body on collision
 
 import type { PhysicsBody, Vector3 } from '../../types/physics.js';
 

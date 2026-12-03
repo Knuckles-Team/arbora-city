@@ -1,10 +1,10 @@
 // GAME-RENDERING-FX test — Color grading via index
-// Test for GAME-RENDERING-FX-R004
+// Test for CITY-RENDER-R007.4
 
 import { describe, it, expect } from 'vitest';
 import { getEffectFlags, setAllEffects } from '../../../src/game/rendering/fx/index.js';
 
-describe('GAME-RENDERING-FX-R004 — Color grading', () => {
+describe('CITY-RENDER-R007.4 — Color grading', () => {
   it('should enable color grading effect', () => {
     setAllEffects({
       bloom: true, dof: true, motionBlur: true,

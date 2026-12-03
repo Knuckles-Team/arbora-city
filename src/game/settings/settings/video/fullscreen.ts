@@ -1,4 +1,4 @@
-// GAME-SETTINGS-VIDEO-R003 — Fullscreen toggle
+// CITY-HUD-R024 — Fullscreen toggle
 
 /** Internal fullscreen state. */
 interface FullscreenState {

@@ -1,5 +1,5 @@
 // Navigate toward a waypoint
-// GAME-HUD-MINIMAP-OBJECTIVES-R002
+// CITY-HUD-R015.3
 
 import { type Vector2 } from '../../types';
 

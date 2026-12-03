@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-DOORS-R008: Door sound effects
-// GAME-BUILDINGS-DOORS-R008
+// Test for CITY-INTERIORS-R008.8: Door sound effects
+// CITY-INTERIORS-R008.8
 
 import { playDoorOpenSound, playDoorCloseSound, playDoorLockSound, shouldPlaySound } from '../../../src/game/buildings/doors/sound';
 
-describe('GAME-BUILDINGS-DOORS-R008: Door sound effects', () => {
+describe('CITY-INTERIORS-R008.8: Door sound effects', () => {
   const createDoor = (overrides = {}) => ({
     id: 'door-1',
     buildingId: 'b1',

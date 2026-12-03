@@ -1,5 +1,5 @@
 // Remove a waypoint from the minimap
-// GAME-HUD-MINIMAP-OBJECTIVES-R004
+// CITY-HUD-R015.3
 
 import { type MinimapEntity } from '../../types';
 

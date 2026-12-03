@@ -1,4 +1,4 @@
-// GAME-AI-PERCEPTION-R001
+// CITY-NPC-R003.1
 // Visual detection: detect the player visually by an NPC
 
 import type { Vec3 } from '../types.js';

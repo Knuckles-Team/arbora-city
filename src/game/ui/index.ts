@@ -1,8 +1,8 @@
-// <GAME-UI-R001>
-// <GAME-UI-R002>
-// <GAME-UI-R003>
-// <GAME-UI-R004>
-// <GAME-UI-R005>
+// <CITY-HUD-R027>
+// <CITY-HUD-R018>
+// <CITY-HUD-R015.1>
+// <CITY-HUD-R017>
+// <CITY-HUD-R025>
 // UI module public API
 
 export { createMainMenu, type MainMenuConfig, type MainMenuState } from './menu/main-menu.js';

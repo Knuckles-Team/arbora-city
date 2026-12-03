@@ -1,4 +1,3 @@
-// GAME-DEPLOY-LOGGING-R006 — Clear old logs
 
 import type { LogEntry } from './write.js';
 

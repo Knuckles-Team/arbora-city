@@ -1,7 +1,3 @@
-// spec: GAME-AUTH-R004
-// <GAME-AUTH-R004-001>
-// <GAME-AUTH-R004-002>
-// <GAME-AUTH-R004-003>
 
 import type { PlayerId, SessionToken } from './types.js';
 

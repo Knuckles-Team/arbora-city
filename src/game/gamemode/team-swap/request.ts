@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-TEAM-SWAP-R001 — Request team swap mid-match
+// CITY-ONLINE-R007.2 — Request team swap mid-match
 
 export interface TeamSwapRequest {
   playerId: string;
@@ -21,7 +21,7 @@ const state: TeamSwapState = {
 
 /**
  * Request team swap.
- * GAME-GAMEMODE-TEAM-SWAP-R001
+ * CITY-ONLINE-R007.2
  */
 export function requestSwap(playerId: string, targetTeam: 'red' | 'blue'): boolean {
   // Check cooldown

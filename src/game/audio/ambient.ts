@@ -1,5 +1,5 @@
-// GAME-AUDIO-R002 — City ambient track loop playback
-// GAME-AUDIO-R002.1 — Ambience start time measurement
+// CITY-AUDIO-R003 — City ambient track loop playback
+// CITY-AUDIO-R003 — Ambience start time measurement
 
 import { getAudioContext, getMasterGain, getBuffer, getConfig } from './init.js';
 import type { AudioResult } from './types.js';

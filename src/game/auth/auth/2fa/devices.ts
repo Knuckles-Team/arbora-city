@@ -1,11 +1,3 @@
-// spec: GAME-AUTH-2FA-R005
-// spec: GAME-AUTH-2FA-R006
-// <GAME-AUTH-2FA-R005-001>
-// <GAME-AUTH-2FA-R005-002>
-// <GAME-AUTH-2FA-R005-003>
-// <GAME-AUTH-2FA-R006-001>
-// <GAME-AUTH-2FA-R006-002>
-// <GAME-AUTH-2FA-R006-003>
 
 import type { PlayerId, DeviceId, IpAddress, UserAgent, TrustedDevice } from '../types.js';
 

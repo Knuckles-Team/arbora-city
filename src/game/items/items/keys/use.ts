@@ -1,5 +1,5 @@
-// GAME-ITEMS-KEYS-R003 — Use a key to unlock a door
-// spec: GAME-ITEMS-KEYS-R003
+// CITY-CRAFT-R005.10 — Use a key to unlock a door
+// spec: CITY-CRAFT-R005.10
 
 import { type InventoryItem, type KeyDefinition } from '../types.js';
 import { checkKeyCompatibility } from './check.js';

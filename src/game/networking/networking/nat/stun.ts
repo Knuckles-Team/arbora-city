@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-NAT-R001>
+// <CITY-ONLINE-R005.2>
 /** Result of a STUN binding request. */
 export interface StunResult { publicAddress: string; publicPort: number; }
 

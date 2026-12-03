@@ -1,11 +1,3 @@
-// spec: GAME-AUTH-2FA-R003
-// spec: GAME-AUTH-2FA-R004
-// <GAME-AUTH-2FA-R003-001>
-// <GAME-AUTH-2FA-R003-002>
-// <GAME-AUTH-2FA-R003-003>
-// <GAME-AUTH-2FA-R004-001>
-// <GAME-AUTH-2FA-R004-002>
-// <GAME-AUTH-2FA-R004-003>
 
 import type { PlayerId, RecoveryCodeEntry } from '../types.js';
 

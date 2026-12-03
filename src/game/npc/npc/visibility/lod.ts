@@ -1,8 +1,8 @@
-// GAME-NPC-VISIBILITY-R002
+// CITY-NPC-R016.6
 
 /**
  * LOD visibility toggling for NPCs.
- * GAME-NPC-VISIBILITY-R002
+ * CITY-NPC-R016.6
  */
 
 import type { NpcId } from '../base-types.js';
@@ -35,7 +35,7 @@ const lodState = new Map<NpcId, { level: LodLevel['level']; enabled: boolean }>(
 
 /**
  * Toggle LOD visibility for an NPC based on distance.
- * GAME-NPC-VISIBILITY-R002
+ * CITY-NPC-R016.6
  */
 export function toggleLodVisibility(npcId: NpcId, level: LodLevel['level']): void {
   if (!defaultConfig.enableLodSystem) return;

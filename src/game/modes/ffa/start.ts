@@ -1,4 +1,4 @@
-// GAME-MODES-FFA-R001 — Start free-for-all game mode
+// CITY-ONLINE-R007.4 — Start free-for-all game mode
 
 
 
@@ -56,7 +56,7 @@ let matchState: FFAMatchState | null = null;
 
 /**
  * Start a new FFA match with the given settings and players.
- * GAME-MODES-FFA-R001
+ * CITY-ONLINE-R007.4
  */
 export function startFFAMatch(
   settings: FFASettings,

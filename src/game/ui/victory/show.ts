@@ -1,8 +1,8 @@
-// <GAME-UI-VICTORY-R001>
-// <GAME-UI-VICTORY-R002>
-// <GAME-UI-VICTORY-R003>
-// <GAME-UI-VICTORY-R004>
-// <GAME-UI-VICTORY-R005>
+// <CITY-HUD-R031>
+// <CITY-HUD-R031>
+// <CITY-HUD-R031>
+// <CITY-HUD-R031>
+// <CITY-HUD-R031>
 // Victory screen show module
 
 import { createOverlay, showOverlay, hideOverlay, createHeading, createButton, createText } from '../dom.js';

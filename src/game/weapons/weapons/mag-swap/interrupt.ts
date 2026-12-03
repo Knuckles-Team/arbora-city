@@ -1,4 +1,4 @@
-// GAME-WEAPONS-MAG-SWAP-R003
+// CITY-COMBAT-R014.4
 
 import { interruptMagazineSwap } from './start.js';
 

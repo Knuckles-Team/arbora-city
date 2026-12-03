@@ -4,7 +4,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 ## Summary
 
-`createCityRuntime` starts one simulation worker and one render host. The worker steps a pure `step` function at 20 Hz and publishes snapshots in one fixed layout. The render host draws in a worker on an offscreen canvas, or on the main thread, and interpolates each frame. The worker logs every command at its applied tick and posts digests, so `replay` reproduces any run. Saves serialize the demo state or reload a live city from platform facts.
+`createCityRuntime` starts one simulation worker and one render host. The worker steps a pure `step` function at 20 Hz and publishes snapshots in one fixed layout. The render host draws in a worker on an offscreen canvas, or on the main thread, and interpolates each frame. The worker logs every command at its applied tick and posts digests, so `replay` reproduces any run. Saves serialize the demo state or reload a live city from platform facts. Save slots, backups and checkpoints live in IndexedDB and reuse the save text of `R003`. One session machine and the time controllers sit beside the clock.
 
 ## Technical Context
 
@@ -27,7 +27,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-V Budgets are gates: pass. Tick count and interpolation bounds have browser tests.
 - R-VI Every lifecycle is an explicit machine: pass. `RenderHostMachine` and `CityClockMachine` have edge tests.
 - R-VII Original identity: pass. No asset is added.
-- R-VIII No combat: pass. No action harms an entity.
+- R-VIII Combat is play, never signal: pass. No action harms an entity.
 - R-IX The city never decides; Arbora authorizes: pass. The runtime adds no write to the platform.
 - R-X Demo is never a fallback: pass. A live load that fails degrades through `CITY-SOURCE-R003`.
 - R-XI The simulation is deterministic: pass. `R002.1` and `R002.2` enforce it.
@@ -54,6 +54,17 @@ src/engine/runtime/save.ts         (new)
 scripts/replay.mjs                 (new)
 tests/engine/runtime/              (new)
 e2e/runtime.browser.ts, e2e/replay.browser.ts, e2e/save.browser.ts (new)
+src/engine/runtime/slots.ts       (new)
+src/engine/runtime/migrate.ts     (new)
+src/engine/runtime/backup.ts      (new)
+src/engine/runtime/checkpoint.ts  (new)
+src/engine/runtime/seal.ts        (new)
+src/engine/runtime/session.ts     (new)
+src/engine/runtime/timeEvents.ts  (new)
+src/engine/runtime/settings.ts    (new)
+src/engine/runtime/boot.ts        (new)
+src/engine/core/hudClock.ts        (new)
+src/game/environment/time-speed/   (exists: speed.ts, ratio.ts, accelerate.ts)
 ```
 
 ## Phase 0: Research
@@ -72,7 +83,7 @@ Three unknowns were resolved in [research.md](research.md): the tick rate, the s
 
 ## Phase 2: Task approach
 
-Constants and the step contract first, then the snapshot layout, the transports, interpolation, the render host and the wiring. Determinism, the log, the clock and the report follow. Saves come last, because they serialize the full state.
+Constants and the step contract first, then the snapshot layout, the transports, interpolation, the render host and the wiring. Determinism, the log, the clock and the report follow. Saves come last, because they serialize the full state. Slots and migration follow the single save, then backups, checkpoints and sealing. The session machine, time controls and settings come next, and the boot timeout last.
 
 ## Complexity Tracking
 

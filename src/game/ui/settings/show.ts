@@ -1,4 +1,4 @@
-// <GAME-UI-SETTINGS-MENU-R001>
+// <CITY-HUD-R023>
 // Show settings menu
 
 import { createOverlay, showOverlay, hideOverlay, createHeading } from '../dom.js';

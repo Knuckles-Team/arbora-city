@@ -40,6 +40,16 @@ A viewer pauses the city, frames a view and saves it.
 
 1. **Given** photo mode, **When** the viewer captures at scale 2, **Then** one PNG downloads with its long side at most 4096 px.
 
+### User Story 5 - The scene has lights, shadows, fog and a finished image (Priority: P2)
+
+A viewer sees street lamps switch on at dusk, shadows lengthen toward evening, fog roll in at dawn and a tone-mapped, graded image with bloom around the lamps. A phone shows the same scene with fewer effects.
+
+**Acceptance Scenarios**:
+
+1. **Given** the clock at dusk, **When** the viewer looks at a street, **Then** the sky, lamps, shadows and fog agree with the time and the weather.
+2. **Given** a low-tier phone, **When** the same street renders, **Then** the pipeline runs 2 passes (tone mapping and FXAA) and holds its pass budget.
+3. **Given** a camera that moves from 10 m to 800 m, **When** buildings change level, **Then** no frame between levels differs by more than 3 percent of pixels.
+
 ### Edge Cases
 
 - A forced backend that the device lacks refuses `BACKEND_UNAVAILABLE` and mounts the schematic.
@@ -59,12 +69,21 @@ The player sees a lit atmospheric rim and cloud systems from orbit, giant towers
 - **FR-004**: Each rollup has a served browser proof on both backends. Rows: `CITY-RENDER-R001.4`, `CITY-RENDER-R002.7`, `CITY-RENDER-R003.4`.
 
 - **FR-005**: Continuous planetary sky, cloud volumes and storm presentation. Rows: `CITY-RENDER-R004.1`–`CITY-RENDER-R004.4`.
+- **FR-006**: The light registry, sky state, fog, reflections, ambient occlusion and debris follow the clock and the weather. Rows: `CITY-RENDER-R005.1`–`CITY-RENDER-R005.6`.
+- **FR-007**: Cascaded shadows with explicit casters and receivers. Rows: `CITY-RENDER-R006.1`–`CITY-RENDER-R006.3`.
+- **FR-008**: One ordered post-processing pipeline with a tier gate. Rows: `CITY-RENDER-R007.1`–`CITY-RENDER-R007.9`.
+- **FR-009**: Level of detail with hysteresis and fades. Rows: `CITY-RENDER-R008.1`–`CITY-RENDER-R008.3`.
+- **FR-010**: One batched particle system. Rows: `CITY-RENDER-R009.1`–`CITY-RENDER-R009.4`.
+- **FR-011**: Wind and seasonal visuals read the planet outputs. Rows: `CITY-RENDER-R010.1`, `CITY-RENDER-R010.2`.
+- **FR-012**: Each new rollup has a wiring row and a served browser proof. Rows: `CITY-RENDER-R005.7`, `CITY-RENDER-R005.8`, `CITY-RENDER-R006.4`, `CITY-RENDER-R006.5`, `CITY-RENDER-R007.10`, `CITY-RENDER-R007.11`, `CITY-RENDER-R008.4`, `CITY-RENDER-R008.5`, `CITY-RENDER-R009.5`, `CITY-RENDER-R009.6`, `CITY-RENDER-R010.3`, `CITY-RENDER-R010.4`.
 
 ## Success Criteria
 
 - **SC-001**: Under 2% differing pixels between backends at each reference camera. Rows: `CITY-RENDER-R001.4`.
 - **SC-002**: Zero raw shader materials in `src/engine/`. Rows: `CITY-RENDER-R001.2`.
 - **SC-003**: CPU and GPU wave heights agree within 0.02 m. Rows: `CITY-RENDER-R002.4`.
+- **SC-004**: The effect chain holds 2 passes on the low tier, 5 on the mid tier and 8 on the high tier inside the pass budgets. Rows: `CITY-RENDER-R007.1`, `CITY-RENDER-R007.11`.
+- **SC-005**: Particle draw calls never exceed the number of particle types, and the live count stays under the tier cap. Rows: `CITY-RENDER-R009.3`, `CITY-RENDER-R009.6`.
 
 ## Assumptions
 
@@ -77,4 +96,4 @@ The search `git grep -n "renderer\|WebGPU\|sky\|weather\|water\|photo" -- specs`
 
 ## Scope and interfaces
 
-Owned: the backend choice, the renderer construction, node materials, sky, light cycle, weather, water, night lights and photo mode. Not owned: frame-time budgets, shadows and tiers (`CITY-PERF`), the render thread (`CITY-RUNTIME`), asset meshes (`CITY-KIT`).
+Owned: the backend choice, the renderer construction, node materials, sky, light cycle, weather, water, night lights, photo mode, the light registry, fog, reflections, ambient occlusion, debris, shadows, the post-processing pipeline, level of detail, particles, and wind and season visuals. Not owned: frame-time budgets, shadows and tiers (`CITY-PERF`), the render thread (`CITY-RUNTIME`), asset meshes (`CITY-KIT`).

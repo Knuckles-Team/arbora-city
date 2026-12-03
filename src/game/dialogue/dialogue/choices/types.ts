@@ -1,5 +1,5 @@
-// GAME-DIALOGUE-CHOICES-R005
-// GAME-DIALOGUE-CHOICES-R006
+// CITY-NPC-R008.9
+// CITY-NPC-R008.9
 
 /** Dialogue choice types supported by the system. */
 export const DialogueChoiceType = {

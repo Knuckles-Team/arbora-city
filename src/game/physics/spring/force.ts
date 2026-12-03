@@ -1,5 +1,5 @@
-// GAME-PHYSICS-SPRING-R004 — Calculate spring force based on extension
-// spec: GAME-PHYSICS-SPRING-R004
+// CITY-AVATAR-R025 — Calculate spring force based on extension
+// spec: CITY-AVATAR-R025
 
 import { type SpringState } from './create.js';
 

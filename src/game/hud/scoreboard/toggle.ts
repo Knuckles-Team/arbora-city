@@ -1,5 +1,5 @@
 // Toggle scoreboard visibility
-// GAME-HUD-SCOREBOARD-R001
+// CITY-HUD-R020
 
 import { type ScoreboardState, type PlayerStats } from '../types';
 

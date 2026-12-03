@@ -1,4 +1,4 @@
-// GAME-WEAPONS-KILL-COUNT-R002
+// CITY-COMBAT-R006.5
 
 import { storeKillStats, getKillCount, getKillStats } from './count.js';
 

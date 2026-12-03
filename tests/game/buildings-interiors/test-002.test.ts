@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-INTERIORS-R002: Navigate interior rooms
-// GAME-BUILDINGS-INTERIORS-R002
+// Test for CITY-INTERIORS-R005.1: Navigate interior rooms
+// CITY-INTERIORS-R005.1
 
 import { navigateBetweenRooms } from '../../../src/game/buildings/interiors/navigate';
 
-describe('GAME-BUILDINGS-INTERIORS-R002: Navigate interior rooms', () => {
+describe('CITY-INTERIORS-R005.1: Navigate interior rooms', () => {
   it('navigates between connected rooms', () => {
     const rooms: any[] = [
       { id: 'room-1', connectedRooms: ['room-2'], position: { x: 0, z: 0, width: 10, depth: 10 }, doors: [] },

@@ -1,12 +1,12 @@
-// <GAME-NETWORKING-R001> — Main networking public API
-// <GAME-NETWORKING-LATENCY-R001> — Re-exports latency types
-// <GAME-NETWORKING-VOICE-R001> — Re-exports voice types
-// <GAME-NETWORKING-NAT-R001> — Re-exports NAT types
-// <GAME-NETWORKING-BANDWIDTH-R001> — Re-exports bandwidth types
-// <GAME-NETWORKING-CONNECTION-R001> — Re-exports connection types
-// <GAME-NETWORKING-RECONNECT-R001> — Re-exports reconnect types
-// <GAME-NETWORKING-NAT-PUNCH-R001> — Re-exports NAT punch types
-// <GAME-NETWORKING-VOICE-ACT-R001> — Re-exports voice activation types
+// <CITY-ONLINE-R002.4> — Main networking public API
+// <CITY-ONLINE-R003.1> — Re-exports latency types
+// <CITY-ONLINE-R005.2> — Re-exports voice types
+// <CITY-ONLINE-R005.2> — Re-exports NAT types
+// <CITY-ONLINE-R002.3> — Re-exports bandwidth types
+// <CITY-ONLINE-R002.4> — Re-exports connection types
+// <CITY-ONLINE-R002.4> — Re-exports reconnect types
+// Re-exports NAT punch types
+// <CITY-ONLINE-R005.1> — Re-exports voice activation types
 
 export {
   MessageType,

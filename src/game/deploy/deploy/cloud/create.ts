@@ -1,4 +1,3 @@
-// GAME-DEPLOY-CLOUD-R002 — Create a cloud instance
 
 export interface CreateInstanceConfig {
   region: string;

@@ -1,8 +1,8 @@
-// GAME-NPC-SLEEP-R001
+// CITY-NPC-R013.5
 
 /**
  * Bedroom assignment for NPCs.
- * GAME-NPC-SLEEP-R001
+ * CITY-NPC-R013.5
  */
 
 import type { NpcId, TilePos } from '../base-types.js';
@@ -18,7 +18,7 @@ const assignments = new Map<NpcId, BedroomAssignment>();
 
 /**
  * Assign a bedroom to an NPC.
- * GAME-NPC-SLEEP-R001
+ * CITY-NPC-R013.5
  */
 export function assignBedroom(
   npcId: NpcId,

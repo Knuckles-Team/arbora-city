@@ -1,13 +1,8 @@
-// GAME-DEPLOY-AUTOMATION-R001 — One-click deploy
-// GAME-DEPLOY-AUTOMATION-R002 — Build container
-// GAME-DEPLOY-AUTOMATION-R003 — Push to registry
-// GAME-DEPLOY-AUTOMATION-R004 — Provision infrastructure
-// GAME-DEPLOY-AUTOMATION-R005 — Configure server settings
-// GAME-DEPLOY-AUTOMATION-R006 — Deploy status tracking
-// GAME-DEPLOY-AUTOMATION-R007 — Rollback deployment
-// GAME-DEPLOY-AUTOMATION-R008 — Multi-region deploy
-// GAME-DEPLOY-AUTOMATION-R009 — Deploy health check
-// GAME-DEPLOY-AUTOMATION-R010 — Scale deploy count
+// CITY-PACKAGE-R006.1 — Build container
+// CITY-PACKAGE-R006.1 — Push to registry
+// CITY-ONLINE-R009.1 — Configure server settings
+// CITY-PACKAGE-R006.3 — Rollback deployment
+// CITY-PACKAGE-R006.4 — Deploy health check
 
 // Backup submodules
 export * from './backup/index.js';

@@ -1,8 +1,8 @@
-// GAME-NPC-EMOTIONS-R002
+// CITY-NPC-R005.3
 
 /**
  * Play emotion-specific animations.
- * GAME-NPC-EMOTIONS-R002
+ * CITY-NPC-R005.3
  */
 
 import type { NpcId, EmotionalState } from '../base-types.js';
@@ -21,7 +21,7 @@ const playingAnimations = new Map<NpcId, EmotionAnimation>();
 
 /**
  * Play an emotion-specific animation.
- * GAME-NPC-EMOTIONS-R002
+ * CITY-NPC-R005.3
  */
 export function playEmotionAnimation(
   npcId: NpcId,

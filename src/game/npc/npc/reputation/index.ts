@@ -1,8 +1,8 @@
-// GAME-NPC-REPUTATION-R001
+// CITY-NPC-R006.5
 
 /**
  * Public API for the NPC reputation subsystem.
- * GAME-NPC-REPUTATION-R001
+ * CITY-NPC-R006.5
  */
 
 export * from './define.js';

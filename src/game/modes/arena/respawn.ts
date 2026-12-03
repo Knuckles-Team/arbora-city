@@ -1,4 +1,4 @@
-// GAME-MODES-ARENA-R004 — Respawn players at random spawn points
+// CITY-ONLINE-R007.4 — Respawn players at random spawn points
 
 import { spawnPlayer } from './spawn';
 
@@ -12,7 +12,7 @@ const respawnHistory: RespawnRecord[] = [];
 
 /**
  * Respawn a player at a random spawn point.
- * GAME-MODES-ARENA-R004
+ * CITY-ONLINE-R007.4
  */
 export function respawnPlayer(playerId: string): { x: number; y: number; z: number } {
   const position = spawnPlayer(playerId);

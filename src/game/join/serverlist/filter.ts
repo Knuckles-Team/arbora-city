@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-SERVERLIST-R002
+// spec: CITY-ONLINE-R004.3
 
 import type { ServerEntry, ServerFilter } from '../../types/join.js';
 import { queryServerList } from './query.js';

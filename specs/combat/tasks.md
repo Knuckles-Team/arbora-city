@@ -1,0 +1,234 @@
+# CITY-COMBAT — First-person combat system — Implementation tasks
+
+Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
+
+Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run producer first: a row's tasks follow the tasks of every row in its `Depends:` clause.
+
+- [ ] T001 [US2] CITY-COMBAT-R002.1 Implement and bind the test for Damage per hit.
+- [ ] T002 [US2] CITY-COMBAT-R002.2 Implement and bind the test for Fire rate.
+- [ ] T003 [US2] CITY-COMBAT-R001.1 Implement and bind the test for Handgun profile.
+- [ ] T004 [US2] CITY-COMBAT-R001.2 Implement and bind the test for Submachine gun profile.
+- [ ] T005 [US2] CITY-COMBAT-R001.3 Implement and bind the test for Assault rifle profile.
+- [ ] T006 [US2] CITY-COMBAT-R001.4 Implement and bind the test for Shotgun profile.
+- [ ] T007 [US2] CITY-COMBAT-R001.5 Implement and bind the test for Sniper rifle profile.
+- [ ] T008 [US2] CITY-COMBAT-R001.6 Implement and bind the test for Explosive launcher profile.
+- [ ] T009 [US2] CITY-COMBAT-R002.3 Implement and bind the test for Recoil rating.
+- [ ] T010 [US2] CITY-COMBAT-R002.4 Implement and bind the test for Accuracy and spread cone.
+- [ ] T011 [US2] CITY-COMBAT-R002.5 Implement and bind the test for Effective range and falloff.
+- [ ] T012 [US2] CITY-COMBAT-R002.6 Implement and bind the test for Magazine size.
+- [ ] T013 [US2] CITY-COMBAT-R002.7 Implement and bind the test for Reload time.
+- [ ] T014 [US2] CITY-COMBAT-R002.8 Implement and bind the test for Fire modes.
+- [ ] T015 [US2] CITY-COMBAT-R002.9 Implement and bind the test for Durability pool.
+- [ ] T016 [US2] CITY-COMBAT-R002.10 Implement and bind the test for Heat capacity.
+- [ ] T017 [US4] CITY-COMBAT-R004.8 Implement and bind the test for Enemy behaviour is an explicit machine.
+- [ ] T018 [US4] CITY-COMBAT-R004.1 Implement and bind the test for Detection and alert.
+- [ ] T019 [US4] CITY-COMBAT-R004.2 Implement and bind the test for Cover seeking.
+- [ ] T020 [US4] CITY-COMBAT-R004.3 Implement and bind the test for Distance accuracy.
+- [ ] T021 [US4] CITY-COMBAT-R004.4 Implement and bind the test for Reinforcement call.
+- [ ] T022 [US4] CITY-COMBAT-R004.5 Implement and bind the test for Wave respawn.
+- [ ] T023 [US4] CITY-COMBAT-R004.6 Implement and bind the test for Groups and patrols.
+- [ ] T024 [US4] CITY-COMBAT-R004.7 Implement and bind the test for Enemies are fiction labelled as play.
+- [ ] T025 [US5] CITY-COMBAT-R005.1 Implement and bind the test for Take cover.
+- [ ] T026 [US5] CITY-COMBAT-R005.2 Implement and bind the test for Peek and lean.
+- [ ] T027 [US5] CITY-COMBAT-R005.3 Implement and bind the test for A hit while peeking ends the peek.
+- [ ] T028 [US5] CITY-COMBAT-R005.4 Implement and bind the test for Auto-cover under suppression.
+- [ ] T029 [US1] CITY-COMBAT-R007.4 Implement and bind the test for Weapon view and world model.
+- [ ] T030 [US1] CITY-COMBAT-R008.2 Implement and bind the test for Reload sound.
+- [ ] T031 [US1] CITY-COMBAT-R008.3 Implement and bind the test for Dry fire click.
+- [ ] T032 [US1] CITY-COMBAT-R008.4 Implement and bind the test for Impact and kill confirmation.
+- [ ] T033 [US1] CITY-COMBAT-R009.1 Implement and bind the test for Weapon models stay within 500 triangles.
+- [ ] T034 [US1] CITY-COMBAT-R010.1 Keep the landed code and its bound test for Animate weapon idle sway.
+- [ ] T035 [US1] CITY-COMBAT-R010.2 Keep the landed code and its bound test for Play weapon draw.
+- [ ] T036 [US1] CITY-COMBAT-R010.3 Keep the landed code and its bound test for Play weapon fire.
+- [ ] T037 [US1] CITY-COMBAT-R010.4 Keep the landed code and its bound test for Play weapon reload.
+- [ ] T038 [US1] CITY-COMBAT-R010.5 Keep the landed code and its bound test for Play weapon ready.
+- [ ] T039 [US1] CITY-COMBAT-R010.6 Keep the landed code and its bound test for Play weapon holster.
+- [ ] T040 [US1] CITY-COMBAT-R010.7 Keep the landed code and its bound test for Sync fire with muzzle.
+- [ ] T041 [US1] CITY-COMBAT-R010.8 Keep the landed code and its bound test for Blend reload per weapon.
+- [ ] T042 [US1] CITY-COMBAT-R011.2 Implement and bind the test for Aim ray from the camera centre.
+- [ ] T043 [US1] CITY-COMBAT-R012.1 Implement and bind the test for Magazine capacity and ammo type.
+- [ ] T044 [US1] CITY-COMBAT-R012.2 Implement and bind the test for Track magazine and reserve.
+- [ ] T045 [US1] CITY-COMBAT-R012.3 Implement and bind the test for Ammo readout for the HUD.
+- [ ] T046 [US1] CITY-COMBAT-R013 Implement and bind the test for Weapon state is an explicit machine.
+- [ ] T047 [US1] CITY-COMBAT-R001.7 Implement and bind the test for Wiring and hot-path proof: weapon catalog.
+- [ ] T048 [US1] CITY-COMBAT-R001 Prove the rollup through its child rows: Weapon types and catalog (rollup).
+- [ ] T049 [US1] CITY-COMBAT-R010.9 Implement and bind the test for Wiring and hot-path proof: weapon animations.
+- [ ] T050 [US1] CITY-COMBAT-R010 Prove the rollup through its child rows: Weapon animation set (rollup).
+- [ ] T051 [US1] CITY-COMBAT-R011.1 Implement and bind the test for Fire gate.
+- [ ] T052 [US1] CITY-COMBAT-R007.1 Implement and bind the test for Muzzle flash.
+- [ ] T053 [US1] CITY-COMBAT-R007.2 Implement and bind the test for Shell casings.
+- [ ] T054 [US1] CITY-COMBAT-R007.3 Implement and bind the test for Hit effects.
+- [ ] T055 [US1] CITY-COMBAT-R007.5 Implement and bind the test for Wiring and hot-path proof: shot effects.
+- [ ] T056 [US1] CITY-COMBAT-R007 Prove the rollup through its child rows: Weapon visuals (rollup).
+- [ ] T057 [US1] CITY-COMBAT-R008.1 Implement and bind the test for Fire sound.
+- [ ] T058 [US1] CITY-COMBAT-R008.5 Implement and bind the test for Wiring and hot-path proof: weapon sounds.
+- [ ] T059 [US1] CITY-COMBAT-R008 Prove the rollup through its child rows: Weapon sounds (rollup).
+- [ ] T060 [US1] CITY-COMBAT-R009.2 Implement and bind the test for Effects stay within 100 particles.
+- [ ] T061 [US1] CITY-COMBAT-R009.3 Implement and bind the test for Projectiles, casings and decals are pooled.
+- [ ] T062 [US1] CITY-COMBAT-R009.4 Implement and bind the test for Wiring and hot-path proof: combat budget.
+- [ ] T063 [US1] CITY-COMBAT-R009 Prove the rollup through its child rows: Mobile optimization (rollup).
+- [ ] T064 [US1] CITY-COMBAT-R011.4 Implement and bind the test for Switch and quick-swap weapons.
+- [ ] T065 [US1] CITY-COMBAT-R012.4 Implement and bind the test for Dry fire on an empty magazine.
+- [ ] T066 [US1] CITY-COMBAT-R014.1 Implement and bind the test for Start a reload.
+- [ ] T067 [US1] CITY-COMBAT-R014.2 Implement and bind the test for Quick reload.
+- [ ] T068 [US1] CITY-COMBAT-R014.3 Implement and bind the test for Partial and tactical reload.
+- [ ] T069 [US1] CITY-COMBAT-R014.4 Implement and bind the test for Interrupt a reload.
+- [ ] T070 [US1] CITY-COMBAT-R014.5 Implement and bind the test for Reload progress readout.
+- [ ] T071 [US1] CITY-COMBAT-R014.6 Implement and bind the test for Reload with no reserve.
+- [ ] T072 [US1] CITY-COMBAT-R014.7 Implement and bind the test for Complete a reload.
+- [ ] T073 [US1] CITY-COMBAT-R014.8 Implement and bind the test for Wiring and hot-path proof: reload.
+- [ ] T074 [US1] CITY-COMBAT-R014 Prove the rollup through its child rows: Reload and magazine swap (rollup).
+- [ ] T075 [US2] CITY-COMBAT-R015.1 Implement and bind the test for Attachment types and slots per class.
+- [ ] T076 [US2] CITY-COMBAT-R015.2 Implement and bind the test for Equip and unequip.
+- [ ] T077 [US2] CITY-COMBAT-R015.3 Implement and bind the test for Compatibility check.
+- [ ] T078 [US2] CITY-COMBAT-R015.4 Implement and bind the test for Apply stat modifiers.
+- [ ] T079 [US2] CITY-COMBAT-R015.5 Implement and bind the test for Attachment info and visuals.
+- [ ] T080 [US2] CITY-COMBAT-R015.6 Implement and bind the test for Wiring and hot-path proof: attachments.
+- [ ] T081 [US2] CITY-COMBAT-R015 Prove the rollup through its child rows: Weapon attachments (rollup).
+- [ ] T082 [US1] CITY-COMBAT-R016.1 Implement and bind the test for Aim down sights.
+- [ ] T083 [US1] CITY-COMBAT-R016.2 Implement and bind the test for Scope zoom levels.
+- [ ] T084 [US1] CITY-COMBAT-R016.3 Implement and bind the test for Wiring and hot-path proof: aim.
+- [ ] T085 [US1] CITY-COMBAT-R016 Prove the rollup through its child rows: Aim down sights and scopes (rollup).
+- [ ] T086 [US2] CITY-COMBAT-R017.1 Implement and bind the test for Muzzle velocity and trajectory.
+- [ ] T087 [US2] CITY-COMBAT-R017.2 Implement and bind the test for Bullet drop.
+- [ ] T088 [US2] CITY-COMBAT-R017.3 Implement and bind the test for Damage falloff.
+- [ ] T089 [US2] CITY-COMBAT-R017.4 Implement and bind the test for Armour penetration.
+- [ ] T090 [US2] CITY-COMBAT-R017.5 Implement and bind the test for Ricochet.
+- [ ] T091 [US2] CITY-COMBAT-R017.6 Implement and bind the test for Wind drift.
+- [ ] T092 [US2] CITY-COMBAT-R017.7 Implement and bind the test for Spread cone sampling.
+- [ ] T093 [US1] CITY-COMBAT-R018.1 Implement and bind the test for Recoil kick.
+- [ ] T094 [US1] CITY-COMBAT-R018.2 Implement and bind the test for Recoil pattern.
+- [ ] T095 [US1] CITY-COMBAT-R018.3 Implement and bind the test for Recoil recovery.
+- [ ] T096 [US1] CITY-COMBAT-R018.4 Implement and bind the test for Wiring and hot-path proof: recoil.
+- [ ] T097 [US1] CITY-COMBAT-R018 Prove the rollup through its child rows: Recoil (rollup).
+- [ ] T098 [US2] CITY-COMBAT-R019.1 Implement and bind the test for Bullet type table.
+- [ ] T099 [US2] CITY-COMBAT-R019.2 Implement and bind the test for Create a bullet projectile.
+- [ ] T100 [US2] CITY-COMBAT-R019.4 Implement and bind the test for Switch bullet type.
+- [ ] T101 [US2] CITY-COMBAT-R019.5 Implement and bind the test for Render tracers.
+- [ ] T102 [US1] CITY-COMBAT-R020.1 Implement and bind the test for Durability decay.
+- [ ] T103 [US1] CITY-COMBAT-R020.2 Implement and bind the test for Durability readout and warning.
+- [ ] T104 [US1] CITY-COMBAT-R020.3 Implement and bind the test for Jam chance.
+- [ ] T105 [US1] CITY-COMBAT-R020.4 Implement and bind the test for Clear a jam.
+- [ ] T106 [US1] CITY-COMBAT-R020.5 Implement and bind the test for Heat generation and cooling.
+- [ ] T107 [US1] CITY-COMBAT-R020.6 Implement and bind the test for Overheat lockout.
+- [ ] T108 [US1] CITY-COMBAT-R020.7 Implement and bind the test for Breakage and replacement.
+- [ ] T109 [US1] CITY-COMBAT-R020.8 Implement and bind the test for Repair at a workbench.
+- [ ] T110 [US3] CITY-COMBAT-R021.1 Implement and bind the test for Apply damage to a target.
+- [ ] T111 [US3] CITY-COMBAT-R003.1 Implement and bind the test for Shields absorb damage first.
+- [ ] T112 [US3] CITY-COMBAT-R003.2 Implement and bind the test for Health falls when shields are empty.
+- [ ] T113 [US3] CITY-COMBAT-R003.3 Implement and bind the test for Health regenerates after a delay.
+- [ ] T114 [US3] CITY-COMBAT-R003.4 Implement and bind the test for Healing items restore health.
+- [ ] T115 [US3] CITY-COMBAT-R003.5 Implement and bind the test for Wiring and hot-path proof: health loop.
+- [ ] T116 [US3] CITY-COMBAT-R003 Prove the rollup through its child rows: Health, shields and healing (rollup).
+- [ ] T117 [US5] CITY-COMBAT-R005.5 Implement and bind the test for Wiring and hot-path proof: cover.
+- [ ] T118 [US5] CITY-COMBAT-R005 Prove the rollup through its child rows: Cover system (rollup).
+- [ ] T119 [US1] CITY-COMBAT-R011.3 Implement and bind the test for Hit resolution.
+- [ ] T120 [US1] CITY-COMBAT-R011.5 Implement and bind the test for Wiring and hot-path proof: fire pipeline.
+- [ ] T121 [US2] CITY-COMBAT-R002.11 Implement and bind the test for Wiring and hot-path proof: stat block.
+- [ ] T122 [US2] CITY-COMBAT-R002 Prove the rollup through its child rows: Weapon stats system (rollup).
+- [ ] T123 [US4] CITY-COMBAT-R004.9 Implement and bind the test for Wiring and hot-path proof: enemy group.
+- [ ] T124 [US4] CITY-COMBAT-R004 Prove the rollup through its child rows: Enemy AI (rollup).
+- [ ] T125 [US1] CITY-COMBAT-R011 Prove the rollup through its child rows: First-person fire pipeline (rollup).
+- [ ] T126 [US1] CITY-COMBAT-R012.5 Implement and bind the test for Wiring and hot-path proof: ammunition.
+- [ ] T127 [US1] CITY-COMBAT-R012 Prove the rollup through its child rows: Ammunition and magazines (rollup).
+- [ ] T128 [US2] CITY-COMBAT-R017.8 Implement and bind the test for Wiring and hot-path proof: ballistics.
+- [ ] T129 [US2] CITY-COMBAT-R017 Prove the rollup through its child rows: Projectile ballistics (rollup).
+- [ ] T130 [US1] CITY-COMBAT-R020.9 Implement and bind the test for Wiring and hot-path proof: reliability.
+- [ ] T131 [US1] CITY-COMBAT-R020 Prove the rollup through its child rows: Weapon reliability: durability, jams, heat and repair (rollup).
+- [ ] T132 [US3] CITY-COMBAT-R021.2 Implement and bind the test for Armour mitigation and wear.
+- [ ] T133 [US3] CITY-COMBAT-R021.3 Implement and bind the test for Hit zones.
+- [ ] T134 [US6] CITY-COMBAT-R006.2 Implement and bind the test for Headshot bonus.
+- [ ] T135 [US6] CITY-COMBAT-R006.7 Implement and bind the test for Kill experience.
+- [ ] T136 [US3] CITY-COMBAT-R021.4 Implement and bind the test for Life is an explicit machine.
+- [ ] T137 [US6] CITY-COMBAT-R006.4 Implement and bind the test for Defeat and respawn.
+- [ ] T138 [US3] CITY-COMBAT-R021.5 Implement and bind the test for Damage source and kill credit.
+- [ ] T139 [US6] CITY-COMBAT-R006.1 Implement and bind the test for Kill feed entry.
+- [ ] T140 [US6] CITY-COMBAT-R006.3 Implement and bind the test for Multi-kill bonus.
+- [ ] T141 [US6] CITY-COMBAT-R006.5 Implement and bind the test for Kills per weapon.
+- [ ] T142 [US6] CITY-COMBAT-R006.6 Implement and bind the test for Killstreak.
+- [ ] T143 [US6] CITY-COMBAT-R006.8 Implement and bind the test for Wiring and hot-path proof: scoring.
+- [ ] T144 [US6] CITY-COMBAT-R006 Prove the rollup through its child rows: Kill counter, scoring and kill feed (rollup).
+- [ ] T145 [US3] CITY-COMBAT-R021.6 Implement and bind the test for Damage types.
+- [ ] T146 [US3] CITY-COMBAT-R021.7 Implement and bind the test for Wiring and hot-path proof: damage.
+- [ ] T147 [US3] CITY-COMBAT-R021 Prove the rollup through its child rows: Damage model (rollup).
+- [ ] T148 [US7] CITY-COMBAT-R022.1 Implement and bind the test for Melee weapon types.
+- [ ] T149 [US7] CITY-COMBAT-R022.2 Implement and bind the test for Swing and hit volume.
+- [ ] T150 [US7] CITY-COMBAT-R022.3 Implement and bind the test for Melee damage.
+- [ ] T151 [US7] CITY-COMBAT-R022.4 Implement and bind the test for Combo window.
+- [ ] T152 [US7] CITY-COMBAT-R022.5 Implement and bind the test for Power attack.
+- [ ] T153 [US7] CITY-COMBAT-R022.6 Implement and bind the test for Stagger.
+- [ ] T154 [US7] CITY-COMBAT-R022.7 Implement and bind the test for Wiring and hot-path proof: melee.
+- [ ] T155 [US7] CITY-COMBAT-R022 Prove the rollup through its child rows: Melee combat (rollup).
+- [ ] T156 [US7] CITY-COMBAT-R023.1 Implement and bind the test for Grenade types.
+- [ ] T157 [US7] CITY-COMBAT-R023.2 Implement and bind the test for Fuse and detonation.
+- [ ] T158 [US7] CITY-COMBAT-R023.3 Implement and bind the test for Blast damage with falloff.
+- [ ] T159 [US7] CITY-COMBAT-R023.4 Implement and bind the test for Blast force on bodies.
+- [ ] T160 [US7] CITY-COMBAT-R023.5 Implement and bind the test for Shockwave propagation.
+- [ ] T161 [US7] CITY-COMBAT-R023.6 Implement and bind the test for Smoke grenade.
+- [ ] T162 [US10] CITY-COMBAT-R024.1 Implement and bind the test for Define a destructible.
+- [ ] T163 [US10] CITY-COMBAT-R024.2 Implement and bind the test for Damage an object.
+- [ ] T164 [US10] CITY-COMBAT-R024.3 Implement and bind the test for Break an object.
+- [ ] T165 [US10] CITY-COMBAT-R025.1 Keep the landed code and its bound test for Update particle position.
+- [ ] T166 [US10] CITY-COMBAT-R025.2 Keep the landed code and its bound test for Detect particle collisions.
+- [ ] T167 [US10] CITY-COMBAT-R025.3 Keep the landed code and its bound test for Apply particle forces.
+- [ ] T168 [US10] CITY-COMBAT-R025.4 Keep the landed code and its bound test for Manage particle lifecycle.
+- [ ] T169 [US10] CITY-COMBAT-R025.5 Implement and bind the test for Wiring and hot-path proof: particles.
+- [ ] T170 [US10] CITY-COMBAT-R025 Prove the rollup through its child rows: Particle physics (rollup).
+- [ ] T171 [US10] CITY-COMBAT-R024.4 Implement and bind the test for Generate debris.
+- [ ] T172 [US7] CITY-COMBAT-R023.8 Implement and bind the test for Wiring and hot-path proof: explosives.
+- [ ] T173 [US10] CITY-COMBAT-R024.5 Implement and bind the test for Replace with rubble.
+- [ ] T174 [US10] CITY-COMBAT-R024.6 Implement and bind the test for Wiring and hot-path proof: destruction.
+- [ ] T175 [US10] CITY-COMBAT-R024 Prove the rollup through its child rows: Destructible objects and debris (rollup).
+- [ ] T176 [US10] CITY-COMBAT-R026.1 Keep the landed code and its bound test for Place fire.
+- [ ] T177 [US10] CITY-COMBAT-R026.2 Keep the landed code and its bound test for Spread fire.
+- [ ] T178 [US10] CITY-COMBAT-R026.3 Keep the landed code and its bound test for Damage entities by fire.
+- [ ] T179 [US10] CITY-COMBAT-R026.4 Keep the landed code and its bound test for Burn objects.
+- [ ] T180 [US10] CITY-COMBAT-R026.5 Keep the landed code and its bound test for Extinguish fire.
+- [ ] T181 [US10] CITY-COMBAT-R026.6 Keep the landed code and its bound test for Render fire effect.
+- [ ] T182 [US10] CITY-COMBAT-R026.7 Implement and bind the test for Wiring and hot-path proof: fire hazards.
+- [ ] T183 [US10] CITY-COMBAT-R026 Prove the rollup through its child rows: Fire hazards (rollup).
+- [ ] T184 [US2] CITY-COMBAT-R019.3 Implement and bind the test for Apply a bullet effect.
+- [ ] T185 [US2] CITY-COMBAT-R019.6 Implement and bind the test for Wiring and hot-path proof: bullet types.
+- [ ] T186 [US2] CITY-COMBAT-R019 Prove the rollup through its child rows: Bullet types (rollup).
+- [ ] T187 [US7] CITY-COMBAT-R023.7 Implement and bind the test for Molotov.
+- [ ] T188 [US7] CITY-COMBAT-R023 Prove the rollup through its child rows: Explosives and blast damage (rollup).
+- [ ] T189 [US7] CITY-COMBAT-R027.1 Implement and bind the test for Deploy a turret.
+- [ ] T190 [US7] CITY-COMBAT-R027.2 Implement and bind the test for Aim a turret.
+- [ ] T191 [US7] CITY-COMBAT-R027.3 Implement and bind the test for Fire a turret.
+- [ ] T192 [US7] CITY-COMBAT-R027.4 Implement and bind the test for Pick up or remove a turret.
+- [ ] T193 [US7] CITY-COMBAT-R027.5 Implement and bind the test for Wiring and hot-path proof: turrets.
+- [ ] T194 [US7] CITY-COMBAT-R027 Prove the rollup through its child rows: Turrets (rollup).
+- [ ] T195 [US7] CITY-COMBAT-R028.1 Implement and bind the test for Bow types.
+- [ ] T196 [US7] CITY-COMBAT-R028.2 Implement and bind the test for Draw a bow.
+- [ ] T197 [US7] CITY-COMBAT-R028.3 Implement and bind the test for Release an arrow.
+- [ ] T198 [US7] CITY-COMBAT-R028.4 Implement and bind the test for Arrow flight.
+- [ ] T199 [US7] CITY-COMBAT-R028.5 Implement and bind the test for Arrow hit detection.
+- [ ] T200 [US7] CITY-COMBAT-R028.6 Implement and bind the test for Stick in a surface.
+- [ ] T201 [US7] CITY-COMBAT-R028.7 Implement and bind the test for Damage scales with draw.
+- [ ] T202 [US7] CITY-COMBAT-R028.8 Implement and bind the test for Wiring and hot-path proof: bows.
+- [ ] T203 [US7] CITY-COMBAT-R028 Prove the rollup through its child rows: Bows and arrows (rollup).
+- [ ] T204 [US1] CITY-COMBAT-R029 Implement and bind the test for Weapon pickup.
+- [ ] T205 [US8] CITY-COMBAT-R030.1 Implement and bind the test for Wanted level is an explicit machine.
+- [ ] T206 [US8] CITY-COMBAT-R030.2 Implement and bind the test for Crimes and witnesses.
+- [ ] T207 [US8] CITY-COMBAT-R030.3 Implement and bind the test for Wanted decay.
+- [ ] T208 [US8] CITY-COMBAT-R030.4 Implement and bind the test for Wanted stars readout.
+- [ ] T209 [US8] CITY-COMBAT-R030.5 Implement and bind the test for Officers spawn with the level.
+- [ ] T210 [US8] CITY-COMBAT-R030.6 Implement and bind the test for Civilians flee.
+- [ ] T211 [US8] CITY-COMBAT-R030.7 Implement and bind the test for Law enforcement types and dispatch.
+- [ ] T212 [US8] CITY-COMBAT-R030.8 Implement and bind the test for Coordination and pursuit formation.
+- [ ] T213 [US8] CITY-COMBAT-R030.9 Implement and bind the test for Escalated response.
+- [ ] T214 [US8] CITY-COMBAT-R030.10 Implement and bind the test for Bust and fine.
+- [ ] T215 [US8] CITY-COMBAT-R030.11 Implement and bind the test for Wiring and hot-path proof: wanted level.
+- [ ] T216 [US8] CITY-COMBAT-R030 Prove the rollup through its child rows: Wanted level and law response (rollup).
+- [ ] T217 [US9] CITY-COMBAT-R031.1 Implement and bind the test for Ship combat is an explicit machine.
+- [ ] T218 [US9] CITY-COMBAT-R031.2 Implement and bind the test for Targeting.
+- [ ] T219 [US9] CITY-COMBAT-R031.3 Implement and bind the test for Space weapons.
+- [ ] T220 [US9] CITY-COMBAT-R031.4 Implement and bind the test for Shields, armour and evasion.
+- [ ] T221 [US9] CITY-COMBAT-R031.5 Implement and bind the test for Damage to ship modules.
+- [ ] T222 [US9] CITY-COMBAT-R031.6 Implement and bind the test for Fleet commands.
+- [ ] T223 [US9] CITY-COMBAT-R031.7 Implement and bind the test for Boarding.
+- [ ] T224 [US9] CITY-COMBAT-R031.8 Implement and bind the test for Combatant budget.
+- [ ] T225 [US9] CITY-COMBAT-R031.9 Implement and bind the test for Wiring and hot-path proof: space combat.
+- [ ] T226 [US9] CITY-COMBAT-R031 Prove the rollup through its child rows: Space combat (rollup).
+- [ ] T227 [US4] CITY-COMBAT-R032 Implement and bind the test for Difficulty and accessibility controls.
+- [ ] T228 [US1] CITY-COMBAT-R033 Implement and bind the test for Combat is play, never an Arbora action.

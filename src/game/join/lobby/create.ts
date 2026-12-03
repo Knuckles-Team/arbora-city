@@ -1,10 +1,10 @@
-// spec: GAME-JOIN-LOBBY-R001
-// spec: GAME-LOBBY-CREATE-R001
-// spec: GAME-LOBBY-CREATE-R002
-// spec: GAME-LOBBY-CREATE-R003
-// spec: GAME-LOBBY-CREATE-R004
-// spec: GAME-LOBBY-CREATE-R005
-// spec: GAME-LOBBY-CREATE-R006
+// spec: CITY-ONLINE-R004.2
+// spec: CITY-ONLINE-R004.2
+// spec: CITY-ONLINE-R004.2
+// spec: CITY-ONLINE-R004.2
+// spec: CITY-ONLINE-R004.2
+// spec: CITY-ONLINE-R004.2
+// spec: CITY-ONLINE-R004.2
 
 import type { Lobby, LobbyCreateParams } from '../../types/join.js';
 import { LobbyState as LobbyStateEnum } from '../../types/join.js';

@@ -1,5 +1,5 @@
 // GAME-RENDERING-SHADOWS test — Shadow culling
-// Test for GAME-RENDERING-SHADOWS-R007
+// Test for CITY-RENDER-R006.3
 
 import { describe, it, expect } from 'vitest';
 import {
@@ -13,7 +13,7 @@ import {
   type AABB,
 } from '../../../src/game/rendering/shadows/cull.js';
 
-describe('GAME-RENDERING-SHADOWS-R007 — Shadow culling', () => {
+describe('CITY-RENDER-R006.3 — Shadow culling', () => {
   it('should cull a single shadow', () => {
     const aabb: AABB = { minX: -5, maxX: 5, minY: 0, maxY: 10, minZ: -5, maxZ: 5 };
     const frustum: Frustum = {

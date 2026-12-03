@@ -1,4 +1,4 @@
-// GAME-CRAFTING-ENGINE-R007
+// CITY-CRAFT-R004.5
 // Craft only at a crafting station.
 
 import { type CraftingStation, type RecipeId } from '../types.js';
@@ -24,7 +24,7 @@ export function getStation(stationId: string): CraftingStation | null {
 
 /**
  * Check if a recipe can be crafted at a given station.
- * Implements GAME-CRAFTING-ENGINE-R007.
+ * Implements CITY-CRAFT-R004.5.
  * @param stationId - The station to check.
  * @param recipeId - The recipe to craft.
  * @returns true if the recipe is available at this station.

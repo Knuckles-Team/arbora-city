@@ -1,11 +1,11 @@
-// GAME-MODES-DEFENSE-R002 — Define a base to defend
+// CITY-ONLINE-R007.8 — Define a base to defend
 
 import { type WorldPosition } from '../../types/mode';
 import { getBase, type DefenseBase } from './start';
 
 /**
  * Define a base to defend.
- * GAME-MODES-DEFENSE-R002
+ * CITY-ONLINE-R007.8
  */
 export function defineBase(position: WorldPosition, radius: number, maxHealth: number): DefenseBase {
   const base = getBase();

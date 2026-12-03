@@ -1,5 +1,5 @@
-// GAME-RENDERING-VIGNETTE-R002 — Vignette color
-// spec: GAME-RENDERING-VIGNETTE-R002
+// CITY-RENDER-R007.7 — Vignette color
+// spec: CITY-RENDER-R007.7
 
 /** Vignette color configuration. */
 export interface VignetteColorConfig {

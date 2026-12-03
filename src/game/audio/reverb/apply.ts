@@ -1,4 +1,4 @@
-// GAME-AUDIO-REVERB-R002 — Apply reverb to a sound source
+// CITY-AUDIO-R010 — Apply reverb to a sound source
 
 import { getAudioContext } from '../init.js';
 import { getReverbType } from './define.js';

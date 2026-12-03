@@ -1,4 +1,4 @@
-// GAME-TELEMETRY-CORE-R007 — Analytics report generation
+// CITY-PERF-R013.4 — Analytics report generation
 
 import type { TelemetryReport } from './report.js';
 import type { MemoryUsage } from './memory.js';
@@ -28,7 +28,7 @@ export interface ActionSummary {
 
 /**
  * Generates a detailed analytics report from collected data.
- * <GAME-TELEMETRY-CORE-R007>
+ * <CITY-PERF-R013.4>
  */
 export function generateReport(
   fpsSamples: number[],
@@ -69,7 +69,7 @@ export function generateReport(
 
 /**
  * Categorizes FPS samples into low/medium/high buckets.
- * <GAME-TELEMETRY-CORE-R007>
+ * <CITY-PERF-R013.4>
  */
 function computeFpsDistribution(samples: number[]): FpsDistribution {
   let low = 0, medium = 0, high = 0;
@@ -83,7 +83,7 @@ function computeFpsDistribution(samples: number[]): FpsDistribution {
 
 /**
  * Summarizes player actions by type and player.
- * <GAME-TELEMETRY-CORE-R007>
+ * <CITY-PERF-R013.4>
  */
 function computeActionSummary(actions: PlayerAction[]): ActionSummary[] {
   const map = new Map<string, { count: number; players: Set<string> }>();

@@ -1,4 +1,4 @@
-// GAME-CAMERA-R005 — Smooth camera rotation
+// CITY-AVATAR-R017 — Smooth camera rotation
 
 /** Internal smooth rotation state. */
 interface SmoothState {

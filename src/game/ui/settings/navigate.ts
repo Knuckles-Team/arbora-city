@@ -1,4 +1,4 @@
-// <GAME-UI-SETTINGS-MENU-R002>
+// <CITY-HUD-R023>
 // Navigate through settings menu options
 
 export type SettingsSection = 'video' | 'audio' | 'input';

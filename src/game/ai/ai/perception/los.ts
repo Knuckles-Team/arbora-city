@@ -1,4 +1,4 @@
-// GAME-AI-PERCEPTION-R004
+// CITY-NPC-R003.4
 // Line of sight check: check line of sight between NPC and target
 
 export interface Obstacle {

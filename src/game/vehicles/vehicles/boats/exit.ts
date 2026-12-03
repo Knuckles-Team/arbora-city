@@ -1,4 +1,4 @@
-// GAME-VEHICLES-BOATS-R003
+// CITY-AVATAR-R005
 // Exit a boat vehicle.
 
 import type { BoatState, InteractionResult, Vec3 } from '../types.js';

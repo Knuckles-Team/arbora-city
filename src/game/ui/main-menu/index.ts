@@ -1,9 +1,9 @@
-// <GAME-UI-MAIN-MENU-R001>
-// <GAME-UI-MAIN-MENU-R002>
-// <GAME-UI-MAIN-MENU-R003>
-// <GAME-UI-MAIN-MENU-R004>
-// <GAME-UI-MAIN-MENU-R005>
-// <GAME-UI-MAIN-MENU-R006>
+// <CITY-HUD-R027>
+// <CITY-HUD-R027>
+// <CITY-HUD-R027>
+// <CITY-HUD-R027>
+// <CITY-HUD-R027>
+// <CITY-HUD-R027>
 // Main menu module public API
 
 export { showMainMenu } from './show.js';

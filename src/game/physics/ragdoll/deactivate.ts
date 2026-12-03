@@ -1,4 +1,4 @@
-// GAME-PHYSICS-RAGDOLL-R005 — Deactivate ragdoll physics
+// CITY-AVATAR-R024 — Deactivate ragdoll physics
 
 import type { PhysicsBody } from '../../types/physics.js';
 

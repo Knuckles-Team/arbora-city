@@ -1,11 +1,11 @@
 // GAME-PHYSICS-SPRING test — Spring stiffness
-// Test for GAME-PHYSICS-SPRING-R002
+// Test for CITY-AVATAR-R025
 
 import { describe, it, expect } from 'vitest';
 import { createSpring } from '../../../src/game/physics/spring/create.js';
 import { setSpringStiffness, setSpringStiffnessRange, getEffectiveStiffness, softenSpring } from '../../../src/game/physics/spring/stiffness.js';
 
-describe('GAME-PHYSICS-SPRING-R002 — Spring stiffness', () => {
+describe('CITY-AVATAR-R025 — Spring stiffness', () => {
   it('should set spring stiffness', () => {
     const spring = createSpring({ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 });
     const updated = setSpringStiffness(spring, 200);

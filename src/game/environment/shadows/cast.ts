@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-SHADOWS-R001 — Shadow casting
+// CITY-RENDER-R006.2 — Shadow casting
 
 import { type ShadowConfig } from '../types';
 

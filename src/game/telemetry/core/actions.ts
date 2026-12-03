@@ -1,4 +1,4 @@
-// GAME-TELEMETRY-CORE-R006 — Player action collection
+// CITY-PERF-R013.3 — Player action collection
 
 export type ActionType =
   | 'move'
@@ -25,7 +25,7 @@ export interface PlayerAction {
 
 /**
  * Collects a player action event and adds it to the buffer.
- * <GAME-TELEMETRY-CORE-R006>
+ * <CITY-PERF-R013.3>
  */
 export function collectAction(
   playerId: string,
@@ -42,7 +42,7 @@ export function collectAction(
 
 /**
  * Buffered action collector with a configurable window size.
- * <GAME-TELEMETRY-CORE-R006>
+ * <CITY-PERF-R013.3>
  */
 export class ActionCollector {
   private actions: PlayerAction[] = [];
@@ -54,7 +54,7 @@ export class ActionCollector {
 
   /**
    * Records a player action.
-   * <GAME-TELEMETRY-CORE-R006>
+   * <CITY-PERF-R013.3>
    */
   record(
     playerId: string,
@@ -71,7 +71,7 @@ export class ActionCollector {
 
   /**
    * Returns all buffered actions.
-   * <GAME-TELEMETRY-CORE-R006>
+   * <CITY-PERF-R013.3>
    */
   getAll(): PlayerAction[] {
     return [...this.actions];
@@ -79,7 +79,7 @@ export class ActionCollector {
 
   /**
    * Returns actions for a specific player.
-   * <GAME-TELEMETRY-CORE-R006>
+   * <CITY-PERF-R013.3>
    */
   getByPlayer(playerId: string): PlayerAction[] {
     return this.actions.filter((a) => a.playerId === playerId);
@@ -87,7 +87,7 @@ export class ActionCollector {
 
   /**
    * Returns actions of a specific type.
-   * <GAME-TELEMETRY-CORE-R006>
+   * <CITY-PERF-R013.3>
    */
   getByType(type: ActionType): PlayerAction[] {
     return this.actions.filter((a) => a.type === type);
@@ -95,7 +95,7 @@ export class ActionCollector {
 
   /**
    * Clears all buffered actions.
-   * <GAME-TELEMETRY-CORE-R006>
+   * <CITY-PERF-R013.3>
    */
   clear(): void {
     this.actions = [];

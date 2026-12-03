@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-FOG-R002 — Fog density setting
+// CITY-RENDER-R005.3 — Fog density setting
 
 import { getFogTypeController } from './type';
 

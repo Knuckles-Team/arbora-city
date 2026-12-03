@@ -1,5 +1,5 @@
-// GAME-ITEMS-COOLDOWN-R003 — Interrupt cooldown on damage
-// spec: GAME-ITEMS-COOLDOWN-R003
+// CITY-CRAFT-R005.4 — Interrupt cooldown on damage
+// spec: CITY-CRAFT-R005.4
 
 import { type ItemCooldown } from '../types.js';
 

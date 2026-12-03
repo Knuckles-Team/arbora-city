@@ -1,4 +1,4 @@
-// <GAME-UI-LOADING-R003>
+// <CITY-HUD-R029>
 // Show loading tip on the screen
 
 import { createText } from '../dom.js';

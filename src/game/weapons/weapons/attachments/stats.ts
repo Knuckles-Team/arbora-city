@@ -1,4 +1,4 @@
-// GAME-WEAPONS-ATTACHMENTS-R005
+// CITY-COMBAT-R015.4
 
 import type { WeaponDef, AttachmentModifier } from '../types.js';
 import { getActiveAttachments } from './equip.js';

@@ -1,8 +1,8 @@
-// GAME-NPC-FLEE-R003
+// CITY-NPC-R004.10
 
 /**
  * Select a safe destination for the fleeing NPC.
- * GAME-NPC-FLEE-R003
+ * CITY-NPC-R004.10
  */
 
 import type { TilePos } from '../base-types.js';
@@ -18,7 +18,7 @@ const obstaclePositions: TilePos[] = [];
 
 /**
  * Select a safe destination for the fleeing NPC.
- * GAME-NPC-FLEE-R003
+ * CITY-NPC-R004.10
  */
 export function selectSafeDestination(
   npcPos: TilePos,
@@ -49,7 +49,7 @@ export function selectSafeDestination(
 
 /**
  * Add obstacles to the world.
- * GAME-NPC-FLEE-R003
+ * CITY-NPC-R004.10
  */
 export function addObstacle(pos: TilePos): void {
   obstaclePositions.push({ ...pos });

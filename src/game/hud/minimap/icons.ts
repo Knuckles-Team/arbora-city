@@ -1,5 +1,5 @@
 // Draw entity icons on the minimap based on entity type
-// GAME-HUD-MINIMAP-R006
+// CITY-HUD-R015.1
 
 import { type MinimapEntity, type EntityType, type Color } from '../types';
 

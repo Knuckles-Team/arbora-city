@@ -1,4 +1,4 @@
-// GAME-DEPLOY-METRICS-R001 — CPU usage monitoring
+// CITY-ONLINE-R001.5 — CPU usage monitoring
 
 export interface CpuData {
   usagePercent: number;

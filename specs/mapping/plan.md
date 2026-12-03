@@ -27,7 +27,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-V Budgets are gates: pass. Each budget names its test.
 - R-VI Every lifecycle is an explicit machine: pass. Each lifecycle row names its machine, edges and edge test.
 - R-VII Original identity: pass. Every asset comes from a kit script in this repository.
-- R-VIII No combat: pass. Emergency forms show remediation and alerts; none harms an entity.
+- R-VIII Combat is play, never signal: pass. Emergency forms show remediation and alerts; none harms an entity.
 - R-IX The city never decides; Arbora authorizes: pass. Forms show facts; actions go through `CITY-CONTROL`.
 - R-X Demo is never a fallback: pass. A missing fact shows its gap, not demo data.
 - R-XI The simulation is deterministic: pass. Effects enter the simulation as logged events.

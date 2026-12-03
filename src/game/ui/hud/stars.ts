@@ -1,4 +1,4 @@
-// <GAME-UI-R002>
+// <CITY-HUD-R018>
 // Wanted star HUD — renders filled and empty star icons
 
 import { createText, createElement } from '../dom.js';

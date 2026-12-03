@@ -446,3 +446,51 @@ For R048.5, exercise a seeded vessel journey between connected berths across mul
 - `CITY-WORLD-R081.2`: proof (unit) — `tests/engine/utilities.test.ts::water_speed_follows_call_rate`.
 - `CITY-WORLD-R076.1`: proof (unit) — `tests/engine/economy.test.ts::work_sites_cap_cranes_and_book_once`.
 - `CITY-WORLD-R117`: proof (unit) — `tests/engine/scenery.test.ts::parks_and_streetlights_never_follow_data`.
+
+## Play systems folded from the game backlog
+
+- `CITY-WORLD-R118`: proof (unit) — `tests/game/simulation/terrain.test.ts::GAME-SIMULATION-R002 — Terrain generation should generate elevation values between 0 and 10`: every value lies in 0 to 10. `tests/game/simulation/terrain.test.ts::GAME-SIMULATION-R002 — Terrain generation should generate different values for different positions`: two positions give different heights. `tests/game/simulation/terrain.test.ts::GAME-SIMULATION-R002 — Terrain generation should be deterministic for the same seed`: two runs at one seed give equal fields.
+- `CITY-WORLD-R119`: proof (browser) — `e2e/city-services.browser.ts::blackout_flood_and_construction_react`: the rollup holds when every child row holds.
+- `CITY-WORLD-R119.1`: proof (unit) — `tests/game/city/power.test.ts::Power generation should generate power`: a generated source adds its output to the grid total.
+- `CITY-WORLD-R119.2`: proof (unit) — `tests/game/city/power.test.ts::Power distribution should distribute power to blocks` (planned): with 60 MW supply and 100 MW demand the 40 MW of lowest-priority parcels are unpowered. `tests/game/city/power.test.ts::Darken areas should darken a specific block` (planned): a darkened parcel reports the dark light level.
+- `CITY-WORLD-R119.3`: proof (unit) — `tests/game/city/power.test.ts::Power blackout should trigger a blackout`: an overloaded grid returns a blackout event and moves to `Blackout`.
+- `CITY-WORLD-R119.4`: proof (unit) — `tests/game/city/power.test.ts::Power restoration should restore power after blackout`: after a blackout the grid state returns to `Normal`.
+- `CITY-WORLD-R119.5`: proof (unit) — `tests/game/city/power.test.ts::Blackout cause should record blackout cause` (planned): a storm blackout stores cause `Storm` and the list of darkened parcels.
+- `CITY-WORLD-R119.6`: proof (unit) — `tests/game/city/streetlights.test.ts::Street light placement should place lights with default LED type`: a placed light defaults to type `LED` and can be toggled and dimmed.
+- `CITY-WORLD-R119.7`: proof (unit) — `tests/game/city/streetlights.test.ts::Power outage should turn off lights during outage`: lights are off during an outage.
+- `CITY-WORLD-R119.8`: proof (unit) — `tests/game/city/water.test.ts::River generation should generate a river`: a river has segments from its source. `tests/game/city/water.test.ts::Lake placement should place a lake`: a lake has its radius and depth.
+- `CITY-WORLD-R119.9`: proof (unit) — `tests/game/city/water.test.ts::Water flow should simulate water flow`: flow advances along the segments.
+- `CITY-WORLD-R119.10`: proof (unit) — `tests/game/city/water.test.ts::Boat navigation should allow boat navigation`: a boat is created for a water target.
+- `CITY-WORLD-R119.11`: proof (unit) — `tests/game/city/water.test.ts::Water surface should detect water on a lake`: a point inside a lake reports water.
+- `CITY-WORLD-R119.12`: proof (unit) — `tests/game/city/drainage.test.ts::Storm drain placement should place a storm drain`: a placed drain holds its capacity and rate.
+- `CITY-WORLD-R119.13`: proof (unit) — `tests/game/city/drainage.test.ts::Drainage simulation should drain water from full drains`: a full drain loses water on each tick.
+- `CITY-WORLD-R119.14`: proof (unit) — `tests/game/city/drainage.test.ts::Flooding detection should detect flooding from full drains`: full drains produce a flood area.
+- `CITY-WORLD-R119.15`: proof (unit) — `tests/game/city/drainage.test.ts::Storm drain placement should not exceed max drains (200)` (planned): the 201st drain is refused and a blocked drain removes no water.
+- `CITY-WORLD-R119.16`: proof (unit) — `tests/game/city/parks.test.ts::Park placement should place a park`: a placed park keeps its name and area.
+- `CITY-WORLD-R119.17`: proof (unit) — `tests/game/city/parks.test.ts::Park objects should add a bench to a park`: a bench is added to a park.
+- `CITY-WORLD-R119.18`: proof (unit) — `tests/game/city/parks.test.ts::Park activities should start an activity` (planned): an activity starts at a free spot and ends at its duration.
+- `CITY-WORLD-R119.19`: proof (unit) — `tests/game/city/parks.test.ts::Park NPCs should spawn an NPC in a park` (planned): a visitor spawns in a park with a role.
+- `CITY-WORLD-R119.20`: proof (unit) — `tests/game/city/construction.test.ts::Construction zone placement should place a construction zone`: a zone is placed. `tests/game/city/construction.test.ts::Construction zone placement should place vehicles with the zone`: vehicles are placed with the zone.
+- `CITY-WORLD-R119.21`: proof (unit) — `tests/game/city/construction.test.ts::Construction progress should progress a zone over time`: a zone progresses over time.
+- `CITY-WORLD-R119.22`: proof (unit) — `tests/game/city/construction.test.ts::Road closure should close a road near the zone` (planned): an active zone closes its edge and `isRoadClosed` answers true.
+- `CITY-WORLD-R119.23`: proof (unit) — `tests/game/city/construction.test.ts::Construction progress should complete at 100% progress` (planned): at 100% progress the zone completes and its edge reopens.
+- `CITY-WORLD-R119.24`: proof (unit) — `tests/engine/core/cityServices.test.ts::services_tick_in_order_by_edge_and_parcel` (planned): one `step` ticks the six managers in order; no manager takes a tile index; a saved and reloaded state ticks the same.
+- `CITY-WORLD-R119.25`: proof (browser) — `e2e/city-services.browser.ts::blackout_flood_and_construction_react` (planned): lights go dark in a blackout and return on restore; a closed edge shows barriers; a flood appears and clears.
+- `CITY-WORLD-R120`: proof (browser) — `e2e/economy.browser.ts::player_trades_borrows_and_bids`: the rollup holds when every child row holds.
+- `CITY-WORLD-R120.1`: proof (unit) — `tests/engine/economy/wallet.test.ts::wallet_starts_at_500_and_never_negative` (planned): a new wallet holds 500; a spend of 501 is refused and leaves 500.
+- `CITY-WORLD-R120.2`: proof (unit) — `tests/engine/economy/ledger.test.ts::transfer_is_atomic_and_logged` (planned): a transfer of 100 moves 100 and logs one entry; a failed transfer changes nothing and logs nothing.
+- `CITY-WORLD-R120.3`: proof (unit) — `tests/engine/economy/bank.test.ts::deposit_withdraw_and_display` (planned): a deposit of 200 leaves 300 in the wallet and 200 in the account; a withdrawal of 300 is refused.
+- `CITY-WORLD-R120.4`: proof (unit) — `tests/engine/economy/loans.test.ts::apply_and_approve_with_reason` (planned): a loan above the limit is refused with its reason; a valid loan raises the wallet and the liabilities.
+- `CITY-WORLD-R120.5`: proof (unit) — `tests/engine/economy/loans.test.ts::interest_compounds_and_repay_clears` (planned): 1000 at 2% a day owes 1020.1 after 2 days; full repayment clears the liability.
+- `CITY-WORLD-R120.6`: proof (unit) — `tests/engine/economy/shops.test.ts::types_placement_and_prompt` (planned): a shop is refused on a residential parcel; the prompt shows within 2 m of the counter.
+- `CITY-WORLD-R120.7`: proof (unit) — `tests/engine/economy/shops.test.ts::buy_sell_restock_and_price_band` (planned): a sale pays 60% of the price; a price of 250% is refused; restock refills stock to the type level.
+- `CITY-WORLD-R120.8`: proof (unit) — `tests/engine/economy/auctions.test.ts::bids_hold_funds_and_timer_ends` (planned): a bid below +5% is refused; the outbid bidder gets the hold back; the auction ends at zero.
+- `CITY-WORLD-R120.9`: proof (unit) — `tests/engine/economy/auctions.test.ts::settle_once_with_fee` (planned): the winner holds the item, the seller is paid 95%, and a second settle call changes nothing.
+- `CITY-WORLD-R120.10`: proof (unit) — `tests/engine/economy/blackmarket.test.ts::hidden_until_discovered` (planned): an undiscovered shop is absent from map and search; after discovery it shows.
+- `CITY-WORLD-R120.11`: proof (unit) — `tests/engine/economy/blackmarket.test.ts::markup_and_wanted_level` (planned): a restricted item costs at least 150% of the market price and each trade adds 1 wanted point.
+- `CITY-WORLD-R120.12`: proof (unit) — `tests/engine/economy/prices.test.ts::history_trend_event_and_board` (planned): price change per day stays within 3%; an event of 2 doubles the price and ends on time; the board shows an arrow.
+- `CITY-WORLD-R120.13`: proof (unit) — `tests/engine/economy/rewards.test.ts::weighted_roll_is_deterministic` (planned): 10000 rolls at weights 1 and 3 give 25% and 75% within 2%; one seed gives one result.
+- `CITY-WORLD-R120.14`: proof (unit) — `tests/engine/economy/rewards.test.ts::grant_claim_once_and_daily_bonus` (planned): a second claim of one reward is refused; the daily bonus applies once per game day.
+- `CITY-WORLD-R120.15`: proof (unit) — `tests/engine/economy/wealth.test.ts::net_worth_parts` (planned): 500 wallet, 200 bank, 300 assets and 100 loan give 900.
+- `CITY-WORLD-R120.16`: proof (unit) — `tests/engine/economy/step.test.ts::one_day_runs_every_system_and_saves` (planned): one game day accrues interest, ends one auction, moves prices and restocks; a reload gives equal state.
+- `CITY-WORLD-R120.17`: proof (browser) — `e2e/economy.browser.ts::player_trades_borrows_and_bids` (planned): the ledger balances after each action and the wealth panel equals wallet plus bank plus assets minus loans.

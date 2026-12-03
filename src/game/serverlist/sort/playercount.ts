@@ -1,4 +1,4 @@
-// GAME-SERVERLIST-SORT-R001 — Sort by player count
+// CITY-ONLINE-R004.3 — Sort by player count
 
 /** Sorts servers by player count */
 export class PlayerCountSort {

@@ -1,4 +1,4 @@
-// GAME-AI-DECISION-R002
+// CITY-NPC-R001.3
 // Decision making: Evaluate options and pick best action
 
 import type { DecisionContext, DecisionOption, DecisionResult, DecisionPriority } from './types.js';

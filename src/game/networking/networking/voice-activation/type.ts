@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-VOICE-ACT-R001>
+// <CITY-ONLINE-R005.1>
 export type ActivationType = 'push-to-talk' | 'voice-activated' | 'always-on';
 
 /** Sets the voice activation type. */

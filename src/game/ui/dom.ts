@@ -1,8 +1,8 @@
-// spec: GAME-UI-R001
-// spec: GAME-UI-R002
-// spec: GAME-UI-R003
-// spec: GAME-UI-R004
-// spec: GAME-UI-R005
+// spec: CITY-HUD-R027
+// spec: CITY-HUD-R018
+// spec: CITY-HUD-R015.1
+// spec: CITY-HUD-R017
+// spec: CITY-HUD-R025
 // Shared DOM helpers for all UI components
 
 /**

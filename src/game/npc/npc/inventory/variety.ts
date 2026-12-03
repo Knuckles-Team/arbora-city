@@ -1,8 +1,8 @@
-// GAME-NPC-INVENTORY-R005
+// CITY-NPC-R017.9
 
 /**
  * Item variety for NPCs.
- * GAME-NPC-INVENTORY-R005
+ * CITY-NPC-R017.9
  */
 
 import type { NpcId, NpcInventoryItem } from '../base-types.js';
@@ -46,7 +46,7 @@ const itemPools: ItemPool[] = [
 
 /**
  * Assign varied items to an NPC.
- * GAME-NPC-INVENTORY-R005
+ * CITY-NPC-R017.9
  */
 export function assignVariedItems(
   npcId: NpcId,
@@ -73,7 +73,7 @@ export function assignVariedItems(
 
 /**
  * Add a custom item pool.
- * GAME-NPC-INVENTORY-R005
+ * CITY-NPC-R017.9
  */
 export function addItemPool(pool: ItemPool): void {
   itemPools.push(pool);
@@ -81,7 +81,7 @@ export function addItemPool(pool: ItemPool): void {
 
 /**
  * Assign items by category.
- * GAME-NPC-INVENTORY-R005
+ * CITY-NPC-R017.9
  */
 export function assignItemsByCategory(
   npcId: NpcId,

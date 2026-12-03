@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ConstructionManager, ConstructionState } from '../../../src/game/city/city/construction/construction.js';
 
-describe('GAME-CITY-CONSTRUCTION-R001 — Construction zone placement', () => {
+describe('CITY-WORLD-R119.20 — Construction zone placement', () => {
   it('should place a construction zone', () => {
     const manager = new ConstructionManager();
     const zone = manager.placeZone(50, 50, 100);
@@ -26,7 +26,7 @@ describe('GAME-CITY-CONSTRUCTION-R001 — Construction zone placement', () => {
   });
 });
 
-describe('GAME-CITY-CONSTRUCTION-R002 — Construction vehicles', () => {
+describe('CITY-WORLD-R119.20 — Construction vehicles', () => {
   it('should have correct vehicle types', () => {
     const manager = new ConstructionManager();
     const zone = manager.placeZone(50, 50, 100);
@@ -36,7 +36,7 @@ describe('GAME-CITY-CONSTRUCTION-R002 — Construction vehicles', () => {
   });
 });
 
-describe('GAME-CITY-CONSTRUCTION-R003 — Road closure', () => {
+describe('CITY-WORLD-R119.22 — Road closure', () => {
   it('should close a road near the zone', () => {
     const manager = new ConstructionManager();
     manager.placeZone(50, 50, 100);
@@ -51,7 +51,7 @@ describe('GAME-CITY-CONSTRUCTION-R003 — Road closure', () => {
   });
 });
 
-describe('GAME-CITY-CONSTRUCTION-R004 — Construction progress', () => {
+describe('CITY-WORLD-R119.21 — Construction progress', () => {
   it('should progress a zone over time', () => {
     const manager = new ConstructionManager();
     manager.placeZone(50, 50, 10);
@@ -69,7 +69,7 @@ describe('GAME-CITY-CONSTRUCTION-R004 — Construction progress', () => {
   });
 });
 
-describe('GAME-CITY-CONSTRUCTION-R005 — Construction completion', () => {
+describe('CITY-WORLD-R119.23 — Construction completion', () => {
   it('should complete construction and deactivate vehicles', () => {
     const manager = new ConstructionManager();
     manager.placeZone(50, 50, 5);

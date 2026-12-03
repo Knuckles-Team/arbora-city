@@ -4,7 +4,7 @@ import {
   FireState,
 } from '../../../src/game/hazards/fire/fire';
 
-describe('GAME-HAZARDS-FIRE-R001 — Fire placement', () => {
+describe('CITY-COMBAT-R026.1 — Fire placement', () => {
   it('should place a fire', () => {
     const manager = new FireManager();
     const fire = manager.placeFire(50, 50, 50);
@@ -22,7 +22,7 @@ describe('GAME-HAZARDS-FIRE-R001 — Fire placement', () => {
   });
 });
 
-describe('GAME-HAZARDS-FIRE-R002 — Fire spread', () => {
+describe('CITY-COMBAT-R026.2 — Fire spread', () => {
   it('should spread fire', () => {
     const manager = new FireManager();
     manager.placeFire(50, 50, 80);
@@ -37,7 +37,7 @@ describe('GAME-HAZARDS-FIRE-R002 — Fire spread', () => {
   });
 });
 
-describe('GAME-HAZARDS-FIRE-R003 — Fire damage', () => {
+describe('CITY-COMBAT-R026.3 — Fire damage', () => {
   it('should damage entities near fire', () => {
     const manager = new FireManager();
     manager.placeFire(50, 50, 80);
@@ -62,7 +62,7 @@ describe('GAME-HAZARDS-FIRE-R003 — Fire damage', () => {
   });
 });
 
-describe('GAME-HAZARDS-FIRE-R004 — Burn objects', () => {
+describe('CITY-COMBAT-R026.4 — Burn objects', () => {
   it('should burn objects', () => {
     const manager = new FireManager();
     const fire = manager.placeFire(50, 50, 50);
@@ -71,7 +71,7 @@ describe('GAME-HAZARDS-FIRE-R004 — Burn objects', () => {
   });
 });
 
-describe('GAME-HAZARDS-FIRE-R005 — Extinguish fire', () => {
+describe('CITY-COMBAT-R026.5 — Extinguish fire', () => {
   it('should extinguish a fire', () => {
     const manager = new FireManager();
     const fire = manager.placeFire(50, 50, 50);
@@ -81,7 +81,7 @@ describe('GAME-HAZARDS-FIRE-R005 — Extinguish fire', () => {
   });
 });
 
-describe('GAME-HAZARDS-FIRE-R006 — Fire rendering', () => {
+describe('CITY-COMBAT-R026.6 — Fire rendering', () => {
   it('should provide render data', () => {
     const manager = new FireManager();
     manager.placeFire(50, 50, 80);

@@ -1,10 +1,10 @@
 // GAME-RENDERING-LOD test — LOD definition
-// Test for GAME-RENDERING-LOD-R001
+// Test for CITY-RENDER-R008.1
 
 import { describe, it, expect } from 'vitest';
 import { defineStandardLOD, defineLODLevels, getLODDefinition, getLODLevel, getAllLODDefinitions, type LODLevel } from '../../../src/game/rendering/lod/define.js';
 
-describe('GAME-RENDERING-LOD-R001 — LOD definition', () => {
+describe('CITY-RENDER-R008.1 — LOD definition', () => {
   it('should define a standard LOD set', () => {
     defineStandardLOD('test_lod_0', 3);
     const def = getLODDefinition('test_lod_0');

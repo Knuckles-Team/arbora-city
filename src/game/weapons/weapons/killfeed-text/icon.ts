@@ -1,4 +1,4 @@
-// GAME-WEAPONS-KILLFEED-TEXT-R002
+// CITY-COMBAT-R006.1
 
 /**
  * Gets the killfeed icon for a kill type.

@@ -1,5 +1,4 @@
 // GAME-ECONOMY-AUCTIONS — Auction system module
-// spec: GAME-ECONOMY-AUCTIONS
 
 export {
   type AuctionStatus,

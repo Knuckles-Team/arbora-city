@@ -1,5 +1,5 @@
-// GAME-ITEMS-FLASHLIGHT-R002 — Add a point light for the flashlight
-// spec: GAME-ITEMS-FLASHLIGHT-R002
+// CITY-CRAFT-R005.9 — Add a point light for the flashlight
+// spec: CITY-CRAFT-R005.9
 
 import { type FlashlightState } from '../types.js';
 

@@ -1,4 +1,4 @@
-// <GAME-ANTICHEAT-BEHAVIOR-R004>
+// <CITY-ONLINE-R006.3>
 // Behavior review — presents behavior flags for admin review.
 
 import type {

@@ -1,4 +1,4 @@
-// GAME-MODES-BATTLE-ROYALE-R005 — Spawn loot items across the map
+// CITY-ONLINE-R007.7 — Spawn loot items across the map
 
 import { type WorldPosition } from '../../types/mode';
 import type { BRLootItem } from './start';
@@ -14,7 +14,7 @@ const lootDrops: Map<string, LootDropState> = new Map();
 
 /**
  * Spawn loot items across the map.
- * GAME-MODES-BATTLE-ROYALE-R005
+ * CITY-ONLINE-R007.7
  */
 export function spawnLoot(count: number): BRLootItem[] {
   const items: BRLootItem[] = [];

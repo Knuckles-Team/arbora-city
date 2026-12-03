@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-TIMER-R001 — Match timer start
+// CITY-ONLINE-R007.1 — Match timer start
 
 export interface MatchTimer {
   running: boolean;
@@ -11,7 +11,7 @@ let timer: MatchTimer = { running: false, startTime: 0, elapsed: 0, totalDuratio
 
 /**
  * Start match timer.
- * GAME-GAMEMODE-TIMER-R001
+ * CITY-ONLINE-R007.1
  */
 export function startTimer(durationMs: number): void {
   timer = {

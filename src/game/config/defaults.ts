@@ -1,4 +1,4 @@
-// GAME-PLATFORM-R004.1 — Default config values used when config file is missing or malformed
+// CITY-RUNTIME-R006 — Default config values used when config file is missing or malformed
 
 /** Default configuration values. */
 export const DEFAULT_CONFIG = {

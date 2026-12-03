@@ -1,5 +1,5 @@
 // Spawn NPCs inside buildings
-// GAME-BUILDINGS-INTERIORS-R007
+// CITY-INTERIORS-R009.8
 
 import { type Room } from '../types';
 

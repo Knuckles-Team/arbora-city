@@ -1,5 +1,5 @@
-// GAME-ITEMS-MAPS-R006 — Close the map view
-// spec: GAME-ITEMS-MAPS-R006
+// CITY-CRAFT-R005.11 — Close the map view
+// spec: CITY-CRAFT-R005.11
 
 import { type MapViewState, isMapOpen } from './open.js';
 import { clearMarkerRegistry } from './marker.js';

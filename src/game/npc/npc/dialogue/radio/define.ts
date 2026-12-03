@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-RADIO-R001
+// CITY-NPC-R009.4
 
 /**
  * Define a radio type with frequency and range.
- * GAME-NPC-DIALOGUE-RADIO-R001
+ * CITY-NPC-R009.4
  */
 
 export interface RadioType {
@@ -20,7 +20,7 @@ let radioIdCounter = 0;
 
 /**
  * Define a radio type with frequency and range.
- * GAME-NPC-DIALOGUE-RADIO-R001
+ * CITY-NPC-R009.4
  */
 export function defineRadioType(
   name: string,

@@ -1,4 +1,4 @@
-// GAME-SETTINGS-AUDIO-R001..R008 — Public API for audio settings module
+// CITY-AUDIO-R001.1..R008 — Public API for audio settings module
 
 export { setMasterVolume, getMasterVolume, onMasterVolumeChange } from './master.js';
 export { setMusicVolume, getMusicVolume, onMusicVolumeChange } from './music.js';

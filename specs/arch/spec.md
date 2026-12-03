@@ -4,6 +4,80 @@ The campaign tells one story across atlas inspection, city management, driving, 
 
 The [game vision](../VISION.md) defines the experience, and the [release profiles](../../docs/vision-reconciliation.md#release-gates) define measurable performance. CITY-MULTISCALE owns transitions, CITY-COSMOS owns the astronomical catalog, CITY-PLANET owns terrain and CITY-RUNTIME owns the clock and persistence.
 
+
+## Delivery mapping
+
+Component: Arbora City spatial architecture
+Depends-on: CITY-RUNTIME-R001.1, CITY-RUNTIME-R003.1
+
+## User Scenarios & Testing
+
+### User Story 1 - The world stays continuous from globe to doorstep (Priority: P1)
+
+A player zooms from a fully framed planet to the same city hall entrance, and lands from orbit and walks in, with no jump in identity or position.
+
+**Acceptance Scenarios**:
+
+1. **Given** a founded site, **When** the player zooms from city hall to the whole globe and back, **Then** the same entrance is in frame with the same ids.
+2. **Given** a saved position in orbit, **When** the player lands and restarts from the save, **Then** body, site, building and avatar ids match at every step.
+
+### User Story 2 - Work stays bounded as the world grows (Priority: P1)
+
+A player on a phone and a host on a small server keep a steady frame and tick while streaming and remote settlements run.
+
+**Acceptance Scenarios**:
+
+1. **Given** 100 queued tile requests, **When** the camera jumps, **Then** 64 stay queued, 2 run and expired work is discarded.
+2. **Given** one colony demoted to a summary, **When** a day runs, **Then** ledger totals equal the active run.
+
+### User Story 3 - A moving interior stays one place (Priority: P2)
+
+A player walks a turning ship, sits, stands and exits at a berth with one owner of the character at all times.
+
+**Acceptance Scenarios**:
+
+1. **Given** a ship turning at 0.2 rad/s, **When** the player exits at a berth, **Then** the inherited velocity matches the berth within 1%.
+
+### Edge Cases
+
+- A missing collision tile leaves the actor in `Degraded` with the last valid frame.
+- A newer travel request supersedes a queued older one by request id.
+- A graphics context loss rebuilds from the authoritative frame.
+- A dismount without clearance data is refused and the player stays seated.
+
+## Requirements
+
+- **FR-001**: Identifiers, random streams and serialised records follow the state contracts. Rows: `CITY-ARCH-R001`.
+- **FR-002**: Large positions are addresses and frame offsets, never float32 vertex data. Rows: `CITY-ARCH-R002`.
+- **FR-003**: Local frames rebase at tick boundaries and attach to moving vessels. Rows: `CITY-ARCH-R003`.
+- **FR-004**: Travel hands one actor between frames through one machine. Rows: `CITY-ARCH-R004`.
+- **FR-005**: Streaming work is prioritised, bounded and discardable. Rows: `CITY-ARCH-R005`.
+- **FR-006**: Simulation runs at fixed rates and demotes remote areas to summaries. Rows: `CITY-ARCH-R006`, `CITY-ARCH-R007`.
+- **FR-007**: Six acceptance scenarios prove the continuous path, frames under stress and scale. Rows: `CITY-ARCH-R008`, `CITY-ARCH-R009`, `CITY-ARCH-R010`.
+
+## Success Criteria
+
+- **SC-001**: Forward and inverse frame transforms agree within 1 mm at the antimeridian. Rows: `CITY-ARCH-R002`.
+- **SC-002**: A rebase changes no id and moves no world position by more than 1 mm. Rows: `CITY-ARCH-R003`.
+- **SC-003**: The handoff switches actor ownership exactly once. Rows: `CITY-ARCH-R004`.
+- **SC-004**: One day with a colony active and demoted gives equal ledger totals. Rows: `CITY-ARCH-R006`, `CITY-ARCH-R010`.
+
+## Assumptions
+
+- The local frame rebases at 2000 m; a measurement on the target phones replaces it.
+- The fixed rates (60 Hz physics, 20 Hz tick, 10 Hz city update) are tuning defaults.
+- The server workload is 4 human and 4 AI players on a 4 GiB machine (`CITY-ONLINE-R001.1`).
+
+## Why a new spec
+
+The search `git grep -n "frame\|rebase\|handoff\|stream" -- specs` found `CITY-MULTISCALE` (transitions), `CITY-PERF-R012` (streaming of one island) and `CITY-RUNTIME` (the tick). None owned the state contracts, frame rebasing, the handoff machine or the demotion of remote settlements. This spec owns them; the file also holds the architecture notes that follow.
+
+## Scope and interfaces
+
+Owned: state contracts, id and stream rules, frames and rebasing, attachment, the handoff machine, streaming priority, fixed rates, settlement demotion and the six acceptance scenarios. Not owned: transitions and flight (`CITY-MULTISCALE`), the catalog (`CITY-COSMOS`), terrain (`CITY-PLANET`), the clock and saves (`CITY-RUNTIME`).
+
+## Architecture notes
+
 ## State contracts
 
 | Record | Principal fields | Authority |

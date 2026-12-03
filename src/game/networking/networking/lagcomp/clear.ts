@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-LAG-COMP-R005>
+// <CITY-ONLINE-R003.3>
 import type { StateHistory } from './history.js';
 
 /** Clears old state from a history. */

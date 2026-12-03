@@ -1,4 +1,3 @@
-// GAME-DEPLOY-TEMPLATES-R004 — Deploy from template
 
 import type { ServerTemplate } from './define.js';
 

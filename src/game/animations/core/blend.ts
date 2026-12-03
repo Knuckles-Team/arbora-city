@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CORE-R003 — Blend between animations
+// CITY-AVATAR-R014.2 — Blend between animations
 
 import { setAnimationState, AnimationState, getAnimationState } from './state.js';
 

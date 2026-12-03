@@ -1,5 +1,5 @@
-// GAME-RENDERING-POSTPIPELINE-R004 — Pipeline rendering
-// spec: GAME-RENDERING-POSTPIPELINE-R004
+// CITY-RENDER-R007.1 — Pipeline rendering
+// spec: CITY-RENDER-R007.1
 
 import { getSortedEffects } from './order.js';
 import { getPipelineConfig } from './configure.js';

@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-INTERIOR-TYPES-R002: Connect rooms
-// GAME-BUILDINGS-INTERIOR-TYPES-R002
+// Test for CITY-INTERIORS-R009.2: Connect rooms
+// CITY-INTERIORS-R009.2
 
 import { connectRooms, getValidConnections, canConnect } from '../../../src/game/buildings/interior-types';
 
-describe('GAME-BUILDINGS-INTERIOR-TYPES-R002: Connect rooms', () => {
+describe('CITY-INTERIORS-R009.2: Connect rooms', () => {
   it('creates a room connection', () => {
     const connection = connectRooms('office', 'lobby', 'door');
     expect(connection.fromRoomType).toBe('office');

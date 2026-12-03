@@ -1,5 +1,5 @@
-// spec: GAME-CLOUD-STORAGE-R007
-// spec: GAME-CLOUD-VERSIONING-R001
+// spec: CITY-ONLINE-R010.3
+// spec: CITY-ONLINE-R010.3
 
 import type { CloudVersion } from '../../persistence/types.js';
 import { computeChecksum } from '../sync/checksum.js';

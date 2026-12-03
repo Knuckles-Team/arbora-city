@@ -1,8 +1,8 @@
-// GAME-NPC-MEMORY-R003
+// CITY-NPC-R006.1
 
 /**
  * Memory decay over time.
- * GAME-NPC-MEMORY-R003
+ * CITY-NPC-R006.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface DecayResult {
 
 /**
  * Decay a memory over time.
- * GAME-NPC-MEMORY-R003
+ * CITY-NPC-R006.1
  */
 export function decayMemory(
   npcId: NpcId,

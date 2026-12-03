@@ -1,4 +1,3 @@
-// spec: GAME-SCALE-ARCHITECTURE-R011
 // Dynamic scaling — adds or removes meshed servers during gameplay.
 
 import type { ServerId, ShardId, ServerNode } from './types.js';

@@ -1,4 +1,3 @@
-// spec: GAME-MCP-PERSISTENCE
 // MCP persistence type definitions — save/load/checkpoint/cloud sync exposed via MCP.
 
 import type { JsonValue } from '../core/types.js';

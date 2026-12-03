@@ -1,8 +1,8 @@
-// GAME-NPC-ESCORT-R001
-// GAME-NPC-ESCORT-R002
-// GAME-NPC-ESCORT-R003
-// GAME-NPC-ESCORT-R004
-// GAME-NPC-ESCORT-R005
+// CITY-NPC-R010.6
+// CITY-NPC-R010.7
+// CITY-NPC-R010.8
+// CITY-NPC-R010.9
+// CITY-NPC-R010.10
 
 import { describe, it, expect } from 'vitest';
 import { assignEscortTask, getActiveEscorts, deactivateEscort } from '../../../src/game/npc/npc/escort/assign.js';
@@ -11,7 +11,7 @@ import { findEscortPath, generateEscortFollowPath } from '../../../src/game/npc/
 import { setProtectionMode, getProtectionState, findNearbyThreats, engageThreat } from '../../../src/game/npc/npc/escort/protect.js';
 import { cancelEscort, cancelByNpcId } from '../../../src/game/npc/npc/escort/cancel.js';
 
-describe('GAME-NPC-ESCORT-R001 — Escort assignment', () => {
+describe('CITY-NPC-R010.6 — Escort assignment', () => {
   it('should assign an escort task', () => {
     const escort = assignEscortTask('escort-1', 'player-1', 'quest');
     expect(escort).toBeDefined();
@@ -31,7 +31,7 @@ describe('GAME-NPC-ESCORT-R001 — Escort assignment', () => {
   });
 });
 
-describe('GAME-NPC-ESCORT-R002 — Escort following', () => {
+describe('CITY-NPC-R010.7 — Escort following', () => {
   it('should make NPC follow player', () => {
     const state = followPlayer('escort-follow', { x: 10, y: 10 }, 3);
     expect(state).toBeDefined();
@@ -55,7 +55,7 @@ describe('GAME-NPC-ESCORT-R002 — Escort following', () => {
   });
 });
 
-describe('GAME-NPC-ESCORT-R003 — Escort pathfinding', () => {
+describe('CITY-NPC-R010.8 — Escort pathfinding', () => {
   it('should find escort path', () => {
     const path = findEscortPath({ x: 0, y: 0 }, { x: 10, y: 10 });
     expect(path.valid).toBe(true);
@@ -69,7 +69,7 @@ describe('GAME-NPC-ESCORT-R003 — Escort pathfinding', () => {
   });
 });
 
-describe('GAME-NPC-ESCORT-R004 — Escort protection', () => {
+describe('CITY-NPC-R010.9 — Escort protection', () => {
   it('should set protection mode', () => {
     setProtectionMode('escort-prot', 'active');
     const state = getProtectionState('escort-prot');
@@ -92,7 +92,7 @@ describe('GAME-NPC-ESCORT-R004 — Escort protection', () => {
   });
 });
 
-describe('GAME-NPC-ESCORT-R005 — Escort cancellation', () => {
+describe('CITY-NPC-R010.10 — Escort cancellation', () => {
   it('should cancel escort', () => {
     const escort = assignEscortTask('escort-cancel', 'player-cancel', 'test');
     const result = cancelEscort(escort.sessionId);

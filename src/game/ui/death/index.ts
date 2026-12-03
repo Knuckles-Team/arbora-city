@@ -1,8 +1,8 @@
-// <GAME-UI-DEATH-R001>
-// <GAME-UI-DEATH-R002>
-// <GAME-UI-DEATH-R003>
-// <GAME-UI-DEATH-R004>
-// <GAME-UI-DEATH-R005>
+// <CITY-HUD-R030>
+// <CITY-HUD-R030>
+// <CITY-HUD-R030>
+// <CITY-HUD-R030>
+// <CITY-HUD-R030>
 // Death screen module public API
 
 export { createDeathScreen, type DeathScreenConfig, type DeathScreenState } from './show.js';

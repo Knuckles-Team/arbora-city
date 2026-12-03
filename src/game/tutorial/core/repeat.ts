@@ -1,10 +1,10 @@
-// GAME-TUTORIAL-CORE-R007 — Allow replaying a previous tutorial step
+// CITY-PROGRESSION-R006.1 — Allow replaying a previous tutorial step
 
 import { getTutorialState, type TutorialStep } from './start';
 
 /**
  * Repeat a tutorial step.
- * GAME-TUTORIAL-CORE-R007
+ * CITY-PROGRESSION-R006.1
  */
 export function repeatStep(stepIndex: number): TutorialStep | null {
   const state = getTutorialState();

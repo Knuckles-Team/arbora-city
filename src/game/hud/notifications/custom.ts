@@ -1,5 +1,5 @@
 // Allow custom text for notifications
-// GAME-HUD-NOTIFICATIONS-R006
+// CITY-HUD-R016
 
 import { type Notification } from '../types';
 

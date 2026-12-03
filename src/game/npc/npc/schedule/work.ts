@@ -1,8 +1,8 @@
-// GAME-NPC-SCHEDULE-R002
+// CITY-NPC-R013.2
 
 /**
  * Assign a work location to an NPC schedule.
- * GAME-NPC-SCHEDULE-R002
+ * CITY-NPC-R013.2
  */
 
 import type { NpcId, TilePos } from '../base-types.js';
@@ -19,7 +19,7 @@ const workLocations = new Map<NpcId, WorkLocation>();
 
 /**
  * Assign a work location to an NPC schedule.
- * GAME-NPC-SCHEDULE-R002
+ * CITY-NPC-R013.2
  */
 export function assignWorkLocation(
   npcId: NpcId,

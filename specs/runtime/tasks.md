@@ -26,3 +26,21 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T020 [US4] CITY-RUNTIME-R003.5 Implement and bind the test for Hot-path proof: a saved demo city and a reloaded live city come back whole.
 - [ ] T021 [US1] CITY-RUNTIME-R003 Prove the rollup through its child rows: The whole city state saves and loads (rollup).
 - [ ] T022 [US2] CITY-RUNTIME-R002.7 Implement and bind the test for The page records a long run and replays a bundle.
+- [ ] T023 [US5] CITY-RUNTIME-R004.1 Implement and bind the test for Save slots list, create, overwrite and delete in browser storage.
+- [ ] T024 [US5] CITY-RUNTIME-R004.2 Implement and bind the test for A save is verified, version-checked and upgraded on load.
+- [ ] T025 [US5] CITY-RUNTIME-R004.3 Implement and bind the test for Backups roll automatically and restore on request.
+- [ ] T026 [US5] CITY-RUNTIME-R004.4 Implement and bind the test for Checkpoints mark safe returns at fixed moments.
+- [ ] T027 [US5] CITY-RUNTIME-R004.5 Implement and bind the test for Save text is compressed and may be encrypted with a player passphrase.
+- [ ] T028 [US5] CITY-RUNTIME-R004.6 Implement and bind the test for Wiring: the handle actions reach the slot, backup and checkpoint modules.
+- [ ] T029 [US5] CITY-RUNTIME-R004.7 Implement and bind the test for Hot-path proof: slots, backups and checkpoints restore the city.
+- [ ] T030 [US5] CITY-RUNTIME-R004 Prove the rollup through its child rows: Players keep save slots, backups and checkpoints (rollup).
+- [ ] T031 [US3] CITY-RUNTIME-R005.1 Implement and bind the test for The game session is one explicit machine.
+- [ ] T032 [US3] CITY-RUNTIME-R005.2 Implement and bind the test for The player sets the time speed.
+- [ ] T033 [US3] CITY-RUNTIME-R005.3 Implement and bind the test for Day length and accelerated time are set from the same interface.
+- [ ] T034 [US3] CITY-RUNTIME-R005.4 Implement and bind the test for Time events fire at game-minute boundaries.
+- [ ] T035 [US3] CITY-RUNTIME-R006 Implement and bind the test for Player settings persist and fall back to defaults.
+- [ ] T036 [US3] CITY-RUNTIME-R005.5 Implement and bind the test for The clock shows on the screen in 12 or 24 hour format.
+- [ ] T037 [US3] CITY-RUNTIME-R005.6 Implement and bind the test for Wiring: session and time controls reach their machines.
+- [ ] T038 [US3] CITY-RUNTIME-R005.7 Implement and bind the test for Hot-path proof: pause, speed and the clock work in the mounted city.
+- [ ] T039 [US3] CITY-RUNTIME-R005 Prove the rollup through its child rows: One session machine and one clock interface serve the player (rollup).
+- [ ] T040 [US1] CITY-RUNTIME-R007 Implement and bind the test for Boot stops with a named error when a module does not load in 5 seconds.

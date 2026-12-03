@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-INTERIORS-R003: Place interior furniture
-// GAME-BUILDINGS-INTERIORS-R003
+// Test for CITY-INTERIORS-R004.2: Place interior furniture
+// CITY-INTERIORS-R004.2
 
 import { placeFurniture, removeFurniture, countFurniture, getFurnitureByType } from '../../../src/game/buildings/interiors/furniture';
 
-describe('GAME-BUILDINGS-INTERIORS-R003: Place interior furniture', () => {
+describe('CITY-INTERIORS-R004.2: Place interior furniture', () => {
   const createRoom = () => ({
     id: 'room-1',
     buildingId: 'b1',

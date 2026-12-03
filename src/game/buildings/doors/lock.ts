@@ -1,5 +1,5 @@
 // Lock a door requiring a key or code to open
-// GAME-BUILDINGS-DOORS-R003
+// CITY-INTERIORS-R008.3
 
 import { type DoorState } from '../types';
 

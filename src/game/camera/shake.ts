@@ -1,4 +1,4 @@
-// GAME-CAMERA-R004 — Camera shake effect
+// CITY-AVATAR-R016 — Camera shake effect
 
 import type { Vector3 } from '../types/physics.js';
 

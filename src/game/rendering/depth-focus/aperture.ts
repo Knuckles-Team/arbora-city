@@ -1,4 +1,4 @@
-// GAME-RENDERING-DOF-R002 — Aperture setting
+// CITY-RENDER-R007.5 — Aperture setting
 // Set the aperture size for depth of field.
 
 /** Aperture configuration for depth of field. */

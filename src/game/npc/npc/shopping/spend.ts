@@ -1,8 +1,8 @@
-// GAME-NPC-SHOPPING-R004
+// CITY-NPC-R013.8
 
 /**
  * Money spending by NPCs.
- * GAME-NPC-SHOPPING-R004
+ * CITY-NPC-R013.8
  */
 
 import type { NpcId } from '../base-types.js';
@@ -18,7 +18,7 @@ const wallets = new Map<NpcId, NpcWallet>();
 
 /**
  * Deduct money from an NPC's wallet on purchase.
- * GAME-NPC-SHOPPING-R004
+ * CITY-NPC-R013.8
  */
 export function spendMoney(
   npcId: NpcId,

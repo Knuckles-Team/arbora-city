@@ -1,4 +1,4 @@
-// GAME-AI-BEHAVIOR-TREE-R004
+// CITY-NPC-R002.4
 // Sequence nodes: Sequence multiple behavior nodes
 
 import type { BehaviorNode, NodeStatus } from './define.js';

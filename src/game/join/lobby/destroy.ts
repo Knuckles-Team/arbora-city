@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-LOBBY-R010
+// spec: CITY-ONLINE-R004.2
 
 import { LobbyState as LobbyStateEnum } from '../../types/join.js';
 import { getLobby } from './create.js';

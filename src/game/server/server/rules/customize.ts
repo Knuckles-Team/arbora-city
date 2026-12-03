@@ -1,4 +1,4 @@
-// GAME-SERVER-RULES-R003 — Rule customization by server admin
+// CITY-ONLINE-R009.2 — Rule customization by server admin
 
 export interface CustomRule {
   /** Custom rule identifier */

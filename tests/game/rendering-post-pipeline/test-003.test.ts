@@ -1,10 +1,10 @@
 // GAME-RENDERING-POSTPIPELINE test — Pipeline toggle
-// Test for GAME-RENDERING-POSTPIPELINE-R003
+// Test for CITY-RENDER-R007.1
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { togglePipeline, toggleIndividualToggles, isPipelineEnabled, resetPipelineToggles, getPipelineToggleState } from '../../../src/game/rendering/post-pipeline/toggle.js';
 
-describe('GAME-RENDERING-POSTPIPELINE-R003 — Pipeline toggle', () => {
+describe('CITY-RENDER-R007.1 — Pipeline toggle', () => {
   beforeEach(() => {
     resetPipelineToggles();
   });

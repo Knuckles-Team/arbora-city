@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-DOORS-R002: Close a door
-// GAME-BUILDINGS-DOORS-R002
+// Test for CITY-INTERIORS-R008.2: Close a door
+// CITY-INTERIORS-R008.2
 
 import { closeDoor, scheduleAutoClose } from '../../../src/game/buildings/doors/close';
 
-describe('GAME-BUILDINGS-DOORS-R002: Close a door', () => {
+describe('CITY-INTERIORS-R008.2: Close a door', () => {
   const createDoor = (overrides = {}) => ({
     id: 'door-1',
     buildingId: 'b1',

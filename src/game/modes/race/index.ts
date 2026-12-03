@@ -1,5 +1,5 @@
 // GAME-MODES-RACE — Race game mode public API
-// GAME-MODES-RACE-R001 through GAME-MODES-RACE-R006
+// CITY-ONLINE-R007.9 through CITY-ONLINE-R007.9
 
 export {
   startRaceMatch,

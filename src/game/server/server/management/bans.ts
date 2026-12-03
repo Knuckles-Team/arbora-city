@@ -1,4 +1,4 @@
-// GAME-SERVER-MANAGEMENT-R005 — Ban management
+// CITY-ONLINE-R009.3 — Ban management
 
 export interface BanEntry {
   /** Unique ban ID */

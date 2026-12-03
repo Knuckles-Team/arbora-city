@@ -1,5 +1,5 @@
-// GAME-PLATFORM-R001 — Dynamic import wrapper for engine modules
-// GAME-PLATFORM-R001.1 — Timeout handling
+// CITY-RUNTIME-R001.6 — Dynamic import wrapper for engine modules
+// CITY-RUNTIME-R007 — Timeout handling
 
 import type { ModuleInitFn, GameError } from '../../types/index.js';
 

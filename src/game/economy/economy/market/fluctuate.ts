@@ -1,4 +1,4 @@
-// GAME-ECONOMY-MARKET-R004
+// CITY-WORLD-R120.12
 // Fluctuate prices. The game adjusts prices based on supply and demand changes.
 
 import { getMarketState } from './supply.js';

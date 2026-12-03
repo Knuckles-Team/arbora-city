@@ -25,7 +25,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-III Live and demo never mix unlabelled: pass. `R001.1` carries provenance.
 - R-V Budgets are gates: pass. The derivation budget names its test.
 - R-VI Every lifecycle is an explicit machine: pass. `R005.1` names the descent machine and its edges.
-- R-VIII No combat: pass. A degraded tenant drifts and cools; nothing is destroyed.
+- R-VIII Combat is play, never signal: pass. A degraded tenant drifts and cools; nothing is destroyed.
 - R-X Demo is never a fallback: pass. A missing read shows its gap.
 - R-XI The simulation is deterministic: pass. `R001.3`.
 

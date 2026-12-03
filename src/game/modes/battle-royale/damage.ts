@@ -1,4 +1,4 @@
-// GAME-MODES-BATTLE-ROYALE-R004 — Damage players outside the safe zone
+// CITY-ONLINE-R007.7 — Damage players outside the safe zone
 
 import { type WorldPosition } from '../../types/mode';
 import { isInsideZone } from './zone';
@@ -22,7 +22,7 @@ export function registerPlayer(playerId: string): void {
 
 /**
  * Apply zone damage to a player standing outside the safe zone.
- * GAME-MODES-BATTLE-ROYALE-R004
+ * CITY-ONLINE-R007.7
  */
 export function applyZoneDamage(playerId: string, position: WorldPosition, deltaSeconds: number): number {
   if (isInsideZone(position)) {

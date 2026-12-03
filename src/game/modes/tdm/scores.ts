@@ -1,4 +1,4 @@
-// GAME-MODES-TDM-R004 — Show team scores in real time
+// CITY-ONLINE-R007.3 — Show team scores in real time
 
 import { getTDMMatchState } from './start';
 
@@ -19,7 +19,7 @@ export interface TeamScoreboard {
 
 /**
  * Build the real-time team scoreboard.
- * GAME-MODES-TDM-R004
+ * CITY-ONLINE-R007.3
  */
 export function buildTeamScoreboard(): TeamScoreboard {
   const state = getTDMMatchState();

@@ -1,4 +1,4 @@
-// GAME-AUDIO-REVERB-R005 — Create a zone with specific reverb
+// CITY-AUDIO-R010 — Create a zone with specific reverb
 
 import type { AudioPosition } from '../types.js';
 

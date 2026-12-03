@@ -1,5 +1,5 @@
 // Fade a kill feed entry over time
-// GAME-HUD-KILLFEED-R003
+// CITY-HUD-R014
 
 import { type KillfeedEntry } from '../types';
 

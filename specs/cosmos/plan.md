@@ -1,8 +1,90 @@
-# CITY-COSMOS — Atlas navigation implementation plan
+# CITY-COSMOS — Implementation plan
 
-Start at a seeded galaxy, pan to a star, inspect its system, focus a planet, and zoom down to a settlement on the spherical surface. Return to galaxy view with the same selections and geographic context. The player can interrupt a focus move, reverse zoom, or pan at any point. Surveying the world leaves the avatar where it is.
+Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
-The current [world preview](../../src/embed/universe-preview.ts) continuously zooms from one seeded system to spherical terrain and a metre-scale survey site. Its camera-relative renderer and adaptive terrain preserve body identity over the range. Selectable systems and settlements extend that route. Use it as the delivery entry point for the stages below. The [planet plan](../planet/plan.md#one-camera-from-globe-to-city) owns spherical detail and local placement. The [settlement plan](../world/plan.md#first-settlement-on-the-globe) owns terrain-aware streets, parcels, construction and persistence.
+## Summary
+
+The galaxy, system, planet and terrain generators are pure seeded functions behind one lazy catalog. One atlas controller moves the camera through them, and the renderer reads the resulting pose. The atlas navigation build order below sequences the controller work.
+
+## Technical Context
+
+- **Language/Version**: TypeScript 6.0 (strict) on Node 22; Python 3.11 inside the pinned Blender for `kit/`
+- **Primary Dependencies**: `three` 0.186 (peer), `zod` 4.6; dev: `vite` 8, `vitest` 5, `@playwright/test` 1.64, `@gltf-transform/*`, `meshoptimizer`, `gltf-validator`, `pixelmatch`
+- **Storage**: N/A: the engine keeps no durable state; saves go through the city save of `CITY-RUNTIME-R003.1`, and Arbora and the engine of record hold every platform fact
+- **Testing**: Vitest unit and integration suites under `tests/`; Playwright browser suites under `e2e/`
+- **Target Platform**: Evergreen browsers with WebGL 2 and module workers, including the iPhone 14 and Galaxy S20 mobile browsers; a 4 GB server hosts shared worlds
+- **Project Type**: library (one npm package with subpath exports) plus a build-time kit pipeline
+- **Performance Goals**: galaxy view at most 500 draw calls with 200K stars; ocean sphere at most 100 draw calls; catalog lookups under 1 ms for a cached system
+- **Constraints**: a 4 GB server; at most 25 sectors and 64 system records resident; deterministic output per seed
+- **Scale/Scope**: 9 galaxy types, up to 200K stars per galaxy, 0 to 30 planets per system
+
+## Constitution Check
+
+- R-I The engine shows; the host fetches: pass. No row adds network code to `src/engine/` or `src/source/`.
+- R-II The city is a projection of classes: pass. No row names a connector; play content is labelled play.
+- R-III Live and demo never mix unlabelled: pass. These rows are play content; any live layer is `CITY-UNIVERSE` and `CITY-VOYAGE`.
+- R-IV Generated assets are built, never committed: pass. Kit outputs live under `build/`.
+- R-V Budgets are gates: pass. Each budget in a row names its test.
+- R-VI Every lifecycle is an explicit machine: pass. Each lifecycle row names its machine, states and edge test.
+- R-VII Original identity: pass. Every asset comes from a kit script in this repository.
+- R-VIII Combat is play, never signal: pass. No row adds a harm action.
+- R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform; the game exposes player actions through `CITY-CONTROL` only.
+- R-X Demo is never a fallback: pass. No row substitutes demo data for a failed live read.
+- R-XI The simulation is deterministic: pass. Every generator takes a seeded PRNG and every step reads no clock.
+
+## Project Structure
+
+```text
+src/engine/galaxy/catalog.ts        (moved)
+src/engine/galaxy/galaxy.ts         (new)
+src/engine/galaxy/blackhole.ts      (new)
+src/engine/galaxy/stars.ts          (new)
+src/engine/galaxy/system.ts         (new)
+src/engine/galaxy/belts.ts          (new)
+src/engine/galaxy/habitable.ts      (new)
+src/engine/galaxy/orbits.ts         (new)
+src/engine/galaxy/galaxyRender.ts   (new)
+src/engine/galaxy/cinematic.ts      (new)
+src/engine/galaxy/atlasController.ts (new)
+src/engine/planet/terrainFields.ts  (new)
+src/engine/planet/ocean/            (new)
+e2e/atlas.browser.ts                (new)
+tests/engine/cosmos/                (new)
+```
+
+## Phase 0: Research
+
+No unknowns. The research is in the rows: the initial mass function and the luminosity, radius and lifespan laws are the standard main-sequence relations; the habitable band uses the published runaway and maximum greenhouse flux limits (1.1 and 0.53 of the solar flux). The two numeric details the rows fix by decision are the star-class habitable bands (computed from luminosity, replacing a table that ignored it) and a 0 to 1 habitability score that matches `CITY-PLANET-R004.1`.
+
+## Phase 1: Design
+
+1. **Owner.** This repository: the catalog and generators live in `src/engine/galaxy/` and `src/engine/planet/`; the surface itself is `CITY-PLANET`, water presentation `CITY-WATER`.
+2. **Cohesion.** Star class tables, luminosity and the habitable band change together in `stars.ts` and `habitable.ts`; rendering changes for another reason and stays in `galaxyRender.ts`.
+3. **Dependency direction.** Rendering depends on the catalog; the catalog depends on the seeded PRNG; nothing in generation imports rendering.
+4. **Interface depth.** `galaxyCatalog` (`galaxy`, `sector`, `system`, `links`, `start`) and `atlasController`; callers are `src/embed/universe-preview.ts` and `src/engine/core/render3d/cinematic.ts`.
+5. **Special cases.** Every galaxy type and star class uses one table-driven generator; no branch names a seed.
+6. **State.** The cinematic and focus ease are explicit machines inside `atlasController`; generation is stateless.
+7. **Environment.** The tier and seed are `MountOptions` fields with stated defaults; no environment variable exists.
+
+## Phase 2: Task approach
+
+Catalog and star tables first, then system generation and belts, then the habitable report, orbits, terrain, ocean, galaxy rendering, the cinematic and the atlas wiring.
+
+## Complexity Tracking
+
+none
+
+## Build contract
+
+Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors, including the network-free rule), `pnpm test`, `pnpm run build`, `pnpm run test:e2e -- atlas`, `pipelines-hook spec-standard`. Organization limits apply to complexity and duplication through the shared npm lane (`PIPE-RELEASE-R033`).
+
+## Production caller chain
+
+The preview page -> `atlasController.dispatch` (`src/engine/galaxy/atlasController.ts`) -> `galaxyCatalog.system(id)` -> `generateSystem` -> `generateStar`, `placePlanets`, `generateBelts`; the frame loop -> `renderGalaxy`; `habitabilityReport` is read by the inspector in `src/embed/universe-preview.ts`.
+
+## Cross-repo seams
+
+none
 
 ## Build order
 

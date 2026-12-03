@@ -1,4 +1,4 @@
-// GAME-MECHANICS-CORE-R006 — Reset a game session to initial state
+// CITY-RUNTIME-R005.1 — Reset a game session to initial state
 
 import type { GameState } from './state.js';
 import { getInitialState } from './state.js';

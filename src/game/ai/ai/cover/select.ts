@@ -1,4 +1,4 @@
-// GAME-AI-COVER-R002
+// CITY-NPC-R011.2
 // Cover selection: Find best cover point for an AI agent
 
 import type { CoverPoint, CoverEvaluationParams, CoverSelectionResult } from './cover.js';

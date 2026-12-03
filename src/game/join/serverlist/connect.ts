@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-SERVERLIST-R004
+// spec: CITY-ONLINE-R004.3
 
 import type { ServerEntry } from '../../types/join.js';
 import { connectDirect } from '../ip/connect.js';

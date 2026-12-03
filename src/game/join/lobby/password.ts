@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-LOBBY-R008
+// spec: CITY-ONLINE-R004.2
 
 import { getLobby } from './create.js';
 

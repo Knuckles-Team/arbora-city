@@ -1,7 +1,3 @@
-// spec: GAME-AUTH-2FA-R002
-// <GAME-AUTH-2FA-R002-001>
-// <GAME-AUTH-2FA-R002-002>
-// <GAME-AUTH-2FA-R002-003>
 
 import type { PlayerId, TwoFaVerifyResult } from '../types.js';
 

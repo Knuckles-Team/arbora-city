@@ -1,5 +1,5 @@
 // GAME-RENDERING-LOD test — LOD fading
-// Test for GAME-RENDERING-LOD-R004
+// Test for CITY-RENDER-R008.3
 
 import { describe, it, expect } from 'vitest';
 import {
@@ -11,7 +11,7 @@ import {
   clearFades,
 } from '../../../src/game/rendering/lod/fade.js';
 
-describe('GAME-RENDERING-LOD-R004 — LOD fading', () => {
+describe('CITY-RENDER-R008.3 — LOD fading', () => {
   it('should set fade duration', () => {
     startLODFade('fade_test', 0, 1, 0.5);
     const state = getFadeState('fade_test');

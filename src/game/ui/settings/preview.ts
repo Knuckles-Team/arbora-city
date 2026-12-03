@@ -1,4 +1,4 @@
-// <GAME-UI-SETTINGS-MENU-R005>
+// <CITY-HUD-R023>
 // Preview a settings change before applying
 
 import { type Preferences } from './save.js';

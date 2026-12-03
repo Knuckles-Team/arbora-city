@@ -1,5 +1,5 @@
-// GAME-RENDERING-VIGNETTE-R003 — Vignette style (edge shape)
-// spec: GAME-RENDERING-VIGNETTE-R003
+// CITY-RENDER-R007.7 — Vignette style (edge shape)
+// spec: CITY-RENDER-R007.7
 
 /** Vignette edge style. */
 export const VignetteStyle = {

@@ -1,5 +1,5 @@
 // Queue notifications for sequential display
-// GAME-HUD-NOTIFICATIONS-R004
+// CITY-HUD-R016
 
 import { type Notification } from '../types';
 

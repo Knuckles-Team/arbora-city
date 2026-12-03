@@ -1,4 +1,4 @@
-// GAME-AI-BEHAVIOR-TREE-R006
+// CITY-NPC-R002.6
 // Debug: Debug a behavior tree by logging execution
 
 import type { BehaviorTree } from './define.js';

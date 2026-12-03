@@ -1,4 +1,4 @@
-// GAME-CRAFTING-EFFECTS-R002
+// CITY-CRAFT-R004.7
 // Set and manage effect duration.
 
 import { type EffectId } from '../types.js';
@@ -10,7 +10,7 @@ const activeDurations: Map<EffectId, { duration: number; startTime: number }> = 
 
 /**
  * Set the duration for an active effect instance.
- * Implements GAME-CRAFTING-EFFECTS-R002.
+ * Implements CITY-CRAFT-R004.7.
  * @param effectId - The effect ID.
  * @param duration - Duration in seconds.
  * @param now - Current timestamp in milliseconds.

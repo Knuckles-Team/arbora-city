@@ -1,4 +1,4 @@
-// GAME-RENDERING-FX-R008 — Effect toggle
+// CITY-RENDER-R007.1 — Effect toggle
 // Toggle individual post-processing effects on and off.
 
 import type { EffectFlags } from './combine.js';

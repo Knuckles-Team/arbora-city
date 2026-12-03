@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-NAT-R004>
+// <CITY-ONLINE-R005.2>
 import type { IceCandidate } from './gather.js';
 import type { IceOffer } from './offer.js';
 

@@ -1,4 +1,4 @@
-// <GAME-ENVIRONMENT-LIGHTING-R006>
+// <CITY-RENDER-R005.1>
 // Light intensity control
 
 /**

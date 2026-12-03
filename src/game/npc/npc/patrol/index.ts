@@ -1,8 +1,8 @@
-// GAME-NPC-PATROL-R001
+// CITY-NPC-R012.3
 
 /**
  * Public API for the NPC patrol subsystem.
- * GAME-NPC-PATROL-R001
+ * CITY-NPC-R012.3
  */
 
 export * from './define.js';

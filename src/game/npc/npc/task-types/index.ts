@@ -1,8 +1,8 @@
-// GAME-NPC-TASK-TYPES-R001
+// CITY-NPC-R012.2
 
 /**
  * Public API for the NPC task types subsystem.
- * GAME-NPC-TASK-TYPES-R001
+ * CITY-NPC-R012.2
  */
 
 export * from './define.js';

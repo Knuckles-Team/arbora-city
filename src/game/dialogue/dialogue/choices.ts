@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-TREES-R003
+// CITY-NPC-R008.3
 // Present available dialogue choices to the player.
 
 import type { DialogueInstance, DialogueState } from './start.js';

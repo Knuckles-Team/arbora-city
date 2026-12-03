@@ -1,4 +1,4 @@
-// GAME-MODES-SURVIVAL-R005 — Mark a wave as complete when all enemies are eliminated
+// CITY-ONLINE-R007.8 — Mark a wave as complete when all enemies are eliminated
 
 import { getSurvivalState } from './start';
 import { incrementWave } from './wave-number';
@@ -15,7 +15,7 @@ let state: WaveCompleteState = { completed: false, waveNumber: 0, completionTime
 
 /**
  * Complete a wave.
- * GAME-MODES-SURVIVAL-R005
+ * CITY-ONLINE-R007.8
  */
 export function completeWave(enemyCount: number, playerSurvivors: number): WaveCompleteState {
   state = {

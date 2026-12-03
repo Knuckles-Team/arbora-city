@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-SPECTATE-JOIN-R004 — Free camera mode for spectators
+// CITY-ONLINE-R008.1 — Free camera mode for spectators
 
 import { type WorldPosition } from '../../types/mode';
 
@@ -18,7 +18,7 @@ let freeCameraState: FreeCameraState = {
 
 /**
  * Enable free camera mode.
- * GAME-GAMEMODE-SPECTATE-JOIN-R004
+ * CITY-ONLINE-R008.1
  */
 export function enableFreeCamera(): void {
   freeCameraState.active = true;

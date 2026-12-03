@@ -1,4 +1,4 @@
-// GAME-SERVER-MANAGEMENT-R008 — Admin activity audit logging
+// CITY-ONLINE-R009.3 — Admin activity audit logging
 
 export interface AuditEntry {
   /** When the action occurred */

@@ -1,4 +1,4 @@
-// GAME-ECONOMY-SHOPS-R005
+// CITY-WORLD-R120.7
 // Query shop inventory. The game returns the current inventory of a shop.
 
 import { getShop } from './define.js';

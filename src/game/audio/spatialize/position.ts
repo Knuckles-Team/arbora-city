@@ -1,4 +1,4 @@
-// GAME-AUDIO-SPATIALIZE-R001 — 3D audio source positioning
+// CITY-AUDIO-R001.2 — 3D audio source positioning
 
 import { getAudioContext, getMasterGain } from '../init.js';
 import { type AudioPosition } from '../types.js';

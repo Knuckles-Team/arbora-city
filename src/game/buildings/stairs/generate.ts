@@ -1,5 +1,5 @@
 // Generate stairs connecting building floors
-// GAME-BUILDINGS-STAIRS-R001
+// CITY-INTERIORS-R005.2
 
 import { type Staircase } from '../types';
 

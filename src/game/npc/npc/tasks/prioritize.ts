@@ -1,8 +1,8 @@
-// GAME-NPC-TASKS-R005
+// CITY-NPC-R012.1
 
 /**
  * Prioritize tasks by urgency.
- * GAME-NPC-TASKS-R005
+ * CITY-NPC-R012.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -15,7 +15,7 @@ export interface PrioritizeResult {
 
 /**
  * Prioritize tasks by urgency.
- * GAME-NPC-TASKS-R005
+ * CITY-NPC-R012.1
  */
 export function prioritizeTasks(npcId: NpcId): PrioritizeResult {
   const allTasks = getTasks(npcId);

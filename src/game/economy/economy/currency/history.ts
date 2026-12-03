@@ -1,4 +1,4 @@
-// GAME-ECONOMY-CURRENCY-R008
+// CITY-WORLD-R120.2
 // Transfer history. The game tracks and displays a player's transaction history.
 
 import type { Transaction } from './types.js';

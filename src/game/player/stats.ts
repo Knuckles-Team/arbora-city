@@ -1,11 +1,11 @@
-// spec: GAME-PLAYER-STATS-R001
-// spec: GAME-PLAYER-STATS-R002
-// spec: GAME-PLAYER-STATS-R003
-// spec: GAME-PLAYER-STATS-R004
-// spec: GAME-PLAYER-STATS-R005
-// spec: GAME-PLAYER-STATS-R006
-// spec: GAME-PLAYER-STATS-R007
-// spec: GAME-PLAYER-STATS-R008
+// spec: CITY-AVATAR-R028
+// spec: CITY-AVATAR-R028
+// spec: CITY-AVATAR-R029
+// spec: CITY-AVATAR-R030
+// spec: CITY-AVATAR-R028
+// spec: CITY-AVATAR-R030
+// spec: CITY-AVATAR-R030
+// spec: CITY-AVATAR-R028
 
 import { type PlayerId, type StatKey, type StatValue } from './types.js';
 

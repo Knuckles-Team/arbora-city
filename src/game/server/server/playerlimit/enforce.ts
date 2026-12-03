@@ -1,6 +1,6 @@
-// GAME-SERVER-PLAYERLIMIT-R001 — Player limit enforcement
-// GAME-SERVER-PLAYERLIMIT-R002 — Queue management
-// GAME-SERVER-PLAYERLIMIT-R003 — Full server notification
+// CITY-ONLINE-R009.2 — Player limit enforcement
+// CITY-ONLINE-R009.2 — Queue management
+// CITY-ONLINE-R009.2 — Full server notification
 
 export interface QueueEntry {
   playerId: string;

@@ -1,5 +1,5 @@
 // GAME-MODES-BATTLE-ROYALE — Battle royale game mode public API
-// GAME-MODES-BATTLE-ROYALE-R001 through GAME-MODES-BATTLE-ROYALE-R008
+// CITY-ONLINE-R007.7 through CITY-ONLINE-R007.7
 
 export {
   startBRMatch,

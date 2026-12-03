@@ -1,4 +1,3 @@
-// spec: GAME-SCALE-ARCHITECTURE-R002
 // City sharding — divides the 512x512 tile map across server shards.
 
 import type { ShardId, Shard, ShardRegion, ServerId } from './types.js';

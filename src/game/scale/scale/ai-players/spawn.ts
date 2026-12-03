@@ -1,4 +1,4 @@
-// spec: GAME-SCALE-AI-PLAYERS-R002
+// spec: CITY-ONLINE-R001.4
 // AI player spawn — spawns an AI player at a location in the world.
 
 import type { AiPlayerId, AiPlayerState, PlayerPosition } from '../types';

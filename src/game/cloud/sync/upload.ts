@@ -1,4 +1,4 @@
-// spec: GAME-CLOUD-SYNC-R002
+// spec: CITY-ONLINE-R010.1
 
 import { uploadSaveData } from '../storage/upload.js';
 

@@ -1,11 +1,11 @@
-// spec: GAME-PLAYER-EQUIPMENT-R001
-// spec: GAME-PLAYER-EQUIPMENT-R002
-// spec: GAME-PLAYER-EQUIPMENT-R003
-// spec: GAME-PLAYER-EQUIPMENT-R004
-// spec: GAME-PLAYER-EQUIPMENT-R005
-// spec: GAME-PLAYER-EQUIPMENT-R006
-// spec: GAME-PLAYER-EQUIPMENT-R007
-// spec: GAME-PLAYER-EQUIPMENT-R008
+// spec: CITY-CRAFT-R005.3
+// spec: CITY-CRAFT-R005.3
+// spec: CITY-CRAFT-R005.3
+// spec: CITY-CRAFT-R005.3
+// spec: CITY-CRAFT-R005.3
+// spec: CITY-CRAFT-R005.3
+// spec: CITY-CRAFT-R005.3
+// spec: CITY-CRAFT-R005.3
 
 import { type EquipmentSlotType, type ItemId, type LoadoutPreset } from './types.js';
 

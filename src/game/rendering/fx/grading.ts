@@ -1,4 +1,4 @@
-// GAME-RENDERING-FX-R004 — Color grading effect
+// CITY-RENDER-R007.4 — Color grading effect
 // Apply color grading to adjust overall color.
 
 import { applyColorLUT } from '../color-grade/lut.js';

@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-REFLECTIONS-R002 — Reflection quality setting
+// CITY-RENDER-R005.4 — Reflection quality setting
 
 import { getReflectionTypeController } from './type';
 

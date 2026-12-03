@@ -10,7 +10,7 @@ Depends-on: CITY-WORLD-R010, CITY-WORLD-R011, CITY-WORLD-R025, CITY-WORLD-R030, 
 
 ## Outcome
 
-Every panel on screen is keyboard-reachable, screen-reader-named, and shows operator-facing prose (never invariant strings). The HUD is the single source of all non-geometry text: the selection inspector, the activity feed, the stat bar, the mode badge, the tour overlay, the encoding legend, and the caption panel that renders audio cue keys into prose.
+The game fills the whole screen and every panel overlays it strategically; no menu replaces the game view. Every panel on screen is keyboard-reachable, screen-reader-named, and shows operator-facing prose (never invariant strings). The HUD is the single source of all non-geometry text: the selection inspector, the activity feed, the stat bar, the mode badge, the tour overlay, the encoding legend, and the caption panel that renders audio cue keys into prose.
 
 ## User Scenarios & Testing
 
@@ -68,6 +68,24 @@ A first-time operator learns the landmarks, the encoding legend, and the control
 1. **Given** this is the first visit in the session, **When** the city loads, **Then** a skippable tour overlay runs within 60 s and highlights each landmark in turn.
 2. **Given** the tour has been shown, **When** the operator presses the tour button again, **Then** it re-runs from the beginning.
 
+### User Story 7 - Read the game while playing (Priority: P1)
+
+A player on foot or in a vehicle reads heading, aim, vitals, objectives and the map without anything covering the world.
+
+**Acceptance Scenarios**:
+
+1. **Given** the player on foot, **When** a target is in reach, **Then** one prompt names the key and the target under the reticle.
+2. **Given** a hit of 25 damage, **When** the HUD updates, **Then** the screen edge flashes at 0.5 opacity and an arrow points at the source.
+
+### User Story 8 - Menus sit over the game (Priority: P1)
+
+A player opens the main menu, pause, settings or a results card and the live world stays visible behind it.
+
+**Acceptance Scenarios**:
+
+1. **Given** the page loads, **When** the main menu shows, **Then** the world orbits live behind a 40% scrim.
+2. **Given** the pause card, **When** it opens in single player, **Then** the clock stops and the view stays rendered.
+
 ### Edge Cases
 
 - The feed overflows its ring buffer: oldest events drop off; a count shows how many are hidden.
@@ -75,6 +93,9 @@ A first-time operator learns the landmarks, the encoding legend, and the control
 - The stat bar has no live data: it shows "—" for any missing metric, never a blank space.
 - The tour is skipped: `localStorage` records it was shown, so it does not re-run in the session.
 - The caption bar overflows: the oldest caption drops; at most 3 captions display simultaneously.
+- A panel on a portrait phone becomes a bottom sheet of at most 50% of the height; the world stays visible above it.
+- A stalled load shows a retry action after 20 s.
+- A sixth waypoint is refused.
 
 ## Requirements
 
@@ -84,14 +105,23 @@ A first-time operator learns the landmarks, the encoding legend, and the control
 - **FR-004**: The tour is skippable, runs once per session and can be re-opened. Rows: `CITY-HUD-R004`.
 - **FR-005**: The legend panel derives from the encoding table and is always available. Rows: `CITY-HUD-R005`.
 - **FR-006**: The mode badge reads "Simulated" or "Live" and is never ambiguous. Rows: `CITY-HUD-R006`.
-- **FR-007**: The caption panel renders audio cue keys into operator-facing prose. Rows: `CITY-HUD-R007`, `CITY-AUDIO-R001.5`.
-- **FR-008**: Every HUD panel is keyboard-reachable and screen-reader-named. Rows: `CITY-ACCESS-R001.4`, `CITY-ACCESS-R001.5`.
+- **FR-007**: The caption panel renders audio cue keys into operator-facing prose. Rows: `CITY-HUD-R007`.
+- **FR-008**: Every HUD panel is keyboard-reachable and screen-reader-named, and the game fills the viewport with every panel overlaid. Rows: `CITY-HUD-R032`.
+- **FR-009**: The compass strip, reticle and interaction prompt show heading, aim and the nearest target. Rows: `CITY-HUD-R008`, `CITY-HUD-R009`, `CITY-HUD-R010`, `CITY-HUD-R011`.
+- **FR-010**: Vitals, damage feedback, the event feed, notifications, objectives, wanted stars, ping and the scoreboard overlay the view. Rows: `CITY-HUD-R012`, `CITY-HUD-R013`, `CITY-HUD-R014`, `CITY-HUD-R016`, `CITY-HUD-R017`, `CITY-HUD-R018`, `CITY-HUD-R019`, `CITY-HUD-R020`.
+- **FR-011**: A minimap shows the surroundings, entities, waypoints and rotation. Rows: `CITY-HUD-R015`, `CITY-HUD-R015.1`, `CITY-HUD-R015.2`, `CITY-HUD-R015.3`, `CITY-HUD-R015.4`, `CITY-HUD-R015.5`, `CITY-HUD-R015.6`.
+- **FR-012**: Chat shows messages by source and takes input by channel. Rows: `CITY-HUD-R021`, `CITY-HUD-R022`.
+- **FR-013**: The settings overlay saves, restores and previews video, audio and input options. Rows: `CITY-HUD-R023`, `CITY-HUD-R024`, `CITY-HUD-R025`, `CITY-HUD-R026`.
+- **FR-014**: Main menu, pause, loading, incapacitated and results cards overlay the live game under one overlay machine. Rows: `CITY-HUD-R027`, `CITY-HUD-R028`, `CITY-HUD-R029`, `CITY-HUD-R030`, `CITY-HUD-R031`, `CITY-HUD-R033`.
 
 ## Success Criteria
 
 - **SC-001**: Selecting any character shows kind, state, task, budget, mood and recent events. Rows: `CITY-HUD-R001`.
 - **SC-002**: The stat bar shows mode, connector count, online count, speed and time. Rows: `CITY-HUD-R003`, `CITY-HUD-R006`.
-- **SC-003**: Every HUD panel has an accessible role and name. Rows: `CITY-ACCESS-R001.4`.
+- **SC-003**: Every HUD panel has an accessible role and name. Rows: `CITY-HUD-R032`.
+- **SC-004**: The canvas fills the viewport and no menu or panel replaces it. Rows: `CITY-HUD-R032`, `CITY-HUD-R033`.
+- **SC-005**: The overlay machine has 17 legal edges and 81 refused pairs. Rows: `CITY-HUD-R033`.
+- **SC-006**: The minimap draws at 10 Hz in under 0.5 ms. Rows: `CITY-HUD-R015.1`.
 
 ## Assumptions
 
@@ -105,5 +135,5 @@ A first-time operator learns the landmarks, the encoding legend, and the control
 
 ## Scope and interfaces
 
-Owned: all HUD panels (inspector, feed, stat bar, mode badge, legend, tour, caption), keyboard focus management, screen-reader text, operator-facing prose formatting.
+Owned: all HUD panels (inspector, feed, stat bar, mode badge, legend, tour, caption, compass, reticle, prompt, vitals, damage feedback, minimap, notifications, objectives, chat, scoreboard, settings and the menu cards with their overlay machine), keyboard focus management, screen-reader text, operator-facing prose formatting.
 Not owned: the simulation data (`CITY-WORLD`), the event bus (`CITY-SOURCE`), the audio engine (`CITY-AUDIO`), the accessibility policy (`CITY-ACCESS`), the avatar input bindings (`CITY-AVATAR`).

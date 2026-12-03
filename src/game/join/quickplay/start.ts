@@ -1,5 +1,5 @@
-// spec: GAME-JOIN-QUICKPLAY-R001
-// spec: GAME-JOIN-QUICKPLAY-R006
+// spec: CITY-ONLINE-R004.4
+// spec: CITY-ONLINE-R004.4
 
 import type { QuickPlayState } from '../../types/join.js';
 

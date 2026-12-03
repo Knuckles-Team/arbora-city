@@ -1,7 +1,7 @@
-// spec: GAME-VEHICLE-TRUNK-R001
-// spec: GAME-VEHICLE-TRUNK-R002
-// spec: GAME-VEHICLE-TRUNK-R003
-// spec: GAME-VEHICLE-TRUNK-R004
+// spec: CITY-DRIVING-R012.3
+// spec: CITY-DRIVING-R012.3
+// spec: CITY-DRIVING-R012.4
+// spec: CITY-DRIVING-R012.4
 // Vehicle trunk system — open, close, store, access.
 
 import type { TrunkState as TrunkStateInterface, InteractionResult } from './interfaces.js';

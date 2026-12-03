@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-TIME-SPEED-R003 — Accelerated time mode
+// CITY-RUNTIME-R005.3 — Accelerated time mode
 
 import { getTimeSpeedController } from './speed';
 

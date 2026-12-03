@@ -1,5 +1,5 @@
-// GAME-ITEMS-AMMO-R001 — Ammo type definition
-// spec: GAME-ITEMS-AMMO-R001
+// CITY-CRAFT-R005.8 — Ammo type definition
+// spec: CITY-CRAFT-R005.8
 
 import { type AmmoDefinition, type AmmoType } from './types.js';
 

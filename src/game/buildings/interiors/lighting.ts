@@ -1,5 +1,5 @@
 // Light interior rooms with ambient and point lights
-// GAME-BUILDINGS-INTERIORS-R006
+// CITY-INTERIORS-R009.7
 
 import { type Room } from '../types';
 

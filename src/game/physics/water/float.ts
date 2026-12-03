@@ -1,4 +1,4 @@
-// GAME-PHYSICS-WATER-R005 — Float objects on water
+// CITY-WATER-R008.2 — Float objects on water
 
 import type { PhysicsBody } from '../../types/physics.js';
 import { calculateSubmergedFraction } from './buoyancy.js';

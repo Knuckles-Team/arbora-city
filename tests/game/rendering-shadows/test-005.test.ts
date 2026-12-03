@@ -1,10 +1,10 @@
 // GAME-RENDERING-SHADOWS test — Shadow casting
-// Test for GAME-RENDERING-SHADOWS-R005
+// Test for CITY-RENDER-R006.2
 
 import { describe, it, expect } from 'vitest';
 import { castShadow, getShadowCasters, isShadowCaster, disableShadowCast, removeShadowCaster, countShadowCasters, setShadowCastConfig, getShadowCastConfig } from '../../../src/game/rendering/shadows/cast.js';
 
-describe('GAME-RENDERING-SHADOWS-R005 — Shadow casting', () => {
+describe('CITY-RENDER-R006.2 — Shadow casting', () => {
   it('should cast a shadow from a mesh', () => {
     const caster = castShadow('mesh_1', {
       minX: -1, maxX: 1, minY: 0, maxY: 5, minZ: -1, maxZ: 1,

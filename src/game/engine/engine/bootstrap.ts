@@ -1,7 +1,7 @@
-// GAME-PLATFORM-R001 — Engine bootstrap: loads simulation, render, input, audio modules
-// GAME-PLATFORM-R001.1 — Timeout handling for module loading
-// GAME-PLATFORM-R004 — Configuration file loading
-// GAME-PLATFORM-R004.1 — Config defaults when file is missing or malformed
+// CITY-RUNTIME-R001.6 — Engine bootstrap: loads simulation, render, input, audio modules
+// CITY-RUNTIME-R007 — Timeout handling for module loading
+// CITY-RUNTIME-R006 — Configuration file loading
+// CITY-RUNTIME-R006 — Config defaults when file is missing or malformed
 
 import { loadModulesInOrder } from './module-loader.js';
 import { spawnSimulationWorker } from './threads.js';
@@ -21,12 +21,12 @@ export interface BootstrapResult {
 /**
  * Bootstrap the engine by loading all four modules in the fixed order:
  * simulation → render → input → audio.
- * Each module is loaded with a five-second timeout (GAME-PLATFORM-R001.1).
+ * Each module is loaded with a five-second timeout (CITY-RUNTIME-R007).
  */
 export async function bootstrap(
   canvasId: string = 'game-canvas',
 ): Promise<BootstrapResult> {
-  // Load config (GAME-PLATFORM-R004, R004.1)
+  // Load config (CITY-RUNTIME-R006, R004.1)
   let config: EngineConfig;
   try {
     config = await loadConfig('config/engine.json');

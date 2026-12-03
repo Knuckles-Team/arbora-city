@@ -1,5 +1,4 @@
 // GAME-PHYSICS-PARTICLE — Particle physics module
-// spec: GAME-PHYSICS-PARTICLE
 
 export {
   type ParticlePosition,

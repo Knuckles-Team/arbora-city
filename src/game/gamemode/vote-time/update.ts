@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-VOTE-TIME-R003 — Update the match time limit on vote
+// CITY-ONLINE-R008.2 — Update the match time limit on vote
 
 import { getTimeVoteState } from './initiate';
 
@@ -10,7 +10,7 @@ export interface TimeUpdateResult {
 
 /**
  * Update time limit.
- * GAME-GAMEMODE-VOTE-TIME-R003
+ * CITY-ONLINE-R008.2
  */
 export function updateTimeLimit(currentTimeMs: number): TimeUpdateResult {
   const s = getTimeVoteState();

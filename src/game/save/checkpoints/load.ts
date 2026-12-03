@@ -1,4 +1,4 @@
-// spec: GAME-SAVE-CHECKPOINTS-R002
+// spec: CITY-RUNTIME-R004.4
 import type { LoadResult, CheckpointId, SaveSlotId, SaveSlotMetadata, WorldPosition } from '../../persistence/types.js';
 import { checkpointExists, getCheckpointsForSlot } from './create.js';
 

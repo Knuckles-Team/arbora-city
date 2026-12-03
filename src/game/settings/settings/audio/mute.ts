@@ -1,4 +1,4 @@
-// GAME-SETTINGS-AUDIO-R005 — Audio mute toggle
+// CITY-AUDIO-R006 — Audio mute toggle
 
 interface MuteState {
   muted: boolean;

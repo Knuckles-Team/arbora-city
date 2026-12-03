@@ -1,4 +1,4 @@
-// GAME-NPC-SPAWN-TYPES-R004
+// CITY-NPC-R016.4
 
 import type { SpawnPoint, SpawnDefinition } from './define.js';
 

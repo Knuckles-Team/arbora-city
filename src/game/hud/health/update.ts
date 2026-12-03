@@ -1,5 +1,5 @@
 // Update health bar value as health changes
-// GAME-HUD-HEALTH-R002
+// CITY-HUD-R012
 
 import { type HealthBarState } from '../types';
 

@@ -1,5 +1,5 @@
-// <GAME-NETWORKING-R001>
-// <GAME-NETWORKING-CONNECTION-R001>
+// <CITY-ONLINE-R002.4>
+// <CITY-ONLINE-R002.4>
 
 import { deserialize } from './deserialize.js';
 import { ConnectionState, type GameMessage, type ConnectionQuality } from './types.js';

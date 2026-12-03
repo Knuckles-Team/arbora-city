@@ -1,11 +1,11 @@
-// GAME-WEATHER-PRECIPITATION-R001 — Rain particle generation across the game world
-// GAME-WEATHER-PRECIPITATION-R002 — Snow particle generation across the game world
-// GAME-WEATHER-PRECIPITATION-R003 — Particle physics (wind and gravity)
-// GAME-WEATHER-PRECIPITATION-R004 — Particle rendering with appropriate visuals
-// GAME-WEATHER-PRECIPITATION-R005 — Wet surface effect when raining
-// GAME-WEATHER-PRECIPITATION-R006 — Puddle formation on low surfaces during rain
-// GAME-WEATHER-PRECIPITATION-R007 — Snow accumulation on horizontal surfaces over time
-// GAME-WEATHER-PRECIPITATION-R008 — Particle collision detection with the world
+// CITY-PLANET-R014.4 — Rain particle generation across the game world
+// CITY-PLANET-R014.4 — Snow particle generation across the game world
+// CITY-PLANET-R014.4 — Particle physics (wind and gravity)
+// CITY-PLANET-R014.4 — Particle rendering with appropriate visuals
+// CITY-PLANET-R014.5 — Wet surface effect when raining
+// CITY-PLANET-R014.5 — Puddle formation on low surfaces during rain
+// CITY-PLANET-R014.5 — Snow accumulation on horizontal surfaces over time
+// CITY-PLANET-R014.4 — Particle collision detection with the world
 
 /** Precipitation particle type. */
 export const PrecipitationType = {

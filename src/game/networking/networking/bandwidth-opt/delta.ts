@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-BW-OPT-R002>
+// <CITY-ONLINE-R002.3>
 /** Produces delta updates containing only changed numeric fields. */
 export class OptimizedDelta {
   private last: Record<string, number> = {};

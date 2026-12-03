@@ -1,4 +1,4 @@
-// GAME-AUDIO-R001 — Audio engine type definitions
+// CITY-AUDIO-R002 — Audio engine type definitions
 
 /** Audio buffer stored in the decoded buffer pool. */
 export interface AudioBufferEntry {

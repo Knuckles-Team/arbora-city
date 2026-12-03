@@ -1,5 +1,5 @@
 // GAME-SERVER-CREATION — Validation module for server creation
-// GAME-SERVER-CREATION-R007 — Template validation
+// CITY-ONLINE-R009.1 — Template validation
 
 import type { TemplateConfig } from './config-form.js';
 

@@ -1,7 +1,7 @@
-// GAME-ENVIRONMENT-WIND-R001 — Wind strength simulation
-// GAME-ENVIRONMENT-WIND-R002 — Wind visual effects (tree movement, dust)
-// GAME-ENVIRONMENT-WIND-R003 — Wind audio effects (howling)
-// GAME-ENVIRONMENT-WIND-R004 — Wind force applied to light objects (physics)
+// CITY-PLANET-R010.2 — Wind strength simulation
+// CITY-RENDER-R010.1 — Wind visual effects (tree movement, dust)
+// CITY-PLANET-R014.11 — Wind audio effects (howling)
+// CITY-PLANET-R014.11 — Wind force applied to light objects (physics)
 
 /** Wind direction. */
 export const WindDirection = {

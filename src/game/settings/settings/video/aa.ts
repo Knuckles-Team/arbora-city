@@ -1,4 +1,4 @@
-// GAME-SETTINGS-VIDEO-R006 — Anti-aliasing toggle
+// CITY-HUD-R024 — Anti-aliasing toggle
 
 /** Anti-aliasing techniques the renderer can use. */
 export const AntiAliasMode = {

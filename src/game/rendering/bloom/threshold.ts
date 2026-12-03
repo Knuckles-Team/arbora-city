@@ -1,4 +1,4 @@
-// GAME-RENDERING-BLOOM-R002 — Bloom threshold
+// CITY-RENDER-R007.2 — Bloom threshold
 // Set the threshold for bloom activation.
 
 /** Bloom threshold configuration. */

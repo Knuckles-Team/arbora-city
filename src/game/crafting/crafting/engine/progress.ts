@@ -1,4 +1,4 @@
-// GAME-CRAFTING-ENGINE-R002
+// CITY-CRAFT-R004.4
 // Track craft progress over time.
 
 import { type CraftSession } from '../types.js';
@@ -24,7 +24,7 @@ function getSession(recipeId: string, playerId: string): CraftSession | null {
 
 /**
  * Advance the craft progress by the given delta time.
- * Implements GAME-CRAFTING-ENGINE-R002.
+ * Implements CITY-CRAFT-R004.4.
  * @param recipeId - The recipe being crafted.
  * @param playerId - The player crafting.
  * @param delta - Time elapsed in seconds.

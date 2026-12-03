@@ -1,10 +1,10 @@
-// GAME-TUTORIAL-SKIP-R001 — Show a skip tutorial option
+// CITY-PROGRESSION-R006.5 — Show a skip tutorial option
 
 import { canSkip } from '../core/skip';
 
 /**
  * Display skip option.
- * GAME-TUTORIAL-SKIP-R001
+ * CITY-PROGRESSION-R006.5
  */
 export function shouldShowSkip(): boolean {
   return canSkip();

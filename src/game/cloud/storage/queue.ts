@@ -1,4 +1,4 @@
-// spec: GAME-CLOUD-STORAGE-R005
+// spec: CITY-ONLINE-R010.1
 
 import type { SyncQueueEntry } from '../../persistence/types.js';
 

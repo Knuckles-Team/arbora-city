@@ -1,4 +1,4 @@
-// GAME-ECONOMY-SHOPS-R002
+// CITY-WORLD-R120.6
 // Place shop. The game places a shop on the map.
 
 import { getShop } from './define.js';

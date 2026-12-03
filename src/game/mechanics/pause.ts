@@ -1,4 +1,4 @@
-// GAME-MECHANICS-CORE-R003 — Pause the game loop and all timers
+// CITY-RUNTIME-R005.1 — Pause the game loop and all timers
 
 import type { GameState } from './state.js';
 

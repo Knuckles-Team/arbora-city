@@ -1,4 +1,4 @@
-// GAME-SIMULATION-R002 — Noise-based elevation generation (values 0-10)
+// CITY-WORLD-R118 — Noise-based elevation generation (values 0-10)
 
 import { TILE_MAP_SIZE } from '../types/tile.js';
 

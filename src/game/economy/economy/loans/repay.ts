@@ -1,5 +1,5 @@
-// GAME-ECONOMY-LOANS-R004 — Repay a loan
-// spec: GAME-ECONOMY-LOANS-R004
+// CITY-WORLD-R120.5 — Repay a loan
+// spec: CITY-WORLD-R120.5
 
 import { type LoanState, calculateInterest } from './interest.js';
 

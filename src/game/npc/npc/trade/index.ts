@@ -1,8 +1,8 @@
-// GAME-NPC-TRADE-R001
+// CITY-NPC-R013.9
 
 /**
  * Public API for the NPC trade subsystem.
- * GAME-NPC-TRADE-R001
+ * CITY-NPC-R013.9
  */
 
 export * from './open.js';

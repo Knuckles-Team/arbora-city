@@ -1,5 +1,5 @@
 // Pulse the health bar when at low health
-// GAME-HUD-HEALTH-R005
+// CITY-HUD-R012
 
 import { type HealthBarState } from '../types';
 

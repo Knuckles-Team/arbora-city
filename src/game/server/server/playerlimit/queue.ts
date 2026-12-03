@@ -1,4 +1,4 @@
-// GAME-SERVER-PLAYERLIMIT-R002 — Player queue management
+// CITY-ONLINE-R009.2 — Player queue management
 
 export interface QueueEntry {
   playerId: string;

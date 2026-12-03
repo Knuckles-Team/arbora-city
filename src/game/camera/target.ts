@@ -1,4 +1,4 @@
-// GAME-CAMERA-R006 — Camera target tracking
+// CITY-AVATAR-R010.3 — Camera target tracking
 
 import type { Vector3 } from '../types/physics.js';
 

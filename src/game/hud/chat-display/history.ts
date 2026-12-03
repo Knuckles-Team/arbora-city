@@ -1,5 +1,4 @@
 // Store chat messages in a history log
-// GAME-HUD-CHAT-DISPLAY-R003
 
 import { type ChatMessage } from '../types';
 

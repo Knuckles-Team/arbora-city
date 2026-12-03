@@ -1,8 +1,8 @@
-// spec: GAME-VEHICLE-THEFT-DETAIL-R001
-// spec: GAME-VEHICLE-THEFT-DETAIL-R002
-// spec: GAME-VEHICLE-THEFT-DETAIL-R003
-// spec: GAME-VEHICLE-THEFT-DETAIL-R004
-// spec: GAME-VEHICLE-THEFT-DETAIL-R005
+// spec: CITY-DRIVING-R014.2
+// spec: CITY-DRIVING-R014.2
+// spec: CITY-DRIVING-R014.2
+// spec: CITY-DRIVING-R014.3
+// spec: CITY-DRIVING-R014.3
 // Vehicle theft detail — animation, success chance, detection, wanted level.
 
 import type {

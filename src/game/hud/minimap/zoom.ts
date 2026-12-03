@@ -1,5 +1,5 @@
 // Zoom the minimap view
-// GAME-HUD-MINIMAP-R004
+// CITY-HUD-R015.1
 
 import { type MinimapState } from '../types';
 

@@ -1,6 +1,6 @@
-// GAME-MECHANICS-R001 — Wanted level state machine (0-5)
-// GAME-MECHANICS-R001.1 — Wanted decay resets to zero after five minutes of no hostile actions
-// GAME-MECHANICS-R002 — Hostile detection: increase wanted level on civilian hit
+// CITY-COMBAT-R030.1 — Wanted level state machine (0-5)
+// CITY-COMBAT-R030.3 — Wanted decay resets to zero after five minutes of no hostile actions
+// CITY-COMBAT-R030.2 — Hostile detection: increase wanted level on civilian hit
 
 /** State for the wanted level system. */
 export interface WantedState {

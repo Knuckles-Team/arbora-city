@@ -1,4 +1,4 @@
-// GAME-MODES-BATTLE-ROYALE-R008 — Show a zone shrink countdown on the HUD
+// CITY-ONLINE-R007.7 — Show a zone shrink countdown on the HUD
 
 export interface BRCountdownState {
   active: boolean;
@@ -11,7 +11,7 @@ let countdownState: BRCountdownState = { active: false, timeRemaining: 0, totalD
 
 /**
  * Show a BR countdown for zone shrink.
- * GAME-MODES-BATTLE-ROYALE-R008
+ * CITY-ONLINE-R007.7
  */
 export function startCountdown(durationMs: number, nextPhase: string): BRCountdownState {
   countdownState = { active: true, timeRemaining: durationMs, totalDuration: durationMs, nextPhase };

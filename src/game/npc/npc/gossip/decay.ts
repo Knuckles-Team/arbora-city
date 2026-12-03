@@ -1,8 +1,8 @@
-// GAME-NPC-GOSSIPS-R004
+// CITY-NPC-R006.4
 
 /**
  * Gossip decay over time.
- * GAME-NPC-GOSSIPS-R004
+ * CITY-NPC-R006.4
  */
 
 import { getAllGossip, removeGossip } from './generate.js';
@@ -15,7 +15,7 @@ export interface GossipDecayResult {
 
 /**
  * Decay gossip over time.
- * GAME-NPC-GOSSIPS-R004
+ * CITY-NPC-R006.4
  */
 export function decayGossip(
   maxAgeMs: number = 3600000 // 1 hour default
@@ -41,7 +41,7 @@ export function decayGossip(
 
 /**
  * Partial decay by percentage.
- * GAME-NPC-GOSSIPS-R004
+ * CITY-NPC-R006.4
  */
 export function partialDecay(pct: number): GossipDecayResult {
   const active = getAllGossip();

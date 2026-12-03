@@ -1,4 +1,4 @@
-// GAME-AI-BEHAVIOR-TREE-R002
+// CITY-NPC-R002.2
 // Tree tick: Tick a behavior tree
 
 import type { BehaviorTree, NodeStatus } from './define.js';

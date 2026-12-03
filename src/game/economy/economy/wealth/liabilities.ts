@@ -1,5 +1,5 @@
-// GAME-ECONOMY-WEALTH-R003 — Track player's liabilities (loans, debts)
-// spec: GAME-ECONOMY-WEALTH-R003
+// CITY-WORLD-R120.15 — Track player's liabilities (loans, debts)
+// spec: CITY-WORLD-R120.15
 
 import { type WealthState } from './calc.js';
 

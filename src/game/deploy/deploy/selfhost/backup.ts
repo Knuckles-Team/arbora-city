@@ -1,4 +1,4 @@
-// GAME-DEPLOY-SELFHOST-R008 — Self-host backup
+// CITY-ONLINE-R009.4 — Self-host backup
 
 /** Backs up self-hosted server data */
 export class SelfHostBackupManager {

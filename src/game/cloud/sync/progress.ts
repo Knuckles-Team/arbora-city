@@ -1,4 +1,4 @@
-// spec: GAME-CLOUD-SYNC-R005
+// spec: CITY-ONLINE-R010.1
 
 import type { SyncProgress } from '../../types/cloud.js';
 import { getProgress as _getProgress } from './trigger.js';

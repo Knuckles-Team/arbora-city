@@ -1,5 +1,5 @@
-// GAME-ECONOMY-WEALTH-R001 — Calculate player's total net worth
-// spec: GAME-ECONOMY-WEALTH-R001
+// CITY-WORLD-R120.15 — Calculate player's total net worth
+// spec: CITY-WORLD-R120.15
 
 export interface WealthState {
   playerId: string;

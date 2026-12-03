@@ -1,7 +1,7 @@
-// spec: GAME-AUTH-R005
-// <GAME-AUTH-R005-001>
-// <GAME-AUTH-R005-002>
-// <GAME-AUTH-R005-003>
+// spec: CITY-ONLINE-R004.5
+// <CITY-ONLINE-R004.5-001>
+// <CITY-ONLINE-R004.5-002>
+// <CITY-ONLINE-R004.5-003>
 
 import type { PlayerId, SessionToken, AuthError } from './types.js';
 

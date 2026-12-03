@@ -1,4 +1,3 @@
-// GAME-DEPLOY-PANEL-R007 — Live server logs
 
 export interface LiveLogEntry {
   timestamp: number;

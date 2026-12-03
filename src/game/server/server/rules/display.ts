@@ -1,4 +1,4 @@
-// GAME-SERVER-RULES-R004 — Rule display to players
+// CITY-ONLINE-R009.2 — Rule display to players
 
 export interface RuleDisplayEntry {
   /** Rule ID */

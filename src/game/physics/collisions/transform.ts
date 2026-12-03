@@ -1,4 +1,4 @@
-// GAME-PHYSICS-COLLISIONS-R008 — Update collision transforms
+// CITY-AVATAR-R009.1 — Update collision transforms
 
 import type { CollisionShape, Vector3, EulerRotation } from '../../types/physics.js';
 

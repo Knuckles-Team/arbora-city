@@ -1,10 +1,10 @@
 // GAME-PHYSICS-SPRING test — Spring creation
-// Test for GAME-PHYSICS-SPRING-R001
+// Test for CITY-AVATAR-R025
 
 import { describe, it, expect } from 'vitest';
 import { createSpring, createSpringWithRestLength } from '../../../src/game/physics/spring/create.js';
 
-describe('GAME-PHYSICS-SPRING-R001 — Spring creation', () => {
+describe('CITY-AVATAR-R025 — Spring creation', () => {
   it('should create a spring between two points', () => {
     const spring = createSpring({ x: 0, y: 0, z: 0 }, { x: 3, y: 4, z: 0 });
     expect(spring.id).toBeDefined();

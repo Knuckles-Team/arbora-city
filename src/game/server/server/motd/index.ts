@@ -1,6 +1,6 @@
-// GAME-SERVER-MOTD-R001 — MOTD display
-// GAME-SERVER-MOTD-R002 — MOTD persistence
-// GAME-SERVER-MOTD-R003 — Daily MOTD rotation
+// CITY-ONLINE-R009.1 — MOTD display
+// CITY-ONLINE-R009.1 — MOTD persistence
+// CITY-ONLINE-R009.1 — Daily MOTD rotation
 
 export interface MotdEntry {
   /** Unique entry ID */

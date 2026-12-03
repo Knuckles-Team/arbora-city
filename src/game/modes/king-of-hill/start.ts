@@ -1,4 +1,4 @@
-// GAME-MODES-KING-OF-HILL-R001 — Start a king of the hill game mode
+// CITY-ONLINE-R007.6 — Start a king of the hill game mode
 
 export interface KingOfHillSettings {
   hillCaptureTimeMs: number;
@@ -31,7 +31,7 @@ const state: KOTHMatchState = {
 
 /**
  * Start a king of the hill game mode.
- * GAME-MODES-KING-OF-HILL-R001
+ * CITY-ONLINE-R007.6
  */
 export function startKOTHMatch(settings?: Partial<KingOfHillSettings>): KOTHMatchState {
   state.status = 'active';

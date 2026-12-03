@@ -1,5 +1,5 @@
-// GAME-PLATFORM-R003 — Render target: creates canvas, camera, and lights
-// GAME-PLATFORM-R003.1 — Frame pacing with requestAnimationFrame at 60 fps
+// CITY-RUNTIME-R001.5 — Render target: creates canvas, camera, and lights
+// CITY-RUNTIME-R001.4 — Frame pacing with requestAnimationFrame at 60 fps
 
 /** Renderer configuration. */
 export interface RendererConfig {

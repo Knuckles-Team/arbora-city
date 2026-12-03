@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-NAT-R007>
+// <CITY-ONLINE-R005.2>
 export type LinkQuality = 'excellent' | 'good' | 'poor' | 'unusable';
 
 /** Monitors connection quality from round-trip time and loss samples. */

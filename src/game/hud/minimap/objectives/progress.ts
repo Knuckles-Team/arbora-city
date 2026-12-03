@@ -1,5 +1,5 @@
 // Show progress toward a waypoint
-// GAME-HUD-MINIMAP-OBJECTIVES-R003
+// CITY-HUD-R015.3
 
 import { type Vector2 } from '../../types';
 

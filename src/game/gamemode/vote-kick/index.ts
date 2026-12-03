@@ -1,5 +1,5 @@
 // GAME-GAMEMODE-VOTE-KICK — Vote kick public API
-// GAME-GAMEMODE-VOTE-KICK-R001 through GAME-GAMEMODE-VOTE-KICK-R003
+// CITY-ONLINE-R008.2 through CITY-ONLINE-R008.2
 
 export {
   initiateVoteKick,

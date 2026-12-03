@@ -1,5 +1,5 @@
 // Show vehicles on minimap
-// GAME-HUD-MINIMAP-ENTITIES-R003
+// CITY-HUD-R015.2
 
 import { type MinimapEntity, type Vector2 } from '../../types';
 

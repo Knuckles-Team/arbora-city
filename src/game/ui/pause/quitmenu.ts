@@ -1,4 +1,4 @@
-// <GAME-UI-PAUSE-MENU-R004>
+// <CITY-HUD-R028>
 // Quit to menu — returns from pause to the main menu
 
 import { type MainMenuState } from '../menu/main-menu.js';

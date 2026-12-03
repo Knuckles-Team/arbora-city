@@ -27,7 +27,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-V Budgets are gates: pass. Panels are DOM and add no draw call.
 - R-VI Every lifecycle is an explicit machine: pass. `ControlActionMachine` and `MissionMachine` have edge tests.
 - R-VII Original identity: pass. Glyphs and texts are our own.
-- R-VIII No combat: pass. `R001.3` tests that no action harms an entity.
+- R-VIII Combat is play, never signal: pass. `R001.3` tests that no action harms an entity.
 - R-IX The city never decides; Arbora authorizes: pass. `R001.3` tests preview and confirm on every write.
 - R-X Demo is never a fallback: pass. A refusal shows its code; no demo data replaces a live read.
 - R-XI The simulation is deterministic: pass. Control actions enter the simulation only as logged commands.
@@ -46,6 +46,14 @@ src/engine/control/proposals.ts     (new)
 src/engine/control/panels.ts        (new)
 src/engine/control/mission.ts       (new)
 src/engine/control/alertLevel.ts    (new)
+src/engine/control/observe.ts       (new)
+src/engine/control/playerCommands.ts (new)
+src/engine/control/inputBatch.ts    (new)
+src/engine/control/debugCommands.ts (new)
+src/engine/control/descriptors.ts   (new)
+src/engine/control/playerSurface.ts (new)
+src/engine/control/voiceInput.ts    (new)
+src/engine/control/voiceCommands.ts (new)
 tests/engine/control/               (new)
 e2e/control.browser.ts, e2e/fixtures/arboraStub.ts (new)
 ```
@@ -59,9 +67,9 @@ Two design questions were resolved in [research.md](research.md): how every writ
 1. **Owner.** This repository owns the panels and machines; Arbora owns every operation and every authorization decision.
 2. **Cohesion.** The action machine, the dialog and the refusal texts change together; each panel changes with its read; missions and the alert level change with the event stream.
 3. **Dependency direction.** Panels depend on the controller; the controller depends on `CitySource`; nothing in the source or the simulation depends on control.
-4. **Interface depth.** `control.request(kind, target, args)` and `control.confirm(id)`. Call sites of `control.request`: `src/engine/control/toolBoard.ts`, `approvals.ts`, `proposals.ts` and `src/engine/core/actions.ts` (dispatch and edits).
+4. **Interface depth.** `control.request(kind, target, args)` and `control.confirm(id)`. Player verbs enter at `CityHandle.command` (`R004.2`). Call sites of `control.request`: `src/engine/control/toolBoard.ts`, `approvals.ts`, `proposals.ts` and `src/engine/core/actions.ts` (dispatch and edits).
 5. **Special cases.** Tools, approvals, proposals, dispatch and edits are one request kind each on one machine; no write has its own confirm path.
-6. **State.** `ControlActionMachine` (`R001.1`, 8 states, 13 edges) and `MissionMachine` (`R003.1`, 5 states, 11 edges). The alert level is a pure function of the event window.
+6. **State.** `ControlActionMachine` (`R001.1`, 8 states, 13 edges) and `MissionMachine` (`R003.1`, 5 states, 11 edges). The player-action contract holds no lifecycle beyond the input owner flag (`R004.3`). The alert level is a pure function of the event window.
 7. **Environment.** The approval poll interval (15 s) and the alert window (15 minutes) are constants in `src/engine/control/`; no environment variable exists.
 
 ## Phase 2: Task approach
@@ -82,18 +90,19 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 
 ## Player and agent control
 
-One typed game command and input interface serves the UI, replay runner and host adapters. Human input binds to the local game loop. An LLM observes the game and sends the same actions as a player through WebMCP when the browser supports it. A headless driver uses the interface directly and can run without a model. The existing platform operation interface continues to preview, confirm and authorize live Arbora actions through the host.
+One typed game command and input interface serves the UI, the replay runner and host adapters (`R004`). Human input binds to the local game loop. An agent observes the game and sends the same verbs as a player through descriptors that the host registers with Arbora. A headless driver uses the interface directly and can run without a model. The city opens no socket and serves no protocol. The platform operation interface continues to preview, confirm and authorize live Arbora actions through the host (`R001`).
 
-| Tool family | Initial contract and expansion |
+| Tool family | Contract |
 | --- | --- |
-| Observe | Return a bounded snapshot at the latest simulation tick. Include the active view and selection, visible or discovered entities with stable IDs, relevant resources and objectives, and available actions with documented constraints. The player account determines what the agent can see. |
-| Discrete play | Start with focus and selection, then add survey, claim, placement and interaction as the player UI gains them. Return applied tick, resulting selection or entity ID, and a typed rejection when prerequisites fail. Use request IDs to prevent repeated commits on retry. |
-| Continuous play | Accept bounded tick-based input batches with movement and look axes, buttons and duration. The normal input loop applies each sample through movement, physics and animation. Start with a maximum batch of one second of simulation time and tune it from playtests. Return progress and the next observation. Expire held controls on timeout, cancellation, focus loss or disconnect. A visible control toggle lets the human pause or take over immediately. |
-| Debug | Expose diagnostics such as frame intervals, terrain and asset queues, event cursors and active simulation tick. Sandbox-only commands select a fixture, mark a trace or step a paused session. Expose debug capabilities separately from the player tool set. |
+| Observe | `R004.1`: a bounded snapshot at the latest tick with the view, the selection, up to 200 entities with stable ids, resources, objectives and the available verbs. The viewer's account decides what is readable. |
+| Discrete play | `R004.2`: focus, selection, survey, claim, placement, vehicle, companion, mission, save and view verbs. Each returns the applied tick, the entity id and a typed rejection. A request id prevents a repeated commit. |
+| Continuous play | `R004.3`: batches of at most 20 samples (one second at 20 Hz) with movement and look axes and buttons. The normal input loop applies each sample. Held controls expire on timeout, cancel, focus loss or disconnect. A visible toggle lets the person take over. |
+| Debug | `R004.4`: diagnostics and sandbox-only commands, kept off the player list. |
+| Voice | `R005`: a host speech service gives a transcript; a phrase table maps it to verbs. |
 
-Reuse the host's WebMCP registration and lifecycle. Register browser tools against the current session with bounded schemas and action names, and retire them when the page closes or the session changes. A session has one active continuous input owner at a time. Standalone simulation and browser play use the same shared action surface. Platform writes still use the existing source and authorization flow. Agent gameplay commands change the game save through normal rules.
+The host registers the descriptors of `R004.5` for the current session and retires them when the page closes or the session changes. A session has one active continuous input owner. Agent gameplay commands change the game save through normal rules. Platform writes still use the source and the authorization flow.
 
-First prove an agent can observe a galaxy, choose a system and focus a planet with WebMCP, then add settlement and walking actions behind the same interface. Compare resulting observations and state with the corresponding browser input route. Exercise invalid actions, duplicate requests, partial continuous batches and human takeover. A headed run must show the resulting motion and animation over time.
+First prove an agent can observe a galaxy, choose a system and focus a planet, then add settlement and walking verbs behind the same interface. Compare the resulting observations and state with the matching interface route (`R004.7`). Exercise invalid verbs, duplicate requests, partial batches and human takeover. A headed run must show the resulting motion and animation over time.
 
 ## Cross-repo seams
 

@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-TREES-R001
+// CITY-NPC-R008.1
 // Define a dialogue tree with nodes and connections.
 import type { DialogueState } from './start.js';
 

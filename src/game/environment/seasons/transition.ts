@@ -1,4 +1,4 @@
-// <GAME-ENVIRONMENT-SEASONS-R005>
+// <CITY-PLANET-R013.2>
 // Season transition system
 
 import { type SeasonConfig, type SeasonType } from '../types.js';

@@ -1,4 +1,4 @@
-// GAME-AUDIO-ECHO-R004 — Echo feedback control
+// CITY-AUDIO-R011 — Echo feedback control
 
 import { getAudioContext } from '../init.js';
 

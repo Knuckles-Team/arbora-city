@@ -1,4 +1,3 @@
-// GAME-DEPLOY-METRICS-R005 — Trigger alert
 
 /** Manages alert notifications */
 export class AlertManager {

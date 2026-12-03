@@ -1,4 +1,4 @@
-// GAME-VEHICLES-BOATS-R007
+// CITY-DRIVING-R018.5
 // Spawn passenger NPCs in a boat.
 
 import type { BoatState, VehiclePassenger } from '../types.js';

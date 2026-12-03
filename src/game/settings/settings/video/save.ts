@@ -1,4 +1,4 @@
-// GAME-SETTINGS-VIDEO-R007 — Save video settings to player preferences
+// CITY-HUD-R024 — Save video settings to player preferences
 
 import type { QualitySettings } from './quality.js';
 import type { Resolution } from './resolution.js';

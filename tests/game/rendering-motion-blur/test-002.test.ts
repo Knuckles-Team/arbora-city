@@ -1,10 +1,10 @@
 // GAME-RENDERING-MOTIONBLUR test — Motion vectors
-// Test for GAME-RENDERING-MOTIONBLUR-R002
+// Test for CITY-RENDER-R007.6
 
 import { describe, it, expect } from 'vitest';
 import { calculateMotionVectors, calculateMotionMagnitude, getMotionVectorAt, type CameraMotion } from '../../../src/game/rendering/motion-blur/vector.js';
 
-describe('GAME-RENDERING-MOTIONBLUR-R002 — Motion vectors', () => {
+describe('CITY-RENDER-R007.6 — Motion vectors', () => {
   it('should calculate motion vectors for a frame', () => {
     const camera: CameraMotion = {
       rotDeltaX: 0.01,

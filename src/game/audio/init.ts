@@ -1,5 +1,5 @@
-// GAME-AUDIO-R001 — Audio engine initialization and buffer pool management
-// GAME-AUDIO-R001.1 — Missing asset error handling
+// CITY-AUDIO-R002 — Audio engine initialization and buffer pool management
+// CITY-AUDIO-R002 — Missing asset error handling
 
 import { type AudioConfig, type AudioBufferEntry, DEFAULT_AUDIO_CONFIG, type AudioResult } from './types.js';
 
@@ -63,7 +63,7 @@ export async function loadAudioFile(
   try {
     const response = await fetch(path);
     if (!response.ok) {
-      // GAME-AUDIO-R001.1 — Missing asset: log and continue
+      // CITY-AUDIO-R002 — Missing asset: log and continue
       console.warn(`[Audio] Missing asset: ${path} (HTTP ${response.status}), skipping.`);
       return { ok: false, error: `Asset not found: ${path}` };
     }
@@ -81,7 +81,7 @@ export async function loadAudioFile(
       },
     };
   } catch (err) {
-    // GAME-AUDIO-R001.1 — Missing asset: log and continue
+    // CITY-AUDIO-R002 — Missing asset: log and continue
     console.warn(`[Audio] Failed to decode audio file ${path}: ${err}`);
     return { ok: false, error: `Failed to decode ${path}: ${err}` };
   }

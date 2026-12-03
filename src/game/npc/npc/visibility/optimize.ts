@@ -1,8 +1,8 @@
-// GAME-NPC-VISIBILITY-R004
+// CITY-NPC-R016.8
 
 /**
  * Visibility optimization utilities.
- * GAME-NPC-VISIBILITY-R004
+ * CITY-NPC-R016.8
  */
 
 import type { NpcId, Vec3 } from '../base-types.js';
@@ -31,7 +31,7 @@ const gridCache = new Map<string, NpcId[]>();
 
 /**
  * Optimize visibility by dividing the map into a grid.
- * GAME-NPC-VISIBILITY-R004
+ * CITY-NPC-R016.8
  */
 export function buildVisibilityGrid(
   npcPositions: { id: NpcId; pos: Vec3 }[]

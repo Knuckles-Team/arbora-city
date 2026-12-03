@@ -1,4 +1,4 @@
-// GAME-MODES-RACE-R004 — Mark a player as completing a lap
+// CITY-ONLINE-R007.9 — Mark a player as completing a lap
 
 import { advanceCheckpoint } from './checkpoints';
 
@@ -13,7 +13,7 @@ const lapCompletions: LapCompletion[] = [];
 
 /**
  * Complete a lap.
- * GAME-MODES-RACE-R004
+ * CITY-ONLINE-R007.9
  */
 export function completeLap(playerId: string, lapTime: number): LapCompletion {
   const record: LapCompletion = {

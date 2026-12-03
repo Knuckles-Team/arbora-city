@@ -1,9 +1,9 @@
-// Test for GAME-HUD-MINIMAP-ROTATION-R002: Rotate map by heading
-// GAME-HUD-MINIMAP-ROTATION-R002
+// Test for CITY-HUD-R015.4: Rotate map by heading
+// CITY-HUD-R015.4
 
 import { rotateByHeading, getEntityRotation, calculateAngle } from '../../../src/game/hud/minimap-rotation/heading';
 
-describe('GAME-HUD-MINIMAP-ROTATION-R002: Rotate map by heading', () => {
+describe('CITY-HUD-R015.4: Rotate map by heading', () => {
   it('rotates map by heading', () => {
     const state = { rotation: 0, northUp: false, entities: [] } as any;
     const result = rotateByHeading(state, 90);

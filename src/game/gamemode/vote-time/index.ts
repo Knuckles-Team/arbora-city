@@ -1,5 +1,5 @@
 // GAME-GAMEMODE-VOTE-TIME — Vote time public API
-// GAME-GAMEMODE-VOTE-TIME-R001 through GAME-GAMEMODE-VOTE-TIME-R003
+// CITY-ONLINE-R008.2 through CITY-ONLINE-R008.2
 
 export {
   initiateTimeVote,

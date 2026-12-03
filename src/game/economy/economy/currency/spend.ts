@@ -1,4 +1,4 @@
-// GAME-ECONOMY-CURRENCY-R006
+// CITY-WORLD-R120.2
 // Spend money. The game deducts money from a wallet for a purchase.
 
 import type { Wallet } from './types.js';

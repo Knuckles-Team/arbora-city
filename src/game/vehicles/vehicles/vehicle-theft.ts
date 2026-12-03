@@ -1,11 +1,11 @@
-// spec: GAME-VEHICLE-THEFT-R001
-// spec: GAME-VEHICLE-THEFT-R002
-// spec: GAME-VEHICLE-THEFT-R003
-// spec: GAME-VEHICLE-THEFT-R005
-// spec: GAME-VEHICLE-THEFT-R006
-// spec: GAME-VEHICLE-THEFT-R007
-// spec: GAME-VEHICLE-THEFT-R008
-// spec: GAME-VEHICLE-THEFT-R001
+// spec: CITY-AVATAR-R005
+// spec: CITY-AVATAR-R005
+// spec: CITY-DRIVING-R002.1
+// spec: CITY-DRIVING-R002.3
+// spec: CITY-DRIVING-R008.4
+// spec: CITY-DRIVING-R014.1
+// spec: CITY-DRIVING-R003.5
+// spec: CITY-AVATAR-R005
 // Vehicle theft — core vehicle entry/exit/driving/lock/damage.
 
 import type {

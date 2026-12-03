@@ -1,6 +1,6 @@
-// GAME-SERVER-RESTART-R001 — Restart execution
-// GAME-SERVER-RESTART-R002 — Countdown display
-// GAME-SERVER-RESTART-R003 — Pre-restart state save
+// CITY-ONLINE-R009.4 — Restart execution
+// CITY-ONLINE-R009.4 — Countdown display
+// CITY-ONLINE-R009.4 — Pre-restart state save
 
 export interface CountdownState {
   active: boolean;

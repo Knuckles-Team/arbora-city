@@ -1,4 +1,4 @@
-// spec: GAME-PERSISTENCE-R003
+// spec: CITY-RUNTIME-R004.2
 import { CURRENT_SCHEMA_VERSION } from '../persistence/types.js';
 
 /**

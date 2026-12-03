@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-LAG-COMP-R002>
+// <CITY-ONLINE-R003.3>
 import type { StateRewinder } from './rewind.js';
 
 /** Corrects hit detection by testing against rewound target positions. */

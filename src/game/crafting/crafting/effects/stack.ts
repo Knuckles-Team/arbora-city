@@ -1,4 +1,4 @@
-// GAME-CRAFTING-EFFECTS-R003
+// CITY-CRAFT-R004.7
 // Check and manage effect stacking rules.
 
 import { type EffectId, type StackingRule } from '../types.js';
@@ -10,7 +10,7 @@ const activeEffects: Map<EffectId, Map<string, number>> = new Map();
 
 /**
  * Check if a new effect can stack with existing active effects.
- * Implements GAME-CRAFTING-EFFECTS-R003.
+ * Implements CITY-CRAFT-R004.7.
  * @param effectId - The effect to check.
  * @param stackingRule - The stacking rule of the effect.
  * @param existingEffects - List of currently active effect IDs.

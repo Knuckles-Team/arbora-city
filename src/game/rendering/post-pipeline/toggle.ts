@@ -1,5 +1,5 @@
-// GAME-RENDERING-POSTPIPELINE-R003 — Pipeline toggle
-// spec: GAME-RENDERING-POSTPIPELINE-R003
+// CITY-RENDER-R007.1 — Pipeline toggle
+// spec: CITY-RENDER-R007.1
 
 /** Pipeline toggle state. */
 export interface PipelineToggleState {

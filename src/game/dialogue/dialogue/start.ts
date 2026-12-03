@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-TREES-R002
+// CITY-NPC-R008.2
 // Start a dialogue with an NPC at a specific node.
 
 import type { DialogueTreeDefinition, DialogueNode } from './define.js';

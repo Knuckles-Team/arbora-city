@@ -1,4 +1,3 @@
-// spec: GAME-MCP-MULTIPLEXER-R003
 // Parallel execution — runs independent tool calls concurrently.
 
 import type { JsonValue, JsonRpcResponse } from '../core/types.js';
@@ -12,7 +11,6 @@ export const MAX_PARALLEL_CALLS = 8;
 /**
  * Identifies which tool calls can run in parallel (no dependencies).
  * Groups independent tools into execution batches.
- * <GAME-MCP-MULTIPLEXER-R003>
  */
 export function identifyParallelBatches(steps: {
   toolName: string;
@@ -64,7 +62,6 @@ export function identifyParallelBatches(steps: {
 /**
  * Executes a batch of independent tool calls in parallel.
  * Waits for all to complete, then returns aggregated results.
- * <GAME-MCP-MULTIPLEXER-R003>
  */
 export async function executeBatch(
   steps: {
@@ -131,7 +128,6 @@ export async function executeBatch(
 /**
  * Executes multiple tool calls in parallel, grouping independent ones.
  * Handles dependencies by running them in sequential batches.
- * <GAME-MCP-MULTIPLEXER-R003>
  */
 export async function executeParallel(
   steps: {
@@ -166,7 +162,6 @@ export async function executeParallel(
 
 /**
  * Checks if a set of steps can all run in parallel (no dependencies between them).
- * <GAME-MCP-MULTIPLEXER-R003>
  */
 export function canRunInParallel(steps: { dependsOn?: string[] }[]): boolean {
   for (const step of steps) {

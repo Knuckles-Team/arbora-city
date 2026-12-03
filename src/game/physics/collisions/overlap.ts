@@ -1,4 +1,4 @@
-// GAME-PHYSICS-COLLISIONS-R007 — Query overlapping shapes
+// CITY-AVATAR-R009.1 — Query overlapping shapes
 
 import type { Vector3, OverlapResult, CollisionShape } from '../../types/physics.js';
 

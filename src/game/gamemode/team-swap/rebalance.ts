@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-TEAM-SWAP-R002 — Rebalance teams after a swap
+// CITY-ONLINE-R007.2 — Rebalance teams after a swap
 
 export interface TeamSizes {
   red: number;
@@ -7,7 +7,7 @@ export interface TeamSizes {
 
 /**
  * Rebalance teams after a swap.
- * GAME-GAMEMODE-TEAM-SWAP-R002
+ * CITY-ONLINE-R007.2
  */
 export function rebalanceTeams(playerCounts: TeamSizes): TeamSizes {
   const { red, blue } = playerCounts;

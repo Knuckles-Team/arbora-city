@@ -1,4 +1,4 @@
-// GAME-PHYSICS-EXPLOSION-R003 — Calculate damage from an explosion
+// CITY-COMBAT-R023.3 — Calculate damage from an explosion
 
 import { calculateBlastForce, DEFAULT_BLAST, isInBlastRadius } from './blast.js';
 

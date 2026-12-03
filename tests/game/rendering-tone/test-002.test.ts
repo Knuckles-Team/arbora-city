@@ -1,10 +1,10 @@
 // GAME-RENDERING-TONE test — Exposure
-// Test for GAME-RENDERING-TONE-R002
+// Test for CITY-RENDER-R007.3
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { adjustExposure, getExposure, applyExposure, getExposureConfig } from '../../../src/game/rendering/tone/exposure.js';
 
-describe('GAME-RENDERING-TONE-R002 — Exposure', () => {
+describe('CITY-RENDER-R007.3 — Exposure', () => {
   beforeEach(() => {
     // Reset exposure to default
     adjustExposure(1.0);

@@ -1,9 +1,6 @@
-// GAME-DEPLOY-METRICS-R001 — CPU usage
-// GAME-DEPLOY-METRICS-R002 — Memory usage
-// GAME-DEPLOY-METRICS-R003 — Player count
-// GAME-DEPLOY-METRICS-R004 — Alert threshold
-// GAME-DEPLOY-METRICS-R005 — Trigger alert
-// GAME-DEPLOY-METRICS-R006 — Display metrics dashboard
+// CITY-ONLINE-R001.5 — CPU usage
+// CITY-ONLINE-R001.5 — Memory usage
+// CITY-ONLINE-R001.5 — Player count
 
 export { CpuMonitor } from './cpu.js';
 export { MemoryMonitor } from './memory.js';

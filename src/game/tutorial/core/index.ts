@@ -1,5 +1,5 @@
 // GAME-TUTORIAL-CORE — Tutorial system public API
-// GAME-TUTORIAL-CORE-R001 through GAME-TUTORIAL-CORE-R008
+// CITY-PROGRESSION-R006.1 through CITY-PROGRESSION-R006.2
 
 export {
   startTutorial,

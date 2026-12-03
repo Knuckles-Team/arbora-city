@@ -1,4 +1,4 @@
-// GAME-DEPLOY-UPDATE-R001 — Check for updates
+// CITY-PACKAGE-R006.3 — Check for updates
 
 export interface UpdateInfo {
   currentVersion: string;

@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CORE-R005 — Layer animations on top of another
+// CITY-AVATAR-R014.2 — Layer animations on top of another
 
 
 /** Animation layer on top of a base animation. */

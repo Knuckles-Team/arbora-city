@@ -1,4 +1,4 @@
-// GAME-RENDERING-FX-R007 — Effect combining
+// CITY-RENDER-R007.1 — Effect combining
 // Combine all active post-processing effects.
 
 import { applyBloomToBuffer } from './bloom.js';

@@ -1,4 +1,4 @@
-// GAME-ECONOMY-CURRENCY-R007
+// CITY-WORLD-R120.2
 // Earn money. The game adds money to a wallet from mission completion or activity.
 
 import type { Wallet } from './types.js';

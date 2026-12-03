@@ -1,11 +1,11 @@
-// GAME-TUTORIAL-MOVEMENT-R001 — Teach WASD movement
+// CITY-PROGRESSION-R006.3 — Teach WASD movement
 
 import { type TutorialStep } from '../core/start';
 import { defineStep } from '../flow/define';
 
 /**
  * Teach WASD movement.
- * GAME-TUTORIAL-MOVEMENT-R001
+ * CITY-PROGRESSION-R006.3
  */
 export function teachWASD(): TutorialStep {
   return defineStep('wasd', 'WASD Movement', 'Use W, A, S, D to move your character. Move toward the target.', 'challenge');

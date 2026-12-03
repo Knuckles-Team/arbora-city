@@ -1,8 +1,8 @@
-// GAME-NPC-FOLLOW-R001
-// GAME-NPC-FOLLOW-R002
-// GAME-NPC-FOLLOW-R003
-// GAME-NPC-FOLLOW-R004
-// GAME-NPC-FOLLOW-R005
+// CITY-NPC-R010.1
+// CITY-NPC-R010.2
+// CITY-NPC-R010.3
+// CITY-NPC-R010.4
+// CITY-NPC-R010.5
 
 import { describe, it, expect } from 'vitest';
 import { commandFollow, getCommand, isFollowing, clearCommand } from '../../../src/game/npc/npc/follow/command.js';
@@ -11,7 +11,7 @@ import { stopFollowing } from '../../../src/game/npc/npc/follow/stop.js';
 import { commandWait, isWaiting, cancelWait } from '../../../src/game/npc/npc/follow/wait.js';
 import { orderStay, isStaying, getLocation, stopStaying } from '../../../src/game/npc/npc/follow/stay.js';
 
-describe('GAME-NPC-FOLLOW-R001 — Follow command', () => {
+describe('CITY-NPC-R010.1 — Follow command', () => {
   it('should command NPC to follow', () => {
     commandFollow('npc-follow', 'target-1');
     expect(isFollowing('npc-follow')).toBe(true);
@@ -30,7 +30,7 @@ describe('GAME-NPC-FOLLOW-R001 — Follow command', () => {
   });
 });
 
-describe('GAME-NPC-FOLLOW-R002 — Follow distance', () => {
+describe('CITY-NPC-R010.2 — Follow distance', () => {
   it('should set follow distance', () => {
     setFollowDistance('npc-dist', 5);
     expect(getFollowDistance('npc-dist')).toBe(5);
@@ -48,7 +48,7 @@ describe('GAME-NPC-FOLLOW-R002 — Follow distance', () => {
   });
 });
 
-describe('GAME-NPC-FOLLOW-R003 — Stop following', () => {
+describe('CITY-NPC-R010.3 — Stop following', () => {
   it('should stop following', () => {
     commandFollow('npc-stop', 'target-4');
     stopFollowing('npc-stop');
@@ -61,7 +61,7 @@ describe('GAME-NPC-FOLLOW-R003 — Stop following', () => {
   });
 });
 
-describe('GAME-NPC-FOLLOW-R004 — Wait command', () => {
+describe('CITY-NPC-R010.4 — Wait command', () => {
   it('should command NPC to wait', () => {
     commandWait('npc-wait', 'next_order');
     expect(isWaiting('npc-wait')).toBe(true);
@@ -74,7 +74,7 @@ describe('GAME-NPC-FOLLOW-R004 — Wait command', () => {
   });
 });
 
-describe('GAME-NPC-FOLLOW-R005 — Stay at location', () => {
+describe('CITY-NPC-R010.5 — Stay at location', () => {
   it('should order NPC to stay', () => {
     orderStay('npc-stay', { x: 10, y: 20 });
     expect(isStaying('npc-stay')).toBe(true);

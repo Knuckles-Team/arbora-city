@@ -1,7 +1,7 @@
-// spec: GAME-PLAYER-AVATAR-R001
-// spec: GAME-PLAYER-AVATAR-R002
-// spec: GAME-PLAYER-AVATAR-R003
-// spec: GAME-PLAYER-AVATAR-R004
+// spec: CITY-CHARACTER-R001.5
+// spec: CITY-CHARACTER-R001.5
+// spec: CITY-CHARACTER-R001.5
+// spec: CITY-CHARACTER-R008
 
 import { type PlayerId, type AvatarColor, type AvatarPart } from './types.js';
 import { setAvatarColor, addAvatarPart, getProfile } from './profiles.js';

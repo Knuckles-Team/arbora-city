@@ -1,4 +1,4 @@
-// <GAME-ANTICHEAT-NETWORK-R001>
+// <CITY-ONLINE-R006.2>
 // Packet validation — validates a network packet for integrity.
 
 import type { NetworkPacket, PacketValidationResult, NetworkAntiCheatConfig } from './types.js';

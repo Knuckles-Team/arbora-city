@@ -1,4 +1,4 @@
-// GAME-CRAFTING-ENGINE-R003
+// CITY-CRAFT-R004.4
 // Complete crafting and grant the output item.
 
 import { type CraftSession, type CraftedItem, type Recipe } from '../types.js';
@@ -30,7 +30,7 @@ export function registerSession(session: CraftSession): void {
 
 /**
  * Complete a craft and generate the output items.
- * Implements GAME-CRAFTING-ENGINE-R003.
+ * Implements CITY-CRAFT-R004.4.
  * @param recipeId - The recipe to complete.
  * @param playerId - The player receiving the output.
  * @param playerInventory - The player's resource inventory (for ingredient consumption).

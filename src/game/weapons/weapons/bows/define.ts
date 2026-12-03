@@ -1,4 +1,4 @@
-// GAME-WEAPONS-BOWS-R001
+// CITY-COMBAT-R028.1
 import type { WeaponDefinition, WeaponInstance, WeaponState } from '../types.js';
 
 /** Default bow definitions */

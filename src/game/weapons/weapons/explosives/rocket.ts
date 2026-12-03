@@ -1,5 +1,5 @@
-// GAME-WEAPONS-EXPLOSIVES-R003
-// GAME-WEAPONS-EXPLOSIVES-R004
+// CITY-COMBAT-R001.6
+// CITY-COMBAT-R023.2
 
 import type { WeaponInstance } from '../types.js';
 import type { ExplosionState } from '../types.js';

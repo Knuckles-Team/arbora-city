@@ -1,4 +1,4 @@
-// GAME-RENDERING-LOD-R003 — LOD distance settings
+// CITY-RENDER-R008.1 — LOD distance settings
 // Set the distance thresholds for LOD switching.
 
 /** Distance thresholds for LOD transitions. */

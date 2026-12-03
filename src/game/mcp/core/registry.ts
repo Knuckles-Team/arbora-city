@@ -1,4 +1,4 @@
-// spec: GAME-MCP-CORE-R002
+// spec: CITY-CONTROL-R004.5
 // Tool registration — maintains an in-memory registry of MCP tools.
 
 import type { McpTool, McpToolCategory, JsonRpcResponse } from './types.js';
@@ -14,7 +14,7 @@ export interface ToolRegistry {
 
 /**
  * Creates a new empty tool registry.
- * <GAME-MCP-CORE-R002>
+ * <CITY-CONTROL-R004.5>
  */
 export function createRegistry(): ToolRegistry {
   return {
@@ -29,7 +29,7 @@ export function createRegistry(): ToolRegistry {
 /**
  * Registers a tool in the registry by name and category.
  * Returns the registry with the new tool added, or an error response if the name is taken.
- * <GAME-MCP-CORE-R002>
+ * <CITY-CONTROL-R004.5>
  */
 export function registerTool(
   registry: ToolRegistry,
@@ -68,7 +68,7 @@ export function registerTool(
 
 /**
  * Retrieves a tool by name from the registry.
- * <GAME-MCP-CORE-R002>
+ * <CITY-CONTROL-R004.5>
  */
 export function getTool(registry: ToolRegistry, name: string): McpTool | undefined {
   return registry.tools.get(name);
@@ -76,7 +76,7 @@ export function getTool(registry: ToolRegistry, name: string): McpTool | undefin
 
 /**
  * Retrieves all tools in a given category.
- * <GAME-MCP-CORE-R002>
+ * <CITY-CONTROL-R004.5>
  */
 export function getCategoryTools(registry: ToolRegistry, category: string): McpTool[] {
   return registry.categories.get(category)?.tools ?? [];
@@ -84,7 +84,7 @@ export function getCategoryTools(registry: ToolRegistry, category: string): McpT
 
 /**
  * Lists all registered tool names.
- * <GAME-MCP-CORE-R002>
+ * <CITY-CONTROL-R004.5>
  */
 export function listTools(registry: ToolRegistry): string[] {
   return Array.from(registry.tools.keys());
@@ -92,7 +92,7 @@ export function listTools(registry: ToolRegistry): string[] {
 
 /**
  * Removes a tool from the registry by name.
- * <GAME-MCP-CORE-R002>
+ * <CITY-CONTROL-R004.5>
  */
 export function unregisterTool(registry: ToolRegistry, name: string): boolean {
   const removed = registry.tools.delete(name);
@@ -107,7 +107,7 @@ export function unregisterTool(registry: ToolRegistry, name: string): boolean {
 
 /**
  * Gets all tool names grouped by category.
- * <GAME-MCP-CORE-R002>
+ * <CITY-CONTROL-R004.5>
  */
 export function listCategories(registry: ToolRegistry): string[] {
   return Array.from(registry.categories.keys());
@@ -115,7 +115,7 @@ export function listCategories(registry: ToolRegistry): string[] {
 
 /**
  * Gets tool count by category.
- * <GAME-MCP-CORE-R002>
+ * <CITY-CONTROL-R004.5>
  */
 export function getToolCount(registry: ToolRegistry): Map<string, number> {
   const counts = new Map<string, number>();
@@ -130,7 +130,7 @@ export function getToolCount(registry: ToolRegistry): Map<string, number> {
 
 /**
  * Finds which category a tool belongs to.
- * <GAME-MCP-CORE-R002>
+ * <CITY-CONTROL-R004.5>
  */
 function findToolCategory(registry: ToolRegistry, toolName: string): string | undefined {
   for (const [catName, cat] of registry.categories) {

@@ -1,5 +1,5 @@
-// GAME-INPUT-R001 — Map keyboard keys to actions
-// GAME-INPUT-R002 — Map mouse buttons to actions
+// CITY-AVATAR-R013 — Map keyboard keys to actions
+// CITY-AVATAR-R013 — Map mouse buttons to actions
 
 /** Represents a game action that can be bound to an input source. */
 export interface ActionMapping {

@@ -1,10 +1,10 @@
 // GAME-RENDERING-SHADOWS test — Shadow cascades
-// Test for GAME-RENDERING-SHADOWS-R002
+// Test for CITY-RENDER-R006.1
 
 import { describe, it, expect } from 'vitest';
 import { setShadowCascadeCount, setShadowCascadeSplits, calculateCascadeSplits, getCascadeConfig, setCascadeFarPlane } from '../../../src/game/rendering/shadows/cascades.js';
 
-describe('GAME-RENDERING-SHADOWS-R002 — Shadow cascades', () => {
+describe('CITY-RENDER-R006.1 — Shadow cascades', () => {
   it('should set cascade count', () => {
     setShadowCascadeCount(3);
     const config = getCascadeConfig();

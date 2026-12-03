@@ -1,4 +1,4 @@
-// <GAME-UI-MAIN-MENU-R002>
+// <CITY-HUD-R027>
 // Main menu keyboard/gamepad navigation
 
 export type MenuItem = 'start' | 'settings';

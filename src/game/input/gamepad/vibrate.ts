@@ -1,4 +1,4 @@
-// GAME-INPUT-GAMEPAD-R005 — Trigger vibration
+// CITY-AVATAR-R021 — Trigger vibration
 
 /** Vibration effect parameters. */
 export interface VibrationEffect {

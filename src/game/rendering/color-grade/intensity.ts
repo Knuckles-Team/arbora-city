@@ -1,4 +1,4 @@
-// GAME-RENDERING-COLOR-R002 — Color intensity
+// CITY-RENDER-R007.4 — Color intensity
 // Adjust the intensity of color grading.
 
 /** Color intensity configuration. */

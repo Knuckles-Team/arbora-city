@@ -1,13 +1,13 @@
 // GAME-MODES-CORE — All game modes public API (explicit re-exports)
-// spec: GAME-MODES-ARENA-R001
-// spec: GAME-MODES-BATTLE-ROYALE-R001
-// spec: GAME-MODES-CTF-R001
-// spec: GAME-MODES-DEFENSE-R001
-// spec: GAME-MODES-FFA-R001
-// spec: GAME-MODES-KING-OF-HILL-R001
-// spec: GAME-MODES-RACE-R001
-// spec: GAME-MODES-SURVIVAL-R001
-// spec: GAME-MODES-TDM-R001
+// spec: CITY-ONLINE-R007.4
+// spec: CITY-ONLINE-R007.7
+// spec: CITY-ONLINE-R007.5
+// spec: CITY-ONLINE-R007.8
+// spec: CITY-ONLINE-R007.4
+// spec: CITY-ONLINE-R007.6
+// spec: CITY-ONLINE-R007.9
+// spec: CITY-ONLINE-R007.8
+// spec: CITY-ONLINE-R007.3
 
 // Arena mode exports
 export {

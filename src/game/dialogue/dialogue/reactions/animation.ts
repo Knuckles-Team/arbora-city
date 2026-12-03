@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-REACTIONS-R005
+// CITY-NPC-R005.3
 
 /**
  * Animation trigger data for an NPC reaction.

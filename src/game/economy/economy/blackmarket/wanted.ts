@@ -1,5 +1,5 @@
-// GAME-ECONOMY-BLACKMARKET-R005 — Increase wanted level for black market activity
-// spec: GAME-ECONOMY-BLACKMARKET-R005
+// CITY-WORLD-R120.11 — Increase wanted level for black market activity
+// spec: CITY-WORLD-R120.11
 
 export interface WantedLevelState {
   level: number; // 0-5 stars

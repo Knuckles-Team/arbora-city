@@ -1,4 +1,4 @@
-// GAME-WEAPONS-ATTACHMENTS-R008
+// CITY-COMBAT-R015.3
 
 import type { AttachmentSlot } from '../types.js';
 import { AttachmentEngine } from './define.js';

@@ -1,10 +1,10 @@
 // GAME-RENDERING-FX test — Vignette
-// Test for GAME-RENDERING-FX-R005
+// Test for CITY-RENDER-R007.7
 
 import { describe, it, expect } from 'vitest';
 import { applyVignette, applyVignetteToBuffer } from '../../../src/game/rendering/fx/vignette.js';
 
-describe('GAME-RENDERING-FX-R005 — Vignette effect', () => {
+describe('CITY-RENDER-R007.7 — Vignette effect', () => {
   it('should apply vignette darkening to edge pixels', () => {
     const [r, g, b] = applyVignette(255, 255, 255, 1.0, 1.0);
     // Edge pixel should be darker

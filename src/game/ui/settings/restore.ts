@@ -1,4 +1,4 @@
-// <GAME-UI-SETTINGS-MENU-R004>
+// <CITY-HUD-R023>
 // Restore settings to default values
 
 import { type Preferences } from './save.js';

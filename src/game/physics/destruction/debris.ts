@@ -1,4 +1,4 @@
-// GAME-PHYSICS-DESTRUCTION-R004 — Generate debris when an object breaks
+// CITY-COMBAT-R024.4 — Generate debris when an object breaks
 
 import type { Vector3 } from '../../types/physics.js';
 

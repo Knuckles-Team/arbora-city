@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-TEAM-SWAP-R003 — Confirm team swap
+// CITY-ONLINE-R007.2 — Confirm team swap
 
 export interface SwapConfirmation {
   playerId: string;
@@ -11,7 +11,7 @@ const confirmations: Map<string, SwapConfirmation> = new Map();
 
 /**
  * Confirm team swap.
- * GAME-GAMEMODE-TEAM-SWAP-R003
+ * CITY-ONLINE-R007.2
  */
 export function confirmSwap(playerId: string, accepted: boolean): boolean {
   if (confirmations.has(playerId)) return false;

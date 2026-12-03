@@ -1,8 +1,8 @@
-// GAME-NPC-MEMORY-R001
+// CITY-NPC-R006.1
 
 /**
  * Public API for the NPC memory subsystem.
- * GAME-NPC-MEMORY-R001
+ * CITY-NPC-R006.1
  */
 
 export * from './store.js';

@@ -24,7 +24,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-II The city is a projection of classes: pass. Faction and look come from ids and pack keys.
 - R-III Live and demo never mix unlabelled: pass. Every citizen carries provenance.
 - R-VI Every lifecycle is an explicit machine: pass. Task state uses `AGENT_TRANSITIONS`; schedules use `CitizenScheduleMachine`.
-- R-VIII No combat: pass. `CITY-AGENTS-R012` gates it.
+- R-VIII Combat is play, never signal: pass. `CITY-AGENTS-R012` gates it.
 - R-IX The city never decides; Arbora authorizes: pass. Dialogue and decisions go through `CITY-CONTROL`.
 - R-X Demo is never a fallback: pass. A failed read keeps the last roster and shows the gap.
 - R-XI The simulation is deterministic: pass. `CITY-AGENTS-R013`.

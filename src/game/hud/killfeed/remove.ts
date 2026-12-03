@@ -1,5 +1,5 @@
 // Remove a kill feed entry after fade completes
-// GAME-HUD-KILLFEED-R004
+// CITY-HUD-R014
 
 import { type KillfeedEntry } from '../types';
 

@@ -1,5 +1,5 @@
-// spec: GAME-JOIN-LOBBY-R004
-// spec: GAME-JOIN-LOBBY-R005
+// spec: CITY-ONLINE-R004.2
+// spec: CITY-ONLINE-R004.2
 
 import type { Lobby, LobbyJoinResult } from '../../types/join.js';
 import { LobbyState as LobbyStateEnum } from '../../types/join.js';

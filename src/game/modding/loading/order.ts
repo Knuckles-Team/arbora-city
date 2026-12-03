@@ -1,4 +1,4 @@
-// GAME-MODDING-LOADING-R003 — Mod load ordering
+// CITY-PACKAGE-R007.2 — Mod load ordering
 
 import type { ModManifest } from './discover.js';
 
@@ -12,7 +12,7 @@ export interface LoadOrder {
 /**
  * Converts a topologically-sorted list into parallel load groups.
  * Mods with no dependencies can load concurrently.
- * <GAME-MODDING-LOADING-R003>
+ * <CITY-PACKAGE-R007.2>
  */
 export function buildLoadOrder(
   sortedMods: ModManifest[],
@@ -55,7 +55,7 @@ export function buildLoadOrder(
 /**
  * Gets the load position of a mod.
  * Returns the 0-based index or -1 if not found.
- * <GAME-MODDING-LOADING-R003>
+ * <CITY-PACKAGE-R007.2>
  */
 export function getLoadIndex(mods: ModManifest[], modId: string): number {
   return mods.findIndex((m) => m.id === modId);

@@ -1,4 +1,4 @@
-// GAME-INPUT-R008 — Reset input bindings
+// CITY-AVATAR-R013 — Reset input bindings
 
 import { InputMapping, DEFAULT_KEY_BINDINGS, DEFAULT_MOUSE_BINDINGS } from './mapping.js';
 import { InputState } from './state.js';

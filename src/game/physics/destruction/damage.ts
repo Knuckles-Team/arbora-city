@@ -1,4 +1,4 @@
-// GAME-PHYSICS-DESTRUCTION-R002 — Apply damage to a destructible object
+// CITY-COMBAT-R024.2 — Apply damage to a destructible object
 
 import type { DestructibleObject } from './define.js';
 

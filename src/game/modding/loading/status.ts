@@ -1,4 +1,4 @@
-// GAME-MODDING-LOADING-R004 — Mod load status tracking
+// CITY-PACKAGE-R007.2 — Mod load status tracking
 
 export const ModStatus = {
   /** Mod has been discovered but not yet loaded */
@@ -33,7 +33,7 @@ export class LoadTracker {
 
   /**
    * Records that a mod has started loading.
-   * <GAME-MODDING-LOADING-R004>
+   * <CITY-PACKAGE-R007.2>
    */
   startLoading(modId: string): void {
     this.records.set(modId, {
@@ -44,7 +44,7 @@ export class LoadTracker {
 
   /**
    * Records successful load.
-   * <GAME-MODDING-LOADING-R004>
+   * <CITY-PACKAGE-R007.2>
    */
   markLoaded(modId: string): void {
     const record = this.records.get(modId);
@@ -56,7 +56,7 @@ export class LoadTracker {
 
   /**
    * Records a load failure.
-   * <GAME-MODDING-LOADING-R004>
+   * <CITY-PACKAGE-R007.2>
    */
   markFailed(modId: string, error: string): void {
     const record = this.records.get(modId);
@@ -69,7 +69,7 @@ export class LoadTracker {
 
   /**
    * Marks a mod as disabled.
-   * <GAME-MODDING-LOADING-R004>
+   * <CITY-PACKAGE-R007.2>
    */
   markDisabled(modId: string): void {
     const record = this.records.get(modId);
@@ -80,7 +80,7 @@ export class LoadTracker {
 
   /**
    * Returns the status of a specific mod.
-   * <GAME-MODDING-LOADING-R004>
+   * <CITY-PACKAGE-R007.2>
    */
   getStatus(modId: string): ModStatus | undefined {
     return this.records.get(modId)?.status;
@@ -88,7 +88,7 @@ export class LoadTracker {
 
   /**
    * Returns all load records.
-   * <GAME-MODDING-LOADING-R004>
+   * <CITY-PACKAGE-R007.2>
    */
   getAll(): ModLoadRecord[] {
     return Array.from(this.records.values());
@@ -96,7 +96,7 @@ export class LoadTracker {
 
   /**
    * Returns mods in a specific status.
-   * <GAME-MODDING-LOADING-R004>
+   * <CITY-PACKAGE-R007.2>
    */
   getByStatus(status: ModStatus): ModLoadRecord[] {
     return this.getAll().filter((r) => r.status === status);
@@ -104,7 +104,7 @@ export class LoadTracker {
 
   /**
    * Returns the count of mods in each status.
-   * <GAME-MODDING-LOADING-R004>
+   * <CITY-PACKAGE-R007.2>
    */
   getStatusSummary(): Record<string, number> {
     const summary: Record<string, number> = {};

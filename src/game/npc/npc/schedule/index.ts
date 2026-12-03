@@ -1,8 +1,8 @@
-// GAME-NPC-SCHEDULE-R001
+// CITY-NPC-R013.1
 
 /**
  * Public API for the NPC schedule subsystem.
- * GAME-NPC-SCHEDULE-R001
+ * CITY-NPC-R013.1
  */
 
 export * from './define.js';

@@ -1,11 +1,11 @@
-// GAME-TUTORIAL-MOVEMENT-R006 — Teach interaction with E key
+// CITY-PROGRESSION-R006.3 — Teach interaction with E key
 
 import { type TutorialStep } from '../core/start';
 import { defineStep } from '../flow/define';
 
 /**
  * Teach interaction.
- * GAME-TUTORIAL-MOVEMENT-R006
+ * CITY-PROGRESSION-R006.3
  */
 export function teachInteraction(): TutorialStep {
   return defineStep('interact', 'Interaction', 'Press E to interact with objects. Open the door to proceed.', 'challenge');

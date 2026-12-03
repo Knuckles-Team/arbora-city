@@ -1,4 +1,4 @@
-// GAME-RENDERING-COLOR-R003 — Scene color
+// CITY-RENDER-R007.4 — Scene color
 // Set per-scene color overrides for color grading.
 
 /** A scene color override. */

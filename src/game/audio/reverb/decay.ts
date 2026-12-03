@@ -1,4 +1,4 @@
-// GAME-AUDIO-REVERB-R003 — Adjust the reverb decay time
+// CITY-AUDIO-R010 — Adjust the reverb decay time
 
 import { activeReverbs } from './apply.js';
 

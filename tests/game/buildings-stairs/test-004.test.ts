@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-STAIRS-R004: Ride an elevator
-// GAME-BUILDINGS-STAIRS-R004
+// Test for CITY-INTERIORS-R005.5: Ride an elevator
+// CITY-INTERIORS-R005.5
 
 import { rideElevator } from '../../../src/game/buildings/stairs/ride';
 
-describe('GAME-BUILDINGS-STAIRS-R004: Ride an elevator', () => {
+describe('CITY-INTERIORS-R005.5: Ride an elevator', () => {
   it('rides an elevator to target floor', () => {
     const elevator: any = {
       id: 'e1',

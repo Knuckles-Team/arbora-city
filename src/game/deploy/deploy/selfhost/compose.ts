@@ -1,4 +1,4 @@
-// GAME-DEPLOY-SELFHOST-R001 — Docker Compose generation
+// CITY-PACKAGE-R006.2 — Docker Compose generation
 
 export interface ComposeConfig {
   /** Server name */

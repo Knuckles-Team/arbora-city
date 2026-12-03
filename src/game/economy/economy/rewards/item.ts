@@ -1,5 +1,5 @@
-// GAME-ECONOMY-REWARDS-R004 — Grant an item reward to a player
-// spec: GAME-ECONOMY-REWARDS-R004
+// CITY-WORLD-R120.14 — Grant an item reward to a player
+// spec: CITY-WORLD-R120.14
 
 import { type InventoryItem } from '../../../items/items/types.js';
 import { type RewardEntry } from './define.js';

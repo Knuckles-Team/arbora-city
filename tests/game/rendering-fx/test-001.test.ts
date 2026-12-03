@@ -1,10 +1,10 @@
 // GAME-RENDERING-FX test — Bloom effect (via index)
-// Test for GAME-RENDERING-FX-R001
+// Test for CITY-RENDER-R007.2
 
 import { describe, it, expect } from 'vitest';
 import { getEffectFlags, setAllEffects, type EffectFlags } from '../../../src/game/rendering/fx/index.js';
 
-describe('GAME-RENDERING-FX-R001 — Bloom effect', () => {
+describe('CITY-RENDER-R007.2 — Bloom effect', () => {
   it('should get bloom config', () => {
     const flags = getEffectFlags();
     expect(flags).toBeDefined();

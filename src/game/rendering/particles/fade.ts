@@ -1,5 +1,5 @@
-// GAME-RENDERING-PARTICLES-R007 — Particle fade over lifetime
-// spec: GAME-RENDERING-PARTICLES-R007
+// CITY-RENDER-R009.2 — Particle fade over lifetime
+// spec: CITY-RENDER-R009.2
 
 import { type Particle } from './spawn.js';
 

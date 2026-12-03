@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-TIMER-R003 — Trigger an event when time reaches a threshold
+// CITY-ONLINE-R007.1 — Trigger an event when time reaches a threshold
 
 export interface TimeThreshold {
   thresholdMs: number;
@@ -17,7 +17,7 @@ export function registerThreshold(event: string, thresholdMs: number): void {
 
 /**
  * Trigger time event.
- * GAME-GAMEMODE-TIMER-R003
+ * CITY-ONLINE-R007.1
  */
 export function checkThresholds(elapsedMs: number): string[] {
   const fired: string[] = [];

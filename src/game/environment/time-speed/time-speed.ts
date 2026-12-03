@@ -1,6 +1,6 @@
-// GAME-ENVIRONMENT-TIME-SPEED-R001 — Time progression speed setting
-// GAME-ENVIRONMENT-TIME-SPEED-R002 — Day/night ratio adjustment
-// GAME-ENVIRONMENT-TIME-SPEED-R003 — Accelerated time progression mode
+// CITY-RUNTIME-R005.2 — Time progression speed setting
+// CITY-RUNTIME-R005.3 — Day/night ratio adjustment
+// CITY-RUNTIME-R005.3 — Accelerated time progression mode
 
 /** Time speed settings. */
 export interface TimeSpeedSettings {

@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-VOICE-R010>
+// <CITY-ONLINE-R005.1>
 
 /**
  * Echo cancellation — reduces audio feedback when a player's

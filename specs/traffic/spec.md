@@ -38,6 +38,15 @@ A viewer sees citizens walk to a bus stop and ride when that is faster.
 
 1. **Given** a bus trip faster than walking, **When** a citizen plans a trip, **Then** they ride the bus with one transfer.
 
+### User Story 4 - Traffic fills the network and routes around trouble (Priority: P2)
+
+A viewer sees a seeded fleet of vehicles spread along the roads and take another way when an edge jams or a work zone closes it.
+
+**Acceptance Scenarios**:
+
+1. **Given** seed 42, **When** traffic generates, **Then** at most 500 vehicles stand on road edges with 2 or fewer per edge.
+2. **Given** a congested edge, **When** the router runs, **Then** vehicles on its approaches take a path that avoids it.
+
 ### Edge Cases
 
 - A pinned edge keeps its class through reclassification.
@@ -53,11 +62,15 @@ A viewer sees citizens walk to a bus stop and ride when that is faster.
 - **FR-005**: Multimodal trip planning. Rows: `CITY-TRAFFIC-R007`.
 - **FR-006**: Pedestrians walk a navmesh with hierarchical routing, crowd avoidance and event-driven schedules. Rows: `CITY-TRAFFIC-R008.1`, `CITY-TRAFFIC-R008.2`, `CITY-TRAFFIC-R008.3`, `CITY-TRAFFIC-R008.4`, `CITY-TRAFFIC-R008.5`, `CITY-TRAFFIC-R008.6`.
 
+- **FR-007**: Seeded, capped traffic generation and rerouting around congestion and closed edges. Rows: `CITY-TRAFFIC-R009`, `CITY-TRAFFIC-R010`.
+
 ## Success Criteria
 
 - **SC-001**: Zero tick displacements exceed the speed bound in the 300 s run. Rows: `CITY-TRAFFIC-R006`.
 - **SC-002**: Zero open boundary edges at any junction. Rows: `CITY-TRAFFIC-R003`.
 - **SC-003**: No two crowd agents closer than 0.6 m. Rows: `CITY-TRAFFIC-R008.3`.
+
+- **SC-004**: No vehicle reroutes twice within 30 s and none is routed onto a closed edge. Rows: `CITY-TRAFFIC-R010`.
 
 ## Assumptions
 
@@ -69,5 +82,5 @@ Overstory's `OVERSTORY-CITY-R036`, `R060`, `R095`, `R104`, `R105` and `R107` cov
 
 ## Scope and interfaces
 
-Owned: road classes, assignment, junctions, interchanges, control, flow and transit. Not owned: road tile meshes (`CITY-KIT-R014.7`).
+Owned: road classes, assignment, junctions, interchanges, control, flow, transit, seeded traffic generation and rerouting around congestion. Not owned: road tile meshes (`CITY-KIT-R014.7`).
 

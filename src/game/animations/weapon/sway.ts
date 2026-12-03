@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-WEAPON-R001 — Animate weapon idle sway based on breathing and movement
+// CITY-COMBAT-R010.1 — Animate weapon idle sway based on breathing and movement
 
 import { getAnimationState } from '../core/index.js';
 

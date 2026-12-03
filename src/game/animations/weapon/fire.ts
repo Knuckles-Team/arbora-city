@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-WEAPON-R003 — Play weapon fire animation when shooting
+// CITY-COMBAT-R010.3 — Play weapon fire animation when shooting
 
 import { playAnimation, registerEvent } from '../core/index.js';
 

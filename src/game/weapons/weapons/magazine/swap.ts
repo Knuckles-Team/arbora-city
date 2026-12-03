@@ -1,4 +1,4 @@
-// GAME-WEAPONS-MAGAZINE-R004
+// CITY-COMBAT-R014.1
 
 import { getMagazine, type MagazineEntry, initMagazine } from './define.js';
 import type { WeaponDef } from '../types.js';

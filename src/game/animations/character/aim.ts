@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CHARACTER-R007 — Play aim animation when the character aims a weapon
+// CITY-AVATAR-R014.6 — Play aim animation when the character aims a weapon
 
 import { playAnimation, setAnimationState, AnimationState } from '../core/index.js';
 

@@ -1,4 +1,4 @@
-// GAME-AUDIO-MUTE-R002 — Persist mute state across sessions
+// CITY-AUDIO-R001.1 — Persist mute state across sessions
 
 const STORAGE_KEY = 'audio-mute-state';
 

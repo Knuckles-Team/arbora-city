@@ -1,4 +1,4 @@
-// GAME-AI-TEAMWORK-R001
+// CITY-NPC-R011.7
 // Teamwork types: Define teamwork-related interfaces and enums
 
 export type TeamRole = 'leader' | 'scout' | 'combat' | 'support' | 'medic';

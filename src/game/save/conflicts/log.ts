@@ -1,4 +1,4 @@
-// spec: GAME-SAVE-CONFLICTS-R003
+// spec: CITY-ONLINE-R010.2
 import type { SaveSlotId, ConflictStrategy } from '../../persistence/types.js';
 
 /**

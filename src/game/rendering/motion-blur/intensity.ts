@@ -1,5 +1,5 @@
-// GAME-RENDERING-MOTIONBLUR-R001 — Motion blur intensity
-// spec: GAME-RENDERING-MOTIONBLUR-R001
+// CITY-RENDER-R007.6 — Motion blur intensity
+// spec: CITY-RENDER-R007.6
 
 /** Motion blur intensity configuration. */
 export interface MotionBlurIntensityConfig {

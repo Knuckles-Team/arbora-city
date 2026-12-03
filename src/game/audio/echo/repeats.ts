@@ -1,4 +1,4 @@
-// GAME-AUDIO-ECHO-R003 — Echo repeats configuration
+// CITY-AUDIO-R011 — Echo repeats configuration
 
 /**
  * Get the maximum number of repeats supported.

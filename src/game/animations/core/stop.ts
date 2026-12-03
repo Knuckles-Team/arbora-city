@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CORE-R002 — Stop an animation on a character model
+// CITY-AVATAR-R014.1 — Stop an animation on a character model
 
 import { setAnimationState, AnimationState } from './state.js';
 

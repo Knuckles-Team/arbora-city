@@ -1,5 +1,5 @@
 // Show objective marker on the compass
-// GAME-HUD-COMPASS-R004
+// CITY-HUD-R009
 
 import { type CompassState } from '../types';
 

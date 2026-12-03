@@ -1,8 +1,8 @@
-// GAME-NPC-FOLLOW-R004
+// CITY-NPC-R010.4
 
 /**
  * Wait command for NPCs.
- * GAME-NPC-FOLLOW-R004
+ * CITY-NPC-R010.4
  */
 
 import type { NpcId } from '../base-types.js';
@@ -18,7 +18,7 @@ const waitStates = new Map<NpcId, WaitState>();
 
 /**
  * Command an NPC to wait in place.
- * GAME-NPC-FOLLOW-R004
+ * CITY-NPC-R010.4
  */
 export function commandWait(npcId: NpcId, resumeCondition: string = 'next_order'): WaitState {
   const state: WaitState = {

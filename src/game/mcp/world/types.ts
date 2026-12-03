@@ -1,4 +1,3 @@
-// spec: GAME-MCP-WORLD
 // MCP world type definitions — world state, environment, terrain, and spawn controls.
 
 import type { JsonValue } from '../core/types.js';

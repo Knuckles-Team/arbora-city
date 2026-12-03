@@ -1,0 +1,62 @@
+# CITY-WARP — Implementation tasks
+
+Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requirements.md](requirements.md).
+
+Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run producer first: a row's tasks follow the tasks of every row in its `Depends:` clause.
+
+- [ ] T001 [US1] CITY-WARP-R001.1 Implement and bind the test for Warp 1x: static star field.
+- [ ] T002 [US1] CITY-WARP-R001.2 Implement and bind the test for Warp 10x: short streaks.
+- [ ] T003 [US1] CITY-WARP-R001.3 Implement and bind the test for Warp 100x: long streaks and blue shift.
+- [ ] T004 [US1] CITY-WARP-R001.4 Implement and bind the test for Warp 1000x: tunnel.
+- [ ] T005 [US1] CITY-WARP-R001 Prove the rollup through its child rows: Warp factor visual progression (rollup).
+- [ ] T006 [US1] CITY-WARP-R002.1 Implement and bind the test for Streaks follow the ship heading.
+- [ ] T007 [US1] CITY-WARP-R002.2 Implement and bind the test for Streak length and blue shift scale with the factor.
+- [ ] T008 [US1] CITY-WARP-R002.3 Implement and bind the test for Gravitational lensing near stars.
+- [ ] T009 [US1] CITY-WARP-R002.4 Implement and bind the test for Exit deceleration.
+- [ ] T010 [US1] CITY-WARP-R002 Prove the rollup through its child rows: Warp effect parameters (rollup).
+- [ ] T011 [US2] CITY-WARP-R003.1 Implement and bind the test for Disabling stops the effects at once.
+- [ ] T012 [US2] CITY-WARP-R003.2 Implement and bind the test for Enabling resumes at full quality.
+- [ ] T013 [US2] CITY-WARP-R003.3 Implement and bind the test for With effects off warp shows static dots.
+- [ ] T014 [US2] CITY-WARP-R003.4 Implement and bind the test for Disabling saves 10 to 15 percent of GPU time.
+- [ ] T015 [US2] CITY-WARP-R003 Prove the rollup through its child rows: Warp visual toggle (rollup).
+- [ ] T016 [US2] CITY-WARP-R004.1 Implement and bind the test for Entering warp eases in over 3 seconds.
+- [ ] T017 [US2] CITY-WARP-R004.2 Implement and bind the test for Leaving warp eases out over 3 seconds.
+- [ ] T018 [US2] CITY-WARP-R004.3 Implement and bind the test for Exiting near a planet shows it without a pop.
+- [ ] T019 [US2] CITY-WARP-R004.4 Implement and bind the test for Leaving orbit makes the planet recede.
+- [ ] T020 [US2] CITY-WARP-R004 Prove the rollup through its child rows: Warp speed transition (rollup).
+- [ ] T021 [US2] CITY-WARP-R005.1 Implement and bind the test for Silence is quiet ambient.
+- [ ] T022 [US2] CITY-WARP-R005.2 Implement and bind the test for Warp 100x roars and shifts.
+- [ ] T023 [US2] CITY-WARP-R005.3 Implement and bind the test for Acceleration ramps the roar up.
+- [ ] T024 [US2] CITY-WARP-R005.4 Implement and bind the test for Deceleration ramps the roar down.
+- [ ] T025 [US2] CITY-WARP-R005 Prove the rollup through its child rows: Warp audio (rollup).
+- [ ] T026 [US2] CITY-WARP-R006.1 Implement and bind the test for One full-screen pass.
+- [ ] T027 [US2] CITY-WARP-R006.2 Implement and bind the test for Mobile frame budget.
+- [ ] T028 [US2] CITY-WARP-R006 Prove the rollup through its child rows: Mobile optimization (rollup).
+- [ ] T029 [US3] CITY-WARP-R007.1 Implement and bind the test for One link model for every way between stars.
+- [ ] T030 [US3] CITY-WARP-R007.2 Implement and bind the test for Travel time follows distance and factor.
+- [ ] T031 [US3] CITY-WARP-R007.3 Implement and bind the test for Drive fuel cost.
+- [ ] T032 [US3] CITY-WARP-R007.4 Implement and bind the test for The drive is an explicit machine.
+- [ ] T033 [US3] CITY-WARP-R007.5 Implement and bind the test for Navigation refuses unsafe or impossible jumps.
+- [ ] T034 [US3] CITY-WARP-R007 Prove the rollup through its child rows: Faster-than-light travel (rollup).
+- [ ] T035 [US3] CITY-WARP-R008.1 Implement and bind the test for Fuel is consumed by distance.
+- [ ] T036 [US3] CITY-WARP-R008.2 Implement and bind the test for Refuelling at a dock or station.
+- [ ] T037 [US3] CITY-WARP-R008.3 Implement and bind the test for Alternative fuels.
+- [ ] T038 [US3] CITY-WARP-R008.4 Implement and bind the test for An empty tank coasts the ship.
+- [ ] T039 [US3] CITY-WARP-R008 Prove the rollup through its child rows: Fuel (rollup).
+- [ ] T040 [US3] CITY-WARP-R009.1 Implement and bind the test for Warp gates are fixed seeded pairs.
+- [ ] T041 [US3] CITY-WARP-R009.2 Implement and bind the test for Using a warp gate.
+- [ ] T042 [US3] CITY-WARP-R009.3 Implement and bind the test for Warp gates are visible landmarks.
+- [ ] T043 [US3] CITY-WARP-R009 Prove the rollup through its child rows: Warp gates (rollup).
+- [ ] T044 [US3] CITY-WARP-R010.1 Implement and bind the test for Placing a jump gate.
+- [ ] T045 [US3] CITY-WARP-R010.2 Implement and bind the test for A jump gate is an explicit machine.
+- [ ] T046 [US3] CITY-WARP-R010.3 Implement and bind the test for Maintenance.
+- [ ] T047 [US3] CITY-WARP-R010.4 Implement and bind the test for Gate capacity.
+- [ ] T048 [US3] CITY-WARP-R010 Prove the rollup through its child rows: Player-built jump gates (rollup).
+- [ ] T049 [US3] CITY-WARP-R011.1 Implement and bind the test for Natural wormholes are seeded.
+- [ ] T050 [US3] CITY-WARP-R011.2 Implement and bind the test for Wormholes are found by survey.
+- [ ] T051 [US3] CITY-WARP-R011.3 Implement and bind the test for A wormhole is stable or unstable.
+- [ ] T052 [US3] CITY-WARP-R011.4 Implement and bind the test for Transit through a wormhole.
+- [ ] T053 [US3] CITY-WARP-R011 Prove the rollup through its child rows: Natural wormholes (rollup).
+- [ ] T054 [US3] CITY-WARP-R012.1 Implement and bind the test for Wiring: the step runs the drive, the fuel and the effect state.
+- [ ] T055 [US3] CITY-WARP-R012.2 Implement and bind the test for Hot-path proof: spool, jump and arrive.
+- [ ] T056 [US3] CITY-WARP-R012 Prove the rollup through its child rows: Warp wiring and browser proof (rollup).

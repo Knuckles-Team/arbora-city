@@ -1,4 +1,4 @@
-// GAME-DEPLOY-TEMPLATES-R001 — Server template definitions
+// CITY-ONLINE-R009.1 — Server template definitions
 
 export interface ServerTemplate {
   id: string;

@@ -1,4 +1,3 @@
-// GAME-DEPLOY-LOGGING-R005 — Export logs
 
 import type { LogEntry } from './write.js';
 

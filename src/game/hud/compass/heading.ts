@@ -1,5 +1,5 @@
 // Update compass heading with camera rotation
-// GAME-HUD-COMPASS-R003
+// CITY-HUD-R008
 
 import { type CompassState } from '../types';
 

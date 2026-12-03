@@ -1,7 +1,3 @@
-// spec: GAME-AUTH-RECOVERY-R004
-// <GAME-AUTH-RECOVERY-R004-001>
-// <GAME-AUTH-RECOVERY-R004-002>
-// <GAME-AUTH-RECOVERY-R004-003>
 
 import type { PlayerId, EmailAddress, AuthError } from '../types.js';
 

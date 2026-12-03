@@ -1,5 +1,5 @@
-// GAME-RENDERING-SHADOWS-R004 — Shadow position update
-// spec: GAME-RENDERING-SHADOWS-R004
+// CITY-RENDER-R006.2 — Shadow position update
+// spec: CITY-RENDER-R006.2
 
 import { type ShadowMap } from './generate.js';
 

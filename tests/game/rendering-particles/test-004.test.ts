@@ -1,12 +1,12 @@
 // GAME-RENDERING-PARTICLES test — Render particles
-// Test for GAME-RENDERING-PARTICLES-R004
+// Test for CITY-RENDER-R009.3
 
 import { describe, it, expect } from 'vitest';
 import { defineParticleType } from '../../../src/game/rendering/particles/define.js';
 import { ParticlePool } from '../../../src/game/rendering/particles/spawn.js';
 import { sortParticlesBackToFront, generateParticleVertices, batchRenderParticles, getRenderVertexCount } from '../../../src/game/rendering/particles/render.js';
 
-describe('GAME-RENDERING-PARTICLES-R004 — Particle rendering', () => {
+describe('CITY-RENDER-R009.3 — Particle rendering', () => {
   it('should sort particles back to front', () => {
     const type = defineParticleType({ id: 'sort_test', spawnCount: 3 });
     const pool = new ParticlePool();

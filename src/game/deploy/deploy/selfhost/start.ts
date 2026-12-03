@@ -1,4 +1,4 @@
-// GAME-DEPLOY-SELFHOST-R002 — Self-host start
+// CITY-PACKAGE-R006.2 — Self-host start
 
 /** Starts a self-hosted server */
 export class SelfHostStarter {

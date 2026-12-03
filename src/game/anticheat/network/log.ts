@@ -1,4 +1,4 @@
-// <GAME-ANTICHEAT-NETWORK-R004>
+// <CITY-ONLINE-R006.2>
 // Traffic logging — logs network traffic for analysis.
 
 import type { TrafficLogEntry, NetworkPacket } from './types.js';

@@ -1,5 +1,5 @@
-// GAME-ITEMS-SEARCH-R003 — Display search results
-// spec: GAME-ITEMS-SEARCH-R003
+// CITY-CRAFT-R005.1 — Display search results
+// spec: CITY-CRAFT-R005.1
 
 import { type InventoryItem, type ItemDefinition } from '../types.js';
 

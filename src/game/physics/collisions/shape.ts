@@ -1,4 +1,4 @@
-// GAME-PHYSICS-COLLISIONS-R001 — Create a collision shape (sphere, box, or capsule)
+// CITY-AVATAR-R009.1 — Create a collision shape (sphere, box, or capsule)
 
 import type { CollisionShape, SphereShapeParams, BoxShapeParams, CapsuleShapeParams } from '../../types/physics.js';
 

@@ -1,5 +1,5 @@
 // Toggle north-up map mode
-// GAME-HUD-MINIMAP-ROTATION-R001
+// CITY-HUD-R015.4
 
 import { type MinimapState } from '../types';
 

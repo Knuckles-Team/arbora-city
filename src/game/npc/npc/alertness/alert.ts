@@ -1,8 +1,8 @@
-// GAME-NPC-ALERTNESS-R002
+// CITY-NPC-R004.1
 
 /**
  * Set an NPC to alert state.
- * GAME-NPC-ALERTNESS-R002
+ * CITY-NPC-R004.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -18,7 +18,7 @@ export interface AlertState {
 
 /**
  * Set an NPC to alert state.
- * GAME-NPC-ALERTNESS-R002
+ * CITY-NPC-R004.1
  */
 export function setAlertState(
   npcId: NpcId,

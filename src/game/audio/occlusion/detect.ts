@@ -1,4 +1,4 @@
-// GAME-AUDIO-OCCLUSION-R001 — Detect occlusion between a sound and listener
+// CITY-AUDIO-R012 — Detect occlusion between a sound and listener
 
 import type { AudioPosition } from '../types.js';
 

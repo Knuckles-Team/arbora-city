@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-AUTH-R004
+// spec: CITY-ONLINE-R004.6
 
 import type { JoinCredentials } from '../../types/join.js';
 

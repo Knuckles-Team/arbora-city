@@ -24,7 +24,7 @@ Four pure modules in `src/engine/discovery/` turn served reads into survey, bay,
 - R-II The city is a projection of classes: pass. Crate shapes come from record type classes.
 - R-III Live and demo never mix unlabelled: pass.
 - R-VI Every lifecycle is an explicit machine: pass. Job stage and drift state come from served states.
-- R-VIII No combat: pass. Anomalies are sealed, fenced or mended; nothing is harmed.
+- R-VIII Combat is play, never signal: pass. Anomalies are sealed, fenced or mended; nothing is harmed.
 - R-IX The city never decides; Arbora authorizes: pass. Repairs go through `CITY-CONTROL`.
 - R-X Demo is never a fallback: pass. A missing read shows its gap.
 - R-XI The simulation is deterministic: pass. Decor uses seeded placement.

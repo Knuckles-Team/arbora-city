@@ -1,4 +1,3 @@
-// GAME-DEPLOY-CLOUD-R001 — Connect to a cloud provider
 
 export type CloudProvider = 'aws' | 'gcp' | 'azure' | 'digitalocean';
 

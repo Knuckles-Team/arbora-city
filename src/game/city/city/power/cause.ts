@@ -1,4 +1,4 @@
-// GAME-CITY-POWER-R006
+// CITY-WORLD-R119.5
 
 import type { PowerGrid } from './generate.js';
 import { BlackoutCause, triggerBlackout as triggerBlackoutEvent } from './blackout.js';

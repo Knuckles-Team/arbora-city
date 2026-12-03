@@ -1,5 +1,5 @@
 // Allow the player to walk up or down stairs
-// GAME-BUILDINGS-STAIRS-R003
+// CITY-INTERIORS-R005.3
 
 import { type Staircase, type Vector3 } from '../types';
 

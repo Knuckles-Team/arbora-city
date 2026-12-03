@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-AMBIENT-R001
+// CITY-NPC-R009.1
 
 /**
  * Define ambient dialogue types.
- * GAME-NPC-DIALOGUE-AMBIENT-R001
+ * CITY-NPC-R009.1
  */
 
 import type { DialogueLine } from '../../base-types.js';
@@ -20,7 +20,7 @@ let dialogueIdCounter = 0;
 
 /**
  * Define an ambient dialogue type.
- * GAME-NPC-DIALOGUE-AMBIENT-R001
+ * CITY-NPC-R009.1
  */
 export function defineAmbientDialogue(
   category: string,

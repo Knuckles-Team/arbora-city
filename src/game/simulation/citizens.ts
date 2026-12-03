@@ -1,7 +1,7 @@
-// GAME-SIMULATION-R005 — Citizen pool creation (1000 citizens)
-// GAME-SIMULATION-R005.1 — Citizen validity (home/work tiles are non-road, start at home)
-// GAME-SIMULATION-R006 — Citizen movement (one tile per tick toward destination)
-// GAME-SIMULATION-R006.1 — Destination reach (within 100 ticks)
+// CITY-WORLD-R092 — Citizen pool creation (1000 citizens)
+// CITY-WORLD-R092 — Citizen validity (home/work tiles are non-road, start at home)
+// CITY-TRAFFIC-R008.5 — Citizen movement (one tile per tick toward destination)
+// CITY-TRAFFIC-R008.5 — Destination reach (within 100 ticks)
 
 import { TILE_MAP_SIZE } from '../types/tile.js';
 

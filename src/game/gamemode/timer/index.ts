@@ -1,5 +1,5 @@
 // GAME-GAMEMODE-TIMER — Match timer public API
-// GAME-GAMEMODE-TIMER-R001 through GAME-GAMEMODE-TIMER-R004
+// CITY-ONLINE-R007.1 through CITY-ONLINE-R007.1
 
 export {
   startTimer,

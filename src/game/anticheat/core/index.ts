@@ -1,4 +1,3 @@
-// spec: GAME-ANTICHEAT-CORE
 // Public API — exports all anti-cheat core modules.
 
 export * from './types.js';

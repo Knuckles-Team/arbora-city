@@ -1,5 +1,5 @@
-// GAME-ECONOMY-REWARDS-R001 — Define a reward table with items and probabilities
-// spec: GAME-ECONOMY-REWARDS-R001
+// CITY-WORLD-R120.13 — Define a reward table with items and probabilities
+// spec: CITY-WORLD-R120.13
 
 export interface RewardEntry {
   rewardId: string;

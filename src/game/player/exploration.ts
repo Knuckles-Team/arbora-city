@@ -1,7 +1,7 @@
-// spec: GAME-PLAYER-STATS-EXPLORATION-R001
-// spec: GAME-PLAYER-STATS-EXPLORATION-R002
-// spec: GAME-PLAYER-STATS-EXPLORATION-R003
-// spec: GAME-PLAYER-STATS-EXPLORATION-R004
+// spec: CITY-AVATAR-R028
+// spec: CITY-AVATAR-R031
+// spec: CITY-AVATAR-R031
+// spec: CITY-AVATAR-R031
 
 import { type PlayerId, type Position } from './types.js';
 

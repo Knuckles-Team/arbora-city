@@ -1,5 +1,5 @@
 // Open a door when the player interacts with it
-// GAME-BUILDINGS-DOORS-R001
+// CITY-INTERIORS-R008.1
 
 import { type DoorState } from '../types';
 

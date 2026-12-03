@@ -1,10 +1,10 @@
-// GAME-MODES-CTF-R007 — Reset all flags to their bases
+// CITY-ONLINE-R007.5 — Reset all flags to their bases
 
 import { getCTFMatchState } from './start';
 
 /**
  * Reset all flags back to their respective bases.
- * GAME-MODES-CTF-R007
+ * CITY-ONLINE-R007.5
  */
 export function resetFlags(): void {
   const state = getCTFMatchState();

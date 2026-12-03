@@ -1,5 +1,5 @@
-// GAME-ECONOMY-AUCTIONS-R002 — Bid placement on auctions
-// spec: GAME-ECONOMY-AUCTIONS-R002
+// CITY-WORLD-R120.8 — Bid placement on auctions
+// spec: CITY-WORLD-R120.8
 
 import { type Auction, type AuctionBid, getDefaultConfig } from './create.js';
 

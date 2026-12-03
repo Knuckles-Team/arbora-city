@@ -1,4 +1,4 @@
-// GAME-MODES-SURVIVAL-R007 — End the survival run when all players are eliminated
+// CITY-ONLINE-R007.8 — End the survival run when all players are eliminated
 
 import { type MatchResult } from '../../types/mode';
 import { getSurvivalState } from './start';
@@ -16,7 +16,7 @@ let endState: SurvivalEndState = { ended: false, reason: '', wavesSurvived: 0, t
 
 /**
  * End the survival run when all players are eliminated.
- * GAME-MODES-SURVIVAL-R007
+ * CITY-ONLINE-R007.8
  */
 export function endSurvivalRun(reason: string, totalKills: number): MatchResult {
   const state = getSurvivalState();

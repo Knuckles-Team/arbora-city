@@ -1,4 +1,4 @@
-// spec: GAME-CLOUD-VERSIONING-R003
+// spec: CITY-RUNTIME-R004.2
 
 import type { CloudVersion } from '../../persistence/types.js';
 

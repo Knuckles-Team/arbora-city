@@ -1,5 +1,5 @@
-// GAME-RENDERING-SHADOWS-R005 — Shadow casting from meshes
-// spec: GAME-RENDERING-SHADOWS-R005
+// CITY-RENDER-R006.2 — Shadow casting from meshes
+// spec: CITY-RENDER-R006.2
 
 
 /** Mesh that casts shadows. */

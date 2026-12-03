@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-SHADOWS-R002 — Shadow softness setting
+// CITY-RENDER-R006.3 — Shadow softness setting
 
 import { getShadowCastController } from './cast';
 

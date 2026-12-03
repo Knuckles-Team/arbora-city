@@ -1,5 +1,5 @@
-// GAME-RENDERING-PARTICLES-R002 — Particle spawning
-// spec: GAME-RENDERING-PARTICLES-R002
+// CITY-RENDER-R009.1 — Particle spawning
+// spec: CITY-RENDER-R009.1
 
 import { type ParticleTypeDef, ParticleBehavior } from './define.js';
 

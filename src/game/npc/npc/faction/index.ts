@@ -1,8 +1,8 @@
-// GAME-NPC-FACTION-R001
+// CITY-NPC-R007.1
 
 /**
  * Public API for the NPC faction subsystem.
- * GAME-NPC-FACTION-R001
+ * CITY-NPC-R007.1
  */
 
 export * from './define.js';

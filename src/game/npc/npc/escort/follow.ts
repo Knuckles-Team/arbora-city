@@ -1,8 +1,8 @@
-// GAME-NPC-ESCORT-R002
+// CITY-NPC-R010.7
 
 /**
  * Moving an NPC to follow the player.
- * GAME-NPC-ESCORT-R002
+ * CITY-NPC-R010.7
  */
 
 import type { NpcId, TilePos } from '../base-types.js';
@@ -20,7 +20,7 @@ const followStates = new Map<NpcId, FollowState>();
 
 /**
  * Move an NPC to follow the player.
- * GAME-NPC-ESCORT-R002
+ * CITY-NPC-R010.7
  */
 export function followPlayer(
   followerNpcId: NpcId,

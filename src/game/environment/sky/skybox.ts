@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-SKY-R001 — Skybox management
+// CITY-RENDER-R005.2 — Skybox management
 
 import { type SkyboxTexture } from '../types';
 

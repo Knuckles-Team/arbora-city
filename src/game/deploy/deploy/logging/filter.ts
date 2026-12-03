@@ -1,4 +1,3 @@
-// GAME-DEPLOY-LOGGING-R004 — Filter logs
 
 import type { LogEntry, LogLevel } from './write.js';
 

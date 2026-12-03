@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-QUICKPLAY-R003
+// spec: CITY-ONLINE-R004.4
 
 import type { ServerEntry } from '../../types/join.js';
 

@@ -1,8 +1,8 @@
-// GAME-NPC-COMBAT-ALERT-R003
+// CITY-NPC-R004.4
 
 /**
  * Alert response behavior for NPCs.
- * GAME-NPC-COMBAT-ALERT-R003
+ * CITY-NPC-R004.4
  */
 
 import type { NpcId } from '../base-types.js';
@@ -34,7 +34,7 @@ const responses = new Map<NpcId, AlertResponse>();
 
 /**
  * Have an NPC respond to a combat alert.
- * GAME-NPC-COMBAT-ALERT-R003
+ * CITY-NPC-R004.4
  */
 export function respondToAlert(
   npcId: NpcId,

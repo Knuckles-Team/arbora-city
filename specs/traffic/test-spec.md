@@ -19,6 +19,8 @@ Governing spec: [spec.md](spec.md).
 | T-013 | `CITY-TRAFFIC-R008.5` | Unit | One citizen at `Home` and one `Depart` event. | `tests/engine/traffic/wiring.test.ts::schedule_to_trip_to_crowd`: one `Depart` produces one trip whose walking legs move through `stepCrowd`. |  |
 | T-014 | `CITY-TRAFFIC-R008.6` | Browser | The demo at seed 42; one game morning at speed 4; samples at one controlled crossing. | `e2e/crowd.browser.ts::citizens_commute_and_avoid_each_other`: at least 80% of citizens reach `Working`; no two crowd agents overlap at the crossing. |  |
 | T-015 | `CITY-TRAFFIC-R003.1` | Unit | A fixture graph with a mixed-width 4-arm node and a 3-arm node with one curved arm. | `tests/engine/traffic/roadMesh.test.ts::junction_ring_shares_every_arm_end_edge_and_no_layer_overlaps`: every arm end-edge vertex is in the junction ring; insets are metres of arc length within 0.01 m; no same-layer overlap above 0.0001 m². |  |
+| T-016 | `CITY-TRAFFIC-R009` | Unit | The fixture named by the test, seeded at 42. | `tests/game/city/traffic.test.ts::Traffic generation should generate traffic`: the generator returns the requested number of vehicles up to the cap. |  |
+| T-017 | `CITY-TRAFFIC-R010` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/game/city/traffic.test.ts::Rerouting should reroute traffic from congested area` (planned): vehicles on a congested edge take a path that avoids it; none reroutes twice within 30 s. |  |
 
 ## Negative and boundary cases
 

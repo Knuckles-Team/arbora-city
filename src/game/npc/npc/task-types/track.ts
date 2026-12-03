@@ -1,8 +1,8 @@
-// GAME-NPC-TASK-TYPES-R003
+// CITY-NPC-R012.2
 
 /**
  * Track whether an NPC has completed a task.
- * GAME-NPC-TASK-TYPES-R003
+ * CITY-NPC-R012.2
  */
 
 import type { NpcId, TaskType } from '../base-types.js';
@@ -18,7 +18,7 @@ const completions = new Map<NpcId, TaskCompletionRecord>();
 
 /**
  * Track whether an NPC has completed a task.
- * GAME-NPC-TASK-TYPES-R003
+ * CITY-NPC-R012.2
  */
 export function trackCompletion(
   npcId: NpcId,

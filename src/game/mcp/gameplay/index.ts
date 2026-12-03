@@ -1,4 +1,3 @@
-// spec: GAME-MCP-GAMEPLAY
 // MCP gameplay public API — FPS controls: movement, shooting, camera, actions.
 
 export type {

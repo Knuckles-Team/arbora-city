@@ -1,9 +1,9 @@
-// GAME-SERVER-BROWSING-R005 — Server list refresh with caching
-// GAME-SERVER-BROWSING-R006 — Connect to a server
-// GAME-SERVER-BROWSING-R007 — Server rating display
-// GAME-SERVER-BROWSING-R008 — Rate a server
-// GAME-SERVER-BROWSING-R009 — Server favorites
-// GAME-SERVER-BROWSING-R010 — Server tags
+// CITY-ONLINE-R004.3 — Server list refresh with caching
+// CITY-ONLINE-R004.3 — Connect to a server
+// CITY-ONLINE-R004.3 — Server rating display
+// CITY-ONLINE-R004.3 — Rate a server
+// CITY-ONLINE-R004.3 — Server favorites
+// CITY-ONLINE-R004.3 — Server tags
 
 import { ServerBrowser, type ServerInfo } from './browser.js';
 import { ServerFilter, type FilterCriteria } from './filter.js';

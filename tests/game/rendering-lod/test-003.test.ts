@@ -1,10 +1,10 @@
 // GAME-RENDERING-LOD test — Distance thresholds
-// Test for GAME-RENDERING-LOD-R003
+// Test for CITY-RENDER-R008.1
 
 import { describe, it, expect } from 'vitest';
 import { setLODDistances, getLODDistances, getFullLODDistances, setFullLODDistances, type LODDistances } from '../../../src/game/rendering/lod/distances.js';
 
-describe('GAME-RENDERING-LOD-R003 — Distance settings', () => {
+describe('CITY-RENDER-R008.1 — Distance settings', () => {
   it('should set LOD distance thresholds', () => {
     setLODDistances('test_object', 75, 100, 150);
     const distances = getLODDistances('test_object');

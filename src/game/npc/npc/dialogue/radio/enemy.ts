@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-RADIO-R005
+// CITY-NPC-R009.5
 
 /**
  * Play enemy radio chatter within range.
- * GAME-NPC-DIALOGUE-RADIO-R005
+ * CITY-NPC-R009.5
  */
 
 import type { NpcId, Vec3 } from '../../base-types.js';
@@ -18,7 +18,7 @@ export interface EnemyRadioIntercept {
 
 /**
  * Play enemy radio chatter within range.
- * GAME-NPC-DIALOGUE-RADIO-R005
+ * CITY-NPC-R009.5
  */
 export function playEnemyRadio(
   enemyId: NpcId,

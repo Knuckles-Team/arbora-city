@@ -1,5 +1,5 @@
-// GAME-ITEMS-KEYS-R002 — Pick up a key
-// spec: GAME-ITEMS-KEYS-R002
+// CITY-CRAFT-R005.10 — Pick up a key
+// spec: CITY-CRAFT-R005.10
 
 import { type InventoryItem, type KeyDefinition } from '../types.js';
 

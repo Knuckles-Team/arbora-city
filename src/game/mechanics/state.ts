@@ -1,4 +1,4 @@
-// GAME-MECHANICS-CORE-R001 — Create a game state for a session
+// CITY-RUNTIME-R005.1 — Create a game state for a session
 
 /** The game state object, representing the current session state. */
 export interface GameState {

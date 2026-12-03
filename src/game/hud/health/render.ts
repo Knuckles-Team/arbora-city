@@ -1,5 +1,5 @@
 // Render health bar on the HUD
-// GAME-HUD-HEALTH-R001
+// CITY-HUD-R012
 
 import { type HealthBarState, type Color } from '../types';
 

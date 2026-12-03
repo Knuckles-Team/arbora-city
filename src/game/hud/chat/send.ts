@@ -1,5 +1,5 @@
 // Send a chat message to all players or channel
-// GAME-HUD-CHAT-R003
+// CITY-HUD-R022
 
 import { type ChatMessage, type ChatChannel } from '../types';
 import { type ChatDisplayState } from './display';

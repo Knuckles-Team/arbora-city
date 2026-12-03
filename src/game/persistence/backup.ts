@@ -1,4 +1,4 @@
-// spec: GAME-PERSISTENCE-R004
+// spec: CITY-RUNTIME-R004.3
 import type { BackupRecord } from '../persistence/types.js';
 
 /**

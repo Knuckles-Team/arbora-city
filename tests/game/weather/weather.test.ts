@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { WeatherManager, WeatherType } from '../../../src/game/weather/weather/weather-manager';
 
-describe('GAME-WEATHER-SYSTEM-R001 — Clear weather', () => {
+describe('CITY-PLANET-R014.1 — Clear weather', () => {
   it('should set clear weather', () => {
     const manager = new WeatherManager();
     manager.setClear();
@@ -19,7 +19,7 @@ describe('GAME-WEATHER-SYSTEM-R001 — Clear weather', () => {
   });
 });
 
-describe('GAME-WEATHER-SYSTEM-R002 — Cloudy weather', () => {
+describe('CITY-PLANET-R014.1 — Cloudy weather', () => {
   it('should set cloudy weather', () => {
     const manager = new WeatherManager();
     manager.setCloudy();
@@ -33,7 +33,7 @@ describe('GAME-WEATHER-SYSTEM-R002 — Cloudy weather', () => {
   });
 });
 
-describe('GAME-WEATHER-SYSTEM-R003 — Rain weather', () => {
+describe('CITY-PLANET-R014.1 — Rain weather', () => {
   it('should set rain weather', () => {
     const manager = new WeatherManager();
     manager.setRain();
@@ -48,7 +48,7 @@ describe('GAME-WEATHER-SYSTEM-R003 — Rain weather', () => {
   });
 });
 
-describe('GAME-WEATHER-SYSTEM-R004 — Snow weather', () => {
+describe('CITY-PLANET-R014.1 — Snow weather', () => {
   it('should set snow weather', () => {
     const manager = new WeatherManager();
     manager.setSnow();
@@ -56,7 +56,7 @@ describe('GAME-WEATHER-SYSTEM-R004 — Snow weather', () => {
   });
 });
 
-describe('GAME-WEATHER-SYSTEM-R005 — Fog weather', () => {
+describe('CITY-PLANET-R014.1 — Fog weather', () => {
   it('should set fog weather', () => {
     const manager = new WeatherManager();
     manager.setFog();
@@ -64,7 +64,7 @@ describe('GAME-WEATHER-SYSTEM-R005 — Fog weather', () => {
   });
 });
 
-describe('GAME-WEATHER-SYSTEM-R006 — Storm weather', () => {
+describe('CITY-PLANET-R014.1 — Storm weather', () => {
   it('should set storm weather', () => {
     const manager = new WeatherManager();
     manager.setStorm();
@@ -78,7 +78,7 @@ describe('GAME-WEATHER-SYSTEM-R006 — Storm weather', () => {
   });
 });
 
-describe('GAME-WEATHER-SYSTEM-R007 — Weather transition', () => {
+describe('CITY-PLANET-R014.2 — Weather transition', () => {
   it('should transition between weather types', () => {
     const manager = new WeatherManager();
     manager.setRain();
@@ -99,7 +99,7 @@ describe('GAME-WEATHER-SYSTEM-R007 — Weather transition', () => {
   });
 });
 
-describe('GAME-WEATHER-SYSTEM-R008 — Random weather', () => {
+describe('CITY-PLANET-R014.3 — Random weather', () => {
   it('should select random weather', () => {
     const manager = new WeatherManager();
     const types = new Set<WeatherType>();
@@ -110,7 +110,7 @@ describe('GAME-WEATHER-SYSTEM-R008 — Random weather', () => {
   });
 });
 
-describe('GAME-WEATHER-SYSTEM-R009 — Weather impact', () => {
+describe('CITY-PLANET-R014.12 — Weather impact', () => {
   it('should return gameplay impacts', () => {
     const manager = new WeatherManager();
     manager.setRain();
@@ -127,7 +127,7 @@ describe('GAME-WEATHER-SYSTEM-R009 — Weather impact', () => {
   });
 });
 
-describe('GAME-WEATHER-SYSTEM-R010 — Weather duration', () => {
+describe('CITY-PLANET-R014.2 — Weather duration', () => {
   it('should set duration', () => {
     const manager = new WeatherManager();
     manager.setDuration(300);

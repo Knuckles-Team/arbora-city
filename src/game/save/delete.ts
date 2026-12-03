@@ -1,4 +1,4 @@
-// spec: GAME-SAVE-LOAD-R004
+// spec: CITY-RUNTIME-R004.1
 /**
  * Delete a save slot and remove it from the registry.
  * @param slotId - The save slot identifier.

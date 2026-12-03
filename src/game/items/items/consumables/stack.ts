@@ -1,5 +1,5 @@
-// GAME-ITEMS-CONSUMABLES-R005 — Limit how many consumable buffs can stack
-// spec: GAME-ITEMS-CONSUMABLES-R005
+// CITY-CRAFT-R005.7 — Limit how many consumable buffs can stack
+// spec: CITY-CRAFT-R005.7
 
 import { type BuffState } from './use.js';
 

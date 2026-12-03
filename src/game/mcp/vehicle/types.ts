@@ -1,4 +1,3 @@
-// spec: GAME-MCP-VEHICLE
 // MCP vehicle type definitions — vehicle state, control, physics, and interaction.
 
 import type { JsonValue } from '../core/types.js';

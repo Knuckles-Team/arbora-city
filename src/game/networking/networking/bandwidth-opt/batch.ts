@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-BW-OPT-R003>
+// <CITY-ONLINE-R002.3>
 /** Batches messages until a size or count limit is reached. */
 export class MessageBatch {
   private pending: Uint8Array[] = [];

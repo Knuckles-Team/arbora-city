@@ -1,4 +1,4 @@
-// GAME-CAMERA-R007 — Camera angle clamping
+// CITY-AVATAR-R017 — Camera angle clamping
 
 /** Clamp the pitch angle to prevent upside-down camera. */
 const PITCH_MIN = -Math.PI / 2 + 0.01;

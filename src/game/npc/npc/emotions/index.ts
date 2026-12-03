@@ -1,8 +1,8 @@
-// GAME-NPC-EMOTIONS-R001
+// CITY-NPC-R005.1
 
 /**
  * Public API for the NPC emotions subsystem.
- * GAME-NPC-EMOTIONS-R001
+ * CITY-NPC-R005.1
  */
 
 export * from './set.js';

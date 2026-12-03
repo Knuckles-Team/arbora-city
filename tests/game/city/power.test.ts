@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { PowerManager, PowerState } from '../../../src/game/city/city/power/power.js';
 
-describe('GAME-CITY-POWER-R001 — Power generation', () => {
+describe('CITY-WORLD-R119.1 — Power generation', () => {
   it('should generate power', () => {
     const manager = new PowerManager();
     const result = manager.generate();
@@ -10,7 +10,7 @@ describe('GAME-CITY-POWER-R001 — Power generation', () => {
   });
 });
 
-describe('GAME-CITY-POWER-R002 — Power distribution', () => {
+describe('CITY-WORLD-R119.2 — Power distribution', () => {
   it('should distribute power to blocks', () => {
     const manager = new PowerManager();
     manager.addBlock(0, 0, 'Block1');
@@ -27,7 +27,7 @@ describe('GAME-CITY-POWER-R002 — Power distribution', () => {
   });
 });
 
-describe('GAME-CITY-POWER-R003 — Power blackout', () => {
+describe('CITY-WORLD-R119.3 — Power blackout', () => {
   it('should trigger a blackout', () => {
     const manager = new PowerManager();
     manager.addBlock(0, 0, 'Block1');
@@ -38,7 +38,7 @@ describe('GAME-CITY-POWER-R003 — Power blackout', () => {
   });
 });
 
-describe('GAME-CITY-POWER-R004 — Power restoration', () => {
+describe('CITY-WORLD-R119.4 — Power restoration', () => {
   it('should restore power after blackout', () => {
     const manager = new PowerManager();
     manager.addBlock(0, 0, 'Block1');
@@ -49,7 +49,7 @@ describe('GAME-CITY-POWER-R004 — Power restoration', () => {
   });
 });
 
-describe('GAME-CITY-POWER-R005 — Darken areas', () => {
+describe('CITY-WORLD-R119.2 — Darken areas', () => {
   it('should darken a specific block', () => {
     const manager = new PowerManager();
     manager.addBlock(0, 0, 'Block1');
@@ -58,7 +58,7 @@ describe('GAME-CITY-POWER-R005 — Darken areas', () => {
   });
 });
 
-describe('GAME-CITY-POWER-R006 — Blackout cause', () => {
+describe('CITY-WORLD-R119.5 — Blackout cause', () => {
   it('should record blackout cause', () => {
     const manager = new PowerManager();
     manager.causeBlackout('storm');

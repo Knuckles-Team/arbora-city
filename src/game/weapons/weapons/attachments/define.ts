@@ -1,4 +1,4 @@
-// GAME-WEAPONS-ATTACHMENTS-R001
+// CITY-COMBAT-R015.1
 
 import type { AttachmentDef, AttachmentSlot, WeaponType } from '../types.js';
 

@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { createWallet } from '../create.js';
 import { queryBalance } from '../query.js';
 
-describe('GAME-ECONOMY-CURRENCY-R002', () => {
+describe('CITY-WORLD-R120.1', () => {
   it('should return wallet balance', () => {
     createWallet('player-010', 250);
     const balance = queryBalance('player-010');

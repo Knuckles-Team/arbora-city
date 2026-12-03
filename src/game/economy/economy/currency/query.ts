@@ -1,4 +1,4 @@
-// GAME-ECONOMY-CURRENCY-R002
+// CITY-WORLD-R120.1
 // Query wallet balance. The game returns the current balance of a player's wallet.
 
 import type { Wallet } from './types.js';

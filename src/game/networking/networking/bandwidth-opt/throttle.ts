@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-BW-OPT-R004>
+// <CITY-ONLINE-R002.3>
 /** Token-bucket bandwidth throttle in bytes per second. */
 export class BandwidthThrottle {
   private tokens: number;

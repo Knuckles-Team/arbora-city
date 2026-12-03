@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-VOTE-KICK-R002 — Display the vote kick to all players
+// CITY-ONLINE-R008.2 — Display the vote kick to all players
 
 import { getVoteKickState } from './initiate';
 
@@ -13,7 +13,7 @@ export interface VoteKickDisplay {
 
 /**
  * Display vote kick.
- * GAME-GAMEMODE-VOTE-KICK-R002
+ * CITY-ONLINE-R008.2
  */
 export function getVoteKickDisplay(): VoteKickDisplay | null {
   const s = getVoteKickState();

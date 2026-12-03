@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-LAG-COMP-R003>
+// <CITY-ONLINE-R003.3>
 import type { StateRewinder } from './rewind.js';
 
 /** Corrects aim by leading the target to its rewound position. */

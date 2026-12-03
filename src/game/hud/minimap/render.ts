@@ -1,5 +1,5 @@
 // Render minimap on the HUD
-// GAME-HUD-MINIMAP-R001
+// CITY-HUD-R015.1
 
 import { type MinimapState, type Color } from '../types';
 import { drawEntityIcon } from './icons';

@@ -1,5 +1,5 @@
-// GAME-RENDERING-POSTPIPELINE-R002 — Pipeline configuration
-// spec: GAME-RENDERING-POSTPIPELINE-R002
+// CITY-RENDER-R007.1 — Pipeline configuration
+// spec: CITY-RENDER-R007.1
 
 import { type PostEffect } from './order.js';
 

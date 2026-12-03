@@ -1,9 +1,9 @@
-// GAME-CITY-TRAFFIC-R001 — Traffic generation on road segments
-// GAME-CITY-TRAFFIC-R002 — Vehicle flow simulation along roads
-// GAME-CITY-TRAFFIC-R003 — Traffic handling at intersections
-// GAME-CITY-TRAFFIC-R004 — Traffic light timing simulation
-// GAME-CITY-TRAFFIC-R005 — Congestion detection
-// GAME-CITY-TRAFFIC-R006 — Rerouting traffic around congestion
+// CITY-TRAFFIC-R009 — Traffic generation on road segments
+// CITY-TRAFFIC-R006 — Vehicle flow simulation along roads
+// CITY-TRAFFIC-R005 — Traffic handling at intersections
+// CITY-TRAFFIC-R005 — Traffic light timing simulation
+// CITY-TRAFFIC-R006 — Congestion detection
+// CITY-TRAFFIC-R010 — Rerouting traffic around congestion
 
 /** Traffic light state. */
 export const TrafficLightState = {

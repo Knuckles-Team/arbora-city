@@ -1,4 +1,4 @@
-// GAME-AUDIO-PAUSE-R003 — Track the audio pause state
+// CITY-AUDIO-R007 — Track the audio pause state
 
 import { pauseState } from './pause.js';
 

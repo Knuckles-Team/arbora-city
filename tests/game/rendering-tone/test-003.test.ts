@@ -1,10 +1,10 @@
 // GAME-RENDERING-TONE test — HDR pipeline
-// Test for GAME-RENDERING-TONE-R003
+// Test for CITY-RENDER-R007.3
 
 import { describe, it, expect } from 'vitest';
 import { processHDRBuffer, setHDR, setHDRFormat, setAutoExposure, getHDRConfig, hdrToLDR, ldrToHDR, HDRFormat } from '../../../src/game/rendering/tone/pipeline.js';
 
-describe('GAME-RENDERING-TONE-R003 — HDR pipeline', () => {
+describe('CITY-RENDER-R007.3 — HDR pipeline', () => {
   it('should process HDR buffer', () => {
     const linearBuffer = new Float32Array([0.5, 0.3, 0.2, 1.0]);
     const ldrBuffer = new Uint8Array([255, 200, 150, 255]);

@@ -1,4 +1,4 @@
-// GAME-CRAFTING-ENGINE-R005
+// CITY-CRAFT-R004.5
 // Batch craft multiple copies of an item at once.
 
 import { type RecipeId } from '../types.js';
@@ -25,7 +25,7 @@ export function setBatchLimit(recipeId: RecipeId, maxBatch: number): void {
 
 /**
  * Craft a batch of items.
- * Implements GAME-CRAFTING-ENGINE-R005.
+ * Implements CITY-CRAFT-R004.5.
  * @param recipeId - The recipe to batch craft.
  * @param count - Number of copies to craft.
  * @param now - Current timestamp.

@@ -1,4 +1,4 @@
-// GAME-SERVER-MANAGEMENT-R003 — Admin command execution
+// CITY-ONLINE-R009.3 — Admin command execution
 
 export type CommandOutput = { success: boolean; message: string; affected?: string[] };
 

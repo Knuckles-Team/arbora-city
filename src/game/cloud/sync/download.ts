@@ -1,4 +1,4 @@
-// spec: GAME-CLOUD-SYNC-R003
+// spec: CITY-ONLINE-R010.1
 
 import { downloadSaveData } from '../storage/download.js';
 

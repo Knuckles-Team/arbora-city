@@ -1,8 +1,8 @@
-// GAME-NPC-SCHEDULE-R003
+// CITY-NPC-R013.3
 
 /**
  * Move an NPC to their scheduled location.
- * GAME-NPC-SCHEDULE-R003
+ * CITY-NPC-R013.3
  */
 
 import type { NpcId, TilePos } from '../base-types.js';
@@ -18,7 +18,7 @@ export interface NavigateResult {
 
 /**
  * Move an NPC to their scheduled location.
- * GAME-NPC-SCHEDULE-R003
+ * CITY-NPC-R013.3
  */
 export function navigateToSchedule(
   npcId: NpcId

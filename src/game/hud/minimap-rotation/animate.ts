@@ -1,5 +1,5 @@
 // Animate the map rotation smoothly
-// GAME-HUD-MINIMAP-ROTATION-R003
+// CITY-HUD-R015.4
 
 import { type MinimapState } from '../types';
 

@@ -1,4 +1,4 @@
-// GAME-DEPLOY-UPDATE-R004 — Verify a patch
+// CITY-PACKAGE-R006.3 — Verify a patch
 
 /** Verifies a patch after application */
 export class PatchVerifier {

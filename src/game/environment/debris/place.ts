@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-DEBRIS-R002 — Debris placement
+// CITY-RENDER-R005.6 — Debris placement
 
 import { type DebrisType, type DebrisInstance } from '../types';
 import type { Position3 } from '../types';

@@ -1,4 +1,4 @@
-// GAME-ANIMATIONS-CORE-R001 — Play an animation on a character model
+// CITY-AVATAR-R014.1 — Play an animation on a character model
 
 import { AnimationState, setAnimationState } from './state.js';
 

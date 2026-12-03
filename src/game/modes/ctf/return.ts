@@ -1,10 +1,10 @@
-// GAME-MODES-CTF-R006 — Score a point when a player returns the enemy flag to their base
+// CITY-ONLINE-R007.5 — Score a point when a player returns the enemy flag to their base
 
 import { getCTFMatchState } from './start';
 
 /**
  * Score a point when the flag carrier reaches their base with the enemy flag.
- * GAME-MODES-CTF-R006
+ * CITY-ONLINE-R007.5
  */
 export function scoreFlagReturn(playerId: string, currentPos: { x: number; y: number; z: number }): boolean {
   const state = getCTFMatchState();

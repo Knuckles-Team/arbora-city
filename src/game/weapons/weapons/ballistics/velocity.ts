@@ -1,4 +1,4 @@
-// GAME-WEAPONS-BALLISTICS-R006
+// CITY-COMBAT-R017.1
 
 import type { WeaponDef } from '../types.js';
 

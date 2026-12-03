@@ -1,8 +1,8 @@
-// GAME-NPC-FACTION-R003
+// CITY-NPC-R007.3
 
 /**
  * Check the relationship between two factions.
- * GAME-NPC-FACTION-R003
+ * CITY-NPC-R007.3
  */
 
 import type { FactionId } from '../base-types.js';
@@ -20,7 +20,7 @@ const relationships = new Map<string, FactionRelationship>();
 
 /**
  * Check the relationship between two factions.
- * GAME-NPC-FACTION-R003
+ * CITY-NPC-R007.3
  */
 export function checkFactionRelationship(
   factionA: FactionId,

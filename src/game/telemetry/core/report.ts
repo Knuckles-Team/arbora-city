@@ -1,4 +1,4 @@
-// GAME-TELEMETRY-CORE-R005 — Telemetry metrics reporting
+// CITY-PERF-R013.4 — Telemetry metrics reporting
 
 import type { MemoryUsage } from './memory.js';
 import type { LatencySample } from './latency.js';
@@ -21,7 +21,7 @@ export interface TelemetryReport {
 
 /**
  * Aggregates all telemetry data into a single report.
- * <GAME-TELEMETRY-CORE-R005>
+ * <CITY-PERF-R013.4>
  */
 export function createReport(
   avgFps: number,
@@ -54,7 +54,7 @@ export function createReport(
 /**
  * Sends a report to the analytics endpoint.
  * In production this posts to an analytics server.
- * <GAME-TELEMETRY-CORE-R005>
+ * <CITY-PERF-R013.4>
  */
 export function reportMetrics(report: TelemetryReport): boolean {
   pendingReports.push(report);
@@ -66,7 +66,7 @@ const pendingReports: TelemetryReport[] = [];
 /**
  * Hands every report recorded since the last call to the caller and clears the buffer.
  * The city sends nothing over the network itself; its host forwards the drained reports.
- * <GAME-TELEMETRY-CORE-R005>
+ * <CITY-PERF-R013.4>
  */
 export function drainReports(): TelemetryReport[] {
   return pendingReports.splice(0, pendingReports.length);

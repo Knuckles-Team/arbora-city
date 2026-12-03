@@ -1,7 +1,7 @@
-// spec: GAME-PLAYER-DODGE-R001
-// spec: GAME-PLAYER-DODGE-R002
-// spec: GAME-PLAYER-DODGE-R003
-// spec: GAME-PLAYER-DODGE-R004
+// spec: CITY-AVATAR-R026
+// spec: CITY-AVATAR-R026
+// spec: CITY-AVATAR-R026
+// spec: CITY-AVATAR-R026
 
 import { type DodgeState } from './types.js';
 

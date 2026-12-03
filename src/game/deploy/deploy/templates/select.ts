@@ -1,4 +1,4 @@
-// GAME-DEPLOY-TEMPLATES-R002 — Template selection
+// CITY-ONLINE-R009.1 — Template selection
 
 import type { ServerTemplate } from './define.js';
 

@@ -1,4 +1,4 @@
-// GAME-CRAFTING-EFFECTS-R001
+// CITY-CRAFT-R004.7
 // Define item effects applied by crafted items.
 
 import { type EffectDefinition, type EffectId, type EffectType, type StackingRule } from '../types.js';
@@ -7,7 +7,7 @@ const effects: Map<EffectId, EffectDefinition> = new Map();
 
 /**
  * Define a new effect for crafted items.
- * Implements GAME-CRAFTING-EFFECTS-R001.
+ * Implements CITY-CRAFT-R004.7.
  */
 export function defineEffect(
   id: EffectId,

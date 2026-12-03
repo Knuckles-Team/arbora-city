@@ -1,5 +1,5 @@
 // Call an elevator to the current floor
-// GAME-BUILDINGS-STAIRS-R005
+// CITY-INTERIORS-R005.6
 
 import { type Elevator } from '../types';
 

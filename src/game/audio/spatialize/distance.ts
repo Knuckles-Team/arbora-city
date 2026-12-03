@@ -1,4 +1,4 @@
-// GAME-AUDIO-SPATIALIZE-R002 — Distance-based attenuation
+// CITY-AUDIO-R001.2 — Distance-based attenuation
 
 import { getAudioContext } from '../init.js';
 import { type AudioPosition } from '../types.js';

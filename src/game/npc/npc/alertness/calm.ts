@@ -1,8 +1,8 @@
-// GAME-NPC-ALERTNESS-R001
+// CITY-NPC-R004.1
 
 /**
  * Set an NPC to calm state.
- * GAME-NPC-ALERTNESS-R001
+ * CITY-NPC-R004.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -18,7 +18,7 @@ const alertnessStates = new Map<NpcId, AlertnessConfig>();
 
 /**
  * Set an NPC to calm state.
- * GAME-NPC-ALERTNESS-R001
+ * CITY-NPC-R004.1
  */
 export function setCalmState(
   npcId: NpcId,

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { StreetLightManager, StreetLightType } from '../../../src/game/city/city/streetlights/streetlights.js';
 
-describe('GAME-CITY-STREETLIGHTS-R001 — Street light placement', () => {
+describe('CITY-WORLD-R119.6 — Street light placement', () => {
   it('should place a street light', () => {
     const manager = new StreetLightManager();
     const light = manager.placeLight(50, 50, StreetLightType.LED);
@@ -16,7 +16,7 @@ describe('GAME-CITY-STREETLIGHTS-R001 — Street light placement', () => {
   });
 });
 
-describe('GAME-CITY-STREETLIGHTS-R002 — Light type definition', () => {
+describe('CITY-WORLD-R119.6 — Light type definition', () => {
   it('should have predefined light types', () => {
     const manager = new StreetLightManager();
     const light = manager.placeLight(50, 50, StreetLightType.Sodium);
@@ -31,7 +31,7 @@ describe('GAME-CITY-STREETLIGHTS-R002 — Light type definition', () => {
   });
 });
 
-describe('GAME-CITY-STREETLIGHTS-R003 — Light toggle', () => {
+describe('CITY-WORLD-R119.6 — Light toggle', () => {
   it('should toggle lights off', () => {
     const manager = new StreetLightManager();
     manager.placeLight(50, 50);
@@ -50,7 +50,7 @@ describe('GAME-CITY-STREETLIGHTS-R003 — Light toggle', () => {
   });
 });
 
-describe('GAME-CITY-STREETLIGHTS-R004 — Light dimming', () => {
+describe('CITY-WORLD-R119.6 — Light dimming', () => {
   it('should dim all lights', () => {
     const manager = new StreetLightManager();
     manager.placeLight(50, 50);
@@ -67,7 +67,7 @@ describe('GAME-CITY-STREETLIGHTS-R004 — Light dimming', () => {
   });
 });
 
-describe('GAME-CITY-STREETLIGHTS-R005 — Power outage', () => {
+describe('CITY-WORLD-R119.7 — Power outage', () => {
   it('should turn off lights during outage', () => {
     const manager = new StreetLightManager();
     manager.placeLight(50, 50);

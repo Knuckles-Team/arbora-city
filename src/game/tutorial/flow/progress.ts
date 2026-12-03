@@ -1,10 +1,10 @@
-// GAME-TUTORIAL-FLOW-R002 — Progress the tutorial to the next step
+// CITY-PROGRESSION-R006.2 — Progress the tutorial to the next step
 
 import { getTutorialState } from '../core/start';
 
 /**
  * Progress tutorial step.
- * GAME-TUTORIAL-FLOW-R002
+ * CITY-PROGRESSION-R006.2
  */
 export function progressStep(): boolean {
   const state = getTutorialState();

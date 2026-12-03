@@ -1,4 +1,4 @@
-// GAME-MODES-ARENA-R003 — Spawn weapons at arena pickup locations
+// CITY-ONLINE-R007.4 — Spawn weapons at arena pickup locations
 
 import { getWeaponPickups, type WeaponPickup } from './load';
 
@@ -14,7 +14,7 @@ const respawnedPickups: Map<string, RespawnState> = new Map();
 
 /**
  * Spawn weapons at arena pickup locations.
- * GAME-MODES-ARENA-R003
+ * CITY-ONLINE-R007.4
  */
 export function spawnWeapons(): WeaponPickup[] {
   const pickups = getWeaponPickups();

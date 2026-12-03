@@ -1,8 +1,8 @@
-// GAME-NPC-FLEE-R004
+// CITY-NPC-R004.11
 
 /**
  * Stop fleeing when the threat is gone.
- * GAME-NPC-FLEE-R004
+ * CITY-NPC-R004.11
  */
 
 import type { NpcId, Vec3 } from '../base-types.js';
@@ -28,7 +28,7 @@ const defaultConfig: ThreatCheckConfig = {
 
 /**
  * Stop fleeing when the threat is gone.
- * GAME-NPC-FLEE-R004
+ * CITY-NPC-R004.11
  */
 export function stopFleeOnThreatRemoved(
   npcId: NpcId,
@@ -66,7 +66,7 @@ export function stopFleeOnThreatRemoved(
 
 /**
  * Check if threat is still present.
- * GAME-NPC-FLEE-R004
+ * CITY-NPC-R004.11
  */
 export function checkThreat(_npcId: NpcId, threatPos: Vec3, npcPos: Vec3): boolean {
   const dx = npcPos.x - threatPos.x;

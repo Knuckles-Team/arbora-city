@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-TIME-DISPLAY-R003 — Clock placement on minimap
+// CITY-RUNTIME-R005.5 — Clock placement on minimap
 
 import { type ClockPosition } from '../types';
 

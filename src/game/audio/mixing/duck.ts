@@ -1,4 +1,4 @@
-// GAME-AUDIO-MIXING-R003 — Audio ducking
+// CITY-AUDIO-R009 — Audio ducking
 
 import { getAudioContext } from '../init.js';
 import { getChannel } from './mix.js';

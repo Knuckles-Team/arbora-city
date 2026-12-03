@@ -1,13 +1,13 @@
-// GAME-NPC-COMBAT-ALERT-R001
-// GAME-NPC-COMBAT-ALERT-R002
-// GAME-NPC-COMBAT-ALERT-R003
+// CITY-NPC-R004.2
+// CITY-NPC-R004.3
+// CITY-NPC-R004.4
 
 import { describe, it, expect } from 'vitest';
 import { triggerCombatAlert, acknowledgeAlert, getActiveAlert, getAllActiveAlerts, clearAllAlerts } from '../../../src/game/npc/npc/combat-alert/trigger.js';
 import { broadcastAlert, getNearbyNpcs } from '../../../src/game/npc/npc/combat-alert/broadcast.js';
 import { respondToAlert, getResponse, markArrived, clearResponse } from '../../../src/game/npc/npc/combat-alert/respond.js';
 
-describe('GAME-NPC-COMBAT-ALERT-R001 — Combat alert trigger', () => {
+describe('CITY-NPC-R004.2 — Combat alert trigger', () => {
   beforeEach(() => clearAllAlerts());
 
   it('should trigger a combat alert', () => {
@@ -46,7 +46,7 @@ describe('GAME-NPC-COMBAT-ALERT-R001 — Combat alert trigger', () => {
   });
 });
 
-describe('GAME-NPC-COMBAT-ALERT-R002 — Alert broadcast', () => {
+describe('CITY-NPC-R004.3 — Alert broadcast', () => {
   it('should broadcast to nearby NPCs', () => {
     const alert = triggerCombatAlert({ originNpcId: 'origin', originTileX: 10, originTileY: 10, severity: 'major', description: 'test', timestamp: Date.now() });
 
@@ -74,7 +74,7 @@ describe('GAME-NPC-COMBAT-ALERT-R002 — Alert broadcast', () => {
   });
 });
 
-describe('GAME-NPC-COMBAT-ALERT-R003 — Alert response', () => {
+describe('CITY-NPC-R004.4 — Alert response', () => {
   it('should respond to alert with appropriate action', () => {
     const response = respondToAlert('npc-seek', 'alert-1', 0.1);
     expect(response).toBeDefined();

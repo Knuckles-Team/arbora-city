@@ -1,4 +1,4 @@
-// GAME-AUDIO-OCCLUSION-R003 — Apply occlusion muffling (high frequency muffling through walls)
+// CITY-AUDIO-R012 — Apply occlusion muffling (high frequency muffling through walls)
 
 import { detectOcclusion } from './detect.js';
 import type { AudioPosition } from '../types.js';

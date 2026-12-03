@@ -1,8 +1,8 @@
-// GAME-NPC-COMBAT-ALERT-R001
+// CITY-NPC-R004.2
 
 /**
  * Combat alert trigger.
- * GAME-NPC-COMBAT-ALERT-R001
+ * CITY-NPC-R004.2
  */
 
 import type { NpcId, AlertSeverity, AlertEvent } from '../base-types.js';
@@ -33,7 +33,7 @@ let alertIdCounter = 0;
 
 /**
  * Trigger a combat alert from an NPC.
- * GAME-NPC-COMBAT-ALERT-R001
+ * CITY-NPC-R004.2
  */
 export function triggerCombatAlert(ctx: CombatAlertContext): AlertEvent {
   const event: AlertEvent = {

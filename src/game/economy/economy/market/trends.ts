@@ -1,4 +1,4 @@
-// GAME-ECONOMY-MARKET-R006
+// CITY-WORLD-R120.12
 // Find price trends. The game identifies price trends from historical data.
 
 import { getPriceHistory } from './history.js';

@@ -1,4 +1,4 @@
-// GAME-DEPLOY-AUTOMATION-R007 — Rollback a deployment
+// CITY-PACKAGE-R006.3 — Rollback a deployment
 
 export interface RollbackResult {
   success: boolean;

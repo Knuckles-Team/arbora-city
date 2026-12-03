@@ -1,5 +1,5 @@
-// GAME-ITEMS-KEYS-R005 — Check key compatibility
-// spec: GAME-ITEMS-KEYS-R005
+// CITY-CRAFT-R005.10 — Check key compatibility
+// spec: CITY-CRAFT-R005.10
 
 import { type KeyDefinition } from '../types.js';
 

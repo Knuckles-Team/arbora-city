@@ -24,7 +24,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-II The city is a projection of classes: pass. Class follows source row kind.
 - R-III Live and demo never mix unlabelled: pass. Ships carry provenance from their source row.
 - R-VI Every lifecycle is an explicit machine: pass. `R001.1`.
-- R-VIII No combat: pass. `R003.2` and the negative cases forbid destruction.
+- R-VIII Combat is play, never signal: pass. `R003.2` and the negative cases forbid destruction.
 - R-IX The city never decides; Arbora authorizes: pass. `R006.1` shows previews and confirms through `CITY-SOURCE-R008`.
 - R-X Demo is never a fallback: pass. A missing read shows `unavailable`.
 - R-XI The simulation is deterministic: pass. `R001.2`.

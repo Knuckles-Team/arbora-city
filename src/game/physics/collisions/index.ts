@@ -1,4 +1,4 @@
-// GAME-PHYSICS-COLLISIONS-R001 — Physics collisions index module
+// CITY-AVATAR-R009.1 — Physics collisions index module
 
 export type {
   CollisionShape,

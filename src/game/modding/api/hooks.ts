@@ -1,4 +1,4 @@
-// GAME-MODDING-API-R001 — Modding API hooks definitions and registration
+// CITY-PACKAGE-R007.3 — Modding API hooks definitions and registration
 
 export interface ModHook {
   name: string;
@@ -35,7 +35,7 @@ const MAX_HOOK_MS = 1000;
 /**
  * Registers a synchronous hook for a given category.
  * Hooks are sorted by priority on trigger.
- * <GAME-MODDING-API-R001>
+ * <CITY-PACKAGE-R007.3>
  */
 export function registerSyncHook(
   category: string,
@@ -54,7 +54,7 @@ export function registerSyncHook(
 
 /**
  * Registers an asynchronous hook for a given category.
- * <GAME-MODDING-API-R001>
+ * <CITY-PACKAGE-R007.3>
  */
 export function registerAsyncHook(
   category: string,
@@ -74,7 +74,6 @@ export function registerAsyncHook(
  * Triggers all hooks in a category, executing them in priority order.
  * Returns after all synchronous hooks complete and awaits async hooks.
  * Enforces a one-second timeout per hook.
- * <GAME-MODDING-API-R002>
  */
 export async function triggerHooks(category: string, ctx: ModContext): Promise<void> {
   const hooks = registry[category];
@@ -119,7 +118,7 @@ export async function triggerHooks(category: string, ctx: ModContext): Promise<v
 
 /**
  * Removes a hook by name from a category.
- * <GAME-MODDING-API-R001>
+ * <CITY-PACKAGE-R007.3>
  */
 export function unregisterHook(category: string, name: string): void {
   const hooks = registry[category];
@@ -129,7 +128,7 @@ export function unregisterHook(category: string, name: string): void {
 
 /**
  * Returns all registered hooks for a category.
- * <GAME-MODDING-API-R001>
+ * <CITY-PACKAGE-R007.3>
  */
 export function listHooks(category: string): ModHook[] {
   return registry[category] ?? [];

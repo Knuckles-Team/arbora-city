@@ -1,4 +1,4 @@
-// GAME-ECONOMY-CURRENCY-R003
+// CITY-WORLD-R120.2
 // Add money to wallet. The game adds money to a player's wallet from a reward or transaction.
 
 import type { Wallet } from './types.js';

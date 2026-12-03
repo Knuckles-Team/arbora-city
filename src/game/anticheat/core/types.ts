@@ -1,4 +1,3 @@
-// spec: GAME-ANTICHEAT-CORE
 // Core anti-cheat types and interfaces
 
 export interface PlayerId {

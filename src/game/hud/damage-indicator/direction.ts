@@ -1,5 +1,5 @@
 // Show an arrow indicating damage direction
-// GAME-HUD-DAMAGE-INDICATOR-R002
+// CITY-HUD-R013
 
 import { type DamageIndicatorState } from '../types';
 

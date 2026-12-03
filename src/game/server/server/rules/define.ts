@@ -1,4 +1,4 @@
-// GAME-SERVER-RULES-R001 — Game rule definitions and category system
+// CITY-ONLINE-R009.2 — Game rule definitions and category system
 
 export type RuleCategory = 'behavior' | 'chat' | 'team' | 'weapon' | 'map' | 'general';
 

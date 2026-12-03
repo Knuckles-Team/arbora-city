@@ -1,7 +1,7 @@
-// GAME-NPC-NAME-TAG-R001
-// GAME-NPC-NAME-TAG-R002
-// GAME-NPC-NAME-TAG-R003
-// GAME-NPC-NAME-TAG-R004
+// CITY-NPC-R017.1
+// CITY-NPC-R017.2
+// CITY-NPC-R017.3
+// CITY-NPC-R017.4
 
 import { describe, it, expect } from 'vitest';
 import { renderNameTag, removeNameTag, clearAllNameTags, getNameTagInfo, renderAll } from '../../../src/game/npc/npc/name-tag/render.js';
@@ -9,7 +9,7 @@ import { cullNameTags, setMaxDistance, getMaxDistance } from '../../../src/game/
 import { customizeNameTag, getCustomizedStyle, getColorForFaction, applyStyle } from '../../../src/game/npc/npc/name-tag/style.js';
 import { trackPosition, getPosition, removeTracking, clearTracked } from '../../../src/game/npc/npc/name-tag/position.js';
 
-describe('GAME-NPC-NAME-TAG-R001 — Name tag rendering', () => {
+describe('CITY-NPC-R017.1 — Name tag rendering', () => {
   beforeEach(() => clearAllNameTags());
 
   it('should render a name tag', () => {
@@ -40,7 +40,7 @@ describe('GAME-NPC-NAME-TAG-R001 — Name tag rendering', () => {
   });
 });
 
-describe('GAME-NPC-NAME-TAG-R002 — Distance culling', () => {
+describe('CITY-NPC-R017.2 — Distance culling', () => {
   beforeEach(() => {
     renderNameTag('near', 'Near', { x: 2, y: 2, z: 5 });
     renderNameTag('far', 'Far', { x: 50, y: 50, z: 5 });
@@ -62,7 +62,7 @@ describe('GAME-NPC-NAME-TAG-R002 — Distance culling', () => {
   });
 });
 
-describe('GAME-NPC-NAME-TAG-R003 — Name tag styling', () => {
+describe('CITY-NPC-R017.3 — Name tag styling', () => {
   it('should customize name tag style', () => {
     customizeNameTag('npc-style', { fontSize: 20, color: '#ff0000' });
     const style = getCustomizedStyle('npc-style');
@@ -83,7 +83,7 @@ describe('GAME-NPC-NAME-TAG-R003 — Name tag styling', () => {
   });
 });
 
-describe('GAME-NPC-NAME-TAG-R004 — Position tracking', () => {
+describe('CITY-NPC-R017.4 — Position tracking', () => {
   it('should track position', () => {
     trackPosition('npc-track', { x: 5, y: 10, z: 0 });
     const pos = getPosition('npc-track');

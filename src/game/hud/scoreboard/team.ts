@@ -1,5 +1,5 @@
 // Show team aggregate scores
-// GAME-HUD-SCOREBOARD-R004
+// CITY-HUD-R020
 
 import { type ScoreboardState, type TeamScore, type PlayerStats } from '../types';
 

@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-SHADOWS-R003 — Shadow distance setting
+// CITY-RENDER-R006.3 — Shadow distance setting
 
 import { getShadowCastController } from './cast';
 

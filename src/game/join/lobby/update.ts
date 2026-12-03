@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-LOBBY-R007
+// spec: CITY-ONLINE-R004.2
 
 import type { Lobby, LobbyUpdatePatch } from '../../types/join.js';
 import { getLobby } from './create.js';

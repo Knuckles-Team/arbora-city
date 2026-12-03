@@ -1,5 +1,5 @@
-// GAME-ECONOMY-LOANS-R002 — Approve a loan application
-// spec: GAME-ECONOMY-LOANS-R002
+// CITY-WORLD-R120.4 — Approve a loan application
+// spec: CITY-WORLD-R120.4
 
 import { type LoanApplication, getApplication } from './apply.js';
 

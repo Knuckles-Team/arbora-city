@@ -1,4 +1,3 @@
-// GAME-DEPLOY-PANEL-R006 — Panel config
 
 export interface PanelConfigUpdate {
   /** Server ID */

@@ -1,8 +1,8 @@
-// spec: GAME-JOIN-SERVERLIST-R001
+// spec: CITY-ONLINE-R004.3
 // Server list browsing
-// GAME-SERVERLIST-FAVORITES-R001 — Favorites management
-// GAME-SERVERLIST-FILTERS-R001 — Filter options
-// GAME-SERVERLIST-SORT-R001 — Sort options
+// CITY-ONLINE-R004.3 — Favorites management
+// CITY-ONLINE-R004.3 — Filter options
+// CITY-ONLINE-R004.3 — Sort options
 
 // Favorites submodules
 export * from './favorites/index.js';

@@ -1,4 +1,4 @@
-// GAME-PHYSICS-WATER-R001 — Physics water index module
+// CITY-WATER-R008.2 — Physics water index module
 
 export type { PhysicsBody, Vector3 } from '../../types/physics.js';
 

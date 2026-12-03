@@ -1,4 +1,4 @@
-// GAME-SERVERLIST-FILTERS-R001 — Filter by player count
+// CITY-ONLINE-R004.3 — Filter by player count
 
 export interface PlayerCountFilterConfig {
   /** Minimum players */

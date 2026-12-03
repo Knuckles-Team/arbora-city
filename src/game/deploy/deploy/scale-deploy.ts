@@ -1,4 +1,3 @@
-// GAME-DEPLOY-AUTOMATION-R010 — Deploy scaling
 
 
 export { HealthChecker } from './healthcheck.js';

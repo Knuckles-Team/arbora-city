@@ -1,4 +1,4 @@
-// spec: GAME-SCALE-ARCHITECTURE-R009
+// spec: CITY-ONLINE-R001.5
 // Mesh monitoring — monitors the health of all meshed servers.
 
 import type { ServerId, ShardId, ServerHealth } from './types.js';

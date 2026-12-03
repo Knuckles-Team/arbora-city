@@ -1,5 +1,5 @@
 // GAME-MODES-FFA — Free-for-all game mode public API
-// GAME-MODES-FFA-R001 through GAME-MODES-FFA-R008
+// CITY-ONLINE-R007.4 through CITY-ONLINE-R007.4
 
 export {
   startFFAMatch,

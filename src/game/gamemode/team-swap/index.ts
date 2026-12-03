@@ -1,5 +1,5 @@
 // GAME-GAMEMODE-TEAM-SWAP — Team swap public API
-// GAME-GAMEMODE-TEAM-SWAP-R001 through GAME-GAMEMODE-TEAM-SWAP-R004
+// CITY-ONLINE-R007.2 through CITY-ONLINE-R007.2
 
 export {
   requestSwap,

@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-TIMER-R002 — Update timer display on the HUD
+// CITY-ONLINE-R007.1 — Update timer display on the HUD
 
 import { getTimerState } from './start';
 
@@ -11,7 +11,7 @@ export interface TimerDisplay {
 
 /**
  * Update timer display.
- * GAME-GAMEMODE-TIMER-R002
+ * CITY-ONLINE-R007.1
  */
 export function getTimerDisplay(): TimerDisplay {
   const state = getTimerState();

@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-VOICE-R006>
+// <CITY-ONLINE-R005.1>
 
 /**
  * Mute control — mutes and unmutes a player's microphone.

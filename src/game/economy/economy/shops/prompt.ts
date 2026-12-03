@@ -1,4 +1,4 @@
-// GAME-ECONOMY-SHOPS-R008
+// CITY-WORLD-R120.6
 // Shop interaction prompt. The game shows an interaction prompt when near a shop.
 
 import { getPlacedShop } from './place.js';

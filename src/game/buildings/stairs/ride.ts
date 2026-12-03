@@ -1,5 +1,5 @@
 // Allow the player to ride an elevator between floors
-// GAME-BUILDINGS-STAIRS-R004
+// CITY-INTERIORS-R005.5
 
 import { type Elevator, type Vector3 } from '../types';
 

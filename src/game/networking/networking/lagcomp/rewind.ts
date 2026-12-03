@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-LAG-COMP-R001>
+// <CITY-ONLINE-R003.3>
 import type { PositionSnapshot, StateHistory } from './history.js';
 
 /** Rewinds server state to the moment a client acted. */

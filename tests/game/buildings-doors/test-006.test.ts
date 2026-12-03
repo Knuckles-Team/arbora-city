@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-DOORS-R006: Destroy a door
-// GAME-BUILDINGS-DOORS-R006
+// Test for CITY-INTERIORS-R008.6: Destroy a door
+// CITY-INTERIORS-R008.6
 
 import { destroyDoor, canInteractWithDoor, getDamageLevel } from '../../../src/game/buildings/doors/destroy';
 
-describe('GAME-BUILDINGS-DOORS-R006: Destroy a door', () => {
+describe('CITY-INTERIORS-R008.6: Destroy a door', () => {
   const createDoor = (overrides = {}) => ({
     id: 'door-1',
     buildingId: 'b1',

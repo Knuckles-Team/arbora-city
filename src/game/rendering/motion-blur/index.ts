@@ -1,5 +1,4 @@
 // GAME-RENDERING-MOTIONBLUR — Motion blur rendering module
-// spec: GAME-RENDERING-MOTIONBLUR
 
 export {
   type MotionBlurIntensityConfig,

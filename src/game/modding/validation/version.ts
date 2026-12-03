@@ -1,10 +1,9 @@
-// spec: GAME-MODDING-VALIDATION-R003
-// GAME-MODDING-VALIDATION-R003 — Mod version compatibility checking
+// spec: CITY-PACKAGE-R007.1
+// CITY-PACKAGE-R007.1 — Mod version compatibility checking
 
 /**
  * Checks whether a mod's required game version is compatible with the current game version.
  * Supports >=, <=, =, and range (e.g., ">=1.0.0 <=2.0.0") syntax.
- * <GAME-MODDING-VALIDATION-R005>
  */
 export function checkCompatibility(
   requiredVersion: string,
@@ -24,7 +23,6 @@ export function checkCompatibility(
 
 /**
  * Checks a single version constraint against a version.
- * <GAME-MODDING-VALIDATION-R005>
  */
 function checkSingleConstraint(constraint: string, version: string): boolean {
   if (constraint.startsWith('>=')) {

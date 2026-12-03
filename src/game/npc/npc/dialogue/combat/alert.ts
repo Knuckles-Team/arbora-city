@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-COMBAT-R001
+// CITY-NPC-R009.3
 
 /**
  * Play a combat alert sound from an NPC.
- * GAME-NPC-DIALOGUE-COMBAT-R001
+ * CITY-NPC-R009.3
  */
 
 import type { NpcId, DialogueLine } from '../../base-types.js';
@@ -17,7 +17,7 @@ export interface CombatAlert {
 
 /**
  * Play a combat alert sound from an NPC.
- * GAME-NPC-DIALOGUE-COMBAT-R001
+ * CITY-NPC-R009.3
  */
 export function playCombatAlert(
   npcId: NpcId,

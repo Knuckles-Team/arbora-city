@@ -1,5 +1,5 @@
 // GAME-MODES-KING-OF-HILL — King of the hill game mode public API
-// GAME-MODES-KING-OF-HILL-R001 through GAME-MODES-KING-OF-HILL-R007
+// CITY-ONLINE-R007.6 through CITY-ONLINE-R007.6
 
 export {
   startKOTHMatch,

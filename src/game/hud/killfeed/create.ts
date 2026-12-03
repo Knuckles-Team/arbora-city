@@ -1,5 +1,5 @@
 // Create a new kill feed entry
-// GAME-HUD-KILLFEED-R001
+// CITY-HUD-R014
 
 import { type KillfeedEntry } from '../types';
 

@@ -1,4 +1,4 @@
-// GAME-CAMERA-R001 — Camera view modes
+// CITY-AVATAR-R010.2 — Camera view modes
 
 /** Camera view mode: first-person or third-person. */
 export const ViewMode = {

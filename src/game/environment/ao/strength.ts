@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-AO-R002 — Ambient occlusion strength setting
+// CITY-RENDER-R005.5 — Ambient occlusion strength setting
 
 import { getAOTypeController } from './type';
 

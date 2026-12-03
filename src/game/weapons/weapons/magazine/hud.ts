@@ -1,4 +1,4 @@
-// GAME-WEAPONS-MAGAZINE-R003
+// CITY-COMBAT-R012.3
 
 import { getMagazineAmmo, getReserveAmmo, getMagazinePercent } from './track.js';
 

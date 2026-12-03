@@ -1,4 +1,4 @@
-// spec: GAME-PERSISTENCE-COMPRESSION-R003
+// spec: CITY-RUNTIME-R004.5
 
 /**
  * Decompress save data when reading.

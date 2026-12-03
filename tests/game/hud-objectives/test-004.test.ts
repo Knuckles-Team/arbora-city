@@ -1,5 +1,5 @@
-// Test for GAME-HUD-OBJECTIVES-R004: Mark objective complete
-// GAME-HUD-OBJECTIVES-R004
+// Test for CITY-HUD-R017: Mark objective complete
+// CITY-HUD-R017
 
 import {
   markObjectiveComplete,
@@ -9,7 +9,7 @@ import {
 } from '../../../src/game/hud/objectives/complete';
 import { type Objective } from '../../../src/game/hud/types';
 
-describe('GAME-HUD-OBJECTIVES-R004: Mark objective complete', () => {
+describe('CITY-HUD-R017: Mark objective complete', () => {
   it('marks an objective as complete', () => {
     const objective: Objective = {
       id: '1',

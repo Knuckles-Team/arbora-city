@@ -1,5 +1,5 @@
 // Flash the screen red on taking damage
-// GAME-HUD-DAMAGE-INDICATOR-R001
+// CITY-HUD-R013
 
 import { type DamageIndicatorState, type Color } from '../types';
 

@@ -1,8 +1,8 @@
-// GAME-NPC-ROUTINES-R003
+// CITY-NPC-R013.1
 
 /**
  * Schedule routine activities by time of day.
- * GAME-NPC-ROUTINES-R003
+ * CITY-NPC-R013.1
  */
 
 import type { NpcId, HourOfDay } from '../base-types.js';
@@ -18,7 +18,7 @@ export interface TimeScheduleResult {
 
 /**
  * Schedule routine activities by time of day.
- * GAME-NPC-ROUTINES-R003
+ * CITY-NPC-R013.1
  */
 export function scheduleRoutineTime(
   npcId: NpcId,

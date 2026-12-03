@@ -1,4 +1,4 @@
-// GAME-MODES-CTF-R008 — End CTF match when a team reaches flag limit or timer expires
+// CITY-ONLINE-R007.5 — End CTF match when a team reaches flag limit or timer expires
 
 import { getCTFMatchState } from './start';
 import { getFlagScores } from './return';
@@ -12,7 +12,7 @@ export interface CTFMatchEndResult {
 
 /**
  * End the CTF match.
- * GAME-MODES-CTF-R008
+ * CITY-ONLINE-R007.5
  */
 export function endCTFMatch(): CTFMatchEndResult {
   const state = getCTFMatchState();

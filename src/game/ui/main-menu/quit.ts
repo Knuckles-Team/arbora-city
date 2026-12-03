@@ -1,4 +1,4 @@
-// <GAME-UI-MAIN-MENU-R006>
+// <CITY-HUD-R027>
 // Quit handling — closes the game window or shows confirmation
 
 export interface QuitConfig {

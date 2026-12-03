@@ -1,4 +1,4 @@
-// GAME-ECONOMY-MARKET-R008
+// CITY-WORLD-R120.12
 // Display market prices. The game displays current market prices to the player.
 
 import { calculatePrice } from './price.js';

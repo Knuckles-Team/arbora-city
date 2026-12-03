@@ -1,5 +1,5 @@
 // Rotate the minimap based on player heading
-// GAME-HUD-MINIMAP-ROTATION-R002
+// CITY-HUD-R015.4
 
 import { type MinimapState, type Vector2 } from '../types';
 

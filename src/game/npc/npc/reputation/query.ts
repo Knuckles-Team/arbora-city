@@ -1,8 +1,8 @@
-// GAME-NPC-REPUTATION-R004
+// CITY-NPC-R006.5
 
 /**
  * Query the current trust level with an NPC.
- * GAME-NPC-REPUTATION-R004
+ * CITY-NPC-R006.5
  */
 
 import type { NpcId } from '../base-types.js';
@@ -10,7 +10,7 @@ import { getReputation, getTrustLevel } from './define.js';
 
 /**
  * Query the current trust level with an NPC.
- * GAME-NPC-REPUTATION-R004
+ * CITY-NPC-R006.5
  */
 export function queryTrustLevel(
   subjectId: NpcId,

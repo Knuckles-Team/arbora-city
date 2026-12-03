@@ -1,5 +1,4 @@
 // GAME-PHYSICS-SPRING — Spring physics module
-// spec: GAME-PHYSICS-SPRING
 
 export {
   type SpringConnection,

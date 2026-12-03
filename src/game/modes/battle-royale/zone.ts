@@ -1,11 +1,11 @@
-// GAME-MODES-BATTLE-ROYALE-R002 — Spawn the initial safe zone
+// CITY-ONLINE-R007.7 — Spawn the initial safe zone
 
 import { type WorldPosition } from '../../types/mode';
 import { getBRMatchState, type BRZone } from './start';
 
 /**
  * Spawn the initial safe zone.
- * GAME-MODES-BATTLE-ROYALE-R002
+ * CITY-ONLINE-R007.7
  */
 export function spawnZone(center: WorldPosition, radius: number): BRZone {
   const state = getBRMatchState();

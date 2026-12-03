@@ -1,5 +1,5 @@
-// GAME-ECONOMY-BANK-R001 — Create bank account for a player
-// spec: GAME-ECONOMY-BANK-R001
+// CITY-WORLD-R120.3 — Create bank account for a player
+// spec: CITY-WORLD-R120.3
 
 export interface BankAccount {
   playerId: string;

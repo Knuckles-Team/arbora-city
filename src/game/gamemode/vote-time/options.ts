@@ -1,4 +1,4 @@
-// GAME-GAMEMODE-VOTE-TIME-R002 — Display time extension options
+// CITY-ONLINE-R008.2 — Display time extension options
 
 import { getTimeVoteState } from './initiate';
 
@@ -12,7 +12,7 @@ export interface TimeOptionDisplay {
 
 /**
  * Display time options.
- * GAME-GAMEMODE-VOTE-TIME-R002
+ * CITY-ONLINE-R008.2
  */
 export function getTimeOptions(): TimeOptionDisplay[] {
   const s = getTimeVoteState();

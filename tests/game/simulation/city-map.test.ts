@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createTileMap, getIndex } from '../../../src/game/simulation/city-map';
 import { TILE_MAP_SIZE } from '../../../src/game/types/tile';
 
-describe('GAME-SIMULATION-R001 — Tile map creation', () => {
+describe('CITY-WORLD-R059 — Tile map creation', () => {
   it('should create a 512x512 tile map', () => {
     const result = createTileMap();
     expect(result.data.zones.length).toBe(TILE_MAP_SIZE * TILE_MAP_SIZE);

@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-LATENCY-R001> — Latency module public API
+// <CITY-ONLINE-R003.1> — Latency module public API
 
 export { ClientPredictor, type PredictedState, type ActionEntry } from './predict.js';
 export { StateReconciler, type ServerTick } from './reconcile.js';

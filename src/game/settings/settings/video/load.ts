@@ -1,4 +1,4 @@
-// GAME-SETTINGS-VIDEO-R008 — Load video settings from player preferences
+// CITY-HUD-R024 — Load video settings from player preferences
 
 import { setQuality } from './quality.js';
 import { setResolution, setScaling } from './resolution.js';

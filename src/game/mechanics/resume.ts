@@ -1,4 +1,4 @@
-// GAME-MECHANICS-CORE-R004 — Resume the game loop from a paused state
+// CITY-RUNTIME-R005.1 — Resume the game loop from a paused state
 
 import type { GameState } from './state.js';
 

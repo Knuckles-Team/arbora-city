@@ -1,4 +1,4 @@
-// GAME-AI-DECISION-R003
+// CITY-NPC-R001.4
 // Agent decision loop: Integrate decision making with agent state
 
 import type { DecisionContext, DecisionResult } from './types.js';

@@ -1,4 +1,4 @@
-// GAME-DEPLOY-SELFHOST-R005 — Self-host configuration
+// CITY-PACKAGE-R006.2 — Self-host configuration
 
 export interface SelfHostConfig {
   name: string;

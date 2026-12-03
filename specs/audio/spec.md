@@ -40,6 +40,24 @@ A person lowers vehicle volume and mutes the city; the choice persists.
 
 1. **Given** a set vehicle volume of 0.3, **When** the page reloads, **Then** the vehicle bus is at 0.3.
 
+### User Story 4 - The game starts and plays its own sounds (Priority: P2)
+
+A player loads the game and hears the city bed within two seconds, then the sounds of their own actions: shots, their vehicle engine and a mute that works at once.
+
+**Acceptance Scenarios**:
+
+1. **Given** the first gesture, **When** 2 s pass, **Then** the city bed plays at volume 0.5.
+2. **Given** mute toggled, **When** the frame ends, **Then** the master gain is 0.
+
+### User Story 5 - Space shapes the sound (Priority: P2)
+
+A player walks into a tunnel and hears reverb, behind a wall and hears the sound muffled, and hears music change when a fight starts.
+
+**Acceptance Scenarios**:
+
+1. **Given** a source behind one wall, **When** it plays, **Then** it is 6 dB quieter and low-passed at 800 Hz.
+2. **Given** a hostile action, **When** the next bar starts, **Then** the music crossfades to the combat mood over 3 s.
+
 ### Edge Cases
 
 - No audio context exists before the first gesture in the city.
@@ -55,12 +73,19 @@ A person lowers vehicle volume and mutes the city; the choice persists.
 - **FR-004**: Engines, sirens, event cues and interface cues. Rows: `CITY-AUDIO-R001.4`, `CITY-AUDIO-R001.5`, `CITY-AUDIO-R001.6`.
 - **FR-005**: Every sound is synthesized and wired to the frame and the events. Rows: `CITY-AUDIO-R001.7`, `CITY-AUDIO-R001.8`.
 - **FR-006**: A served browser proof records the mix. Rows: `CITY-AUDIO-R001.9`.
+- **FR-007**: The game module renders patches into a pool, plays gameplay sounds and mutes within one frame. Rows: `CITY-AUDIO-R002`, `CITY-AUDIO-R003`, `CITY-AUDIO-R004`, `CITY-AUDIO-R005`, `CITY-AUDIO-R006`, `CITY-AUDIO-R007`.
+- **FR-008**: Audio groups route voices; the mixer ducks, prioritizes and crossfades. Rows: `CITY-AUDIO-R008`, `CITY-AUDIO-R009`.
+- **FR-009**: Space shapes sound: reverb zones, echo, occlusion and Doppler. Rows: `CITY-AUDIO-R010`, `CITY-AUDIO-R011`, `CITY-AUDIO-R012`, `CITY-AUDIO-R013`.
+- **FR-010**: World sounds: ambient events, footsteps, impacts and hit sounds. Rows: `CITY-AUDIO-R014`, `CITY-AUDIO-R015`, `CITY-AUDIO-R016`, `CITY-AUDIO-R017`.
+- **FR-011**: Music and vehicle sound follow the situation, all synthesized. Rows: `CITY-AUDIO-R018`, `CITY-AUDIO-R019`.
 
 ## Success Criteria
 
 - **SC-001**: Zero tracked audio files. Rows: `CITY-AUDIO-R001.7`.
 - **SC-002**: At most 24 spatial voices at any time. Rows: `CITY-AUDIO-R001.2`.
 - **SC-003**: Every cue has a caption key. Rows: `CITY-AUDIO-R001.5`, `CITY-AUDIO-R001.6`.
+- **SC-004**: The mixer never exceeds -1 dBFS and ducks lower priorities by 9 dB. Rows: `CITY-AUDIO-R009`.
+- **SC-005**: Music and every gameplay sound ship as patches; no recorded file exists. Rows: `CITY-AUDIO-R018`, `CITY-AUDIO-R002`.
 
 ## Assumptions
 

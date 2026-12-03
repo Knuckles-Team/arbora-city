@@ -1,8 +1,8 @@
-// GAME-NPC-PATROL-R004
+// CITY-NPC-R012.3
 
 /**
  * Loop the patrol route when the end is reached.
- * GAME-NPC-PATROL-R004
+ * CITY-NPC-R012.3
  */
 
 import type { NpcId } from '../base-types.js';
@@ -16,7 +16,7 @@ export interface LoopResult {
 
 /**
  * Loop the patrol route when the end is reached.
- * GAME-NPC-PATROL-R004
+ * CITY-NPC-R012.3
  */
 export function loopPatrolRoute(npcId: NpcId): LoopResult {
   const route = getNpcRoute(npcId);

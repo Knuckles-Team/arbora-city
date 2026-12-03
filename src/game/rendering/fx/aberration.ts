@@ -1,4 +1,4 @@
-// GAME-RENDERING-FX-R006 — Chromatic aberration effect
+// CITY-RENDER-R007.9 — Chromatic aberration effect
 // Apply chromatic aberration at screen edges.
 
 /**

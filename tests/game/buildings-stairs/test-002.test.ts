@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-STAIRS-R002: Place elevators
-// GAME-BUILDINGS-STAIRS-R002
+// Test for CITY-INTERIORS-R005.4: Place elevators
+// CITY-INTERIORS-R005.4
 
 import { placeElevator, getBuildingElevators, elevatorCanReachFloor } from '../../../src/game/buildings/stairs/elevators';
 
-describe('GAME-BUILDINGS-STAIRS-R002: Place elevators', () => {
+describe('CITY-INTERIORS-R005.4: Place elevators', () => {
   it('places an elevator', () => {
     const elevator = placeElevator('building-1', {
       buildingId: 'building-1',

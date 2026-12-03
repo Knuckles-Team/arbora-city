@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-INTERIOR-TYPES-R003: Furnish a room
-// GAME-BUILDINGS-INTERIOR-TYPES-R003
+// Test for CITY-INTERIORS-R009.3: Furnish a room
+// CITY-INTERIORS-R009.3
 
 import { furnishRoom, getDefaultFurniture } from '../../../src/game/buildings/interior-types';
 
-describe('GAME-BUILDINGS-INTERIOR-TYPES-R003: Furnish a room', () => {
+describe('CITY-INTERIORS-R009.3: Furnish a room', () => {
   it('furnishes an office with furniture', () => {
     const furniture = furnishRoom('office', 3);
     expect(furniture.length).toBeGreaterThan(0);

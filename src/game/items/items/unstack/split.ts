@@ -1,5 +1,5 @@
-// GAME-ITEMS-UNSTACK-R001 — Split an item stack into two stacks
-// spec: GAME-ITEMS-UNSTACK-R001
+// CITY-CRAFT-R005.2 — Split an item stack into two stacks
+// spec: CITY-CRAFT-R005.2
 
 import { type InventoryItem, type ItemDefinition } from '../types.js';
 

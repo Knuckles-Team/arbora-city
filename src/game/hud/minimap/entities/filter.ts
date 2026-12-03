@@ -1,5 +1,5 @@
 // Filter minimap entities by type
-// GAME-HUD-MINIMAP-ENTITIES-R004
+// CITY-HUD-R015.2
 
 import { type MinimapEntity, type EntityType } from '../../types';
 

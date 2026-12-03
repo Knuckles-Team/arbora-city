@@ -1,4 +1,4 @@
-// GAME-PHYSICS-DESTRUCTION-R005 — Replace a destroyed object with debris
+// CITY-COMBAT-R024.5 — Replace a destroyed object with debris
 
 import type { DestructibleObject } from './define.js';
 

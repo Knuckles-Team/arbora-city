@@ -1,8 +1,8 @@
-// GAME-NPC-SHOPPING-R002
+// CITY-NPC-R013.7
 
 /**
  * Shop browsing by an NPC.
- * GAME-NPC-SHOPPING-R002
+ * CITY-NPC-R013.7
  */
 
 import type { NpcId, ShopItem } from '../base-types.js';
@@ -17,7 +17,7 @@ export interface BrowseResult {
 
 /**
  * Have an NPC browse items at a shop.
- * GAME-NPC-SHOPPING-R002
+ * CITY-NPC-R013.7
  */
 export function browseItems(
   npcId: NpcId,

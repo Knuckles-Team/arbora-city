@@ -1,8 +1,8 @@
-// GAME-NPC-CALL-HELP-R002
+// CITY-NPC-R004.6
 
 /**
  * NPC targeting for help calls.
- * GAME-NPC-CALL-HELP-R002
+ * CITY-NPC-R004.6
  */
 
 import type { NpcId, Vec3 } from '../base-types.js';
@@ -16,7 +16,7 @@ export interface TargetResult {
 
 /**
  * Target nearby NPCs to respond to a distress call.
- * GAME-NPC-CALL-HELP-R002
+ * CITY-NPC-R004.6
  */
 export function targetNearbyNpcs(
   callId: string,
@@ -55,7 +55,7 @@ export function targetNearbyNpcs(
 
 /**
  * Find the closest NPC to an origin.
- * GAME-NPC-CALL-HELP-R002
+ * CITY-NPC-R004.6
  */
 export function findClosestNpc(
   origin: Vec3,
@@ -80,7 +80,7 @@ export function findClosestNpc(
 
 /**
  * Find all NPCs within a radius of an origin.
- * GAME-NPC-CALL-HELP-R002
+ * CITY-NPC-R004.6
  */
 export function findAllNearby(
   origin: Vec3,

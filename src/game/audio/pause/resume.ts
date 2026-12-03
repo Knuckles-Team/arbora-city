@@ -1,4 +1,4 @@
-// GAME-AUDIO-PAUSE-R002 — Resume all paused audio
+// CITY-AUDIO-R007 — Resume all paused audio
 
 import { getAudioContext } from '../init.js';
 import { pauseState } from './pause.js';

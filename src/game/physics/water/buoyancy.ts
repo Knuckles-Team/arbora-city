@@ -1,4 +1,4 @@
-// GAME-PHYSICS-WATER-R001 — Apply buoyancy force to an object in water
+// CITY-WATER-R008.2 — Apply buoyancy force to an object in water
 
 import type { PhysicsBody } from '../../types/physics.js';
 

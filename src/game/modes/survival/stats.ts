@@ -1,4 +1,4 @@
-// GAME-MODES-SURVIVAL-R008 — Show survival stats including waves survived and kills
+// CITY-ONLINE-R007.8 — Show survival stats including waves survived and kills
 
 import { getSurvivalState } from './start';
 import { getTotalKills } from './kills';
@@ -13,7 +13,7 @@ export interface SurvivalStats {
 
 /**
  * Show survival stats including waves survived and kills.
- * GAME-MODES-SURVIVAL-R008
+ * CITY-ONLINE-R007.8
  */
 export function getSurvivalStats(): SurvivalStats {
   const state = getSurvivalState();

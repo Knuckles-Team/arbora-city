@@ -1,4 +1,4 @@
-// GAME-MODES-KING-OF-HILL-R003 — Capture a hill when players stand in it
+// CITY-ONLINE-R007.6 — Capture a hill when players stand in it
 
 
 export interface CaptureState {
@@ -12,7 +12,7 @@ let captureState: CaptureState = { team: 'red', progressMs: 0, requiredTimeMs: 5
 
 /**
  * Capture a hill when players stand in it.
- * GAME-MODES-KING-OF-HILL-R003
+ * CITY-ONLINE-R007.6
  */
 export function beginCapture(team: 'red' | 'blue', captureTimeMs: number): void {
   captureState = { team, progressMs: 0, requiredTimeMs: captureTimeMs, captured: false };

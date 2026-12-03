@@ -1,4 +1,4 @@
-// GAME-AUDIO-ECHO-R002 — Echo delay time configuration
+// CITY-AUDIO-R011 — Echo delay time configuration
 
 import { getAudioContext } from '../init.js';
 

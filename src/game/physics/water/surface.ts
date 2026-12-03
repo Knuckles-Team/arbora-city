@@ -1,4 +1,4 @@
-// GAME-PHYSICS-WATER-R004 — Detect water surface level
+// CITY-WATER-R008.1 — Detect water surface level
 
 /**
  * Determine whether a position is in water.

@@ -1,7 +1,7 @@
-// spec: GAME-VEHICLE-RADIO-R001
-// spec: GAME-VEHICLE-RADIO-R002
-// spec: GAME-VEHICLE-RADIO-R003
-// spec: GAME-VEHICLE-RADIO-R004
+// spec: CITY-DRIVING-R016
+// spec: CITY-DRIVING-R016
+// spec: CITY-DRIVING-R016
+// spec: CITY-DRIVING-R016
 // Vehicle radio system — channel, play, static, volume.
 
 import type { VehicleRadio, VehicleRadioSystem } from './interfaces.js';

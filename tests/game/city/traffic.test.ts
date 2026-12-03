@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { TrafficManager, TrafficLightState } from '../../../src/game/city/city/traffic/traffic.js';
 
-describe('GAME-CITY-TRAFFIC-R001 — Traffic generation', () => {
+describe('CITY-TRAFFIC-R009 — Traffic generation', () => {
   it('should generate traffic', () => {
     const manager = new TrafficManager();
     const vehicles = manager.generateTraffic(10);
@@ -15,7 +15,7 @@ describe('GAME-CITY-TRAFFIC-R001 — Traffic generation', () => {
   });
 });
 
-describe('GAME-CITY-TRAFFIC-R002 — Vehicle flow', () => {
+describe('CITY-TRAFFIC-R006 — Vehicle flow', () => {
   it('should move vehicles along roads', () => {
     const manager = new TrafficManager();
     manager.generateTraffic(5);
@@ -30,7 +30,7 @@ describe('GAME-CITY-TRAFFIC-R002 — Vehicle flow', () => {
   });
 });
 
-describe('GAME-CITY-TRAFFIC-R003 — Intersections', () => {
+describe('CITY-TRAFFIC-R005 — Intersections', () => {
   it('should create an intersection', () => {
     const manager = new TrafficManager();
     const intersection = manager.addIntersection(8, 8, 30, 5);
@@ -53,7 +53,7 @@ describe('GAME-CITY-TRAFFIC-R003 — Intersections', () => {
   });
 });
 
-describe('GAME-CITY-TRAFFIC-R005 — Congestion detection', () => {
+describe('CITY-TRAFFIC-R006 — Congestion detection', () => {
   it('should detect congestion with many vehicles', () => {
     const manager = new TrafficManager();
     const vehicles = manager.generateTraffic(10);
@@ -66,7 +66,7 @@ describe('GAME-CITY-TRAFFIC-R005 — Congestion detection', () => {
   });
 });
 
-describe('GAME-CITY-TRAFFIC-R006 — Rerouting', () => {
+describe('CITY-TRAFFIC-R010 — Rerouting', () => {
   it('should reroute traffic from congested area', () => {
     const manager = new TrafficManager();
     const vehicles = manager.generateTraffic(5);

@@ -1,5 +1,5 @@
-// GAME-RENDERING-MOTIONBLUR-R003 — Motion blur rendering
-// spec: GAME-RENDERING-MOTIONBLUR-R003
+// CITY-RENDER-R007.6 — Motion blur rendering
+// spec: CITY-RENDER-R007.6
 
 import { getMotionBlurIntensity } from './intensity.js';
 import { type CameraMotion } from './vector.js';

@@ -1,9 +1,7 @@
-// GAME-SERVER-CREATION-R003 — Template configuration form
-// GAME-SERVER-CREATION-R007 — Template validation
-// GAME-SERVER-CREATION-R005 — Server presets
-// GAME-SERVER-CREATION-R006 — Quick create from preset
-// GAME-SERVER-CREATION-R009 — Clone a server
-// GAME-SERVER-CREATION-R010 — Delete a template
+// CITY-ONLINE-R009.1 — Template configuration form
+// CITY-ONLINE-R009.1 — Template validation
+// CITY-ONLINE-R009.1 — Server presets
+// CITY-ONLINE-R009.1 — Delete a template
 
 import type { GameTemplate } from './templates.js';
 

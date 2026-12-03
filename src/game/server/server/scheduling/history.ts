@@ -1,4 +1,4 @@
-// GAME-SERVER-SCHEDULING-R008 — Task execution history
+// CITY-ONLINE-R009.4 — Task execution history
 
 export interface HistoryRecord {
   taskId: string;

@@ -1,4 +1,4 @@
-// GAME-DIALOGUE-REACTIONS-R006
+// CITY-NPC-R005.5
 
 /** Audio event data for an NPC reaction sound. */
 export interface ReactionSoundData {

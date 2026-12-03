@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-IP-R003
+// spec: CITY-ONLINE-R004.1
 
 /**
  * IP blocklist management.

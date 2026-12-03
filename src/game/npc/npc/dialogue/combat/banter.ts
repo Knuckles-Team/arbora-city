@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-COMBAT-R004
+// CITY-NPC-R009.3
 
 /**
  * Play casual combat speech from an NPC.
- * GAME-NPC-DIALOGUE-COMBAT-R004
+ * CITY-NPC-R009.3
  */
 
 import type { NpcId, DialogueLine } from '../../base-types.js';
@@ -15,7 +15,7 @@ export interface CombatBanter {
 
 /**
  * Play casual combat speech from an NPC.
- * GAME-NPC-DIALOGUE-COMBAT-R004
+ * CITY-NPC-R009.3
  */
 export function playCombatBanter(
   npcId: NpcId

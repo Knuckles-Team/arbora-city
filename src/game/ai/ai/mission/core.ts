@@ -1,6 +1,6 @@
-// spec: GAME-AI-MISSION-PLAY-R001
-// spec: GAME-AI-MISSION-PLAY-R002
-// spec: GAME-AI-MISSION-PLAY-R005
+// spec: CITY-NPC-R010.11
+// spec: CITY-NPC-R010.12
+// spec: CITY-NPC-R010.12
 // Mission core: Create, track, and complete missions
 
 import type { Mission, MissionObjective, MissionResult } from './types.js';

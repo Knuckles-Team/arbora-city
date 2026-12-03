@@ -1,5 +1,5 @@
-// GAME-ITEMS-HEALTH-R002 — Use health item to apply healing
-// spec: GAME-ITEMS-HEALTH-R002
+// CITY-CRAFT-R005.7 — Use health item to apply healing
+// spec: CITY-CRAFT-R005.7
 
 import { type InventoryItem, type HealthItemDefinition } from '../types.js';
 

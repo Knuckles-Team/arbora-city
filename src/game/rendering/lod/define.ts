@@ -1,4 +1,4 @@
-// GAME-RENDERING-LOD-R001 — LOD definition
+// CITY-RENDER-R008.1 — LOD definition
 // Define LOD levels for a rendered object.
 
 /** A single LOD level with its complexity rating. */

@@ -1,5 +1,5 @@
-// GAME-AUDIO-R005 — Global mute toggle
-// GAME-AUDIO-R005.1 — Mute response time (immediate within one frame)
+// CITY-AUDIO-R006 — Global mute toggle
+// CITY-AUDIO-R006 — Mute response time (immediate within one frame)
 
 import { getMasterGain } from './init.js';
 import type { AudioResult } from './types.js';

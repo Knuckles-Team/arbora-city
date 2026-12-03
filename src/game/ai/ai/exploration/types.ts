@@ -1,4 +1,4 @@
-// GAME-AI-EXPLORATION-R001
+// CITY-NPC-R012.4
 // Exploration types: Define exploration-related interfaces
 
 export type ExplorationState = 'expanding' | 'investigating' | 'returning' | 'idle';

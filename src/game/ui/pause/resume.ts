@@ -1,4 +1,4 @@
-// <GAME-UI-PAUSE-MENU-R002>
+// <CITY-HUD-R028>
 // Resume game from pause state
 
 export interface ResumeState {

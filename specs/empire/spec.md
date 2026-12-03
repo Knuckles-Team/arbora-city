@@ -67,6 +67,32 @@ Colonies grow, adapt, and evolve independently. They can form alliances, go to w
 3. **Given** a colony with zero satisfaction, **When** it collapses, **Then** citizens disperse, the city becomes a ruin, and remaining infrastructure decays.
 4. **Given** a subordinated colony, **When** it declares independence, **Then** trade is disrupted and diplomatic consequences follow.
 
+### User Story 6 - Trade between systems and live through events (Priority: P2)
+
+A trader scans a route, previews an arbitrage trade and completes it, while events such as crashes, raids, hazards and festivals move markets and moods.
+
+**Acceptance Scenarios**:
+
+1. **Given** a 20% price gap between two systems, **When** the trader previews a trade, **Then** the preview shows profit after fee, travel time and risk.
+2. **Given** a pirate event in a system, **When** it starts, **Then** the safety of each route that touches it drops by 0.3 and the raid shows in the feed.
+
+### User Story 7 - Build a megastructure (Priority: P3)
+
+A colony funds a habitat, a Dyson ring, an orbital elevator or a shipyard in stages and keeps it up.
+
+**Acceptance Scenarios**:
+
+1. **Given** a funded habitat, **When** ten stages complete, **Then** it is `Operational` and its air, water, power and food loops balance.
+2. **Given** unpaid maintenance, **When** a game day passes, **Then** integrity falls by 1 point.
+
+### User Story 8 - Read the news (Priority: P3)
+
+A player reads headlines about events, famous players, politics and races.
+
+**Acceptance Scenarios**:
+
+1. **Given** an event, **When** it starts, **Then** one news item with its trust label appears in the feed.
+
 ### Edge Cases
 
 - A colony collapses: satisfaction hits zero, the colony is abandoned, and remaining citizens disperse. The city becomes a ruin.
@@ -84,6 +110,11 @@ Colonies grow, adapt, and evolve independently. They can form alliances, go to w
 - **FR-005**: Colony evolution: colonies grow, adapt, and evolve independently, with governance shifts, infrastructure changes, satisfaction fluctuations, crises, collapse, and independence. Rows: `CITY-EMPIRE-R005.1`, `CITY-EMPIRE-R005.2`, `CITY-EMPIRE-R005.3`.
 - **FR-006**: Colony identity: each colony has a name, governance model, satisfaction, governance history, satisfaction history, population, infrastructure, diplomacy, trade routes, crises, and visual identity. Rows: `CITY-EMPIRE-R006.1`, `CITY-EMPIRE-R006.2`, `CITY-EMPIRE-R006.3`.
 
+- **FR-007**: The interstellar economy: system markets, arbitrage, discovered routes and player roles. Rows: `CITY-EMPIRE-R007`, `CITY-EMPIRE-R007.1`, `CITY-EMPIRE-R007.2`, `CITY-EMPIRE-R007.3`, `CITY-EMPIRE-R007.4`, `CITY-EMPIRE-R007.5`, `CITY-EMPIRE-R007.6`.
+- **FR-008**: World events of one explicit machine: crashes, booms, raids, hazards and festivals. Rows: `CITY-EMPIRE-R008`, `CITY-EMPIRE-R008.1`, `CITY-EMPIRE-R008.2`, `CITY-EMPIRE-R008.3`, `CITY-EMPIRE-R008.4`, `CITY-EMPIRE-R008.5`, `CITY-EMPIRE-R008.6`, `CITY-EMPIRE-R008.7`.
+- **FR-009**: Megastructures with one lifecycle: habitat, Dyson ring, orbital elevator and shipyard. Rows: `CITY-EMPIRE-R009`, `CITY-EMPIRE-R009.1`, `CITY-EMPIRE-R009.2`, `CITY-EMPIRE-R009.3`, `CITY-EMPIRE-R009.4`, `CITY-EMPIRE-R009.5`, `CITY-EMPIRE-R009.6`, `CITY-EMPIRE-R009.7`.
+- **FR-010**: In-world news over events, fame, politics and sport. Rows: `CITY-EMPIRE-R010`, `CITY-EMPIRE-R010.1`, `CITY-EMPIRE-R010.2`, `CITY-EMPIRE-R010.3`, `CITY-EMPIRE-R010.4`, `CITY-EMPIRE-R010.5`, `CITY-EMPIRE-R010.6`.
+
 ## Success Criteria
 
 - **SC-001**: A governance model determines policy options, citizen participation, and satisfaction calculation. Rows: `CITY-EMPIRE-R001.3`.
@@ -92,6 +123,10 @@ Colonies grow, adapt, and evolve independently. They can form alliances, go to w
 - **SC-004**: Colonies evolve over time with independent governance shifts, infrastructure changes, satisfaction fluctuations, crises, and collapse. Rows: `CITY-EMPIRE-R005.1`, `CITY-EMPIRE-R005.2`, `CITY-EMPIRE-R005.3`.
 - **SC-005**: Policy history records all actions with effects, preview shows effects before application, and policy types cover all categories. Rows: `CITY-EMPIRE-R003.2`, `CITY-EMPIRE-R003.3`.
 - **SC-006**: Colony identity is serialized, persists across save/load, and visual identity is reflected in rendering. Rows: `CITY-EMPIRE-R006.2`, `CITY-EMPIRE-R006.3`.
+
+- **SC-007**: A market price stays within 0.25 to 4 times its base. Rows: `CITY-EMPIRE-R007.1`.
+- **SC-008**: Each event of each kind applies once per tick and writes one feed entry. Rows: `CITY-EMPIRE-R008.6`.
+- **SC-009**: A megastructure passes only the legal lifecycle edges. Rows: `CITY-EMPIRE-R009.1`.
 
 ## Assumptions
 
@@ -106,5 +141,5 @@ The current specs assume one city, one player, one set of controls. The vision r
 
 ## Scope and interfaces
 
-Owned: governance models, citizen satisfaction, policy actions, inter-colony diplomacy, colony evolution, colony identity and persistence, political simulation.
+Owned: governance models, citizen satisfaction, policy actions, inter-colony diplomacy, colony evolution, colony identity and persistence, political simulation, the interstellar economy, world events, megastructures and in-world news.
 Not owned: the city simulation (CITY-WORLD), the action interface (CITY-CONTROL), the planetary scale (CITY-PLANET), the space network (CITY-SOURCE), the avatar controls (CITY-AVATAR), the asset pack (CITY-KIT).

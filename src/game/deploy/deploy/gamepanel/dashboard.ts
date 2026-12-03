@@ -1,4 +1,3 @@
-// GAME-DEPLOY-PANEL-R001 — Server dashboard
 
 export interface PanelServerInfo {
   serverId: string;

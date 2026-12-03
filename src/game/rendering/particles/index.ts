@@ -1,5 +1,4 @@
 // GAME-RENDERING-PARTICLES — Particle rendering system
-// spec: GAME-RENDERING-PARTICLES
 
 export {
   ParticleBehavior,

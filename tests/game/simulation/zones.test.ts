@@ -3,7 +3,7 @@ import { createTileMapData, TILE_MAP_SIZE } from '../../../src/game/types/tile';
 import { placeRoads } from '../../../src/game/simulation/roads';
 import { assignZones, zoneName } from '../../../src/game/simulation/zones';
 
-describe('GAME-SIMULATION-R004 — Zone assignment', () => {
+describe('CITY-WORLD-R087 — Zone assignment', () => {
   it('should assign zones to all non-road tiles', () => {
     const data = createTileMapData();
     placeRoads(data.zones);

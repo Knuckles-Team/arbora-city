@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-AMBIENT-R001
+// CITY-NPC-R009.1
 
 /**
  * Main dialogue module index.
- * GAME-NPC-DIALOGUE-AMBIENT-R001
+ * CITY-NPC-R009.1
  * NOTE: playChatter is exported from ambient only; radio chatter is playChatter.
  */
 

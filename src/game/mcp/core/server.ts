@@ -1,4 +1,3 @@
-// spec: GAME-MCP-CORE-R001
 // MCP server host — initializes and manages the MCP JSON-RPC server.
 
 import type { JsonRpcRequest, JsonRpcResponse, ServerInfo } from './types.js';
@@ -22,7 +21,6 @@ interface McpServer {
 /**
  * Creates and initializes a new MCP server instance.
  * Hosts the JSON-RPC server infrastructure.
- * <GAME-MCP-CORE-R001>
  */
 export function createServer(info?: Partial<ServerInfo>): McpServer {
   return {
@@ -35,7 +33,6 @@ export function createServer(info?: Partial<ServerInfo>): McpServer {
 /**
  * Starts the MCP server.
  * Enables the server to accept JSON-RPC requests.
- * <GAME-MCP-CORE-R001>
  */
 export function startServer(server: McpServer): McpServer {
   server.running = true;
@@ -45,7 +42,6 @@ export function startServer(server: McpServer): McpServer {
 /**
  * Stops the MCP server.
  * Disables incoming request processing.
- * <GAME-MCP-CORE-R001>
  */
 export function stopServer(server: McpServer): McpServer {
   server.running = false;
@@ -56,7 +52,6 @@ export function stopServer(server: McpServer): McpServer {
  * Processes a JSON-RPC request string.
  * Parses, validates, routes, and serializes the response.
  * Only processes when the server is running.
- * <GAME-MCP-CORE-R001>
  */
 export async function processRequest(
   server: McpServer,
@@ -84,7 +79,6 @@ export async function processRequest(
 /**
  * Registers a tool with the server.
  * Shorthand for creating a registry and adding the tool.
- * <GAME-MCP-CORE-R001>
  */
 export function registerToolOnServer(
   server: McpServer,
@@ -102,7 +96,6 @@ export function registerToolOnServer(
 
 /**
  * Returns the server's current info and capability list.
- * <GAME-MCP-CORE-R001>
  */
 export function getServerInfo(server: McpServer): ServerInfo {
   return server.info;
@@ -110,7 +103,6 @@ export function getServerInfo(server: McpServer): ServerInfo {
 
 /**
  * Returns the server's running status.
- * <GAME-MCP-CORE-R001>
  */
 export function isServerRunning(server: McpServer): boolean {
   return server.running;
@@ -118,7 +110,6 @@ export function isServerRunning(server: McpServer): boolean {
 
 /**
  * Returns a list of all registered tool names.
- * <GAME-MCP-CORE-R001>
  */
 export function listRegisteredTools(server: McpServer): string[] {
   return listTools(server.registry);
@@ -126,7 +117,6 @@ export function listRegisteredTools(server: McpServer): string[] {
 
 /**
  * Exports the full server state for serialization.
- * <GAME-MCP-CORE-R001>
  */
 export function serializeServer(server: McpServer): string {
   return JSON.stringify({
@@ -138,7 +128,6 @@ export function serializeServer(server: McpServer): string {
 
 /**
  * Imports server state from a serialized string.
- * <GAME-MCP-CORE-R001>
  */
 export function deserializeServer(data: string): McpServer {
   const parsed = JSON.parse(data);

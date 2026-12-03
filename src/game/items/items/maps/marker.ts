@@ -1,5 +1,5 @@
-// GAME-ITEMS-MAPS-R004 — Add markers to the map
-// spec: GAME-ITEMS-MAPS-R004
+// CITY-CRAFT-R005.11 — Add markers to the map
+// spec: CITY-CRAFT-R005.11
 
 import { type MapMarker } from '../types.js';
 import { type MapViewState } from './open.js';

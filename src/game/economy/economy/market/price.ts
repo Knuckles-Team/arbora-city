@@ -1,4 +1,4 @@
-// GAME-ECONOMY-MARKET-R001
+// CITY-WORLD-R082
 // Calculate item price. The game calculates the current price of an item based on supply and demand.
 
 export interface PriceInfo {

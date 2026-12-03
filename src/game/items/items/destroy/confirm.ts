@@ -1,5 +1,5 @@
-// GAME-ITEMS-DESTROY-R002 — Show a destruction confirmation prompt
-// spec: GAME-ITEMS-DESTROY-R002
+// CITY-CRAFT-R005.5 — Show a destruction confirmation prompt
+// spec: CITY-CRAFT-R005.5
 
 import { type InventoryItem } from '../types.js';
 

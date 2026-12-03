@@ -27,7 +27,7 @@ One class table drives geometry, control and flow. The flow step runs each frame
 - R-V Budgets are gates: pass. Each budget names its test.
 - R-VI Every lifecycle is an explicit machine: pass. Each lifecycle row names its machine, edges and edge test.
 - R-VII Original identity: pass. Every asset comes from a kit script in this repository.
-- R-VIII No combat: pass. No row adds an action.
+- R-VIII Combat is play, never signal: pass. No row adds an action.
 - R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
 - R-X Demo is never a fallback: pass. The demo timetable runs only under the demo source.
 - R-XI The simulation is deterministic: pass. Crowds sort neighbours by distance, then id; schedules are seeded.
@@ -35,6 +35,8 @@ One class table drives geometry, control and flow. The flow step runs each frame
 ## Project Structure
 
 ```text
+src/game/city/city/traffic/generate.ts           (kept)
+src/game/city/city/traffic/reroute.ts            (new)
 src/engine/core/roadClass.ts      (moved)
 src/engine/core/network.ts        (moved)
 src/engine/core/junctions.ts      (new)

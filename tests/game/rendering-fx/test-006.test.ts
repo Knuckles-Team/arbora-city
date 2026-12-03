@@ -1,10 +1,10 @@
 // GAME-RENDERING-FX test — Chromatic aberration via index
-// Test for GAME-RENDERING-FX-R006
+// Test for CITY-RENDER-R007.9
 
 import { describe, it, expect } from 'vitest';
 import { getEffectFlags, setAllEffects } from '../../../src/game/rendering/fx/index.js';
 
-describe('GAME-RENDERING-FX-R006 — Chromatic aberration', () => {
+describe('CITY-RENDER-R007.9 — Chromatic aberration', () => {
   it('should enable chromatic aberration', () => {
     setAllEffects({
       bloom: true, dof: true, motionBlur: true,

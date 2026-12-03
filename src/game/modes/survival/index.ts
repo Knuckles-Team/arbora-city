@@ -1,5 +1,5 @@
 // GAME-MODES-SURVIVAL — Survival game mode public API (combined)
-// GAME-MODES-SURVIVAL-R001 through GAME-MODES-SURVIVAL-R008
+// CITY-ONLINE-R007.8 through CITY-ONLINE-R007.8
 
 export {
   startSurvivalMatch,

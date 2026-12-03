@@ -1,4 +1,4 @@
-// GAME-SERVER-ADMIN-CMDS-R003 — Command execution engine
+// CITY-ONLINE-R009.3 — Command execution engine
 
 import type { AdminCommand } from './define.js';
 import type { PermissionChecker, PlayerIdentity } from './check.js';

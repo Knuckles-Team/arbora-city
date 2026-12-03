@@ -1,5 +1,5 @@
-// GAME-RENDERING-TONE-R001 — Tone mapping type selection
-// spec: GAME-RENDERING-TONE-R001
+// CITY-RENDER-R007.3 — Tone mapping type selection
+// spec: CITY-RENDER-R007.3
 
 /** Tone mapping algorithm type. */
 export const ToneMappingType = {

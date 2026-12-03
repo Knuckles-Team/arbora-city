@@ -1,6 +1,5 @@
-// spec: GAME-SCALE-ARCHITECTURE-R008
-// spec: GAME-SCALE-HUMAN-PLAYERS-R001
-// spec: GAME-SCALE-HUMAN-PLAYERS-R012
+// spec: CITY-ONLINE-R001.2
+// spec: CITY-ONLINE-R001.2
 // Human distribution — distributes human players across meshed server shards.
 
 import type { PlayerId, ShardId, HumanPlayerState } from './types.js';

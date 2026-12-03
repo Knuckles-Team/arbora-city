@@ -1,4 +1,4 @@
-// GAME-ENVIRONMENT-CLOCK-R003 — Time-based event triggers
+// CITY-RUNTIME-R005.4 — Time-based event triggers
 
 import { getClockTickController } from './tick';
 import { getTimeOfDay } from './progress';

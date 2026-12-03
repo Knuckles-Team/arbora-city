@@ -1,5 +1,5 @@
-// GAME-ECONOMY-AUCTIONS-R001 — Auction creation
-// spec: GAME-ECONOMY-AUCTIONS-R001
+// CITY-WORLD-R120.8 — Auction creation
+// spec: CITY-WORLD-R120.8
 
 export type AuctionStatus = 'active' | 'completed' | 'cancelled' | 'expired';
 

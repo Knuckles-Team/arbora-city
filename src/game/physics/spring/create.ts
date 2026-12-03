@@ -1,5 +1,5 @@
-// GAME-PHYSICS-SPRING-R001 — Spring creation between two points
-// spec: GAME-PHYSICS-SPRING-R001
+// CITY-AVATAR-R025 — Spring creation between two points
+// spec: CITY-AVATAR-R025
 
 export interface SpringConnection {
   pointA: { x: number; y: number; z: number };

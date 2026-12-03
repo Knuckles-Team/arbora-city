@@ -1,5 +1,5 @@
-// GAME-MECHANICS-R004 — Civilian flee: mark nearby civilians as fleeing
-// GAME-MECHANICS-R004.1 — Flee timing: immediate state change within one tick
+// CITY-COMBAT-R030.6 — Civilian flee: mark nearby civilians as fleeing
+// CITY-COMBAT-R030.6 — Flee timing: immediate state change within one tick
 
 import type { Vector3 } from '../types/physics.js';
 

@@ -1,8 +1,8 @@
-// GAME-NPC-ESCORT-R001
+// CITY-NPC-R010.6
 
 /**
  * Public API for the NPC escort subsystem.
- * GAME-NPC-ESCORT-R001
+ * CITY-NPC-R010.6
  */
 
 export * from './assign.js';

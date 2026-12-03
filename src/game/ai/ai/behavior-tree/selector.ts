@@ -1,4 +1,4 @@
-// GAME-AI-BEHAVIOR-TREE-R005
+// CITY-NPC-R002.5
 // Selector nodes: Try selector nodes until one succeeds
 
 import type { BehaviorNode, NodeStatus } from './define.js';

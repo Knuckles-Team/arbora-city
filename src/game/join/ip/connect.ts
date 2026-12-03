@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-IP-R001
+// spec: CITY-ONLINE-R004.1
 
 import type { IpConnectResult } from '../../types/join.js';
 import { validateAddress } from './validate.js';

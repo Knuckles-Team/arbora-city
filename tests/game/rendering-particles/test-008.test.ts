@@ -1,12 +1,12 @@
 // GAME-RENDERING-PARTICLES test — Particle size variation
-// Test for GAME-RENDERING-PARTICLES-R008
+// Test for CITY-RENDER-R009.2
 
 import { describe, it, expect } from 'vitest';
 import { defineParticleType } from '../../../src/game/rendering/particles/define.js';
 import { ParticlePool } from '../../../src/game/rendering/particles/spawn.js';
 import { calculateParticleSize, updateParticleSizes, setParticleSizeConfig, SizeMode } from '../../../src/game/rendering/particles/size.js';
 
-describe('GAME-RENDERING-PARTICLES-R008 — Size variation', () => {
+describe('CITY-RENDER-R009.2 — Size variation', () => {
   it('should calculate particle size based on lifetime', () => {
     const type = defineParticleType({ id: 'size_test', spawnCount: 1, baseSize: 0.2 });
     const pool = new ParticlePool();

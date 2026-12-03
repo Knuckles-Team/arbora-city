@@ -1,4 +1,4 @@
-// GAME-MODES-RACE-R006 — End the race when all players finish or timer expires
+// CITY-ONLINE-R007.9 — End the race when all players finish or timer expires
 
 import { type MatchResult } from '../../types/mode';
 import { getRaceState } from './start';
@@ -15,7 +15,7 @@ let endState: RaceEndState = { ended: false, reason: '', endTime: 0, allResults:
 
 /**
  * End the race.
- * GAME-MODES-RACE-R006
+ * CITY-ONLINE-R007.9
  */
 export function endRace(reason: string, winner?: string, results?: Array<{ playerId: string; position: number }>): MatchResult {
   endState = { ended: true, reason, winner, endTime: Date.now(), allResults: results ?? [] };

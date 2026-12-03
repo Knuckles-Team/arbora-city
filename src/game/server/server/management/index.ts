@@ -1,13 +1,12 @@
-// GAME-SERVER-MANAGEMENT-R001 — Admin authentication
-// GAME-SERVER-MANAGEMENT-R002 — Server list display
-// GAME-SERVER-MANAGEMENT-R003 — Admin commands execution
-// GAME-SERVER-MANAGEMENT-R004 — Player management
-// GAME-SERVER-MANAGEMENT-R005 — Ban management
-// GAME-SERVER-MANAGEMENT-R006 — Maintenance scheduling
-// GAME-SERVER-MANAGEMENT-R007 — Server config updates
-// GAME-SERVER-MANAGEMENT-R008 — Admin activity logging
-// GAME-SERVER-MANAGEMENT-R009 — Remote access
-// GAME-SERVER-MANAGEMENT-R010 — Role-based access
+// CITY-ONLINE-R009.3 — Admin authentication
+// CITY-ONLINE-R009.3 — Admin commands execution
+// CITY-ONLINE-R009.3 — Player management
+// CITY-ONLINE-R009.3 — Ban management
+// CITY-ONLINE-R009.4 — Maintenance scheduling
+// CITY-ONLINE-R009.1 — Server config updates
+// CITY-ONLINE-R009.3 — Admin activity logging
+// CITY-ONLINE-R009.3 — Remote access
+// CITY-ONLINE-R009.3 — Role-based access
 
 export { ServerManagementManager, type ManagementConfig, type ServerSummary } from './server-list.js';
 export { AdminAuth, type AdminCredentials, type AdminSession } from './auth.js';

@@ -1,4 +1,3 @@
-// GAME-DEPLOY-AUTOMATION-R001 — One-click server deploy
 
 import type { DeployStatus, DeployConfig, DeployResult } from './status.js';
 import type { BuildResult } from './build.js';

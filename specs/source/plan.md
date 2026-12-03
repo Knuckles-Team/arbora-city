@@ -27,7 +27,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 - R-V Budgets are gates: pass. Each budget names its test.
 - R-VI Every lifecycle is an explicit machine: pass. Each lifecycle row names its machine, edges and edge test.
 - R-VII Original identity: pass. Every asset comes from a kit script in this repository.
-- R-VIII No combat: pass. The control methods carry tool calls and decisions only.
+- R-VIII Combat is play, never signal: pass. The control methods carry tool calls and decisions only.
 - R-IX The city never decides; Arbora authorizes: pass. Every control write sends `require_plan` and executes only under the returned plan.
 - R-X Demo is never a fallback: pass. The demo refuses control writes; a live failure never switches source.
 - R-XI The simulation is deterministic: pass. Source results enter the simulation only as logged inputs.

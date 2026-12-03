@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-INTERIOR-TYPES-R001: Define room types
-// GAME-BUILDINGS-INTERIOR-TYPES-R001
+// Test for CITY-INTERIORS-R009.1: Define room types
+// CITY-INTERIORS-R009.1
 
 import { defineRoomType, getAllRoomTypes, isInteractiveRoomType } from '../../../src/game/buildings/interior-types';
 
-describe('GAME-BUILDINGS-INTERIOR-TYPES-R001: Define room types', () => {
+describe('CITY-INTERIORS-R009.1: Define room types', () => {
   it('defines an office room type', () => {
     const office = defineRoomType('office');
     expect(office.type).toBe('office');

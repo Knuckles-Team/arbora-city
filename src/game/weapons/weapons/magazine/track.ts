@@ -1,4 +1,4 @@
-// GAME-WEAPONS-MAGAZINE-R002
+// CITY-COMBAT-R012.2
 
 import { getMagazine } from './define.js';
 

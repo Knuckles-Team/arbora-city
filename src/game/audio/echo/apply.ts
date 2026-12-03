@@ -1,4 +1,4 @@
-// GAME-AUDIO-ECHO-R005 — Apply echo effect to a sound source
+// CITY-AUDIO-R011 — Apply echo effect to a sound source
 
 import { getAudioContext, getMasterGain } from '../init.js';
 import { getEchoType, type EchoType } from './define.js';

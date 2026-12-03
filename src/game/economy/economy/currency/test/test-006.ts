@@ -6,7 +6,7 @@ import { createWallet } from '../create.js';
 import { spendMoney } from '../spend.js';
 import { queryBalance } from '../query.js';
 
-describe('GAME-ECONOMY-CURRENCY-R006', () => {
+describe('CITY-WORLD-R120.2', () => {
   it('should deduct money for a purchase', () => {
     createWallet('player-050', 500);
     const wallet = spendMoney('player-050', 150, 'weapon');

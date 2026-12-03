@@ -1,8 +1,8 @@
-// GAME-NPC-TASKS-R002
+// CITY-NPC-R012.1
 
 /**
  * Task execution.
- * GAME-NPC-TASKS-R002
+ * CITY-NPC-R012.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -18,7 +18,7 @@ export interface ExecutionResult {
 
 /**
  * Execute an assigned task.
- * GAME-NPC-TASKS-R002
+ * CITY-NPC-R012.1
  */
 export function executeTask(
   npcId: NpcId,

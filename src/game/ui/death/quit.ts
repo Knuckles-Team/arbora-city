@@ -1,4 +1,4 @@
-// <GAME-UI-DEATH-R005>
+// <CITY-HUD-R030>
 // Quit option — return to main menu from death screen
 
 import { type MainMenuState } from '../menu/main-menu.js';

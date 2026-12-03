@@ -1,5 +1,5 @@
 // GAME-MODES-DEFENSE — Defense game mode public API
-// GAME-MODES-DEFENSE-R001 through GAME-MODES-DEFENSE-R006
+// CITY-ONLINE-R007.8 through CITY-ONLINE-R007.8
 
 export {
   startDefenseMatch,

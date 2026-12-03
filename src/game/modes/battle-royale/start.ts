@@ -1,4 +1,4 @@
-// GAME-MODES-BATTLE-ROYALE-R001 — Start a battle royale game mode
+// CITY-ONLINE-R007.7 — Start a battle royale game mode
 
 import { type WorldPosition } from '../../types/mode';
 
@@ -46,7 +46,7 @@ const state: BRMatchState = {
 
 /**
  * Start a battle royale game mode.
- * GAME-MODES-BATTLE-ROYALE-R001
+ * CITY-ONLINE-R007.7
  */
 export function startBRMatch(settings: Partial<BRSettings>): BRMatchState {
   state.status = 'active';

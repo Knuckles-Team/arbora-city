@@ -1,4 +1,4 @@
-// spec: GAME-SAVE-LOAD-R003
+// spec: CITY-RUNTIME-R004.1
 import type { LoadResult } from '../persistence/types.js';
 
 /**

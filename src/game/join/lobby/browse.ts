@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-LOBBY-R006
+// spec: CITY-ONLINE-R004.3
 
 import type { Lobby, LobbyFilter } from '../../types/join.js';
 import { listLobbies } from './create.js';

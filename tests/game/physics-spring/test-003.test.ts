@@ -1,11 +1,11 @@
 // GAME-PHYSICS-SPRING test — Spring damping
-// Test for GAME-PHYSICS-SPRING-R003
+// Test for CITY-AVATAR-R025
 
 import { describe, it, expect } from 'vitest';
 import { createSpring } from '../../../src/game/physics/spring/create.js';
 import { setSpringDamping, calculateDampingRatio, isCriticallyDamped, setTargetDamping } from '../../../src/game/physics/spring/damping.js';
 
-describe('GAME-PHYSICS-SPRING-R003 — Spring damping', () => {
+describe('CITY-AVATAR-R025 — Spring damping', () => {
   it('should set spring damping', () => {
     const spring = createSpring({ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 });
     const updated = setSpringDamping(spring, 20);

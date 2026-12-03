@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-DOORS-R001: Open a door
-// GAME-BUILDINGS-DOORS-R001
+// Test for CITY-INTERIORS-R008.1: Open a door
+// CITY-INTERIORS-R008.1
 
 import { openDoor, canOpenDoor, getOpenProgress } from '../../../src/game/buildings/doors';
 
-describe('GAME-BUILDINGS-DOORS-R001: Open a door', () => {
+describe('CITY-INTERIORS-R008.1: Open a door', () => {
   const createDoor = (overrides = {}) => ({
     id: 'door-1',
     buildingId: 'b1',

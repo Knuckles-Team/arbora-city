@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-LATENCY-R007>
+// <CITY-ONLINE-R003.2>
 
 /**
  * Latency measurer — continuously measures round-trip latency

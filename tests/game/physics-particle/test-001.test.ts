@@ -1,10 +1,10 @@
 // GAME-PHYSICS-PARTICLE test — Position update
-// Test for GAME-PHYSICS-PARTICLE-R001
+// Test for CITY-COMBAT-R025.1
 
 import { describe, it, expect } from 'vitest';
 import { clampPosition } from '../../../src/game/physics/particle/position.js';
 
-describe('GAME-PHYSICS-PARTICLE-R001 — Position update', () => {
+describe('CITY-COMBAT-R025.1 — Position update', () => {
   it('should clamp position to bounds', () => {
     const clamped = clampPosition(
       { x: -10, y: 10, z: 10, vx: 1, vy: 1, vz: 1 },

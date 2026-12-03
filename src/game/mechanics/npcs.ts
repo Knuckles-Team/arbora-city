@@ -1,4 +1,4 @@
-// GAME-MECHANICS-R003 — Police NPC spawn at player position
+// CITY-COMBAT-R030.5 — Police NPC spawn at player position
 
 import type { Vector3 } from '../types/physics.js';
 

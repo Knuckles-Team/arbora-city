@@ -6,7 +6,7 @@ import { createWallet } from '../create.js';
 import { getTransactionHistory, recordTransaction } from '../history.js';
 import type { Transaction } from '../types.js';
 
-describe('GAME-ECONOMY-CURRENCY-R008', () => {
+describe('CITY-WORLD-R120.2', () => {
   it('should record and retrieve transactions', () => {
     createWallet('player-070', 100);
 

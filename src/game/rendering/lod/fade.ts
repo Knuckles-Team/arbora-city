@@ -1,4 +1,4 @@
-// GAME-RENDERING-LOD-R004 — LOD fading
+// CITY-RENDER-R008.3 — LOD fading
 // Fade between LOD levels for smooth transitions.
 
 /** LOD fade state. */

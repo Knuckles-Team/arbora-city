@@ -1,4 +1,4 @@
-// GAME-SERVER-RULES-R002 — Rule enforcement engine
+// CITY-ONLINE-R009.2 — Rule enforcement engine
 
 export interface RuleContext {
   /** Player performing the action */

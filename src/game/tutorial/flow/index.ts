@@ -1,5 +1,5 @@
 // GAME-TUTORIAL-FLOW — Tutorial flow public API
-// GAME-TUTORIAL-FLOW-R001 through GAME-TUTORIAL-FLOW-R003
+// CITY-PROGRESSION-R006.2 through CITY-PROGRESSION-R006.2
 
 export {
   defineStep,

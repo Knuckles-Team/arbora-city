@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-AMBIENT-R003
+// CITY-NPC-R009.2
 
 /**
  * Play a conversation between nearby NPCs.
- * GAME-NPC-DIALOGUE-AMBIENT-R003
+ * CITY-NPC-R009.2
  */
 
 import type { NpcId, DialogueLine } from '../../base-types.js';
@@ -28,7 +28,7 @@ function defaultDialogue(speaker: NpcId): DialogueLine {
 
 /**
  * Play a conversation between nearby NPCs.
- * GAME-NPC-DIALOGUE-AMBIENT-R003
+ * CITY-NPC-R009.2
  */
 export function playNearbyConversation(
   speaker: NpcId,

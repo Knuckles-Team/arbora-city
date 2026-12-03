@@ -1,6 +1,6 @@
-// GAME-CRAFTING-ENGINE-R001
-// GAME-CRAFTING-ENGINE-R004
-// GAME-CRAFTING-ENGINE-R006
+// CITY-CRAFT-R004.4
+// CITY-CRAFT-R004.4
+// CITY-CRAFT-R004.4
 // Start crafting, cancel crafting, consume ingredients.
 
 import { type RecipeId, type CraftSession, type Resource } from '../types.js';
@@ -17,7 +17,7 @@ let craftSessionCounter = 0;
 
 /**
  * Start a crafting session for a recipe.
- * Implements GAME-CRAFTING-ENGINE-R001.
+ * Implements CITY-CRAFT-R004.4.
  * @param recipeId - The recipe to craft.
  * @param playerId - The player crafting.
  * @param quantity - Number of copies to craft (default 1).
@@ -53,7 +53,7 @@ export function startCraft(
 
 /**
  * Check if the player has the required ingredients.
- * Implements GAME-CRAFTING-ENGINE-R006.
+ * Implements CITY-CRAFT-R004.4.
  * @param recipeIngredients - Required ingredients.
  * @param playerInventory - Player's available resources.
  * @returns true if all ingredients are available.
@@ -77,7 +77,7 @@ export function hasIngredients(
 
 /**
  * Consume ingredients from player inventory.
- * Implements GAME-CRAFTING-ENGINE-R006.
+ * Implements CITY-CRAFT-R004.4.
  * @param recipeIngredients - Required ingredients.
  * @param playerInventory - Player's available resources (mutated).
  * @returns true if all ingredients were consumed.
@@ -106,7 +106,7 @@ export function consumeIngredients(
 
 /**
  * Cancel a craft session and return ingredients.
- * Implements GAME-CRAFTING-ENGINE-R004.
+ * Implements CITY-CRAFT-R004.4.
  * @param sessionId - The craft session ID.
  * @returns true if the craft was cancelled.
  */

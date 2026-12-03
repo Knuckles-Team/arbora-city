@@ -1,4 +1,4 @@
-// <GAME-UI-DEATH-R003>
+// <CITY-HUD-R030>
 // Respawn option — restarts the player at spawn point
 
 export interface RespawnConfig {

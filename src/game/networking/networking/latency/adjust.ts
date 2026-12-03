@@ -1,4 +1,4 @@
-// <GAME-NETWORKING-LATENCY-R008>
+// <CITY-ONLINE-R003.1>
 
 /**
  * Prediction window adjuster — adjusts the client prediction window

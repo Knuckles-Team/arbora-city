@@ -1,4 +1,4 @@
-// GAME-PHYSICS-COLLISIONS-R003 — Resolve collision between two bodies
+// CITY-AVATAR-R009.2 — Resolve collision between two bodies
 
 import type { PhysicsBody, Vector3 } from '../../types/physics.js';
 

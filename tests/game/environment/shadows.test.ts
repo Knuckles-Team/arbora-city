@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ShadowManager } from '../../../src/game/environment/shadows/shadows';
 
-describe('GAME-ENVIRONMENT-SHADOWS-R001 — Shadow casting', () => {
+describe('CITY-RENDER-R006.2 — Shadow casting', () => {
   it('should cast a shadow', () => {
     const manager = new ShadowManager();
     const caster = manager.castShadow(50, 50, 5);
@@ -17,7 +17,7 @@ describe('GAME-ENVIRONMENT-SHADOWS-R001 — Shadow casting', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-SHADOWS-R002 — Shadow softness', () => {
+describe('CITY-RENDER-R006.3 — Shadow softness', () => {
   it('should set shadow softness', () => {
     const manager = new ShadowManager();
     manager.setSoftness(0.5);
@@ -33,7 +33,7 @@ describe('GAME-ENVIRONMENT-SHADOWS-R002 — Shadow softness', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-SHADOWS-R003 — Shadow distance', () => {
+describe('CITY-RENDER-R006.3 — Shadow distance', () => {
   it('should set shadow distance', () => {
     const manager = new ShadowManager();
     manager.setMaxDistance(300);

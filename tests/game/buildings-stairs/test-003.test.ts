@@ -1,9 +1,9 @@
-// Test for GAME-BUILDINGS-STAIRS-R003: Navigate stairs
-// GAME-BUILDINGS-STAIRS-R003
+// Test for CITY-INTERIORS-R005.3: Navigate stairs
+// CITY-INTERIORS-R005.3
 
 import { navigateStairs } from '../../../src/game/buildings/stairs/navigate';
 
-describe('GAME-BUILDINGS-STAIRS-R003: Navigate stairs', () => {
+describe('CITY-INTERIORS-R005.3: Navigate stairs', () => {
   it('navigates up stairs', () => {
     const staircase: any = {
       id: 's1',

@@ -1,5 +1,5 @@
 // Mark an objective as complete
-// GAME-HUD-OBJECTIVES-R004
+// CITY-HUD-R017
 
 import { type Objective } from '../types';
 

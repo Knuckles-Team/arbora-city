@@ -1,4 +1,4 @@
-// GAME-WEAPONS-KILLSTREAK-R002
+// CITY-COMBAT-R006.6
 
 import { getKillstreakMultiplier, applyKillstreakMultiplier } from './count.js';
 

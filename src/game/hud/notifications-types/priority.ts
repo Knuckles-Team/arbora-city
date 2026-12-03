@@ -1,5 +1,5 @@
 // Order notifications by type priority
-// GAME-HUD-NOTIFICATION-TYPES-R003
+// CITY-HUD-R016
 
 import { type NotificationType, type Notification } from '../types';
 

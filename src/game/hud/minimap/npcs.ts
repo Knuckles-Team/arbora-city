@@ -1,5 +1,5 @@
 // Draw NPC icons on the minimap
-// GAME-HUD-MINIMAP-R003
+// CITY-HUD-R015.2
 
 import { type MinimapEntity, type Vector2, type EntityType } from '../types';
 

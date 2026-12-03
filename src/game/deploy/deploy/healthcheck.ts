@@ -1,5 +1,4 @@
-// GAME-DEPLOY-AUTOMATION-R009 — Deploy health check
-// GAME-DEPLOY-AUTOMATION-R010 — Scale deploy count
+// CITY-PACKAGE-R006.4 — Deploy health check
 
 export interface HealthCheckResult {
   healthy: boolean;

@@ -1,4 +1,4 @@
-// GAME-INPUT-GAMEPAD-R003 — Read analog sticks
+// CITY-AVATAR-R020 — Read analog sticks
 
 /** Represents the state of an analog stick. */
 export interface AnalogStickState {

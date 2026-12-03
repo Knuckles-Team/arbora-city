@@ -1,8 +1,8 @@
-// GAME-NPC-FOLLOW-R001
+// CITY-NPC-R010.1
 
 /**
  * Follow command for NPCs.
- * GAME-NPC-FOLLOW-R001
+ * CITY-NPC-R010.1
  */
 
 import type { NpcId } from '../base-types.js';
@@ -23,7 +23,7 @@ const commands = new Map<NpcId, FollowCommand>();
 
 /**
  * Command an NPC to follow.
- * GAME-NPC-FOLLOW-R001
+ * CITY-NPC-R010.1
  */
 export function commandFollow(
   npcId: NpcId,

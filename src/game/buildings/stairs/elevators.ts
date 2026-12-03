@@ -1,5 +1,5 @@
 // Place elevator shafts and elevator cars in buildings
-// GAME-BUILDINGS-STAIRS-R002
+// CITY-INTERIORS-R005.4
 
 import { type Elevator, type Vector3 } from '../types';
 

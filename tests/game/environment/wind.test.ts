@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { WindManager } from '../../../src/game/environment/wind/wind';
 
-describe('GAME-ENVIRONMENT-WIND-R001 — Wind strength', () => {
+describe('CITY-PLANET-R010.2 — Wind strength', () => {
   it('should set wind strength', () => {
     const manager = new WindManager();
     manager.setStrength(0.5);
@@ -27,7 +27,7 @@ describe('GAME-ENVIRONMENT-WIND-R001 — Wind strength', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-WIND-R002 — Wind visuals', () => {
+describe('CITY-RENDER-R010.1 — Wind visuals', () => {
   it('should animate wind visuals', () => {
     const manager = new WindManager();
     manager.setStrength(1);
@@ -39,7 +39,7 @@ describe('GAME-ENVIRONMENT-WIND-R002 — Wind visuals', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-WIND-R003 — Wind audio', () => {
+describe('CITY-PLANET-R014.11 — Wind audio', () => {
   it('should play wind audio', () => {
     const manager = new WindManager();
     manager.setStrength(1);
@@ -56,7 +56,7 @@ describe('GAME-ENVIRONMENT-WIND-R003 — Wind audio', () => {
   });
 });
 
-describe('GAME-ENVIRONMENT-WIND-R004 — Wind physics', () => {
+describe('CITY-PLANET-R014.11 — Wind physics', () => {
   it('should apply wind force', () => {
     const manager = new WindManager();
     manager.setStrength(1);

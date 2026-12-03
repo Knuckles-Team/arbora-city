@@ -1,4 +1,4 @@
-// spec: GAME-SAVE-VERSION-CHECK-R002
+// spec: CITY-RUNTIME-R004.2
 import type { SaveSlotId, VersionCheckResult, SaveSlotMetadata } from '../../persistence/types.js';
 import { detectSaveVersion, detectVersionFromData } from './detect.js';
 import { upgradeSaveVersion } from './upgrade.js';

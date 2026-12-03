@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-SERVERLIST-R008
+// spec: CITY-ONLINE-R004.3
 
 import { queryServerList } from './query.js';
 

@@ -1,5 +1,5 @@
-// GAME-ITEMS-FLASHLIGHT-R001 — Toggle flashlight on and off
-// spec: GAME-ITEMS-FLASHLIGHT-R001
+// CITY-CRAFT-R005.9 — Toggle flashlight on and off
+// spec: CITY-CRAFT-R005.9
 
 import { type FlashlightState } from '../types.js';
 

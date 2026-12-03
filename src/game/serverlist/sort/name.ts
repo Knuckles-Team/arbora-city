@@ -1,4 +1,4 @@
-// GAME-SERVERLIST-SORT-R004 — Sort by name
+// CITY-ONLINE-R004.3 — Sort by name
 
 /** Sorts servers by name */
 export class NameSort {

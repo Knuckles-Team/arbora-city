@@ -1,4 +1,4 @@
-// spec: GAME-JOIN-AUTH-R003
+// spec: CITY-ONLINE-R004.5
 
 import type { RateLimitEntry, AuthResult } from '../../types/join.js';
 

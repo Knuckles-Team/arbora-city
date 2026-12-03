@@ -1,4 +1,4 @@
-// GAME-RENDERING-FX-R001 — Bloom effect
+// CITY-RENDER-R007.2 — Bloom effect
 // Apply a bloom post-processing effect.
 
 import { getBloomIntensity } from '../bloom/intensity.js';

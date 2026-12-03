@@ -1,4 +1,4 @@
-// GAME-SERVER-MANAGEMENT-R010 — Role-based access control
+// CITY-ONLINE-R009.3 — Role-based access control
 
 export interface Permission {
   /** Permission name */

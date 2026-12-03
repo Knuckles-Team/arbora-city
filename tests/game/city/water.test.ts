@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { WaterSystemManager } from '../../../src/game/city/city/water/water.js';
 
-describe('GAME-CITY-WATER-R001 — River generation', () => {
+describe('CITY-WORLD-R119.8 — River generation', () => {
   it('should generate a river', () => {
     const manager = new WaterSystemManager();
     const river = manager.generateRiver(0, 0, 10);
@@ -15,7 +15,7 @@ describe('GAME-CITY-WATER-R001 — River generation', () => {
   });
 });
 
-describe('GAME-CITY-WATER-R002 — Lake placement', () => {
+describe('CITY-WORLD-R119.8 — Lake placement', () => {
   it('should place a lake', () => {
     const manager = new WaterSystemManager();
     const lake = manager.placeLake(100, 100, 10, 5);
@@ -25,7 +25,7 @@ describe('GAME-CITY-WATER-R002 — Lake placement', () => {
   });
 });
 
-describe('GAME-CITY-WATER-R003 — Water flow', () => {
+describe('CITY-WORLD-R119.9 — Water flow', () => {
   it('should simulate water flow', () => {
     const manager = new WaterSystemManager();
     manager.generateRiver(0, 0, 5);
@@ -35,7 +35,7 @@ describe('GAME-CITY-WATER-R003 — Water flow', () => {
   });
 });
 
-describe('GAME-CITY-WATER-R004 — Boat navigation', () => {
+describe('CITY-WORLD-R119.10 — Boat navigation', () => {
   it('should allow boat navigation', () => {
     const manager = new WaterSystemManager();
     const lake = manager.placeLake(100, 100, 10, 5);
@@ -53,7 +53,7 @@ describe('GAME-CITY-WATER-R004 — Boat navigation', () => {
   });
 });
 
-describe('GAME-CITY-WATER-R005 — Water surface', () => {
+describe('CITY-WORLD-R119.11 — Water surface', () => {
   it('should detect water on a lake', () => {
     const manager = new WaterSystemManager();
     manager.placeLake(100, 100, 10, 5);

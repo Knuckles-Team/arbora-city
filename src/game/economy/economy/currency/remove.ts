@@ -1,4 +1,4 @@
-// GAME-ECONOMY-CURRENCY-R004
+// CITY-WORLD-R120.2
 // Remove money from wallet. The game removes money from a player's wallet for a purchase or penalty.
 
 import type { Wallet } from './types.js';

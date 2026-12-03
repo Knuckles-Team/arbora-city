@@ -1,8 +1,8 @@
-// GAME-NPC-DIALOGUE-COMBAT-R003
+// CITY-NPC-R009.3
 
 /**
  * Play a retreat call from an NPC.
- * GAME-NPC-DIALOGUE-COMBAT-R003
+ * CITY-NPC-R009.3
  */
 
 import type { NpcId, DialogueLine } from '../../base-types.js';
@@ -16,7 +16,7 @@ export interface RetreatCall {
 
 /**
  * Play a retreat call from an NPC.
- * GAME-NPC-DIALOGUE-COMBAT-R003
+ * CITY-NPC-R009.3
  */
 export function playRetreatCall(
   npcId: NpcId,

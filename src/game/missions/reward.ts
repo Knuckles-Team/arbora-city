@@ -1,4 +1,4 @@
-// GAME-MISSIONS-R005 — Grant rewards for a completed mission
+// CITY-PROGRESSION-R001.3 — Grant rewards for a completed mission
 
 import { getMission } from './create';
 import { getCompletion } from './complete';
@@ -13,7 +13,7 @@ const playerRewards: Map<string, PlayerRewards> = new Map();
 
 /**
  * Grant mission rewards.
- * GAME-MISSIONS-R005
+ * CITY-PROGRESSION-R001.3
  */
 export function grantRewards(playerId: string): PlayerRewards {
   const completion = getCompletion(playerId);
