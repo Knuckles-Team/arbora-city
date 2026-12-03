@@ -1,0 +1,30 @@
+[
+  {
+    "name": "dense-core",
+    "position": { "x": 45, "y": 26, "z": 45 },
+    "target": { "x": 0, "y": 8, "z": 0 },
+    "fov": 55,
+    "aspect": 1.7778
+  },
+  {
+    "name": "suburban-street",
+    "position": { "x": -70, "y": 14, "z": 30 },
+    "target": { "x": -10, "y": 4, "z": 0 },
+    "fov": 50,
+    "aspect": 1.7778
+  },
+  {
+    "name": "waterfront-canal",
+    "position": { "x": 40, "y": 18, "z": -60 },
+    "target": { "x": 0, "y": 2, "z": -20 },
+    "fov": 60,
+    "aspect": 1.7778
+  },
+  {
+    "name": "skyline",
+    "position": { "x": 30, "y": 95, "z": 110 },
+    "target": { "x": 0, "y": 20, "z": 0 },
+    "fov": 45,
+    "aspect": 1.7778
+  }
+]
