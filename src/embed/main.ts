@@ -6,7 +6,9 @@ import { registerDevTools } from './devTools'
 import { EmbedQueryError } from './errors'
 import { readHost, type EmbedHost } from './host'
 import { parseEmbedQuery, timeOfDaySeconds, type EmbedQuery } from './query'
+import { startReplay } from './replayRun'
 import { loadScenario } from './scenarioLoader'
+import { ScenarioError } from '../source/errors'
 
 declare global {
   interface Window {
@@ -22,11 +24,12 @@ export interface BootDeps {
   mountCity: typeof mountCity
   readHost: () => Promise<EmbedHost | null>
   loadScenario: (ref: string) => Promise<ScenarioDocument>
+  startReplay: typeof startReplay
   dev: boolean
 }
 
 /** Show one refusal in place of the city. */
-function showBanner(container: HTMLElement, err: EmbedQueryError): void {
+function showBanner(container: HTMLElement, err: { code: string; param: string; reason: string }): void {
   const banner = document.createElement('p')
   banner.setAttribute('role', 'alert')
   banner.dataset.code = err.code
@@ -36,7 +39,9 @@ function showBanner(container: HTMLElement, err: EmbedQueryError): void {
       ? 'Live city unavailable. The host did not provide an Arbora connection.'
       : err.code === 'SCENARIO_NOT_FOUND'
         ? `Scenario not found: ${err.reason}`
-        : `Bad query: ${err.param}`
+        : err.code === 'SCENARIO_ROLE_ABSENT'
+          ? `Scenario role absent: ${err.reason}`
+          : `Bad query: ${err.param}`
   container.replaceChildren(banner)
 }
 
@@ -49,6 +54,7 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<CityHandl
     mountCity: overrides.mountCity ?? mountCity,
     readHost: overrides.readHost ?? (() => readHost()),
     loadScenario: overrides.loadScenario ?? ((ref) => loadScenario(ref)),
+    startReplay: overrides.startReplay ?? startReplay,
     dev: overrides.dev ?? import.meta.env.DEV,
   }
   const container = deps.container
@@ -67,6 +73,11 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<CityHandl
     const explicit = new URLSearchParams(deps.search).get('source')
     host = explicit === 'demo' ? null : await deps.readHost()
     query = parseEmbedQuery(deps.search, { hostPresent: host !== null })
+    // spec: CITY-RUNTIME-R002.7 -- a replay page plays the bundle and mounts no live city.
+    if (query.passthrough.replay !== undefined) {
+      void deps.startReplay(query.passthrough.replay, container)
+      return null
+    }
     if (query.source === 'host' && host) {
       source = createArboraSource(host.transport)
     } else {
@@ -76,6 +87,10 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<CityHandl
   } catch (err) {
     if (err instanceof EmbedQueryError) {
       showBanner(container, err)
+      return null
+    }
+    if (err instanceof ScenarioError) {
+      showBanner(container, { code: err.code, param: 'scenario', reason: `${err.path}: ${err.reason}` })
       return null
     }
     throw err
@@ -93,6 +108,9 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<CityHandl
     seed: query.seed,
     quality: query.quality,
     startTime: demo ? timeOfDaySeconds(query.time) : undefined,
+    // spec: CITY-RUNTIME-R002.7, CITY-PERF-R011.6
+    record: query.passthrough.record === '1',
+    debugView: query.passthrough.hud === 'debug',
   })
   if (demo && query.speed > 0) handle.dispatch({ type: 'setClock', action: 'speed', speed: query.speed })
   if (import.meta.env.DEV && deps.dev) {
