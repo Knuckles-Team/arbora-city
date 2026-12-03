@@ -3,8 +3,8 @@
  * with `arbora-sandbox up`, then the dev host and the dev server, and open the
  * game on it. SIGINT or SIGTERM stops all three.
  *
- * Flags: `--fleet <profile>` (default `city-local`), `--seed <n>` and
- * `--scenario <id>` (passed to the page query), `--no-open`.
+ * Flags: `--fleet <profile>` (default `city-local`) and `--no-open`. The
+ * page runs on the host source, which takes no demo-only seed or scenario.
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { openInBrowser, parseFlags, startDevSession } from './dev-host.mjs'
@@ -78,8 +78,6 @@ process.on('SIGTERM', () => void stop())
 
 try {
   const query = {}
-  if (typeof flags.seed === 'string') query.seed = flags.seed
-  if (typeof flags.scenario === 'string') query.scenario = flags.scenario
   session = await startDevSession({ arboraUrl: summary.mcp_url, token: null, query })
 } catch (err) {
   sandboxDown()
