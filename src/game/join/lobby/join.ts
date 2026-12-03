@@ -18,8 +18,8 @@ import { verifyLobbyPassword } from './password.js';
  */
 export function joinByCode(
   lobbyCode: string,
-  _playerId: string,
-  _playerName: string,
+  playerId: string,
+  playerName: string,
   password?: string,
 ): LobbyJoinResult {
   // Find the lobby by code
@@ -34,7 +34,7 @@ export function joinByCode(
   }
 
   // Check capacity
-  if (lobby.currentPlayers >= lobby.maxPlayers) {
+  if (lobby.members.length >= lobby.maxPlayers) {
     return { success: false, error: 'Lobby is full' };
   }
 
@@ -48,8 +48,14 @@ export function joinByCode(
     }
   }
 
-  // TODO: Actually add the player to the lobby members list
-  lobby.currentPlayers += 1;
+  // Refuse a player who is already in the lobby
+  if (lobby.members.some((member) => member.playerId === playerId)) {
+    return { success: false, error: 'Already in lobby' };
+  }
+
+  // Add the player to the lobby members list
+  lobby.members.push({ playerId, playerName, role: 'member', joinedAt: Date.now() });
+  lobby.currentPlayers = lobby.members.length;
   lobby.updatedAt = Date.now();
 
   return { success: true, lobby };

@@ -16,6 +16,7 @@ export function destroyLobby(lobbyId: string): boolean {
   }
 
   // Mark all players as kicked (in production, notify each player)
+  lobby.members = [];
   lobby.currentPlayers = 0;
   lobby.state = LobbyStateEnum.Closed;
   lobby.updatedAt = Date.now();

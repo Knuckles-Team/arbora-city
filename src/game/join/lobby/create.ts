@@ -45,6 +45,9 @@ export function createLobby(
     createdAt: now,
     updatedAt: now,
     state: LobbyStateEnum.Open,
+    members: [
+      { playerId: hostPlayerId, playerName: hostPlayerName, role: 'host', joinedAt: now },
+    ],
   };
 
   lobbies.set(lobbyId, lobby);

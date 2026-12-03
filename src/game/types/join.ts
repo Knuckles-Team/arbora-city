@@ -84,6 +84,14 @@ export interface LobbyCreateParams {
   password?: string;
 }
 
+/** A member of a lobby. */
+export interface LobbyMember {
+  playerId: string;
+  playerName: string;
+  role: 'host' | 'member';
+  joinedAt: number;
+}
+
 /** A lobby instance. */
 export interface Lobby {
   lobbyId: string;
@@ -99,6 +107,7 @@ export interface Lobby {
   createdAt: number;
   updatedAt: number;
   state: LobbyState;
+  members: LobbyMember[];
 }
 
 /** Lobby lifecycle states. */
