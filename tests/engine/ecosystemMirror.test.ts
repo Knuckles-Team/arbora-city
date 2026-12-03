@@ -851,13 +851,13 @@ describe('mirror is deterministic (R020)', () => {
 // ---- Fallback when Arbora unavailable ------------------------------------
 
 describe('mirror falls back gracefully when Arbora unavailable (R020)', () => {
-  it('createEcosystemMirror with a failing fetchFn logs and returns empty', async () => {
+  it('createEcosystemMirror with a failing source logs and returns empty', async () => {
     const logs: string[] = []
-    const fetchFn = vi.fn().mockRejectedValue(new Error('Network error'))
+    const fleet = vi.fn().mockRejectedValue(new Error('Network error'))
     const mirror = createEcosystemMirror({
       baseConnectors: fleetToConnectors(FLEET_SNAPSHOT),
       autoPoll: false,
-      fetchFn: fetchFn as unknown as typeof fetch,
+      source: { fleet },
       log: (msg) => logs.push(msg),
     })
 

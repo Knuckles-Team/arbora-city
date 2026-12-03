@@ -8,10 +8,11 @@
  *
  * In sandbox mode (unauthenticated), presence is entirely local: heartbeats
  * stay in-process and other visitors are represented as synthetic test avatars.
- * In live mode, heartbeats are POSTed to `/api/apps/city/state/heartbeat` as
- * exactly the fields the host forwards to Arbora (`expectedRevision`, `x`,
- * `y`, `heading`; the subject is the verified session, never a field), and
- * presence is read by polling the revisioned snapshot at `/api/apps/city/state`.
+ * In live mode, heartbeats go through the injected `PresencePort` (the
+ * source's `fleet.city.presence.heartbeat`) as the flat, fenced parameters
+ * `expected_revision`, `x`, `y`, `heading`, `activity_state` and `target_ref`
+ * (the subject is the verified caller, never a field), and presence is read
+ * by polling the revisioned snapshot through the same port (CITY-SOURCE-R012).
  * The module never reads the wall clock or a random source: the clock is
  * injected and the synthetic visitor draws from the seeded stream.
  *
@@ -49,16 +50,51 @@ function makeSyntheticVisitor(id: string, rng: Prng, now: number): AvatarState {
   }
 }
 
-/** The injected sources the manager reads time and the network through. */
+/** The presence snapshot as the source reads it: the revision to fence against and the entities present. */
+export interface PresenceRead {
+  revision: number
+  live: boolean
+  entities: Record<string, unknown>[]
+}
+
+/** The activity states a heartbeat carries (CITY-SOURCE-R007.1). */
+export const ACTIVITY_STATES = ['walking', 'driving', 'flying', 'sailing', 'inside'] as const
+export type ActivityState = (typeof ACTIVITY_STATES)[number]
+
+/** The flat heartbeat parameters of `fleet.city.presence.heartbeat` (CITY-SOURCE-R007.1). */
+export interface HeartbeatParams {
+  expected_revision: number
+  x: number
+  y: number
+  heading: number
+  activity_state: ActivityState
+  target_ref: string | null
+}
+
+/** The presence reads and writes of the injected `CitySource` (CITY-SOURCE-R012). */
+export interface PresencePort {
+  presence(): Promise<PresenceRead>
+  heartbeat(params: HeartbeatParams): Promise<void>
+}
+
+/** The injected sources the manager reads time and presence through. */
 export interface PresenceOptions {
   /** Milliseconds on a monotonic clock. Defaults to the page's performance clock. */
   now?: () => number
-  /** The injected request function; without one every request rejects. */
-  fetchImpl?: typeof fetch
+  /** The presence half of the injected source; without one every read and write refuses. */
+  presence?: PresencePort
 }
 
-const STATE_URL = '/api/apps/city/state'
-const HEARTBEAT_URL = '/api/apps/city/state/heartbeat'
+// spec: CITY-SOURCE-R012
+const NO_SOURCE: PresencePort = {
+  presence: () => Promise.reject(new Error('no source is injected')),
+  heartbeat: () => Promise.reject(new Error('no source is injected')),
+}
+
+/** The heartbeat's activity state: a known state passes through; anything else is walking. */
+function activityState(activity: string): ActivityState {
+  return (ACTIVITY_STATES as readonly string[]).includes(activity) ? (activity as ActivityState) : 'walking'
+}
 
 /** One human entity of the served snapshot as an avatar. */
 function avatarFromEntity(entity: Record<string, unknown>, now: number): AvatarState | null {
@@ -129,7 +165,7 @@ interface PresenceState {
   disposed: boolean
   pollTimer: ReturnType<typeof setInterval> | null
   now: () => number
-  fetchImpl: typeof fetch
+  port: PresencePort
   /** The snapshot revision the next heartbeat is fenced against. */
   revision: number
 }
@@ -137,7 +173,7 @@ interface PresenceState {
 function makePresenceState(options: PresenceOptions): PresenceState {
   return {
     now: options.now ?? (() => performance.now()),
-    fetchImpl: options.fetchImpl ?? (() => Promise.reject(new Error('no transport is injected'))),
+    port: options.presence ?? NO_SOURCE,
     revision: 0,
     heartbeatTimer: null,
     subscriptions: [],
@@ -210,23 +246,18 @@ function publishHeartbeatFn(state: PresenceState, data: AvatarHeartbeat): Promis
   }
 
   if (!isSandbox()) {
-    // The wire body is exactly the host's HeartbeatIn: the fenced revision and the move.
-    state
-      .fetchImpl(HEARTBEAT_URL, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          expectedRevision: state.revision,
-          x: data.position.x,
-          y: data.position.z,
-          heading: normaliseHeading(data.heading),
-        }),
-      })
-      .then((response) => {
-        if (!response.ok) console.warn(`[city] heartbeat refused with status ${response.status}`)
+    // The flat, fenced parameters of fleet.city.presence.heartbeat, through the injected source.
+    state.port
+      .heartbeat({
+        expected_revision: state.revision,
+        x: data.position.x,
+        y: data.position.z,
+        heading: normaliseHeading(data.heading),
+        activity_state: activityState(data.activity),
+        target_ref: data.targetRef ?? null,
       })
       .catch((error: unknown) => {
-        console.warn('[city] heartbeat POST failed', error)
+        console.warn('[city] heartbeat failed', error)
       })
   }
 
@@ -260,18 +291,13 @@ function startHeartbeat(state: PresenceState): void {
 /** Read the served snapshot once: the revision to fence against and the humans present. */
 async function pollSnapshot(state: PresenceState): Promise<void> {
   try {
-    const response = await state.fetchImpl(STATE_URL, { headers: { accept: 'application/json' } })
-    if (!response.ok) {
-      console.warn(`[city] presence snapshot unavailable (status ${response.status})`)
-      return
-    }
-    const body = (await response.json()) as { revision?: unknown; entities?: unknown; live?: unknown }
+    const body = await state.port.presence()
     if (state.disposed) return
     if (typeof body.revision === 'number') state.revision = body.revision
-    if (body.live !== true || !Array.isArray(body.entities)) return
+    if (!body.live || !Array.isArray(body.entities)) return
     const now = state.now()
     const present = new Set<string>()
-    for (const entity of body.entities as Record<string, unknown>[]) {
+    for (const entity of body.entities) {
       const avatar = avatarFromEntity(entity, now)
       if (!avatar) continue
       present.add(avatar.avatarId)

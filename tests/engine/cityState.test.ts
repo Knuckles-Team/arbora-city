@@ -120,7 +120,7 @@ describe('city-state client (R047)', () => {
 
     it('heartbeat is rejected when fetch throws', async () => {
       const rejectFetch = vi.fn().mockRejectedValue(new Error('heartbeat-refused: avatarId mismatch'))
-      const client = createCityStateClient(true, rejectFetch, 42)
+      const client = createCityStateClient(true, { read: rejectFetch, heartbeat: rejectFetch }, 42)
       await new Promise((r) => setTimeout(r, 100))
 
       const heartbeat: OutgoingHeartbeat = {
@@ -168,7 +168,7 @@ describe('city-state client (R047)', () => {
         ],
         live: true,
       })
-      const client = createCityStateClient(true, mockFetch, 42)
+      const client = createCityStateClient(true, { read: mockFetch, heartbeat: mockFetch }, 42)
       client.on('snapshot-received', (data) => {
         received.push(data as CityStateSnapshot)
       })
@@ -185,7 +185,7 @@ describe('city-state client (R047)', () => {
       const failedFetch = async (): Promise<never> => {
         throw new Error('connection refused')
       }
-      const client = createCityStateClient(true, failedFetch, 42)
+      const client = createCityStateClient(true, { read: failedFetch, heartbeat: failedFetch }, 42)
       client.on('fallback-to-simulated', (data) => {
         fallbackSends.push(data as CityStateSnapshot)
       })
@@ -201,7 +201,7 @@ describe('city-state client (R047)', () => {
       const failedFetch = async (): Promise<never> => {
         throw new Error('connection refused')
       }
-      const client = createCityStateClient(true, failedFetch, 42)
+      const client = createCityStateClient(true, { read: failedFetch, heartbeat: failedFetch }, 42)
       client.on('state-capability-unavailable', (data) => {
         unavailSends.push(data)
       })

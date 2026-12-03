@@ -8,6 +8,7 @@
 
 // spec: CITY-SOURCE-R004
 
+import type { CitySource } from '../../source/citySource'
 import { CORE_LANDMARKS, type ConnectorDef } from './ecosystem'
 import { bus, makeEvent } from './events'
 import { plotDoor } from './layout'
@@ -484,8 +485,8 @@ export function createEcosystemMirror(options: {
   baseConnectors: ConnectorDef[]
   /** Whether to auto-poll (default true). */
   autoPoll?: boolean
-  /** The injected request function for Arbora API calls; without one every request rejects. */
-  fetchFn?: typeof fetch
+  /** The fleet read of the injected source; without one every poll refuses (CITY-SOURCE-R012). */
+  source?: Pick<CitySource, 'fleet'>
   /** Optional log function for fallback logging. */
   log?: (msg: string) => void
 }): EcosystemMirror {
@@ -493,7 +494,7 @@ export function createEcosystemMirror(options: {
     pollIntervalMs = 3000,
     baseConnectors,
     autoPoll: _autoPoll = true,
-    fetchFn = () => Promise.reject(new Error('no transport is injected')),
+    source = { fleet: () => Promise.reject(new Error('no source is injected')) },
     log = console.log,
   } = options
 
@@ -569,34 +570,16 @@ export function createEcosystemMirror(options: {
   async function poll(): Promise<{ events: EcosystemEvent[]; success: boolean }> {
     let servers: import('./ecosystem').FleetServer[] = []
     let statusInfo: { reachable: boolean; served: number; registered: number } | undefined
-    let cacheStale = false
+    const cacheStale = false
 
+    // spec: CITY-SOURCE-R012
     try {
-      const [fleetRes, statusRes] = await Promise.all([
-        fetchFn('/api/apps/city/fleet').then(
-          (r) =>
-            r.json() as {
-              servers?: { server: string; toolCount?: number; tools?: string[] }[]
-              cache?: { stale?: boolean }
-            },
-        ),
-        fetchFn('/api/apps/city/status').then(
-          (r) => r.json() as { reachable?: boolean; served?: number; registered?: number },
-        ),
-      ])
-
-      servers = (fleetRes.servers ?? []).map((s) => ({
-        server: s.server,
-        toolCount: s.toolCount ?? 0,
-        tools: s.tools ?? [],
-        packStatus: 'served',
-      }))
+      servers = await source.fleet()
       statusInfo = {
-        reachable: statusRes.reachable ?? false,
-        served: statusRes.served ?? 0,
-        registered: statusRes.registered ?? 0,
+        reachable: true,
+        served: servers.filter((s) => s.packStatus === 'served').length,
+        registered: servers.filter((s) => s.packStatus === 'registered_unpublished').length,
       }
-      if (fleetRes.cache) cacheStale = fleetRes.cache.stale ?? false
     } catch {
       // Arbora unreachable — log fallback and return empty.
       log('[city] Arbora unreachable — falling back to simulated mirror')

@@ -24,6 +24,7 @@
 import { makeEvent, bus } from './events'
 import type { BuildingMove, DistrictStyle, LayoutOverride, RoadOverride } from './layoutEdit'
 import type { LayoutEvent, MedullaLayoutClient, PublishedLayout } from './types'
+import type { CitySource } from '../../source/citySource'
 
 // ---- Constants -------------------------------------------------------------
 
@@ -156,10 +157,14 @@ export class MedullaLayoutImpl implements MedullaLayoutClient {
     tenant?: string
     /** A custom layout key (default: primary layout). */
     key?: string
-    /** The injected write path to the served layout operation; absent means local-only. */
+    /** An explicit write path; it wins over `source`. */
     saveRemote?: RemoteLayoutSave
+    /** The injected source: by default the remote write is its `saveEdits` (CITY-SOURCE-R012). */
+    source?: Pick<CitySource, 'saveEdits'>
   }) {
-    this.saveRemote = options?.saveRemote ?? null
+    // spec: CITY-SOURCE-R012
+    const source = options?.source
+    this.saveRemote = options?.saveRemote ?? (source ? (doc) => source.saveEdits(doc) : null)
     this.store = options?.store ?? null
     this.tenant = options?.tenant ?? DEFAULT_TENANT
     this.key = { tenant: this.tenant, key: options?.key }
@@ -172,7 +177,7 @@ export class MedullaLayoutImpl implements MedullaLayoutClient {
 
   /** Write through the injected remote; a missing remote rejects like an unavailable one. */
   private persistRemote(doc: Pick<LayoutOverride, 'version' | 'moves' | 'roads' | 'styles'>): Promise<unknown> {
-    return this.saveRemote ? this.saveRemote(doc) : Promise.reject(new Error('no remote layout write is injected'))
+    return this.saveRemote ? this.saveRemote(doc) : Promise.reject(new Error('no source is injected'))
   }
 
   // ---- saveLayout ----------------------------------------------------------
@@ -467,7 +472,13 @@ export class MedullaLayoutImpl implements MedullaLayoutClient {
  */
 export function createMedullaLayoutClient(
   tenant: string = DEFAULT_TENANT,
-  options?: { store?: MedullaStore; key?: string; saveRemote?: RemoteLayoutSave },
+  options?: { store?: MedullaStore; key?: string; saveRemote?: RemoteLayoutSave; source?: Pick<CitySource, 'saveEdits'> },
 ): MedullaLayoutClient {
-  return new MedullaLayoutImpl({ store: options?.store, tenant, key: options?.key, saveRemote: options?.saveRemote })
+  return new MedullaLayoutImpl({
+    store: options?.store,
+    tenant,
+    key: options?.key,
+    saveRemote: options?.saveRemote,
+    source: options?.source,
+  })
 }

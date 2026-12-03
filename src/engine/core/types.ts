@@ -498,6 +498,8 @@ export interface AvatarHeartbeat {
   timestamp: number
   /** The district zone the avatar is in; the renderer uses it for proximity. */
   zone: string
+  /** The building id when inside, the vehicle id when in a vehicle (CITY-SOURCE-R007.1). */
+  targetRef?: string
 }
 
 /**

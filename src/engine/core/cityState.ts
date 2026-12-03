@@ -107,9 +107,17 @@ export interface CityStateClient {
 // Factory
 // ---------------------------------------------------------------------------
 
+/** The city-state reads and writes of the injected source (CITY-SOURCE-R012). */
+export interface CityStatePort {
+  /** Read the revisioned city-state snapshot. */
+  read(): Promise<CityStateSnapshot>
+  /** Publish one heartbeat of the caller's own avatar. */
+  heartbeat(heartbeat: OutgoingHeartbeat): Promise<unknown>
+}
+
 /**
- * Create a city-state client. The client polls for snapshots through
- * `fetchCityState` (the caller injects a real or test fetch).
+ * Create a city-state client. The client reads snapshots and publishes
+ * heartbeats through the injected `CityStatePort`; it holds no network code.
  *
  * In LIVE mode the client hydrates from Arbora's city-state API.
  * In SIMULATED mode the client produces a local snapshot from the seed
@@ -118,9 +126,9 @@ export interface CityStateClient {
 export function createCityStateClient(
   /** Whether the page is in LIVE (fleet read succeeded) mode. */
   liveMode: boolean,
-  /** A fetch-like function that returns a city-state response. When null,
-   *  the client falls back to simulated mode and never publishes. */
-  fetchState: ((url: string, init?: RequestInit) => Promise<CityStateSnapshot>) | null,
+  /** The city-state half of the injected source. When null, the client
+   *  falls back to simulated mode and never publishes. */
+  port: CityStatePort | null,
   /** Deterministic seed for simulated snapshots. */
   seed: number = DEFAULT_SEED,
 ): CityStateClient {
@@ -139,9 +147,11 @@ export function createCityStateClient(
     }
   }
 
-  if (liveMode && fetchState) {
-    // In LIVE mode, poll once for the initial snapshot.
-    fetchState('/api/apps/city/state', { method: 'GET' })
+  // spec: CITY-SOURCE-R012
+  if (liveMode && port) {
+    // In LIVE mode, read once for the initial snapshot.
+    port
+      .read()
       .then((snap) => {
         if (disposed) return
         current = snap
@@ -178,16 +188,12 @@ export function createCityStateClient(
 
     async publishHeartbeat(heartbeat: OutgoingHeartbeat): Promise<boolean> {
       if (disposed) return false
-      if (!liveMode || !fetchState) {
+      if (!liveMode || !port) {
         emit('heartbeat-refused', 'anonymous-sandbox-no-write')
         return false
       }
       try {
-        await fetchState('/api/apps/city/state/heartbeat', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(heartbeat),
-        })
+        await port.heartbeat(heartbeat)
         emit('heartbeat-published', heartbeat)
         return true
       } catch {

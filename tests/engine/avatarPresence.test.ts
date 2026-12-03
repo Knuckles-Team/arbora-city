@@ -22,6 +22,8 @@ import {
   syncAvatarPosition,
   syncAvatarsToWorld,
   type PresenceUpdate,
+  type HeartbeatParams,
+  type PresencePort,
 } from '../../src/engine/core/avatarPresence'
 
 // ---- Helpers ---------------------------------------------------------------
@@ -507,22 +509,22 @@ describe('live mode routes and body (R047.1)', () => {
     clearAuth()
   })
 
-  // spec: CITY-WORLD-R047.1
-  it('reads the snapshot route and fences the heartbeat with exactly the host fields', async () => {
+  // spec: CITY-WORLD-R047.1, CITY-SOURCE-R012
+  it('reads the snapshot through the source and fences the heartbeat with exactly the flat params', async () => {
     setAuth(true, 'me')
-    const calls: { url: string; init?: RequestInit }[] = []
-    const fetchImpl = ((url: string, init?: RequestInit) => {
-      calls.push({ url, init })
-      const body = url.endsWith('/state/heartbeat')
-        ? { accepted: true, revision: 6 }
-        : {
-            revision: 5,
-            live: true,
-            entities: [{ id: 'h9', kind: 'human', x: 3, y: 4, heading: 1 }],
-          }
-      return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }))
-    }) as typeof fetch
-    const manager = createAvatarPresenceManager({ fetchImpl, now: () => 1000 })
+    const reads: number[] = []
+    const sent: HeartbeatParams[] = []
+    const presence: PresencePort = {
+      presence: () => {
+        reads.push(1)
+        return Promise.resolve({ revision: 5, live: true, entities: [{ id: 'h9', kind: 'human', x: 3, y: 4, heading: 1 }] })
+      },
+      heartbeat: (params) => {
+        sent.push(params)
+        return Promise.resolve()
+      },
+    }
+    const manager = createAvatarPresenceManager({ presence, now: () => 1000 })
     await new Promise((resolve) => setTimeout(resolve, 0))
     await manager.publishHeartbeat({
       avatarId: 'me',
@@ -533,15 +535,16 @@ describe('live mode routes and body (R047.1)', () => {
       zone: 'central-plaza',
     })
     manager.disconnect()
-    expect(calls[0].url).toBe('/api/apps/city/state')
-    const post = calls.find((c) => c.url === '/api/apps/city/state/heartbeat')
-    expect(post).toBeDefined()
-    const sent = JSON.parse(post!.init!.body as string) as Record<string, unknown>
-    expect(Object.keys(sent).sort()).toEqual(['expectedRevision', 'heading', 'x', 'y'])
-    expect(sent.expectedRevision).toBe(5)
-    expect(sent.x).toBe(10)
-    expect(sent.y).toBe(-20)
-    expect(sent.heading as number).toBeGreaterThanOrEqual(0)
-    expect(sent.heading as number).toBeLessThanOrEqual(Math.PI * 2)
+    expect(reads.length).toBeGreaterThanOrEqual(1)
+    expect(sent).toHaveLength(1)
+    const params = sent[0]
+    expect(Object.keys(params).sort()).toEqual(['activity_state', 'expected_revision', 'heading', 'target_ref', 'x', 'y'])
+    expect(params.expected_revision).toBe(5)
+    expect(params.x).toBe(10)
+    expect(params.y).toBe(-20)
+    expect(params.activity_state).toBe('walking')
+    expect(params.target_ref).toBeNull()
+    expect(params.heading).toBeGreaterThanOrEqual(0)
+    expect(params.heading).toBeLessThanOrEqual(Math.PI * 2)
   })
 })
