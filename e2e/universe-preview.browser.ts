@@ -107,6 +107,9 @@ test('founds a settlement on spherical terrain and reloads its lights and locati
   const settlementId = 'starter-v1/42/system/0/planet/1/settlement/0'
   await expect(status).toHaveText(/Ground site/)
   await expect(canvas).toHaveAttribute('data-settlement-id', settlementId)
+  await page.getByRole('button', { name: 'Advance one day' }).click()
+  await expect(canvas).toHaveAttribute('data-settlement-day', '1')
+  await expect(canvas).toHaveAttribute('data-projects', '1')
   await page.getByRole('button', { name: 'Night lighting' }).click()
   await expect(canvas).toHaveAttribute('data-lighting', 'night')
 
@@ -115,9 +118,13 @@ test('founds a settlement on spherical terrain and reloads its lights and locati
   await expect(page.locator('#settlement-label')).toBeVisible()
   await page.reload()
   await expect(canvas).toHaveAttribute('data-settlement-id', settlementId)
+  await expect(canvas).toHaveAttribute('data-settlement-day', '1')
   await zoomByWheel(page, canvas, -420, 4)
   await expect(page.locator('#settlement-label')).toBeVisible()
   await page.getByRole('button', { name: 'Night lighting' }).click()
   await expect(canvas).toHaveAttribute('data-lighting', 'night')
+  await page.goto('/universe-preview/?seed=42&instance=separate-playtest')
+  await expect(canvas).toHaveAttribute('data-planet-id', 'starter-v1/42/system/0/planet/1')
+  await expect(canvas).toHaveAttribute('data-settlement-id', '')
   expect(errors).toEqual([])
 })

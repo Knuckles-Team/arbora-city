@@ -14,6 +14,8 @@ The campaign starts in single-player. The atlas can examine remote places at any
 
 City planning and planet exploration use one continuous 3D view. Scroll or pinch out from individual 3D buildings until the whole globe is in frame. Zoom back into the same city, or pan across the planet and inspect another site. The selected ground point anchors the camera as terrain and building detail adjust with distance.
 
+The seed generates the starting galaxy, home system, planet and city layout. A new instance of the same seed opens on the same starting geography and initial layout. Each instance then evolves from its own actions, saved state and live events.
+
 ## Play at each scale
 
 | Scale | What the player does | What stays active |

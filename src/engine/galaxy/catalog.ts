@@ -48,7 +48,9 @@ export function generateGalaxy(seed: number) {
     return { index, positionLy, warmth }
   })
   // Place the home system on a visible outer part of the galaxy.
-  const homeAngle = (seed % 360) * Math.PI / 180
-  stars[0] = { index: 0, positionLy: [Math.cos(homeAngle) * 21_000, 0, Math.sin(homeAngle) * 21_000], warmth: 0.5 }
+  const home = mulberry32(seed ^ 0x42b168d)
+  const homeAngle = home() * Math.PI * 2
+  const homeRadius = (0.31 + home() * 0.38) * GALAXY_RADIUS_LY
+  stars[0] = { index: 0, positionLy: [Math.cos(homeAngle) * homeRadius, 0, Math.sin(homeAngle) * homeRadius], warmth: 0.5 }
   return { type, arms, stars }
 }

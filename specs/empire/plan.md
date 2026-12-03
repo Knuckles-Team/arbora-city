@@ -84,3 +84,12 @@ EMPIRE LAYER
 | `tests/engine/empire/economy.test.ts` | Colony economy, resource management, trade impact |
 | `tests/engine/empire/identity.test.ts` | Colony record, serialization, visualization |
 | `e2e/empire.browser.ts` | Full integration: governance, satisfaction, diplomacy, evolution, identity |
+
+
+## Neural settlement governor
+
+The planetary settler preview runs one bounded governor step per simulated day. Each colony stores its own population, food, budget, occupied expansion lots and latest decision. The model reads normalized food, housing, jobs, reserve pressure, labour availability and growth opportunity. Its outputs rank farm, housing, workshop and reserve priorities. The settlement simulation validates affordability, keeps a cash reserve, uses one available lot at most, and updates the ledger independently of model output.
+
+Calibrate a small shared 6 → 8 → 4 network against explicit synthetic policy scenarios, quantize the weights and reuse scratch buffers. Per-settlement independence comes from local state and tick history. The first model uses fixed weights. The headless runner exercises the same settlement tick and can compare it with the rule baseline using `pnpm playtest:headless --settlement --seed 42 --ticks 24 --governor neural` or `--governor rules`. Those runs start from controlled test fixtures. A browser development instance continues independently from saved conditions, inputs and events. A later learning system needs versioned per-colony weights and a benchmark showing useful adaptation within a measured device budget.
+
+The visible preview reports decisions, and completed projects update the same body-fixed settlement and night lights. Proof covers deterministic replays, different outcomes under different shortages, refusal on an empty budget and persisted growth.

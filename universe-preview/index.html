@@ -23,8 +23,8 @@
       padding: 8px 0 0 10px; white-space: nowrap; }
     .atlas-label::before { content: ""; position: absolute; left: -4px; top: -4px; width: 8px;
       height: 8px; border: 1px solid #e4dcbb; border-radius: 50%; }
-    #survey-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    #survey-message { padding: 0 6px; }
+    #survey-controls:not([hidden]), #governor-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    #survey-message, #governor-message { padding: 0 6px; }
     #distance { min-width: 8ch; font-variant-numeric: tabular-nums; }
   </style>
 </head>
@@ -50,6 +50,11 @@
       <button id="found-settlement">Found settlement</button>
       <button id="night-lighting" aria-pressed="false">Night lighting</button>
       <span id="survey-message" aria-live="polite"></span>
+    </span>
+    <span id="governor-controls" hidden>
+      <button id="governor-step">Advance one day</button>
+      <button id="governor-run" aria-pressed="false">Run governor</button>
+      <span id="governor-message" aria-live="polite"></span>
     </span>
   </div>
   <script type="module" src="/src/embed/universe-preview.ts"></script>

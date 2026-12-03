@@ -8,6 +8,8 @@ const { values } = parseArgs({
     seed: { type: 'string', default: '42' },
     ticks: { type: 'string', default: '240' },
     actions: { type: 'string' },
+    settlement: { type: 'boolean' },
+    governor: { type: 'string', default: 'neural' },
   },
 })
 
@@ -47,6 +49,21 @@ async function run() {
   })
 
   try {
+    if (values.settlement) {
+      if (values.governor !== 'neural' && values.governor !== 'rules') throw new Error('Governor must be neural or rules.')
+      const { generateStarterSystem } = await vite.ssrLoadModule('/src/engine/planet/starter-world.ts')
+      const { createSettlement, recommendSettlement } = await vite.ssrLoadModule('/src/engine/planet/settlement.ts')
+      const { tickSettlementEconomy } = await vite.ssrLoadModule('/src/engine/planet/settlement-economy.ts')
+      const world = generateStarterSystem(seed)
+      const location = recommendSettlement(world, 'inland')
+      if (!location) throw new Error('No valid inland site for this seed.')
+      const record = createSettlement(world, location)
+      const started = performance.now()
+      for (let i = 0; i < ticks; i++) record.economy = tickSettlementEconomy(record.economy, values.governor)
+      const elapsedMs = performance.now() - started
+      process.stdout.write(`${JSON.stringify({ seed, governor: values.governor, elapsedMs, settlement: record })}\n`)
+      return
+    }
     const { replayRun } = await vite.ssrLoadModule('/src/engine/core/replay.ts')
     const { getTreasury, getDistricts } = await vite.ssrLoadModule('/src/engine/core/economy.ts')
     const result = replayRun(actions, {

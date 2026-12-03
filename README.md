@@ -33,7 +33,7 @@
 
 ## Game design and world preview
 
-Read the [game vision](specs/VISION.md) and [implementation decisions](docs/vision-reconciliation.md). To try the starter-world prototype, run `pnpm install` and `pnpm exec vite --host 127.0.0.1`, then open `/universe-preview/?seed=42` on the local server. Scroll or pinch from the system down to the survey site in one view. Drag to orbit, or Shift-drag to pan across the surface. The zoom slider spans the galactic center to the ground. Click a star in the galaxy or use Inspect star in the system view. On the globe, click terrain or use a survey recommendation and choose Found settlement. Night lighting shows the settlement’s lamps and orbital glow. The claim is saved in this browser. The existing city embed is described below.
+Read the [game vision](specs/VISION.md) and [implementation decisions](docs/vision-reconciliation.md). To try the starter-world prototype, run `pnpm install` and `pnpm exec vite --host 127.0.0.1`, then open `/universe-preview/?seed=42` on the local server. Scroll or pinch from the system down to the survey site in one view. Drag to orbit, or Shift-drag to pan across the surface. The zoom slider spans the galactic center to the ground. Click a star in the galaxy or use Inspect star in the system view. On the globe, click terrain or use a survey recommendation and choose Found settlement. Night lighting shows the settlement’s lamps and orbital glow. The claim and its growing economy are saved in this browser. Use **Advance one day** or **Run governor** to let the local neural model prioritize farms, homes and workshops. Set `?instance=playtest-name` alongside the seed to keep a separate save for the same starting world. The existing city embed is described below.
 
 
 <p align="center">

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { createSettlement, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
+import { tickSettlementEconomy } from '../engine/planet/settlement-economy.js'
 import { createWorldNavigation } from '../engine/planet/navigation.js'
 import { GALAXY_RADIUS_LY, LIGHT_YEAR_M, type AtlasStar } from '../engine/galaxy/catalog.js'
 import { createGalaxyLayer } from './preview-galaxy.js'
@@ -11,7 +12,10 @@ const canvas = document.querySelector('canvas')!
 const zoomControl = document.querySelector<HTMLInputElement>('#zoom')!
 const distanceLabel = document.querySelector('#distance')!
 const formatKm = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
-const rawSeed = new URLSearchParams(location.search).get('seed')
+const params = new URLSearchParams(location.search)
+const rawSeed = params.get('seed')
+const instance = params.get('instance') ?? ''
+const savePrefix = /^[a-zA-Z0-9_-]{1,48}$/.test(instance) ? `arbora-world:${instance}:` : 'arbora-world:'
 const seed = rawSeed !== null && /^\d{1,10}$/.test(rawSeed) && Number(rawSeed) <= 0xffffffff
   ? Number(rawSeed)
   : 42
@@ -21,7 +25,7 @@ let system = createPreviewSystem(seed, selected.index)
 const initialDistance = system.radius * 2.65
 const maximumDistance = GALAXY_RADIUS_LY * 3.8 * LIGHT_YEAR_M
 const navigation = createWorldNavigation(initialDistance, 6, maximumDistance)
-if (new URLSearchParams(location.search).get('start') === 'galaxy') navigation.seek(1)
+if (params.get('start') === 'galaxy') navigation.seek(1)
 const scene = new THREE.Scene()
 const sky = createNebulaSky(seed)
 scene.add(sky.group, galaxy.group, system.group, new THREE.HemisphereLight(0xe8f1ff, 0x829089, 2.1))
@@ -36,6 +40,9 @@ const foundButton = document.querySelector<HTMLButtonElement>('#found-settlement
 const lightingButton = document.querySelector<HTMLButtonElement>('#night-lighting')!
 const settlementLabel = document.querySelector<HTMLElement>('#settlement-label')!
 const surveyMessage = document.querySelector<HTMLElement>('#survey-message')!
+const governorControls = document.querySelector<HTMLElement>('#governor-controls')!
+const governorMessage = document.querySelector<HTMLElement>('#governor-message')!
+const governorToggle = document.querySelector<HTMLButtonElement>('#governor-run')!
 const targetDirection = new THREE.Vector3(...system.world.site.direction)
 const desiredDirection = targetDirection.clone()
 const moveRotation = new THREE.Quaternion()
@@ -98,7 +105,7 @@ function run() {
   function loadSurvey() {
     let raw: string | null = null
     try {
-      raw = localStorage.getItem(`arbora-world:${system.world.home.id}`)
+      raw = localStorage.getItem(`${savePrefix}${system.world.home.id}`)
     } catch {
       // Browser policies may disable storage for private play sessions.
     }
@@ -111,12 +118,31 @@ function run() {
     refreshSurvey()
   }
 
+  function saveSettlement(record: Settlement) {
+    try {
+      localStorage.setItem(`${savePrefix}${record.planetId}`, JSON.stringify(record))
+      return true
+    } catch {
+      return false
+    }
+  }
+
   function refreshSurvey() {
     canvas.dataset.settlementId = settlement?.id ?? ''
     foundButton.disabled = siteIssue !== null || Boolean(settlement)
     foundButton.hidden = Boolean(settlement)
     for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-survey]')) button.hidden = Boolean(settlement)
     surveyMessage.textContent = settlement ? 'Settlement founded' : siteIssue ?? 'Dry footprint ready'
+    if (settlement) {
+      const economy = settlement.economy
+      canvas.dataset.settlementDay = String(economy.day)
+      canvas.dataset.projects = String(economy.builds.length)
+      const decision = economy.day === 0 ? 'Ready' : economy.lastDecision === 'hold' ? 'Held reserve' : `Built ${economy.lastDecision}`
+      governorMessage.textContent = `Day ${economy.day} · ${economy.population} residents · ${economy.food} food · ${economy.treasury} credits · ${decision}`
+    } else {
+      delete canvas.dataset.settlementDay
+      delete canvas.dataset.projects
+    }
   }
 
   function publishFocus() {
@@ -208,6 +234,7 @@ function run() {
     const refining = system.update(distance, systemOrigin, bodyOrigin, eye, projectionPixels, lightDirection)
     const canSurvey = system.terrain.group.visible && !focusStar
     surveyControls.hidden = !canSurvey
+    governorControls.hidden = !settlement || !canSurvey
     canvas.dataset.lighting = showNight ? 'night' : 'day'
     settlementLabel.hidden = true
     if (settlement && canSurvey && distance > 11500) {
@@ -395,13 +422,8 @@ function run() {
     if (settlement || siteIssue) return
     settlement = createSettlement(system.world, surveyDirection)
     system.setSettlement(settlement)
-    try {
-      localStorage.setItem(`arbora-world:${system.world.home.id}`, JSON.stringify(settlement))
-      refreshSurvey()
-    } catch {
-      refreshSurvey()
-      surveyMessage.textContent = 'Settlement founded in this session. Browser storage is unavailable.'
-    }
+    refreshSurvey()
+    if (!saveSettlement(settlement)) surveyMessage.textContent = 'Settlement founded in this session. Browser storage is unavailable.'
     settlingApproach = true
     schedule()
   })
@@ -413,6 +435,40 @@ function run() {
       if (recommendation) selectSurvey(recommendation)
     })
   }
+  let governorTimer: number | undefined
+  const visited = new Map<string, Settlement>()
+
+  function advanceColony(record: Settlement) {
+    const economy = tickSettlementEconomy(record.economy, 'neural')
+    const next = { ...record, economy }
+    visited.set(next.id, next)
+    const saved = saveSettlement(next)
+    if (next.id === settlement?.id) {
+      settlement = next
+      if (economy.builds !== record.economy.builds) system.setSettlement(next)
+      refreshSurvey()
+      if (!saved) surveyMessage.textContent = 'Browser storage is unavailable.'
+      schedule()
+    }
+  }
+
+  document.querySelector('#governor-step')!.addEventListener('click', () => {
+    if (settlement) advanceColony(settlement)
+  })
+  governorToggle.addEventListener('click', () => {
+    if (governorTimer !== undefined) {
+      window.clearInterval(governorTimer)
+      governorTimer = undefined
+    } else {
+      if (settlement) visited.set(settlement.id, settlement)
+      governorTimer = window.setInterval(() => {
+        if (settlement) visited.set(settlement.id, settlement)
+        for (const record of visited.values()) advanceColony(record)
+      }, 1600)
+    }
+    governorToggle.setAttribute('aria-pressed', String(governorTimer !== undefined))
+    governorToggle.textContent = governorTimer === undefined ? 'Run governor' : 'Pause governor'
+  })
   lightingButton.addEventListener('click', () => {
     showNight = !showNight
     lightingButton.setAttribute('aria-pressed', String(showNight))

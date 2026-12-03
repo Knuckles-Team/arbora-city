@@ -1,9 +1,10 @@
 import * as THREE from 'three'
-import { makeSettlementSite, parcels, streets, type Settlement } from '../engine/planet/settlement.js'
+import { getSettlementLayout, makeSettlementSite, type Settlement } from '../engine/planet/settlement.js'
 import type { generateStarterSystem } from '../engine/planet/starter-world.js'
 
 export function createSettlementLayer(world: ReturnType<typeof generateStarterSystem>, record: Settlement) {
   const site = makeSettlementSite(world, record.direction)
+  const { streets, parcels } = getSettlementLayout(record)
   const group = new THREE.Group()
   const origin = new THREE.Vector3(...site.bodyPoint)
   const up = origin.clone().normalize()
@@ -14,6 +15,8 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
   const pavement = new THREE.MeshStandardMaterial({ color: 0x4a4f54, side: THREE.DoubleSide, roughness: 0.95 })
   const lot = new THREE.MeshStandardMaterial({ color: 0x8a8667, side: THREE.DoubleSide })
   const roof = new THREE.MeshStandardMaterial({ color: 0x703c2e })
+  const farm = new THREE.MeshStandardMaterial({ color: 0x6d8046 })
+  const shop = new THREE.MeshStandardMaterial({ color: 0x687987 })
   const walls = new THREE.MeshStandardMaterial({ color: 0xe3cba5, roughness: 0.82 })
   const civicWalls = new THREE.MeshStandardMaterial({ color: 0xd9d7c8, roughness: 0.78 })
   const windows = new THREE.MeshStandardMaterial({ color: 0x344150, emissive: 0xffa33a, roughness: 0.48 })
@@ -68,8 +71,13 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     const foundation = Math.min(...[-1, 1].flatMap(i => [-1, 1].map(j =>
       site.localSurfaceAt(east + i * parcel.width / 2, south + j * parcel.depth / 2)[1],
     )))
+    if (parcel.use === 'farm') {
+      box(farm, x, ground + .18, z, parcel.width, .36, parcel.depth)
+      for (let row = -3; row <= 3; row++) box(lot, x + row * 2.8, ground + .42, z, .75, .24, parcel.depth - 1)
+      continue
+    }
     box(lot, x, foundation + 0.15, z, parcel.width + 2, 0.3, parcel.depth + 2)
-    box(parcel.civic ? civicWalls : walls, x, foundation + (height + ground - foundation) / 2, z,
+    box(parcel.civic ? civicWalls : parcel.use === 'workshop' ? shop : walls, x, foundation + (height + ground - foundation) / 2, z,
       parcel.width, height + ground - foundation, parcel.depth)
     box(roof, x, ground + height + 0.28, z, parcel.width + 0.8, 0.56, parcel.depth + 0.8)
     if (parcel.civic) {
@@ -128,7 +136,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
 
   function dispose() {
     group.clear()
-    for (const asset of [roadGeometry, unitBox, pavement, lot, roof, walls, civicWalls, windows, lampMaterial, lampPoolMap, lampPoolMaterial, lampPoolGeometry]) asset.dispose()
+    for (const asset of [roadGeometry, unitBox, pavement, lot, roof, farm, shop, walls, civicWalls, windows, lampMaterial, lampPoolMap, lampPoolMaterial, lampPoolGeometry]) asset.dispose()
   }
 
   const footprintM = Math.max(...streets.flat().map(([x, z]) => Math.hypot(x, z) + 4),
