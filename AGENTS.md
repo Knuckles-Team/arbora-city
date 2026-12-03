@@ -19,6 +19,7 @@ The Arbora City game, embeddable engine and asset kit. The local campaign uses i
 | Path | Content |
 |---|---|
 | `src/engine/` | Pure TypeScript engine. No network code, no React. `three` is a peer dependency. |
+| `planet-engine/` | First-party Rust surface generation for native hosts and WebAssembly. |
 | `src/source/` | `CitySource`, zod schemas, `operations.json`, the Arbora source over an injected transport, the demo source. No network code. |
 | `src/embed/` | The embed entry and `index.html`. |
 | `kit/` | Headless Blender build scripts and the style data (`kit/style/palette.json`). |
@@ -45,6 +46,7 @@ The Arbora City game, embeddable engine and asset kit. The local campaign uses i
 | `pnpm test` | Vitest unit and integration suites |
 | `pnpm run test:e2e` | Browser suites against the embed page |
 | `pnpm run build` | Builds `dist/engine`, `dist/source` and `dist/embed` |
+| `pnpm run planet:build` | Builds the Rust terrain WebAssembly module for the planet sandbox |
 | `pnpm run kit:build` | Builds the kit headless with the pinned Blender |
 | `pnpm run kit:validate` | glTF validation, budgets and golden-render comparison |
 

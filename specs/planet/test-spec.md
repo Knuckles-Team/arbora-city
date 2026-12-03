@@ -8,6 +8,8 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 | --- | --- |
 | CITY-PLANET-R001.1, R002.1 | `tests/engine/planet/starter-world.test.ts` exercises body ordering and identity, dry ground, shared elevations and centimetre offsets across the local frame. |
 | CITY-PLANET-R002.1–R002.2 | `e2e/universe-preview.browser.ts` enters the actual preview and checks that atlas, globe and ground show the same body. Full streamed surface acceptance still includes the tests below. |
+| CITY-PLANET-R002.5 | `cargo test --locked` in `planet-engine` verifies repeat and alternate seeds and shared face and LOD samples. `pnpm run planet:build` followed by `pnpm run playtest:headless --settlement --terrain rust-v1 --seed 42 --ticks 30` exercises the packaged kernel and economy. |
+| CITY-PLANET-R002.5, R002.6 | After building the module, run `ARBORA_NATIVE_PLANET=1 pnpm exec playwright test -c e2e/universe-preview.config.ts --grep @native-planet`. The desktop and touch cases survey a coast, found and walk a colony, return to orbit, reload its save, and check for shader errors. Full water acceptance adds image and frame-time checks for a river mouth, shallow and deep water, submerged caustics, and matched shoreline coordinates across neighboring tiles. |
 
 ## Unit Tests
 

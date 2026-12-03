@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { terrainHeight, terrainHeightGlsl } from './starter-world.js'
 import { surfaceNoiseGlsl } from './surface-noise.js'
+import { surfaceWaterGlsl } from './surface-water.js'
 
 const segments = 12
 const stride = segments + 1
@@ -34,7 +35,12 @@ function direction(face: number, u: number, v: number, out: THREE.Vector3) {
   return out.copy(normal).addScaledVector(horizontal, u).addScaledVector(vertical, v).normalize()
 }
 
-export function createSphericalTerrain(radiusM: number, phase: number) {
+export function createSphericalTerrain(
+  radiusM: number,
+  phase: number,
+  elevationAt = (direction: readonly [number, number, number]) => terrainHeight(direction, phase),
+  nativeTerrain = false,
+) {
   const group = new THREE.Group()
   const lightDirection = new THREE.Vector3(0, 1, 0)
   const settlementDirection = new THREE.Vector3(0, 1, 0)
@@ -42,6 +48,9 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
   const lightTransition = { value: 0 }
   const orbitClouds = { value: 0 }
   const material = new THREE.MeshStandardMaterial({ roughness: 0.85 })
+  const waterTime = { value: 0 }
+  const waterDetail = { value: 0 }
+  material.customProgramCacheKey = () => nativeTerrain ? 'planet-rust-v1' : 'planet-starter-v1'
   material.onBeforeCompile = shader => {
     shader.uniforms.terrainPhase = { value: phase }
     shader.uniforms.terrainLightDirection = { value: lightDirection }
@@ -49,9 +58,13 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
     shader.uniforms.settlementLight = settlementLight
     shader.uniforms.lightTransition = lightTransition
     shader.uniforms.orbitClouds = orbitClouds
-    shader.vertexShader = 'varying vec3 bodyDirection;\n' + shader.vertexShader.replace(
+    shader.uniforms.waterTime = waterTime
+    shader.uniforms.waterDetail = waterDetail
+    const elevationVarying = nativeTerrain ? 'varying float signedElevation;\n' : ''
+    const elevationAttribute = nativeTerrain ? 'attribute float terrainElevation;\n' : ''
+    shader.vertexShader = elevationAttribute + elevationVarying + 'varying vec3 bodyDirection;\n' + shader.vertexShader.replace(
       '#include <beginnormal_vertex>',
-      '#include <beginnormal_vertex>\nbodyDirection = normal;',
+      '#include <beginnormal_vertex>\nbodyDirection = normal;\n' + (nativeTerrain ? 'signedElevation = terrainElevation;' : ''),
     )
     shader.fragmentShader = `
       uniform float terrainPhase;
@@ -62,13 +75,15 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
       uniform float orbitClouds;
       varying vec3 bodyDirection;
 
-    ` + terrainHeightGlsl + surfaceNoiseGlsl + shader.fragmentShader.replace('#include <color_fragment>', `
+    ` + elevationVarying + (nativeTerrain ? surfaceWaterGlsl : terrainHeightGlsl) + surfaceNoiseGlsl + shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
       vec3 p = normalize(bodyDirection);
-      float elevation = sampleTerrain(p, terrainPhase);
+      float elevation = ${nativeTerrain ? 'signedElevation' : 'sampleTerrain(p, terrainPhase)'};
       float coast = max(.3, fwidth(elevation));
       float land = smoothstep(-coast, coast, elevation);
-      vec3 sea = mix(vec3(.045, .23, .24), vec3(.008, .048, .128), clamp(-elevation / 450., 0., 1.));
+      vec3 sea = ${nativeTerrain
+        ? 'shadeOcean(p, elevation, transpose(mat3(viewMatrix)) * normalize(vViewPosition), terrainLightDirection)'
+        : 'mix(vec3(.045, .23, .24), vec3(.008, .048, .128), clamp(-elevation / 450., 0., 1.))'};
       vec3 grass = mix(vec3(.065, .15, .068), vec3(.17, .23, .10), surfaceNoise(p * 171.));
       vec3 rock = vec3(.29, .24, .17);
       vec3 ground = mix(grass, rock, smoothstep(220., 920., elevation));
@@ -107,7 +122,7 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
   const cache = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>()
 
   function height(normal: THREE.Vector3) {
-    return terrainHeight([normal.x, normal.y, normal.z], phase)
+    return elevationAt([normal.x, normal.y, normal.z])
   }
 
   function describe(face: number, level: number, u: number, v: number): Tile {
@@ -130,11 +145,13 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
     const positions: number[] = []
     const normals: number[] = []
     const indices: number[] = []
+    const elevations: number[] = []
 
     for (let y = 0; y <= segments; y++) {
       for (let x = 0; x <= segments; x++) {
         direction(tile.face, tile.u + x * tile.span / segments, tile.v + y * tile.span / segments, updatePoint)
         const elevation = height(updatePoint)
+        if (nativeTerrain) elevations.push(elevation)
         normals.push(updatePoint.x, updatePoint.y, updatePoint.z)
         updatePoint.multiplyScalar(radiusM + Math.max(0, elevation)).sub(tile.centre)
         positions.push(updatePoint.x, updatePoint.y, updatePoint.z)
@@ -158,6 +175,7 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
       const start = positions.length / 3
       edge.forEach((vertex, index) => {
         const i = vertex * 3
+        if (nativeTerrain) elevations.push(elevations[vertex])
         for (let axis = i; axis < i + 3; axis++) {
           positions.push(positions[axis] - normals[axis] * skirt)
           normals.push(normals[axis])
@@ -169,6 +187,7 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
+    if (nativeTerrain) geometry.setAttribute('terrainElevation', new THREE.Float32BufferAttribute(elevations, 1))
     geometry.setIndex(indices)
     const mesh = new THREE.Mesh(geometry, material)
     mesh.userData.id = tile.id
@@ -245,5 +264,11 @@ export function createSphericalTerrain(radiusM: number, phase: number) {
     if (settlement) settlementDirection.copy(settlement).normalize()
   }
 
-  return { group, update, height, dispose, setLighting }
+  function setWaterTime(seconds: number, distance: number) {
+    if (!nativeTerrain) return
+    waterTime.value = seconds
+    waterDetail.value = 1 - THREE.MathUtils.smoothstep(distance, 1800, 6000)
+  }
+
+  return { group, update, height, dispose, setLighting, setWaterTime }
 }

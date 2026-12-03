@@ -27,6 +27,18 @@ jobs:
       publish: false
     secrets: inherit
 
+  planet-engine:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: planet-engine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo test --locked
+      - run: cargo build --locked --release --target wasm32-unknown-unknown
+
   kit-artifacts-untracked:
     name: kit-artifacts-untracked
     runs-on: self-hosted

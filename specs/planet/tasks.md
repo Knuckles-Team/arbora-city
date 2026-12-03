@@ -66,3 +66,9 @@ Each task is one atomic change. A task is a function or a test file. A task must
 | T058 | Wire governance visuals to render: apply colony growth stage modifiers in `src/engine/render3d/` | T031, T025, T027, T029 | FR-003 |
 | T059 | Add `e2e/planet.browser.ts` Playwright suite: boot, globe selection, delta and inland claims, city placement, continuous zoom, reload, terraform, journey | T044, T054, T055, T056, T057, T058 | All |
 | T060 | Add `specs/planet/test-spec.md` covering all planet rows | T059 | All |
+| T061 | Build the first-party Rust directional sampler for native and WebAssembly and use it in the headed and headless sandboxes | — | R002.5 |
+| T062 | Shade the sampled coastline with depth tint, stellar glint, and near-water motion in the existing spherical material | T061 | R002.6 |
+| T063 | Add connected spherical drainage and export river paths, lake levels, and coastal outlets | T061 | R002.5, R003.1 |
+| T064 | Consume global drainage in the water material and settlement recommendations | T062, T063 | R002.6, R003.1 |
+| T065 | Add bounded close-up refraction, local ripples, and submerged caustics according to the device profile | T064 | R002.6 |
+| T066 | Publish versioned spherical tile products and verify concurrent cold generation and cached delivery | T061, T063 | R002.5, R005.1 |

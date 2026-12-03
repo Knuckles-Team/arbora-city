@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { LIGHT_YEAR_M } from '../engine/galaxy/catalog.js'
 import { createSphericalTerrain } from '../engine/planet/spherical-terrain.js'
-import { generateStarterSystem } from '../engine/planet/starter-world.js'
+import { generateStarterSystem, type NativeElevation } from '../engine/planet/starter-world.js'
 import { makeSettlementSite, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
 import { createSettlementLayer } from './preview-settlement.js'
 import { makeCorona, makePhotosphere, makePlanetMaterial } from './preview-space.js'
@@ -46,9 +46,9 @@ function makeSurvey(world: ReturnType<typeof generateStarterSystem>, direction: 
   } }
 }
 
-export function createPreviewSystem(seed: number, index: number) {
-  const world = generateStarterSystem(seed, index)
-  const terrain = createSphericalTerrain(world.home.radiusM, world.terrainPhase)
+export function createPreviewSystem(seed: number, index: number, nativeElevation?: NativeElevation) {
+  const world = generateStarterSystem(seed, index, nativeElevation)
+  const terrain = createSphericalTerrain(world.home.radiusM, world.terrainPhase, world.elevationAt, Boolean(nativeElevation))
   let survey = makeSurvey(world, world.site.direction)
   let settlement: ReturnType<typeof createSettlementLayer> | undefined
   const orbitGroup = new THREE.Group()
@@ -96,12 +96,13 @@ export function createPreviewSystem(seed: number, index: number) {
     group.add(settlement.group)
   }
 
-  function update(distance: number, centre: THREE.Vector3, target: THREE.Vector3, eye: THREE.Vector3, projectionPixels: number, light: THREE.Vector3) {
+  function update(distance: number, centre: THREE.Vector3, target: THREE.Vector3, eye: THREE.Vector3, projectionPixels: number, light: THREE.Vector3, waterSeconds: number) {
     const scale = 1 / distance
     const planetRadius = world.home.radiusM
     const visibleRadius = planetRadius * 110
     terrain.group.visible = distance < visibleRadius && eye.length() - planetRadius < visibleRadius
     const refining = terrain.group.visible && terrain.update(eye, target, scale, projectionPixels)
+    terrain.setWaterTime(waterSeconds, distance)
     terrain.setLighting(light, settlement?.origin, settlement?.footprintM ?? 0, eye)
 
     orbitGroup.position.copy(centre).negate().multiplyScalar(scale)

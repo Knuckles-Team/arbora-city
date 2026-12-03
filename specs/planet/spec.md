@@ -84,7 +84,7 @@ Two players can establish colonies on the same procedurally generated world. The
 ## Requirements
 
 - **FR-001**: Planetary generation: dwarf worlds through gas giants, all procedurally generated from seed. Rows: `CITY-PLANET-R001.1`–`CITY-PLANET-R001.7`.
-- **FR-002**: 1:1 scale planetary surface maps. Rows: `CITY-PLANET-R002.1`–`CITY-PLANET-R002.3`.
+- **FR-002**: 1:1 scale planetary surface maps with first-party Rust generation and continuous Three.js terrain and water rendering. Rows: `CITY-PLANET-R002.1`–`CITY-PLANET-R002.6`.
 - **FR-003**: Colonization on solid planets (surface cities), gas/ice giants (floating platform colonies), and dwarf worlds (dome colonies). Rows: `CITY-PLANET-R003.1`–`CITY-PLANET-R003.5`.
 - **FR-004**: Terraforming. Rows: `CITY-PLANET-R004.1`–`CITY-PLANET-R004.4`.
 - **FR-005**: Multi-colony on one world. Rows: `CITY-PLANET-R005.1`, `CITY-PLANET-R005.2`.
@@ -100,8 +100,9 @@ Two players can establish colonies on the same procedurally generated world. The
 - **SC-001**: The fixture catalog includes dwarf, Earth-sized and giant bodies with gravity, atmosphere and terrain descriptors appropriate to each type. Rows: `CITY-PLANET-R001.9`.
 - **SC-002**: A 1:1 scale map of an Earth-sized world renders continuously from orbital view to surface without pop-in or LOD artifacts. Rows: `CITY-PLANET-R002.4`.
 - **SC-003**: Colonies on dwarf worlds, terrestrial planets, and gas giant floating platforms all render with distinct visual identities appropriate to their scale and environment. Rows: `CITY-PLANET-R003.6`.
-- **SC-004**: A full planetary-scale pan (one circumference) on a dwarf world completes without rendering artifacts, and on an Earth-sized world the continuous surface renders at playable frame rate. Rows: `CITY-PLANET-R002.5`, `CITY-PERF-R001.1`.
+- **SC-004**: A full planetary-scale pan (one circumference) on a dwarf world completes without rendering artifacts, and on an Earth-sized world the continuous surface renders at playable frame rate. Rows: `CITY-PLANET-R002.3`, `CITY-PERF-R001.1`.
 - **SC-005**: A terraforming project on a dwarf world progresses visibly through the classification chain over decades of simulated time. Rows: `CITY-PLANET-R004.4`.
+- **SC-006**: An orbital coastline, nearby shore, survey boundary, and walkable terrain agree at common body-fixed points. Detail changes with view scale and the same seed and recipe recreate the starting geography. Rows: `CITY-PLANET-R002.5`, `CITY-PLANET-R002.6`.
 
 ## Assumptions
 

@@ -109,6 +109,45 @@ test('pinch changes distance in the same scene', async ({ page, context }, info)
   await expect(canvas).toHaveAttribute('data-site-id', /\/planet\/1\/site\/0$/)
 })
 
+test('surveys and walks a Rust-generated planet @native-planet', async ({ page }, info) => {
+  test.skip(process.env.ARBORA_NATIVE_PLANET !== '1', 'Build and enable the Rust terrain recipe for this suite')
+  test.setTimeout(45_000)
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => {
+    if (message.type() === 'error' && /shader|WebGL/i.test(message.text())) errors.push(message.text())
+  })
+  const url = '/universe-preview/?seed=42&terrain=rust-v1&instance=native-playtest'
+  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  const activate = (button: Locator) => info.project.name === 'touch' ? button.tap() : button.click()
+  const status = page.getByRole('status')
+  const bodyId = 'rust-v1/42/system/0/planet/1'
+  await page.goto(url)
+  await expect(status).toHaveText(/System/)
+  await expect(canvas).toHaveAttribute('data-terrain-recipe', 'rust-v1')
+  await zoomByWheel(page, canvas, -420, 4)
+  await expect(status).toHaveText(/Planet/)
+  await expect(canvas).toHaveAttribute('data-planet-id', bodyId)
+  await expect.poll(() => cameraDistance(canvas)).toBeLessThan(5_000_000)
+  await activate(page.getByRole('button', { name: 'Survey coast' }))
+  await expect(page.getByText('Dry footprint ready')).toBeVisible()
+  await activate(page.getByRole('button', { name: 'Found settlement' }))
+  await expect(canvas).toHaveAttribute('data-settlement-id', `${bodyId}/settlement/0`)
+  await expect(status).toHaveText(/Ground site/, { timeout: 12_000 })
+  await activate(page.getByRole('button', { name: 'Walk settlement' }))
+  await expect(status).toHaveText(/Walking/)
+  await activate(page.getByRole('button', { name: 'Return to atlas' }))
+  await zoomByWheel(page, canvas, 420, 3)
+  await expect(status).toHaveText(/Planet/)
+  await expect(canvas).toHaveAttribute('data-planet-id', bodyId)
+  await page.reload()
+  await expect(canvas).toHaveAttribute('data-settlement-id', `${bodyId}/settlement/0`)
+  await page.goto(url.replace('rust-v1', 'starter-v1'))
+  await expect(canvas).toHaveAttribute('data-planet-id', 'starter-v1/42/system/0/planet/1')
+  await expect(canvas).toHaveAttribute('data-settlement-id', '')
+  expect(errors).toEqual([])
+})
+
 test('finds the galactic center and selects a second system without leaving the atlas', async ({ page }) => {
   const shaderErrors: string[] = []
   page.on('console', message => {

@@ -9,6 +9,7 @@ const { values } = parseArgs({
     ticks: { type: 'string', default: '240' },
     actions: { type: 'string' },
     settlement: { type: 'boolean' },
+    terrain: { type: 'string', default: 'starter-v1' },
     governor: { type: 'string', default: 'neural' },
   },
 })
@@ -54,16 +55,29 @@ async function run() {
       const { generateStarterSystem } = await vite.ssrLoadModule('/src/engine/planet/starter-world.ts')
       const { createSettlement, recommendSettlement } = await vite.ssrLoadModule('/src/engine/planet/settlement.ts')
       const { tickSettlementEconomy } = await vite.ssrLoadModule('/src/engine/planet/settlement-economy.ts')
-      const world = generateStarterSystem(seed)
+      let elevation
+      if (values.terrain === 'rust-v1') {
+        const { loadNativeElevation } = await vite.ssrLoadModule('/src/engine/planet/native-terrain.ts')
+        const modulePath = new URL('../public/planet-engine/terrain-v1.wasm', import.meta.url)
+        const bytes = await readFile(modulePath).catch(error => {
+          if (error.code === 'ENOENT') throw new Error('Build the Rust terrain module with pnpm run planet:build.')
+          throw error
+        })
+        elevation = await loadNativeElevation(new Uint8Array(bytes).buffer)
+      } else if (values.terrain !== 'starter-v1') {
+        throw new Error('Choose starter-v1 or rust-v1 terrain.')
+      }
+      const world = generateStarterSystem(seed, 0, elevation)
       const location = recommendSettlement(world, 'inland')
       if (!location) throw new Error('No valid inland site for this seed.')
       const record = createSettlement(world, location)
       const started = performance.now()
       for (let i = 0; i < ticks; i++) record.economy = tickSettlementEconomy(record.economy, values.governor)
       const elapsedMs = performance.now() - started
-      process.stdout.write(`${JSON.stringify({ seed, governor: values.governor, elapsedMs, settlement: record })}\n`)
+      process.stdout.write(`${JSON.stringify({ seed, terrain: values.terrain, governor: values.governor, elapsedMs, settlement: record })}\n`)
       return
     }
+    if (values.terrain !== 'starter-v1') throw new Error('Select --settlement to use a planetary terrain recipe.')
     const { replayRun } = await vite.ssrLoadModule('/src/engine/core/replay.ts')
     const { getTreasury, getDistricts } = await vite.ssrLoadModule('/src/engine/core/economy.ts')
     const result = replayRun(actions, {

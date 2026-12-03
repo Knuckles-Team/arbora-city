@@ -35,6 +35,10 @@
 
 Read the [game vision](specs/VISION.md) and [implementation decisions](docs/vision-reconciliation.md). To try the starter-world prototype, run `pnpm install` and `pnpm exec vite --host 127.0.0.1`, then open `/universe-preview/?seed=42` on the local server. Scroll or pinch from the system down to the survey site in one view. Drag to orbit, or Shift-drag to pan across the surface. The zoom slider spans the galactic center to the ground. Click a star in the galaxy or use Inspect star in the system view. On the globe, click terrain or use a survey recommendation and choose Found settlement. Night lighting shows the settlement’s lamps and orbital glow. The claim and its growing economy are saved in this browser. Use **Advance one day** or **Run governor** to let the local neural model prioritize farms, homes and workshops. Set `?instance=playtest-name` alongside the seed to keep a separate save for the same starting world. The existing city embed is described below.
 
+With Rustup installed, run `pnpm run playtest:planet` to build the first-party Rust terrain module and open the Three.js preview using `?seed=42&terrain=rust-v1`. The native Rust crate is in [planet-engine](planet-engine). The browser and headless sandbox load the same WebAssembly build. With a running Vite server, run `pnpm run planet:build` and add `terrain=rust-v1` to the preview URL. The two recipes have distinct save IDs, so existing saves keep their original terrain. The Rust recipe adds depth-colored water, an orbital glint, and animated shallow-water shading to the same spherical surface.
+
+Run `pnpm run playtest:headless --settlement --terrain rust-v1 --seed 42 --ticks 30` after building the module to exercise the same terrain recipe and settlement economy without rendering. The [planet plan](specs/planet/plan.md#native-planet-generation-and-shared-delivery) covers the next terrain, hydrology, and multiplayer delivery stages.
+
 
 <p align="center">
   <a href="#overview">Overview</a>.

@@ -1,10 +1,10 @@
 import { mulberry32 } from '../core/prng.js'
 import { initialSettlementEconomy, readSettlementEconomy, type SettlementEconomy } from './settlement-economy.js'
-import { createSurfaceFrame, generateStarterSystem, terrainHeight } from './starter-world.js'
+import { createSurfaceFrame, type generateStarterSystem } from './starter-world.js'
 
 export type BodyVector = readonly [number, number, number]
 export type GroundPoint = readonly [eastM: number, southM: number]
-type Ground = Pick<ReturnType<typeof generateStarterSystem>, 'home' | 'terrainPhase' | 'site'>
+type Ground = Pick<ReturnType<typeof generateStarterSystem>, 'home' | 'terrainPhase' | 'site' | 'elevationAt'>
 
 export interface Settlement {
   version: 1
@@ -87,16 +87,16 @@ function unit(point: BodyVector): BodyVector {
 
 export function makeSettlementSite(world: Ground, direction: BodyVector) {
   const anchor = unit(direction)
-  const height = terrainHeight(anchor, world.terrainPhase)
+  const height = world.elevationAt(anchor)
   const atRadius = (normal: BodyVector, radius: number): BodyVector =>
     [normal[0] * radius, normal[1] * radius, normal[2] * radius]
   const bodyPoint = atRadius(anchor, world.home.radiusM + Math.max(0, height))
   const frame = createSurfaceFrame(bodyPoint)
   const directionAt = (east: number, south: number) => unit(frame.toBody([east, 0, south]))
-  const elevationAt = (east: number, south: number) => terrainHeight(directionAt(east, south), world.terrainPhase)
+  const elevationAt = (east: number, south: number) => world.elevationAt(directionAt(east, south))
   const localSurfaceAt = (east: number, south: number, lift = 0) => {
     const directionAtPoint = directionAt(east, south)
-    const radius = world.home.radiusM + Math.max(0, terrainHeight(directionAtPoint, world.terrainPhase)) + lift
+    const radius = world.home.radiusM + Math.max(0, world.elevationAt(directionAtPoint)) + lift
     return frame.toLocal(atRadius(directionAtPoint, radius))
   }
   return { anchor, bodyPoint, frame, height, elevationAt, localSurfaceAt }

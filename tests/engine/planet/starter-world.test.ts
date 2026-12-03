@@ -6,8 +6,10 @@ import { createSurfaceFrame, generateStarterSystem, terrainHeight } from '../../
 describe('starter system and local frame', () => {
   it('reproduces the same ordered bodies and dry site for the same seed', () => {
     const first = generateStarterSystem(42)
-    expect(first).toEqual(generateStarterSystem(42))
-    expect(first).not.toEqual(generateStarterSystem(43))
+    const repeated = generateStarterSystem(42)
+    expect(first).toEqual({ ...repeated, elevationAt: expect.any(Function) })
+    expect(first.site).not.toEqual(generateStarterSystem(43).site)
+    expect(first.elevationAt(first.site.direction)).toBe(repeated.elevationAt(first.site.direction))
     expect(first.site.planetId).toBe(first.home.id)
     const orbits = first.planets.map(planet => planet.orbitM)
     expect(orbits).toEqual([...orbits].sort((a, b) => a - b))

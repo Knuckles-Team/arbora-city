@@ -2,6 +2,8 @@ import * as THREE from 'three'
 import { createSettlement, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
 import { tickSettlementEconomy } from '../engine/planet/settlement-economy.js'
 import { createWorldNavigation } from '../engine/planet/navigation.js'
+import { loadNativeElevation } from '../engine/planet/native-terrain.js'
+import { NATIVE_RECIPE, type NativeElevation } from '../engine/planet/starter-world.js'
 import { GALAXY_RADIUS_LY, LIGHT_YEAR_M, type AtlasStar } from '../engine/galaxy/catalog.js'
 import { createGalaxyLayer } from './preview-galaxy.js'
 import { createPreviewSystem, SUN_RADIUS_M } from './preview-system.js'
@@ -20,9 +22,23 @@ const savePrefix = /^[a-zA-Z0-9_-]{1,48}$/.test(instance) ? `arbora-world:${inst
 const seed = rawSeed !== null && /^\d{1,10}$/.test(rawSeed) && Number(rawSeed) <= 0xffffffff
   ? Number(rawSeed)
   : 42
+let nativeElevation: NativeElevation | undefined
+if (params.get('terrain') === NATIVE_RECIPE) {
+  status.textContent = 'Loading planetary terrain…'
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}planet-engine/terrain-v1.wasm`)
+    if (!response.ok) throw new Error(`Planet module returned HTTP ${response.status}.`)
+    nativeElevation = await loadNativeElevation(await response.arrayBuffer())
+  } catch (error) {
+    status.textContent = 'Rust terrain is unavailable. Build the planet module and reload.'
+    zoomControl.disabled = true
+    throw error
+  }
+}
 const galaxy = createGalaxyLayer(seed)
 let selected = galaxy.catalog.stars[0]
-let system = createPreviewSystem(seed, selected.index)
+let system = createPreviewSystem(seed, selected.index, nativeElevation)
+canvas.dataset.terrainRecipe = nativeElevation ? NATIVE_RECIPE : 'starter-v1'
 const initialDistance = system.radius * 2.65
 const maximumDistance = GALAXY_RADIUS_LY * 3.8 * LIGHT_YEAR_M
 const navigation = createWorldNavigation(initialDistance, 6, maximumDistance)
@@ -233,11 +249,13 @@ function run() {
     sky.stars.material.opacity = 0.8 * skyLight * (inGalaxy ? 0.28 : 1)
     eye.copy(camera.position).multiplyScalar(distance).add(bodyOrigin)
     const projectionPixels = canvas.clientHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))
-    const localNoon = system.world.site.direction
+    const localNoon = nativeElevation ? surveyDirection : system.world.site.direction
     const sign = showNight ? -1 : 1
-    lightDirection.set(sign * localNoon[0], .09, sign * localNoon[2]).normalize()
+    lightDirection.set(sign * localNoon[0], nativeElevation ? sign * localNoon[1] : .09, sign * localNoon[2]).normalize()
     sunLight.position.copy(lightDirection)
-    const refining = system.update(distance, systemOrigin, bodyOrigin, eye, projectionPixels, lightDirection)
+    const waterAnimating = Boolean(nativeElevation) && !reduceMotion.matches && distance < 6000
+    const refining = system.update(distance, systemOrigin, bodyOrigin, eye, projectionPixels, lightDirection,
+      reduceMotion.matches ? 0 : time / 1000)
     const canSurvey = system.terrain.group.visible && !focusStar && !walk.active
     surveyControls.hidden = !canSurvey
     governorControls.hidden = !settlement || !canSurvey
@@ -284,7 +302,7 @@ function run() {
     distanceLabel.textContent = label(distance)
     renderer.render(scene, camera)
     canvas.dataset.drawCalls = String(renderer.info.render.calls)
-    if (moving || refining || walking || movingToStar || movingToSite || (inGalaxy && movingAcrossGalaxy)) schedule()
+    if (moving || refining || walking || waterAnimating || movingToStar || movingToSite || (inGalaxy && movingAcrossGalaxy)) schedule()
   }
 
   function resize() {
@@ -306,7 +324,7 @@ function run() {
       walk.cancelScene()
       scene.remove(system.group)
       system.dispose()
-      system = createPreviewSystem(seed, star.index)
+      system = createPreviewSystem(seed, star.index, nativeElevation)
       scene.add(system.group)
       selected = star
       showNight = false

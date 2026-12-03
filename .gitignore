@@ -7,3 +7,4 @@ node_modules/
 *.log
 .vite/
 *.tsbuildinfo
+/planet-engine/target/

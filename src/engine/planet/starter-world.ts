@@ -1,6 +1,7 @@
 import { mulberry32 } from '../core/prng.js'
 
 type Vector = readonly [number, number, number]
+export type NativeElevation = (seed: number, x: number, y: number, z: number) => number
 
 export interface Planet {
   id: string
@@ -13,6 +14,7 @@ export interface Planet {
 const AU_METRES = 149_597_870_700
 const FULL_CIRCLE = 2 * Math.PI
 export const STARTER_RECIPE = 'starter-v1'
+export const NATIVE_RECIPE = 'rust-v1'
 
 function stream(seed: number, path: string) {
   let hash = seed | 0
@@ -23,11 +25,11 @@ function stream(seed: number, path: string) {
 }
 
 /** One playable system recipe. Paths identify independent streams within a save. */
-export function generateStarterSystem(seed: number, systemIndex = 0) {
+export function generateStarterSystem(seed: number, systemIndex = 0, nativeElevation?: NativeElevation) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
     throw new RangeError('World seed must be an unsigned 32-bit integer.')
   }
-  const id = `${STARTER_RECIPE}/${seed}/system/${systemIndex}`
+  const id = `${nativeElevation ? NATIVE_RECIPE : STARTER_RECIPE}/${seed}/system/${systemIndex}`
   const system = stream(seed, id)
   const count = 4 + Math.floor(system() * 4)
   const planets = Array.from({ length: count }, (_, index): Planet => {
@@ -47,6 +49,10 @@ export function generateStarterSystem(seed: number, systemIndex = 0) {
   const planet = planets[1]
   const surface = stream(seed, `${planet.id}/surface`)
   const terrainPhase = surface() * FULL_CIRCLE
+  const terrainSeed = Math.floor(surface() * 0x1_0000_0000)
+  const elevationAt = nativeElevation
+    ? ([x, y, z]: Vector) => nativeElevation(terrainSeed, x, y, z)
+    : (direction: Vector) => terrainHeight(direction, terrainPhase)
   const site = stream(seed, `${planet.id}/site`)
   let direction: Vector = [1, 0, 0]
   let heightM = -Infinity
@@ -58,7 +64,7 @@ export function generateStarterSystem(seed: number, systemIndex = 0) {
       Math.sin(latitude),
       Math.cos(latitude) * Math.sin(longitude),
     ]
-    const height = terrainHeight(candidate, terrainPhase)
+    const height = elevationAt(candidate)
     if (height > 0 && (heightM <= 0 || height < heightM)) {
       direction = candidate
       heightM = height
@@ -68,7 +74,7 @@ export function generateStarterSystem(seed: number, systemIndex = 0) {
     }
   }
   return {
-    id, planets, home: planet, terrainPhase,
+    id, planets, home: planet, terrainPhase, elevationAt,
     site: {
       id: `${planet.id}/site/0`,
       planetId: planet.id,
