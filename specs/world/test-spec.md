@@ -359,6 +359,7 @@ These cases are planned. Bind tests to the full requirement IDs when implemented
 - Local sandbox baseline at 1440 × 900 in headless Chromium with SwiftShader passed the material and density audits. A 60-frame sample measured 268.3 ms p50 and 340.2 ms p95. The measurement records software rendering. Hardware qualification and the browser soak remain open under R048.6.
 - CITY-WORLD-R048.9.1: `tests/engine/worldgen.test.ts::refuses a river through a foundation even when its center and corners are dry` checks the interior of the footprint and its rotated form. The layout regression also refuses a bank-straddling connector from both an edit and a saved override.
 - CITY-WORLD-R031.1: planned `e2e/city-production-world.browser.ts::daylight_contrast` verifies readable day materials and fallback.
+- CITY-WORLD-R041.1: planned `e2e/city-production-world.browser.ts::production_world_slice` qualifies the composed regional views.
 - CITY-RENDER-R001: planned `e2e/city-production-world.browser.ts::production_world_slice` qualifies the composed regional views.
 - CITY-WORLD-R047: planned `e2e/city-production-world.browser.ts::shared_city_state` compares admitted snapshots across two viewers and refresh.
 
