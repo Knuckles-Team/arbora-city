@@ -55,3 +55,21 @@ jobs:
             echo "$tracked" >&2
             exit 1
           fi
+
+  # The one required status check of the main ruleset (the fleet merge standard):
+  # it fails when any job above failed or was cancelled; a skipped job is fine.
+  ci-required:
+    name: CI required
+    if: always()
+    needs: [npm, planet-engine, kit-artifacts-untracked]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail on any failed or cancelled job (skipped is fine)
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "needed job results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in failure|cancelled) echo "::error::a required job ended $r"; exit 1;; esac
+          done
