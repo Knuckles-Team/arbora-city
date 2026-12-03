@@ -37,6 +37,7 @@ import {
 } from './sim'
 import type { CityActions, CityRenderDiagnostics, CityRenderer, SelectionHit } from './types'
 import { initUI, type CityUi } from './ui'
+import { readContext, type ContextBuilding, type ContextCharacter, type ContextEvent } from './readContext'
 import { assetsLockSchema, catalogSchema } from '../../source/schemas'
 import type { DebugResult } from '../control/debugCommands'
 import type { ActionDescriptor } from '../control/descriptors'
@@ -83,6 +84,12 @@ export interface CitySnapshot {
   reducedMotion: boolean
   /** The scenario the demo source plays, or null (CITY-PACKAGE-R004.4). */
   scenario: { id: string; title: string } | null
+  /** At most 50 characters (CITY-PACKAGE-R011). */
+  characters: ContextCharacter[]
+  /** At most 200 buildings (CITY-PACKAGE-R011). */
+  buildings: ContextBuilding[]
+  /** The last 20 events of the bus (CITY-PACKAGE-R011). */
+  recentEvents: ContextEvent[]
 }
 
 /** One measurement of the renderer. */
@@ -260,6 +267,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     seed,
     reducedMotion,
     scenario: source.scenario ? { id: source.scenario.id, title: source.scenario.title } : null,
+    // spec: CITY-PACKAGE-R011
+    ...readContext(world.characters, world.buildings, bus.recent()),
   })
   const emitState = (): void => {
     emit('state', snapshot())
