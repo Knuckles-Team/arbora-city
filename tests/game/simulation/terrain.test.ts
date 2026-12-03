@@ -39,8 +39,7 @@ describe('CITY-WORLD-R118 — Terrain generation', () => {
     const data2 = createTileMapData();
     generateTerrain(data2.elevation);
 
-    for (let i = 0; i < data1.elevation.length; i++) {
-      expect(data1.elevation[i]).toBe(data2.elevation[i]);
-    }
+    // One comparison of the two buffers, not one expect per cell.
+    expect(Buffer.from(data1.elevation.buffer).equals(Buffer.from(data2.elevation.buffer))).toBe(true);
   });
 });
