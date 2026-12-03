@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "tool-calls",
+  "title": "Tool calls: ok, refused and error vans (CITY-MAPPING-R002.5)",
+  "duration_s": 60,
+  "steps": [
+    {
+      "at_s": 2,
+      "stream": "fleet.city.activity",
+      "entry": {
+        "subject": {
+          "role": "records-office"
+        },
+        "tool": "search",
+        "outcome": "ok",
+        "duration_ms": 800,
+        "sandboxed": false
+      }
+    },
+    {
+      "at_s": 4,
+      "stream": "fleet.city.activity",
+      "entry": {
+        "subject": {
+          "role": "treasury"
+        },
+        "tool": "secrets_write",
+        "outcome": "refused",
+        "duration_ms": 300,
+        "sandboxed": false
+      }
+    },
+    {
+      "at_s": 6,
+      "stream": "fleet.city.activity",
+      "entry": {
+        "subject": {
+          "role": "gym-market"
+        },
+        "tool": "plan_meal",
+        "outcome": "error",
+        "duration_ms": 5000,
+        "sandboxed": false
+      }
+    },
+    {
+      "at_s": 8,
+      "stream": "fleet.city.activity",
+      "entry": {
+        "subject": {
+          "role": "records-office"
+        },
+        "tool": "share",
+        "outcome": "ok",
+        "duration_ms": 20000,
+        "sandboxed": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "runs",
+  "title": "Runs: a bus line from start to finish (CITY-MAPPING-R002.4)",
+  "duration_s": 60,
+  "steps": [
+    {
+      "at_s": 1,
+      "stream": "runs.events",
+      "entry": {
+        "run": "run-1",
+        "phase": "start",
+        "subject": {
+          "role": "workshop"
+        }
+      }
+    },
+    {
+      "at_s": 10,
+      "stream": "runs.events",
+      "entry": {
+        "run": "run-1",
+        "phase": "step",
+        "node": "plan"
+      }
+    },
+    {
+      "at_s": 20,
+      "stream": "runs.events",
+      "entry": {
+        "run": "run-1",
+        "phase": "step",
+        "node": "fetch"
+      }
+    },
+    {
+      "at_s": 30,
+      "stream": "runs.events",
+      "entry": {
+        "run": "run-1",
+        "phase": "step",
+        "node": "write"
+      }
+    },
+    {
+      "at_s": 40,
+      "stream": "runs.events",
+      "entry": {
+        "run": "run-1",
+        "phase": "finish"
+      }
+    }
+  ]
+}

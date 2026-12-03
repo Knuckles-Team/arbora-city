@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "security",
+  "title": "Security: police and the armoured van (CITY-MAPPING-R002.11, R002.25)",
+  "duration_s": 60,
+  "steps": [
+    {
+      "at_s": 2,
+      "stream": "events.list",
+      "entry": {
+        "kind": "security_audit",
+        "subject": {
+          "role": "treasury"
+        },
+        "attrs": {
+          "verdict": "warn",
+          "action": "login",
+          "principal": "operator-1"
+        }
+      }
+    },
+    {
+      "at_s": 10,
+      "stream": "events.list",
+      "entry": {
+        "kind": "security_audit",
+        "subject": {
+          "role": "treasury"
+        },
+        "attrs": {
+          "verdict": "deny",
+          "action": "secret_write",
+          "principal": "agent-7"
+        }
+      }
+    },
+    {
+      "at_s": 20,
+      "stream": "events.list",
+      "entry": {
+        "kind": "security_audit",
+        "subject": {
+          "role": "records-office"
+        },
+        "attrs": {
+          "verdict": "warn",
+          "action": "secret_read",
+          "principal": "agent-3"
+        }
+      }
+    }
+  ]
+}

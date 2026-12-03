@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "id": "a2a",
+  "title": "A2A: departures and arrivals at the airport (CITY-MAPPING-R002.14)",
+  "duration_s": 60,
+  "steps": [
+    {
+      "at_s": 1,
+      "stream": "a2a.peer.list",
+      "entry": {
+        "id": "peer-1",
+        "name": "Partner agent"
+      }
+    },
+    {
+      "at_s": 1,
+      "stream": "a2a.peer.list",
+      "entry": {
+        "id": "peer-2",
+        "name": "Research agent"
+      }
+    },
+    {
+      "at_s": 5,
+      "stream": "events.list",
+      "entry": {
+        "kind": "a2a_handoff",
+        "subject": {
+          "role": "port"
+        },
+        "state": "sent",
+        "attrs": {
+          "direction": "out",
+          "peer": "peer-1"
+        }
+      }
+    },
+    {
+      "at_s": 10,
+      "stream": "events.list",
+      "entry": {
+        "kind": "a2a_handoff",
+        "subject": {
+          "role": "port"
+        },
+        "state": "received",
+        "attrs": {
+          "direction": "in",
+          "peer": "peer-2"
+        }
+      }
+    },
+    {
+      "at_s": 20,
+      "stream": "events.list",
+      "entry": {
+        "kind": "a2a_handoff",
+        "subject": {
+          "role": "port"
+        },
+        "state": "failed",
+        "attrs": {
+          "direction": "out",
+          "peer": "peer-1"
+        }
+      }
+    },
+    {
+      "at_s": 30,
+      "stream": "events.list",
+      "entry": {
+        "kind": "a2a_handoff",
+        "subject": {
+          "role": "port"
+        },
+        "state": "rejected",
+        "attrs": {
+          "direction": "in",
+          "peer": "peer-2"
+        }
+      }
+    }
+  ]
+}

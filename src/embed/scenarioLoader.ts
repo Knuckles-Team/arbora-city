@@ -10,23 +10,7 @@ import { parseScenario, type Scenario } from '../source/scenario'
 import { EmbedQueryError } from './errors'
 
 // spec: CITY-PACKAGE-R004.3
-/** The 14 bundled scenario ids of CITY-SOURCE-R011.3. */
-export const BUNDLED_SCENARIO_IDS = [
-  'quiet-day',
-  'tool-calls',
-  'runs',
-  'admission',
-  'outage',
-  'deploy',
-  'security',
-  'evolution',
-  'a2a',
-  'sandbox-run',
-  'machines',
-  'work-and-ingest',
-  'decisions-and-queries',
-  'visitors',
-] as const
+export { BUNDLED_SCENARIO_IDS } from './bundledScenarios'
 
 /** The same-origin URL of a scenario reference: a bundled id or a path under `scenarios/`. */
 export function scenarioUrl(ref: string, base: string): string {

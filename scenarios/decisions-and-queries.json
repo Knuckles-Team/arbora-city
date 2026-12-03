@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "decisions-and-queries",
+  "title": "Decisions and queries: bell and library (CITY-MAPPING-R002.22, R002.23)",
+  "duration_s": 60,
+  "steps": [
+    {
+      "at_s": 2,
+      "stream": "events.list",
+      "entry": {
+        "kind": "query",
+        "subject": {
+          "role": "library"
+        },
+        "state": "ok",
+        "attrs": {
+          "language": "nl",
+          "duration_ms": 4000
+        }
+      }
+    },
+    {
+      "at_s": 10,
+      "stream": "events.list",
+      "entry": {
+        "kind": "decision",
+        "subject": {
+          "role": "police-court"
+        },
+        "state": "decided",
+        "attrs": {
+          "verdict": "approve"
+        }
+      }
+    },
+    {
+      "at_s": 20,
+      "stream": "events.list",
+      "entry": {
+        "kind": "decision",
+        "subject": {
+          "role": "police-court"
+        },
+        "state": "abstained",
+        "attrs": {}
+      }
+    }
+  ]
+}

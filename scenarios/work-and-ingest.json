@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "work-and-ingest",
+  "title": "Work and ingest: sites and cargo trains (CITY-MAPPING-R002.21, R002.3)",
+  "duration_s": 60,
+  "steps": [
+    {
+      "at_s": 1,
+      "stream": "work.items.list",
+      "entry": {
+        "id": "w-1",
+        "title": "Fix the gate",
+        "state": "open"
+      }
+    },
+    {
+      "at_s": 5,
+      "stream": "ingest.jobs.list",
+      "entry": {
+        "id": "j-1",
+        "subject": {
+          "role": "records-office"
+        },
+        "state": "running",
+        "batches": 4
+      }
+    },
+    {
+      "at_s": 10,
+      "stream": "work.items.list",
+      "entry": {
+        "id": "w-1",
+        "title": "Fix the gate",
+        "state": "claimed"
+      }
+    },
+    {
+      "at_s": 30,
+      "stream": "ingest.jobs.list",
+      "entry": {
+        "id": "j-1",
+        "subject": {
+          "role": "records-office"
+        },
+        "state": "finished",
+        "batches": 4
+      }
+    },
+    {
+      "at_s": 40,
+      "stream": "work.items.list",
+      "entry": {
+        "id": "w-1",
+        "title": "Fix the gate",
+        "state": "done"
+      }
+    }
+  ]
+}

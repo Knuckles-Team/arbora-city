@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "id": "deploy",
+  "title": "Deploy: drawbridge, booths, festival (CITY-MAPPING-R002.8, R002.9, R002.27)",
+  "duration_s": 120,
+  "steps": [
+    {
+      "at_s": 1,
+      "stream": "events.list",
+      "entry": {
+        "kind": "release_gate",
+        "subject": {
+          "role": "construction-yard"
+        },
+        "state": "pending",
+        "attrs": {
+          "components": [
+            "engine"
+          ]
+        }
+      }
+    },
+    {
+      "at_s": 5,
+      "stream": "events.list",
+      "entry": {
+        "kind": "ci_gate",
+        "subject": {
+          "role": "workshop"
+        },
+        "state": "running",
+        "attrs": {
+          "gate": "lint"
+        }
+      }
+    },
+    {
+      "at_s": 6,
+      "stream": "events.list",
+      "entry": {
+        "kind": "ci_gate",
+        "subject": {
+          "role": "workshop"
+        },
+        "state": "running",
+        "attrs": {
+          "gate": "unit"
+        }
+      }
+    },
+    {
+      "at_s": 7,
+      "stream": "events.list",
+      "entry": {
+        "kind": "ci_gate",
+        "subject": {
+          "role": "workshop"
+        },
+        "state": "running",
+        "attrs": {
+          "gate": "browser"
+        }
+      }
+    },
+    {
+      "at_s": 10,
+      "stream": "events.list",
+      "entry": {
+        "kind": "release_gate",
+        "subject": {
+          "role": "construction-yard"
+        },
+        "state": "running",
+        "attrs": {
+          "components": [
+            "engine"
+          ]
+        }
+      }
+    },
+    {
+      "at_s": 15,
+      "stream": "events.list",
+      "entry": {
+        "kind": "ci_gate",
+        "subject": {
+          "role": "workshop"
+        },
+        "state": "success",
+        "attrs": {
+          "gate": "lint"
+        }
+      }
+    },
+    {
+      "at_s": 20,
+      "stream": "events.list",
+      "entry": {
+        "kind": "ci_gate",
+        "subject": {
+          "role": "workshop"
+        },
+        "state": "failure",
+        "attrs": {
+          "gate": "unit"
+        }
+      }
+    },
+    {
+      "at_s": 25,
+      "stream": "events.list",
+      "entry": {
+        "kind": "ci_gate",
+        "subject": {
+          "role": "workshop"
+        },
+        "state": "success",
+        "attrs": {
+          "gate": "browser"
+        }
+      }
+    },
+    {
+      "at_s": 30,
+      "stream": "events.list",
+      "entry": {
+        "kind": "release_gate",
+        "subject": {
+          "role": "construction-yard"
+        },
+        "state": "failed",
+        "attrs": {
+          "components": [
+            "engine"
+          ]
+        }
+      }
+    },
+    {
+      "at_s": 35,
+      "stream": "events.list",
+      "entry": {
+        "kind": "remediation",
+        "subject": {
+          "role": "construction-yard"
+        },
+        "state": "rejected",
+        "attrs": {
+          "playbook": "rollback"
+        }
+      }
+    },
+    {
+      "at_s": 40,
+      "stream": "events.list",
+      "entry": {
+        "kind": "remediation",
+        "subject": {
+          "role": "construction-yard"
+        },
+        "state": "failed",
+        "attrs": {
+          "playbook": "retry"
+        }
+      }
+    },
+    {
+      "at_s": 50,
+      "stream": "events.list",
+      "entry": {
+        "kind": "release_gate",
+        "subject": {
+          "role": "construction-yard"
+        },
+        "state": "waived",
+        "attrs": {
+          "components": [
+            "engine"
+          ]
+        }
+      }
+    },
+    {
+      "at_s": 60,
+      "stream": "events.list",
+      "entry": {
+        "kind": "release_gate",
+        "subject": {
+          "role": "construction-yard"
+        },
+        "state": "passed",
+        "attrs": {
+          "components": [
+            "engine",
+            "source"
+          ]
+        }
+      }
+    }
+  ]
+}

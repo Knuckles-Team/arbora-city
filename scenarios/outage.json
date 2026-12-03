@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "id": "outage",
+  "title": "Outage: alerts burn, remediation heals (CITY-MAPPING-R002.2, R002.10, R002.12)",
+  "duration_s": 120,
+  "steps": [
+    {
+      "at_s": 0.5,
+      "stream": "fleet.status",
+      "entry": {
+        "subject": {
+          "role": "records-office"
+        },
+        "breaker": "open",
+        "restarts": 0
+      }
+    },
+    {
+      "at_s": 1,
+      "stream": "events.list",
+      "entry": {
+        "kind": "alert",
+        "subject": {
+          "role": "records-office"
+        },
+        "state": "firing",
+        "attrs": {
+          "severity": "info",
+          "rule": "latency-high"
+        }
+      }
+    },
+    {
+      "at_s": 2,
+      "stream": "events.list",
+      "entry": {
+        "kind": "alert",
+        "subject": {
+          "role": "records-office"
+        },
+        "state": "firing",
+        "attrs": {
+          "severity": "warning",
+          "rule": "error-rate"
+        }
+      }
+    },
+    {
+      "at_s": 3,
+      "stream": "events.list",
+      "entry": {
+        "kind": "alert",
+        "subject": {
+          "role": "records-office"
+        },
+        "state": "firing",
+        "attrs": {
+          "severity": "critical",
+          "rule": "service-down"
+        }
+      }
+    },
+    {
+      "at_s": 40,
+      "stream": "events.list",
+      "entry": {
+        "kind": "remediation",
+        "subject": {
+          "role": "records-office"
+        },
+        "state": "proposed",
+        "attrs": {
+          "playbook": "restart"
+        }
+      }
+    },
+    {
+      "at_s": 50,
+      "stream": "events.list",
+      "entry": {
+        "kind": "remediation",
+        "subject": {
+          "role": "records-office"
+        },
+        "state": "approved",
+        "attrs": {
+          "playbook": "restart"
+        }
+      }
+    },
+    {
+      "at_s": 60,
+      "stream": "events.list",
+      "entry": {
+        "kind": "remediation",
+        "subject": {
+          "role": "records-office"
+        },
+        "state": "applied",
+        "attrs": {
+          "playbook": "restart"
+        }
+      }
+    },
+    {
+      "at_s": 70,
+      "stream": "fleet.status",
+      "entry": {
+        "subject": {
+          "role": "records-office"
+        },
+        "breaker": "closed",
+        "restarts": 1
+      }
+    },
+    {
+      "at_s": 100,
+      "stream": "events.list",
+      "entry": {
+        "kind": "alert",
+        "subject": {
+          "role": "records-office"
+        },
+        "state": "resolved",
+        "attrs": {
+          "rule": "service-down"
+        }
+      }
+    }
+  ]
+}

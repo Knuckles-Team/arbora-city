@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "admission",
+  "title": "Admission: toll plaza and queue (CITY-MAPPING-R002.6, R002.7)",
+  "duration_s": 60,
+  "steps": [
+    {
+      "at_s": 1,
+      "stream": "events.list",
+      "entry": {
+        "kind": "admission",
+        "subject": {
+          "role": "passport-office"
+        },
+        "state": "admitted",
+        "attrs": {
+          "principal": "operator-1"
+        }
+      }
+    },
+    {
+      "at_s": 5,
+      "stream": "events.list",
+      "entry": {
+        "kind": "admission",
+        "subject": {
+          "role": "passport-office"
+        },
+        "state": "refused",
+        "refusal": "UNAUTHENTICATED",
+        "attrs": {
+          "principal": "anonymous"
+        }
+      }
+    },
+    {
+      "at_s": 10,
+      "stream": "events.list",
+      "entry": {
+        "kind": "admission",
+        "subject": {
+          "role": "passport-office"
+        },
+        "state": "rate_limited",
+        "attrs": {
+          "queue_depth": 5
+        }
+      }
+    },
+    {
+      "at_s": 20,
+      "stream": "events.list",
+      "entry": {
+        "kind": "admission",
+        "subject": {
+          "role": "passport-office"
+        },
+        "state": "rate_limited",
+        "attrs": {
+          "queue_depth": 40
+        }
+      }
+    },
+    {
+      "at_s": 40,
+      "stream": "events.list",
+      "entry": {
+        "kind": "admission",
+        "subject": {
+          "role": "passport-office"
+        },
+        "state": "admitted",
+        "attrs": {
+          "queue_depth": 0
+        }
+      }
+    }
+  ]
+}
