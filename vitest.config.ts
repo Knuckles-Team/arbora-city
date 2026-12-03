@@ -4,6 +4,7 @@ const common = { globals: true, maxWorkers: 1, exclude: ['**/node_modules/**', '
 
 export default defineConfig({
   test: {
+    globalSetup: ['./tests/support/buildRun.ts'],
     projects: [
       {
         test: {
