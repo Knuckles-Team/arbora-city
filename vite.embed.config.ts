@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 
@@ -8,7 +8,10 @@ function embedPage(): Plugin {
     name: 'arbora-city-embed-page',
     writeBundle() {
       mkdirSync(resolve('dist/embed'), { recursive: true })
-      copyFileSync(resolve('src/embed/index.html'), resolve('dist/embed/index.html'))
+      const page = readFileSync(resolve('src/embed/index.html'), 'utf8')
+        .replace('./main.ts', './arbora-city.js')
+        .replace('</head>', '  <link rel="stylesheet" href="./arbora-city.css">\n</head>')
+      writeFileSync(resolve('dist/embed/index.html'), page)
     },
   }
 }

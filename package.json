@@ -44,6 +44,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "playtest:headless": "node scripts/playtest-headless.mjs",
     "build": "rm -rf dist && tsc -p tsconfig.build.json --emitDeclarationOnly && vite build -c vite.lib.config.ts && vite build -c vite.embed.config.ts"
   },
   "peerDependencies": {

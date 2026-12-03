@@ -2,7 +2,7 @@
 
 Start at a seeded galaxy, pan to a star, inspect its system, focus a planet, and zoom down to a settlement on the spherical surface. Return to galaxy view with the same selections and geographic context. The player can interrupt a focus move, reverse zoom, or pan at any point. Surveying the world leaves the avatar where it is.
 
-The current [world preview](../../src/embed/universe-preview.ts) uses one renderer and camera, with buttons that rebuild separate system, planet and ground scenes. It proves starter body identity and a local metre frame. Use it as the delivery entry point for the stages below. The [planet plan](../planet/plan.md#one-camera-from-globe-to-city) owns spherical detail and local placement. The [settlement plan](../world/plan.md#first-settlement-on-the-globe) owns terrain-aware streets, parcels, construction and persistence.
+The current [world preview](../../src/embed/universe-preview.ts) continuously zooms from one seeded system to spherical terrain and a metre-scale survey site. Its camera-relative renderer and adaptive terrain preserve body identity over the range. Selectable systems and settlements extend that route. Use it as the delivery entry point for the stages below. The [planet plan](../planet/plan.md#one-camera-from-globe-to-city) owns spherical detail and local placement. The [settlement plan](../world/plan.md#first-settlement-on-the-globe) owns terrain-aware streets, parcels, construction and persistence.
 
 ## Build order
 
