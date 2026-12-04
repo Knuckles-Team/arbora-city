@@ -2,7 +2,7 @@
  * @file render.browser.ts
  * @description CITY-RENDER-R009.6: heavy rain with 30 spark bursts on each tier. The live count stays under the
  * tier cap, particles draw in at most one batch per type, and each frame's particle pass time is recorded in
- * `build/bench/particles.json`. Chromium, software GL, the node renderer on WebGL2.
+ * `build/bench/particles.json`, and the laptop (`mid`) p95 must be at most 0.8 ms. Chromium, software GL, the node renderer on WebGL2.
  */
 // spec: CITY-RENDER-R009.6
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+/** The particle pass at the 95th percentile on `laptop`, whose tier is `mid` (CITY-RENDER-R009.6). */
+const PASS_BUDGET_MS = 0.8
 const CAPS = { low: 2000, mid: 8000, high: 20000 } as const
 
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } })
@@ -34,5 +36,7 @@ test('particle_cap_and_batches', async ({ page }) => {
     results[tier] = { peakLive: run.peakLive, cap: CAPS[tier], drawCalls: run.drawCalls, types: run.typeCount, passMsP95: sorted[Math.floor(sorted.length * 0.95)], passMsMax: sorted[sorted.length - 1] }
   }
   mkdirSync(join(ROOT, 'build/bench'), { recursive: true })
-  writeFileSync(join(ROOT, 'build/bench/particles.json'), `${JSON.stringify(results, null, 2)}\n`)
+  writeFileSync(join(ROOT, 'build/bench/particles.json'), `${JSON.stringify({ passBudgetMsP95: PASS_BUDGET_MS, ...results }, null, 2)}\n`)
+  const laptop = (results.mid as { passMsP95: number }).passMsP95
+  expect(laptop, `particle pass p95 on laptop is ${(laptop - PASS_BUDGET_MS).toFixed(2)} ms over the ${PASS_BUDGET_MS} ms budget`).toBeLessThanOrEqual(PASS_BUDGET_MS)
 })
