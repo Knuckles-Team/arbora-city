@@ -6,6 +6,7 @@
  */
 import type { EngineRefusal } from '../arch/engines'
 import type { SourceEvent } from '../core/effects'
+import type { EngineNumbers } from '../core/types'
 import type { ScheduleEvent } from '../core/citizenSchedule'
 import type { NavTile, NavTileFailure, NavVec3 } from '../nav/types'
 import type { ClockEvent } from './clock'
@@ -29,6 +30,6 @@ export type { EngineRefusal }
 /** What the worker sends back. */
 export type SimMessage =
   | { type: 'ready'; refusals: EngineRefusal[] }
-  | { type: 'snapshot'; tick: number; buffer: ArrayBuffer }
+  | { type: 'snapshot'; tick: number; buffer: ArrayBuffer; engine: EngineNumbers }
   | { type: 'digest'; tick: number; digest: string }
   | { type: 'error'; code: string; message: string }

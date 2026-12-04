@@ -20,6 +20,10 @@ export function perfLines(sample: PerfSample): string[] {
     `JS heap: ${fixed(sample.jsHeapMiB)} MiB`,
     `Chunks: ${sample.chunks}`,
     `Tier: ${sample.tier}`,
+    `Physics tick: ${fixed(sample.physicsTickMs, 2)} ms`,
+    `Crowd tick: ${fixed(sample.crowdTickMs, 2)} ms, ${sample.crowdAgents} agents`,
+    `Wasm memory: ${fixed(sample.wasmMemoryMiB)} MiB`,
+    `Engines: ${sample.engineRefusals.length ? sample.engineRefusals.map((r) => `${r.id} ${r.reason}`).join(', ') : 'ok'}`,
   ]
 }
 

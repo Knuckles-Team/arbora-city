@@ -22,16 +22,24 @@ const refusalOf = (error: unknown, id: UpstreamId): EngineRefusal => {
   return { id, reason: 'instantiate' }
 }
 
+let loadedMemoryMiB = 0
+/** The memory of the engines the last `startEngines` loaded, in MiB (CITY-PERF-R014.4). */
+export const loadedEnginesMemoryMiB = (): number => loadedMemoryMiB
+
 // spec: CITY-ARCH-R020.6
 /** Load `jolt` and `recast` in parallel; bind `jolt` for the physics adapter; return the refusals, empty when both started. */
 export const startEngines = async (): Promise<EngineRefusal[]> => {
   const ids: UpstreamId[] = ['jolt', 'recast']
   const settled = await Promise.allSettled(ids.map((id) => loadUpstream(id)))
   const refusals: EngineRefusal[] = []
+  loadedMemoryMiB = 0
   settled.forEach((result, i) => {
     const id = ids[i] as UpstreamId
     if (result.status === 'rejected') refusals.push(refusalOf(result.reason, id))
-    else if (id === 'jolt') bindJolt(result.value as UpstreamInstance)
+    else {
+      loadedMemoryMiB += (result.value as UpstreamInstance).memoryBytes / (1024 * 1024)
+      if (id === 'jolt') bindJolt(result.value as UpstreamInstance)
+    }
   })
   return refusals
 }

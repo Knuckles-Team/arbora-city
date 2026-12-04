@@ -46,6 +46,18 @@ export interface CityRenderDiagnostics {
   slowFrames: number
 }
 
+/** The engine numbers the simulation worker posts with each snapshot (CITY-PERF-R014.4); timings are measured outside the simulated state. */
+export interface EngineNumbers {
+  /** The physics substeps of the last tick, in ms. */
+  physicsTickMs: number
+  /** The crowd update of the last tick, in ms. */
+  crowdTickMs: number
+  /** The agents the crowd holds. */
+  crowdAgents: number
+  /** The memory of the loaded wasm engines, in MiB. */
+  wasmMemoryMiB: number
+}
+
 /** One measurement of the renderer and the frame loop (CITY-PERF-R007); the HUD and `CityHandle.getPerf()` show the same value. */
 export interface PerfSample extends CityRenderDiagnostics {
   view: '3d' | '2d'
@@ -59,6 +71,11 @@ export interface PerfSample extends CityRenderDiagnostics {
   jsHeapMiB: number
   /** The chunks of the city the renderer holds (CITY-WORLD-R041 grid). */
   chunks: number
+  /** The engine numbers of the last snapshot (CITY-PERF-R014.4); zero before the first. */
+  physicsTickMs: number
+  crowdTickMs: number
+  crowdAgents: number
+  wasmMemoryMiB: number
   /** Each upstream engine the simulation worker could not start, with the code its modes refuse with (CITY-ARCH-R020.5). */
   engineRefusals: Array<{ id: string; reason: string; refuses: string[] }>
 }

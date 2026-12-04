@@ -122,6 +122,8 @@ export interface StepHost {
   input?: (input: SimInput) => void
   /** Delivered once after the substeps, after the contacts. */
   deliver?: () => void
+  /** Runs `run` for the host, which may time it; the simulation never reads the result (CITY-PERF-R014.4). */
+  around?: (kind: 'physics', run: () => void) => void
 }
 
 const IDENTITY: Quat = [0, 0, 0, 1]
@@ -237,7 +239,11 @@ export const step = (state: SimState, inputs: readonly StepInput[], tickMs: numb
     for (let sub = 0; sub < PHYSICS_SUBSTEPS; sub++) {
       const tSec = (state.tick * PHYSICS_SUBSTEPS + sub) * PHYSICS_DT
       for (const actor of actors) poses.set(actor.id, actor.step(held.get(actor.id), PHYSICS_DT, tSec))
-      for (const world of host.worlds) stepPhysics(world, PHYSICS_DT)
+      const stepWorlds = (): void => {
+        for (const world of host.worlds) stepPhysics(world, PHYSICS_DT)
+      }
+      if (host.around) host.around('physics', stepWorlds)
+      else stepWorlds()
     }
     for (const world of host.worlds) deliverContacts(world)
     host.deliver?.()

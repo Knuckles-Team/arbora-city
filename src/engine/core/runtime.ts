@@ -35,7 +35,7 @@ import {
   world,
   type RecordedAction,
 } from './sim'
-import type { CityActions, CityRenderDiagnostics, CityRenderer, DebugSample, DebugSelection, PerfSample, SelectionHit } from './types'
+import type { CityActions, CityRenderDiagnostics, CityRenderer, DebugSample, DebugSelection, EngineNumbers, PerfSample, SelectionHit } from './types'
 import { initUI, type CityUi } from './ui'
 import { createNpcDialogueManager } from './npcDialogue'
 import { answerQuery, type CityQuery, type QueryManager } from './queries'
@@ -322,11 +322,16 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   let simPaused = false
   const simDigests: DigestRecord[] = []
   let engineRefusals: EngineRefusal[] = []
+  // spec: CITY-PERF-R014.4 -- the engine numbers of the last snapshot the worker posted
+  let engineNumbers: EngineNumbers = { physicsTickMs: 0, crowdTickMs: 0, crowdAgents: 0, wasmMemoryMiB: 0 }
   const onSimMessage = (message: SimMessage): void => {
     if (message.type === 'digest') {
       simDigests.push({ tick: message.tick, digest: message.digest })
       if (!record && simDigests.length > 60) simDigests.shift()
-    } else if (message.type === 'snapshot') sim?.returnBuffer(message.buffer)
+    } else if (message.type === 'snapshot') {
+      engineNumbers = message.engine
+      sim?.returnBuffer(message.buffer)
+    }
     else if (message.type === 'ready') engineRefusals = message.refusals
   }
   const simSend = (event: ClockEvent): void => sim?.send({ type: 'clock', event })
@@ -706,6 +711,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         refuses: [...new Set((['ZoomIn', 'EnterVehicle', 'planTrip'] as const).map((a) => modeRefusal(a, [r])).filter((c) => c !== undefined))],
       })),
       buildings: Object.values(world.buildings),
+      engine: engineNumbers,
     })
   }
   function debugSample(): DebugSample {

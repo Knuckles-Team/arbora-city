@@ -18,7 +18,7 @@ import { createPedestrians, sendScheduleEvent, stepPedestrians, type Pedestrians
 import { createNavWorld, type NavWorld } from '../nav/recast/navWorld'
 import { NAV_LIMITS_LAPTOP } from '../nav/types'
 import { onNavmeshChanged } from '../npc/replan'
-import { startEngines } from '../arch/engines'
+import { loadedEnginesMemoryMiB, startEngines } from '../arch/engines'
 import { configureWasm } from '../arch/wasm'
 import { createPhysicsWorld } from '../physics/jolt/world'
 import { PHYSICS_SETTINGS, type PhysicsWorld } from '../physics/types'
@@ -83,6 +83,9 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
   const free: ArrayBuffer[] = []
   let issued = 0
   let disposed = false
+  // spec: CITY-PERF-R014.4 -- measured around the engine steps, never read by the simulation
+  const engine = { physicsTickMs: 0, crowdTickMs: 0, crowdAgents: 0, wasmMemoryMiB: 0 }
+  let physicsAcc = 0
 
   const stamp = (kind: 'input' | 'events' | 'clock', payload: Record<string, unknown>): void => {
     if (!state) return
@@ -112,7 +115,8 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
       flags: 0,
     }))
     writeSnapshot({ tick: next.tick, simTimeMs: next.tick * TICK_MS, focus: { x: 0, y: 0, z: 0 }, entities, entitiesCulled: 0 }, readSnapshot(buffer))
-    post({ type: 'snapshot', tick: next.tick, buffer }, [buffer])
+    engine.crowdAgents = pedestrians?.agents.count ?? 0
+    post({ type: 'snapshot', tick: next.tick, buffer, engine: { ...engine } }, [buffer])
   }
 
   const runTick = (): void => {
@@ -123,7 +127,9 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
     }
     for (const event of pendingEvents.splice(0)) applyEvent(event)
     const inputs = pending.splice(0)
+    physicsAcc = 0
     state = stepFn(state, inputs, TICK_MS, host)
+    engine.physicsTickMs = physicsAcc
     ticksRun++
     if (state.tick % DIGEST_EVERY === 0) post({ type: 'digest', tick: state.tick, digest: simStateDigest(state) })
     postSnapshot(state)
@@ -151,8 +157,21 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
           }
           const crowd = pedestrians
           const base: StepHost = { actors: [] as PhysicsActor[], worlds: physics ? [physics] : [] }
-          if (crowd) base.citizens = (next) => void stepPedestrians(crowd, (next.tick * TICK_MS) / 1000, CROWD_DT)
+          if (crowd) {
+            base.citizens = (next) => {
+              const started = performance.now()
+              void stepPedestrians(crowd, (next.tick * TICK_MS) / 1000, CROWD_DT)
+              engine.crowdTickMs = performance.now() - started
+            }
+          }
           host = deps.makeHost?.({ physics, nav: navWorld, pedestrians }) ?? base
+          // the substeps of one tick add up into the tick's physics time
+          host.around = (_kind, run) => {
+            const started = performance.now()
+            run()
+            physicsAcc += performance.now() - started
+          }
+          engine.wasmMemoryMiB = loadedEnginesMemoryMiB()
           post({ type: 'ready', refusals })
           return
         }

@@ -9,7 +9,7 @@
 // spec: CITY-PERF-R011.6, CITY-PERF-R007
 import type { SourceEvent } from './effects'
 import { GROWTH_RULES } from './growth'
-import type { CityRenderDiagnostics, DebugEvent, PerfSample } from './types'
+import type { CityRenderDiagnostics, DebugEvent, EngineNumbers, PerfSample } from './types'
 
 /** A fixed ring of numbers. */
 export class NumberRing {
@@ -105,6 +105,8 @@ export interface PerfInput {
   readonly view: '3d' | '2d'
   readonly engineRefusals: PerfSample['engineRefusals']
   readonly buildings: readonly { x: number; z: number }[]
+  /** The numbers of the last snapshot the simulation worker posted (CITY-PERF-R014.4). */
+  readonly engine?: EngineNumbers
 }
 
 /** The one sample both the HUD and `getPerf()` show: fps as p50 and p1 over 120 frames, the last frame time, and the counters. */
@@ -120,6 +122,10 @@ export function samplePerf(input: PerfInput): PerfSample {
     frameMs: frames.length ? frames[frames.length - 1] : 0,
     jsHeapMiB: jsHeapMiB(),
     chunks: loadedChunks(input.buildings),
+    physicsTickMs: input.engine?.physicsTickMs ?? 0,
+    crowdTickMs: input.engine?.crowdTickMs ?? 0,
+    crowdAgents: input.engine?.crowdAgents ?? 0,
+    wasmMemoryMiB: input.engine?.wasmMemoryMiB ?? 0,
     engineRefusals: input.engineRefusals,
   }
 }

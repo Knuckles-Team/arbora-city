@@ -3,14 +3,23 @@
  * @description CITY-PERF-R007: the performance HUD and `CityHandle.getPerf()` report the same sample.
  */
 // spec: CITY-PERF-R007
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setPinFetcher } from '../../../src/engine/core/assets'
 import { loadedChunks, samplePerf } from '../../../src/engine/core/perf'
 import { perfLines } from '../../../src/engine/core/perfHud'
 import { mountCity } from '../../../src/engine/index'
+import { createSimHost } from '../../../src/engine/runtime/sim.worker'
+import type { SimMessage } from '../../../src/engine/runtime/messages'
 import { createDemoSource } from '../../../src/source/demo/index'
+import { startJolt } from '../../support/jolt'
+import { startRecast } from '../../support/recast'
 
 const diagnostics = { tier: 'high', drawCalls: 41, triangles: 120_000, geometries: 33, textures: 12, programs: 9, avgFps: 60, floorFps: 50, slowFrames: 2 }
+
+beforeAll(async () => {
+  await startRecast()
+  await startJolt()
+}, 60_000)
 
 describe('the performance HUD', () => {
   let container: HTMLElement
@@ -89,5 +98,32 @@ describe('the performance HUD', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'F3' }))
     await vi.waitFor(() => expect(section.hidden).toBe(true))
     handle.dispose()
+  })
+
+  // spec: CITY-PERF-R014.4
+  it('engine_numbers_reach_the_sample', async () => {
+    // a clock that advances 2 ms per read: the three physics substeps of a tick take 6 ms and the crowd update 2 ms
+    let clockMs = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => (clockMs += 2))
+    const posted: SimMessage[] = []
+    const host = createSimHost((m) => posted.push(m), { loadEngines: async () => [] })
+    await host.handle({ type: 'init', seed: 42, mode: 'demo', startTimeS: 8 * 3600, speed: 1 })
+    host.wake(0)
+    host.wake(50)
+    vi.restoreAllMocks()
+    const snapshot = posted.filter((m): m is Extract<SimMessage, { type: 'snapshot' }> => m.type === 'snapshot').at(-1)!
+    expect(snapshot.engine).toMatchObject({ physicsTickMs: 6, crowdTickMs: 2, crowdAgents: 0 })
+    expect(snapshot.engine.wasmMemoryMiB).toBe(0)
+    // the five fields reach the sample, and the HUD shows them
+    const sample = samplePerf({ diagnostics, frameMs: [10], view: '3d', engineRefusals: [], buildings: [], engine: { ...snapshot.engine, wasmMemoryMiB: 192.5 } })
+    expect(sample).toMatchObject({ physicsTickMs: 6, crowdTickMs: 2, crowdAgents: 0, wasmMemoryMiB: 192.5, engineRefusals: [] })
+    const text = perfLines(sample).join('\n')
+    expect(text).toContain('Physics tick: 6.00 ms')
+    expect(text).toContain('Crowd tick: 2.00 ms, 0 agents')
+    expect(text).toContain('Wasm memory: 192.5 MiB')
+    expect(text).toContain('Engines: ok')
+    // a refused engine shows its code
+    const refused = samplePerf({ diagnostics, frameMs: [10], view: '3d', engineRefusals: [{ id: 'jolt', reason: 'memory', refuses: ['EnterVehicle'] }], buildings: [] })
+    expect(perfLines(refused).join('\n')).toContain('Engines: jolt memory')
   })
 })
