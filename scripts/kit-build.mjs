@@ -19,6 +19,7 @@ import { ROOT, cacheDir, fetchPinned, sha256Of } from './kit-tools.mjs'
 import { KitBuildMachine } from '../kit/buildMachine.mjs'
 import { canonicalize } from '../kit/canonical.mjs'
 import { compressGlb } from '../kit/compress.mjs'
+import { repairSource } from '../kit/repair.mjs'
 import { buildLods, lod0Info } from '../kit/lod.mjs'
 import { encodeMaterials, readMaps, toktxBinary } from '../kit/materials.mjs'
 import { buildMeshlets } from '../kit/meshlets.mjs'
@@ -42,10 +43,11 @@ export async function blenderBinary(override) {
 }
 
 /**
- * Fetch the pinned sources (CITY-KIT-R018) and copy each one that names a kit path into the kit, byte for byte.
+ * Fetch the pinned sources (CITY-KIT-R018) and place each one that names a kit path in the kit. A GLB goes through
+ * `repairSource` (skin weights and skinned node placement) so it passes the validator; any other file is copied.
  * Returns the ids that were placed.
  */
-export function placeSources(out, sourcesJson = join(ROOT, 'kit', 'sources.json')) {
+export async function placeSources(out, sourcesJson = join(ROOT, 'kit', 'sources.json')) {
   const sources = JSON.parse(readFileSync(sourcesJson, 'utf8')).sources.filter((s) => s.kit)
   if (sources.length === 0) return []
   const dest = join(ROOT, 'build', 'sources')
@@ -53,7 +55,8 @@ export function placeSources(out, sourcesJson = join(ROOT, 'kit', 'sources.json'
   if (r.status !== 0) throw new Error(`${(r.stderr.match(/SOURCE_[A-Z_]+/) ?? ['KIT_SOURCES_FAILED'])[0]}: ${r.stderr.slice(-500)}`)
   for (const s of sources) {
     mkdirSync(dirname(join(out, s.kit)), { recursive: true })
-    copyFileSync(join(dest, s.file), join(out, s.kit))
+    if (s.kit.endsWith('.glb')) writeFileSync(join(out, s.kit), await repairSource(readFileSync(join(dest, s.file))))
+    else copyFileSync(join(dest, s.file), join(out, s.kit))
   }
   return sources.map((s) => s.id)
 }
@@ -128,7 +131,7 @@ export async function runKitBuild({ out, families = 'all', blender, style = JSON
       writeFileSync(path, await compressGlb(readFileSync(path), { keepVertexOrder: report.families[f.id].meshlets !== null, maps }))
       report.families[f.id].steps.push('compress')
     }
-    report.sources = placeSources(out)
+    report.sources = await placeSources(out)
     report.steps.push('catalog')
     save()
     const cat = spawnSync('python3', ['-I', join(ROOT, 'kit', 'catalog.py'), out], { encoding: 'utf8' })
