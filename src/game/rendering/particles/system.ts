@@ -158,47 +158,73 @@ export function createParticleSystem(tier: ParticleTier, seed = 1): ParticleSyst
         store.vel[i * 3 + 2] = (dz / len) * speed;
         store.age[i] = 0;
         store.size[i] = def.startSize;
-        store.color.set([def.startColor.r, def.startColor.g, def.startColor.b, def.startColor.a], i * 4);
+        store.color[i * 4] = def.startColor.r;
+        store.color[i * 4 + 1] = def.startColor.g;
+        store.color[i * 4 + 2] = def.startColor.b;
+        store.color[i * 4 + 3] = def.startColor.a;
         store.dead[i] = 0;
       }
       return n;
     },
 
     updateParticles(dt, camera) {
+      const rangeSq = COLLISION_RANGE_M * COLLISION_RANGE_M;
       for (const store of types.values()) {
         const def = store.def;
+        const { pos, vel, age, size, color, dead } = store;
         const keep = Math.max(0, 1 - def.drag * dt);
-        for (let i = 0; i < store.count; i++) {
-          if (store.dead[i]) continue;
-          store.vel[i * 3 + 1] -= def.gravity * dt;
-          store.vel[i * 3] *= keep;
-          store.vel[i * 3 + 1] *= keep;
-          store.vel[i * 3 + 2] *= keep;
-          store.pos[i * 3] += store.vel[i * 3] * dt;
-          store.pos[i * 3 + 1] += store.vel[i * 3 + 1] * dt;
-          store.pos[i * 3 + 2] += store.vel[i * 3 + 2] * dt;
-          store.age[i] += dt;
-          const t = Math.min(1, store.age[i] / def.lifetime);
-          store.size[i] = def.startSize + (def.endSize - def.startSize) * t;
-          const c = store.color;
-          c[i * 4] = def.startColor.r + (def.endColor.r - def.startColor.r) * t;
-          c[i * 4 + 1] = def.startColor.g + (def.endColor.g - def.startColor.g) * t;
-          c[i * 4 + 2] = def.startColor.b + (def.endColor.b - def.startColor.b) * t;
+        const gravityDt = def.gravity * dt;
+        const { startSize, endSize, lifetime, onCollide } = def;
+        const sc = def.startColor;
+        const ec = def.endColor;
+        const dSize = endSize - startSize;
+        const dr = ec.r - sc.r;
+        const dg = ec.g - sc.g;
+        const db = ec.b - sc.b;
+        const da = ec.a - sc.a;
+        const n = store.count;
+        for (let i = 0; i < n; i++) {
+          if (dead[i]) continue;
+          const i3 = i * 3;
+          const i4 = i * 4;
+          // every stored value is rounded to float32 before it is read again, as the arrays hold it
+          const vy = Math.fround(Math.fround(vel[i3 + 1] - gravityDt) * keep);
+          const vx = Math.fround(vel[i3] * keep);
+          const vz = Math.fround(vel[i3 + 2] * keep);
+          vel[i3] = vx;
+          vel[i3 + 1] = vy;
+          vel[i3 + 2] = vz;
+          const x = Math.fround(pos[i3] + vx * dt);
+          const y = Math.fround(pos[i3 + 1] + vy * dt);
+          const z = Math.fround(pos[i3 + 2] + vz * dt);
+          pos[i3] = x;
+          pos[i3 + 1] = y;
+          pos[i3 + 2] = z;
+          const a = Math.fround(age[i] + dt);
+          age[i] = a;
+          const t = Math.min(1, a / lifetime);
+          size[i] = startSize + dSize * t;
+          color[i4] = sc.r + dr * t;
+          color[i4 + 1] = sc.g + dg * t;
+          color[i4 + 2] = sc.b + db * t;
           // alpha is 1 minus age over lifetime, scaled by the type's own alpha
-          c[i * 4 + 3] = (1 - t) * (def.startColor.a + (def.endColor.a - def.startColor.a) * t);
-          if (store.age[i] >= def.lifetime) {
-            store.dead[i] = 1;
+          color[i4 + 3] = (1 - t) * (sc.a + da * t);
+          if (a >= lifetime) {
+            dead[i] = 1;
             continue;
           }
-          const x = store.pos[i * 3];
-          const y = store.pos[i * 3 + 1];
-          const z = store.pos[i * 3 + 2];
-          if (camera && Math.hypot(x - camera.x, y - camera.y, z - camera.z) > COLLISION_RANGE_M) continue;
+          if (camera) {
+            const cx = x - camera.x;
+            const cy = y - camera.y;
+            const cz = z - camera.z;
+            if (cx * cx + cy * cy + cz * cz > rangeSq) continue;
+          }
           const floor = ground(x, z);
           let hit = y < floor;
           let hitY = floor;
           if (!hit) {
-            for (const box of colliders) {
+            for (let c = 0; c < colliders.length; c++) {
+              const box = colliders[c];
               if (x >= box.min.x && x <= box.max.x && y >= box.min.y && y <= box.max.y && z >= box.min.z && z <= box.max.z) {
                 hit = true;
                 hitY = box.max.y;
@@ -208,11 +234,11 @@ export function createParticleSystem(tier: ParticleTier, seed = 1): ParticleSyst
           }
           if (!hit) continue;
           collisions.push({ typeId: def.id, position: { x, y: hitY, z } });
-          if (def.onCollide === 'die') store.dead[i] = 1;
+          if (onCollide === 'die') dead[i] = 1;
           else {
-            store.pos[i * 3 + 1] = hitY;
-            if (def.onCollide === 'bounce') store.vel[i * 3 + 1] = Math.abs(store.vel[i * 3 + 1]) * RESTITUTION;
-            else store.vel[i * 3 + 1] = 0;
+            pos[i3 + 1] = hitY;
+            if (onCollide === 'bounce') vel[i3 + 1] = Math.abs(vel[i3 + 1]) * RESTITUTION;
+            else vel[i3 + 1] = 0;
           }
         }
       }
@@ -222,20 +248,33 @@ export function createParticleSystem(tier: ParticleTier, seed = 1): ParticleSyst
     destroyDeadParticles() {
       let removed = 0;
       for (const s of types.values()) {
+        const { pos, vel, age, size, color, dead } = s;
+        const n = s.count;
         let w = 0;
-        for (let r = 0; r < s.count; r++) {
-          if (s.dead[r]) {
+        for (let r = 0; r < n; r++) {
+          if (dead[r]) {
             removed++;
             continue;
           }
           if (w !== r) {
-            s.pos.copyWithin(w * 3, r * 3, r * 3 + 3);
-            s.vel.copyWithin(w * 3, r * 3, r * 3 + 3);
-            s.age[w] = s.age[r];
-            s.size[w] = s.size[r];
-            s.color.copyWithin(w * 4, r * 4, r * 4 + 4);
+            const r3 = r * 3;
+            const w3 = w * 3;
+            const r4 = r * 4;
+            const w4 = w * 4;
+            pos[w3] = pos[r3];
+            pos[w3 + 1] = pos[r3 + 1];
+            pos[w3 + 2] = pos[r3 + 2];
+            vel[w3] = vel[r3];
+            vel[w3 + 1] = vel[r3 + 1];
+            vel[w3 + 2] = vel[r3 + 2];
+            age[w] = age[r];
+            size[w] = size[r];
+            color[w4] = color[r4];
+            color[w4 + 1] = color[r4 + 1];
+            color[w4 + 2] = color[r4 + 2];
+            color[w4 + 3] = color[r4 + 3];
           }
-          s.dead[w] = 0;
+          dead[w] = 0;
           w++;
         }
         s.count = w;

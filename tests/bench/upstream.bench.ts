@@ -67,6 +67,8 @@ export interface UpstreamRecord {
   memoryMiB: number
   /** p95 of one tick: 3 physics substeps for jolt, one crowd update for recast. */
   stepMs: number
+  /** Median of the same ticks (recast only), recorded so the crowd cap can be read off a run. */
+  stepMsP50?: number
   /** Bodies of the city scene for jolt, agents for recast. */
   load: number
   /** The 200-body stress scene (100 bodies and 4 vehicles on `phone`), jolt only; `stepMs` is the city scene. */
@@ -132,7 +134,7 @@ const measureTile = (): { ms: number; world: ReturnType<typeof createNavWorld> }
 }
 
 /** p95 of one update of our crowd over the tile. */
-const measureCrowd = (world: ReturnType<typeof createNavWorld>, agents: number): number => {
+const measureCrowd = (world: ReturnType<typeof createNavWorld>, agents: number): { p50: number; p95: number } => {
   const crowd = createNavCrowd(world, agents)
   for (let i = 0; i < agents; i++) {
     crowd.add(i, [20 + (i % 50) * 4, 0, 20 + Math.floor(i / 50) * 4])
@@ -146,7 +148,7 @@ const measureCrowd = (world: ReturnType<typeof createNavWorld>, agents: number):
     times.push(now() - t0)
   }
   crowd.dispose()
-  return p95(times)
+  return { p50: [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)] as number, p95: p95(times) }
 }
 
 /**
@@ -206,7 +208,7 @@ export const measureUpstream = async (): Promise<UpstreamRecord[]> => {
       const k = profile === 'phone' ? PHONE_THROTTLE : 1
       const base = { profile, throttle: k }
       records.push({ ...base, engine: 'jolt', wasmBytes: entry('jolt').bytes, brotliBytes: entry('jolt').brotliBytes, startMs: starts.jolt.ms * k, memoryMiB: starts.jolt.memoryMiB, stepMs: jolt[profile] * k, stressStepMs: stress[profile] * k, load: CITY_SCENE[profile].bodies, variant: 'single', ...(profile === 'laptop' ? { threaded: threadedRun.rows, threadedVariant: threadedRun.variant } : {}) })
-      records.push({ ...base, engine: 'recast', wasmBytes: entry('recast').bytes, brotliBytes: entry('recast').brotliBytes, startMs: starts.recast.ms * k, memoryMiB: starts.recast.memoryMiB, stepMs: crowd[profile] * k, load: profile === 'phone' ? 500 : NAV_LIMITS_LAPTOP.crowdAgents, tileBuildMs: tile.ms * k, libraryStepMs: libraryCrowd[profile] * k, libraryTileBuildMs: library.ms * k })
+      records.push({ ...base, engine: 'recast', wasmBytes: entry('recast').bytes, brotliBytes: entry('recast').brotliBytes, startMs: starts.recast.ms * k, memoryMiB: starts.recast.memoryMiB, stepMs: crowd[profile].p95 * k, stepMsP50: crowd[profile].p50 * k, load: profile === 'phone' ? 500 : NAV_LIMITS_LAPTOP.crowdAgents, tileBuildMs: tile.ms * k, libraryStepMs: libraryCrowd[profile] * k, libraryTileBuildMs: library.ms * k })
     }
     return records
   } finally {
