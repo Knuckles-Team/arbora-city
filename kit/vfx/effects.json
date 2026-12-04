@@ -1,0 +1,4 @@
+{
+  "caps": { "maxParticles": 2000, "maxDrawCalls": 4, "texturePx": 512, "totalBytes": 2097152 },
+  "effects": []
+}

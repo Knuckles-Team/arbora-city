@@ -1,0 +1,8 @@
+{
+  "editor": { "version": "1.80.8" },
+  "runtime": {
+    "archive": "EffekseerForWebGL1.80.8.zip",
+    "url": "https://github.com/effekseer/Effekseer/releases/download/1808/EffekseerForWebGL1.80.8.zip",
+    "sha256": "cf52e634f7db0c46d925561341170b0c44cfb33b3299c852ee72018e18fce57e"
+  }
+}
