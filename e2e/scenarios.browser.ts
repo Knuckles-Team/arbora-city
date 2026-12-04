@@ -19,7 +19,7 @@ const scenario = (id: string): { duration_s: number; steps: Step[] } => JSON.par
 
 interface Seen { tick: number; badge: string | null; forms: any; fires: string[] }
 
-/** Record each distinct state of the forms from the moment the handle exists, before the worker starts. */
+/** Record each distinct state of the forms the handle reports, from the moment the handle exists, before the worker starts. */
 async function record(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const w = window as any
@@ -31,14 +31,13 @@ async function record(page: Page): Promise<void> {
       get: () => handle,
       set: (value) => {
         handle = value
-        setInterval(() => {
-          const s = handle.getState()
-          const { now: _now, ...forms } = s.forms
-          const key = JSON.stringify([forms, s.burningBuildingIds])
+        // The handle emits `state` whenever the scene forms change, so no short-lived form is missed on a slow frame.
+        handle.on('state', (s: any) => {
+          const key = JSON.stringify([s.forms, s.burningBuildingIds])
           if (key === last) return
           last = key
           w.__seen.push({ tick: s.tick, badge: s.badge, forms: s.forms, fires: s.burningBuildingIds })
-        }, 20)
+        })
       },
     })
   })

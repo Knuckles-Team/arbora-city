@@ -342,6 +342,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     if (result.roadGraph && !result.full) ui?.refresh()
     firstWorld?.()
     firstWorld = null
+    // The scene forms moved: a host that watches `state` sees each change, even while frames are slow.
+    if (result.effects && !result.full) emitState()
     for (const waiter of worldWaiters.splice(0)) waiter(result)
   }
   const onSimMessage = (message: SimMessage): void => {

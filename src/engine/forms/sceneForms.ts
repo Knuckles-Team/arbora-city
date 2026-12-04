@@ -36,7 +36,6 @@ export interface MachineForm {
 
 /** Everything the forms hold. Keys are ids or servers; arrays are in arrival order. */
 export interface SceneForms {
-  now: number
   power: Record<string, { beacon: 'red' | null; lightsOff: boolean; flickerUntil: number; flickering: boolean }>
   depots: Record<string, { server: string; derailed: boolean }>
   trains: Record<string, { server: string; depot: string; wagons: number }>
@@ -76,7 +75,6 @@ export interface SceneForms {
 /** A fresh, empty scene. */
 export function emptyForms(): SceneForms {
   return {
-    now: 0,
     power: {}, depots: {}, trains: {}, buses: {}, vans: [],
     school: { classrooms: [], boards: [], students: [] },
     toll: { through: 0, placards: [], held: 0, queue: 0, trafficVolume: 0 },
@@ -144,7 +142,6 @@ function addDeny(f: SceneForms, e: SourceEvent): void {
 /** Move the forms by one source event. Unknown streams and kinds change nothing here. */
 export function applyFormsEvent(f: SceneForms, e: SourceEvent): void {
   const tick = e.tick
-  f.now = Math.max(f.now, tick)
   const srv = server(e)
   const state = e.state ?? ''
 
@@ -256,7 +253,7 @@ export function applyFormsEvent(f: SceneForms, e: SourceEvent): void {
           f.fireTrucks[srv] = { stage: 'out', untilTick: 0 }
         } else if (state === 'resolved' && f.fireTrucks[srv]) f.fireTrucks[srv] = { stage: 'returning', untilTick: tick + 5 * SEC }
       }
-      observeSecurity(f, e, { kind: 'alert', atMs: tick * TICK_MS, state, severity: str(e.attrs.severity, 'warning'), key: `${srv ?? ''}|${str(e.attrs.rule)}` })
+      observeSecurity(f, tick, { kind: 'alert', atMs: tick * TICK_MS, state, severity: str(e.attrs.severity, 'warning'), key: `${srv ?? ''}|${str(e.attrs.rule)}` })
       break
     }
     case 'security_audit': {
@@ -264,7 +261,7 @@ export function applyFormsEvent(f: SceneForms, e: SourceEvent): void {
       f.police.push({ id: e.seq, server: srv, lights: verdict === 'deny', untilTick: tick + (verdict === 'deny' ? 30 * SEC : 5 * SEC) })
       if (str(e.attrs.action) === 'secret_read') f.armouredVans.push({ id: e.seq, to: srv, untilTick: tick + 10 * SEC })
       if (verdict === 'deny') addDeny(f, e)
-      observeSecurity(f, e, { kind: 'security_audit', atMs: tick * TICK_MS, verdict })
+      observeSecurity(f, tick, { kind: 'security_audit', atMs: tick * TICK_MS, verdict })
       break
     }
     case 'remediation': {
@@ -347,7 +344,7 @@ export function applyFormsEvent(f: SceneForms, e: SourceEvent): void {
     default:
       break
   }
-  steerWeather(f)
+  steerWeather(f, tick)
 }
 
 function addOnce(list: string[], id: string): void {
@@ -443,22 +440,22 @@ function pushTicker(f: SceneForms, e: SourceEvent): void {
   t.lines = t.lines.slice(0, 50)
 }
 
-function observeSecurity(f: SceneForms, _e: SourceEvent, input: AlertInput): void {
+function observeSecurity(f: SceneForms, tick: number, input: AlertInput): void {
   f.security.push(input)
-  refreshAlert(f)
+  refreshAlert(f, tick)
 }
 
-function refreshAlert(f: SceneForms): void {
-  const nowMs = f.now * TICK_MS
+function refreshAlert(f: SceneForms, tick: number): void {
+  const nowMs = tick * TICK_MS
   f.security = f.security.filter((s) => nowMs - s.atMs <= 15 * 60_000 + 1)
   f.alert = stepAlertLevel(f.alert, alertLevel(f.security, nowMs), nowMs)
 }
 
 /** The weather the alert level requests (R002.31): level 2 Overcast, 3 and 4 Rain, levels 0 and 1 leave the seeded schedule. */
-function steerWeather(f: SceneForms): void {
+function steerWeather(f: SceneForms, tick: number): void {
   const w = f.weather
   const level = f.alert.level
-  const nowMs = f.now * TICK_MS
+  const nowMs = tick * TICK_MS
   if (level >= 2) {
     w.target = level === 2 ? 'Overcast' : 'Rain'
     w.calmSinceMs = null
@@ -474,7 +471,6 @@ function steerWeather(f: SceneForms): void {
 
 /** Advance the forms to `tick`: expire what has a duration, start queued festivals, step the weather and the alert level. */
 export function advanceForms(f: SceneForms, tick: number): void {
-  f.now = tick
   for (const p of Object.values(f.power)) p.flickering = p.flickerUntil > tick
   f.vans = f.vans.filter((v) => v.untilTick > tick)
   f.school.students = f.school.students.filter((s) => s.untilTick > tick)
@@ -508,8 +504,8 @@ export function advanceForms(f: SceneForms, tick: number): void {
     const next = f.festivals.queue.shift() as { id: number; bunting: number }
     startFestival(f, next.id, next.bunting, tick)
   }
-  refreshAlert(f)
-  steerWeather(f)
+  refreshAlert(f, tick)
+  steerWeather(f, tick)
   // One legal step toward the target when the previous blend is done; each step blends over 30 game seconds.
   const w = f.weather
   if (w.path.length > 0 && tick >= w.blendUntil) {

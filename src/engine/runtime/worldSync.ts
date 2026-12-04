@@ -290,6 +290,8 @@ export interface WorldApplied {
   roadGraph: boolean
   tick: number
   scenarioState: string | null
+  /** The scene forms changed in this message. */
+  effects: boolean
 }
 
 export interface WorldMirror {
@@ -459,7 +461,7 @@ export function createWorldMirror(): WorldMirror {
       if (delta.effects !== undefined) applyEffectsState(JSON.parse(delta.effects) as EffectsState)
       for (const event of delta.busEvents) bus.relay(event)
       void mutable
-      return { full: delta.full, roadGraph: roadChanged, tick: delta.tick, scenarioState: delta.scenarioState }
+      return { full: delta.full, roadGraph: roadChanged, tick: delta.tick, scenarioState: delta.scenarioState, effects: delta.effects !== undefined }
     },
     interpolate(nowMs) {
       const alpha = Math.min(1, Math.max(0, (nowMs - arrivedMs) / TICK_MS))
