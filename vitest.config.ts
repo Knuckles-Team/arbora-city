@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 
-const common = { globals: true, maxWorkers: 1, exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'] }
+const common = { globals: true, maxWorkers: 1, exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'], benchmark: { include: [] as string[] } }
 
 export default defineConfig({
   test: {
@@ -29,6 +29,9 @@ export default defineConfig({
           environmentOptions: { jsdom: { url: 'http://localhost' } },
           testTimeout: 180_000,
         },
+      },
+      {
+        test: { ...common, name: 'bench', environment: 'node', include: ['tests/bench/**/*.bench.ts'], testTimeout: 180_000, benchmark: { include: ['tests/bench/**/*.bench.ts'] } },
       },
       {
         test: { ...common, name: 'source', environment: 'node', include: ['tests/source/**/*.test.ts'] },

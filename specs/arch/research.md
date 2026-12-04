@@ -137,14 +137,16 @@ The owner reviewed the hand-written physics, navigation and asset steps against 
 
 ### Upstream runtime engines
 
-Measured by `tests/bench/upstream.bench.ts` (`CITY-ARCH-R020.7`). The table stays empty until the bench runs; an adapter lands only after it is filled.
+Measured by `tests/bench/upstream.bench.ts` (`CITY-ARCH-R020.7`), which writes `build/bench/upstream.json`. The `phone` rows are Node measurements times the 4 times throttle with the phone scene (100 bodies and 4 vehicles; 500 agents); the real CDP throttle is applied by the browser proof of `CITY-ARCH-R020.8`. Step is the p95 of one tick: 3 physics substeps with 1 character, or one crowd update; the recast tile is one 256 m flat tile at 0.5 m cells.
+
+Measured against `CITY-PERF-R014.1`: jolt laptop step (12.4 ms) is 6 times the 2.0 ms budget; recast laptop crowd step (7.8 ms for 2000 agents) is 2.6 times the 3.0 ms budget and the 256 m tile (512 ms) is 2 times the 250 ms budget; jolt linear memory after start (128 MiB) exceeds the phone's 96 MiB; start on `phone` (671 ms jolt) is over 600 ms. These budgets need a decision before `CITY-PERF-R014.2` can pass.
 
 | Engine | Profile | `.wasm` bytes | Brotli bytes | Start ms | Memory MiB | Step ms |
 | --- | --- | --- | --- | --- | --- | --- |
-| jolt | laptop | | | | | |
-| jolt | phone | | | | | |
-| recast | laptop | | | | | |
-| recast | phone | | | | | |
+| jolt | laptop | 2027832 | 511895 | 168 | 128 | 12.42 (200 bodies) |
+| jolt | phone | 2027832 | 511895 | 671 | 128 | 22.66 (100 bodies) |
+| recast | laptop | 340097 | 105092 | 35 | 64 | 7.79 (crowd 2000); tile 512 |
+| recast | phone | 340097 | 105092 | 140 | 64 | 8.69 (crowd 500); tile 2047 |
 
 ### What the reference projects lend
 
