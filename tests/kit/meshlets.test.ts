@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
 import { buildMeshlets } from '../../kit/meshlets.mjs'
 import { readMeshletSidecar } from '../../src/engine/kit/meshlets'
 import { kitStyle } from '../../src/engine/kit/style'
-import { gridGlb } from '../support/glb'
+import { gridGlb, splitBoxGlb } from '../support/glb'
 
 describe('CITY-KIT-R022.3 meshlets', () => {
   it('sidecar_covers_every_triangle_within_limits', async () => {
@@ -63,6 +63,25 @@ describe('CITY-KIT-R022.3 meshlets', () => {
     const small = await gridGlb('hut', 20)
     expect(await buildMeshlets(small, { id: 'hut', category: 'building-small' }, kitStyle, out)).toBeNull()
     expect(existsSync(join(out, 'meshlets', 'hut.lod0.meshlets.bin'))).toBe(false)
+  })
+
+  it('split_vertices_still_cluster_by_surface_and_get_usable_cones', async () => {
+    const out = mkdtempSync(join(tmpdir(), 'meshlets-'))
+    const glb = await splitBoxGlb('box', 20) // 4800 triangles, every triangle owns its vertices
+    const entry = (await buildMeshlets(glb, { id: 'box', category: 'skyscraper' }, kitStyle, out))!
+    const bytes = readFileSync(join(out, entry.file))
+    const side = readMeshletSidecar(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length) as ArrayBuffer)
+    let triangles = 0
+    let usable = 0
+    for (let m = 0; m < side.count; m++) {
+      triangles += side.meshlets[m * 4 + 3]
+      expect(side.meshlets[m * 4 + 2]).toBeLessThanOrEqual(64)
+      expect(side.meshlets[m * 4 + 3]).toBeLessThanOrEqual(96)
+      if (side.bounds[m].coneCutoff < 1) usable++
+    }
+    expect(triangles).toBe(4800)
+    // every face of a box is flat, so a cluster that follows the surface has a cone; a cluster of scattered triangles does not
+    expect(usable / side.count).toBeGreaterThan(0.9)
   })
 
   it('engine_reader_agrees_with_the_sidecar', async () => {

@@ -76,3 +76,44 @@ export async function flatCubesGlb(id: string, count: number, opts: { degenerate
   doc.createScene('s').addChild(node)
   return new NodeIO().writeBinary(doc)
 }
+
+/**
+ * A closed tessellated box whose every triangle owns its three vertices (as the Blender export leaves a part with hard
+ * edges): `n` quads along each side of each of the six faces, `12 * n * n` triangles.
+ */
+export async function splitBoxGlb(id: string, n: number): Promise<Uint8Array> {
+  const doc = new Document()
+  const buffer = doc.createBuffer()
+  const pos: number[] = []
+  const idx: number[] = []
+  // a face is an origin and two edge vectors on the unit cube, wound outward
+  const faces: [number[], number[], number[]][] = [
+    [[0, 0, 0], [1, 0, 0], [0, 1, 0]],
+    [[0, 0, 1], [0, 1, 0], [1, 0, 0]],
+    [[0, 0, 0], [0, 1, 0], [0, 0, 1]],
+    [[1, 0, 0], [0, 0, 1], [0, 1, 0]],
+    [[0, 0, 0], [0, 0, 1], [1, 0, 0]],
+    [[0, 1, 0], [1, 0, 0], [0, 0, 1]],
+  ]
+  for (const [o, u, v] of faces) {
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        const p = (a: number, b: number): number[] => [0, 1, 2].map((k) => o[k] + (u[k] * a) / n + (v[k] * b) / n)
+        const quad = [p(x, y), p(x + 1, y), p(x, y + 1), p(x + 1, y + 1)]
+        for (const tri of [[0, 1, 2], [1, 3, 2]]) {
+          for (const c of tri) {
+            idx.push(pos.length / 3)
+            pos.push(...quad[c])
+          }
+        }
+      }
+  }
+  const prim = doc
+    .createPrimitive()
+    .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(Float32Array.from(pos)).setBuffer(buffer))
+    .setIndices(doc.createAccessor().setType('SCALAR').setArray(Uint32Array.from(idx)).setBuffer(buffer))
+  const mesh = doc.createMesh(`${id}.lod0`).addPrimitive(prim)
+  const node = doc.createNode(`${id}.lod0`).setMesh(mesh)
+  doc.createScene().addChild(node)
+  return new NodeIO().writeBinary(doc)
+}

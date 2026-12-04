@@ -65,6 +65,80 @@ function mergeLod0(doc, familyId) {
 }
 
 /**
+ * Vertices at one position are one vertex (to 10 micrometres), as the simplifier of `lod.mjs` sees the part: the Blender export
+ * splits vertices at hard edges, and a clusterizer that reads those splits as borders cannot see which triangles touch.
+ */
+function weldPositions(positions) {
+  const ids = new Map()
+  const remap = new Uint32Array(positions.length / 3)
+  const welded = []
+  for (let v = 0; v < remap.length; v++) {
+    const key = `${Math.round(positions[v * 3] * 1e5)},${Math.round(positions[v * 3 + 1] * 1e5)},${Math.round(positions[v * 3 + 2] * 1e5)}`
+    let id = ids.get(key)
+    if (id === undefined) {
+      id = welded.length / 3
+      ids.set(key, id)
+      welded.push(positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2])
+    }
+    remap[v] = id
+  }
+  return { remap, positions: Float32Array.from(welded) }
+}
+
+/**
+ * Cluster the welded mesh, then give every cluster its real triangles and vertices: a cluster whose real vertices (the
+ * split ones count again) pass `maxVertices` is cut into pieces in cluster order, so each piece fits the limits.
+ */
+function clusterWelded(indices, positions, { maxVertices, maxTriangles, coneWeight }) {
+  const weld = weldPositions(positions)
+  const welded = indices.map((i) => weld.remap[i])
+  const clusters = MeshoptClusterizer.buildMeshlets(welded, weld.positions, 3, maxVertices, maxTriangles, coneWeight)
+  // the real triangles by their welded corner set, so the clusterizer's triangles map back to the real ones
+  const byKey = new Map()
+  for (let t = 0; t < indices.length / 3; t++) {
+    const key = [welded[t * 3], welded[t * 3 + 1], welded[t * 3 + 2]].sort((a, b) => a - b).join(',')
+    const list = byKey.get(key)
+    if (list) list.push(t)
+    else byKey.set(key, [t])
+  }
+  const meshlets = []
+  const vertices = []
+  const triangles = []
+  let open = null
+  const flush = () => {
+    if (!open || open.tris.length === 0) return
+    meshlets.push(vertices.length, triangles.length, open.verts.size, open.tris.length / 3)
+    for (const v of open.verts.keys()) vertices.push(v)
+    for (const local of open.tris) triangles.push(local)
+    open = null
+  }
+  for (let m = 0; m < clusters.meshletCount; m++) {
+    const [vOff, tOff, , tCount] = [0, 1, 2, 3].map((k) => clusters.meshlets[m * 4 + k])
+    flush()
+    for (let t = 0; t < tCount; t++) {
+      const key = [0, 1, 2].map((k) => clusters.vertices[vOff + clusters.triangles[tOff + t * 3 + k]]).sort((a, b) => a - b).join(',')
+      const real = byKey.get(key)?.pop()
+      if (real === undefined) throw new Error(`MESHLET_TRIANGLE_LOST: ${key}`)
+      const corners = [indices[real * 3], indices[real * 3 + 1], indices[real * 3 + 2]]
+      const fresh = corners.filter((v, i) => !open?.verts.has(v) && corners.indexOf(v) === i).length
+      if (open && (open.verts.size + fresh > maxVertices || open.tris.length / 3 >= maxTriangles)) flush()
+      open ??= { verts: new Map(), tris: [] }
+      for (const v of corners) {
+        if (!open.verts.has(v)) open.verts.set(v, open.verts.size)
+        open.tris.push(open.verts.get(v))
+      }
+    }
+  }
+  flush()
+  return {
+    meshletCount: meshlets.length / 4,
+    meshlets: Uint32Array.from(meshlets),
+    vertices: Uint32Array.from(vertices),
+    triangles: Uint8Array.from(triangles),
+  }
+}
+
+/**
  * Write `<outDir>/meshlets/<family>.lod0.meshlets.bin` for a family whose LOD0
  * holds at least `minTriangles` triangles. Returns `{ file, sha256, bytes, count }`
  * (the catalog entry gains it) or `null` for a smaller family.
@@ -75,7 +149,7 @@ export async function buildMeshlets(glb, family, style, outDir) {
   const doc = await new NodeIO().readBinary(glb)
   const { positions, indices } = mergeLod0(doc, family.id)
   if (indices.length / 3 < minTriangles) return null
-  const buffers = MeshoptClusterizer.buildMeshlets(indices, positions, 3, maxVertices, maxTriangles, coneWeight)
+  const buffers = clusterWelded(indices, positions, { maxVertices, maxTriangles, coneWeight })
   const bounds = MeshoptClusterizer.computeMeshletBounds(buffers, positions, 3)
   const bytes = encodeSidecar(buffers, bounds)
   const file = `meshlets/${family.id}.lod0.meshlets.bin`
