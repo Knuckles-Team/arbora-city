@@ -29,13 +29,25 @@ export function evaluateSingleCondition(conditionId: string): boolean {
 }
 
 /**
+ * The game-state hook, injected by the host. The module stays headless: it
+ * never reads the browser, so an absent provider simply means no state is
+ * supplied and the condition reads as not met (CITY-ARCH-R013).
+ */
+let gameStateProvider: (() => unknown) | null = null;
+
+/** Inject the host-side game-state provider (or clear it with null). */
+export function setGameStateProvider(provider: (() => unknown) | null): void {
+  gameStateProvider = provider;
+}
+
+/**
  * Evaluate a state-based condition (no next node, checks game state).
  */
 function evaluateStateCondition(def: { nextNodeId: string | null; id: string }): boolean {
   if (def.nextNodeId !== null) return true;
-  // State conditions are always true at MVP; extend with game state hooks.
-  const gameState = typeof window !== 'undefined' ? (window as unknown as { __gameState__?: unknown }).__gameState__ : undefined;
-  return !!gameState;
+  // State conditions read the injected state; an unwired provider means no
+  // state is supplied and the condition reads as not met.
+  return !!gameStateProvider?.();
 }
 
 /**
