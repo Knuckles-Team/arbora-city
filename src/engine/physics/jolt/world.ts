@@ -98,6 +98,8 @@ export interface WorldInternals {
     extra?: { restitution?: number; velocity?: Vec3; mask?: number },
   ): BodyRecord
   registerBody(record: BodyRecord, index: number): void
+  /** Drop the lookups of one body that leaves the world (its record stays the caller's to delete). */
+  unregisterBody(record: BodyRecord): void
   idOfBody(bodyPtr: number): ShapeId | undefined
 }
 
@@ -135,6 +137,8 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
   readonly filters: WorldFilters
   readonly sensorEvents: Array<[ShapeId, ShapeId, boolean]> = []
   private readonly byIndex = new Map<number, ShapeId>()
+  /** Record of each body by its engine pointer: a contact callback resolves a body without crossing into the engine. */
+  private readonly byPtr = new Map<number, BodyRecord>()
   private readonly chunks = new Map<number, ShapeId[]>()
   private readonly listener: InstanceType<Jolt['ContactListenerJS']>
   private readonly settings: InstanceType<Jolt['JoltSettings']>
@@ -191,9 +195,7 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
   // -- engine callbacks: they only record; handlers run after the step (CITY-AVATAR-R022) --
 
   private recordOf(bodyPtr: number): BodyRecord | undefined {
-    const body = this.jolt.wrapPointer(bodyPtr, this.jolt.Body)
-    const id = this.byIndex.get(body.GetID().GetIndexAndSequenceNumber())
-    return id === undefined ? undefined : this.records.get(id)
+    return this.byPtr.get(bodyPtr)
   }
 
   idOfBody(bodyPtr: number): ShapeId | undefined {
@@ -246,6 +248,11 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
   registerBody(record: BodyRecord, index: number): void {
     this.records.set(record.id, record)
     this.byIndex.set(index, record.id)
+    this.byPtr.set(this.jolt.getPointer(record.body), record)
+  }
+
+  unregisterBody(record: BodyRecord): void {
+    this.byPtr.delete(this.jolt.getPointer(record.body))
   }
 
   // -- CollisionWorld --
@@ -469,6 +476,7 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
     const rec = this.records.get(id)
     if (!rec) return
     const bid = rec.body.GetID()
+    this.unregisterBody(rec)
     this.byIndex.delete(bid.GetIndexAndSequenceNumber())
     this.records.delete(id)
     this.bodies.RemoveBody(bid)
