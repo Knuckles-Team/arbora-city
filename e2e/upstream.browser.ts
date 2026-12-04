@@ -7,7 +7,7 @@
  * Runs in the `chromium`, `firefox` and `webkit` projects.
  */
 // spec: CITY-ARCH-R020.8
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
@@ -51,21 +51,16 @@ test('threaded_jolt_reaches_the_digest_in_an_isolated_page', async ({ page, brow
   test.skip(browserName === 'webkit', 'the threaded build does not run in WebKit')
   test.setTimeout(600_000)
   const fixture = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/upstream-digest.json'), 'utf8')) as { jolt: string }
-  // The page must be cross-origin isolated: both headers on the document and on the worker script.
-  await page.route('**/*', async (route) => {
-    const response = await route.fetch()
-    await route.fulfill({
-      response,
-      headers: { ...response.headers(), 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'require-corp', 'cross-origin-resource-policy': 'same-origin' },
-    })
-  })
+  // No test header: the dev server sends the isolation headers itself (CITY-ARCH-R020.10).
   await page.goto('/city-kit/upstream/upstream.lock.json')
   const out = (await page.evaluate(`(async () => {
     const world = await import('/@fs${ROOT}/src/engine/physics/jolt/world.ts')
     const types = await import('/@fs${ROOT}/src/engine/physics/types.ts')
     const scene = await import('/@fs${ROOT}/tests/support/upstreamScene.ts')
-    const start = (await import('/@fs${ROOT}/node_modules/jolt-physics/dist/jolt-physics.multithread.wasm.js')).default
-    world.bindJolt({ id: 'jolt', handle: await start(), memoryBytes: 0 })
+    const wasm = await import('/@fs${ROOT}/src/engine/arch/wasm.ts')
+    wasm.configureWasm({ kitBaseUrl: location.origin + '/city-kit', wasmMemoryMiB: 512, jobThreads: 2 })
+    const instance = await wasm.loadUpstream('jolt')
+    world.bindJolt(instance)
     const digests = []
     for (const workers of [0, 2, 4]) {
       types.PHYSICS_SETTINGS.default.workerThreads = workers
@@ -73,8 +68,47 @@ test('threaded_jolt_reaches_the_digest_in_an_isolated_page', async ({ page, brow
       digests.push(scene.simStateDigest(scene.runScene(built.host, scene.initialState(), 1200)))
       built.world.dispose()
     }
-    return { isolated: crossOriginIsolated, digests }
-  })()`)) as { isolated: boolean; digests: string[] }
+    return { isolated: crossOriginIsolated, variant: instance.variant, threads: instance.threads, digests }
+  })()`)) as { isolated: boolean; variant: string; threads: number; digests: string[] }
   expect(out.isolated).toBe(true)
+  // The loader chose the threaded module on its own: the page is isolated and the profile asks for job threads.
+  expect(out.variant).toBe('threaded')
+  expect(out.threads).toBe(4)
   expect(out.digests).toEqual([fixture.jolt, fixture.jolt, fixture.jolt])
+})
+
+// spec: CITY-ARCH-R020.7, CITY-PERF-R014.1
+test('phone_physics_step_under_the_cpu_throttle', async ({ page, browserName }) => {
+  // The CDP CPU throttle exists in Chromium only; it is the 4 times throttle of the `phone` profile.
+  test.skip(browserName !== 'chromium', 'the CPU throttle is a Chromium DevTools feature')
+  test.setTimeout(600_000)
+  await page.goto('/city-kit/upstream/upstream.lock.json')
+  const session = await page.context().newCDPSession(page)
+  await session.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  // The phone profile asks for no job threads, so the single-thread module runs in any page.
+  const out = (await page.evaluate(`(async () => {
+    const wasm = await import('/@fs${ROOT}/src/engine/arch/wasm.ts')
+    const world = await import('/@fs${ROOT}/src/engine/physics/jolt/world.ts')
+    const step = await import('/@fs${ROOT}/tests/support/joltStep.ts')
+    wasm.configureWasm({ kitBaseUrl: location.origin + '/city-kit', wasmMemoryMiB: 512, jobThreads: 0 })
+    const t0 = performance.now()
+    const instance = await wasm.loadUpstream('jolt')
+    const startMs = performance.now() - t0
+    world.bindJolt(instance)
+    step.measureJoltStep(100, 4)
+    const city = []
+    const stress = []
+    for (let i = 0; i < 3; i++) {
+      city.push(step.measureJoltStep(37, 5))
+      stress.push(step.measureJoltStep(100, 4))
+    }
+    return { variant: instance.variant, startMs, cityMs: Math.min(...city), stressMs: Math.min(...stress) }
+  })()`)) as { variant: string; startMs: number; cityMs: number; stressMs: number }
+  await session.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+  mkdirSync(join(ROOT, 'build', 'bench'), { recursive: true })
+  writeFileSync(join(ROOT, 'build', 'bench', 'upstream-phone-browser.json'), JSON.stringify({ browser: browserName, throttle: 4, ...out }, null, 2))
+  expect(out.variant).toBe('single')
+  // The phone budgets of CITY-PERF-R014.1: the city scene 6.0 ms, the stress scene one frame at the 30 fps of the profile.
+  expect(out.cityMs).toBeLessThanOrEqual(6.0)
+  expect(out.stressMs).toBeLessThanOrEqual(33.4)
 })

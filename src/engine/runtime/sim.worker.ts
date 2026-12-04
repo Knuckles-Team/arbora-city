@@ -136,10 +136,15 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
           state = createSimState(command.seed, command.startTimeS, command.speed)
           clock = new CityClockMachine(command.mode)
           log = command.record ? new InputLog({ maxEntries: INPUT_LOG_RECORD_ENTRIES, maxTicks: Infinity }) : new InputLog()
-          if (command.kitBaseUrl) configureWasm({ kitBaseUrl: command.kitBaseUrl, ...(command.wasmMemoryMiB ? { wasmMemoryMiB: command.wasmMemoryMiB } : {}) })
+          const physicsSettings = command.phone ? PHYSICS_SETTINGS.phone : PHYSICS_SETTINGS.default
+          configureWasm({
+            ...(command.kitBaseUrl ? { kitBaseUrl: command.kitBaseUrl } : {}),
+            ...(command.kitBaseUrl && command.wasmMemoryMiB ? { wasmMemoryMiB: command.wasmMemoryMiB } : {}),
+            jobThreads: physicsSettings.workerThreads,
+          })
           const refusals = await (deps.loadEngines ?? loadEngines)()
           let physics: PhysicsWorld | undefined
-          if (!refusals.some((r) => r.id === 'jolt')) physics = createPhysicsWorld(1, command.phone ? PHYSICS_SETTINGS.phone : PHYSICS_SETTINGS.default)
+          if (!refusals.some((r) => r.id === 'jolt')) physics = createPhysicsWorld(1, physicsSettings)
           physicsWorld = physics
           // The nav world is built after both engines are loaded; without `recast` citizens hold their last place.
           if (!refusals.some((r) => r.id === 'recast')) {

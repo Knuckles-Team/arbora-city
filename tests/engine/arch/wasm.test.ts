@@ -2,12 +2,15 @@
  * @file wasm.test.ts
  * @description CITY-ARCH-R018: kernels load once behind one loader and a bulk
  * call makes one boundary call; an absent kernel refuses `KERNEL_UNAVAILABLE`.
+ * CITY-ARCH-R020.9: the loader chooses the Jolt module once at start, threaded only in an isolated page that asks for job threads.
  */
-// spec: CITY-ARCH-R018
+// spec: CITY-ARCH-R018, CITY-ARCH-R020.9
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { unbindJolt } from '../../../src/engine/physics/jolt/world'
+import { startJolt } from '../../support/jolt'
 import { callKernel, configureWasm, KernelUnavailableError, loadKernel, resetWasmForTests } from '../../../src/engine/arch/wasm'
 
 /** `(module (memory (export "memory") 1) (func (export "run") (param i32 i32 i32)))`. */
@@ -55,4 +58,27 @@ describe('the kernel loader', () => {
     await expect(loadKernel('absent-v9')).rejects.toBeInstanceOf(KernelUnavailableError)
     await expect(loadKernel('absent-v9')).rejects.toMatchObject({ code: 'KERNEL_UNAVAILABLE', detail: { id: 'absent-v9', reason: 'fetch' } })
   })
+})
+
+afterEach(() => unbindJolt())
+
+describe('the variant choice of loadUpstream', () => {
+  // spec: CITY-ARCH-R020.9
+  it('threaded_variant_falls_back_when_not_isolated', async () => {
+    // Not isolated, threads asked: the single-thread module runs and its file is the only wasm fetched.
+    const notIsolated = await startJolt({ jobThreads: 2, isolated: false })
+    expect(notIsolated.instance.variant).toBe('single')
+    expect(notIsolated.instance.threads).toBe(0)
+    expect(notIsolated.fetched.filter((p) => p.endsWith('.wasm'))).toEqual(['/kit/upstream/jolt/jolt-physics.wasm.wasm'])
+    unbindJolt()
+    // Isolated, no threads asked (a profile such as `phone`): single-thread as well.
+    const noThreads = await startJolt({ jobThreads: 0, isolated: true })
+    expect(noThreads.instance.variant).toBe('single')
+    unbindJolt()
+    // Isolated and asked: the threaded module, with its own file fetched and checked.
+    const isolated = await startJolt({ jobThreads: 2, isolated: true })
+    expect(isolated.instance.variant).toBe('threaded')
+    expect(isolated.instance.threads).toBe(4)
+    expect(isolated.fetched.filter((p) => p.endsWith('.wasm'))).toEqual(['/kit/upstream/jolt/jolt-physics.multithread.wasm.wasm'])
+  }, 60_000)
 })

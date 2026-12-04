@@ -1,6 +1,6 @@
 /**
- * Build step (CITY-ARCH-R020.1): copy the one single-thread `.wasm` file of
- * each upstream module into `dist/upstream/<id>/` and write
+ * Build step (CITY-ARCH-R020.1, CITY-ARCH-R020.9): copy the one single-thread `.wasm` file of
+ * each upstream module, and the threaded file of a built module as a second lock entry with `variant: 'threaded'` into `dist/upstream/<id>/` and write
  * `dist/upstream/upstream.lock.json`. The lock is a build product and is never
  * committed. Refuses `UPSTREAM_WASM_AMBIGUOUS` and `UPSTREAM_VERSION_DRIFT`.
  */
@@ -79,7 +79,11 @@ export const copyUpstream = (options = {}) => {
     if (installed !== m.version) throw fail('UPSTREAM_VERSION_DRIFT', `${id}: installed ${installed}, table ${m.version}`)
     const dist = join(dir, 'dist')
     if (BUILT[m.npm] && !options.locate) checkBuildLock(projectRoot, BUILT[m.npm], dir, dist)
-    const candidates = readdirSync(dist).filter((f) => f.endsWith('.wasm') && !f.includes('multithread'))
+    const wasmFiles = readdirSync(dist).filter((f) => f.endsWith('.wasm'))
+    const candidates = wasmFiles.filter((f) => !f.includes('multithread'))
+    // A built module also ships its threaded file; the loader serves it only in an isolated page (CITY-ARCH-R020.9).
+    const threaded = BUILT[m.npm] ? wasmFiles.filter((f) => f.includes('multithread')) : []
+    if (threaded.length > 1) throw fail('UPSTREAM_WASM_AMBIGUOUS', `${id}: ${threaded.length} threaded files in ${dist}`)
     if (candidates.length !== 1) throw fail('UPSTREAM_WASM_AMBIGUOUS', `${id}: ${candidates.length} candidate files in ${dist}`)
     const file = basename(candidates[0])
     mkdirSync(join(outDir, id), { recursive: true })
@@ -93,6 +97,19 @@ export const copyUpstream = (options = {}) => {
       bytes: bytes.length,
       brotliBytes: brotliCompressSync(bytes).length,
     })
+    for (const tfile of threaded) {
+      copyFileSync(join(dist, tfile), join(outDir, id, tfile))
+      const tbytes = readFileSync(join(outDir, id, tfile))
+      lock.push({
+        id,
+        version: m.version,
+        file: tfile,
+        variant: 'threaded',
+        sha256: createHash('sha256').update(tbytes).digest('hex'),
+        bytes: tbytes.length,
+        brotliBytes: brotliCompressSync(tbytes).length,
+      })
+    }
   }
   writeFileSync(join(outDir, 'upstream.lock.json'), `${JSON.stringify(lock, null, 2)}\n`)
   return lock

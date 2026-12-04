@@ -53,13 +53,14 @@ describe('the upstream table', () => {
     // The script reads the same table and copies the one non-multithread file of each installed package.
     const out = join(fixture, 'dist-upstream')
     const lock = copyUpstream({ outDir: out }) as UpstreamLockEntry[]
-    expect(lock.map((e) => e.id)).toEqual(['jolt', 'recast'])
+    // `jolt` lists its single-thread file and its threaded file (CITY-ARCH-R020.9); `recast` lists one.
+    expect(lock.map((e) => `${e.id}/${e.variant ?? 'single'}`)).toEqual(['jolt/single', 'jolt/threaded', 'recast/single'])
     for (const entry of lock) {
       const copied = readFileSync(join(out, entry.id, entry.file))
       expect(entry.sha256).toBe(createHash('sha256').update(copied).digest('hex'))
       expect(entry.bytes).toBe(copied.length)
       expect(entry.version).toBe(UPSTREAM_MODULES[entry.id].version)
-      expect(entry.file).not.toContain('multithread')
+      expect(entry.file.includes('multithread')).toBe(entry.variant === 'threaded')
       expect(Number.isFinite(entry.brotliBytes) && entry.brotliBytes > 0 && entry.brotliBytes < entry.bytes).toBe(true)
     }
     expect(JSON.parse(readFileSync(join(out, 'upstream.lock.json'), 'utf8'))).toEqual(lock)
@@ -76,8 +77,7 @@ describe('the upstream table', () => {
       patches: Array<{ file: string; sha256: string }>
       files: Record<string, string>
     }
-    const joltEntry = lock.find((e) => e.id === 'jolt')!
-    expect(record.files[joltEntry.file]).toBe(joltEntry.sha256)
+    for (const joltEntry of lock.filter((e) => e.id === 'jolt')) expect(record.files[joltEntry.file], joltEntry.file).toBe(joltEntry.sha256)
     expect(record).toMatchObject({ version: UPSTREAM_MODULES.jolt.version, licence: UPSTREAM_MODULES.jolt.licence, features: ['wasm-simd128'] })
     expect(record.command).toContain('-DENABLE_SIMD=ON')
     expect(record.toolchain.emsdk).toMatch(/^\d+\.\d+\.\d+$/)

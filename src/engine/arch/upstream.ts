@@ -8,6 +8,12 @@
 /** The upstream runtime engines, by our own id. */
 export type UpstreamId = 'jolt' | 'recast'
 
+/** Which build of a module ran: the single-thread one, or the threaded one in a cross-origin isolated page. */
+export type UpstreamVariant = 'single' | 'threaded'
+
+/** The worker pool of the threaded Jolt build (`packages/jolt-wasm/patches/0004`). */
+export const JOLT_POOL_THREADS = 4
+
 /** One shipped upstream module: its package, exact version, factory entry and licence. */
 export interface UpstreamModule {
   readonly id: UpstreamId
@@ -25,6 +31,8 @@ export interface UpstreamLockEntry {
   readonly sha256: string
   readonly bytes: number
   readonly brotliBytes: number
+  /** Absent means `single`. */
+  readonly variant?: UpstreamVariant
 }
 
 // spec: CITY-ARCH-R020.1

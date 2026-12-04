@@ -41,15 +41,19 @@ export const MAX_FRAMES = 4
 
 type Jolt = JoltModule
 let jolt: Jolt | undefined
+/** Job threads the bound module can use: 0 for the single-thread module (CITY-ARCH-R020.9). */
+let joltThreads = 0
 
 /** Bind the started engine. The simulation worker calls this after `loadUpstream('jolt')` resolves. */
 export const bindJolt = (instance: UpstreamInstance): void => {
   jolt = instance.handle as Jolt
+  joltThreads = instance.threads
 }
 
 /** Forget the engine and every world (tests and a refused restart). */
 export const unbindJolt = (): void => {
   jolt = undefined
+  joltThreads = 0
   for (const world of [...worlds.values()]) world.dispose()
 }
 
@@ -156,7 +160,7 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
     this.settings.mMaxContactConstraints = settings.maxContactConstraints
     // The temp allocator is 8 MiB (CITY-AVATAR-R009.1); no job threads unless the settings ask for them.
     this.settings.mTempAllocatorSize = TEMP_ALLOCATOR_BYTES
-    this.settings.mMaxWorkerThreads = settings.workerThreads ?? 0
+    this.settings.mMaxWorkerThreads = Math.min(settings.workerThreads ?? 0, joltThreads)
     this.settings.mObjectLayerPairFilter = tables.pairs
     this.settings.mBroadPhaseLayerInterface = tables.broad
     this.settings.mObjectVsBroadPhaseLayerFilter = tables.vsBroad

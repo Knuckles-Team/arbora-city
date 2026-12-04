@@ -31,6 +31,6 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T025 [US4] CITY-ARCH-R020.6 Implement and bind the test for Wiring: the simulation worker and the generation pool load both engines before they report ready.
 - [ ] T026 [US4] CITY-ARCH-R020.7 Implement and bind the test for Evidence: one benchmark records size, start, step and memory of each engine.
 - [ ] T027 [US4] CITY-ARCH-R020.8 Implement and bind the test for Hot-path proof: walk, drive and a crowd run on the upstream engines in every browser.
-- [ ] T029 [US4] CITY-ARCH-R020.9 Planned, not enabled: bind the variant choice and the single-thread fallback of the threaded Jolt build.
-- [ ] T030 [US4] CITY-ARCH-R020.10 Planned, not enabled: bind the isolation headers and the unisolated fallback.
+- [ ] T029 [US4] CITY-ARCH-R020.9 Bind the variant choice and the single-thread fallback of the threaded Jolt build.
+- [ ] T030 [US4] CITY-ARCH-R020.10 Bind the isolation headers and the unisolated fallback.
 - [ ] T028 [US4] CITY-ARCH-R020 Prove the rollup through its child rows: Upstream runtime engines load as pinned WebAssembly behind one seam (rollup).

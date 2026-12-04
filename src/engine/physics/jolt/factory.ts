@@ -7,6 +7,7 @@
  * factory's `instantiateWasm` hook and the glue never fetches.
  */
 import createJolt from 'jolt-physics/wasm'
+import type { UpstreamVariant } from '../../arch/upstream'
 import { instantiateChecked, registerUpstreamStarter } from '../../arch/wasm'
 
 /** The started Jolt namespace. Only files in this folder read it. */
@@ -14,8 +15,10 @@ export type JoltModule = Awaited<ReturnType<typeof createJolt>>
 
 // spec: CITY-ARCH-R020.2
 registerUpstreamStarter('jolt', {
-  async start(bytes, hooks) {
-    const jolt = await createJolt({ instantiateWasm: instantiateChecked(bytes, hooks.onMemory) } as object)
+  async start(bytes, hooks, variant: UpstreamVariant) {
+    // The threaded glue loads only when the loader chose it, so the single-thread path never fetches it.
+    const create = variant === 'threaded' ? ((await import('jolt-physics/wasm-multithread')).default as typeof createJolt) : createJolt
+    const jolt = await create({ instantiateWasm: instantiateChecked(bytes, hooks.onMemory) } as object)
     // Construct and free one interface with the settings of CITY-AVATAR-R009.1, so a broken start refuses here.
     const settings = new jolt.JoltSettings()
     settings.mMaxBodies = 16

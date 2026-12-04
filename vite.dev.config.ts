@@ -5,7 +5,7 @@
  * source; with `CITY_DEV_HOST` set it loads `/host.js` from the dev host of
  * CITY-PACKAGE-R009.1 and proxies `/host.js` and `/api/` to it.
  */
-// spec: CITY-PACKAGE-R004.1
+// spec: CITY-PACKAGE-R004.1, CITY-ARCH-R020.10
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,6 +17,13 @@ guardArgvOrExit(process.argv.slice(2))
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url)).replace(/[\\/]$/, '')
 const DEV_HOST = process.env.CITY_DEV_HOST
+
+/** The headers of a cross-origin isolated page; the same list every host sends (docs/cross-origin-isolation.md). */
+const ISOLATION_HEADERS = {
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'require-corp',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+}
 
 const TYPES: Record<string, string> = {
   '.json': 'application/json',
@@ -46,6 +53,7 @@ function serveDir(prefix: string, dir: string): Plugin {
           return
         }
         res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream')
+        for (const [name, value] of Object.entries(ISOLATION_HEADERS)) res.setHeader(name, value)
         createReadStream(file).pipe(res)
       })
     },
@@ -80,6 +88,8 @@ export default defineConfig({
     strictPort: true,
     hmr: { host: '127.0.0.1' },
     fs: { allow: [ROOT] },
+    // Cross-origin isolation, so the page may run the threaded Jolt module (CITY-ARCH-R020.10, docs/cross-origin-isolation.md).
+    headers: ISOLATION_HEADERS,
     proxy: DEV_HOST
       ? {
           '/host.js': { target: DEV_HOST, changeOrigin: false },
