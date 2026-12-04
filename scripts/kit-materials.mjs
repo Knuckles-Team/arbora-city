@@ -52,7 +52,7 @@ export async function materialMakerBinary(root = ROOT) {
   const lock = JSON.parse(readFileSync(join(root, 'kit', 'material-maker.lock.json'), 'utf8'))
   let archive
   try {
-    archive = await fetchPinned(lock, `material-maker-${lock.version}`)
+    archive = await fetchPinned(lock, `material-maker-${lock.version}-${lock.sha256.slice(0, 12)}`)
   } catch (e) {
     if (e.code === 'TOOL_DIGEST') throw new KitError('MATERIAL_TOOL_DIGEST', { url: lock.url, message: e.message })
     throw e

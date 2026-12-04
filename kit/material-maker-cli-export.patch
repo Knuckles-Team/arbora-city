@@ -1,0 +1,14 @@
+diff --git a/parse_args.gd b/parse_args.gd
+index 47e5720..d091804 100644
+--- a/parse_args.gd
++++ b/parse_args.gd
+@@ -163,6 +163,9 @@ func _ready():
+ 									expanded_files.push_back("website:"+str(mi))
+ 			else:
+ 				expanded_files.push_back(f)
++		# The compute RenderingDevice is created on a worker thread by the mm_renderer autoload; wait for it.
++		while mm_renderer.rendering_device == null:
++			await get_tree().process_frame
+ 		await export_files(expanded_files, output_dir, target, output_file, image_size)
+ 	else:
+ 		var no_logo : bool = ( args.find("--no-splash") != -1 )

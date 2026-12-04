@@ -84,7 +84,7 @@ describe('CITY-KIT-R023.4 refusals', () => {
     // a flipped archive byte refuses MATERIAL_TOOL_DIGEST (no download: the archive is already in the cache)
     const cache = mkdtempSync(join(tmpdir(), 'mm-cache-'))
     const lock = JSON.parse(readFileSync(join(REPO_ROOT, 'kit', 'material-maker.lock.json'), 'utf8'))
-    const dir = join(cache, `material-maker-${lock.version}`)
+    const dir = join(cache, `material-maker-${lock.version}-${lock.sha256.slice(0, 12)}`)
     mkdirSync(dir)
     writeFileSync(join(dir, lock.url.split('/').pop()), Buffer.from('not the pinned archive'))
     const previous = process.env.KIT_TOOLS_CACHE

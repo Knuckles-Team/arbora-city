@@ -39,8 +39,14 @@ export async function bakeAndPin({ root = ROOT, release, work = join(root, 'buil
   return { version: 1, release, maps }
 }
 
+/** pnpm 10 passes the `--` of `pnpm run kit:bake-materials -- --release x` through to the script; accept and ignore a leading one. */
+export function bakeArgs(argv) {
+  const args = argv[0] === '--' ? argv.slice(1) : argv
+  return parseArgs({ args, options: { release: { type: 'string' }, 'no-upload': { type: 'boolean', default: false } } }).values
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: { release: { type: 'string' }, 'no-upload': { type: 'boolean', default: false } } })
+  const values = bakeArgs(process.argv.slice(2))
   if (!values.release) {
     console.error('BAD_ARGUMENT: --release kit-materials-<n> is required')
     process.exit(1)

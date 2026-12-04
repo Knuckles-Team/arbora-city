@@ -1,5 +1,13 @@
 {
   "version": "1.8",
-  "url": "https://github.com/RodZill4/material-maker/releases/download/1.8/material_maker_1_8_linux.tar.gz",
-  "sha256": "8e8eb7050e75086cfafeb4ddc0b09c4fe117f529693e611d6fccca1651e913b3"
+  "url": "https://github.com/Knuckles-Team/arbora-city/releases/download/kit-tool-material-maker-1/material_maker_1_8_cli_wait_linux.tar.gz",
+  "sha256": "3a7e46554631367867ddf59a4612814d1ab46480b1cb877c7617c22dd6d3ecd2",
+  "source": {
+    "repository": "https://github.com/RodZill4/material-maker",
+    "commit": "7d6daae3c74c09720afe4138ce09699ab3591ce1",
+    "godot": "4.7.2-stable",
+    "patch": "kit/material-maker-cli-export.patch",
+    "patchSha256": "91c448405abd7ff200d652488d9f1b01b3da8f8039d3c6ad2f0b600337165059",
+    "build": "scripts/build-material-maker.sh"
+  }
 }
