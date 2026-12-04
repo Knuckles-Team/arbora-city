@@ -251,6 +251,7 @@ Face-direction clustering is kept: the triangle rule holds (at most 70%). The fr
 - **godot_voxel (voxel streaming and destruction).** Borrow chunked storage with a fixed block edge (16 voxels), a load radius with hysteresis, and a priority queue that loads the blocks under the player first. Borrow edits stored as sparse deltas over the generator output, so a dig saves only what changed. Borrow mesh rebuilds of the touched block and its neighbours only. Candidate rows: the mining and digging rows of `CITY-EXPLORE`, and the save delta rule of `CITY-RUNTIME-R003.1`.
 - **The Forge (renderer architecture).** It has no web target, so nothing ships from it. Borrow the frame graph discipline of declared pass inputs and outputs, the triple-buffered per-frame resources, and the visibility buffer idea for many small meshes. Candidate rows: `CITY-RENDER-R007` and `CITY-RENDER-R012`.
 - **ozz-animation (deferred).** Borrow nothing until `CITY-PERF-R015` fires. Its sampling and blending jobs on structure-of-arrays data are the reason it is the candidate.
+  Measured on the lane host with the shared rig in the kit (`e2e/perf.browser.ts`, camera closed in so the rigs are drawn): 17 skinned characters on screen; mixer time p95 0.17 ms on `laptop` and 1.2 ms on `phone` at 4 times CPU throttle. Neither trigger of the row fires, so ozz-animation stays deferred.
 
 ## Rejected
 

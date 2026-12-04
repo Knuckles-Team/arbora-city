@@ -76,6 +76,11 @@ for (const [name, throttle] of [['laptop', 1], ['phone', 4]] as [ProfileName, nu
     test.setTimeout(120_000)
     if (throttle > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: throttle })
     const handle = await openCity(page, { seed: 42, quality: 'low', extra: { profile: name } })
+    // the overview camera is far from every character (a rig is drawn only inside 65 m); close in on the middle of the
+    // city, where the roster gathers, so the mixers run
+    const box = (await page.locator('#city canvas').first().boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    for (let i = 0; i < 40; i++) await page.mouse.wheel(0, -400)
     await handle.dispatch({ type: 'setClock', action: 'speed', speed: 4 })
     let animationMs = 0
     let skinnedVisible = 0
@@ -86,9 +91,8 @@ for (const [name, throttle] of [['laptop', 1], ['phone', 4]] as [ProfileName, nu
       animationMs = Math.max(animationMs, sample.animationMs)
       skinnedVisible = Math.max(skinnedVisible, sample.skinnedVisible)
     }
-    // Without the shared character rig the city draws placeholders and there is nothing skinned to measure; a zero is not
-    // a measurement, so the case skips and says why rather than passing.
-    test.skip(skinnedVisible === 0, 'no skinned character was drawn: the shared rig (characters/robot-expressive.glb) is not in this kit build')
+    // a zero is not a measurement: the shared rig must be drawn for the numbers to mean anything
+    expect(skinnedVisible, 'skinned characters drawn (the shared rig of the kit)').toBeGreaterThan(0)
     // recorded for the report of the run, and the trigger of the row must not fire
     test.info().annotations.push({ type: 'animation', description: JSON.stringify({ profile: name, animationMs, skinnedVisible }) })
     console.log(`ANIMATION ${JSON.stringify({ profile: name, animationMs, skinnedVisible })}`)
