@@ -21,7 +21,7 @@ import { init2D, supportsWebGL } from './render2d'
 import { init3D } from './render3d'
 import { replayRun } from './replay'
 import { createShell, type CityShell } from './shell'
-import { eventTail, LAG_FRAMES, NumberRing, percentile, tickRate } from './perf'
+import { eventTail, LAG_FRAMES, NumberRing, percentile, samplePerf, tickRate } from './perf'
 import {
   AGENT_STATES,
   advanceSubSteps,
@@ -35,7 +35,7 @@ import {
   world,
   type RecordedAction,
 } from './sim'
-import type { CityActions, CityRenderDiagnostics, CityRenderer, DebugSample, DebugSelection, SelectionHit } from './types'
+import type { CityActions, CityRenderDiagnostics, CityRenderer, DebugSample, DebugSelection, PerfSample, SelectionHit } from './types'
 import { initUI, type CityUi } from './ui'
 import { createNpcDialogueManager } from './npcDialogue'
 import { answerQuery, type CityQuery, type QueryManager } from './queries'
@@ -83,6 +83,8 @@ export interface MountOptions {
   record?: boolean
   /** `hud=debug`: open the Debug section at mount (CITY-PERF-R011.6). */
   debugView?: boolean
+  /** `hud=perf`: open the performance HUD at mount (CITY-PERF-R007). */
+  perfView?: boolean
   /** The device profile; absent means the device picks one (CITY-ARCH-R016). */
   profile?: ProfileName
 }
@@ -118,12 +120,7 @@ export interface CitySnapshot {
   burningBuildingIds: string[]
 }
 
-/** One measurement of the renderer. */
-export interface PerfSample extends CityRenderDiagnostics {
-  view: '3d' | '2d'
-  /** Each upstream engine the simulation worker could not start, with the code its modes refuse with (CITY-ARCH-R020.5). */
-  engineRefusals: Array<{ id: string; reason: string; refuses: string[] }>
-}
+export type { PerfSample }
 
 export interface ConfirmRequest {
   planRef: string
@@ -698,6 +695,19 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       driverStreams: [...streams].sort(),
     }
   }
+  // spec: CITY-PERF-R007 -- one function builds the sample the HUD and `getPerf()` both show.
+  function perfSample(): PerfSample {
+    return samplePerf({
+      diagnostics: renderer?.diagnostics?.() ?? EMPTY_PERF,
+      frameMs: frameRing.values(),
+      view,
+      engineRefusals: engineRefusals.map((r) => ({
+        ...r,
+        refuses: [...new Set((['ZoomIn', 'EnterVehicle', 'planTrip'] as const).map((a) => modeRefusal(a, [r])).filter((c) => c !== undefined))],
+      })),
+      buildings: Object.values(world.buildings),
+    })
+  }
   function debugSample(): DebugSample {
     const diag = renderer?.diagnostics?.() ?? EMPTY_PERF
     const lags = lagRing.values()
@@ -841,7 +851,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         viewport: () => ({ width: holder.clientWidth, height: holder.clientHeight }),
       })
     }
-    ui = initUI(world, renderer, surface.interfaceActions, els, { debug: debugSample, debugOpen: options.debugView ?? false, hudRoot: shell.root })
+    ui = initUI(world, renderer, surface.interfaceActions, els, { debug: debugSample, debugOpen: options.debugView ?? false, perf: perfSample, perfOpen: options.perfView ?? false, hudRoot: shell.root })
     syncSpeedButtons()
     syncViewButtons()
     observer = new ResizeObserver(() => {
@@ -968,14 +978,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     },
     getState: snapshot,
     query: (q: CityQuery) => answerQuery(dialogue() as QueryManager | null, q),
-    getPerf: () => ({
-      ...(renderer?.diagnostics?.() ?? EMPTY_PERF),
-      view,
-      engineRefusals: engineRefusals.map((r) => ({
-        ...r,
-        refuses: [...new Set((['ZoomIn', 'EnterVehicle', 'planTrip'] as const).map((a) => modeRefusal(a, [r])).filter((c) => c !== undefined))],
-      })),
-    }),
+    getPerf: perfSample,
     getDebug: debugSample,
     on(event, listener) {
       const set = listeners[event] as Set<typeof listener>

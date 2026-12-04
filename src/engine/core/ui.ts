@@ -20,7 +20,7 @@ import * as Economy from './economy'
 import type { TaxConfig } from './economy'
 import { isNight } from './sim'
 import type { world as simWorld } from './sim'
-import type { CityActions, CityRenderer, CityUiElements, DebugSample, SelectionHit } from './types'
+import type { CityActions, CityRenderer, CityUiElements, DebugSample, PerfSample, SelectionHit } from './types'
 import { DISTRICT_DOMAINS } from './layout'
 import { ARCHETYPES, REFUSAL_TEXT, ROTATIONS, type LayoutEdit, type Rotation } from './layoutEdit'
 import type { DistrictArchetype } from '../scene3d/generators'
@@ -91,6 +91,10 @@ export interface CityUiOptions {
   debug?: () => DebugSample
   /** Open the Debug section at mount (`hud=debug`). */
   debugOpen?: boolean
+  /** The performance HUD's sample, the same as `CityHandle.getPerf()` (CITY-PERF-R007). */
+  perf?: () => PerfSample
+  /** Open the performance HUD at mount (`hud=perf`). */
+  perfOpen?: boolean
   /** Where the Debug section mounts. */
   hudRoot?: HTMLElement
 }
@@ -1125,6 +1129,7 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
     if (acc > 0.25) {
       acc = 0
       if (debugOpen && debugSection && options.debug) debugSection.update(options.debug())
+      if (perfOpen && perfSection && options.perf) perfSection.update(options.perf())
       updateTopBar()
       updatePopList()
       updateScrubber()
@@ -1133,6 +1138,28 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
   }
 
   let acc = 0
+
+  // spec: CITY-PERF-R007 -- F3 or `hud=perf` toggles the performance HUD; its module loads on first open.
+  let perfOpen = false
+  let perfSection: { update(sample: PerfSample): void; setOpen(open: boolean): void; dispose(): void } | null = null
+  async function togglePerf(): Promise<void> {
+    if (!options.perf) return
+    perfOpen = !perfOpen
+    if (!perfSection) {
+      const { createPerfSection } = await import('./perfHud')
+      if (debugDisposed) return
+      perfSection = createPerfSection(options.hudRoot ?? document.body)
+    }
+    perfSection.setOpen(perfOpen)
+    if (perfOpen) perfSection.update(options.perf())
+  }
+  const onPerfKey = (e: KeyboardEvent): void => {
+    if (e.code !== 'F3' || e.repeat) return
+    e.preventDefault()
+    void togglePerf()
+  }
+  document.addEventListener('keydown', onPerfKey)
+  if (options.perfOpen) void togglePerf()
 
   // spec: CITY-PERF-R011.6 -- F4 or `hud=debug` toggles the Debug section; its module loads on first open.
   let debugOpen = false
@@ -1189,8 +1216,10 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
       unsub()
       document.removeEventListener('keydown', onModalKey)
       document.removeEventListener('keydown', onDebugKey)
+      document.removeEventListener('keydown', onPerfKey)
       debugDisposed = true
       debugSection?.dispose()
+      perfSection?.dispose()
     },
   }
 }
