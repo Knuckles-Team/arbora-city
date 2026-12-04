@@ -67,6 +67,25 @@ export function addCrowdAgent(agents: CrowdAgents, id: number, x: number, y: num
   return row
 }
 
+/** The row of an agent id, or -1. */
+export function crowdRowOf(agents: CrowdAgents, id: number): number {
+  for (let row = 0; row < agents.count; row++) if (agents.id[row] === id) return row
+  return -1
+}
+
+/** Remove one agent record by moving the last row into its place. */
+export function removeCrowdAgent(agents: CrowdAgents, row: number): void {
+  const last = --agents.count
+  if (row !== last) {
+    agents.id[row] = agents.id[last]
+    for (const f of [agents.px, agents.py, agents.pz, agents.vx, agents.vy, agents.vz, agents.tx, agents.ty, agents.tz]) f[row] = f[last]
+    agents.hasTarget[row] = agents.hasTarget[last]
+    agents.paths[row] = agents.paths[last]
+    agents.pathIndex[row] = agents.pathIndex[last]
+  }
+  agents.paths[last] = null
+}
+
 /** Point an agent at a target (and optionally the path it follows beyond the cap). */
 export function setCrowdTarget(agents: CrowdAgents, row: number, x: number, y: number, z: number, path: NavPath | null = null): void {
   agents.tx[row] = x
