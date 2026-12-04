@@ -477,6 +477,12 @@ export const SIM_SUBSTEP_GAME_S = 2
  * time (R012, amended 2026-11-25).
  */
 export const SIM_SUBSTEPS_PER_FRAME_MAX = 24
+/** The most sub-steps one frame may owe at all; the budget below decides how many of them it runs. */
+export const SIM_SUBSTEPS_PER_FRAME_HARD = 2400
+/** Wall time a frame may spend on sub-steps beyond the first `SIM_SUBSTEPS_PER_FRAME_MAX`. */
+export const SIM_FRAME_BUDGET_MS = 10
+/** The longest real interval one frame feeds the simulation (a hidden tab does not replay minutes at once). */
+export const SIM_FEED_MAX_S = 5
 
 /**
  * Pure fixed sub-step accumulator (R012, amended 2026-11-25): the frame
@@ -495,6 +501,22 @@ export function advanceSubSteps(
   const total = pendingGameS + fedGameS
   const run = Math.min(Math.floor(total / subStepGameS), maxPerFrame)
   return { run, pending: total - run * subStepGameS }
+}
+
+/**
+ * Run the sub-steps one frame owes (CITY-RUNTIME-R002.2). `fedGameS` is the whole frame's in-game seconds; the first
+ * `SIM_SUBSTEPS_PER_FRAME_MAX` owed sub-steps always run, the rest run while `now()` is inside `SIM_FRAME_BUDGET_MS`
+ * of the start. Returns the in-game seconds carried to the next frame: a slow frame defers time and never loses it.
+ */
+export function runFrameSubSteps(pendingGameS: number, fedGameS: number, step: () => void, now: () => number): { ran: number; pending: number } {
+  const { run: owed, pending } = advanceSubSteps(pendingGameS, fedGameS, SIM_SUBSTEP_GAME_S, SIM_SUBSTEPS_PER_FRAME_HARD)
+  const budgetEnd = now() + SIM_FRAME_BUDGET_MS
+  let ran = 0
+  while (ran < owed && (ran < SIM_SUBSTEPS_PER_FRAME_MAX || now() < budgetEnd)) {
+    step()
+    ran++
+  }
+  return { ran, pending: pending + (owed - ran) * SIM_SUBSTEP_GAME_S }
 }
 
 // ---- The seeded PRNG (R014) -------------------------------------------------

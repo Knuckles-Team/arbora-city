@@ -24,14 +24,13 @@ import { createShell, type CityShell } from './shell'
 import { eventTail, LAG_FRAMES, NumberRing, percentile, samplePerf, tickRate } from './perf'
 import {
   AGENT_STATES,
-  advanceSubSteps,
+  runFrameSubSteps,
   applyLayoutEdit,
   dispatchTask,
   onboardConnector,
   resetSim,
   setActivity as setSimActivity,
-  SIM_SUBSTEP_GAME_S,
-  SIM_SUBSTEPS_PER_FRAME_MAX,
+  SIM_FEED_MAX_S,
   world,
   type RecordedAction,
 } from './sim'
@@ -879,7 +878,9 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     let last = performance.now()
     let audioClock = 0
     const frame = (now: number): void => {
-      const dt = Math.min(0.1, (now - last) / 1000)
+      const frameS = Math.min(SIM_FEED_MAX_S, (now - last) / 1000)
+      // The render step and the HUD see a clamped dt; the simulation is fed the whole frame, so a slow frame defers no time
+      const dt = Math.min(0.1, frameS)
       last = now
       audioClock += dt
       if (audioClock >= 0.25) {
@@ -887,16 +888,11 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         audio.update(renderer?.fidelity?.camera.position.y ?? AUDIO_OVERVIEW_HEIGHT, false)
       }
       let steppedAt = -1
-      if (speed > 0 && ticker) {
-        const { run, pending } = advanceSubSteps(
-          simAccum,
-          dt * world.timeScale * speed,
-          SIM_SUBSTEP_GAME_S,
-          SIM_SUBSTEPS_PER_FRAME_MAX,
-        )
+      const active = ticker
+      if (speed > 0 && active) {
+        const { ran, pending } = runFrameSubSteps(simAccum, frameS * world.timeScale * speed, () => active.substep(speed), () => performance.now())
         simAccum = pending
-        for (let i = 0; i < run; i++) ticker.substep(speed)
-        if (run > 0) steppedAt = performance.now()
+        if (ran > 0) steppedAt = performance.now()
       }
       renderer?.render(dt)
       frameRing.push(dt * 1000)

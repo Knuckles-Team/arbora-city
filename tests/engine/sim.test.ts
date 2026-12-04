@@ -23,6 +23,8 @@ import {
   AGENT_TRANSITIONS,
   ACTION_WINDOW_GAME_S,
   advanceSubSteps,
+  runFrameSubSteps,
+  SIM_FRAME_BUDGET_MS,
   SIM_SUBSTEPS_PER_FRAME_MAX,
   SIM_SUBSTEP_GAME_S,
   TUNING,
@@ -651,6 +653,26 @@ describe('speed and clock semantics (R012)', () => {
       for (const type of types) expect(EVENT_TYPES).toContain(type)
     },
   )
+
+  it('a slow frame runs the first sub-steps, then only what its budget allows, and carries the rest (R002.2)', () => {
+    const sub = SIM_SUBSTEP_GAME_S
+    const cap = SIM_SUBSTEPS_PER_FRAME_MAX
+    // 300 sub-steps owed; each costs 1 ms on a fake clock, so the 10 ms budget allows the cap plus its remainder
+    let clock = 0
+    let steps = 0
+    const slow = runFrameSubSteps(0, 300 * sub, () => { steps++; clock += 1 }, () => clock)
+    expect(slow.ran).toBe(cap) // the cap runs unconditionally; the 10 ms budget is spent by then
+    expect(slow.ran).toBe(steps)
+    expect(slow.pending).toBeCloseTo((300 - slow.ran) * sub, 9)
+    // a cheap step spends none of its budget: everything owed runs
+    clock = 0
+    const cheap = runFrameSubSteps(0, 300 * sub, () => undefined, () => clock)
+    expect(cheap.ran).toBe(300)
+    expect(cheap.pending).toBeCloseTo(0, 9)
+    // in-game time is conserved: ran plus carried equals what was fed
+    expect(slow.ran * sub + slow.pending).toBeCloseTo(300 * sub, 9)
+    expect(SIM_FRAME_BUDGET_MS).toBe(10)
+  })
 
   it('the sub-step accumulator keeps in-game time exact across frames of varying length (R012 amended)', () => {
     const sub = SIM_SUBSTEP_GAME_S
