@@ -78,3 +78,42 @@ describe('CITY-PERF-R014.2 upstream budgets', () => {
     expect(violations(big).map((x) => x.field)).toEqual(['wasmBrotliKiB'])
   })
 })
+
+// spec: CITY-PERF-R014.3
+describe('CITY-PERF-R014.3 the crowd cap is fixed per session', () => {
+  it('crowd_cap_comes_from_the_log_header', async () => {
+    const { vi } = await import('vitest')
+    vi.resetModules()
+    const made: { crowdAgents?: number }[] = []
+    vi.doMock('../../../src/engine/nav/recast/navWorld', () => ({
+      createNavWorld: (options: { limits?: { crowdAgents: number } } = {}) => {
+        const limits = options.limits ?? { crowdAgents: 2000 }
+        made.push(limits)
+        return { limits }
+      },
+    }))
+    vi.doMock('../../../src/engine/physics/jolt/world', () => ({ createPhysicsWorld: () => ({}), stepPhysics: () => undefined, bindJolt: () => undefined }))
+    vi.doMock('../../../src/engine/core/crowd', async (importOriginal) => ({ ...(await importOriginal<object>()), bindCrowd: () => undefined }))
+    const { createSimHost } = await import('../../../src/engine/runtime/sim.worker')
+    const { InputLog } = await import('../../../src/engine/runtime/inputLog')
+    const { PROFILES: profiles } = await import('../../../src/engine/arch/profiles')
+
+    // a phone session writes its cap into the header; the worker that replays it on a laptop uses that cap
+    const phoneLog = new InputLog({ header: { profile: 'phone', crowdAgents: profiles.phone.upstream.crowdAgents } })
+    expect(phoneLog.header).toEqual({ profile: 'phone', crowdAgents: 500 })
+    expect(Object.isFrozen(phoneLog.header)).toBe(true)
+    const noRefusals = { loadEngines: async () => [] }
+    const host = createSimHost(() => undefined, { ...noRefusals, makeHost: () => ({ actors: [], worlds: [] }) })
+    await host.handle({ type: 'init', seed: 1, mode: 'demo', startTimeS: 0, speed: 1, crowdAgents: phoneLog.header!.crowdAgents })
+    expect(made.at(-1)!.crowdAgents).toBe(500)
+    // a log with no header (an older bundle) keeps the laptop cap, and the laptop profile alone writes 2000
+    await createSimHost(() => undefined, { ...noRefusals, makeHost: () => ({ actors: [], worlds: [] }) }).handle({ type: 'init', seed: 1, mode: 'demo', startTimeS: 0, speed: 1 })
+    expect(made.at(-1)!.crowdAgents).toBe(2000)
+    expect(profiles.laptop.upstream.crowdAgents).toBe(2000)
+    // the tier controller writes render work only: no command of the worker carries a crowd number but `init`
+    const { readFileSync } = await import('node:fs')
+    const tier = readFileSync(join(REPO_ROOT, 'src/engine/core/fidelity.ts'), 'utf8')
+    expect(tier).not.toMatch(/crowdAgents|upstream\.crowd/)
+    vi.resetModules()
+  })
+})

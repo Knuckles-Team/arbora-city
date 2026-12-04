@@ -45,6 +45,7 @@ import { loadCatalog } from '../mapping/catalog'
 import { roleFor, type RoleResult } from '../mapping/roles'
 import { exportBugReport } from '../runtime/bugReport'
 import { InputLog, INPUT_LOG_RECORD_ENTRIES, type SimInput } from '../runtime/inputLog'
+import { selectProfile, type ProfileName } from '../arch/profiles'
 import { bootWorld, createSimTicker, DIGEST_EVERY_TICKS, type DigestRecord, type SimTicker } from '../runtime/replay'
 import { stateDigest } from '../runtime/digest'
 import type { ClockEvent } from '../runtime/clock'
@@ -82,6 +83,8 @@ export interface MountOptions {
   record?: boolean
   /** `hud=debug`: open the Debug section at mount (CITY-PERF-R011.6). */
   debugView?: boolean
+  /** The device profile; absent means the device picks one (CITY-ARCH-R016). */
+  profile?: ProfileName
 }
 
 /** What the host can read about the city at any time. */
@@ -302,7 +305,17 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
 
   // spec: CITY-RUNTIME-R002.2, CITY-RUNTIME-R002.5 -- the tick, the input log and the digests of this run.
   const record = options.record ?? false
-  const inputLog = record ? new InputLog({ maxEntries: INPUT_LOG_RECORD_ENTRIES, maxTicks: Infinity }) : new InputLog()
+  // spec: CITY-PERF-R014.3 -- the crowd cap is read from the profile once, here, and fixed for the session: it goes
+  // into the input log header and the worker's init. The tier controller changes render work only and never this.
+  const profile = selectProfile({
+    coarsePointer: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches,
+    shorterSideCssPx: typeof screen === 'undefined' ? 1080 : Math.min(screen.width, screen.height),
+    maxTextureDimension2D: 8192,
+    option: options.profile,
+    search: typeof location === 'undefined' ? '' : location.search,
+  })
+  const header = { profile: profile.name, crowdAgents: profile.upstream.crowdAgents } as const
+  const inputLog = record ? new InputLog({ maxEntries: INPUT_LOG_RECORD_ENTRIES, maxTicks: Infinity, header }) : new InputLog({ header })
   const digests: DigestRecord[] = []
   let ticker: SimTicker | null = null
   let bootStart: { timeOfDayS: number; speed: number; layout: LayoutOverride | null } = { timeOfDayS: 0, speed, layout: null }
@@ -711,6 +724,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         tier: diag.tier,
         start: bootStart,
         inputLog: inputLog.entries(),
+        header,
         digests,
         perf: { ...diag, view },
       },
@@ -782,6 +796,9 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         startTimeS: timeOfDayS,
         speed: 1,
         record,
+        phone: profile.name === 'phone',
+        crowdAgents: header.crowdAgents,
+        navTileBuildMs: profile.upstream.navTileBuildMs,
         kitBaseUrl: new URL(options.kitBaseUrl, typeof location === 'undefined' ? 'http://localhost/' : location.href).href,
       })
       sim.onMessage(onSimMessage)

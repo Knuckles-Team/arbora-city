@@ -13,7 +13,7 @@ import type { ControlInput, SimInput } from './inputLog'
 
 /** What the main thread sends the worker. */
 export type SimCommand =
-  | { type: 'init'; seed: number; mode: 'demo' | 'live'; startTimeS: number; speed: number; record?: boolean; phone?: boolean; kitBaseUrl?: string; wasmMemoryMiB?: number }
+  | { type: 'init'; seed: number; mode: 'demo' | 'live'; startTimeS: number; speed: number; record?: boolean; phone?: boolean; kitBaseUrl?: string; wasmMemoryMiB?: number; crowdAgents?: number; navTileBuildMs?: number }
   | { type: 'input'; input: SimInput | ControlInput }
   | { type: 'events'; events: SourceEvent[] }
   | { type: 'clock'; event: ClockEvent }

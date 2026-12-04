@@ -16,6 +16,7 @@ import { bindCrowd, CROWD_DT } from '../core/crowd'
 import { installTile } from '../core/navmesh'
 import { createPedestrians, sendScheduleEvent, stepPedestrians, type Pedestrians } from '../core/pedestrians'
 import { createNavWorld, type NavWorld } from '../nav/recast/navWorld'
+import { NAV_LIMITS_LAPTOP } from '../nav/types'
 import { onNavmeshChanged } from '../npc/replan'
 import { startEngines } from '../arch/engines'
 import { configureWasm } from '../arch/wasm'
@@ -143,7 +144,8 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
           physicsWorld = physics
           // The nav world is built after both engines are loaded; without `recast` citizens hold their last place.
           if (!refusals.some((r) => r.id === 'recast')) {
-            navWorld = createNavWorld()
+            // the crowd cap is the session's, read from the init the runtime wrote in the input log header
+            navWorld = createNavWorld(command.crowdAgents === undefined ? {} : { limits: { crowdAgents: command.crowdAgents, navTileBuildMs: command.navTileBuildMs ?? NAV_LIMITS_LAPTOP.navTileBuildMs } })
             bindCrowd(navWorld)
             pedestrians = createPedestrians(navWorld.limits.crowdAgents)
           }

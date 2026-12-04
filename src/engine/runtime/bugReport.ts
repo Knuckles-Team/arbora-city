@@ -35,6 +35,8 @@ export const BugReportSchema = z.object({
   startSave: z.null(),
   start: z.object({ timeOfDayS: z.number().min(0).max(86400), speed: z.number().min(0), layout: z.unknown().nullable() }),
   inputLog: z.array(Entry),
+  /** The session's fixed numbers (CITY-PERF-R014.3); absent in a bundle made before the header. */
+  header: z.object({ profile: z.string(), crowdAgents: z.number().int().min(0) }).optional(),
   digests: z.array(z.object({ tick: z.number().int().min(1), digest: z.string().regex(/^[0-9a-f]{16}$/) })),
   perf: z.unknown(),
   frame: z.unknown().nullable(),
@@ -62,6 +64,7 @@ export interface BugReportInput {
   tier: string
   start: BugReport['start']
   inputLog: readonly InputLogEntry[]
+  header?: { profile: string; crowdAgents: number }
   digests: readonly DigestRecord[]
   perf: unknown
   frame?: unknown
@@ -90,6 +93,7 @@ export function exportBugReport(input: BugReportInput, tick: number): { filename
     startSave: null,
     start: input.start,
     inputLog: input.mode === 'live' ? input.inputLog.map(withoutSecrets) : [...input.inputLog],
+    ...(input.header ? { header: input.header } : {}),
     digests: [...input.digests],
     perf: input.perf,
     frame: input.frame ?? null,
