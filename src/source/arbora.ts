@@ -6,8 +6,23 @@
  * source adds no fact. Parse failures refuse with `SourceError`
  * `{ code: 'SCHEMA_MISMATCH', op, issues }`.
  */
-import type { CitySource, WriteOutcome } from './citySource'
-import { parseResult, fleetSnapshotSchema, cityLayoutReadSchema, layoutOverrideSchema, writeOutcomeWireSchema, writeOutcomeSchema } from './schemas'
+import type { CitySource, WriteOutcome, ToolList, ToolItem, ApprovalList, ApprovalItem, ApprovalFilter, ApprovalDecision, ProposalList, ProposalItem, ProposalDecision } from './citySource'
+import {
+  parseResult,
+  fleetSnapshotSchema,
+  cityLayoutReadSchema,
+  layoutOverrideSchema,
+  writeOutcomeWireSchema,
+  writeOutcomeSchema,
+  toolPageWireSchema,
+  toolListSchema,
+  approvalListWireSchema,
+  approvalListSchema,
+  approvalItemWireSchema,
+  approvalItemSchema,
+  proposalListWireSchema,
+  proposalListSchema,
+} from './schemas'
 import type { FleetServer } from '../engine/core/ecosystem'
 import type { LayoutOverride } from '../engine/core/layoutEdit'
 import { TransportError, type ArboraTransport } from './transport'
@@ -74,6 +89,19 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     return parseResult(writeOutcomeSchema, mapped, op) as WriteOutcome
   }
 
+  /**
+   * Map one wire approval onto the engine shape. The engine item carries
+   * `server` only for the `fleet.call` op — the source takes it from the
+   * item's `params.server` and never from the wire (CITY-SOURCE-R010.2).
+   */
+  const mapApprovalItem = (item: z.infer<typeof approvalItemWireSchema>): ApprovalItem => {
+    const { params, ...rest } = item
+    const mapped: ApprovalItem = { ...rest }
+    const server = item.op === 'fleet.call' ? (params?.server ?? undefined) : undefined
+    if (server !== undefined) mapped.server = server
+    return mapped
+  }
+
   return {
     kind: 'arbora',
     capabilities: { heartbeat: false, edits: true, dispatch: false, control: options.signedInUser ?? false },
@@ -124,14 +152,60 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     heartbeat: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source publishes no heartbeat yet', 'heartbeat')),
     planRun: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no planRun yet', 'planRun')),
     ask: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source answers no question yet', 'ask')),
-    // The control rows of CITY-SOURCE-R010.2 land these reads and writes; until
-    // then each refuses honestly.
-    tools: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no tools read yet', 'tools')),
-    callTool: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no callTool yet', 'callTool')),
-    approvals: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no approvals read yet', 'approvals')),
-    approval: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no approval read yet', 'approval')),
-    decideApproval: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no decideApproval yet', 'decideApproval')),
-    proposals: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no proposals read yet', 'proposals')),
-    decideProposal: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no decideProposal yet', 'decideProposal')),
+    // The control rows of CITY-SOURCE-R010.2: each method maps to one listed
+    // operation and parses every result with its schema before it leaves.
+    async tools(server: string): Promise<ToolList> {
+      const items: ToolItem[] = []
+      let cursor: string | undefined
+      for (let page = 0; page < pageCap; page++) {
+        const op = 'fleet.catalog.list'
+        const raw = await call(op, { servers: [server], kinds: ['tool'], limit: PAGE_LIMIT, ...(cursor ? { cursor } : {}) })
+        const pageData = parseResult(toolPageWireSchema, raw, op)
+        const items2 = parseResult(toolListSchema, pageData.tools, op)
+        items.push(...items2)
+        if (!pageData.next_cursor) break
+        cursor = pageData.next_cursor
+      }
+      return items
+    },
+    async callTool(server: string, tool: string, args: Record<string, unknown>): Promise<WriteOutcome> {
+      const params = { server, tool, arguments: args }
+      return outcome(await call('fleet.call', params), 'fleet.call', params)
+    },
+    async approvals(filter?: ApprovalFilter): Promise<ApprovalList> {
+      const op = 'approvals.list'
+      const params: Record<string, unknown> = filter?.state ? { state: filter.state } : {}
+      const raw = await call(op, params)
+      const items = parseResult(approvalListWireSchema, raw, op).approvals.map(mapApprovalItem)
+      return parseResult(approvalListSchema, items, op)
+    },
+    async approval(id: string): Promise<ApprovalItem> {
+      const op = 'approvals.get'
+      const raw = await call(op, { id })
+      const item = parseResult(approvalItemWireSchema, raw, op)
+      return parseResult(approvalItemSchema, mapApprovalItem(item), op)
+    },
+    async decideApproval(id: string, decision: ApprovalDecision): Promise<WriteOutcome> {
+      const params = { id, decision: decision.decision, plan_digest: decision.planDigest, reason: decision.reason }
+      return outcome(await call('approvals.decide', params), 'approvals.decide', params)
+    },
+    async proposals(): Promise<ProposalList> {
+      const items: ProposalItem[] = []
+      let cursor: string | undefined
+      for (let page = 0; page < pageCap; page++) {
+        const op = 'evolution.proposals.list'
+        const raw = await call(op, { limit: PAGE_LIMIT, ...(cursor ? { cursor } : {}) })
+        const pageData = parseResult(proposalListWireSchema, raw, op)
+        const items2 = parseResult(proposalListSchema, pageData.proposals, op)
+        items.push(...items2)
+        if (!pageData.next_cursor) break
+        cursor = pageData.next_cursor
+      }
+      return items
+    },
+    async decideProposal(id: string, decision: ProposalDecision): Promise<WriteOutcome> {
+      const params = { proposal_id: id, decision: decision.decision, proposal_digest: decision.proposalDigest, reason: decision.reason }
+      return outcome(await call('evolution.proposals.decide', params), 'evolution.proposals.decide', params)
+    },
   }
 }

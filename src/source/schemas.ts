@@ -477,3 +477,44 @@ export const proposalDecisionSchema = z.object({
   proposalDigest: z.string().min(1).max(200),
   reason: z.string().min(1).max(400),
 })
+
+// ---- CITY-SOURCE-R010.2: the wire contracts of the control reads ──────────
+// The Arbora source parses every control read result with one of the wire
+// schemas here before it maps the value onto the engine shape (R010.1) and
+// parses it again with the engine-side schema. Unknown keys are stripped, as
+// at every hop of the source (CITY-SOURCE-R001.2).
+
+/**
+ * One approval as the transport returns it: the engine item minus the
+ * derived fields. The engine item carries `server` only for the `fleet.call`
+ * op, and the source takes that from `params.server` — it is never read from
+ * the wire.
+ */
+export const approvalItemWireSchema = z.object({
+  id: z.string().min(1).max(200),
+  op: z.string().min(1).max(120),
+  planDigest: z.string().min(1).max(200),
+  proposer: z.string().min(1).max(200),
+  gateClass: z.string().min(1).max(80),
+  state: z.enum(['pending', 'decided', 'expired']),
+  expiresAt: z.number().nullable(),
+  preview: z.string().max(400),
+  params: z.object({ server: z.string().min(1).max(200).nullish() }).optional(),
+})
+
+/** The approvals read result: the approvals plus the next cursor. */
+export const approvalListWireSchema = z.object({
+  approvals: z.array(approvalItemWireSchema).max(1000),
+})
+
+/** The proposal read result: the proposals plus the next cursor. */
+export const proposalListWireSchema = z.object({
+  proposals: z.array(proposalItemSchema).max(1000),
+  next_cursor: z.string().min(1).nullish(),
+})
+
+/** The tools read result: one page of tool entries plus the next cursor. */
+export const toolPageWireSchema = z.object({
+  tools: z.array(toolItemSchema).max(100),
+  next_cursor: z.string().min(1).nullish(),
+})
