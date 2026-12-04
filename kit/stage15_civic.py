@@ -414,11 +414,8 @@ SPECS = [
 ]
 
 
-def build(lib):
-    reports = []
-    for entry in SPECS:
-        fid, fn, cat, expect = entry
-        rep, obj = lib.family(fid, fn, cat, lib, expect=expect)
-        reports.append(rep)
-        lib.shelf_add(obj, cat)
-    return reports
+def build(family_ids, style):
+    """Build the named families (`"all"` for every one) and return their reports."""
+    import kitlib
+
+    return kitlib.build_specs(SPECS, family_ids, style)

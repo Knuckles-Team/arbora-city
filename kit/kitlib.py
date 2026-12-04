@@ -233,6 +233,16 @@ def join(objs, name):
     return out
 
 
+def triangulate(obj):
+    """Triangulate once, here, so the exporter never triangulates (its fill order
+    was not stable between runs; CITY-KIT-R008)."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
 def tri_count(obj):
     return sum(len(p.vertices) - 2 for p in obj.data.polygons)
 
@@ -306,6 +316,7 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None):
     bpy.context.view_layer.update()
     pre = _union_ext(objs)
     obj = join(objs, fid)
+    triangulate(obj)
     origin_bottom(obj)
     obj.location = (0.0, 0.0, 0.0)  # export with the pivot at the world origin
     bpy.context.view_layer.update()  # refresh bound_box before measuring
@@ -321,6 +332,8 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None):
         for i, lim in enumerate(expect):
             if ext[i] > lim + 0.05:
                 qa.append(f"oversize {ext[i]:.1f}>{lim:.1f}m")
+    obj.name = fid + ".lod0"  # CITY-KIT-R005: the exported node is the LOD0 level
+    obj.data.name = fid + ".lod0"
     path = os.path.join(outdir or ensure_outdir(category), fid + ".glb")
     export_glb(obj, path, category)
     size = os.path.getsize(path)
@@ -336,6 +349,29 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None):
         "qa": qa,
     }
     return report, obj
+
+
+def build_specs(specs, family_ids, style):
+    """Build each listed spec, seeded by its family id (CITY-KIT-R008), and drop it
+    from the scene after export so the next family starts clean."""
+    import random
+    import zlib
+
+    lib = sys.modules[__name__]
+    reports = []
+    for entry in specs:
+        fid, fn, cat = entry[:3]
+        if family_ids != "all" and fid not in family_ids:
+            continue
+        random.seed(zlib.crc32(fid.encode("utf-8")))
+        rep, obj = family(fid, fn, cat, lib, expect=entry[3] if len(entry) > 3 else None)
+        reports.append(rep)
+        bpy.data.objects.remove(obj, do_unlink=True)
+        for block in (bpy.data.meshes, bpy.data.images):
+            for b in list(block):
+                if b.users == 0:
+                    block.remove(b)
+    return reports
 
 
 def collect_reports(reports):

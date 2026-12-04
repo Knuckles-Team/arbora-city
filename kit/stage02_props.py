@@ -207,12 +207,8 @@ SPECS = [
 ]
 
 
-def build(lib):
-    reports = []
-    for i, (fid, fn, cat) in enumerate(SPECS):
-        rep, obj = lib.family(fid, fn, cat, lib)
-        reports.append(rep)
-        lib.shelf_add(obj, i + 20)
-    lib.clear_stage()
-    lib._REPORTS.extend(reports)
-    return reports
+def build(family_ids, style):
+    """Build the named families (`"all"` for every one) and return their reports."""
+    import kitlib
+
+    return kitlib.build_specs(SPECS, family_ids, style)
