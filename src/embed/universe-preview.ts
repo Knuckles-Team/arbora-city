@@ -3,6 +3,7 @@ import { WebGPURenderer } from 'three/webgpu'
 import { detectSoftwareRenderer, selectProfile } from '../engine/arch/profiles.js'
 import { createSettlement, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
 import { tickSettlementEconomy } from '../engine/planet/settlement-economy.js'
+import { waterFeaturesFor } from '../engine/planet/surface-water.js'
 import { createWorldNavigation } from '../engine/planet/navigation.js'
 import { loadNativeElevation } from '../engine/planet/native-terrain.js'
 import { NATIVE_RECIPE, type NativeElevation } from '../engine/planet/starter-world.js'
@@ -37,9 +38,12 @@ if (params.get('terrain') === NATIVE_RECIPE) {
     throw error
   }
 }
+// Device profile: multisampling and the nearby-water effects follow it (CITY-ARCH-R016, CITY-PLANET-R002.6).
+const profile = selectProfile({ coarsePointer: matchMedia('(pointer: coarse)').matches, shorterSideCssPx: Math.min(screen.width, screen.height), maxTextureDimension2D: 8192, softwareRenderer: detectSoftwareRenderer(), search: location.search })
+const water = waterFeaturesFor(profile.tier)
 const galaxy = createGalaxyLayer(seed)
 let selected = galaxy.catalog.stars[0]
-let system = createPreviewSystem(seed, selected.index, nativeElevation)
+let system = createPreviewSystem(seed, selected.index, nativeElevation, water)
 canvas.dataset.terrainRecipe = nativeElevation ? NATIVE_RECIPE : 'starter-v1'
 const initialDistance = system.radius * 2.65
 const maximumDistance = GALAXY_RADIUS_LY * 3.8 * LIGHT_YEAR_M
@@ -121,7 +125,6 @@ function label(distanceM: number) {
 async function run() {
   // WebGPU where the browser has it, WebGL2 through the same node materials where it does not. Every real device
   // profile multisamples; the software-GL profile of the CI browsers does not (CITY-ARCH-R016).
-  const profile = selectProfile({ coarsePointer: matchMedia('(pointer: coarse)').matches, shorterSideCssPx: Math.min(screen.width, screen.height), maxTextureDimension2D: 8192, softwareRenderer: detectSoftwareRenderer(), search: location.search })
   const renderer = new WebGPURenderer({ canvas, antialias: profile.msaa, logarithmicDepthBuffer: true })
   await renderer.init()
   canvas.dataset.backend = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'webgpu' : 'webgl2'
@@ -331,7 +334,7 @@ async function run() {
       walk.cancelScene()
       scene.remove(system.group)
       system.dispose()
-      system = createPreviewSystem(seed, star.index, nativeElevation)
+      system = createPreviewSystem(seed, star.index, nativeElevation, water)
       scene.add(system.group)
       selected = star
       showNight = false

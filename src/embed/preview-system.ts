@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { LIGHT_YEAR_M } from '../engine/galaxy/catalog.js'
 import { createSphericalTerrain } from '../engine/planet/spherical-terrain.js'
+import { waterFeaturesFor, type WaterFeatures } from '../engine/planet/surface-water.js'
 import { generateStarterSystem, type NativeElevation } from '../engine/planet/starter-world.js'
 import { makeSettlementSite, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
 import { createSettlementLayer } from './preview-settlement.js'
@@ -46,9 +47,9 @@ function makeSurvey(world: ReturnType<typeof generateStarterSystem>, direction: 
   } }
 }
 
-export function createPreviewSystem(seed: number, index: number, nativeElevation?: NativeElevation) {
+export function createPreviewSystem(seed: number, index: number, nativeElevation?: NativeElevation, water: WaterFeatures = waterFeaturesFor('low')) {
   const world = generateStarterSystem(seed, index, nativeElevation)
-  const terrain = createSphericalTerrain(world.home.radiusM, world.terrainPhase, world.elevationAt, Boolean(nativeElevation))
+  const terrain = createSphericalTerrain(world.home.radiusM, world.terrainPhase, world.elevationAt, Boolean(nativeElevation), water)
   let survey = makeSurvey(world, world.site.direction)
   let settlement: ReturnType<typeof createSettlementLayer> | undefined
   const orbitGroup = new THREE.Group()

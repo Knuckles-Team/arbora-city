@@ -10,7 +10,7 @@ import { Fn, abs, attribute, cameraWorldMatrix, clamp, dot, float, fwidth, lengt
 import { MeshStandardNodeMaterial } from 'three/webgpu'
 import { sampleTerrain } from './starter-world.js'
 import { surfaceNoise } from './surface-noise.js'
-import { shadeOcean } from './surface-water.js'
+import { createOcean, type Ocean, type WaterFeatures } from './surface-water.js'
 
 /** The values the caller writes each frame; each `.value` is a live node uniform. */
 export interface TerrainUniforms {
@@ -21,10 +21,12 @@ export interface TerrainUniforms {
   readonly orbitClouds: { value: number }
   readonly waterTime: { value: number }
   readonly waterDetail: { value: number }
+  /** The body's ocean: `splash` starts a ripple, `features` says which nearby-water effects are in the graph. */
+  readonly ocean: Ocean
 }
 
 /** Build the terrain material; `nativeTerrain` reads the baked elevation attribute instead of the starter field. */
-export function createTerrainMaterial(phase: number, nativeTerrain: boolean): { material: MeshStandardNodeMaterial; uniforms: TerrainUniforms } {
+export function createTerrainMaterial(phase: number, nativeTerrain: boolean, radiusM: number, water: WaterFeatures): { material: MeshStandardNodeMaterial; uniforms: TerrainUniforms } {
   const material = new MeshStandardNodeMaterial({ roughness: 0.85 })
   const lightDirection = new Vector3(0, 1, 0)
   const settlementDirection = new Vector3(0, 1, 0)
@@ -33,8 +35,9 @@ export function createTerrainMaterial(phase: number, nativeTerrain: boolean): { 
   const settlementLight = uniform(0)
   const lightTransition = uniform(0)
   const orbitClouds = uniform(0)
-  const waterTime = uniform(0)
-  const waterDetail = uniform(0)
+  const ocean = createOcean(water, radiusM)
+  const waterTime = ocean.time
+  const waterDetail = ocean.detail
   const p = normalize(attribute('normal', 'vec3'))
   const elevation = nativeTerrain ? attribute('terrainElevation', 'float') : sampleTerrain(p, float(phase))
   const eyeDirection = transformDirection(positionViewDirection, cameraWorldMatrix)
@@ -43,7 +46,7 @@ export function createTerrainMaterial(phase: number, nativeTerrain: boolean): { 
     const coast = max(0.3, fwidth(elevation))
     const land = smoothstep(coast.negate(), coast, elevation)
     const sea = nativeTerrain
-      ? shadeOcean(p, elevation, eyeDirection, lightDir, waterTime, waterDetail)
+      ? ocean.shade(p, elevation, eyeDirection, lightDir)
       : mix(vec3(0.045, 0.23, 0.24), vec3(0.008, 0.048, 0.128), clamp(elevation.negate().div(450), 0, 1))
     const grass = mix(vec3(0.065, 0.15, 0.068), vec3(0.17, 0.23, 0.1), surfaceNoise(p.mul(171)))
     const rock = vec3(0.29, 0.24, 0.17)
@@ -77,5 +80,5 @@ export function createTerrainMaterial(phase: number, nativeTerrain: boolean): { 
     const energy = sqrt(min(1, settlementLight.div(width))).mul(lightTransition)
     return vec3(1, 0.49, 0.17).mul(groundNight.mul(energy).mul(core.mul(core).mul(0.78).add(halo.mul(0.15))))
   })()
-  return { material, uniforms: { lightDirection, settlementDirection, settlementLight, lightTransition, orbitClouds, waterTime, waterDetail } }
+  return { material, uniforms: { lightDirection, settlementDirection, settlementLight, lightTransition, orbitClouds, waterTime, waterDetail, ocean } }
 }

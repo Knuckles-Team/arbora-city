@@ -3,6 +3,7 @@ import type { MeshStandardNodeMaterial } from 'three/webgpu'
 import { FACES } from './coordinates.js'
 import { terrainHeight } from './starter-world.js'
 import { createTerrainMaterial } from './terrain-material.js'
+import { waterFeaturesFor, type WaterFeatures } from './surface-water.js'
 
 const segments = 12
 const stride = segments + 1
@@ -34,11 +35,12 @@ export function createSphericalTerrain(
   phase: number,
   elevationAt = (direction: readonly [number, number, number]) => terrainHeight(direction, phase),
   nativeTerrain = false,
+  water: WaterFeatures = waterFeaturesFor('low'),
 ) {
   const group = new THREE.Group()
-  const { material, uniforms } = createTerrainMaterial(phase, nativeTerrain)
-  const { lightDirection, settlementDirection, settlementLight, lightTransition, orbitClouds, waterTime, waterDetail } = uniforms
-  material.customProgramCacheKey = () => nativeTerrain ? 'planet-rust-v1' : 'planet-starter-v1'
+  const { material, uniforms } = createTerrainMaterial(phase, nativeTerrain, radiusM, water)
+  const { lightDirection, settlementDirection, settlementLight, lightTransition, orbitClouds, waterTime, waterDetail, ocean } = uniforms
+  material.customProgramCacheKey = () => nativeTerrain ? `planet-rust-v2-${ocean.cacheKey}` : 'planet-starter-v1'
   const updatePoint = new THREE.Vector3()
   const cache = new Map<string, THREE.Mesh<THREE.BufferGeometry, MeshStandardNodeMaterial>>()
 
@@ -191,5 +193,10 @@ export function createSphericalTerrain(
     waterDetail.value = 1 - THREE.MathUtils.smoothstep(distance, 1800, 6000)
   }
 
-  return { group, update, height, dispose, setLighting, setWaterTime }
+  /** Start a ripple where something enters the water (a body-fixed direction); a no-op where ripples are not supported. */
+  function splash(direction: THREE.Vector3) {
+    if (nativeTerrain && water.ripples) ocean.splash(direction)
+  }
+
+  return { group, update, height, dispose, setLighting, setWaterTime, splash }
 }
