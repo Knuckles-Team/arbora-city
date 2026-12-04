@@ -26,7 +26,7 @@ import {
   world,
 } from '../core/sim'
 import { stateDigest } from './digest'
-import type { InputLogEntry, SimInput } from './inputLog'
+import type { ControlInput, InputLogEntry, SimInput } from './inputLog'
 
 /** One tick is 50 ms of simulation time. */
 export const TICK_MS = 50
@@ -83,7 +83,9 @@ export function createSimTicker(onTick: (tick: number) => void): SimTicker {
 }
 
 /** Apply one logged simulation input. */
-export function applySimInput(action: SimInput): void {
+export function applySimInput(action: SimInput | ControlInput): void {
+  // A control input steers a physics actor in the worker; the city world takes none.
+  if (action.type === 'control') return
   if (action.type === 'dispatch') dispatchTask()
   else if (action.type === 'onboard') onboardConnector(action.connectorId)
   else setActivity(action.mode)

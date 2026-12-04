@@ -222,3 +222,20 @@ export const loadUpstream = (id: UpstreamId): Promise<UpstreamInstance> => {
   }
   return started
 }
+
+/** The mode changes a missing engine refuses (CITY-ARCH-R020.5). */
+export type ModeAction = 'ZoomIn' | 'EnterVehicle' | 'planTrip'
+export type ModeRefusalCode = 'PHYSICS_UNAVAILABLE' | 'NAV_UNAVAILABLE'
+
+// spec: CITY-ARCH-R020.5
+/**
+ * The typed refusal of a mode change when an engine did not start, or `undefined` when it may go ahead.
+ * Without `jolt` the runtime keeps the `Overview` camera and refuses `ZoomIn` to `Street` and `EnterVehicle`;
+ * without `recast` trips refuse. No TypeScript solver or path finder runs in place of a refused module.
+ */
+export const modeRefusal = (action: ModeAction, refused: ReadonlyArray<{ readonly id: string }>): ModeRefusalCode | undefined => {
+  const has = (id: UpstreamId): boolean => refused.some((r) => r.id === id)
+  if ((action === 'ZoomIn' || action === 'EnterVehicle') && has('jolt')) return 'PHYSICS_UNAVAILABLE'
+  if (action === 'planTrip' && has('recast')) return 'NAV_UNAVAILABLE'
+  return undefined
+}
