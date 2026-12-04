@@ -52,15 +52,15 @@ change a family.
 | `kit/stage01_roads.py` ... `kit/stage18_fauna.py` | One module per family group, each with a `SPECS` table | exist |
 | `kit/CONVENTIONS.md` | Placement and modelling traps learned the hard way | exists |
 | `src/kit/families.json`, `src/kit/style.json` | Today's family list and style data | exist |
-| `kit/style/style.json`, `kit/style.py` | The one style file and its loader | planned (KIT-R001) |
-| `kit/build.py`, `kit/blender.lock.json`, `scripts/kit-build.mjs` | Headless pinned build | planned (KIT-R008) |
-| `kit/export.py`, `kit/catalog.py` | `export_family`, `write_catalog` | planned (KIT-R007, R016) |
-| `kit/compress.mjs`, `kit/validate.py` | meshopt pass, budgets, validator | planned (KIT-R010, R011) |
-| `kit/golden/` | Golden-render cameras and approvals | planned (KIT-R012) |
-| `kit/lod.mjs`, `kit/meshlets.mjs` | meshopt LOD chains and meshlet sidecars | planned (KIT-R022) |
-| `kit/materials/*.ptex`, `kit/materials/materials.json`, `scripts/kit-materials.mjs` | Material graphs, catalog and bake | planned (KIT-R023) |
-| `kit/vfx/*.efkefc`, `kit/vfx/effects.json`, `kit/vfx.mjs` | Effects, catalog and pack step | planned (KIT-R024) |
-| `planet-engine/graphs/*.fn2`, `graphs.json` | Terrain noise graphs | planned (PLANET-R015) |
+| `kit/style/style.json`, `kit/style.py` | The one style file and its loader | exists (KIT-R001) |
+| `kit/build.py`, `kit/blender.lock.json`, `scripts/kit-build.mjs` | Headless pinned build | exists (KIT-R008) |
+| `kit/export.py`, `kit/catalog.py` | `export_family`, `write_catalog` | exists (KIT-R007, R016) |
+| `kit/compress.mjs`, `kit/validate.py` | meshopt pass, budgets, validator | exists (KIT-R010, R011) |
+| `kit/golden/` | Golden-render cameras and approvals | exists (KIT-R012) |
+| `kit/lod.mjs`, `kit/meshlets.mjs` | meshopt LOD chains and meshlet sidecars | exists (KIT-R022) |
+| `kit/materials/*.ptex`, `kit/materials/materials.json`, `scripts/kit-materials.mjs` | Material graphs, catalog and bake | exists (KIT-R023) |
+| `kit/vfx/*.efkefc`, `kit/vfx/effects.json`, `kit/vfx.mjs` | Effects, catalog and pack step | exists (KIT-R024) |
+| `planet-engine/graphs/*.fn2`, `graphs.json` | Terrain noise graphs | exists (PLANET-R015) |
 | [references/review-loop.md](references/review-loop.md) | The exact review calls through Arbora | this skill |
 | [references/recipes.md](references/recipes.md) | Step-by-step recipes for every authoring tool | this skill |
 
@@ -98,8 +98,10 @@ pnpm exec vitest run tests/kit
 git ls-files '*.glb' '*.gltf'   # must print nothing
 ```
 
-These scripts are planned by [CITY-KIT-R008](../../specs/kit/requirements.md) to
-[CITY-KIT-R012](../../specs/kit/requirements.md). Until they land, a family is authored with the
+These scripts are built by [CITY-KIT-R008](../../specs/kit/requirements.md) to
+[CITY-KIT-R012](../../specs/kit/requirements.md). `kit:validate` runs the golden and effect browser
+suites (`e2e/golden.browser.ts`, `e2e/vfx.browser.ts`) and the noise graph verifier
+(`pnpm run planet:graphs:verify`, which needs a host with the Rust toolchain). A family is authored with the
 stage modules and `kitlib.py` as [kit/README.md](../../kit/README.md) describes.
 
 ### Write or change a family
