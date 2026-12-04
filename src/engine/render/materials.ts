@@ -1,0 +1,89 @@
+/**
+ * @file materials.ts
+ * @description CITY-RENDER-R001.2: every material of the city is a node material built from the kit style.
+ * A class-and-swatch material reads the vertex colour `COLOR_0` (the baked occlusion) times the swatch colour,
+ * with the swatch roughness and metalness. A catalog material multiplies its base colour map by `COLOR_0` and
+ * reads its normal and occlusion-roughness-metalness maps. Glass is physical with transmission 0 and opacity
+ * 0.35. Emissive window and lamp masks read one node input, the night level of the light cycle. One node graph
+ * compiles to WGSL on `webgpu` and to GLSL on `webgl2`, so there is no second source and no raw shader.
+ */
+// spec: CITY-RENDER-R001.2
+import { Color, type Texture } from 'three'
+import { attribute, color, float, texture, uniform } from 'three/tsl'
+import { MeshPhysicalNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu'
+import type { KitStyle, Swatch } from '../kit/style'
+
+/** The night level of the light cycle (`CITY-RENDER-R002.2` writes it): 0 by day, 1 at night. */
+export const nightLevel = uniform(0)
+
+/** The three maps of a catalog material (`CITY-KIT-R023`). */
+export interface CatalogMaps {
+  albedo: Texture
+  normal: Texture
+  orm: Texture
+}
+
+export interface MaterialSet {
+  /** The node material of a material class and swatch; the swatch defaults to the first of the class. */
+  materialFor(materialClass: string, swatchId?: string): MeshStandardNodeMaterial
+  /** The node material of a catalog id, made once from its maps. */
+  catalogMaterial(id: string, maps: CatalogMaps): MeshStandardNodeMaterial
+}
+
+/** Glass of a swatch: physical, no transmission, translucent. */
+export const GLASS = { transmission: 0, opacity: 0.35 } as const
+
+const vertexColor = () => attribute('color', 'vec3')
+
+/**
+ * Build the material set of a style. Each class-and-swatch pair is built on first use and cached, so a family
+ * draws with one material object per pair.
+ */
+export function createMaterials(style: KitStyle): MaterialSet {
+  const made = new Map<string, MeshStandardNodeMaterial>()
+  const catalog = new Map<string, MeshStandardNodeMaterial>()
+  const swatchOf = (materialClass: string, swatchId?: string): Swatch => {
+    const found = style.palette.find((s) => s.materialClass === materialClass && (swatchId === undefined || s.id === swatchId))
+    if (!found) throw new Error(`BAD_ARGUMENT: no swatch ${swatchId ?? ''} in material class ${materialClass}`)
+    return found
+  }
+  return {
+    materialFor(materialClass, swatchId) {
+      const swatch = swatchOf(materialClass, swatchId)
+      const key = `${swatch.materialClass}/${swatch.id}`
+      let m = made.get(key)
+      if (!m) {
+        const rgb = new Color(swatch.srgb)
+        if (materialClass === 'glass') {
+          const glass = new MeshPhysicalNodeMaterial({ transparent: true, opacity: GLASS.opacity, transmission: GLASS.transmission })
+          m = glass
+        } else {
+          m = new MeshStandardNodeMaterial()
+        }
+        m.name = key
+        m.colorNode = vertexColor().mul(color(rgb))
+        m.roughnessNode = float(swatch.roughness)
+        m.metalnessNode = float(swatch.metalness)
+        // a window or lamp swatch glows with the night level
+        if (/^(window|lamp)/.test(swatch.id)) m.emissiveNode = color(rgb).mul(nightLevel)
+        made.set(key, m)
+      }
+      return m
+    },
+    catalogMaterial(id, maps) {
+      let m = catalog.get(id)
+      if (!m) {
+        m = new MeshStandardNodeMaterial()
+        m.name = `catalog/${id}`
+        m.colorNode = texture(maps.albedo).mul(vertexColor())
+        m.normalMap = maps.normal
+        const orm = texture(maps.orm)
+        m.aoNode = orm.r
+        m.roughnessNode = orm.g
+        m.metalnessNode = orm.b
+        catalog.set(id, m)
+      }
+      return m
+    },
+  }
+}

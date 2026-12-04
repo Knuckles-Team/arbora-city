@@ -99,6 +99,20 @@ export const boundaries: Linter.Config[] = [
   { files: [WASM_LOADER], rules: { 'no-restricted-imports': imports([THIRD, JOLT, SOURCE]) } },
 ]
 
+/** The selectors of the rule block `nodeMaterialsOnly` (CITY-RENDER-R001.2): no raw shader material in the engine. */
+const NODE_ONLY: { selector: string; message: string }[] = [
+  { selector: "NewExpression[callee.name=/^(ShaderMaterial|RawShaderMaterial)$/]", message: 'NODE_MATERIALS_ONLY: build a node material (three/tsl), not a raw shader (CITY-RENDER-R001.2).' },
+  { selector: "MemberExpression[property.name='onBeforeCompile']", message: 'NODE_MATERIALS_ONLY: onBeforeCompile patches GLSL; use a node material (CITY-RENDER-R001.2).' },
+  { selector: "Property[key.name='onBeforeCompile']", message: 'NODE_MATERIALS_ONLY: onBeforeCompile patches GLSL; use a node material (CITY-RENDER-R001.2).' },
+]
+
+/** The rule block `nodeMaterialsOnly`: `ShaderMaterial`, `RawShaderMaterial` and `onBeforeCompile` are refused in `src/engine/`. */
+export const nodeMaterialsOnly: Linter.Config = {
+  // spec: CITY-RENDER-R001.2
+  files: ['src/engine/**/*.ts'],
+  rules: { 'no-restricted-syntax': ['error', ...NODE_ONLY] },
+}
+
 /** The rule block `simDeterminism` (CITY-RUNTIME-R002.1, CITY-ARCH-R015). */
 export const simDeterminism: Linter.Config = {
   // spec: CITY-RUNTIME-R002.1, CITY-ARCH-R015
@@ -107,7 +121,7 @@ export const simDeterminism: Linter.Config = {
   rules: {
     'no-restricted-properties': ['error', ...SIM_PROPERTIES],
     'no-restricted-globals': ['error', ...SIM_GLOBALS, ...NETWORK_GLOBALS],
-    'no-restricted-syntax': ['error', POW_OPERATOR],
+    'no-restricted-syntax': ['error', POW_OPERATOR, ...NODE_ONLY],
   },
 }
 
@@ -125,5 +139,6 @@ export default defineConfig(
   { files: ['tests/**/*.ts', 'e2e/**/*.ts'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
   networkFree,
   ...boundaries,
+  nodeMaterialsOnly,
   simDeterminism,
 )
