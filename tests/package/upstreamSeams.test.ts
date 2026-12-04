@@ -9,14 +9,15 @@ import { join } from 'node:path'
 import { Linter } from 'eslint'
 import tseslint from 'typescript-eslint'
 import { describe, expect, it } from 'vitest'
-import { networkFree, upstreamSeams } from '../../eslint.config'
+import { boundaries, networkFree, simDeterminism } from '../../eslint.config'
 import { ensureBuilt, walk } from '../support/build'
 
 const linter = new Linter({ configType: 'flat' })
 const config: Linter.Config[] = [
   { files: ['src/**/*.ts'], languageOptions: { parser: tseslint.parser as Linter.Parser, sourceType: 'module' } },
   networkFree,
-  ...upstreamSeams,
+  ...boundaries,
+  simDeterminism,
 ]
 
 const messages = (source: string, filename: string): string[] =>
