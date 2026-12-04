@@ -42,6 +42,13 @@ Governing spec: [spec.md](spec.md).
 | T-036 | `CITY-PERF-R013.4` | Unit | A one-hour synthetic run and a stub sink. | `tests/engine/perf/report.test.ts::report_size_export_and_opt_in_sink`: a one-hour run builds a report under 256 KiB; export creates one file; with sharing off the sink is called 0 times and with it on 1 time. |  |
 | T-037 | `CITY-PERF-R013.5` | Integration | Spies and a 1 s run. | `tests/engine/perf/telemetryWiring.test.ts::loop_timer_and_dispatch_feed_telemetry`: 60 frames call `recordFrame` 60 times; 5 actions give 5 events; session end calls `buildReport` once. |  |
 | T-038 | `CITY-PERF-R013.6` | Browser | The embed page at seed 42. | `e2e/perf.browser.ts::telemetry_report_matches_the_run`: the report holds 10 activity events; its frame p50 is within 1 ms of the HUD value; it holds no heap value of 0. |  |
+| T-039 | `CITY-PERF-R014` | Browser | The fixture named by the test. | `e2e/perf.browser.ts::upstream_budgets_hold_per_profile`: the rollup holds when every child row holds. |  |
+| T-040 | `CITY-PERF-R014.1` | Unit | The fixture named by the test. | `tests/engine/arch/profiles.test.ts::upstream_budget_table` (planned, unit): the `upstream` block of each profile equals the numbers of this row. |  |
+| T-041 | `CITY-PERF-R014.2` | Unit | The fixture named by the test. | `tests/engine/perf/upstreamBudget.test.ts::measured_values_within_profile_budgets` (planned, unit): the bench values pass; a fixture with `crowdTickMs` 5.0 on `laptop` fails with `UPSTREAM_BUDGET_EXCEEDED` naming the field. |  |
+| T-042 | `CITY-PERF-R014.3` | Unit | The fixture named by the test. | `tests/engine/perf/upstreamBudget.test.ts::crowd_cap_comes_from_the_log_header` (planned, unit): a `phone` log replayed on a `laptop` profile simulates 500 crowd agents; a tier step-down leaves the cap unchanged. |  |
+| T-043 | `CITY-PERF-R014.4` | Unit | The fixture named by the test. | `tests/engine/perf/hud.test.ts::engine_numbers_reach_the_sample` (planned, unit): a snapshot with step times fills the five fields; a refused engine shows its code. |  |
+| T-044 | `CITY-PERF-R014.5` | Browser | The fixture named by the test. | `e2e/perf.browser.ts::upstream_budgets_hold_per_profile` (planned, browser): the p95 of each step time and the peak memory stay within the profile budget on both profiles. |  |
+| T-045 | `CITY-PERF-R015` | Browser | The fixture named by the test. | `e2e/perf.browser.ts::skinned_animation_trigger` (planned, browser): `animationMs` and `skinnedVisible` are recorded for both profiles; a fixture of 400 visible skinned characters on `laptop` fails with `ANIMATION_REVISIT`. |  |
 
 ## Negative and boundary cases
 
@@ -56,4 +63,3 @@ Governing spec: [spec.md](spec.md).
 ## Quality and release proof
 
 `pnpm test -- tests/engine/perf` and `pnpm run test:e2e -- perf` on the CI runner with software WebGL measure draw calls, triangles, geometry counts and heap. The 120 frames per second target is measured on integrated graphics by the fidelity harness `e2e/perf.browser.ts::frame_time_on_gpu`, which runs on a GPU runner and records p50 and p1 frame time.
-

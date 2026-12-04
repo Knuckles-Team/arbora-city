@@ -58,16 +58,19 @@ A person checks a family by eye through the platform, never through a direct soc
 - **FR-006**: The catalogue covers every family and the engine reads its catalog. Rows: `CITY-KIT-R014`, `CITY-KIT-R016`.
 - **FR-007**: Sources made outside the build are pinned by digest, fetched at build and never committed. Rows: `CITY-KIT-R018`.
 - **FR-008**: The scene generators' manifest is tracked and verified, and kit suites run against a built kit instead of skipping. Rows: `CITY-KIT-R019`, `CITY-KIT-R020`, `CITY-KIT-R021`.
+- **FR-009**: meshoptimizer builds LOD chains and meshlets, a material tool bakes PBR maps, and an effect editor supplies effects, each verified by `kit:validate`. Rows: `CITY-KIT-R022`, `CITY-KIT-R023`, `CITY-KIT-R024`, `CITY-KIT-R025`.
 
 ## Success Criteria
 
 - **SC-001**: Two builds of one commit are byte-identical. Rows: `CITY-KIT-R008`.
 - **SC-002**: Zero validator errors and zero warnings across the kit. Rows: `CITY-KIT-R011`.
 - **SC-003**: Zero GLB files are tracked. Rows: `CITY-KIT-R009`.
+- **SC-004**: Every recipe output passes its verifier section, and two bakes of one material graph are byte-identical. Rows: `CITY-KIT-R025`, `CITY-KIT-R023.2`.
 
 ## Assumptions
 
 - Blender 4.5.3 runs headless on the CI runner.
+- The material tool runs under a virtual display with Mesa software rendering on the CI runner and bakes identical bytes with one rasteriser thread; `CITY-KIT-R023.2` proves it.
 - The blender connector serves `blender_execute_blender_code` and `blender_look` through Arbora.
 
 ## Why a new spec
@@ -76,5 +79,4 @@ Overstory's `OVERSTORY-CITY-R024` and `R063` cover provenance and Blender-only h
 
 ## Scope and interfaces
 
-Owned: the style, the stage modules, the build driver, the gates, the catalogue and the review skill. Not owned: the blender connector and its tools.
-
+Owned: the style, the stage modules, the build driver, the gates, the catalogue, the review skill, the material and effect catalogs, and the LOD and meshlet steps. The noise graphs are owned by `CITY-PLANET-R015`; the kit only runs their verifier. Not owned: the blender connector and its tools.

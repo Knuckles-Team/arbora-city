@@ -131,7 +131,7 @@ Boats float and sail, and helicopters take off, fly and land.
 - **FR-006**: Racing mode. Timed races on a route of checkpoints record laps, keep leaderboards and show results. Rows: `CITY-DRIVING-R006`, `CITY-DRIVING-R006.1`, `CITY-DRIVING-R006.2`, `CITY-DRIVING-R006.3`, `CITY-DRIVING-R006.4`, `CITY-DRIVING-R006.5`.
 - **FR-007**: Vehicle visuals. Body damage, wheels, exhaust and lamps show the state of the vehicle. Rows: `CITY-DRIVING-R007`, `CITY-DRIVING-R007.1`, `CITY-DRIVING-R007.2`, `CITY-DRIVING-R007.3`, `CITY-DRIVING-R007.4`, `CITY-DRIVING-R007.5`, `CITY-DRIVING-R007.6`, `CITY-DRIVING-R007.7`.
 - **FR-008**: Vehicle sound triggers. The vehicle sends engine, tyre, collision and horn parameters to the spatial audio bus. Rows: `CITY-DRIVING-R008`, `CITY-DRIVING-R008.1`, `CITY-DRIVING-R008.2`, `CITY-DRIVING-R008.3`, `CITY-DRIVING-R008.4`, `CITY-DRIVING-R008.5`.
-- **FR-009**: Drivetrain, tyres and driver aids. A torque curve, a gearbox and a tyre slip model give grip, weight and slide a believable feel, with aids that the player can switch off. Rows: `CITY-DRIVING-R009`, `CITY-DRIVING-R009.1`, `CITY-DRIVING-R009.2`, `CITY-DRIVING-R009.3`, `CITY-DRIVING-R009.4`, `CITY-DRIVING-R009.5`, `CITY-DRIVING-R009.6`.
+- **FR-009**: Drivetrain, tyres and driver aids. A torque curve, a gearbox and a tyre slip model give grip, weight and slide a believable feel, with aids that the player can switch off. Rows: `CITY-DRIVING-R009.7`, `CITY-DRIVING-R009`, `CITY-DRIVING-R009.1`, `CITY-DRIVING-R009.2`, `CITY-DRIVING-R009.3`, `CITY-DRIVING-R009.4`, `CITY-DRIVING-R009.5`, `CITY-DRIVING-R009.6`.
 - **FR-010**: Fuel and range. Vehicles burn fuel by use, show a gauge, refuel at stations and stall when empty. Rows: `CITY-DRIVING-R010`, `CITY-DRIVING-R010.1`, `CITY-DRIVING-R010.2`, `CITY-DRIVING-R010.3`, `CITY-DRIVING-R010.4`, `CITY-DRIVING-R010.5`, `CITY-DRIVING-R010.6`.
 - **FR-011**: Engine state is an explicit machine. Rows: `CITY-DRIVING-R011`.
 - **FR-012**: Doors and trunk. Doors and the trunk open and close with a state and store items. Rows: `CITY-DRIVING-R012`, `CITY-DRIVING-R012.1`, `CITY-DRIVING-R012.2`, `CITY-DRIVING-R012.3`, `CITY-DRIVING-R012.4`, `CITY-DRIVING-R012.5`.
@@ -158,7 +158,7 @@ Boats float and sail, and helicopters take off, fly and land.
 
 - The physics are arcade-simplified over a torque curve, a gearbox and a tyre slip model; there is no full multibody simulation.
 - Vehicles are procedural meshes from the asset catalog (`CITY-KIT-R001`); no hand-made vehicle model exists. A vehicle has at most 2000 triangles and at most 50 tyre and exhaust particles.
-- Wheeled suspension, hulls and flight use the physics of `CITY-AVATAR-R009`; this spec adds the driving feel on top and does not replace it.
+- Wheeled suspension, hulls and flight use the physics of `CITY-AVATAR-R009`, which runs the Jolt engine; this spec supplies the numbers through `VehicleTuning` (`CITY-DRIVING-R009.7`) and does not add a second force model.
 - Traffic flow, lanes and signals belong to `CITY-TRAFFIC`; this spec adds only the reaction to the player.
 - Money is a local game ledger. Garage purchases, fines and repairs are game commands and never Arbora writes.
 - The phone target holds the frame budget with 10 traffic vehicles in view; AI vehicles use a simpler kinematic step than the player vehicle.

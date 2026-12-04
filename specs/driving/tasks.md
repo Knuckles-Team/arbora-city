@@ -61,6 +61,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T055 [US1] CITY-DRIVING-R002 Prove the rollup through its child rows: Vehicle physics (rollup).
 - [ ] T056 [US1] CITY-DRIVING-R009.5 Implement and bind the test for Touch and gamepad driving.
 - [ ] T057 [US1] CITY-DRIVING-R009.6 Implement and bind the test for Wiring and hot-path proof: drivetrain.
+- [ ] T128 [US1] CITY-DRIVING-R009.7 Implement and bind the test for The drivetrain and tyre numbers configure the engine’s vehicle controller.
 - [ ] T058 [US1] CITY-DRIVING-R009 Prove the rollup through its child rows: Drivetrain, tyres and driver aids (rollup).
 - [ ] T059 [US1] CITY-DRIVING-R010.1 Implement and bind the test for Fuel capacity.
 - [ ] T060 [US1] CITY-DRIVING-R010.2 Implement and bind the test for Fuel consumption.

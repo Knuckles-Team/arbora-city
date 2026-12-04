@@ -60,7 +60,7 @@ A viewer sees a seeded fleet of vehicles spread along the roads and take another
 - **FR-003**: Watertight lane-matched junctions, grade separation and control. Rows: `CITY-TRAFFIC-R003`, `CITY-TRAFFIC-R004`, `CITY-TRAFFIC-R005`.
 - **FR-004**: Lane-following vehicles with real congestion and no jumps. Rows: `CITY-TRAFFIC-R006`.
 - **FR-005**: Multimodal trip planning. Rows: `CITY-TRAFFIC-R007`.
-- **FR-006**: Pedestrians walk a navmesh with hierarchical routing, crowd avoidance and event-driven schedules. Rows: `CITY-TRAFFIC-R008.1`, `CITY-TRAFFIC-R008.2`, `CITY-TRAFFIC-R008.3`, `CITY-TRAFFIC-R008.4`, `CITY-TRAFFIC-R008.5`, `CITY-TRAFFIC-R008.6`.
+- **FR-006**: Pedestrians walk a navmesh with hierarchical routing, crowd avoidance and event-driven schedules. Rows: `CITY-TRAFFIC-R008.7`, `CITY-TRAFFIC-R008.8`, `CITY-TRAFFIC-R008.1`, `CITY-TRAFFIC-R008.2`, `CITY-TRAFFIC-R008.3`, `CITY-TRAFFIC-R008.4`, `CITY-TRAFFIC-R008.5`, `CITY-TRAFFIC-R008.6`.
 
 - **FR-007**: Seeded, capped traffic generation and rerouting around congestion and closed edges. Rows: `CITY-TRAFFIC-R009`, `CITY-TRAFFIC-R010`.
 
@@ -83,4 +83,3 @@ Overstory's `OVERSTORY-CITY-R036`, `R060`, `R095`, `R104`, `R105` and `R107` cov
 ## Scope and interfaces
 
 Owned: road classes, assignment, junctions, interchanges, control, flow, transit, seeded traffic generation and rerouting around congestion. Not owned: road tile meshes (`CITY-KIT-R014.7`).
-

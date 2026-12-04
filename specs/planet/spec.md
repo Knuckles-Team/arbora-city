@@ -101,6 +101,16 @@ A mayor sees the year turn. Winter snow slows the roads, a summer storm brings l
 3. **Given** a storm at dusk, **When** lightning strikes, **Then** thunder arrives after distance divided by 343 m/s and the reduced-flash setting shows a caption.
 4. **Given** the clock at midday and at 02:00, **When** citizens choose activity, **Then** the activity levels are 1.0 and 0.2.
 
+### User Story 10 - A designer shapes terrain in a node editor (Priority: P2)
+
+A designer builds a terrain noise graph in the node editor, copies its encoded tree into the repository and sees the same terrain in the game on any CPU.
+
+**Acceptance Scenarios**:
+
+1. **Given** a committed graph, **When** `pnpm run planet:graphs:verify` runs, **Then** our evaluator agrees with the reference library within 1e-4 of the output range.
+2. **Given** a graph with an unsupported node, **When** `pnpm run planet:build` runs, **Then** the build fails with `NOISE_GRAPH_UNSUPPORTED` and the node name.
+3. **Given** seed 42, **When** a browser and Node sample 1000 directions, **Then** the heights are equal in bits.
+
 ### Edge Cases
 
 - A planet smaller than 1000 km radius: the entire surface fits on screen at low zoom. No panning needed — the colony can be seen in full context.
@@ -131,6 +141,7 @@ A mayor sees the year turn. Winter snow slows the roads, a summer storm brings l
 - **FR-016**: Local weather types, precipitation, lightning, the day clock, wind outputs and play effects. Rows: `CITY-PLANET-R014.1`–`CITY-PLANET-R014.12`.
 - **FR-017**: Moons and satellites of each planet. Rows: `CITY-PLANET-R001.9`.
 - **FR-018**: Each new rollup has a wiring row and a served browser proof. Rows: `CITY-PLANET-R011.6`, `CITY-PLANET-R011.7`, `CITY-PLANET-R012.5`, `CITY-PLANET-R012.6`, `CITY-PLANET-R013.4`, `CITY-PLANET-R013.5`, `CITY-PLANET-R014.13`, `CITY-PLANET-R014.14`.
+- **FR-019**: Terrain recipes are committed noise graphs, decoded and evaluated in scalar Rust inside `planet-engine` and verified against the reference library. Rows: `CITY-PLANET-R015`.
 
 ## Success Criteria
 
@@ -142,6 +153,7 @@ A mayor sees the year turn. Winter snow slows the roads, a summer storm brings l
 - **SC-006**: An orbital coastline, nearby shore, survey boundary, and walkable terrain agree at common body-fixed points. Detail changes with view scale and the same seed and recipe recreate the starting geography. Rows: `CITY-PLANET-R002.5`, `CITY-PLANET-R002.6`.
 - **SC-007**: No seam wider than 2 percent of pixels appears on the coast-to-mountain biome route, and the final cell is alpine at or above 2500 m. Rows: `CITY-PLANET-R011.7`.
 - **SC-008**: All 10 archetypes appear in 50 generated systems with gravity and pressure inside their bands. Rows: `CITY-PLANET-R012.2`, `CITY-PLANET-R012.6`.
+- **SC-010**: Every committed noise graph matches the reference within 1e-4 of its range, and browser and Node heights are equal in bits. Rows: `CITY-PLANET-R015`.
 - **SC-009**: A 365-day year shows four seasons in order and the weather values change driving traction to 0.7 in rain and 0.4 in a storm. Rows: `CITY-PLANET-R013.1`, `CITY-PLANET-R014.12`.
 
 ## Assumptions

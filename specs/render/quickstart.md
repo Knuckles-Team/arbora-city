@@ -11,3 +11,5 @@ The shortest path that shows rendering working.
 7. The scenario `e2e/render.browser.ts::effect_chain_per_tier` counts post-processing passes per tier.
 8. The scenario `e2e/render.browser.ts::lod_walk_has_no_pop` moves the camera from 10 m to 800 m.
 9. The scenario `e2e/render.browser.ts::particle_cap_and_batches` checks the particle cap and draw count.
+10. The scenario `e2e/vfxTrial.browser.ts::effect_runtime_against_particles` runs the effect-runtime trial and writes its verdict.
+11. The scenario `e2e/clusters.browser.ts::culling_cuts_triangles_without_costing_frames` measures meshlet culling on the globe-to-street route.

@@ -102,6 +102,57 @@ How to read the confidence: **run** means the code executed and the value came o
 - Add a text-to-speech option, a reduced-complexity mode and a single-switch input to the accessibility set. No row yet (`CITY-ACCESS-R001` covers motion, colour, captions, screen readers, keyboard and persistence).
 - Use WebSocket for transport, with the server as authority and the client predicting its own movement. Supports `CITY-ONLINE-R002.1`, `CITY-ONLINE-R003.1`.
 
+## Upstream engines and tools
+
+The owner reviewed the hand-written physics, navigation and asset steps against permissive upstream projects. Each project now has one tier (constitution R-XIII, `CITY-PACKAGE-R013`). This section records why, what each replaces and what a reference project lends.
+
+### Tiers and licences
+
+| Project | Tier | Licence (verified from the upstream licence file) | Used for | Owner rows |
+| --- | --- | --- | --- | --- |
+| [Jolt Physics](https://github.com/jrouwe/JoltPhysics) through [JoltPhysics.js](https://github.com/jrouwe/JoltPhysics.js) (npm `jolt-physics` 1.1.2) | Runtime | MIT (Jorrit Rouwe) | Rigid bodies, the character controller, vehicles, moving-frame interiors | `CITY-AVATAR-R009`, `CITY-ARCH-R003`, `CITY-ARCH-R020` |
+| [Recast/Detour](https://github.com/recastnavigation/recastnavigation) through [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) (npm `recast-navigation` 0.44.0) | Runtime | Zlib (Mikko Mononen) and MIT (Isaac Mason) | Navmesh tiles per chunk, Detour paths, crowd avoidance | `CITY-TRAFFIC-R008`, `CITY-NPC-R015`, `CITY-ARCH-R020` |
+| [meshoptimizer](https://github.com/zeux/meshoptimizer) (npm `meshoptimizer` 1.3.0) | Pipeline | MIT (Arseny Kapoulkine) | Compression (already), simplification for LOD chains, meshlets | `CITY-KIT-R010`, `CITY-KIT-R005`, `CITY-KIT-R022`, `CITY-RENDER-R012` |
+| [Material Maker](https://github.com/RodZill4/material-maker) 1.8 | Authoring tool | MIT (Rodolphe Suescun and contributors); no clause restricts exported maps | Procedural PBR materials baked to texture maps | `CITY-KIT-R023` |
+| [FastNoise2](https://github.com/Auburn/FastNoise2) 1.1.1 and its node editor | Authoring tool | MIT (Jordan Peck) | Terrain noise node graphs, evaluated by our own Rust in `planet-engine` | `CITY-PLANET-R015` |
+| [Effekseer](https://github.com/effekseer/Effekseer) 1.80.8 editor | Authoring tool | MIT (Effekseer Project) | Visual effects | `CITY-KIT-R024` |
+| [EffekseerForWebGL](https://github.com/effekseer/EffekseerForWebGL) 1.80.8 | Trial | MIT (Effekseer Project) | Effect playback, measured against the particle system | `CITY-RENDER-R011` |
+| [ozz-animation](https://github.com/guillaumeblanc/ozz-animation) | Deferred | MIT | Skeletal animation for large skinned crowds | `CITY-PERF-R015` |
+| [Terrain3D](https://github.com/TokisanGames/Terrain3D) | Reference | MIT | Clipmap terrain design | none; see below |
+| [godot_voxel](https://github.com/Zylann/godot_voxel) | Reference | MIT | Chunked voxel streaming and destruction design | none; see below |
+| [The Forge](https://github.com/ConfettiFX/The-Forge) | Reference | Apache-2.0 | Renderer architecture; it has no web target | none; see below |
+
+### Why the hand-written physics and navigation give way
+
+- The avatar research chose a small kinematic solver while the city had no combat, joints or destruction. Combat, ragdolls, destruction and explosions now exist under `src/game/physics/`, so the revisit trigger of that decision fired.
+- A compiled engine gives stacking, joints, a character controller with stairs and slopes, and a wheeled vehicle controller. Writing these by hand repeats solved work.
+- Recast builds a walkable mesh from real geometry with agent radius, climb and slope. Detour gives tiled path queries and a crowd with local avoidance. The hand-written `buildNavmesh`, `hierRoute.find` and `stepCrowd` rows keep their public functions as adapters.
+
+### Determinism findings
+
+- The published `jolt-physics` packages do not set `CROSS_PLATFORM_DETERMINISTIC`. That flag guards native compilers against fused multiply-add and x87 differences. One WebAssembly binary without relaxed SIMD gives the same float results in every engine, so the pinned single-thread `.wasm` is expected to be deterministic across Node and browsers. `CITY-ARCH-R020.4` proves it with a digest fixture; it does not assume it.
+- The multithread builds use a job system with nondeterministic order. They are excluded.
+- A save holds our fixed-point records, not an upstream state blob. Loading rebuilds the engines in id order. A loaded run therefore matches another load of the same save, not the uninterrupted run, because warm-started contact caches are not saved.
+- The `wasm-compat` variants embed the binary as base64 in JavaScript. They bypass the digest check of the loader, so they are excluded.
+
+### Upstream runtime engines
+
+Measured by `tests/bench/upstream.bench.ts` (`CITY-ARCH-R020.7`). The table stays empty until the bench runs; an adapter lands only after it is filled.
+
+| Engine | Profile | `.wasm` bytes | Brotli bytes | Start ms | Memory MiB | Step ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| jolt | laptop | | | | | |
+| jolt | phone | | | | | |
+| recast | laptop | | | | | |
+| recast | phone | | | | | |
+
+### What the reference projects lend
+
+- **Terrain3D (clipmap terrain).** Borrow nested clipmap rings around the camera with a fixed vertex count per ring, and geomorphing between rings so a level change never pops. Borrow the split of one height source into collision regions near the player and render-only rings further out. Do not borrow its region texture layout: our planet uses cube-sphere tiles and the shared height field of `CITY-PLANET-R002.5`. Candidate rows: `CITY-PLANET-R002.2` and `CITY-ARCH-R005`.
+- **godot_voxel (voxel streaming and destruction).** Borrow chunked storage with a fixed block edge (16 voxels), a load radius with hysteresis, and a priority queue that loads the blocks under the player first. Borrow edits stored as sparse deltas over the generator output, so a dig saves only what changed. Borrow mesh rebuilds of the touched block and its neighbours only. Candidate rows: the mining and digging rows of `CITY-EXPLORE`, and the save delta rule of `CITY-RUNTIME-R003.1`.
+- **The Forge (renderer architecture).** It has no web target, so nothing ships from it. Borrow the frame graph discipline of declared pass inputs and outputs, the triple-buffered per-frame resources, and the visibility buffer idea for many small meshes. Candidate rows: `CITY-RENDER-R007` and `CITY-RENDER-R012`.
+- **ozz-animation (deferred).** Borrow nothing until `CITY-PERF-R015` fires. Its sampling and blending jobs on structure-of-arrays data are the reason it is the candidate.
+
 ## Rejected
 
 - A blended coordinate remap between scales: it produced out-of-range values and is replaced by addresses and local frames.
@@ -112,6 +163,7 @@ How to read the confidence: **run** means the code executed and the value came o
 - An audio engine budget of 50 to 150 MB: unmeasured, and the pool is capped at 6 MB on a phone (`CITY-AUDIO-R002`).
 - A 32-core shard with 64 GB, a message bus and auto-scaling per planet: it contradicts the 4 GiB target and is out of scope (`CITY-ONLINE` Assumptions).
 - A server memory plan of 400 MB for 50 players and 10 colonies: the per-colony figures disagree by 10x inside the same study.
+- The multithread and base64-embedded builds of the upstream engines: they break replay or bypass the digest check (`CITY-ARCH-R020.4`).
 - A schema-less binary map format for the wire: the typed codec of `CITY-ONLINE-R002.1` is smaller and checked.
 - Shared memory between server colonies: the server is one process, so there is no boundary to cross.
 - Online reinforcement learning with a shared critic per settlement in the browser: see the governance findings; it breaks replay and the save cap.

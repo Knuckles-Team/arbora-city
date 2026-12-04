@@ -11,3 +11,4 @@ The shortest path that shows the planet working.
 7. The scenario `e2e/planet.browser.ts::archetypes_across_systems` opens 50 generated systems.
 8. The scenario `e2e/planet.browser.ts::one_year_four_seasons` runs a year in the sandbox.
 9. The scenario `e2e/planet.browser.ts::dusk_storm_over_settlement` runs a storm across a settlement at dusk.
+10. The scenario `e2e/planet.browser.ts::graph_terrain_borders_and_bits` compares browser and Node heights from the committed noise graphs.

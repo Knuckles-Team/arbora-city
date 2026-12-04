@@ -50,6 +50,7 @@ Governing spec: [spec.md](spec.md).
 | T-044 | `CITY-PACKAGE-R010` | Unit | The fixture named by the test. | `tests/package/skills.test.ts::every_skill_is_well_formed_and_its_links_resolve`: the eight directories exist; each frontmatter has the three keys with `name` equal to the directory and a description under 1024 characters containing `Use when`; each body is at most 300 lines; every relative link in every skill and in `CLAUDE.md` resolves to a tracked file. |  |
 | T-045 | `CITY-PACKAGE-R011` | Unit | A world of 80 characters and 250 buildings and a bus of 40 events. | `tests/engine/readContext.test.ts::snapshot_lists_are_bounded_and_mirror_the_world`: 50, 200 and the last 20 entries; each equals its record; a long detail is cut to 500 characters. |  |
 | T-046 | `CITY-PACKAGE-R012` | Unit | A stub dialogue manager, no manager, an unknown type and a long prompt. | `tests/engine/queries.test.ts::queries_reach_the_dialogue_manager_and_refuse_bad_input`: both queries reach the manager; the refusals are `NOT_READY`, `QUERY_UNKNOWN` and `BAD_ARGUMENT`. |  |
+| T-047 | `CITY-PACKAGE-R013` | Unit | The registry, `package.json`, the kit lock files, the Cargo manifests and the notices; four fixtures. | `tests/package/upstream.test.ts::tiers_licences_pins_and_notices` (planned, unit): every `dependencies` entry other than `zod` is a `runtime` entry with an equal pin; every kit lock file belongs to a `tool` or `trial` entry; a fixture adding `GPL-3.0` refuses `UPSTREAM_LICENCE_REFUSED`; removing the Recast notice refuses `UPSTREAM_NOTICE_MISSING`; a `reference` id in `package.json` refuses `UPSTREAM_TIER_VIOLATION`; an unlisted dependency refuses `UPSTREAM_UNREGISTERED`. |  |
 
 ## Negative and boundary cases
 
@@ -68,4 +69,3 @@ Governing spec: [spec.md](spec.md).
 ## Quality and release proof
 
 `pnpm run typecheck`, `pnpm run lint`, `pnpm test`, `pnpm run build`, `pnpm run test:e2e` and `pipelines-hook spec-standard` pass on the commit. The release proof is the npm provenance statement of the published version and the GitHub release that holds the kit tarball and `assets.lock.json`.
-

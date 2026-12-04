@@ -80,7 +80,7 @@ A person opens a profile and sees distance travelled, play time, derived ratios 
 - **FR-002**: Walking and vehicles obey their numbers and media. Rows: `CITY-AVATAR-R003`, `CITY-AVATAR-R004`.
 - **FR-003**: Vehicle occupancy is an explicit machine; data vehicles refuse entry. Rows: `CITY-AVATAR-R005`.
 - **FR-004**: All inputs and host actions share one path; position publishes as presence. Rows: `CITY-AVATAR-R006`, `CITY-AVATAR-R007`, `CITY-AVATAR-R008`.
-- **FR-005**: A bounded kinematic physics layer moves people, cars, boats and aircraft and fires triggers. Rows: `CITY-AVATAR-R009.1`, `CITY-AVATAR-R009.2`, `CITY-AVATAR-R009.3`, `CITY-AVATAR-R009.4`, `CITY-AVATAR-R009.5`, `CITY-AVATAR-R009.6`, `CITY-AVATAR-R009.7`, `CITY-AVATAR-R009.8`.
+- **FR-005**: A physics layer over the Jolt engine moves people, cars, boats and aircraft and fires triggers. Rows: `CITY-AVATAR-R009.9`, `CITY-AVATAR-R009.1`, `CITY-AVATAR-R009.2`, `CITY-AVATAR-R009.3`, `CITY-AVATAR-R009.4`, `CITY-AVATAR-R009.5`, `CITY-AVATAR-R009.6`, `CITY-AVATAR-R009.7`, `CITY-AVATAR-R009.8`.
 - **FR-006**: Camera modes cover planning, street, chase, cockpit and cinematic views. Rows: `CITY-AVATAR-R010.1`, `CITY-AVATAR-R010.2`, `CITY-AVATAR-R010.3`, `CITY-AVATAR-R010.4`, `CITY-AVATAR-R010.5`, `CITY-AVATAR-R010.6`.
 - **FR-007**: Other people's avatars and vehicles appear at a bounded rate. Rows: `CITY-AVATAR-R011.1`, `CITY-AVATAR-R011.2`, `CITY-AVATAR-R011.3`.
 - **FR-008**: Pointer lock and a full rebinding table. Rows: `CITY-AVATAR-R012`, `CITY-AVATAR-R013`.
@@ -112,4 +112,3 @@ No row in overstory or this repository owns avatar modes, vehicles or input. The
 ## Scope and interfaces
 
 Owned: modes, camera, walking, vehicles, occupancy, input, actions and the avatar presence branch. Not owned: interiors (`CITY-INTERIORS`), the heartbeat operation (arbora).
-

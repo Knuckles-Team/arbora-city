@@ -72,3 +72,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T066 [US2] CITY-RENDER-R010.3 Implement and bind the test for Wiring: the frame loop updates wind and foliage uniforms.
 - [ ] T067 [US2] CITY-RENDER-R010.4 Implement and bind the test for Hot-path proof: a windy autumn day shows sway and falling colour.
 - [ ] T068 [US2] CITY-RENDER-R010 Prove the rollup through its child rows: Wind and seasonal visuals (rollup).
+- [ ] T069 [US2] CITY-RENDER-R011.1 Implement and bind the test for Behavior: a flagged adapter loads the pinned runtime and draws after the scene.
+- [ ] T070 [US2] CITY-RENDER-R011.2 Implement and bind the test for Evidence: one comparison decides adoption by fixed numbers.
+- [ ] T071 [US2] CITY-RENDER-R011.3 Implement and bind the test for Refusal: the trial never replaces the particle system by itself.
+- [ ] T072 [US2] CITY-RENDER-R011 Prove the rollup through its child rows: Trial: the effect runtime plays kit effects against a measured adopt or reject criterion (rollup).
+- [ ] T073 [US2] CITY-RENDER-R012 Implement and bind the test for Meshlet cluster culling trims large static meshes on the WebGPU backend.

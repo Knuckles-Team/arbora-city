@@ -153,6 +153,15 @@ const p = projectiles.acquire()   // never `new Projectile()` inside step
 projectiles.release(p)
 ```
 
+## Physics and navigation engines
+
+Game rules never call the physics or navigation engine directly. Rays, overlaps, contacts, characters
+and vehicles go through `CollisionWorld` and the other types of `src/engine/physics/types.ts`
+([CITY-AVATAR-R009](../../specs/avatar/requirements.md)). Paths and crowds go through
+`hierRoute.find` and `stepCrowd` ([CITY-TRAFFIC-R008](../../specs/traffic/requirements.md)). Only
+`src/engine/physics/jolt/` imports Jolt and only `src/engine/nav/recast/` imports Recast, and no
+engine type may appear under `src/game/` (constitution R-XIII, lint block `upstream-seams`).
+
 ## Common mistakes
 
 - Importing a helper that imports `three`. Lint catches it; move the math into a headless module.

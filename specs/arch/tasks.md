@@ -23,3 +23,12 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T017 [US4] CITY-ARCH-R017 Implement and bind the test for Hot paths allocate nothing per tick or per frame.
 - [ ] T018 [US4] CITY-ARCH-R018 Implement and bind the test for Numeric kernels run as WebAssembly behind one loader.
 - [ ] T019 [US4] CITY-ARCH-R019 Implement and bind the test for The session server is one Node process with its own minimal WebSocket endpoint.
+- [ ] T020 [US4] CITY-ARCH-R020.1 Implement and bind the test for Model: one table names every upstream WebAssembly module.
+- [ ] T021 [US4] CITY-ARCH-R020.2 Implement and bind the test for Behavior: one loader fetches, checks and instantiates each module once.
+- [ ] T022 [US4] CITY-ARCH-R020.3 Implement and bind the test for Behavior: upstream code stays behind one adapter folder per engine.
+- [ ] T023 [US4] CITY-ARCH-R020.4 Implement and bind the test for Behavior: upstream engines step deterministically in Node and in every browser.
+- [ ] T024 [US4] CITY-ARCH-R020.5 Implement and bind the test for Refusal: a missing or altered module refuses and nothing substitutes for it.
+- [ ] T025 [US4] CITY-ARCH-R020.6 Implement and bind the test for Wiring: the simulation worker and the generation pool load both engines before they report ready.
+- [ ] T026 [US4] CITY-ARCH-R020.7 Implement and bind the test for Evidence: one benchmark records size, start, step and memory of each engine.
+- [ ] T027 [US4] CITY-ARCH-R020.8 Implement and bind the test for Hot-path proof: walk, drive and a crowd run on the upstream engines in every browser.
+- [ ] T028 [US4] CITY-ARCH-R020 Prove the rollup through its child rows: Upstream runtime engines load as pinned WebAssembly behind one seam (rollup).
