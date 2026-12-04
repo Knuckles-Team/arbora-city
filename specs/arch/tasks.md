@@ -17,7 +17,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T011 [US4] CITY-ARCH-R011 Implement and bind the test for The toolchain and the languages are closed.
 - [ ] T012 [US4] CITY-ARCH-R012 Implement and bind the test for Every kind of work has one fixed place to run.
 - [ ] T013 [US4] CITY-ARCH-R013 Implement and bind the test for Module boundaries are lint errors.
-- [ ] T014 [US4] CITY-ARCH-R014 Implement and bind the test for Game systems join the one step and the one command union through a fixed registry.
+- [ ] T014 [US4] CITY-ARCH-R014 Implement and bind the test for Game systems join the worker's fixed tick and the player command union through the step host.
 - [ ] T015 [US4] CITY-ARCH-R015 Implement and bind the test for Simulation math gives the same bits on every engine.
 - [ ] T016 [US4] CITY-ARCH-R016 Implement and bind the test for Three device profiles carry every budget.
 - [ ] T017 [US4] CITY-ARCH-R017 Implement and bind the test for Hot paths allocate nothing per tick or per frame.

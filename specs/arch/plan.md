@@ -63,7 +63,7 @@ Unknowns: the real 10 Hz city-update cost on the `phone` profile (`R006`), the c
 
 ## Phase 2: Task approach
 
-The foundation first: toolchain and boundary tests (`R011`, `R013`), the system registry (`R014`), deterministic math (`R015`), profiles (`R016`), pools (`R017`), then the kernel loader and the generation pool (`R018`, `R012`). Then ids and quantisation, frames, rebasing and attachment, the handoff machine, streaming and aggregation, then the acceptance scenarios. The server endpoint (`R019`) lands with `CITY-ONLINE-R001.6`.
+The foundation first: toolchain and boundary tests (`R011`, `R013`), the step host's system join (`R014`), deterministic math (`R015`), profiles (`R016`), pools (`R017`), then the kernel loader and the generation pool (`R018`, `R012`). Then ids and quantisation, frames, rebasing and attachment, the handoff machine, streaming and aggregation, then the acceptance scenarios. The server endpoint (`R019`) lands with `CITY-ONLINE-R001.6`.
 
 ## Complexity Tracking
 

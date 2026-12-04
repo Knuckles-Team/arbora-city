@@ -3,7 +3,7 @@ name: city-game-systems
 skill_type: skill
 description: >-
   How to write a game rule under src/game in arbora-city: one GameSystem per domain joined through
-  the SYSTEMS registry, player commands routed through applyPlayerCommand, seeded random numbers and
+  the GAME_SYSTEMS list on the step host, player commands routed through applyPlayerCommand, seeded random numbers and
   detmath for bit-exact simulation, fixed-size pools with no allocation per tick, and the headless
   boundary that lets the same rule run in the browser worker and on the session server. Use when a
   row adds or changes a rule, a command family or the tick under src/game or src/engine/runtime.
@@ -24,7 +24,7 @@ how a rule joins the tick, how commands reach it, and the rules that keep it det
 
 ## When to use
 
-- A row under `src/game/<domain>/`, or one that names `step`, `SYSTEMS` or `applyPlayerCommand`.
+- A row under `src/game/<domain>/`, or one that names `step`, `GAME_SYSTEMS` or `applyPlayerCommand`.
 - A row in a gameplay spec: combat, driving, npc, craft, progression, empire and similar.
 
 ## When NOT to use
@@ -37,9 +37,9 @@ how a rule joins the tick, how commands reach it, and the rules that keep it det
 
 - **Tick**: one fixed step of simulated time. The simulation advances in ticks, never by the
   screen's frame rate ([CITY-RUNTIME-R001.1](../../specs/runtime/requirements.md)).
-- **`GameSystem`**: an object with an `id`, an `init`, a `step` and optional command handlers.
-  Each domain exports exactly one ([CITY-ARCH-R014](../../specs/arch/requirements.md)).
-- **`SYSTEMS`**: the frozen, ordered list of every system. `step` calls each one in that order.
+- **`GameSystem`**: an object with an `id`, a `step` and optional command handlers.
+  Each domain exports at most one ([CITY-ARCH-R014](../../specs/arch/requirements.md)).
+- **`GAME_SYSTEMS`**: the frozen, ordered list of every system, set on `StepHost.systems` by the worker. `step` calls each one in that order.
   A domain is wired only when its system is in this list.
 - **Command family**: a group of player verbs (`vehicle`, `npc`, `world`...). Exactly one system
   handles each family ([CITY-CONTROL-R004.2](../../specs/control/requirements.md)).
@@ -53,8 +53,8 @@ how a rule joins the tick, how commands reach it, and the rules that keep it det
 | Path | Role | State |
 |---|---|---|
 | `src/game/<domain>/system.ts` | The one `GameSystem` of the domain | per row |
-| `src/engine/runtime/systems.ts` | `GameSystem`, `SYSTEMS`, `runSystems` | planned (ARCH-R014) |
-| `src/engine/runtime/step.ts` | `step(state, inputs, tickMs)` and `SimState` | planned (RUNTIME-R001.1) |
+| `src/engine/runtime/gameSystems.ts` | `GameSystem`, `createGameSystems`, `GAME_SYSTEMS`, `commandOwner` | planned (ARCH-R014) |
+| `src/engine/runtime/step.ts` | `step(state, inputs, tickMs, host)`, `StepHost` and `SimState` | built (RUNTIME-R001.1) |
 | `src/engine/control/playerCommands.ts` | `PlayerCommand`, `applyPlayerCommand` | built (CONTROL-R004.2) |
 | `src/engine/core/prng.ts` | The seeded generator | exists |
 | `src/engine/arch/detmath.ts` | `dsin`, `dcos`, `datan2`, `dexp`, `dlog`, `dpow` | planned (ARCH-R015) |
@@ -67,10 +67,10 @@ how a rule joins the tick, how commands reach it, and the rules that keep it det
 
 1. Read the row and its `Depends:` rows. Note the domain folder, the state fields and the test.
 2. Write the test first under `tests/` at the row's `path::name`. Drive the system through
-   `init` and `step`, never through the browser.
+   `step`, never through the browser.
 3. Edit `src/game/<domain>/system.ts`. Put the per-tick logic in `step` and the verb logic in
    `commands[<family>]`.
-4. If the domain is new, add its system to `SYSTEMS` at the position the registry row fixes.
+4. If the domain is new, add its system to `GAME_SYSTEMS` at the position the join row fixes.
    Do not invent a new position.
 5. Run the checks:
 
@@ -83,14 +83,14 @@ pnpm test
 
 ### How a command travels
 
-`CityHandle.command(cmd)` or an agent's play command -> `applyPlayerCommand(cmd)` -> the handler
-of the one system that registered `cmd`'s family -> the state change lands on the next tick. A
+`CityHandle.command(cmd)` or an agent's play command -> `applyPlayerCommand(cmd)` -> a `command` input to the worker -> the handler
+of the one system that registered `cmd`'s family inside `step` -> the state change lands on that tick. A
 repeated `requestId` returns the first result and changes nothing. A command never writes to
 Arbora; platform writes go through the control flow ([CITY-CONTROL-R001](../../specs/control/requirements.md)).
 
 ## Rules that must not be broken
 
-- One `GameSystem` per domain, exported from `system.ts`, joined only through `SYSTEMS`. No other
+- One `GameSystem` per domain, exported from `system.ts`, joined only through `GAME_SYSTEMS`. No other
   code advances game state ([CITY-ARCH-R014](../../specs/arch/requirements.md)).
 - Commands enter only through `applyPlayerCommand`. Two systems claiming one family fail at load
   with `SYSTEM_FAMILY_CONFLICT` ([CITY-ARCH-R014](../../specs/arch/requirements.md),
@@ -116,17 +116,14 @@ A small `fuel` rule in the vehicles domain, written to the rules above:
 
 ```ts
 // spec: CITY-DRIVING-R0xx (use the real row id)
-import type { GameSystem } from '../../engine/runtime/systems'
+import type { GameSystem } from '../../engine/runtime/gameSystems'
 import { dsin } from '../../engine/arch/detmath'
 
 const FAMILY = 'vehicle' as const
 
 export const vehiclesSystem: GameSystem = {
   id: 'vehicles',
-  init(state) {
-    state.vehicles.fuel.fill(1)              // a Float32Array sized at load, never resized
-  },
-  step(state, _inputs, tickMs) {
+  step(state, tickMs) {
     const { fuel, throttle, count } = state.vehicles
     for (let i = 0; i < count; i++) {        // no closures, no new arrays
       fuel[i] = Math.max(0, fuel[i] - throttle[i] * BURN_PER_MS * tickMs)
@@ -134,7 +131,7 @@ export const vehiclesSystem: GameSystem = {
     state.vehicles.sway = dsin(state.tick * SWAY_RATE)  // detmath, not Math.sin
   },
   commands: {
-    [FAMILY]: (state, cmd) => enterOrExit(state, cmd),
+    [FAMILY]: (state, cmd) => enterOrExit(state, cmd),   // runs inside `step` for a `command` input
   },
 }
 ```

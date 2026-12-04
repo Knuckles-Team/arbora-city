@@ -19,7 +19,7 @@ The Arbora City game, embeddable engine and asset kit. The local campaign uses i
 | Path | Content |
 |---|---|
 | `src/engine/` | Pure TypeScript engine. No network code, no React. `three` is a peer dependency. |
-| `src/game/` | Headless game rules by domain (combat, vehicles, npc, crafting, progression...). Each domain exports one `GameSystem` from `system.ts` and runs in the simulation worker and the session server (`CITY-ARCH-R014`). No `three`, no DOM, except `ui/`, `hud/` and `renderer/`. |
+| `src/game/` | Headless game rules by domain (combat, vehicles, npc, crafting, progression...). Each domain exports one `GameSystem` from `system.ts` and runs in the simulation worker (`CITY-ARCH-R014`). No `three`, no DOM, except `ui/`, `hud/` and `renderer/`. |
 | `src/server/`, `src/net/` | The Node session server and the binary wire codec shared with the client (`CITY-ONLINE`, `CITY-ARCH-R019`). |
 | `planet-engine/` | First-party Rust surface generation for native hosts and WebAssembly. |
 | `src/source/` | `CitySource`, zod schemas, `operations.json`, the Arbora source over an injected transport, the demo source. No network code. |
@@ -68,7 +68,7 @@ Every decision a row needs is already in the specs: the language, the thread, th
    - The live sandbox (`pnpm dev:sandbox`) needs the `arbora-sandbox` command, which arbora 0.1.11 does not ship; it arrives with the next arbora release. Until then the launcher refuses with `SANDBOX_CLI_MISSING` (exit 3), which is the intended behavior. Build the rows that need no live sandbox; their tests use a stub `arbora-sandbox` on `PATH`.
 2. **Read.** Read the row in `specs/<owner>/requirements.md`, its line in `test-spec.md`, and the section of `plan.md` it belongs to. Read each row named in its `Depends:` clause and the files those rows name.
 3. **Write the test first.** Create the test at the exact `path::name` in the Acceptance cell. The `it(...)` name is the part after `::`. Put `// spec: <ROW-ID>` at the top of the test file. Assert every number the row states.
-4. **Write the code.** Create or edit exactly the files the row names, with the exported names the row gives. Put `// spec: <ROW-ID>` above the code that implements it. Use the values the row states; never pick your own. A game rule under `src/game/` joins the tick through its domain's `system.ts` and the `SYSTEMS` registry, and its commands through `applyPlayerCommand` (`CITY-ARCH-R014`).
+4. **Write the code.** Create or edit exactly the files the row names, with the exported names the row gives. Put `// spec: <ROW-ID>` above the code that implements it. Use the values the row states; never pick your own. A game rule under `src/game/` joins the tick through its domain's `system.ts` and `GAME_SYSTEMS` (the `systems` field of `StepHost`), and its commands through `applyPlayerCommand` and a `command` input (`CITY-ARCH-R014`).
 5. **Respect the foundation.** No allocation in per-tick or per-frame code (`CITY-ARCH-R017`). In simulation code use the seeded generator and `detmath`, never `Math.random`, `Date` or `Math.sin` (`CITY-ARCH-R015`). No network code in `src/engine/` or `src/source/`. No import from `third_party/`; copy what you need and say where it came from.
 6. **Check.** `pnpm run typecheck`, `pnpm run lint`, `pnpm exec vitest run <your test files>`, then `pnpm test`. A browser row also runs `pnpm run test:e2e -- <suite>`. All must pass.
 7. **Commit.** One row (or one row and its children) per commit, Conventional Commits, with `Spec: <ROW-ID>` directly above `Co-Authored-By:`. Stage the named files only.
