@@ -10,7 +10,7 @@ import { applyEvent } from '../core/effects'
 import { bootOf, type BugReport } from './bugReport'
 import type { LayoutOverride } from '../core/layoutEdit'
 import { TICK_MS } from './constants'
-import { applyCityInput, bootCity, createCityRun, DIGEST_EVERY_TICKS, type CityBoot } from './cityRun'
+import { applyCityInput, bootCity, createCityRun, DIGEST_EVERY_TICKS, weatherInput, type CityBoot } from './cityRun'
 import { stateDigest } from './digest'
 import type { InputLogEntry } from './inputLog'
 import { createSimState, step as realStep, type SimState, type StepHost, type StepInput } from './step'
@@ -84,7 +84,7 @@ export function createReplay(
         // A paused run steps nothing until the log resumes it.
         if (speed <= 0) break
         run.feed(speed)
-        physics = stepFn(physics, inputs.splice(0), TICK_MS, deps.host)
+        physics = stepFn(physics, [...inputs.splice(0), weatherInput()], TICK_MS, deps.host)
       }
       return reached
     },

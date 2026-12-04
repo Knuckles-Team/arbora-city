@@ -24,5 +24,8 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: node scripts/copy-upstream.mjs
+      # The browser measure writes build/bench/particles.json; the perf project compares it with its budget.
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --project=chromium e2e/render.browser.ts
       # The bench writes build/bench/upstream.json, then the perf project compares it with the budgets.
       - run: pnpm run perf

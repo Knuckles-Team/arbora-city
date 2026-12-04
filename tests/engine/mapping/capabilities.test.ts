@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { alertLevel, alertText, stepAlertLevel } from '../../../src/engine/control/alertLevel'
 import { advanceEffects, applyEvent, resetEffects, sceneEffects, type SourceEvent } from '../../../src/engine/core/effects'
 import { connectorForm } from '../../../src/engine/forms/sceneForms'
-import { IllegalWeatherTransition, transitionWeather, weatherPath } from '../../../src/engine/render/weather'
+import { createWeather, IllegalWeatherTransition, stepWeather, transitionWeather, weatherPath } from '../../../src/engine/render/weather'
 
 const SEC = 20
 let seq = 0
@@ -439,32 +439,48 @@ describe('the capability forms', () => {
   // spec: CITY-MAPPING-R002.31
   it('weather_follows_alert_level', () => {
     const levelOf = (): number => forms().alert.level
-    const alert = (severity: string, state: string, rule: string, tick = now): void => ev('alert', state, { severity, rule }, 'a', tick)
+    const alert = (severity: string, state: string, rule: string): void => ev('alert', state, { severity, rule }, 'a')
+    // The machine of `SimState` steps once per tick at the city's game second, with the target the forms ask for.
+    let sim = createWeather(42)
+    let gameS = 0
+    const tick = (): void => {
+      run(1)
+      gameS += 7.2
+      sim = stepWeather(sim, gameS, forms().weather.target)
+    }
+    const runFor = (ticks: number): void => {
+      for (let i = 0; i < ticks; i++) tick()
+    }
     // Levels 0 and 1 leave the seeded schedule untouched.
     expect(forms().weather.target).toBeNull()
     ev('security_audit', 'x', { verdict: 'warn', principal: 'p', action: 'login' }, 'a')
     expect(levelOf()).toBe(1)
     expect(forms().weather.target).toBeNull()
-    // Level 2 targets Overcast; level 4 targets Rain, requested through the legal edges.
+    // Level 2 targets Overcast; level 4 targets Rain, requested one legal edge at a time.
     ev('security_audit', 'x', { verdict: 'deny', principal: 'p', action: 'login' }, 'a')
     expect(levelOf()).toBe(2)
-    expect(forms().weather).toMatchObject({ target: 'Overcast', path: ['Overcast'] })
+    expect(forms().weather.target).toBe('Overcast')
     alert('critical', 'firing', 'r1')
     alert('critical', 'firing', 'r2')
     expect(levelOf()).toBe(4)
     expect(forms().weather.target).toBe('Rain')
-    run(1)
-    expect(forms().weather.state).toBe('Overcast')
-    run(5)
-    expect(forms().weather.state).toBe('Rain')
-    // The target holds until the level has been 1 or lower for 5 minutes: the window empties, the level drops 1 per 5 minutes.
+    runFor(1)
+    expect(sim.state).toBe('Overcast')
+    // Each step blends over 30 game seconds: Rain follows once the blend is done.
+    runFor(3)
+    expect(sim.state).toBe('Overcast')
+    runFor(2)
+    expect(sim.state).toBe('Rain')
+    // The target holds until the level has been 1 or lower for 5 minutes, and then the seeded schedule resumes.
     alert('critical', 'resolved', 'r1')
     alert('critical', 'resolved', 'r2')
-    run(15 * 60 * SEC + 1)
+    runFor(15 * 60 * SEC + 1)
     expect(levelOf()).toBeLessThan(4)
-    run(60 * 60 * SEC)
+    expect(forms().weather.target).not.toBeNull()
+    runFor(60 * 60 * SEC)
     expect(levelOf()).toBe(0)
     expect(forms().weather.target).toBeNull()
+    expect(sim.held).toBe(false)
   })
 })
 

@@ -11,7 +11,7 @@
  */
 // spec: CITY-RUNTIME-R001.1, CITY-RUNTIME-R002.2
 import { FLEET_SNAPSHOT, fleetToConnectors, type FleetServer } from '../core/ecosystem'
-import { advanceEffects, resetEffects } from '../core/effects'
+import { advanceEffects, resetEffects, sceneEffects } from '../core/effects'
 import type { LayoutOverride } from '../core/layoutEdit'
 import { mulberry32 } from '../core/prng'
 import {
@@ -29,6 +29,7 @@ import {
 } from '../core/sim'
 import { TICK_MS } from './constants'
 import type { ControlInput, SimInput } from './inputLog'
+import type { StepInput } from './step'
 
 /** A digest is taken every 100 ticks. */
 export const DIGEST_EVERY_TICKS = 100
@@ -63,6 +64,9 @@ export function applyCityInput(action: SimInput | ControlInput): void {
   else if (action.type === 'layout') applyLayoutEdit(action.doc)
   else setActivity(action.mode)
 }
+
+/** The weather input of a worker tick: the city's game second and what the alert level asks of the weather (CITY-MAPPING-R002.31). */
+export const weatherInput = (): StepInput => ({ type: 'weather', gameS: world.absGameS, target: sceneEffects.forms.weather.target })
 
 /** The substeps one 50 ms worker tick owes at speed 1: 3.6 at the standard time scale. */
 export const substepsPerTick = (): number => (TICK_MS / 1000) * (world.timeScale / SIM_SUBSTEP_GAME_S)

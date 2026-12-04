@@ -370,6 +370,9 @@ export async function init3D(
       }
     },
     resync,
+    setWeather: (view) => {
+      if (!disposed) sceneCore.setWeather(view)
+    },
     setRoads: (graph: RoadGraph) => {
       if (disposed) return
       sceneCore.roads.rebuild(graph)

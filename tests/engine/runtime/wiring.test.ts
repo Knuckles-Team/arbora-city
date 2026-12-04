@@ -103,5 +103,8 @@ describe('the worker wiring', () => {
     expect(copy.characters.length).toBeGreaterThan(0)
     expect(copy).toEqual(held)
     expect(mirror.tick).toBe(host.cityTick)
+    // The weather machine's view crosses with the world and the mirror holds the last one posted.
+    expect(worlds[0].weather).toEqual({ state: 'Clear', from: 'Clear', alpha: 1 })
+    expect(mirror.weather).toEqual(worlds.filter((w) => w.weather).at(-1)?.weather)
   })
 })

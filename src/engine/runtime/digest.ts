@@ -60,6 +60,8 @@ export function simStateDigest(state: SimState): string {
 /** The canonical encoding of a `SimState`. */
 function simCanonical(state: SimState): string {
   const parts: string[] = [`t${state.tick}`, `r${state.rng >>> 0}`, `c${mm(state.clockS)}`, `v${state.speed}`]
+  const w = state.weather
+  parts.push(`W${w.state}|${w.from}|${mm(w.blendStartS)}|${w.rng >>> 0}|${mm(w.nextChangeS)}|${w.held ? 1 : 0}|${w.changes}`)
   for (const a of [...state.actors].sort((x, y) => x.id - y.id)) {
     parts.push(
       `A${a.id}|${a.kind}|${a.position.map(mm).join(',')}|${a.rotation.map(micro).join(',')}|${a.velocity.map(mm).join(',')}`,

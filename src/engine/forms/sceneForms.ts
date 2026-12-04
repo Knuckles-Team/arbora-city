@@ -7,7 +7,7 @@
  */
 // spec: CITY-MAPPING-R002.2, CITY-MAPPING-R002.3, CITY-MAPPING-R002.4, CITY-MAPPING-R002.5, CITY-MAPPING-R002.6, CITY-MAPPING-R002.7, CITY-MAPPING-R002.8, CITY-MAPPING-R002.9, CITY-MAPPING-R002.11, CITY-MAPPING-R002.12, CITY-MAPPING-R002.13, CITY-MAPPING-R002.14, CITY-MAPPING-R002.15, CITY-MAPPING-R002.16, CITY-MAPPING-R002.17, CITY-MAPPING-R002.18, CITY-MAPPING-R002.19, CITY-MAPPING-R002.20, CITY-MAPPING-R002.21, CITY-MAPPING-R002.22, CITY-MAPPING-R002.23, CITY-MAPPING-R002.24, CITY-MAPPING-R002.25, CITY-MAPPING-R002.27, CITY-MAPPING-R002.28, CITY-MAPPING-R002.29, CITY-MAPPING-R002.30, CITY-MAPPING-R002.31
 import { alertLevel, stepAlertLevel, type AlertInput } from '../control/alertLevel'
-import { transitionWeather, weatherPath, type WeatherState } from '../render/weather'
+import type { WeatherState } from '../render/weather'
 import type { SourceEvent } from '../core/effects'
 
 const TICK_MS = 50
@@ -69,7 +69,8 @@ export interface SceneForms {
   ticker: { lines: { text: string; subject: string | null }[]; second: number; shown: number; collapsed: number }
   security: AlertInput[]
   alert: { level: number; changedAtMs: number }
-  weather: { state: WeatherState; target: WeatherState | null; path: WeatherState[]; blendUntil: number; calmSinceMs: number | null }
+  /** The weather the alert level asks of the machine in `SimState`; null leaves it to the seeded schedule. */
+  weather: { target: WeatherState | null; calmSinceMs: number | null }
 }
 
 /** A fresh, empty scene. */
@@ -90,7 +91,7 @@ export function emptyForms(): SceneForms {
     disasters: {}, pirates: [], denies: [],
     ticker: { lines: [], second: -1, shown: 0, collapsed: 0 },
     security: [], alert: { level: 0, changedAtMs: 0 },
-    weather: { state: 'Clear', target: null, path: [], blendUntil: 0, calmSinceMs: null },
+    weather: { target: null, calmSinceMs: null },
   }
 }
 
@@ -466,7 +467,6 @@ function steerWeather(f: SceneForms, tick: number): void {
       w.calmSinceMs = null
     }
   }
-  w.path = w.target ? weatherPath(w.state, w.target) : []
 }
 
 /** Advance the forms to `tick`: expire what has a duration, start queued festivals, step the weather and the alert level. */
@@ -506,11 +506,4 @@ export function advanceForms(f: SceneForms, tick: number): void {
   }
   refreshAlert(f, tick)
   steerWeather(f, tick)
-  // One legal step toward the target when the previous blend is done; each step blends over 30 game seconds.
-  const w = f.weather
-  if (w.path.length > 0 && tick >= w.blendUntil) {
-    w.state = transitionWeather(w.state, w.path[0])
-    w.blendUntil = tick + 5
-    w.path = w.target ? weatherPath(w.state, w.target) : []
-  }
 }

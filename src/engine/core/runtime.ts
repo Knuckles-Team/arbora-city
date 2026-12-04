@@ -13,6 +13,7 @@ import { AUDIO_OVERVIEW_HEIGHT, createAudioEngine } from './audio'
 import { setCatalog } from './catalog'
 import { FLEET_SNAPSHOT } from './ecosystem'
 import { burningBuildingIds, sceneEffects, type SourceEvent } from './effects'
+import type { WeatherView } from '../render/weather'
 import type { SceneForms } from '../forms/sceneForms'
 import { bus, makeEvent, setMode, setTimeSource } from './events'
 import { installCityFidelity, type CityFidelityHandle } from './fidelity'
@@ -106,6 +107,8 @@ export interface CitySnapshot {
   burningBuildingIds: string[]
   /** The city form of every capability, as the simulation worker holds it (CITY-MAPPING-R002.2 to R002.31). */
   forms: SceneForms
+  /** The weather machine's view: its state, the one it leaves and the blend (CITY-RENDER-R002.3). */
+  weather: WeatherView
   /** The `DEMO` badge reads this while the source is the demo source (CITY-SOURCE-R006). */
   badge: 'DEMO' | null
 }
@@ -393,6 +396,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     tick: mirror.tick,
     burningBuildingIds: burningBuildingIds((id) => Object.hasOwn(world.buildings, id)),
     forms: sceneEffects.forms,
+    weather: mirror.weather,
     badge: source.kind === 'demo' ? 'DEMO' : null,
   })
   const emitState = (): void => {
@@ -887,6 +891,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       }
       // The render draws the mirror between the worker's last two worlds.
       mirror.interpolate(performance.now())
+      renderer?.setWeather?.(mirror.weather)
       renderer?.render(dt)
       frameRing.push(dt * 1000)
       if (lastWorldMs > 0) lagRing.push(performance.now() - lastWorldMs)

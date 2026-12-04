@@ -312,6 +312,11 @@ export class PrecipitationManager {
     defineParticleType({ id: SNOW_TYPE, lifetime: 8, startSize: 0.1, endSize: 0.1, gravity: 1.2, drag: 0.5, velocityRange: { min: 0, max: 0.6 }, startColor: { r: 1, g: 1, b: 1, a: 0.9 }, endColor: { r: 1, g: 1, b: 1, a: 0.6 }, onCollide: 'die' });
   }
 
+  /** Particles spawned per tick while it falls (the weather machine sets it from the tier, CITY-RENDER-R002.3). */
+  setRainRate(perTick: number): void {
+    this.rainRate = Math.max(0, perTick);
+  }
+
   /** Start or stop precipitation of one kind (null stops). Only meaningful once bound. */
   setFalling(kind: PrecipitationType | null): void {
     this.falling = kind;

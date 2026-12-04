@@ -24,6 +24,7 @@ import { bloom } from 'three/examples/jsm/tsl/display/BloomNode.js'
 import { fxaa } from 'three/examples/jsm/tsl/display/FXAANode.js'
 import { backendOf, createRenderer, selectBackend } from '../../render/backend'
 import { createParticleFrame } from '../../render/particleFrame'
+import { renderWeather, type WeatherView } from '../../render/weather'
 import { PrecipitationType } from '../../../game/weather/weather/precipitation/precipitation'
 import { detectSoftwareRenderer, selectProfile, type Profile } from '../../arch/profiles'
 import {
@@ -240,6 +241,8 @@ export interface CityScene {
   setLowTier(low: boolean): void
   /** Toggle rain visibility (R053). */
   setRainVisible(visible: boolean): void
+  /** Draw the weather machine's view: rain through the one particle system and wet roads (CITY-RENDER-R002.3). */
+  setWeather(view: WeatherView): void
 }
 
 /** The per-frame handles of the static city geometry (ambient animation). */
@@ -942,6 +945,9 @@ export function buildCityCore(
       junctionControls.rebuild(nextRegionalGraph)
       rebuildRoadsideProps(nextRegionalGraph)
     },
+    setWet(roughness, darkening): void {
+      roadLayer.setWet(roughness, darkening)
+    },
     dispose(): void {
       roadLayer.dispose()
       junctionControls.dispose()
@@ -1305,8 +1311,9 @@ function assembleCityScene(container: HTMLElement, world: World, opts: CityScene
   // ---- Per-frame environment (day/night, houses, lamps, ships) --------------
   // Weather and effects are particles of the one system (CITY-RENDER-R009.5): rain spawns through it, and each
   // frame updates and renders it once. The particle tier follows the device profile.
+  const particleTier = profile.tier === 'high' ? 'high' : profile.tier === 'medium' ? 'medium' : 'low'
   const particleFrame = createParticleFrame({
-    tier: profile.tier === 'high' ? 'high' : profile.tier === 'medium' ? 'mid' : 'low',
+    tier: particleTier === 'medium' ? 'mid' : particleTier,
     seed: 0x7261696e,
     ground: core.groundHeight,
     anchor: () => controls.target,
@@ -1474,6 +1481,13 @@ function assembleCityScene(container: HTMLElement, world: World, opts: CityScene
     /** Toggle rain visibility (R053). */
     setRainVisible(visible: boolean): void {
       particleFrame.setPrecipitation(visible ? PrecipitationType.Rain : null)
+    },
+    setWeather(view: WeatherView): void {
+      renderWeather(view, particleTier, {
+        setRaining: (raining) => particleFrame.setPrecipitation(raining ? PrecipitationType.Rain : null),
+        setRainRate: (perFrame) => particleFrame.setRainRate(perFrame),
+        setRoadWet: (roughness, darkening) => core.roads.setWet(roughness, darkening),
+      })
     },
   }
 }

@@ -12,6 +12,7 @@
  * are delivered once. Our records of poses and velocities live in `SimState`,
  * so a replay covers them.
  */
+import { createWeather, stepWeather, type WeatherSim, type WeatherState } from '../render/weather'
 import { PHYSICS_DT, PHYSICS_SUBSTEPS, TICK_MS } from './constants'
 import { moveCharacter } from '../physics/jolt/character'
 import { stepHeli, stepPlane } from '../physics/jolt/flight'
@@ -50,7 +51,12 @@ export type ActorControl = ControlInput['control']
 export type { ControlInput }
 
 /** Everything that can enter a tick. */
-export type StepInput = SimInput | ControlInput | { type: 'speed'; value: number }
+export type StepInput =
+  | SimInput
+  | ControlInput
+  | { type: 'speed'; value: number }
+  /** The city's game second and the weather the alert level asks for (CITY-MAPPING-R002.31); derived each tick, never logged. */
+  | { type: 'weather'; gameS: number; target: WeatherState | null }
 
 /** The whole simulation state `step` reads and returns. */
 export interface SimState {
@@ -64,6 +70,8 @@ export interface SimState {
   actors: ActorRecord[]
   /** The held control of each actor, ascending by id. */
   controls: Array<{ id: ShapeId; control: ActorControl }>
+  /** The seeded weather machine (CITY-RENDER-R002.3). */
+  weather: WeatherSim
 }
 
 /** The in-game day starts at 08:00 (CITY-RUNTIME-R002.3). */
@@ -77,6 +85,7 @@ export const createSimState = (seed: number, clockS: number = DAY_START_S, speed
   speed,
   actors: [],
   controls: [],
+  weather: createWeather(seed),
 })
 
 /** One draw of the generator carried in the state; advances `state.rng` (the state is the caller's own copy). */
@@ -218,12 +227,14 @@ export const step = (state: SimState, inputs: readonly StepInput[], tickMs: numb
     speed: state.speed,
     actors: state.actors.map((a) => ({ ...a })),
     controls: state.controls.map((c) => ({ ...c })),
+    weather: state.weather,
   }
   const ctx: StepContext = { rand: () => draw(next) }
 
   for (const input of inputs) {
     if (input.type === 'control') setControl(next.controls, input.id, input.control)
     else if (input.type === 'speed') next.speed = input.value
+    else if (input.type === 'weather') next.weather = stepWeather(next.weather, input.gameS, input.target)
     else host?.input?.(input)
   }
   next.controls.sort(byId)

@@ -10,6 +10,7 @@
  * the message and its reader cannot drift apart.
  */
 // spec: CITY-RUNTIME-R001.1, CITY-RUNTIME-R002.5
+import type { WeatherView } from '../render/weather'
 import { applyEffectsState, effectsState, type EffectsState, type SourceEvent } from '../core/effects'
 import { applyEconomyMirror, economyMirror, type EconomyMirror } from '../core/economy'
 import { bus, type CityEvent } from '../core/events'
@@ -78,6 +79,8 @@ export interface WorldDelta {
   waterLive?: VesselLive[]
   economy?: string
   effects?: string
+  /** The weather machine's view, when it changed (CITY-RENDER-R002.3). */
+  weather?: WeatherView
   busEvents: CityEvent[]
   /** The source events the worker applied this tick, for the debug view's event tail. */
   applied: SourceEvent[]
@@ -118,7 +121,7 @@ function diffRecords<T>(
 
 export interface WorldSender {
   /** The delta since the last call; `full` resends every record. */
-  delta(args: { tick: number; wallTick: number; provenance: 'demo' | 'live'; scenarioState: string | null; full?: boolean; busEvents: CityEvent[]; applied: SourceEvent[] }): WorldDelta
+  delta(args: { tick: number; wallTick: number; provenance: 'demo' | 'live'; scenarioState: string | null; full?: boolean; busEvents: CityEvent[]; applied: SourceEvent[]; weather: WeatherView }): WorldDelta
 }
 
 /** The worker's half: it reads the worker's `world` and remembers what it last sent. */
@@ -131,8 +134,11 @@ export function createWorldSender(): WorldSender {
   let tasks = ''
   let actions = ''
   let avatars = ''
-  let economy = ''
+  let economyChanged = true
+  let networksSig = ''
+  let lastMarkers: { plotIndex: number; zoneType: string; demand: number }[] = []
   let effects = ''
+  let weatherSig = ''
   let roadGraphVersion = 0
   let lastRoadGraph: World['roadGraph'] | undefined
   let lastTraffic: World['traffic'] | undefined
@@ -150,14 +156,16 @@ export function createWorldSender(): WorldSender {
   }
 
   return {
-    delta({ tick, wallTick, provenance, scenarioState, full = false, busEvents, applied }) {
+    delta({ tick, wallTick, provenance, scenarioState, full = false, busEvents, applied, weather }) {
       if (full) {
         characters.clear()
         buildings.clear()
         plots.clear()
         order = []
         plotCount = -1
-        tasks = actions = avatars = economy = effects = ''
+        tasks = actions = avatars = effects = networksSig = weatherSig = ''
+        lastMarkers = []
+        economyChanged = true
         lastTraffic = undefined
         lastWater = undefined
         lastWaterCount = -1
@@ -244,10 +252,30 @@ export function createWorldSender(): WorldSender {
       }
       out.waterLive = world.waterFleet.map((v) => [v.leg, v.direction, v.x, v.z, v.heading, v.speed] as VesselLive)
 
-      const nextEconomy = sig(economyMirror())
-      if (nextEconomy !== economy) out.economy = economy = nextEconomy
+      // The demand markers are thousands of records rebuilt each economy tick: compare them field by field and
+      // serialise only on a change, so a tick that changes nothing costs a loop and not 300 kB of JSON.
+      const mirrored = economyMirror()
+      const nets = sig(mirrored.serviceNetworks)
+      const markers = mirrored.demandMarkers
+      let same = nets === networksSig && markers.length === lastMarkers.length
+      for (let i = 0; same && i < markers.length; i++) {
+        const a = markers[i]
+        const b = lastMarkers[i]
+        same = a.plotIndex === b.plotIndex && a.zoneType === b.zoneType && a.demand === b.demand
+      }
+      if (!same || economyChanged) {
+        networksSig = nets
+        lastMarkers = markers.map((m) => ({ plotIndex: m.plotIndex, zoneType: m.zoneType, demand: m.demand }))
+        out.economy = sig(mirrored)
+        economyChanged = false
+      }
       const nextEffects = sig(effectsState())
       if (nextEffects !== effects) out.effects = effects = nextEffects
+      const nextWeather = sig(weather)
+      if (nextWeather !== weatherSig) {
+        out.weather = weather
+        weatherSig = nextWeather
+      }
       return out
     },
   }
@@ -301,6 +329,8 @@ export interface WorldMirror {
   interpolate(nowMs: number): void
   readonly tick: number
   readonly scenarioState: string | null
+  /** The weather the last message carried (CITY-RENDER-R002.3). */
+  readonly weather: WeatherView
 }
 
 /** The main thread's half: it writes the main thread's `world` and never steps it. */
@@ -308,6 +338,7 @@ export function createWorldMirror(): WorldMirror {
   let arrivedMs = 0
   let tick = 0
   let scenarioState: string | null = null
+  let weather: WeatherView = { state: 'Clear', from: 'Clear', alpha: 1 }
   let roadGraphVersion = -1
   const blends = new Map<string, Blend>()
   let routeBlend: { prev: number[]; cur: number[] } = { prev: [], cur: [] }
@@ -458,6 +489,7 @@ export function createWorldMirror(): WorldMirror {
       }
 
       if (delta.economy !== undefined) applyEconomyMirror(JSON.parse(delta.economy) as EconomyMirror)
+      if (delta.weather !== undefined) weather = delta.weather
       if (delta.effects !== undefined) applyEffectsState(JSON.parse(delta.effects) as EffectsState)
       for (const event of delta.busEvents) bus.relay(event)
       void mutable
@@ -501,6 +533,9 @@ export function createWorldMirror(): WorldMirror {
     },
     get scenarioState() {
       return scenarioState
+    },
+    get weather() {
+      return weather
     },
   }
 }

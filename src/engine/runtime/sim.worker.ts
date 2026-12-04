@@ -15,6 +15,7 @@ import { applyEvent, type SourceEvent } from '../core/effects'
 import { bindCrowd, CROWD_DT } from '../core/crowd'
 import { bus, setTimeSource, type CityEvent } from '../core/events'
 import { replayRun } from '../core/replay'
+import { weatherView } from '../render/weather'
 import { world } from '../core/sim'
 import { createScenarioPlayer, type ScenarioPlayer } from '../../source/demo/scenarioPlayer'
 import { installTile } from '../core/navmesh'
@@ -27,7 +28,7 @@ import { configureWasm } from '../arch/wasm'
 import { createPhysicsWorld } from '../physics/jolt/world'
 import { PHYSICS_SETTINGS, type PhysicsWorld } from '../physics/types'
 import { CityClockMachine, DEMO_SPEEDS } from './clock'
-import { applyCityInput, bootCity, createCityRun, DIGEST_EVERY_TICKS, type CityRun } from './cityRun'
+import { applyCityInput, bootCity, createCityRun, DIGEST_EVERY_TICKS, weatherInput, type CityRun } from './cityRun'
 import { MAX_CATCHUP_TICKS, PHYSICS_SUBSTEPS, TICK_MS } from './constants'
 import { stateDigest } from './digest'
 import { InputLog, INPUT_LOG_RECORD_ENTRIES, type ControlInput, type SimInput } from './inputLog'
@@ -130,6 +131,7 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
         full,
         busEvents: busEvents.splice(0),
         applied: appliedEvents.splice(0),
+        weather: weatherView(state.weather, world.absGameS),
       }),
     )
   }
@@ -196,7 +198,7 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
       appliedEvents.push(event)
     }
     run.feed(speed)
-    const inputs = pending.splice(0)
+    const inputs = [...pending.splice(0), weatherInput()]
     physicsAcc = 0
     state = stepFn(state, inputs, TICK_MS, host)
     engine.physicsTickMs = physicsAcc
