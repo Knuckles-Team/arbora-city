@@ -22,6 +22,7 @@ function fixtureSample() {
       slowFrames: 4,
     },
     view: '3d',
+    backend: 'webgl2',
     heapMB: 123.4,
     loadedChunks: 2,
   })
@@ -37,6 +38,7 @@ describe('hud_and_handle_report_the_same_sample', () => {
     expect(sample.geometries).toBe(12)
     expect(sample.textures).toBe(9)
     expect(sample.view).toBe('3d')
+    expect(sample.backend).toBe('webgl2')
     expect(sample.heapMB).toBe(123.4)
     expect(sample.loadedChunks).toBe(2)
     expect(sample.frameTimeMs).toBeGreaterThan(0)
@@ -58,6 +60,7 @@ describe('hud_and_handle_report_the_same_sample', () => {
     expect(lines.join('\n')).toContain('JS heap: 123.4 MB')
     expect(lines.join('\n')).toContain('Loaded chunks: 2')
     expect(lines.join('\n')).toContain('Tier: auto')
+    expect(lines.join('\n')).toContain('Backend: webgl2')
   })
 
   it('a missing heap reports n/a instead of 0', () => {

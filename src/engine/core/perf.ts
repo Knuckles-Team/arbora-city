@@ -76,6 +76,8 @@ export const PERF_HUD_FRAMES = 120
 /** One measurement of the renderer and its performance (CITY-PERF-R007). */
 export interface PerfSample extends CityRenderDiagnostics {
   view: '3d' | '2d'
+  /** The backend the renderer runs on (CITY-RENDER-R001.1). */
+  backend: 'webgpu' | 'webgl2' | 'none'
   /** Frames per second as p50 over the last 120 frames. */
   fpsP50: number
   /** Frames per second as p1 over the last 120 frames. */
@@ -94,6 +96,8 @@ export interface PerfFrameInput {
   /** Renderer diagnostics (draw calls, triangles, geometries, textures, tier, ...). */
   diagnostics: CityRenderDiagnostics
   view: '3d' | '2d'
+  /** The backend the renderer runs on. */
+  backend: 'webgpu' | 'webgl2' | 'none'
   /** JS heap in MB, null when absent. */
   heapMB: number | null
   loadedChunks: number
@@ -114,6 +118,7 @@ export function samplePerf(input: PerfFrameInput): PerfSample {
   const d = input.diagnostics
   return {
     tier: d.tier,
+    backend: input.backend,
     drawCalls: d.drawCalls,
     triangles: d.triangles,
     geometries: d.geometries,
@@ -153,6 +158,7 @@ export function perfLines(sample: PerfSample): string[] {
     `JS heap: ${sample.heapMB === null ? 'n/a' : `${fixed(sample.heapMB)} MB`}`,
     `Loaded chunks: ${sample.loadedChunks}`,
     `Tier: ${sample.tier}`,
+    `Backend: ${sample.backend}`,
   ]
 }
 

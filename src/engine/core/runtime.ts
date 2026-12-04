@@ -318,6 +318,9 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       frameTimesMs: frameRing.values(),
       diagnostics: diag,
       view,
+      // The 3D renderer is WebGL today; the webgpu backend is wired in by
+      // CITY-RENDER-R001.3, after which this reports the selected backend.
+      backend: view === '3d' ? 'webgl2' : 'none',
       heapMB: jsHeapMB(),
       loadedChunks: 0,
     })
