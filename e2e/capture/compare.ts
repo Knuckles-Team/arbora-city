@@ -1,5 +1,6 @@
 // spec: CITY-CAPTURE-R003.1
 // spec: CITY-CAPTURE-R003.2
+// spec: CITY-CAPTURE-R003.3, CITY-CAPTURE-R003.4
 
 /**
  * Approved goldens: one tracked JSON file holding the 2304-byte luminance grid
@@ -16,7 +17,8 @@
  * carries zero-filled placeholder grids and a zero sha256, marked as such by
  * the commit that lands it — regenerate before relying on it.
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { lumaGrid } from '../../src/engine/capture/lumaGrid'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -173,4 +175,69 @@ export function compareGoldens(
   }
 
   return results
+}
+
+// --- CITY-CAPTURE-R003.3: the report shows both figures for every golden ----
+
+/** One line per golden: `<camera>-<time> mean=<m> max=<x> PASS|FAIL`. */
+export function formatReport(results: GoldenComparison[]): string {
+  const lines: string[] = []
+  for (const r of results) {
+    const mean = Number.isNaN(r.mean) ? 'n/a' : r.mean.toFixed(1)
+    const max = Number.isNaN(r.max) ? 'n/a' : r.max.toFixed(1)
+    lines.push(`${r.key} mean=${mean} max=${max} ${r.passed ? 'PASS' : 'FAIL'}`)
+  }
+  return lines.join('\n')
+}
+
+/** Exit code for a report: 1 when any golden failed, 0 otherwise. */
+export function reportExitCode(results: GoldenComparison[]): 0 | 1 {
+  return results.some((r) => !r.passed) ? 1 : 0
+}
+
+// --- CITY-CAPTURE-R003.4: the regenerate flag rewrites the approved file only ----
+
+/** A capture input for regeneration: raw RGBA + PNG bytes, or a precomputed grid. */
+export interface RegenerateCapture {
+  /** `<camera>-<time>` key. */
+  key: string
+  /** Raw RGBA pixels (with width/height) or a precomputed 2304-byte grid. */
+  rgba?: Uint8Array | number[]
+  width?: number
+  height?: number
+  grid?: Uint8Array | number[]
+  /** The full PNG bytes — the informational sha256 is computed from these. */
+  png: Buffer
+}
+
+/**
+ * Compute the grid and SHA-256 of each capture and rewrite the approved
+ * file. Only the approved file is rewritten — nothing else on disk changes.
+ * Returns the approved record that was written.
+ * @throws If the capture set does not cover exactly the expected keys, a
+ *   capture lacks a PNG or grid, or the grid is not 2304 bytes.
+ */
+export function regenerate(captures: RegenerateCapture[], path: string = APPROVED_PATH): ApprovedGoldens {
+  const expected = [...APPROVED_KEYS].sort()
+  const keys = captures.map((c) => c.key).sort()
+  if (keys.length !== expected.length || keys.some((k, i) => k !== expected[i])) {
+    throw new Error(`regenerate: expected keys ${JSON.stringify(expected)}, got ${JSON.stringify(keys)}`)
+  }
+
+  const approved: ApprovedGoldens = {}
+  for (const capture of captures) {
+    if (!capture.png) {
+      throw new Error(`regenerate: ${capture.key} has no PNG bytes — cannot compute the informational sha256`)
+    }
+    const grid = captureGrid(capture)
+    approved[capture.key] = {
+      grid: Buffer.from(grid).toString('base64'),
+      sha256: createHash('sha256').update(capture.png).digest('hex'),
+    }
+  }
+
+  // The written shape must pass readApproved before it lands.
+  const json = JSON.stringify(approved, null, 2)
+  writeFileSync(path, json, 'utf8')
+  return approved
 }

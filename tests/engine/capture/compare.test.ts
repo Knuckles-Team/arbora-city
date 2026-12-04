@@ -3,7 +3,11 @@
 import { execSync } from 'node:child_process'
 import { describe, it, expect } from 'vitest'
 import { readApproved, APPROVED_KEYS, compareGoldens, MEAN_THRESHOLD, MAX_THRESHOLD, type ApprovedGoldens } from '../../../e2e/capture/compare'
-import type { CaptureInput } from '../../../e2e/capture/compare'
+import type { CaptureInput, GoldenComparison } from '../../../e2e/capture/compare'
+import { formatReport, reportExitCode, regenerate } from '../../../e2e/capture/compare'
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join as joinPath } from 'node:path'
 
 describe('approved_file_shape_and_no_png_tracked', () => {
   it('holds exactly the 8 camera-time keys', () => {
@@ -120,5 +124,87 @@ describe('mean_and_max_thresholds', () => {
   it('MEAN and MAX thresholds are the spec values', () => {
     expect(MEAN_THRESHOLD).toBe(25.5)
     expect(MAX_THRESHOLD).toBe(96)
+  })
+})
+
+// --- CITY-CAPTURE-R003.3: the report shows both figures for every golden ---
+
+const GOLDEN = 'dense-core-noon'
+
+function result(passed: boolean, mean = 3.4, max = 12, reason: string | null = null): GoldenComparison {
+  return { key: GOLDEN, passed, reason, mean, max }
+}
+
+describe('report_lines_and_exit_code', () => {
+  // spec: CITY-CAPTURE-R003.3
+  it('prints one line per golden with both figures at one decimal place', () => {
+    const lines = formatReport([
+      result(true, 3.44, 12.5),
+      result(false, 40.2, 97.1, 'mean'),
+      result(false, NaN, NaN, 'missing-capture'),
+    ]).split('\n')
+    expect(lines).toHaveLength(3)
+    expect(lines[0]).toBe(`${GOLDEN} mean=3.4 max=12.5 PASS`)
+    expect(lines[1]).toBe(`${GOLDEN} mean=40.2 max=97.1 FAIL`)
+    expect(lines[2]).toBe(`${GOLDEN} mean=n/a max=n/a FAIL`)
+    for (const line of lines) {
+      expect(line).toMatch(/mean=/)
+      expect(line).toMatch(/max=/)
+    }
+  })
+
+  it('computes the exit code from the results', () => {
+    expect(reportExitCode([result(true), result(true)])).toBe(0)
+    expect(reportExitCode([result(true), result(false)])).toBe(1)
+  })
+})
+
+// --- CITY-CAPTURE-R003.4: the regenerate flag rewrites the approved file only ---
+
+describe('regenerate_rewrites_only_approved_json', () => {
+  // spec: CITY-CAPTURE-R003.4
+  it('rewrites only the approved file and holds the new grids and sha256s', () => {
+    const dir = mkdtempSync(joinPath(tmpdir(), 'golden-regen-'))
+    const approved = joinPath(dir, 'approved.json')
+    const outside = joinPath(dir, 'sibling.json')
+    const siblingContent = '{"untouched":true}'
+    writeFileSync(approved, '{"stale":true}', 'utf8')
+    writeFileSync(outside, siblingContent, 'utf8')
+
+    const captures = APPROVED_KEYS.map((key, index) => {
+      const grid = new Uint8Array(2304).fill(index + 1)
+      // Distinct PNG bytes per key so each sha256 differs.
+      const png = Buffer.from(`png-${key}`)
+      return { key, grid, png }
+    })
+
+    // regenerate requires exactly the expected keys and a PNG per capture.
+    const written = regenerate(captures, approved)
+
+    // The outside file is byte-for-byte unchanged.
+    expect(readFileSync(outside, 'utf8')).toBe(siblingContent)
+
+    // The written file holds the new grids and the sha256 of the PNG.
+    const onDisk = JSON.parse(readFileSync(approved, 'utf8')) as ApprovedGoldens
+    expect(Object.keys(onDisk).sort()).toEqual([...APPROVED_KEYS].sort())
+    for (let index = 0; index < captures.length; index++) {
+      const key = captures[index].key
+      const decoded = Buffer.from(onDisk[key].grid, 'base64')
+      expect(decoded).toHaveLength(2304)
+      expect(decoded[0]).toBe(index + 1)
+      expect(onDisk[key].sha256).toMatch(/^[0-9a-f]{64}$/)
+    }
+    expect(written[captures[0].key].sha256).toBe(onDisk[captures[0].key].sha256)
+
+    rmSync(dir, { recursive: true, force: true })
+  })
+
+  it('refuses a capture that has no PNG bytes', () => {
+    const captures = APPROVED_KEYS.map((key, index) => ({
+      key,
+      grid: new Uint8Array(2304).fill(index + 1),
+      png: null as unknown as Buffer,
+    }))
+    expect(() => regenerate(captures, joinPath(tmpdir(), 'x.json'))).toThrow(/no PNG bytes/)
   })
 })
