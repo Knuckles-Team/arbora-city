@@ -236,7 +236,14 @@ The route was 10 distances from 1500 m to 15 m and 4 azimuths round `building.sk
 | Meshlets with a usable cone | | 1 of 89 | 28 of 116 (the other two tall families: 30 of 136, 22 of 97) | |
 | Pass matches its CPU twin | exact | exact | exact at every LOD0 stop | yes |
 
-Welding made clusters follow surfaces (a flat-faced box now has a cone on over 90% of its clusters, `tests/kit/meshlets.test.ts`), but the facade of this family is dense with small windows and trim at many orientations, so only about a quarter of its clusters have a cone and the route still draws 87% of the triangles. The first rule fails, so `clustersOnByDefault` stays false and the pass runs only with `?clusters=1`. The levers left are a higher `coneWeight` (a `CITY-KIT-R022.1` value, trading cluster compactness for tighter cones) and clustering by facade; neither is applied without a decision on the row.
+Welding made clusters follow surfaces (a flat-faced box now has a cone on over 90% of its clusters, `tests/kit/meshlets.test.ts`), but the facade of this family is dense with small windows and trim at many orientations, so only about a quarter of its clusters had a cone. Two levers were tried on the route:
+
+| Lever | Meshlets with a usable cone (setback, tapered, twin) | Route triangles with the pass over without it | Frame time p50 with, without |
+|---|---|---|---|
+| `coneWeight` 0.5 and 1.0 (instead of 0.25) | 26 of 114, the same at both values | not run: the cone count did not move | |
+| Clustering by face direction (six signed axes, each clustered on its own) | 114 of 114, 129 of 129, 92 of 92 | 57.9% (45296 of 78176) | 15.3 and 4.5 ms; 17.8 and 4.6 ms; 14.3 and 4.8 ms on three runs of the lane host's software device |
+
+Face-direction clustering is kept: the triangle rule holds (at most 70%). The frame time rule does not hold on this host: the two compute dispatches of the pass add about 10 ms to a frame on a software Vulkan device, whatever the triangle count (spreading a meshlet's triangles over one thread each did not change it). The row asks for both, so `clustersOnByDefault` stays false and the pass runs only with `?clusters=1`. A measurement on a hardware GPU is what would settle the frame time rule.
 
 ### What the reference projects lend
 

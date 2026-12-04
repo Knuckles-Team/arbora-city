@@ -86,10 +86,43 @@ function weldPositions(positions) {
 }
 
 /**
+ * The face direction a triangle belongs to: the signed axis its normal is most aligned with, 0 to 5. A cluster made of
+ * one direction has a narrow cone, where a cluster of a whole facade mixes the sides of every window reveal and trim.
+ */
+function faceBucket(indices, positions, t) {
+  const p = (k) => [positions[indices[t * 3 + k] * 3], positions[indices[t * 3 + k] * 3 + 1], positions[indices[t * 3 + k] * 3 + 2]]
+  const [a, b, c] = [p(0), p(1), p(2)]
+  const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
+  const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+  const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+  const axis = Math.abs(n[0]) >= Math.abs(n[1]) && Math.abs(n[0]) >= Math.abs(n[2]) ? 0 : Math.abs(n[1]) >= Math.abs(n[2]) ? 1 : 2
+  return axis * 2 + (n[axis] < 0 ? 1 : 0)
+}
+
+/** Cluster each face direction on its own and join the results into one set of meshlets. */
+function clusterWelded(indices, positions, limits) {
+  const buckets = Array.from({ length: 6 }, () => [])
+  for (let t = 0; t < indices.length / 3; t++) buckets[faceBucket(indices, positions, t)].push(indices[t * 3], indices[t * 3 + 1], indices[t * 3 + 2])
+  const parts = buckets.filter((b) => b.length > 0).map((b) => clusterBucket(Uint32Array.from(b), positions, limits))
+  const meshlets = []
+  const vertices = []
+  const triangles = []
+  for (const part of parts) {
+    for (let m = 0; m < part.meshletCount; m++) {
+      meshlets.push(part.meshlets[m * 4] + vertices.length, part.meshlets[m * 4 + 1] + triangles.length, part.meshlets[m * 4 + 2], part.meshlets[m * 4 + 3])
+    }
+    // offsets of this part were taken before its arrays were appended, so shift by the lengths at append time
+    for (const v of part.vertices) vertices.push(v)
+    for (const t of part.triangles) triangles.push(t)
+  }
+  return { meshletCount: meshlets.length / 4, meshlets: Uint32Array.from(meshlets), vertices: Uint32Array.from(vertices), triangles: Uint8Array.from(triangles) }
+}
+
+/**
  * Cluster the welded mesh, then give every cluster its real triangles and vertices: a cluster whose real vertices (the
  * split ones count again) pass `maxVertices` is cut into pieces in cluster order, so each piece fits the limits.
  */
-function clusterWelded(indices, positions, { maxVertices, maxTriangles, coneWeight }) {
+function clusterBucket(indices, positions, { maxVertices, maxTriangles, coneWeight }) {
   const weld = weldPositions(positions)
   const welded = indices.map((i) => weld.remap[i])
   const clusters = MeshoptClusterizer.buildMeshlets(welded, weld.positions, 3, maxVertices, maxTriangles, coneWeight)
