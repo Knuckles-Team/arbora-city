@@ -31,7 +31,7 @@ const fakePackage = (key: string, name: string, version: string, files: string[]
   return dir
 }
 
-const oneModule = { jolt: { id: 'jolt', npm: 'jolt-physics', version: '1.1.2-city.1', entry: 'jolt-physics/wasm' } }
+const oneModule = { jolt: { id: 'jolt', npm: 'jolt-physics', version: '1.0.0', entry: 'jolt-physics/wasm' } }
 
 describe('the upstream table', () => {
   // spec: CITY-ARCH-R020.1
@@ -42,7 +42,7 @@ describe('the upstream table', () => {
     for (const module of Object.values(UPSTREAM_MODULES)) {
       expect(pkg.dependencies[module.npm], module.id).toMatch(new RegExp(`^(npm:@knuckles-team/arbora-city-jolt@)?${module.version.replace(/[.]/g, '\\.')}$`))
     }
-    expect(UPSTREAM_MODULES.jolt).toMatchObject({ npm: 'jolt-physics', version: '1.1.2-city.1', entry: 'jolt-physics/wasm', licence: 'MIT' })
+    expect(UPSTREAM_MODULES.jolt).toMatchObject({ npm: 'jolt-physics', version: '1.0.0', entry: 'jolt-physics/wasm', licence: 'MIT' })
     expect(UPSTREAM_MODULES.recast).toMatchObject({
       npm: 'recast-navigation',
       version: '0.44.0',
@@ -104,13 +104,13 @@ describe('the upstream table', () => {
     expect(() => copyUpstream({ projectRoot: root, outDir: join(fixture, 'o4'), table: oneModule })).toThrow(/UPSTREAM_VENDOR_DRIFT/)
 
     // A package with two candidate files refuses.
-    const two = fakePackage('two', 'jolt-physics', '1.1.2-city.1', ['a.wasm', 'b.wasm', 'c.multithread.wasm'])
+    const two = fakePackage('two', 'jolt-physics', '1.0.0', ['a.wasm', 'b.wasm', 'c.multithread.wasm'])
     expect(() => copyUpstream({ outDir: join(fixture, 'o1'), table: oneModule, locate: () => two })).toThrow(/UPSTREAM_WASM_AMBIGUOUS/)
-    const none = fakePackage('none', 'jolt-physics', '1.1.2-city.1', ['c.multithread.wasm'])
+    const none = fakePackage('none', 'jolt-physics', '1.0.0', ['c.multithread.wasm'])
     expect(() => copyUpstream({ outDir: join(fixture, 'o2'), table: oneModule, locate: () => none })).toThrow(/UPSTREAM_WASM_AMBIGUOUS/)
 
     // A drifted version refuses.
-    const drift = fakePackage('drift', 'jolt-physics', '1.1.2-city.2', ['a.wasm'])
+    const drift = fakePackage('drift', 'jolt-physics', '1.0.1', ['a.wasm'])
     expect(() => copyUpstream({ outDir: join(fixture, 'o3'), table: oneModule, locate: () => drift })).toThrow(/UPSTREAM_VERSION_DRIFT/)
   }, 60_000) // brotli at the default quality is slow for 2 MB
 })

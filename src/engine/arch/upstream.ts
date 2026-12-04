@@ -29,7 +29,7 @@ export interface UpstreamLockEntry {
 
 // spec: CITY-ARCH-R020.1
 export const UPSTREAM_MODULES: Readonly<Record<UpstreamId, UpstreamModule>> = Object.freeze({
-  jolt: Object.freeze({ id: 'jolt', npm: 'jolt-physics', version: '1.1.2-city.1', entry: 'jolt-physics/wasm', licence: 'MIT' }),
+  jolt: Object.freeze({ id: 'jolt', npm: 'jolt-physics', version: '1.0.0', entry: 'jolt-physics/wasm', licence: 'MIT' }),
   recast: Object.freeze({
     id: 'recast',
     npm: 'recast-navigation',

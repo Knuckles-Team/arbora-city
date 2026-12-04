@@ -1,7 +1,7 @@
 {
   "allowedSpdx": ["MIT", "Zlib", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause"],
   "projects": [
-    { "id": "jolt-physics", "name": "Jolt Physics through JoltPhysics.js", "url": "https://github.com/jrouwe/JoltPhysics.js", "tier": "runtime", "spdx": "MIT", "pin": "npm:@knuckles-team/arbora-city-jolt@1.1.2-city.1", "notice": "Jolt Physics and JoltPhysics.js" },
+    { "id": "jolt-physics", "name": "Jolt Physics through JoltPhysics.js", "url": "https://github.com/jrouwe/JoltPhysics.js", "tier": "runtime", "spdx": "MIT", "pin": "npm:@knuckles-team/arbora-city-jolt@1.0.0", "notice": "Jolt Physics and JoltPhysics.js" },
     { "id": "recast-navigation", "name": "Recast/Detour through recast-navigation-js", "url": "https://github.com/isaac-mason/recast-navigation-js", "tier": "runtime", "spdx": "MIT AND Zlib", "pin": "0.44.0", "notice": "Recast Navigation and recast-navigation-js" },
     { "id": "meshoptimizer", "name": "meshoptimizer", "url": "https://github.com/zeux/meshoptimizer", "tier": "pipeline", "spdx": "MIT", "pin": "1.3.0", "notice": null },
     { "id": "material-maker", "name": "Material Maker", "url": "https://github.com/RodZill4/material-maker", "tier": "tool", "spdx": "MIT", "pin": "kit/material-maker.lock.json", "notice": null },

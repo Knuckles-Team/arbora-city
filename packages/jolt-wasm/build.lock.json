@@ -1,7 +1,7 @@
 {
   "module": "jolt-physics",
   "package": "@knuckles-team/arbora-city-jolt",
-  "version": "1.1.2-city.1",
+  "version": "1.0.0",
   "licence": "MIT",
   "source": {
     "url": "https://github.com/jrouwe/JoltPhysics.js.git",

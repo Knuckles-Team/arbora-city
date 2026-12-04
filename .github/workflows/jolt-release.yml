@@ -2,7 +2,7 @@ name: Release Jolt build
 
 # A pushed jolt-wasm-v* tag builds the pinned Jolt WebAssembly package from packages/jolt-wasm/build.lock.json
 # (scripts/build-jolt-wasm.sh) and publishes it through the shared npm lane (CITY-ARCH-R020.1). The lane reads the tag as <tag-prefix>-v<version>,
-# so the tag of version 1.1.2-city.1 is jolt-wasm-v1.1.2-city.1 (the lane change is the pipelines patch of the report). The lane's
+# so the tag of version 1.0.0 is jolt-wasm-v1.0.0 (the lane change is the pipelines patch of the report). The lane's
 # publish rules are those of release.yml: the token publishes the first release only, every later release
 # publishes by trusted publishing (PIPE-RELEASE-R033.2 to R033.4).
 on:

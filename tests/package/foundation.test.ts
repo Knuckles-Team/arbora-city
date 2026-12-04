@@ -28,7 +28,7 @@ describe('the closed toolchain', () => {
     for (const [name, version] of Object.entries(pkg.dependencies)) {
       expect(version, `${name} is pinned exactly`).toMatch(/^(npm:@knuckles-team\/arbora-city-jolt@)?\d+\.\d+\.\d+(-city\.\d+)?$/)
     }
-    expect(pkg.dependencies['jolt-physics']).toBe('npm:@knuckles-team/arbora-city-jolt@1.1.2-city.1')
+    expect(pkg.dependencies['jolt-physics']).toBe('npm:@knuckles-team/arbora-city-jolt@1.0.0')
     expect(pkg.dependencies['recast-navigation']).toBe('0.44.0')
     expect(Object.keys(pkg.peerDependencies)).toContain('three')
     expect(pkg.engines.node).toBe('>=22')
