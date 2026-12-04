@@ -7,8 +7,9 @@
  */
 // spec: CITY-RUNTIME-R001.2
 
-/** The slots of one snapshot. */
-export const MAX_ENTITIES = 16384
+/** The slots of one snapshot (re-exported so existing imports keep working). */
+import { MAX_ENTITIES } from './constants'
+export { MAX_ENTITIES }
 /** Entity flag bit 0: the entity jumped; do not interpolate. */
 export const ENTITY_TELEPORT = 1
 /** Entity flag bit 1: the entity is not drawn. */
