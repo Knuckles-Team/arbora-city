@@ -6,7 +6,7 @@
  */
 // spec: CITY-ARCH-R016
 // spec: CITY-PERF-R014.1
-export type ProfileName = 'phone' | 'laptop' | 'desktop'
+export type ProfileName = 'phone' | 'laptop' | 'desktop' | 'software'
 export type QualityTier = 'low' | 'medium' | 'high'
 
 /** The upstream engine budgets of one profile (CITY-PERF-R014.1). */
@@ -36,6 +36,8 @@ export interface Profile {
   /** Compressed initial download; only the phone sets one. */
   readonly initialDownloadMiB?: number
   readonly renderScale: number
+  /** Multisample anti-aliasing of the main target: on for every real device, off for the software-GL test profile. */
+  readonly msaa: boolean
   readonly tier: QualityTier
   readonly upstream: UpstreamBudget
 }
@@ -56,6 +58,7 @@ export const PROFILES: Readonly<Record<ProfileName, Profile>> = deep({
     gpuMiB: 128,
     initialDownloadMiB: 5,
     renderScale: 0.75,
+    msaa: true,
     tier: 'low',
     upstream: { wasmBrotliKiB: 1536, startMs: 600, wasmMemoryMiB: 96, physicsTickMs: 6.0, crowdTickMs: 4.0, crowdAgents: 500, navTileBuildMs: 1000 },
   },
@@ -68,6 +71,7 @@ export const PROFILES: Readonly<Record<ProfileName, Profile>> = deep({
     heapMiB: 384,
     gpuMiB: 512,
     renderScale: 1,
+    msaa: true,
     tier: 'medium',
     upstream: { wasmBrotliKiB: 1536, startMs: 250, wasmMemoryMiB: 160, physicsTickMs: 2.0, crowdTickMs: 3.0, crowdAgents: 2000, navTileBuildMs: 250 },
   },
@@ -80,8 +84,24 @@ export const PROFILES: Readonly<Record<ProfileName, Profile>> = deep({
     heapMiB: 768,
     gpuMiB: 1024,
     renderScale: 1,
+    msaa: true,
     tier: 'high',
     upstream: { wasmBrotliKiB: 1536, startMs: 200, wasmMemoryMiB: 256, physicsTickMs: 2.0, crowdTickMs: 3.0, crowdAgents: 2000, navTileBuildMs: 200 },
+  },
+  // The profile CI browsers select (software GL, no GPU): the laptop numbers without the multisample target,
+  // which triples software frame time.
+  software: {
+    name: 'software',
+    backend: 'webgl2',
+    frameMs: { percentile: 50, value: 8.3 },
+    drawCalls: 300,
+    visibleTriangles: 1_000_000,
+    heapMiB: 384,
+    gpuMiB: 512,
+    renderScale: 1,
+    msaa: false,
+    tier: 'medium',
+    upstream: { wasmBrotliKiB: 1536, startMs: 250, wasmMemoryMiB: 160, physicsTickMs: 2.0, crowdTickMs: 3.0, crowdAgents: 2000, navTileBuildMs: 250 },
   },
 } satisfies Record<ProfileName, Profile>)
 
@@ -93,19 +113,22 @@ export interface ProfileEnv {
   shorterSideCssPx: number
   /** The adapter's `maxTextureDimension2D`. */
   maxTextureDimension2D: number
+  /** The GL renderer string names a software rasteriser (SwiftShader, llvmpipe); the CI browsers do. */
+  softwareRenderer?: boolean
   /** `MountOptions.profile`. */
   option?: ProfileName
   /** The page query, such as `location.search`; `?profile=` overrides the device. */
   search?: string
 }
 
-const isProfile = (v: unknown): v is ProfileName => v === 'phone' || v === 'laptop' || v === 'desktop'
+const isProfile = (v: unknown): v is ProfileName => v === 'phone' || v === 'laptop' || v === 'desktop' || v === 'software'
 
 /** The profile of a device: the option or `?profile=` first, then `phone`, `desktop`, else `laptop`. */
 export function selectProfile(env: ProfileEnv): Profile {
   const asked = new URLSearchParams(env.search ?? '').get('profile')
   if (isProfile(asked)) return PROFILES[asked]
   if (env.option && isProfile(env.option)) return PROFILES[env.option]
+  if (env.softwareRenderer) return PROFILES.software
   if (env.coarsePointer && env.shorterSideCssPx <= 1024) return PROFILES.phone
   if (!env.coarsePointer && env.maxTextureDimension2D >= 16384) return PROFILES.desktop
   return PROFILES.laptop
@@ -116,4 +139,14 @@ const ORDER: readonly QualityTier[] = ['low', 'medium', 'high']
 /** The highest tier the tier controller may use: on `phone` it never rises above `low`. */
 export function tierCeiling(profile: Profile): QualityTier {
   return profile.name === 'phone' ? 'low' : ORDER[ORDER.length - 1]
+}
+
+/** True when the browser's WebGL2 renderer is a software rasteriser; reads a throwaway context. */
+export function detectSoftwareRenderer(): boolean {
+  if (typeof document === 'undefined') return false
+  const gl = document.createElement('canvas').getContext('webgl2')
+  const info = gl?.getExtension('WEBGL_debug_renderer_info')
+  const name = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''
+  gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  return /swiftshader|llvmpipe|software/i.test(name)
 }

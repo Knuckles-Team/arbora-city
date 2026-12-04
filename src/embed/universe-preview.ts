@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { WebGPURenderer } from 'three/webgpu'
+import { detectSoftwareRenderer, selectProfile } from '../engine/arch/profiles.js'
 import { createSettlement, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
 import { tickSettlementEconomy } from '../engine/planet/settlement-economy.js'
 import { createWorldNavigation } from '../engine/planet/navigation.js'
@@ -118,9 +119,10 @@ function label(distanceM: number) {
 }
 
 async function run() {
-  // WebGPU where the browser has it, WebGL2 through the same node materials where it does not. The 4x multisample
-  // target tripled the software-GL frame time of the survey approach (5.7 s against 1.8 s), so the preview draws without it.
-  const renderer = new WebGPURenderer({ canvas, antialias: false, logarithmicDepthBuffer: true })
+  // WebGPU where the browser has it, WebGL2 through the same node materials where it does not. Every real device
+  // profile multisamples; the software-GL profile of the CI browsers does not (CITY-ARCH-R016).
+  const profile = selectProfile({ coarsePointer: matchMedia('(pointer: coarse)').matches, shorterSideCssPx: Math.min(screen.width, screen.height), maxTextureDimension2D: 8192, softwareRenderer: detectSoftwareRenderer(), search: location.search })
+  const renderer = new WebGPURenderer({ canvas, antialias: profile.msaa, logarithmicDepthBuffer: true })
   await renderer.init()
   canvas.dataset.backend = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'webgpu' : 'webgl2'
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')

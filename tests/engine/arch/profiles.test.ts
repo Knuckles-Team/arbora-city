@@ -21,6 +21,10 @@ describe('CITY-ARCH-R016 profiles', () => {
     expect(PROFILES.laptop).toMatchObject({ drawCalls: 300, visibleTriangles: 1_000_000, heapMiB: 384, gpuMiB: 512, renderScale: 1, tier: 'medium', frameMs: { percentile: 50, value: 8.3 } })
     expect(PROFILES.desktop).toMatchObject({ drawCalls: 500, visibleTriangles: 3_000_000, heapMiB: 768, gpuMiB: 1024, tier: 'high' })
     expect(Object.isFrozen(PROFILES.phone.upstream)).toBe(true)
+    // multisampling is on for every real device and off only for the software-GL test profile
+    expect(Object.values(PROFILES).filter((p) => !p.msaa).map((p) => p.name)).toEqual(['software'])
+    expect(selectProfile({ ...env, softwareRenderer: true }).name).toBe('software')
+    expect(selectProfile({ ...env, softwareRenderer: true, option: 'desktop' }).name).toBe('desktop')
   })
   // spec: CITY-PERF-R014.1
   it('upstream_budget_table', () => {
