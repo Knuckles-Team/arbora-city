@@ -146,6 +146,21 @@ for (const backend of ['webgl2', 'webgpu'] as const) {
     })
 
     // spec: CITY-PLANET-R002.6
+    test('ripple_amplitude_follows_the_row_numbers', async ({ page }) => {
+      await open(page, backend)
+      // the row states 0.2 at the front, e^(-0.3 t) with age and a spread of 1 / (1 + 0.15 reach); the GPU function returns
+      // it within float32 rounding, taken here as 0.5% relative
+      const points: [number, number][] = [[0, 0], [1, 0], [2, 3], [3.5, 10.5], [6, 20], [0.5, 100]]
+      const gpu = (await page.evaluate(`window.__water.amplitudes(${JSON.stringify(points)})`)) as number[]
+      points.forEach(([age, reach], i) => {
+        const row = (0.2 * Math.exp(-0.3 * age)) / (1 + 0.15 * reach)
+        expect(Math.abs(gpu[i] - row) / row, `age ${age} s, reach ${reach} m: ${gpu[i]} against ${row}`).toBeLessThan(0.005)
+      })
+      expect(gpu[0]).toBeCloseTo(0.2, 4)
+      // a second of age costs a factor e^(-0.3) at the same reach
+      expect(gpu[1] / gpu[0]).toBeCloseTo(Math.exp(-0.3), 3)
+    })
+
     test('refraction_ripples_and_caustics_on_supported_profiles', async ({ page }) => {
       test.setTimeout(600_000)
       await open(page, backend)

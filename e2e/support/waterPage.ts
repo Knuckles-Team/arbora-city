@@ -6,9 +6,10 @@
  */
 // spec: CITY-PLANET-R002.6
 import * as THREE from 'three'
-import { WebGPURenderer } from 'three/webgpu'
+import { MeshBasicNodeMaterial, WebGPURenderer } from 'three/webgpu'
+import { float, positionLocal, vec4 } from 'three/tsl'
 import { createSphericalTerrain } from '../../src/engine/planet/spherical-terrain'
-import { waterFeaturesFor, type WaterTier } from '../../src/engine/planet/surface-water'
+import { rippleAmplitudeNode, waterFeaturesFor, type WaterTier } from '../../src/engine/planet/surface-water'
 
 export type WaterBackend = 'webgl2' | 'webgpu'
 export const RADIUS_M = 600_000
@@ -46,6 +47,30 @@ export async function createWaterPage(backend: WaterBackend) {
   const back = new THREE.Vector3().crossVectors(right, surface).normalize()
   return {
     actualBackend: actual,
+    /** The ripple amplitude the shader's function returns for each `[ageS, reachM]`, read back from a float target. */
+    async amplitudes(points: [number, number][]): Promise<number[]> {
+      const target = new THREE.RenderTarget(points.length, 1, { type: THREE.FloatType, format: THREE.RGBAFormat, depthBuffer: false })
+      const ages = new Float32Array(points.map((p) => p[0]))
+      const reaches = new Float32Array(points.map((p) => p[1]))
+      const index = positionLocal.x.mul(0.5).add(0.5).mul(points.length).floor()
+      const pick = (data: Float32Array) => {
+        let node = float(data[0])
+        for (let i = 1; i < data.length; i++) node = index.equal(i).select(float(data[i]), node)
+        return node
+      }
+      const material = new MeshBasicNodeMaterial()
+      material.colorNode = vec4(rippleAmplitudeNode(pick(ages), pick(reaches)), 0, 0, 1)
+      material.toneMapped = false
+      const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material)
+      const scene = new THREE.Scene()
+      scene.add(quad)
+      renderer.setRenderTarget(target)
+      renderer.render(scene, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1))
+      renderer.setRenderTarget(null)
+      const data = (await renderer.readRenderTargetPixelsAsync(target, 0, 0, points.length, 1)) as Float32Array
+      target.dispose()
+      return points.map((_, i) => data[i * 4])
+    },
     async render(shot: WaterShot): Promise<string> {
       const terrain = createSphericalTerrain(RADIUS_M, 0.7, () => -shot.depthM, true, waterFeaturesFor(shot.tier))
       const scene = new THREE.Scene()

@@ -33,6 +33,22 @@ export function waterFeaturesFor(tier: WaterTier): WaterFeatures {
 export const RIPPLE_SLOTS = 4
 export const RIPPLE_SPEED_MPS = 3
 export const RIPPLE_LIFE_S = 8
+/** The slope a ripple tilts the surface by at its front, as a fraction of the flat surface's unit slope. */
+export const RIPPLE_FRONT_SLOPE = 0.2
+/** The rate (1/s) at which a ripple's slope falls with its age. */
+export const RIPPLE_DECAY_PER_S = 0.3
+/** How fast the slope spreads thin with distance from the splash: it is divided by `1 + 0.15 * reachM`. */
+export const RIPPLE_SPREAD_PER_M = 0.15
+
+/** The slope amplitude of a ripple `ageS` seconds old at `reachM` metres from its splash (the row's number, on the CPU). */
+export const rippleAmplitude = (ageS: number, reachM: number): number =>
+  (RIPPLE_FRONT_SLOPE * Math.exp(-RIPPLE_DECAY_PER_S * ageS)) / (1 + RIPPLE_SPREAD_PER_M * reachM)
+
+/** The same amplitude as a node function; the shader and the CPU twin share the three constants above. */
+export const rippleAmplitudeNode = Fn(([age, reach]: [Node<'float'>, Node<'float'>]) =>
+  exp(age.mul(-RIPPLE_DECAY_PER_S)).mul(RIPPLE_FRONT_SLOPE).div(reach.mul(RIPPLE_SPREAD_PER_M).add(1)),
+) as unknown as (age: Node<'float'>, reach: Node<'float'>) => Node<'float'>
+
 /** Water index of refraction against air. */
 const WATER_INDEX = 1.333
 
@@ -78,7 +94,7 @@ export function createOcean(features: WaterFeatures, radiusM: number): Ocean {
         const behindFront = smoothstep(front.sub(0.2), front.add(0.4), reach).oneMinus()
         const tail = smoothstep(front.sub(6), front.sub(1), reach)
         const alive = smoothstep(0, 0.05, age).mul(smoothstep(RIPPLE_LIFE_S - 2, RIPPLE_LIFE_S, age).oneMinus())
-        const strength = behindFront.mul(tail).mul(alive).mul(exp(age.mul(-0.3))).mul(0.2).div(reach.mul(0.15).add(1))
+        const strength = behindFront.mul(tail).mul(alive).mul(rippleAmplitudeNode(age, reach))
         const outward = delta.div(max(length(delta), 1e-9))
         slope = slope.add(outward.mul(cos(phase).mul(strength).mul(near))) as Node<'vec3'>
       }
