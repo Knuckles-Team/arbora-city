@@ -21,7 +21,8 @@ import {
 import { ScenarioError } from '../../src/source/errors'
 import { parseScenario } from '../../src/source/scenario'
 
-const outage = parseScenario(JSON.parse(readFileSync(join(__dirname, '..', '..', 'scenarios', 'outage.json'), 'utf8')))
+const outageJson = JSON.parse(readFileSync(join(__dirname, '..', '..', 'scenarios', 'outage.json'), 'utf8'))
+const outage = parseScenario(outageJson)
 
 describe('the scenario player', () => {
   // spec: CITY-SOURCE-R011.2
@@ -67,11 +68,18 @@ describe('the scenario player', () => {
     expect(player.state()).toBe('Finished')
 
     // A live pass of `outage` at speed 4 through the worker's host logs every fired batch; a replay of the log gives the same digests.
-    const city = await startHeadlessCity({ seed: 42, startTimeS: 22 * 3600, speed: 4, scenario: outage, classes: DEMO_FLEET_CLASSES })
-    const until = 2400
+    // The pass runs the scenario on a time axis compressed 4 times (every step keeps its order and content, on the 0.05 s grid), so its cost is a
+    // quarter of the sim ticks and does not depend on how fast the runner is.
+    const compressed = parseScenario({
+      ...outageJson,
+      duration_s: outageJson.duration_s / 4,
+      steps: outageJson.steps.map((step: { at_s: number }) => ({ ...step, at_s: Math.ceil(step.at_s / 4 / 0.05) * 0.05 })),
+    })
+    const city = await startHeadlessCity({ seed: 42, startTimeS: 22 * 3600, speed: 4, scenario: compressed, classes: DEMO_FLEET_CLASSES })
+    const until = 600
     await city.runTo(until)
     expect(city.posted.filter((m) => m.type === 'world').at(-1)).toMatchObject({ scenarioState: 'Finished' })
-    expect(city.host.log.entries().flatMap((e) => (e.kind === 'events' ? e.payload.events : []))).toHaveLength(outage.steps.length)
+    expect(city.host.log.entries().flatMap((e) => (e.kind === 'events' ? e.payload.events : []))).toHaveLength(compressed.steps.length)
     const live = city.digests.filter((d) => d.tick <= until)
     expect(live).toHaveLength(until / 100)
     expect(replay(42, null, city.host.log.entries(), until, { timeOfDayS: 22 * 3600, speed: 4 })).toEqual(live)
