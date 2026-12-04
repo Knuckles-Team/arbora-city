@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FLEET_SNAPSHOT, connectorsByDomain, fleetToConnectors, type ConnectorDef } from '../../src/engine/core/ecosystem'
 import { EVENT_TYPES, bus, setTimeSource } from '../../src/engine/core/events'
 import { inWater } from '../../src/engine/core/layout'
-import { DEFAULT_SEED, mulberry32 } from '../../src/engine/core/prng'
+import { DEFAULT_SEED } from '../../src/engine/core/prng'
 import { REPLAY_DEFAULT_DURATION_GAME_S, replayRun } from '../../src/engine/core/replay'
 import {
   AGENT_STATES,
@@ -54,7 +54,7 @@ beforeEach(() => {
   bus.reset()
   resetSim()
   wall = 0
-  setSimRandom(mulberry32(DEFAULT_SEED))
+  setSimRandom(DEFAULT_SEED)
   setTimeSource(() => world.clock)
 })
 
@@ -492,7 +492,7 @@ describe('seeded PRNG (R014)', () => {
       pos: c.pos,
     }))
     resetSim()
-    setSimRandom(mulberry32(DEFAULT_SEED))
+    setSimRandom(DEFAULT_SEED)
     initSim(fleetToConnectors(FLEET_SNAPSHOT))
     const b = world.characters.map((c) => ({
       id: c.id,

@@ -11,7 +11,6 @@
 import { applyEvent, resetEffects } from '../core/effects'
 import { FLEET_SNAPSHOT, fleetToConnectors, type FleetServer } from '../core/ecosystem'
 import type { LayoutOverride } from '../core/layoutEdit'
-import { mulberry32 } from '../core/prng'
 import {
   applyLayoutEdit,
   dispatchTask,
@@ -20,7 +19,6 @@ import {
   resetSim,
   setActivity,
   setSimRandom,
-  setTrafficSeed,
   SIM_SUBSTEP_GAME_S,
   tickSim,
   world,
@@ -93,8 +91,7 @@ export function applySimInput(action: SimInput): void {
 export function bootWorld(seed: number, layout: LayoutOverride | null, boot: Pick<ReplayBoot, 'timeOfDayS' | 'fleet'>): void {
   resetSim()
   resetEffects()
-  setSimRandom(mulberry32(seed))
-  setTrafficSeed(seed)
+  setSimRandom(seed)
   initSim(fleetToConnectors(boot.fleet ?? FLEET_SNAPSHOT))
   world.clock = boot.timeOfDayS
   if (layout) applyLayoutEdit(layout)

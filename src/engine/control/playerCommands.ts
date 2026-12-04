@@ -9,6 +9,7 @@
 // spec: CITY-CONTROL-R004.2
 import { z } from 'zod'
 import { applyAction, type CityAction } from '../core/actions'
+import { simRandomState } from '../core/sim'
 import type { CityActions } from '../core/types'
 import type { CommandRouter } from '../runtime/systems'
 import refusals from './refusals.json' with { type: 'json' }
@@ -191,7 +192,7 @@ export function createPlayerCommands(context: PlayerCommandContext, opts: Player
       const handler = system.commands?.[family as CommandFamily]
       if (handler) {
         // The surface owns the control tick; forward it as the state it can honestly name.
-        handler({ tick, timeMs: 0 }, requestId, verb, args.data as Record<string, unknown>)
+        handler({ tick, timeMs: 0, rng: simRandomState() }, requestId, verb, args.data as Record<string, unknown>)
         return { requestId, appliedTick: tick }
       }
     }

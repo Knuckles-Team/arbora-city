@@ -96,6 +96,47 @@ export const boundaries: Linter.Config[] = [
   },
 ]
 
+/** The rule block `simDeterminism`: simulation steps read no clock and no
+ * unseeded random value. Time inside a step is `state.tick * TICK_MS` only;
+ * every random draw comes from the seeded generator of
+ * `src/engine/core/prng.ts`, carried in the state. A violation is an error. */
+export const simDeterminism: Linter.Config = {
+  files: [
+    'src/engine/runtime/step.ts',
+    'src/engine/core/sim.ts',
+    'src/engine/core/traffic.ts',
+    'src/engine/core/transit.ts',
+    'src/engine/physics/**/*.ts',
+    'src/engine/nav/**/*.ts',
+  ],
+  rules: {
+    'no-restricted-properties': [
+      'error',
+      {
+        object: 'Math',
+        property: 'random',
+        message: 'Simulation steps read no unseeded random value; draw from the seeded generator of src/engine/core/prng.ts.',
+      },
+      {
+        object: 'Date',
+        property: 'now',
+        message: 'Time inside a step is state.tick * TICK_MS only; no Date.now().',
+      },
+      {
+        object: 'performance',
+        property: 'now',
+        message: 'Time inside a step is state.tick * TICK_MS only; no performance.now().',
+      },
+    ],
+    'no-restricted-globals': [
+      'error',
+      { name: 'Date', message: 'Time inside a step is state.tick * TICK_MS only; no Date.' },
+      { name: 'setTimeout', message: 'Simulation steps never schedule wall-clock work.' },
+      { name: 'setInterval', message: 'Simulation steps never schedule wall-clock work.' },
+    ],
+  },
+}
+
 export const networkFree: Linter.Config = {
   files: ['src/engine/**/*.ts', 'src/source/**/*.ts'],
   rules: {
@@ -141,4 +182,5 @@ export default defineConfig(
   { files: ['tests/**/*.ts', 'e2e/**/*.ts'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
   networkFree,
   ...boundaries,
+  simDeterminism,
 )

@@ -95,11 +95,11 @@ describe('systems_run_in_fixed_order_and_commands_route_by_family', () => {
         lifecycle: machine.view(),
       }
     })
-    initSystems(fakes, { tick: 0, timeMs: 0 })
+    initSystems(fakes, { tick: 0, timeMs: 0, rng: 0 })
     expect(initialized).toEqual(['a', 'b', 'c'])
     expect(machines.map((m) => m.state())).toEqual(['Initialized', 'Initialized', 'Initialized'])
 
-    for (let i = 0; i < 10; i++) runSystems(fakes, { tick: i, timeMs: i * TICK_MS }, [], TICK_MS)
+    for (let i = 0; i < 10; i++) runSystems(fakes, { tick: i, timeMs: i * TICK_MS, rng: 0 }, [], TICK_MS)
     expect(stepped).toHaveLength(30)
     expect(stepped.slice(0, 3)).toEqual(['a', 'b', 'c'])
     expect(stepped.slice(-3)).toEqual(['a', 'b', 'c'])
@@ -211,9 +211,11 @@ describe('systems_run_in_fixed_order_and_commands_route_by_family', () => {
     resetSim()
     bootWorld(42, null, { timeOfDayS: 9 * 3600 })
     let serverTick = 0
+    let rng = 0
     while (serverTick < 100) {
-      const next = step({ tick: serverTick, timeMs: serverTick * TICK_MS }, [], TICK_MS, 1)
+      const next = step({ tick: serverTick, timeMs: serverTick * TICK_MS, rng }, [], TICK_MS, 1)
       serverTick = next.tick
+      rng = next.rng
     }
     const serverDigest = stateDigest()
 

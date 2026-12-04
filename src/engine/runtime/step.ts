@@ -12,6 +12,7 @@
 // spec: CITY-RUNTIME-R001.1, CITY-ARCH-R014
 import { applyEvent } from '../core/effects'
 import { applySimInput } from './replay'
+import { restoreSimRandom, simRandomState } from '../core/sim'
 import { SYSTEMS, runSystems } from './systems'
 import type { SimInput } from './inputLog'
 import type { SourceEvent } from '../core/effects'
@@ -24,6 +25,8 @@ export interface SimState {
   timeMs: number
   /** The run's speed (1 = 1×), read by the world system; default 1. */
   speed?: number
+  /** The raw generator state of the seeded PRNG the sim draws from (CITY-RUNTIME-R002.1). */
+  rng: number
 }
 
 /** One queued thing to apply before a tick advances. */
@@ -54,7 +57,15 @@ function applyOne(input: StepInput): void {
  *   by tickMs * timeScale * speed, the real clock by tickMs.
  */
 export function step(state: SimState, inputs: readonly StepInput[], tickMs: number, speed = 1): SimState {
+  // The generator is restored to the carried state, so every draw inside the
+  // step is a function of the state and nothing else.
+  restoreSimRandom(state.rng)
   for (const input of inputs) applyOne(input)
-  runSystems(SYSTEMS, { tick: state.tick, timeMs: state.timeMs, speed }, inputs, tickMs)
-  return { tick: state.tick + 1, timeMs: state.timeMs + tickMs }
+  runSystems(SYSTEMS, state, inputs, tickMs)
+  return {
+    tick: state.tick + 1,
+    timeMs: state.timeMs + tickMs,
+    speed,
+    rng: simRandomState(),
+  }
 }

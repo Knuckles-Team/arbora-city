@@ -17,6 +17,7 @@ import type { SimCommand } from './messages'
 import { step, type StepInput } from './step'
 import { bootWorld } from './replay'
 import { initSystems, SYSTEMS } from './systems'
+import { simRandomState } from '../core/sim'
 import { createWorkerMachine, type WorkerMachineHandle } from './workerMachine'
 
 /** The worker's whole state — nothing else follows it. */
@@ -37,6 +38,8 @@ export interface SimWorkerState {
   queue: StepInput[]
   /** The speed the run is at (1 = 1×). */
   speed: number
+  /** The raw generator state carried through the run (CITY-RUNTIME-R002.1). */
+  rng: number
   /** The explicit lifecycle machine of the worker (Running -> Disposed). */
   machine: WorkerMachineHandle
 }
@@ -46,7 +49,7 @@ export function createSimWorkerState(seed: number, nowMs: number, speed = 1): Si
   bootWorld(seed, null, { timeOfDayS: 9 * 3600 })
   // The registry is initialized once at worker start (CITY-ARCH-R014); the
   // step of R001.1 steps every system once per tick.
-  initSystems(SYSTEMS, { tick: 0, timeMs: 0 })
+  initSystems(SYSTEMS, { tick: 0, timeMs: 0, rng: simRandomState() })
   return {
     tick: 0,
     timeMs: 0,
@@ -56,6 +59,7 @@ export function createSimWorkerState(seed: number, nowMs: number, speed = 1): Si
     overrunTicks: 0,
     queue: [],
     speed,
+    rng: simRandomState(),
     machine: createWorkerMachine(),
   }
 }
@@ -91,13 +95,14 @@ export function wakeSimWorker(
 
   while (state.accumulatorMs >= TICK_MS && stepsRun < MAX_CATCHUP_TICKS) {
     const next = stepFn(
-      { tick: state.tick, timeMs: state.timeMs },
+      { tick: state.tick, timeMs: state.timeMs, speed: state.speed, rng: state.rng },
       stepsRun === 0 ? inputs : [],
       TICK_MS,
       state.speed,
     )
     state.tick = next.tick
     state.timeMs = next.timeMs
+    state.rng = next.rng
     stepsRun++
     state.steps++
     state.accumulatorMs -= TICK_MS

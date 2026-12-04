@@ -35,7 +35,7 @@ describe('accumulator', () => {
   it('1000 ms of fake time runs exactly 20 steps', () => {
     const state = createSimWorkerState(42, 0, 1)
     const steps = vi.fn((_n: number) => 0)
-    const fakeStep = () => ({ tick: state.tick + 1, timeMs: state.timeMs + TICK_MS })
+    const fakeStep = () => ({ tick: state.tick + 1, timeMs: state.timeMs + TICK_MS, rng: state.rng })
     let now = 0
     for (let i = 0; i < 20; i++) {
       now += 50
@@ -50,7 +50,7 @@ describe('accumulator', () => {
 
   it('a 400 ms stall runs 5 steps and counts 3 overrun ticks', () => {
     const state = createSimWorkerState(42, 0, 1)
-    const fakeStep = () => ({ tick: state.tick + 1, timeMs: state.timeMs + TICK_MS })
+    const fakeStep = () => ({ tick: state.tick + 1, timeMs: state.timeMs + TICK_MS, rng: state.rng })
     const result = wakeSimWorker(state, 400, { stepFn: fakeStep })
     expect(result.stepsRun).toBe(5)
     expect(result.overrunDropped).toBe(3)
@@ -60,7 +60,7 @@ describe('accumulator', () => {
 
   it('a wake past the cap drops the remainder and keeps counting it', () => {
     const state = createSimWorkerState(42, 0, 1)
-    const fakeStep = () => ({ tick: state.tick + 1, timeMs: state.timeMs + TICK_MS })
+    const fakeStep = () => ({ tick: state.tick + 1, timeMs: state.timeMs + TICK_MS, rng: state.rng })
     // Two consecutive stalls of 400 ms each.
     wakeSimWorker(state, 400, { stepFn: fakeStep })
     const second = wakeSimWorker(state, 800, { stepFn: fakeStep })
@@ -73,9 +73,9 @@ describe('accumulator', () => {
   it('the queue applies once per wake, to the first step of the wake', () => {
     const state = createSimWorkerState(42, 0, 1)
     const seen: string[] = []
-    const fakeStep = vi.fn((_state: { tick: number; timeMs: number }, inputs: ReadonlyArray<{ kind: string }>) => {
+    const fakeStep = vi.fn((_state: { tick: number; timeMs: number; rng: number }, inputs: ReadonlyArray<{ kind: string }>) => {
       for (const input of inputs) seen.push(input.kind)
-      return { tick: 1, timeMs: 1 }
+      return { tick: 1, timeMs: 1, rng: 0 }
     })
     const event = { seq: 1, at: 1, tick: 1, stream: 'events', kind: 'alert', state: 'firing', subject: { role: 'r', server: 's' }, attrs: {}, provenance: 'demo' } as const
     state.queue.push({ kind: 'events', payload: { substep: 0, events: [event] } })
@@ -86,7 +86,7 @@ describe('accumulator', () => {
 
   it('the queued interval of wakes never applies the same queue twice', () => {
     const state = createSimWorkerState(42, 0, 1)
-    const fakeStep = () => ({ tick: state.tick + 1, timeMs: state.timeMs + TICK_MS })
+    const fakeStep = () => ({ tick: state.tick + 1, timeMs: state.timeMs + TICK_MS, rng: state.rng })
     state.queue.push({ kind: 'events', payload: { substep: 0, events: [] } })
     wakeSimWorker(state, 50, { stepFn: fakeStep })
     wakeSimWorker(state, 100, { stepFn: fakeStep })

@@ -15,18 +15,45 @@ export type Prng = () => number
 export const DEFAULT_SEED = 20261115
 
 /**
+ * A seeded generator whose raw state can be carried through a caller's state.
+ * Restoring from a recorded state must reproduce the same sequence, which is
+ * what makes a step's randomness a function of the tick state alone
+ * (CITY-RUNTIME-R002.1).
+ */
+export interface Generator {
+  /** One deterministic draw in [0, 1). */
+  draw(): number
+  /** The raw 32-bit generator state, for carrying in the step's state. */
+  state(): number
+}
+
+/**
+ * A stateful mulberry32 generator (CITY-RUNTIME-R002.1). The sequence is
+ * exactly the one mulberry32 yields from the same seed.
+ */
+export function createGenerator(seed: number): Generator {
+  let a = seed >>> 0
+  return {
+    draw(): number {
+      a = (a + 0x6d2b79f5) | 0
+      let t = Math.imul(a ^ (a >>> 15), 1 | a)
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+    },
+    state(): number {
+      return a
+    },
+  }
+}
+
+/**
  * mulberry32 — a small, fast, well-distributed 32-bit PRNG. The same seed
  * yields the same sequence everywhere, which is what makes the simulation
  * deterministic and its replay (R029) exact.
  */
 export function mulberry32(seed: number): Prng {
-  let a = seed >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
+  const generator = createGenerator(seed)
+  return () => generator.draw()
 }
 
 /** The default seeded PRNG the simulation boots with. */

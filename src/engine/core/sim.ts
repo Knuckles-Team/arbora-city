@@ -54,7 +54,7 @@ import {
 } from './worldgen'
 import { applyDocument, derivedRoadGraph, type LayoutOverride } from './layoutEdit'
 import { bus, makeEvent, type CityEvent } from './events'
-import { DEFAULT_SEED, defaultPrng, mulberry32, type Prng } from './prng'
+import { DEFAULT_SEED, createGenerator, defaultPrng, type Generator, type Prng } from './prng'
 import * as Economy from './economy'
 
 // ---- Agent state machine (R006) --------------------------------------------
@@ -500,28 +500,26 @@ export function advanceSubSteps(
 // ---- The seeded PRNG (R014) -------------------------------------------------
 // The only randomness the simulation uses. Tests and the replay driver
 // replace it with an identically-seeded instance for exact sequences.
-let rng: Prng = defaultPrng()
+let rng: Generator = createGenerator(DEFAULT_SEED)
 
-/** Inject a PRNG (tests, replay). */
-export function setSimRandom(p: Prng): void {
-  rng = p
+/** Inject a seeded generator (tests, replay). */
+export function setSimRandom(seed: number): void {
+  rng = createGenerator(seed)
+}
+
+/** Restore the seeded generator to a carried raw state (step of CITY-RUNTIME-R002.1). */
+export function restoreSimRandom(value: number): void {
+  rng = createGenerator(value)
 }
 
 /** One deterministic draw in [0, 1). */
 export function simRandom(): number {
-  return rng()
+  return rng.draw()
 }
 
-// ---- The traffic stream (R037, R104) ----------------------------------------
-// Traffic draws from its own seeded stream, and only on the fixed economy
-// tick, so the number of frames a run takes never changes what any other
-// system draws.
-const TRAFFIC_SEED_SALT = 0x7472666b
-let trafficRng: Prng = mulberry32(DEFAULT_SEED ^ TRAFFIC_SEED_SALT)
-
-/** Seed the traffic stream (replay, tests). */
-export function setTrafficSeed(seed: number): void {
-  trafficRng = mulberry32(seed ^ TRAFFIC_SEED_SALT)
+/** The raw generator state the caller can carry through its state (CITY-RUNTIME-R002.1). */
+export function simRandomState(): number {
+  return rng.state()
 }
 
 /** The fleet over a road graph; a leg the lane graph cannot drive leaves the fleet empty and says why. */
@@ -540,7 +538,7 @@ function buildTrafficFleet(graph: RoadGraph): TrafficFleet {
 /** Assign economy vehicles to the fleet; runs on the fixed economy tick and moves no car. */
 function assignEconomyVehicles(): void {
   if (!world.traffic) return
-  const vehicles = vehiclesFromEconomy(trafficRng, world.buildings, world.plots)
+  const vehicles = vehiclesFromEconomy(() => simRandom(), world.buildings, world.plots)
   mergeEconomyVehiclesIntoFleet(world.traffic, vehicles)
 }
 
@@ -1598,7 +1596,7 @@ export function tickSim(dtGame: number, dtReal: number, dtWall = dtReal): void {
       Economy.tickEconomy()
       assignEconomyVehicles()
       // Character scaling runs alongside the economy tick (R092, R107).
-      adjustCharacterCount(rng)
+      adjustCharacterCount(() => rng.draw())
       world.needsCharacterAdjustment = false
     }
   }
@@ -1697,7 +1695,7 @@ export function tickSim(dtGame: number, dtReal: number, dtWall = dtReal): void {
   // Population scaling (R092): adjust the character roster to match the
   // economy-derived population after the population tick has run.
   if (world.needsCharacterAdjustment) {
-    adjustCharacterCount(rng)
+    adjustCharacterCount(() => rng.draw())
     world.needsCharacterAdjustment = false
   }
 
@@ -1780,7 +1778,6 @@ export function resetSim(): void {
   world.overflow = []
   world.roadGraph = null
   world.traffic = null
-  setTrafficSeed(DEFAULT_SEED)
   world.waterFleet = []
   world.districtStyles = {}
   world.layoutDoc = null
