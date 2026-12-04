@@ -82,6 +82,9 @@ export default defineConfig({
     serveDir('/scenarios', resolve(ROOT, 'scenarios')),
     devHostScript(),
   ],
+  // A dependency the first page does not import is found only when a later page needs it, and Vite then re-optimizes and
+  // reloads the page under the test that is navigating. Listing it here pre-bundles it at server start.
+  optimizeDeps: { include: ['recast-navigation/generators'] },
   server: {
     host: '127.0.0.1',
     port: 5173,
