@@ -30,7 +30,7 @@ export interface ParticleFrame {
   readonly precipitation: PrecipitationManager
   /** Rain on or off; `null` is dry. */
   setPrecipitation(kind: PrecipitationType | null): void
-  /** Rain particles spawned per frame. */
+  /** Rain particles spawned per 1/60 s. */
   setRainRate(perFrame: number): void
   /** One frame: spawn weather, update once, splash the rain that landed, render once. */
   step(dtSeconds: number, camera: Camera & { position: Vec3 }): { drawCalls: number; particles: number }
@@ -56,8 +56,9 @@ export function createParticleFrame(options: ParticleFrameOptions): ParticleFram
     setPrecipitation: (kind) => precipitation.setFalling(kind),
     setRainRate: (perFrame) => precipitation.setRainRate(perFrame),
     step(dtSeconds, camera) {
-      precipitation.tick()
-      system.updateParticles(Math.min(MAX_DT_S, Math.max(0, dtSeconds)), camera.position)
+      const dt = Math.min(MAX_DT_S, Math.max(0, dtSeconds))
+      precipitation.tick(dt)
+      system.updateParticles(dt, camera.position)
       let splashes = 0
       for (const hit of system.takeCollisions()) {
         if (hit.typeId === RAIN_TYPE && splashes < MAX_SPLASHES) {

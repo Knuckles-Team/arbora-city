@@ -23,6 +23,7 @@ import { PMREMGenerator, RenderPipeline, type WebGPURenderer } from 'three/webgp
 import { bloom } from 'three/examples/jsm/tsl/display/BloomNode.js'
 import { fxaa } from 'three/examples/jsm/tsl/display/FXAANode.js'
 import { backendOf, createRenderer, selectBackend } from '../../render/backend'
+import { batchLitPair, batchParts, type BatchPart } from './staticBatches'
 import { createParticleFrame } from '../../render/particleFrame'
 import { renderWeather, type WeatherView } from '../../render/weather'
 import { PrecipitationType } from '../../../game/weather/weather/precipitation/precipitation'
@@ -247,8 +248,8 @@ export interface CityScene {
 
 /** The per-frame handles of the static city geometry (ambient animation). */
 export interface CityCore {
-  /** House window materials (the night ambience). */
-  houseWindows: THREE.MeshStandardMaterial[]
+  /** The lit windows of the houses (the night ambience): one switch per house, by its index in `houses`. */
+  houseLights: { count: number; setLit(index: number, lit: boolean): void }
   houses: readonly { x: number; z: number }[]
   groundHeight: (x: number, z: number) => number
   /** Streetlamp glow sprites (the night ambience). */
@@ -787,8 +788,14 @@ export function buildCityCore(
     emissiveIntensity: 0,
   })
   const houseCoreMat = new THREE.MeshStandardMaterial({ map: trimTex, roughness: 0.94 })
-  const houseWindows: THREE.MeshStandardMaterial[] = []
+  // spec: CITY-PERF-R016.3 -- the houses draw as batches, not as one group of two meshes each: one batch of the walls
+  // unlit, the same instances lit, and one of the opaque cores. A house is an owner id (its index); its wall colour is
+  // the instance colour and its lit windows switch it between the two wall batches.
   const houses = layoutWorld?.homes ?? HOUSES
+  const houseWallParts: BatchPart[] = []
+  const houseCoreParts: BatchPart[] = []
+  const coreGeometries = new Map<number, THREE.BoxGeometry>()
+  const houseMatrix = new THREE.Matrix4()
   houses.forEach((h, i) => {
     const archetype = i % 2 ? 'workshop' : 'studio'
     const floorHeight = archetype === 'workshop' ? 3 : 3.6
@@ -798,26 +805,26 @@ export function buildCityCore(
       footprint: [4, 4],
       floors: 1,
     })
-    const mat = houseTemplate.clone()
     const wallHex = parseInt(SCENE_COLORS[ARCHETYPE_GUIDE[archetype].wall].hex.slice(1), 16)
-    mat.color.setHex(wallHex)
-    const group = new THREE.Group()
     // A shallow opaque core prevents the residential kit from reading as
     // floating window strips when seen from across the avenue.
-    const coreGeo = new THREE.BoxGeometry(3.84, floorHeight - 0.1, 3.84)
-    remapUVs(coreGeo, 0.02, 0.26, 0.98, 0.49)
-    const core = new THREE.Mesh(coreGeo, houseCoreMat)
-    core.material = houseCoreMat.clone()
-    core.material.color.setHex(wallHex)
-    core.position.y = (floorHeight - 0.1) / 2
-    const mesh = new THREE.Mesh(house.geometry, mat)
-    core.castShadow = mesh.castShadow = true
-    core.receiveShadow = mesh.receiveShadow = true
-    group.add(core, mesh)
-    group.position.set(h.x, visibleGroundHeight(h.x, h.z), h.z)
-    scene.add(group)
-    houseWindows.push(mat)
+    let coreGeo = coreGeometries.get(floorHeight)
+    if (!coreGeo) {
+      coreGeo = new THREE.BoxGeometry(3.84, floorHeight - 0.1, 3.84)
+      remapUVs(coreGeo, 0.02, 0.26, 0.98, 0.49)
+      coreGeometries.set(floorHeight, coreGeo)
+    }
+    const ground = visibleGroundHeight(h.x, h.z)
+    houseWallParts.push({ geometry: house.geometry, matrix: houseMatrix.clone().makeTranslation(h.x, ground, h.z), color: wallHex, owner: i })
+    houseCoreParts.push({ geometry: coreGeo, matrix: houseMatrix.clone().makeTranslation(h.x, ground + (floorHeight - 0.1) / 2, h.z), color: wallHex, owner: i })
   })
+  const houseWallsOff = houseTemplate
+  const houseWallsOn = houseTemplate.clone()
+  houseWallsOn.emissiveIntensity = 1.4
+  const houseWalls = batchLitPair(houseWallParts, houseWallsOff, houseWallsOn)
+  const houseCores = batchParts(houseCoreParts, houseCoreMat)
+  scene.add(houseWalls.off.mesh, houseWalls.on.mesh, houseCores.mesh)
+  const houseLights = { count: houses.length, setLit: (index: number, lit: boolean): void => houseWalls.setLit(index, lit) }
 
   const propMat = new THREE.MeshStandardMaterial({ map: trimTex, roughness: 0.95 })
 
@@ -865,27 +872,32 @@ export function buildCityCore(
   scene.add(roadsideGroup)
   const civicTransform = new THREE.Object3D()
   function rebuildRoadsideProps(graph: RoadGraph): void {
-    for (const child of roadsideGroup.children) if (child instanceof THREE.InstancedMesh) child.dispose()
+    for (const child of roadsideGroup.children) if (child instanceof THREE.InstancedMesh || child instanceof THREE.BatchedMesh) child.dispose()
     roadsideGroup.clear()
     const props = generateRoadsideProps(graph, CITY_WORLD_SEED, roadsideObstacles).filter(
       (prop) => visibleGroundHeight(prop.x, prop.z) > SEA_LEVEL_M + 0.1,
     )
-    for (const stop of props.filter((prop) => prop.kind === 'shelter')) {
-      const shelter = new THREE.Group()
-      const roof = new THREE.Mesh(shelterRoofGeo, publicMat)
-      roof.position.y = 2.28
-      const bench = new THREE.Mesh(shelterBenchGeo, publicMat)
-      bench.position.set(0, 0.45, -0.22)
-      shelter.add(roof, bench)
-      for (const x of [-1.12, 1.12]) {
-        const post = new THREE.Mesh(shelterPostGeo, publicMat)
-        post.position.set(x, 1.15, 0)
-        shelter.add(post)
-      }
-      shelter.position.set(stop.x, visibleGroundHeight(stop.x, stop.z), stop.z)
-      shelter.rotation.y = stop.rotation
-      roadsideGroup.add(shelter)
-    }
+    // spec: CITY-PERF-R016.3 -- the bus shelters are one batch (a roof, a bench and two posts per shelter), the shelter
+    // being the owner of its four instances.
+    const shelterParts: BatchPart[] = []
+    const shelterAt = new THREE.Object3D()
+    const partAt = new THREE.Object3D()
+    props
+      .filter((prop) => prop.kind === 'shelter')
+      .forEach((stop, owner) => {
+        shelterAt.position.set(stop.x, visibleGroundHeight(stop.x, stop.z), stop.z)
+        shelterAt.rotation.set(0, stop.rotation, 0)
+        shelterAt.updateMatrix()
+        const place = (geometry: THREE.BufferGeometry, x: number, y: number, z: number): void => {
+          partAt.position.set(x, y, z)
+          partAt.updateMatrix()
+          shelterParts.push({ geometry, matrix: new THREE.Matrix4().multiplyMatrices(shelterAt.matrix, partAt.matrix), color: 0xffffff, owner })
+        }
+        place(shelterRoofGeo, 0, 2.28, 0)
+        place(shelterBenchGeo, 0, 0.45, -0.22)
+        for (const x of [-1.12, 1.12]) place(shelterPostGeo, x, 1.15, 0)
+      })
+    if (shelterParts.length) roadsideGroup.add(batchParts(shelterParts, publicMat).mesh)
     const positions = props.filter((prop) => prop.kind === 'hydrant')
     if (positions.length) {
       const hydrants = new THREE.InstancedMesh(hydrantGeo, hydrantMat, positions.length)
@@ -962,7 +974,7 @@ export function buildCityCore(
     },
   }
   return {
-    houseWindows,
+    houseLights,
     houses,
     groundHeight: visibleGroundHeight,
     lampGlowMaterial,
@@ -1343,9 +1355,8 @@ function assembleCityScene(container: HTMLElement, world: World, opts: CityScene
         homeOccupancy.set(key, (homeOccupancy.get(key) ?? 0) + 1)
       }
     }
-    core.houseWindows.forEach((m, i) => {
-      const h = core.houses[i]
-      m.emissiveIntensity = (homeOccupancy.get(`${h.x}|${h.z}`) ?? 0) > 0 ? 1.4 : 0
+    core.houses.forEach((h, i) => {
+      core.houseLights.setLit(i, (homeOccupancy.get(`${h.x}|${h.z}`) ?? 0) > 0)
     })
 
     // Lamps with the night (R031 ambient life).

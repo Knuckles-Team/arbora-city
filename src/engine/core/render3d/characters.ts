@@ -26,6 +26,7 @@ import { LAG_FRAMES, NumberRing, percentile } from '../perf'
 import { tagExempt } from '../provenance'
 import { bubbleTexture } from './labels'
 import { isMesh } from './scene'
+import { setSubtreeActive } from './staticMatrices'
 import type { world as SimWorld } from '../sim'
 
 export type World = typeof SimWorld
@@ -302,11 +303,16 @@ export async function initCharacters(
     for (const entry of characters.values()) {
       const ch = entry.ch
       entry.group.visible = ch.visible
-      if (!ch.visible) continue
+      if (!ch.visible) {
+        setSubtreeActive(entry.group, entry.root, false)
+        continue
+      }
       entry.group.position.set(ch.pos.x, groundHeight(ch.pos.x, ch.pos.z), ch.pos.z)
       entry.group.rotation.y = ch.facing
       const isDistant = !!camera && camera.position.distanceToSquared(entry.group.position) > 65 * 65
       entry.root.visible = !isDistant
+      // spec: CITY-PERF-R016.1 -- a rig that is not drawn leaves the scene graph, so its bones are not walked.
+      setSubtreeActive(entry.group, entry.root, !isDistant)
       entry.distant.visible = isDistant
       if (entry.blender) {
         // The state → clip mapping and the ≤0.25 s crossfade are the

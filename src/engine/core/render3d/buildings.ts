@@ -796,7 +796,23 @@ export function createBuildings(
     opacity: 0.07,
     depthWrite: false,
   })
-  const reservedMarkers = new Map<string, THREE.Mesh>()
+  // spec: CITY-PERF-R016.3 -- every reserved plot is one instance of one mesh; a key maps to its slot, and a removed
+  // slot takes the last instance so the live ones stay packed.
+  const reservedMarkers = new Map<string, number>()
+  const reservedKeys: string[] = []
+  const reservedMesh = new THREE.InstancedMesh(plotMarkerGeo, plotMarkerMat, Math.max(1, world.plots.length))
+  reservedMesh.count = 0
+  reservedMesh.frustumCulled = false
+  reservedMesh.userData.marker = 'reserved-plot'
+  scene.add(reservedMesh)
+  const markerAt = new THREE.Object3D()
+  markerAt.rotation.x = -Math.PI / 2
+  const placeMarker = (slot: number, x: number, z: number): void => {
+    markerAt.position.set(x, 0.04, z)
+    markerAt.updateMatrix()
+    reservedMesh.setMatrixAt(slot, markerAt.matrix)
+    reservedMesh.instanceMatrix.needsUpdate = true
+  }
 
   // ---- Commit pulses at the vault ---------------------------------------------
   const pulses: { mesh: THREE.Mesh; t: number }[] = []
@@ -1039,19 +1055,24 @@ export function createBuildings(
     for (const plot of world.plots) {
       const key = `${plot.x}:${plot.z}`
       const wants = !plot.buildingId && !plot.construction && plot.reservedName !== null
-      let marker = reservedMarkers.get(key)
-      if (wants) {
-        if (!marker) {
-          marker = new THREE.Mesh(plotMarkerGeo, plotMarkerMat)
-          marker.rotation.x = -Math.PI / 2
-          marker.position.set(plot.x, 0.04, plot.z)
-          marker.userData.marker = 'reserved-plot'
-          scene.add(marker)
-          reservedMarkers.set(key, marker)
+      const slot = reservedMarkers.get(key)
+      if (wants && slot === undefined && reservedMesh.count < reservedMesh.instanceMatrix.count) {
+        placeMarker(reservedMesh.count, plot.x, plot.z)
+        reservedMarkers.set(key, reservedMesh.count)
+        reservedKeys.push(key)
+        reservedMesh.count++
+      } else if (!wants && slot !== undefined) {
+        const last = reservedKeys.length - 1
+        const lastKey = reservedKeys[last]
+        if (slot !== last) {
+          const moved = world.plots.find((q) => `${q.x}:${q.z}` === lastKey)
+          if (moved) placeMarker(slot, moved.x, moved.z)
+          reservedKeys[slot] = lastKey
+          reservedMarkers.set(lastKey, slot)
         }
-      } else if (marker) {
-        scene.remove(marker)
+        reservedKeys.pop()
         reservedMarkers.delete(key)
+        reservedMesh.count--
       }
     }
 
@@ -1152,8 +1173,10 @@ export function createBuildings(
     queueFigs.length = 0
     queueFigGeo.dispose()
     queueFigMat.dispose()
-    for (const marker of reservedMarkers.values()) scene.remove(marker)
+    scene.remove(reservedMesh)
+    reservedMesh.dispose()
     reservedMarkers.clear()
+    reservedKeys.length = 0
     for (const g of dressingGroups.values()) scene.remove(g)
     dressingGroups.clear()
     for (const c of constructionGroups.values()) disposeConstruction(c)

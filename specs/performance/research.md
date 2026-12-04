@@ -17,8 +17,8 @@ Profile of the main thread (CPU sampling at 100 microseconds, 15 s, ms per frame
 | Rank | Cause | ms per frame | Share | Fixed by |
 |---|---|---|---|---|
 | 1 | Per-object draw submission in the node renderer (state compare, bindings, uniforms) | 3.4 main pass, 0.4 post | about 50% | `CITY-PERF-R016.3` |
-| 2 | Matrix updates: every object updates, and the scene is walked again by each nested render call | 1.1 | 15% | `CITY-PERF-R016.1` |
-| 3 | Particle CPU: rain emit and `spawnParticles` 0.44, `dropOldest` 0.40, `updateParticles` 0.59 | 1.1 | 14% | `CITY-PERF-R016.2` |
+| 2 | Matrix updates: 17 hidden character rigs (about 1,500 of the 1,838 objects) updated bone by bone, and the scene walked again by each nested render call | 1.1 | 15% | `CITY-PERF-R016.1` |
+| 3 | Particle CPU: rain emit and `spawnParticles` 0.44, `dropOldest` 0.40 (a full copy of every array per call at the cap), `updateParticles` 0.59. Rain was emitted per frame, so a faster display made heavier rain: the system sat at its 20,000 cap | 1.1 | 14% | `CITY-PERF-R016.2` |
 | 4 | Shadow-map pass, 456 casters, redrawn on a share of frames | 0.8 (0.4 of it matrices) | 11% | `CITY-PERF-R016.4` |
 | 5 | Native driver time (GL binding calls) | 0.6 | 8% | follows from rank 1 |
 | 6 | Scene traversal, culling, sorting | 0.4 | 5% | `CITY-PERF-R016.3`, `.4` |
@@ -34,3 +34,34 @@ The p95 tail is not one spike. The slowest 7 percent of frames average 8.7 ms ag
 Crowd: the shipped renderer draws no crowd agents. A stand-in of N instanced capsules in the city scene (one draw call, a
 matrix write per agent per frame) adds 0.3 ms at 4,000 agents, so a crowd cap does not limit the frame while the crowd
 is drawn that cheaply. The crowd step on the simulation thread is 1.3 ms (1,400) to 5.0 ms (4,000) at p50 of a 50 ms tick.
+
+## Measured series, one fix at a time
+
+`pnpm run perf:frame -- --crowd 0`, 20 s of intervals without the profiler, desktop profile, tier `high`, the same GPU,
+one run per row except where noted. Run-to-run noise is about 0.15 ms at p95.
+
+| State | Frame p50 | Frame p95 | Render objects | Matrices | Particles | Draw |
+|---|---|---|---|---|---|---|
+| Before the fixes | 6.38 ms | 8.47 ms | 652 | 1.14 ms | 1.11 ms | 2.90 ms |
+| One matrix walk, hidden rigs detached (`R016.1`) | 5.41 ms | 7.24 ms | 329 | 0.18 ms | 1.10 ms | 2.81 ms |
+| Particles by time, cheap drop and compaction (`R016.2`) | 4.68 ms | 6.63 ms | 329 | 0.16 ms | 0.48 ms | 2.76 ms |
+| Houses and bus shelters batched (`R016.3`, first half; three runs) | 4.56 to 4.68 ms | 6.52 to 6.72 ms | 273 | 0.14 ms | 0.47 ms | 2.6 ms |
+
+Batching 56 objects of houses and shelters changed the frame by less than the noise: the renderer's cost per object is
+smaller than first estimated (about 5 microseconds), and the shadow and post passes repeat the work of the objects they
+draw. The p95 target of 6.67 ms is inside the noise of the last three rows.
+
+## Measurement method (stable numbers)
+
+Identical code gave 6.35 to 7.37 ms at p95 with the CPU frequency governor on `powersave`, which is too wide to judge a
+change of 0.2 ms. The reference GPU host now measures like this:
+
+1. Set the CPU governor to `performance` on every core (`cpupower frequency-set -g performance`, needs root) and confirm
+   with `sort /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor | uniq -c`.
+2. Check that nothing else is busy: `ps -eo pcpu,comm --sort=-pcpu | head`. On this host the cluster agents, kubelet and
+   the craft stack idle at 1 to 6 percent of one core each; a run starts only when the load average is under 1.
+3. Run `pnpm run perf:frame -- --crowd 0 --seconds 20` five times and report the median of the five p95 values, with the range.
+
+Result with the reserved-plot markers batched (207 render objects): p95 6.15, 6.20, 6.32, 6.33, 6.36 ms; median 6.32 ms.
+p50 4.34 to 4.46 ms. The run-to-run spread falls from about 1.0 ms to 0.2 ms, and the rollup target of 6.67 ms holds on
+the median with 0.35 ms of margin.
