@@ -15,15 +15,17 @@
  * buildings, characters, labels and picking layers.
  */
 // spec: CITY-WORLD-R031, OVERSTORY-DESIGN-R012.1
-import { mulberry32 } from '../prng'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
-import { FXAAPass } from 'three/examples/jsm/postprocessing/FXAAPass.js'
+import { pass } from 'three/tsl'
+import { PMREMGenerator, RenderPipeline, type WebGPURenderer } from 'three/webgpu'
+import { bloom } from 'three/examples/jsm/tsl/display/BloomNode.js'
+import { fxaa } from 'three/examples/jsm/tsl/display/FXAANode.js'
+import { createRenderer, selectBackend } from '../../render/backend'
+import { createParticleFrame } from '../../render/particleFrame'
+import { PrecipitationType } from '../../../game/weather/weather/precipitation/precipitation'
+import { detectSoftwareRenderer, selectProfile, type Profile } from '../../arch/profiles'
 import {
   createScenePipeline,
   type PipelineComposer,
@@ -147,7 +149,6 @@ function routesOrNone(graph: RoadGraph): ReturnType<typeof makeTrafficRoutes> {
 const TRAFFIC_TRANSFORM = new THREE.Object3D()
 const TRAFFIC_POSE = { x: 0, z: 0, heading: 0 }
 const CANOPY_SCRATCH = new THREE.Matrix4()
-const RAIN_SCRATCH = new THREE.Matrix4()
 const BRAKE_TINT = new THREE.Color(1, 0.18, 0.18)
 const RUNNING_TINT = new THREE.Color(1, 1, 1)
 
@@ -192,19 +193,6 @@ export function swayCanopy(
   mesh.instanceMatrix.needsUpdate = true
 }
 
-/** Move the rain; a hidden rain mesh costs nothing. Returns whether any matrix was written. */
-export function fallRain(rain: THREE.InstancedMesh, clockS: number): boolean {
-  if (!rain.visible) return false
-  for (let i = 0; i < rain.count; i++) {
-    const dropX = ((Math.sin(clockS * 2.0 + i * 0.01) * 60) % 120) - 60
-    const dropY = ((clockS * 40 + i * 3.3) % 80) - 40
-    const dropZ = ((Math.cos(clockS * 1.5 + i * 0.013) * 60) % 120) - 60
-    rain.setMatrixAt(i, RAIN_SCRATCH.makeTranslation(dropX, dropY, dropZ))
-  }
-  rain.instanceMatrix.needsUpdate = true
-  return true
-}
-
 /** The day/night factor (0 = full day, 1 = full night) for one in-game clock. */
 export function nightFactor(clock: number): number {
   const t = clock / 86400
@@ -230,7 +218,7 @@ export function computeNightFactor(clock: number): number {
 
 export interface CityScene {
   scene: THREE.Scene
-  renderer: THREE.WebGLRenderer
+  renderer: WebGPURenderer
   camera: THREE.PerspectiveCamera
   controls: OrbitControls
   /** The shared pipeline the render loop drives (tiers, sun, composer). */
@@ -290,8 +278,6 @@ export interface CityCore {
   }
   /** Regional vegetation canopies: instanced mesh + per-instance original Y for wind sway (R052, R053). */
   canopySway: { mesh: THREE.InstancedMesh; originalsY: number[]; count: number } | null
-  /** Rain drop instances for atmospheric weather (R053). */
-  rainDrops: THREE.InstancedMesh | null
   /** Low-tier: skip per-frame animation when budget is tight (R052/R053). */
   lowTier: boolean
   junctionControls: ReturnType<typeof createJunctionControls>
@@ -978,14 +964,16 @@ export function buildCityCore(
     aircraft,
     traffic,
     canopySway: { mesh: regionalCrowns, originalsY, count: regionalPlants.length },
-    rainDrops: null,
     lowTier: false,
     junctionControls,
     roads,
   }
 }
 
-/** The real post pipeline: render, bloom, FXAA, output (R012.1). No screen-space AO pass: the kit bakes it. */
+/**
+ * The real post pipeline: render, bloom, FXAA, then the output transform (tone mapping and sRGB) once, last
+ * (R012.1). No screen-space AO pass: the kit bakes it. The node graph is rebuilt when a tier turns a pass on or off.
+ */
 function composerFor(
   renderer: PipelineRenderer,
   scene: THREE.Scene,
@@ -993,35 +981,45 @@ function composerFor(
   width: number,
   height: number,
 ): PipelineComposer {
-  const gl = renderer as unknown as THREE.WebGLRenderer
-  const composer = new EffectComposer(gl)
-  composer.addPass(new RenderPass(scene, camera))
-  // Bloom is reserved for window, lamp and error emission. A low threshold
-  // blooms the whole sunlit city into a white haze.
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.12, 0.3, 1.25)
-  composer.addPass(bloomPass)
-  const fxaaPass = new FXAAPass()
-  // The FXAA pass keeps its resolution uniform as a Vector2 value; capture
-  // it once so the typed set below replaces both resizes.
-  const fxaaResolution = fxaaPass.material.uniforms.resolution.value as unknown as THREE.Vector2
-  fxaaResolution.set(1 / width, 1 / height)
-  composer.addPass(fxaaPass)
-  // Output conversion must be last: FXAA works in linear space and the
-  // output pass applies tone mapping plus sRGB conversion once.
-  composer.addPass(new OutputPass())
+  void width
+  void height
+  const gpu = renderer as unknown as WebGPURenderer
+  const pipeline = new RenderPipeline(gpu)
+  const scenePass = pass(scene, camera)
+  const sceneColor = scenePass.getTextureNode('output')
+  // Bloom is reserved for window, lamp and error emission. A high threshold
+  // blooms only the emissive surfaces and not the whole sunlit city.
+  const bloomNode = bloom(sceneColor, 0.12, 0.3, 1.25)
+  const state = { bloom: true, fxaa: true }
+  const rebuild = (): void => {
+    let color = state.bloom ? sceneColor.add(bloomNode) : sceneColor
+    // FXAA works in linear space; the pipeline's output transform follows it.
+    if (state.fxaa) color = fxaa(color) as unknown as typeof color
+    pipeline.outputNode = color
+    pipeline.needsUpdate = true
+  }
+  const toggle = (key: 'bloom' | 'fxaa') => ({
+    get enabled(): boolean {
+      return state[key]
+    },
+    set enabled(on: boolean) {
+      if (state[key] === on) return
+      state[key] = on
+      rebuild()
+    },
+  })
+  rebuild()
   return {
     aoPass: null, // ambient occlusion is baked into the kit's vertex colours (CITY-KIT-R006)
-    bloomPass,
-    fxaaPass,
-    setSize: (w: number, h: number): void => {
-      composer.setSize(w, h)
-      fxaaResolution.set(1 / w, 1 / h)
-    },
+    bloomPass: toggle('bloom'),
+    fxaaPass: toggle('fxaa'),
+    // the pipeline follows the renderer's size
+    setSize: (): void => undefined,
     render: (): void => {
-      composer.render()
+      pipeline.render()
     },
     dispose: (): void => {
-      composer.dispose()
+      pipeline.dispose()
     },
   }
 }
@@ -1037,13 +1035,35 @@ export interface CitySceneOptions {
   onContextRestored?: () => void
 }
 
-export function createCityScene(container: HTMLElement, world: World, opts: CitySceneOptions): CityScene {
-  const { onContextLost, onContextRestored } = opts
+export async function createCityScene(container: HTMLElement, world: World, opts: CitySceneOptions): Promise<CityScene> {
 
   // ---- The shared pipeline (R012.1) --------------------------------------------
   // The renderer is created here so the image-based environment can be
   // PMREM-processed from it before the pipeline binds it.
-  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+  // The backend is chosen once (R001.1): WebGPU where the browser has an adapter, else WebGL2; a missing GPU
+  // throws `BACKEND_UNAVAILABLE` and the page mounts the schematic. Multisampling follows the device profile (ARCH-R016).
+  const canvas = document.createElement('canvas')
+  const search = typeof location === 'undefined' ? '' : location.search
+  const profile = selectProfile({
+    coarsePointer: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches,
+    shorterSideCssPx: typeof screen === 'undefined' ? 1080 : Math.min(screen.width, screen.height),
+    maxTextureDimension2D: 8192,
+    softwareRenderer: detectSoftwareRenderer(),
+    search,
+  })
+  const backend = await selectBackend(canvas, search)
+  const renderer = await createRenderer(canvas, backend, { antialias: profile.msaa })
+  try {
+    return assembleCityScene(container, world, opts, renderer, profile)
+  } catch (error) {
+    // a renderer that never reaches the page still holds its frame request and its device
+    renderer.dispose()
+    throw error
+  }
+}
+
+function assembleCityScene(container: HTMLElement, world: World, opts: CitySceneOptions, renderer: WebGPURenderer, profile: Profile): CityScene {
+  const { onContextLost, onContextRestored } = opts
   // The initial tier is intentionally `low`; match that declaration at the
   // raster level as well. A 0.75 render scale cuts the overview's fill-rate
   // almost in half on integrated GPUs while the retained tone mapping, IBL,
@@ -1051,7 +1071,7 @@ export function createCityScene(container: HTMLElement, world: World, opts: City
   renderer.setPixelRatio(0.75)
   renderer.domElement.style.display = 'block'
   container.appendChild(renderer.domElement)
-  const pmrem = new THREE.PMREMGenerator(renderer)
+  const pmrem = new PMREMGenerator(renderer)
   const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
   pmrem.dispose()
 
@@ -1282,24 +1302,17 @@ export function createCityScene(container: HTMLElement, world: World, opts: City
   // simulation clock (which advances a city day in minutes during demo).
 
   // ---- Per-frame environment (day/night, houses, lamps, ships) --------------
-  // Rain drop instanced mesh for atmospheric weather (R053).
-  const rainDropGeo = new THREE.SphereGeometry(0.02, 4, 2)
-  const rainDropMat = new THREE.MeshBasicMaterial({ color: 0x88aacc, transparent: true, opacity: 0.35 })
-  const RAIN_COUNT = 2000
-  const RAIN_SEED = 0x7261696e
-  const rainDrops = new THREE.InstancedMesh(rainDropGeo, rainDropMat, RAIN_COUNT)
-  const rainSeed = mulberry32(RAIN_SEED)
-  for (let i = 0; i < RAIN_COUNT; i++) {
-    rainDrops.setMatrixAt(
-      i,
-      RAIN_SCRATCH.makeTranslation(rainSeed() * 120 - 60, rainSeed() * 80 - 40, rainSeed() * 120 - 60),
-    )
-  }
-  scene.add(rainDrops)
-  // Hide rain when not raining.
-  rainDrops.visible = false
+  // Weather and effects are particles of the one system (CITY-RENDER-R009.5): rain spawns through it, and each
+  // frame updates and renders it once. The particle tier follows the device profile.
+  const particleFrame = createParticleFrame({
+    tier: profile.tier === 'high' ? 'high' : profile.tier === 'medium' ? 'mid' : 'low',
+    seed: 0x7261696e,
+    ground: core.groundHeight,
+    anchor: () => controls.target,
+  })
+  scene.add(particleFrame.group)
 
-  function updateEnvironment(clockS: number, _dtReal: number): void {
+  function updateEnvironment(clockS: number, dtReal: number): void {
     // The sun follows the in-game clock through the shared pipeline (R012.1).
     pipeline.updateEnvironment(clockS)
     const night = nightFactor(clockS)
@@ -1387,8 +1400,8 @@ export function createCityScene(container: HTMLElement, world: World, opts: City
     // ---- Vegetation wind sway (R052) and weather (R053) ----
     if (core.canopySway && !core.lowTier) swayCanopy(core.canopySway, clockS)
 
-    // ---- Rain particles (R053) ----
-    if (!core.lowTier) fallRain(rainDrops, clockS)
+    // ---- Particles (R009.5): weather spawns, then one update and one render of the system ----
+    particleFrame.step(dtReal, camera)
   }
 
   // Complete disposal at the GPU level (R018): the scene graph is traversed
@@ -1431,7 +1444,6 @@ export function createCityScene(container: HTMLElement, world: World, opts: City
     controls.dispose()
     pipeline.dispose()
     renderer.dispose()
-    renderer.forceContextLoss()
     container.removeChild(renderer.domElement)
   }
 
@@ -1460,7 +1472,7 @@ export function createCityScene(container: HTMLElement, world: World, opts: City
     },
     /** Toggle rain visibility (R053). */
     setRainVisible(visible: boolean): void {
-      rainDrops.visible = visible
+      particleFrame.setPrecipitation(visible ? PrecipitationType.Rain : null)
     },
   }
 }

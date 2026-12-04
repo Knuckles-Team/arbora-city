@@ -100,7 +100,13 @@ export const backendOf = (renderer: WebGPURenderer): 'webgpu' | 'webgl2' => ((re
 export async function createRenderer(canvas: HTMLCanvasElement, backend: Backend, options: RendererOptions = { antialias: true }): Promise<WebGPURenderer> {
   if (backend === 'none') throw new BackendError('none')
   const renderer = new WebGPURenderer({ canvas, antialias: options.antialias, powerPreference: options.powerPreference ?? 'high-performance', logarithmicDepthBuffer: options.logarithmicDepthBuffer, forceWebGL: backend === 'webgl2' })
-  await renderer.init()
+  try {
+    await renderer.init()
+  } catch (error) {
+    // a renderer that did not come up holds a frame request of its own; release it
+    renderer.dispose()
+    throw error
+  }
   if (backendOf(renderer) !== backend) {
     renderer.dispose()
     throw new BackendError(backend)

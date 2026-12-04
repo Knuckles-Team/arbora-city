@@ -5,7 +5,8 @@
  */
 // spec: CITY-KIT-R010
 // spec: CITY-KIT-R023.3
-import type { CompressedTexture, Material, WebGLRenderer } from 'three'
+import type { CompressedTexture, Material } from 'three'
+import type { WebGPURenderer } from 'three/webgpu'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
@@ -15,7 +16,7 @@ export const BASIS_TRANSCODER_PATH = 'three/examples/jsm/libs/basis/'
 
 export interface KitLoaderOptions {
   /** The renderer that will draw; present means KTX2 textures can be transcoded for its GPU. */
-  renderer?: WebGLRenderer
+  renderer?: WebGPURenderer
   transcoderPath?: string
 }
 

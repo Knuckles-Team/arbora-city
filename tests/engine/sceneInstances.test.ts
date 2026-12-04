@@ -1,11 +1,11 @@
 /**
  * @file sceneInstances.test.ts
  * @description The per-frame instance writers (CITY-WORLD-R053.1): brake
- * lights per car, no allocation per tree, and no rain work while the rain is hidden.
+ * lights per car, and no allocation per tree. The rain is particles of the one system (see wiring.test.ts).
  */
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { fallRain, swayCanopy, writeTrafficInstances } from '../../src/engine/core/render3d/scene'
+import { swayCanopy, writeTrafficInstances } from '../../src/engine/core/render3d/scene'
 import type { TrafficRoute } from '../../src/engine/core/render3d/traffic'
 
 function route(waitingAt: number | null): TrafficRoute {
@@ -54,17 +54,5 @@ describe('per-frame instance writers (R053.1)', () => {
       expect(m.elements[12]).toBe(i)
       expect(Math.abs(m.elements[13] - originalsY[i])).toBeLessThanOrEqual(0.06)
     }
-  })
-
-  // spec: CITY-WORLD-R053.1, CITY-WORLD-R053
-  it('does no rain work while the rain is hidden', () => {
-    const rain = instanced(50)
-    rain.visible = false
-    const before = rain.instanceMatrix.version
-    expect(fallRain(rain, 5)).toBe(false)
-    expect(rain.instanceMatrix.version).toBe(before)
-    rain.visible = true
-    expect(fallRain(rain, 5)).toBe(true)
-    expect(rain.instanceMatrix.version).toBeGreaterThan(before)
   })
 })

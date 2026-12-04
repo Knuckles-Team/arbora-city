@@ -88,7 +88,7 @@ export async function init3D(
   // the day/night ambience; on WebGL context loss it notifies the page so
   // the 2D schematic of the same city graph takes over, and on context
   // restore the page resumes this renderer (R015).
-  const sceneCore = createCityScene(container, world, {
+  const sceneCore = await createCityScene(container, world, {
     onContextLost: onContextLost ?? noopContextLost,
     onContextRestored,
   })
@@ -329,7 +329,7 @@ export async function init3D(
         triangles: renderer.info.render.triangles,
         geometries: renderer.info.memory.geometries,
         textures: renderer.info.memory.textures,
-        programs: renderer.info.programs?.length ?? 0,
+        programs: (renderer.info as { programs?: unknown[] }).programs?.length ?? 0,
         // The debug view reports the monitor's measured figures (R028.1/R065):
         // average, floor and slow frames over the trailing window.
         avgFps: report.avgFps,
