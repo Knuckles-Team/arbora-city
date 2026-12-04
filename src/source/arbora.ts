@@ -10,6 +10,7 @@ import type { LayoutOverride } from '../engine/core/layoutEdit'
 import type { CitySource, WriteOutcome } from './citySource'
 import { fleetServerSchema, layoutDocSchema } from './schemas'
 import { TransportError, type ArboraTransport } from './transport'
+import { SourceError } from './errors'
 
 /** What `createArboraSource` accepts besides the transport. */
 export interface ArboraSourceOptions {
@@ -92,5 +93,19 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     close(): void {
       pending.clear()
     },
+    // Not landed yet: each of these refuses with `SourceError` rather than
+    // invent an answer. The rows that own them — the closed operation list
+    // (R001.3), the schemas (R001.2), presence (R007), events (R004), the run
+    // loop (R009) and the machine/work reads — implement them.
+    classes: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no classes read yet', 'classes')),
+    chunk: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no chunk read yet', 'chunk')),
+    machines: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no machine read yet', 'machines')),
+    work: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no work read yet', 'work')),
+    run: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no run read yet', 'run')),
+    events: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no event stream yet', 'events')),
+    presence: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no presence read yet', 'presence')),
+    heartbeat: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source publishes no heartbeat yet', 'heartbeat')),
+    planRun: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no planRun yet', 'planRun')),
+    ask: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source answers no question yet', 'ask')),
   }
 }

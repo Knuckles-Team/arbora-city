@@ -21,3 +21,22 @@ export class ScenarioError extends Error {
     this.reason = reason
   }
 }
+
+// spec: CITY-SOURCE-R001.1
+/**
+ * A refused source call: the module that produced the data declined to answer.
+ * Every method of a `CitySource` resolves or rejects with a `SourceError`
+ * (CITY-SOURCE-R001.1) — the engine sees one typed refusal, never a bare
+ * throw. `code` is a free-form refusal label; `op` names the operation.
+ */
+export class SourceError extends Error {
+  readonly code: string
+  readonly op?: string
+
+  constructor(code: string, message: string, op?: string) {
+    super(message)
+    this.name = 'SourceError'
+    this.code = code
+    this.op = op
+  }
+}

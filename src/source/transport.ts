@@ -8,16 +8,18 @@ export interface ArboraTransport {
   invoke(op: string, params: Record<string, unknown>): Promise<unknown>
 }
 
+import { SourceError } from './errors'
+
 /** Why a transport call failed. */
 export type TransportErrorCode = 'UNAVAILABLE' | 'REFUSED' | 'TIMEOUT'
 
 /** A failed transport call: the door was shut, refused the call, or did not answer in time. */
-export class TransportError extends Error {
+export class TransportError extends SourceError {
   readonly code: TransportErrorCode
   readonly refusal?: string
 
   constructor(code: TransportErrorCode, message: string, refusal?: string) {
-    super(message)
+    super(code, message)
     this.name = 'TransportError'
     this.code = code
     this.refusal = refusal

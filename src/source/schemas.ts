@@ -96,7 +96,6 @@ export const layoutSavedSchema = z.object({
 })
 
 export type LayoutDoc = z.infer<typeof layoutDocSchema>
-export type CityLayout = z.infer<typeof cityLayoutSchema>
 export type LayoutSaved = z.infer<typeof layoutSavedSchema>
 
 // ---- Medulla-backed layout (R021) ------------------------------------------

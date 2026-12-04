@@ -1,11 +1,16 @@
+// spec: CITY-SOURCE-R001.1, CITY-SOURCE-R011.2
 /**
  * @file index.ts
  * @description The demo source: the bundled fleet snapshot, labelled `demo`.
- * It holds no network code and accepts no write.
+ * It holds no network code and accepts no write. The rows that own a chunk, a
+ * machine, a work read, a run view, an event stream, a presence snapshot or a
+ * heartbeat are not landed yet — those methods refuse `SourceError`, never a
+ * silently invented answer.
  */
 import { FLEET_SNAPSHOT } from '../../engine/core/ecosystem'
 import type { CitySource } from '../citySource'
 import type { Scenario } from '../scenario'
+import { SourceError } from '../errors'
 import { DEMO_FLEET_CLASSES } from './fleetClasses'
 import { createScenarioPlayer, type ScenarioPlayer } from './scenarioPlayer'
 
@@ -15,6 +20,10 @@ export type ScenarioDocument = Scenario
 export interface DemoSourceOptions {
   /** The parsed scenario the page loaded, or none. */
   scenario?: ScenarioDocument | null
+}
+
+function refuse(code: string, message: string, op: string): Promise<never> {
+  return Promise.reject(new SourceError(code, message, op))
 }
 
 /**
@@ -40,8 +49,17 @@ export function createDemoSource(
     classes: () => Promise.resolve(DEMO_FLEET_CLASSES),
     fleet: () => Promise.resolve(FLEET_SNAPSHOT),
     layout: () => Promise.resolve(null),
-    saveEdits: () => Promise.reject(new Error('the demo source accepts no write')),
-    confirm: () => Promise.reject(new Error('the demo source accepts no write')),
+    chunk: () => refuse('UNSUPPORTED', 'the demo source has no chunk system yet', 'chunk'),
+    machines: () => refuse('UNSUPPORTED', 'the demo source has no machines yet', 'machines'),
+    work: () => refuse('UNSUPPORTED', 'the demo source has no work read yet', 'work'),
+    run: () => refuse('UNSUPPORTED', 'the demo source has no runs yet', 'run'),
+    events: () => refuse('UNSUPPORTED', 'the scenario player drives the events, not the source', 'events'),
+    presence: () => refuse('UNSUPPORTED', 'the demo source has no presence yet', 'presence'),
+    heartbeat: () => refuse('UNSUPPORTED', 'the demo source publishes no heartbeat', 'heartbeat'),
+    saveEdits: () => refuse('UNSUPPORTED', 'the demo source accepts no write', 'saveEdits'),
+    planRun: () => refuse('UNSUPPORTED', 'the demo source plans no run', 'planRun'),
+    confirm: () => refuse('UNSUPPORTED', 'the demo source accepts no write', 'confirm'),
+    ask: () => refuse('UNSUPPORTED', 'the demo source answers no question', 'ask'),
     close: () => undefined,
   }
 }
