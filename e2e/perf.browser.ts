@@ -41,10 +41,6 @@ const p95 = (values: number[]): number => [...values].sort((a, b) => a - b)[Math
 for (const [name, throttle] of [['laptop', 1], ['phone', 4]] as [ProfileName, number][]) {
   test(`upstream_budgets_hold_per_profile_${name}`, async ({ page, context }) => {
     test.setTimeout(180_000)
-    // The prebuilt physics engine reserves 128 MiB of wasm memory, fixed in its binary, against the 96 MiB of the
-    // phone budget: the row's number does not hold today, so the test is expected to fail until the budget or the
-    // engine build changes. `test.fail` turns into an error the day it starts to pass.
-    test.fail(name === 'phone', 'UPSTREAM_BUDGET_EXCEEDED wasmMemoryMiB: jolt reserves 128 MiB, the phone budget is 96 MiB')
     const budget = PROFILES[name].upstream
     if (throttle > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: throttle })
     const handle = await openCity(page, { seed: 42, scenario: 'outage', quality: 'low', extra: { profile: name } })
