@@ -154,6 +154,8 @@ export interface PhysicsWorld extends CollisionWorld {
   bodyState(id: ShapeId): BodyState | undefined
   /** Never collide the two bodies. */
   ignorePair(a: ShapeId, b: ShapeId): void
+  /** Move a kinematic body to `pose` over `dt` seconds so bodies standing on it inherit its velocity. */
+  moveKinematic(id: ShapeId, pose: Pose, dt: number): void
   /** Set the world gravity vector in m/s squared. */
   setGravity(g: Vec3): void
   /** Add a force through the centre of mass for the next step; the engine clears it after the step. */
@@ -165,4 +167,19 @@ export interface PhysicsWorld extends CollisionWorld {
   /** Contacts dropped over the per-step cap since creation. */
   readonly droppedContacts: number
   dispose(): void
+}
+
+/** One walker's controller in a world, by our id. */
+export interface CharacterHandle {
+  readonly id: ShapeId
+}
+
+/** What `moveCharacter` returns after one substep. */
+export interface CharacterState {
+  /** Position of the feet in metres. */
+  readonly position: Vec3
+  readonly grounded: boolean
+  /** The ground normal, or straight up when not grounded. */
+  readonly groundNormal: Vec3
+  readonly velocity: Vec3
 }

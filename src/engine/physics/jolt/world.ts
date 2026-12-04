@@ -471,6 +471,17 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
     this.ignore.add(a, b)
   }
 
+  moveKinematic(id: ShapeId, pose: Pose, dt: number): void {
+    const rec = this.records.get(id)
+    if (!rec) throw new PhysicsError('BAD_ARGUMENT', `unknown body ${id}`)
+    const j = this.jolt
+    const p = new j.RVec3(pose.position[0], pose.position[1], pose.position[2])
+    const q = new j.Quat(pose.rotation[0], pose.rotation[1], pose.rotation[2], pose.rotation[3])
+    this.bodies.MoveKinematic(rec.body.GetID(), p, q, dt)
+    j.destroy(p)
+    j.destroy(q)
+  }
+
   setGravity(g: Vec3): void {
     const v = v3(this.jolt, g)
     this.system.SetGravity(v)
