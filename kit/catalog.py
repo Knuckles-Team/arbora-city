@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from style import load_style  # noqa: E402
+from sources import load_sources  # noqa: E402
 
 # Reports the build writes about itself; they are not kit files and the lock does not list them.
 REPORTS = {"build-report.json", "catalog.json", "assets.lock.json", "validation.json"}
@@ -61,10 +62,15 @@ def write_catalog(out_dir, style=None):
     with open(os.path.join(out_dir, "catalog.json"), "w", encoding="utf-8") as fh:
         json.dump(catalog, fh, indent=2, sort_keys=True)
         fh.write("\n")
+    imported = {src["kit"]: src for src in load_sources() if src.get("kit")}
     lock = []
     for rel in kit_files(out_dir):
         sha, size = _digest(os.path.join(out_dir, rel))
-        lock.append({"file": rel, "sha256": sha, "bytes": size})
+        entry = {"file": rel, "sha256": sha, "bytes": size}
+        if rel in imported:
+            entry["licence"] = imported[rel]["licence"]
+            entry["source"] = imported[rel]["id"]
+        lock.append(entry)
     with open(os.path.join(out_dir, "assets.lock.json"), "w", encoding="utf-8") as fh:
         json.dump(lock, fh, indent=2, sort_keys=True)
         fh.write("\n")

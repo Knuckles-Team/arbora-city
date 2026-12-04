@@ -22,6 +22,7 @@ import bpy
 import mathutils
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from style import load_style  # noqa: E402
+from sources import source_path  # noqa: E402,F401 - R018: the one way a stage reads an imported source
 from mathutils import Color, Euler, Vector
 
 OUT_ROOT = os.environ.get(

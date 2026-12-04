@@ -52,7 +52,7 @@ import type { ClockEvent } from '../runtime/clock'
 import type { EngineRefusal, SimMessage } from '../runtime/messages'
 import { startSim, type SimClient } from '../runtime/simClient'
 import type { ControlInput } from '../runtime/inputLog'
-import { assetsLockSchema, catalogSchema } from '../../source/schemas'
+import { assetsLockSchema, catalogSchema, KIT_LICENCE_ALLOWLIST, kitLockSchema } from '../../source/schemas'
 import type { DebugResult } from '../control/debugCommands'
 import type { ActionDescriptor } from '../control/descriptors'
 import { CONTROL_TICK_S, type InputBatchResult, type InputOwner } from '../control/inputBatch'
@@ -217,11 +217,20 @@ async function verifyAssets(): Promise<void> {
   let paths: string[] = []
   let allowlist: string[] = []
   try {
-    const parsed = assetsLockSchema.safeParse(await readAssetJson('assets.lock.json'))
-    if (!parsed.success) throw new Error('lockfile shape invalid')
-    paths = Object.keys(parsed.data.files)
-    files = paths.map((p) => parsed.data.files[p])
-    allowlist = parsed.data.license_allowlist
+    const raw = await readAssetJson('assets.lock.json')
+    const kit = kitLockSchema.safeParse(raw)
+    if (kit.success) {
+      // the lock the kit build writes: a file the build made is the kit's own, an imported source names its licence
+      paths = kit.data.map((f) => `city-assets/${f.file}`)
+      files = kit.data.map((f) => ({ bytes: f.bytes, sha256: f.sha256, license: f.licence ?? 'kit' }))
+      allowlist = ['kit', ...KIT_LICENCE_ALLOWLIST]
+    } else {
+      const parsed = assetsLockSchema.safeParse(raw)
+      if (!parsed.success) throw new Error('lockfile shape invalid')
+      paths = Object.keys(parsed.data.files)
+      files = paths.map((p) => parsed.data.files[p])
+      allowlist = parsed.data.license_allowlist
+    }
   } catch (err) {
     bus.emit(makeEvent('asset.failed', {}, `assets.lock.json: ${String(err)}`))
     return

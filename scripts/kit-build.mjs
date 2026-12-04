@@ -10,7 +10,7 @@
  */
 // spec: CITY-KIT-R008
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
@@ -39,6 +39,23 @@ export async function blenderBinary(override) {
     if (r.status !== 0) throw new Error('TOOL_UNPACK: tar failed on the Blender archive')
   }
   return bin
+}
+
+/**
+ * Fetch the pinned sources (CITY-KIT-R018) and copy each one that names a kit path into the kit, byte for byte.
+ * Returns the ids that were placed.
+ */
+export function placeSources(out, sourcesJson = join(ROOT, 'kit', 'sources.json')) {
+  const sources = JSON.parse(readFileSync(sourcesJson, 'utf8')).sources.filter((s) => s.kit)
+  if (sources.length === 0) return []
+  const dest = join(ROOT, 'build', 'sources')
+  const r = spawnSync('python3', ['-I', join(ROOT, 'kit', 'fetch_sources.py'), dest], { encoding: 'utf8', env: { ...process.env, KIT_SOURCES_JSON: sourcesJson } })
+  if (r.status !== 0) throw new Error(`${(r.stderr.match(/SOURCE_[A-Z_]+/) ?? ['KIT_SOURCES_FAILED'])[0]}: ${r.stderr.slice(-500)}`)
+  for (const s of sources) {
+    mkdirSync(dirname(join(out, s.kit)), { recursive: true })
+    copyFileSync(join(dest, s.file), join(out, s.kit))
+  }
+  return sources.map((s) => s.id)
 }
 
 /** Every `.glb` under `dir` as sorted relative paths. */
@@ -111,6 +128,7 @@ export async function runKitBuild({ out, families = 'all', blender, style = JSON
       writeFileSync(path, await compressGlb(readFileSync(path), { keepVertexOrder: report.families[f.id].meshlets !== null, maps }))
       report.families[f.id].steps.push('compress')
     }
+    report.sources = placeSources(out)
     report.steps.push('catalog')
     save()
     const cat = spawnSync('python3', ['-I', join(ROOT, 'kit', 'catalog.py'), out], { encoding: 'utf8' })

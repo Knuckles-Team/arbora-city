@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "character-rig",
+      "file": "robot-expressive.glb",
+      "kit": "characters/robot-expressive.glb",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r186/examples/models/gltf/RobotExpressive/RobotExpressive.glb",
+      "sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+      "bytes": 463988,
+      "licence": "CC0-1.0",
+      "origin": "RobotExpressive by Tomas Laulhe, modified by Don McCurdy; three.js r186 examples"
+    }
+  ]
+}

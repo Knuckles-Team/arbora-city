@@ -26,7 +26,7 @@ describe.skipIf(!kitAvailable)('CITY-KIT-R016 catalog', () => {
   it('catalog_and_lock_agree_with_the_files', async () => {
     const { dir, files } = await builtKit()
     const catalog = JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8'))
-    const lock: { file: string; sha256: string; bytes: number }[] = JSON.parse(readFileSync(join(dir, 'assets.lock.json'), 'utf8'))
+    const lock: { file: string; sha256: string; bytes: number; licence?: string; source?: string }[] = JSON.parse(readFileSync(join(dir, 'assets.lock.json'), 'utf8'))
     expect(catalog.families.length).toBe(files.length)
     for (const f of catalog.families) {
       expect(Object.keys(f).sort()).toEqual(expect.arrayContaining(['bounds', 'bytes', 'category', 'file', 'id', 'lodDistancesM', 'sha256', 'sockets', 'triangles']))
@@ -38,6 +38,11 @@ describe.skipIf(!kitAvailable)('CITY-KIT-R016 catalog', () => {
       expect(createHash('sha256').update(bytes).digest('hex')).toBe(f.sha256)
       expect(statSync(path).size).toBe(f.bytes)
       expect(lock).toContainEqual({ file: f.file, sha256: f.sha256, bytes: f.bytes })
+    }
+    // an imported source is a locked file with its licence and source id, and no family
+    {
+      const rig = lock.find((l) => l.file === 'characters/robot-expressive.glb')
+      expect(rig).toMatchObject({ licence: 'CC0-1.0', source: 'character-rig' })
     }
     // every locked file exists with its digest and size, and no file is unlisted
     for (const l of lock) {
