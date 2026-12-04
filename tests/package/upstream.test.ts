@@ -174,7 +174,7 @@ describe('the upstream registry', () => {
     }
     // Each pin has the shape of its tier.
     for (const p of real.registry.projects) {
-      if (p.tier === 'runtime' || p.tier === 'pipeline') expect(p.pin, p.id).toMatch(/^\d+\.\d+\.\d+$/)
+      if (p.tier === 'runtime' || p.tier === 'pipeline') expect(p.pin, p.id).toMatch(/^(npm:@knuckles-team\/arbora-city-jolt@)?\d+\.\d+\.\d+(-city\.\d+)?$/)
       if (p.tier === 'tool' || p.tier === 'trial') expect(p.pin, p.id).toMatch(/^kit\/[a-z0-9-]+\.lock\.json$/)
       if (p.tier === 'deferred' || p.tier === 'reference') expect(p.pin, p.id).toMatch(/^[0-9a-f]{40}$/)
     }

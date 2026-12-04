@@ -112,7 +112,7 @@ export const simDeterminism: Linter.Config = {
 }
 
 export default defineConfig(
-  { ignores: ['**/dist/**', '**/build/**', 'node_modules/**', 'kit/**', 'specs/**', 'public/**', 'third_party/**', 'vendor/**'] },
+  { ignores: ['**/dist/**', '**/build/**', 'node_modules/**', 'kit/**', 'specs/**', 'public/**', 'third_party/**'] },
   pluginJs.configs.recommended,
   tseslint.configs.recommended,
   { linterOptions: { reportUnusedDisableDirectives: 'off' } },

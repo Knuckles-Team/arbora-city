@@ -27,15 +27,14 @@ const readTable = (tableFile) => {
 const CHAINS = { 'recast-navigation': ['@recast-navigation/core', '@recast-navigation/wasm'] }
 
 /**
- * Modules whose bytes are our own pinned build, not the published package: the directory under the project root
- * holds a package.json with the pinned version, `dist/` with the one `.wasm` file and `build.lock.json` with the
- * digests that `copyUpstream` re-checks (`UPSTREAM_VENDOR_DRIFT`).
+ * Modules whose bytes are our own pinned build, not a published upstream file. The project installs them under the
+ * upstream name as an npm alias of our scoped package, and the digests they must hold are recorded in the committed
+ * lock of the package source (`build.lock.json`), so a swapped or altered package cannot pass.
  */
-const VENDORED = { 'jolt-physics': 'vendor/jolt-physics' }
+const BUILT = { 'jolt-physics': 'packages/jolt-wasm' }
 
 /** The real directory of an installed package: the project's own dependency, then each link of its chain. */
 const packageDir = (projectRoot, npm, chain = CHAINS[npm] ?? []) => {
-  if (VENDORED[npm]) return join(projectRoot, VENDORED[npm])
   let dir = realpathSync(join(projectRoot, 'node_modules', npm))
   let name = npm
   for (const next of chain) {
@@ -47,10 +46,12 @@ const packageDir = (projectRoot, npm, chain = CHAINS[npm] ?? []) => {
   return dir
 }
 
-/** Every file named in `build.lock.json` must hold the recorded SHA-256, or the vendored build was altered. */
-const checkVendorLock = (dir, dist) => {
-  const recorded = JSON.parse(readFileSync(join(dir, 'build.lock.json'), 'utf8')).files
-  for (const [file, digest] of Object.entries(recorded)) {
+/** Every file named in the committed `build.lock.json` must hold the recorded SHA-256 and the version must match. */
+const checkBuildLock = (projectRoot, source, dir, dist) => {
+  const lock = JSON.parse(readFileSync(join(projectRoot, source, 'build.lock.json'), 'utf8'))
+  const installed = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version
+  if (installed !== lock.version) throw fail('UPSTREAM_VENDOR_DRIFT', `package ${installed} differs from build.lock.json ${lock.version}`)
+  for (const [file, digest] of Object.entries(lock.files)) {
     const actual = createHash('sha256').update(readFileSync(join(dist, file))).digest('hex')
     if (actual !== digest) throw fail('UPSTREAM_VENDOR_DRIFT', `${file}: ${actual} differs from build.lock.json`)
   }
@@ -77,7 +78,7 @@ export const copyUpstream = (options = {}) => {
     const installed = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version
     if (installed !== m.version) throw fail('UPSTREAM_VERSION_DRIFT', `${id}: installed ${installed}, table ${m.version}`)
     const dist = join(dir, 'dist')
-    if (VENDORED[m.npm] && join(projectRoot, VENDORED[m.npm]) === dir) checkVendorLock(dir, dist)
+    if (BUILT[m.npm] && !options.locate) checkBuildLock(projectRoot, BUILT[m.npm], dir, dist)
     const candidates = readdirSync(dist).filter((f) => f.endsWith('.wasm') && !f.includes('multithread'))
     if (candidates.length !== 1) throw fail('UPSTREAM_WASM_AMBIGUOUS', `${id}: ${candidates.length} candidate files in ${dist}`)
     const file = basename(candidates[0])

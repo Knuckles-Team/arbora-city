@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
-# Build the pinned Jolt WebAssembly module with WebAssembly SIMD (CITY-ARCH-R020.1, CITY-PACKAGE-R013).
+# Build the pinned Jolt WebAssembly module (CITY-ARCH-R020.1, CITY-PACKAGE-R013).
 #
 #   scripts/build-jolt-wasm.sh [work-dir]
 #
-# The published jolt-physics package ships no SIMD build, so the module is built from the pinned
-# JoltPhysics.js source with Emscripten. The output replaces vendor/jolt-physics/dist and
-# vendor/jolt-physics/build.lock.json, which records the source, the toolchain, the command and the digests.
+# The module is the pinned JoltPhysics.js source with the patch series of packages/jolt-wasm/patches applied,
+# built with Emscripten and WebAssembly SIMD. The output goes to packages/jolt-wasm/dist (never committed; the
+# release job publishes the package) and packages/jolt-wasm/build.lock.json (committed) records the source, the
+# toolchain, the command, the SHA-256 of every patch and the SHA-256 of every built file.
+# PACKAGE_DIR overrides the output package directory, so a second build can be compared with the first.
 # Needs git, cmake 3.13+, python3 and node on PATH, plus network access to fetch the pinned sources.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
+PACKAGE="${PACKAGE_DIR:-$REPO/packages/jolt-wasm}"
 WORK="${1:-$(mktemp -d)}"
 JS_URL=https://github.com/jrouwe/JoltPhysics.js.git
 JS_TAG=1.1.2
@@ -19,6 +22,7 @@ EMSDK_VERSION=6.0.13
 # One line, so the lock records the exact configuration. The memory is a 64 MiB start that may grow.
 CMAKE_FLAGS="-DCMAKE_BUILD_TYPE=Distribution -DENABLE_SIMD=ON -DALLOW_MEMORY_GROWTH=ON -DINITIAL_MEMORY=67108864"
 EMCC_CFLAGS_VALUE="-flto"
+PATCHES="$REPO/packages/jolt-wasm/patches"
 
 mkdir -p "$WORK"
 cd "$WORK"
@@ -26,37 +30,50 @@ cd "$WORK"
 (cd emsdk && ./emsdk install "$EMSDK_VERSION" && ./emsdk activate "$EMSDK_VERSION")
 # shellcheck disable=SC1091
 source emsdk/emsdk_env.sh >/dev/null
-[ -d jolt-js ] || git clone --depth 1 --branch "$JS_TAG" --recurse-submodules --shallow-submodules "$JS_URL" jolt-js
+rm -rf jolt-js
+git clone --depth 1 --branch "$JS_TAG" --recurse-submodules --shallow-submodules "$JS_URL" jolt-js
 cd jolt-js
 [ "$(git rev-parse HEAD)" = "$JS_COMMIT" ] || { echo "build-jolt-wasm: tag $JS_TAG is not $JS_COMMIT" >&2; exit 1; }
-rm -rf dist Build/simd
+JOLT_COMMIT="$(grep -o 'GIT_TAG *"[0-9a-f]*"' CMakeLists.txt | grep -o '[0-9a-f]\{40\}')"
+# The patch series applies in file-name order; each patch must apply cleanly to the pinned source.
+shopt -s nullglob
+for patch in "$PATCHES"/*.patch; do
+  git apply --whitespace=nowarn "$patch" || { echo "build-jolt-wasm: $patch does not apply" >&2; exit 1; }
+done
+shopt -u nullglob
 mkdir dist
 export EMCC_CFLAGS="$EMCC_CFLAGS_VALUE"
 # shellcheck disable=SC2086
 cmake -B Build/simd $CMAKE_FLAGS
 cmake --build Build/simd --target jolt-wasm -j"${BUILD_JOBS:-4}"
 
-OUT="$REPO/vendor/jolt-physics/dist"
+OUT="$PACKAGE/dist"
+rm -rf "$OUT"
 mkdir -p "$OUT"
-cp dist/jolt-physics.wasm.js dist/jolt-physics.wasm.wasm "$OUT/"
-JOLT_COMMIT="$(grep -o 'GIT_TAG *"[0-9a-f]*"' CMakeLists.txt | grep -o '[0-9a-f]\{40\}')"
+cp dist/jolt-physics.wasm.js dist/jolt-physics.wasm.wasm dist/types.d.ts "$OUT/"
+printf 'import Jolt from "./types";\n\nexport default Jolt;\nexport * from "./types";\n' >"$OUT/jolt-physics.wasm.d.ts"
 EMSDK_VERSION="$EMSDK_VERSION" JS_URL="$JS_URL" JS_TAG="$JS_TAG" JS_COMMIT="$JS_COMMIT" JOLT_COMMIT="$JOLT_COMMIT" \
-  CMAKE_FLAGS="$CMAKE_FLAGS" EMCC_CFLAGS_VALUE="$EMCC_CFLAGS_VALUE" OUT="$OUT" node -e '
+  CMAKE_FLAGS="$CMAKE_FLAGS" EMCC_CFLAGS_VALUE="$EMCC_CFLAGS_VALUE" OUT="$OUT" PATCHES="$PATCHES" PACKAGE="$PACKAGE" node -e '
 const { createHash } = require("node:crypto")
-const { readFileSync, writeFileSync } = require("node:fs")
-const sha = (f) => createHash("sha256").update(readFileSync(`${process.env.OUT}/${f}`)).digest("hex")
+const { readFileSync, readdirSync, writeFileSync, existsSync } = require("node:fs")
+const sha = (f) => createHash("sha256").update(readFileSync(f)).digest("hex")
 const e = process.env
+const patches = existsSync(e.PATCHES) ? readdirSync(e.PATCHES).filter((f) => f.endsWith(".patch")).sort() : []
+const pkg = JSON.parse(readFileSync(`${e.PACKAGE}/package.json`, "utf8"))
 const lock = {
   module: "jolt-physics",
-  version: e.JS_TAG,
+  package: pkg.name,
+  version: pkg.version,
   licence: "MIT",
   source: { url: e.JS_URL, tag: e.JS_TAG, commit: e.JS_COMMIT, joltPhysicsCommit: e.JOLT_COMMIT },
+  patches: patches.map((file) => ({ file, sha256: sha(`${e.PATCHES}/${file}`) })),
   toolchain: { emsdk: e.EMSDK_VERSION },
   features: ["wasm-simd128"],
   command: `EMCC_CFLAGS="${e.EMCC_CFLAGS_VALUE}" cmake -B Build/simd ${e.CMAKE_FLAGS} && cmake --build Build/simd --target jolt-wasm`,
   recipe: "scripts/build-jolt-wasm.sh",
-  files: { "jolt-physics.wasm.wasm": sha("jolt-physics.wasm.wasm"), "jolt-physics.wasm.js": sha("jolt-physics.wasm.js") },
+  files: Object.fromEntries(["jolt-physics.wasm.wasm", "jolt-physics.wasm.js"].map((f) => [f, sha(`${e.OUT}/${f}`)])),
 }
-writeFileSync(`${e.OUT}/../build.lock.json`, `${JSON.stringify(lock, null, 2)}\n`)
+const text = `${JSON.stringify(lock, null, 2)}\n`
+writeFileSync(`${e.PACKAGE}/build.lock.json`, text)
 '
-echo "build-jolt-wasm: wrote $OUT and build.lock.json"
+echo "build-jolt-wasm: wrote $OUT and $PACKAGE/build.lock.json"
