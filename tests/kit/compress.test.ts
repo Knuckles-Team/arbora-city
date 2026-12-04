@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * @file compress.test.ts
  * @description CITY-KIT-R010: a meshopt pass compresses every GLB and the engine loads it.
@@ -16,7 +17,7 @@ function json(glb: Uint8Array): { extensionsRequired?: string[] } {
   const dv = new DataView(glb.buffer, glb.byteOffset, glb.byteLength)
   return JSON.parse(Buffer.from(glb.subarray(20, 20 + dv.getUint32(12, true))).toString('utf8'))
 }
-const ab = (u: Uint8Array): ArrayBuffer => u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength) as ArrayBuffer
+const ab = (u: Uint8Array): ArrayBuffer => new Uint8Array(u).buffer as ArrayBuffer
 
 describe('CITY-KIT-R010 meshopt pass', () => {
   it('every_glb_uses_meshopt_and_loads_in_the_engine', async () => {

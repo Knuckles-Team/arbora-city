@@ -352,7 +352,7 @@ def _union_ext(objs):
             round(max(zs) - min(zs), 3))
 
 
-def family(fid, build_fn, category, lib=None, outdir=None, expect=None):
+def family(fid, build_fn, category, lib=None, outdir=None, expect=None, material=None):
     """Build one family: assemble, pivot, export, report. Returns (report, obj).
     Builders receive the kitlib module as their single argument.
     expect: optional (dx, dy, dz) max extents used as a size guard in the
@@ -367,6 +367,12 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None):
     origin_bottom(obj)
     obj.location = (0.0, 0.0, 0.0)  # export with the pivot at the world origin
     bpy.context.view_layer.update()  # refresh bound_box before measuring
+    if material:
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.02)
+        bpy.ops.object.mode_set(mode="OBJECT")
     bake_ao_to_vertex_colors(obj)
     tri = tri_count(obj)
     nmat = len(obj.data.materials)
@@ -395,6 +401,7 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None):
         "bbox": list(ext),
         "path": path,
         "qa": qa,
+        "material": material,
     }
     return report, obj
 
@@ -412,7 +419,9 @@ def build_specs(specs, family_ids, style):
         if family_ids != "all" and fid not in family_ids:
             continue
         random.seed(zlib.crc32(fid.encode("utf-8")))
-        rep, obj = family(fid, fn, cat, lib, expect=entry[3] if len(entry) > 3 else None)
+        expect = entry[3] if len(entry) > 3 else None
+        options = entry[4] if len(entry) > 4 else {}  # `{"material": "<id>"}` binds a catalog material (CITY-KIT-R023.1)
+        rep, obj = family(fid, fn, cat, lib, expect=expect, material=options.get("material"))
         reports.append(rep)
         bpy.data.objects.remove(obj, do_unlink=True)
         for block in (bpy.data.meshes, bpy.data.images):

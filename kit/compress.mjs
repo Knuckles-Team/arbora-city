@@ -8,18 +8,20 @@
  */
 // spec: CITY-KIT-R010
 import { Logger, NodeIO } from '@gltf-transform/core'
-import { EXTMeshGPUInstancing, EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions'
+import { EXTMeshGPUInstancing, EXTMeshoptCompression, KHRMeshQuantization, KHRTextureBasisu } from '@gltf-transform/extensions'
 import { dedup, instance, meshopt, quantize, reorder, weld } from '@gltf-transform/functions'
 import { MeshoptEncoder } from 'meshoptimizer'
+import { attachMaps } from './materials.mjs'
 
-/** Compress one GLB; `keepVertexOrder` is true for a family with a meshlet sidecar. */
-export async function compressGlb(glb, { keepVertexOrder = false } = {}) {
+/** Compress one GLB; `keepVertexOrder` is true for a family with a meshlet sidecar; `maps` are the KTX2 maps of a bound family. */
+export async function compressGlb(glb, { keepVertexOrder = false, maps = null } = {}) {
   await MeshoptEncoder.ready
   const io = new NodeIO()
-    .registerExtensions([EXTMeshoptCompression, EXTMeshGPUInstancing, KHRMeshQuantization])
+    .registerExtensions([EXTMeshoptCompression, EXTMeshGPUInstancing, KHRMeshQuantization, KHRTextureBasisu])
     .registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
   const doc = await io.readBinary(glb)
   doc.setLogger(new Logger(Logger.Verbosity.SILENT))
+  if (maps) attachMaps(doc, maps) // KHR_texture_basisu maps of a bound family (CITY-KIT-R023.3)
   const steps = [dedup(), instance({ min: 2 })]
   if (!keepVertexOrder) steps.push(weld(), reorder({ encoder: MeshoptEncoder }))
   steps.push(quantize(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }))

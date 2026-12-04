@@ -44,7 +44,7 @@ def main(argv=None):
         missing = sorted(ids - {r["id"] for r in reports})
         if missing:
             raise SystemExit("KIT_FAMILY_UNKNOWN: " + ",".join(missing))
-    summary = [{k: r[k] for k in ("id", "category", "triangles", "materials", "bytes", "bbox", "qa")} for r in reports]
+    summary = [{k: r[k] for k in ("id", "category", "triangles", "materials", "bytes", "bbox", "qa", "material")} for r in reports]
     for r in summary:
         r["file"] = "%s/%s.glb" % (r["category"], r["id"])
     sys.stdout.write("\nKIT_BUILD_REPORT " + json.dumps(summary, sort_keys=True) + "\n")

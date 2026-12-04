@@ -37,12 +37,19 @@ export interface SceneColor {
   token: string
   derivation: string
 }
+/** The material catalog caps (CITY-KIT-R023.1). */
+export interface MaterialBudget {
+  readonly maxMaterials: number
+  readonly textureMiB: { readonly laptop: number }
+}
+/** Triangle caps per category and level, plus the material catalog caps under `materials`. */
+export type Budgets = Readonly<Record<string, readonly number[]>> & { readonly materials: MaterialBudget & readonly number[] }
 export interface KitStyle {
   readonly palette: readonly Swatch[]
   readonly materialClasses: Readonly<Record<string, MaterialClass>>
   readonly grid: { readonly moduleM: number; readonly storeyM: number; readonly footprintMultipleM: number; readonly roadTileM: number }
   readonly sceneColors: Record<string, SceneColor>
-  readonly budgets: Readonly<Record<string, readonly number[]>>
+  readonly budgets: Budgets
   readonly lodDistancesM: Readonly<Record<string, readonly number[]>>
   readonly lod: LodKnobs
   readonly meshlets: MeshletKnobs
@@ -59,4 +66,4 @@ export function parseStyle(raw: KitStyle): KitStyle {
   return raw
 }
 
-export const kitStyle: KitStyle = parseStyle(styleJson as KitStyle)
+export const kitStyle: KitStyle = parseStyle(styleJson as unknown as KitStyle)

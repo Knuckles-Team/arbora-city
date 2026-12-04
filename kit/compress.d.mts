@@ -1,1 +1,1 @@
-export function compressGlb(glb: Uint8Array, opts?: { keepVertexOrder?: boolean }): Promise<Uint8Array>
+export function compressGlb(glb: Uint8Array, opts?: { keepVertexOrder?: boolean; maps?: Record<'albedo' | 'normal' | 'orm', Uint8Array> | null }): Promise<Uint8Array>

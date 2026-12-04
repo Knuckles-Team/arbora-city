@@ -404,7 +404,13 @@
     "interior": [
       600,
       200
-    ]
+    ],
+    "materials": {
+      "maxMaterials": 24,
+      "textureMiB": {
+        "laptop": 48
+      }
+    }
   },
   "lodDistancesM": {
     "prop": [
@@ -484,7 +490,7 @@
     "wall-gateway": {
       "hex": "#3e634f",
       "token": "--primary",
-      "derivation": "direct — the core landmark carries the brand green"
+      "derivation": "direct \u2014 the core landmark carries the brand green"
     },
     "wall-datahall": {
       "hex": "#35b9c9",
@@ -514,17 +520,17 @@
     "window-glass": {
       "hex": "#87aaba",
       "token": "--glass-field-blue",
-      "derivation": "direct — the glass from the field"
+      "derivation": "direct \u2014 the glass from the field"
     },
     "roof": {
       "hex": "#111111",
       "token": "--foreground",
-      "derivation": "direct — the dark roofline carries the silhouette"
+      "derivation": "direct \u2014 the dark roofline carries the silhouette"
     },
     "road": {
       "hex": "#738170",
       "token": "--input",
-      "derivation": "direct — the slate-sage asphalt"
+      "derivation": "direct \u2014 the slate-sage asphalt"
     },
     "sidewalk": {
       "hex": "#c9bea4",
@@ -544,7 +550,7 @@
     "road-marking": {
       "hex": "#f7f8f2",
       "token": "--card",
-      "derivation": "direct — the ivory markings"
+      "derivation": "direct \u2014 the ivory markings"
     },
     "water": {
       "hex": "#2a5c75",
@@ -644,22 +650,22 @@
     "role-operations": {
       "hex": "#245f70",
       "token": "--ring",
-      "derivation": "direct — blue reads as the control layer"
+      "derivation": "direct \u2014 blue reads as the control layer"
     },
     "role-maintenance": {
       "hex": "#78520a",
       "token": "--chart-3",
-      "derivation": "direct — ochre reads as the trades"
+      "derivation": "direct \u2014 ochre reads as the trades"
     },
     "role-security": {
       "hex": "#963f37",
       "token": "--destructive",
-      "derivation": "direct — the guard accent"
+      "derivation": "direct \u2014 the guard accent"
     },
     "role-core": {
       "hex": "#3e634f",
       "token": "--primary",
-      "derivation": "direct — the core actors"
+      "derivation": "direct \u2014 the core actors"
     }
   }
 }

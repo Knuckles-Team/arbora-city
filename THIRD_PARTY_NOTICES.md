@@ -84,3 +84,10 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
+
+## Material Maker example graph (MIT)
+
+`kit/materials/masonry-brick-floor.ptex` is the `floor2.ptex` example that ships with Material Maker 1.8
+(<https://github.com/RodZill4/material-maker>, MIT licence, Copyright (c) Rodolphe Suescun and contributors),
+with its material size parameter lowered. It is used as the first catalog graph and is replaced as the
+kit authors its own graphs.

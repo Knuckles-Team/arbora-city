@@ -51,15 +51,17 @@ until they land, stop at the step that needs them and report the row.
 
    ```bash
    LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=1 xvfb-run -a \
-     material_maker.x86_64 --export-material --target Godot \
+     material_maker.x86_64 --export-material --target Godot --size 1024 \
      -o build/kit/materials/raw/masonry-brick-red/ kit/materials/masonry-brick-red.ptex
    ls build/kit/materials/raw/masonry-brick-red/   # *_albedo.png, *_normal.png, *_orm.png
    ```
 
-   *Blocked (CITY-KIT-R023.2):* measured with Material Maker 1.8 (Godot 4.7.2) under `xvfb-run` and
-   Mesa software Vulkan on a CPU without AVX, the command exits with a segmentation fault before it
-   writes a map, even for `--quit`; `--headless` has no renderer to bake with. Until a bake host is
-   found, the rows of `R023` stay unbuilt.
+   The tool writes its three maps and then keeps running; the build waits for the maps to settle and ends
+   the tool by its process id, so end it yourself with Ctrl-C when you bake by hand. It needs a display with
+   a working Vulkan driver (`xvfb-run -a` with a software or hardware driver, or an existing `DISPLAY`).
+   Measured with Material Maker 1.8: on a CPU without AVX under `xvfb-run` with Mesa software Vulkan it
+   segfaults before writing a map; on an Intel Iris Xe host under a desktop display two bakes are byte
+   identical. The size comes from `--size`, not from the graph.
 
 8. Build and verify:
 

@@ -10,48 +10,21 @@
  */
 // spec: CITY-KIT-R008
 import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { ROOT, cacheDir, fetchPinned, sha256Of } from './kit-tools.mjs'
 import { KitBuildMachine } from '../kit/buildMachine.mjs'
 import { canonicalize } from '../kit/canonical.mjs'
 import { compressGlb } from '../kit/compress.mjs'
 import { buildLods, lod0Info } from '../kit/lod.mjs'
+import { encodeMaterials, readMaps, toktxBinary } from '../kit/materials.mjs'
 import { buildMeshlets } from '../kit/meshlets.mjs'
+import { bakeMaterials } from './kit-materials.mjs'
 
-export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-
-/** The cache directory for downloaded authoring tools (outside the repository). */
-export function cacheDir() {
-  return process.env.KIT_TOOLS_CACHE ?? join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'arbora-city-kit')
-}
-
-export const sha256Of = (buf) => createHash('sha256').update(buf).digest('hex')
-
-/**
- * Download `lock.url` into the cache, check `lock.sha256`, and return the archive path.
- * Refuses `TOOL_DIGEST` { url, expected, actual } when the digest differs.
- */
-export async function fetchPinned(lock, name, fetchImpl = fetch) {
-  const dir = join(cacheDir(), name)
-  mkdirSync(dir, { recursive: true })
-  const file = join(dir, lock.url.split('/').pop())
-  if (!existsSync(file)) {
-    const res = await fetchImpl(lock.url)
-    if (!res.ok) throw new Error(`TOOL_DOWNLOAD: ${lock.url} answered ${res.status}`)
-    writeFileSync(file, Buffer.from(await res.arrayBuffer()))
-  }
-  const actual = sha256Of(readFileSync(file))
-  if (actual !== lock.sha256) {
-    rmSync(file)
-    throw Object.assign(new Error(`TOOL_DIGEST: ${lock.url} expected ${lock.sha256} got ${actual}`), { code: 'TOOL_DIGEST' })
-  }
-  return file
-}
+export { ROOT, cacheDir, sha256Of, fetchPinned }
 
 /** Path to the pinned Blender executable, downloaded and unpacked on first use. */
 export async function blenderBinary(override) {
@@ -108,7 +81,7 @@ export async function runKitBuild({ out, families = 'all', blender, style = JSON
     report.steps.push('export')
     const built = exportFamilies(await blenderBinary(blender), out, families)
     for (const f of built) {
-      report.families[f.id] = { category: f.category, file: f.file, steps: ['export'] }
+      report.families[f.id] = { category: f.category, file: f.file, steps: ['export'], ...(f.material ? { material: f.material } : {}) }
       const path = join(out, f.file)
       writeFileSync(path, await canonicalize(readFileSync(path)))
     }
@@ -130,9 +103,12 @@ export async function runKitBuild({ out, families = 'all', blender, style = JSON
       report.families[f.id].steps.push('meshlets')
     }
     report.steps.push('compress')
+    const bound = [...new Set(built.map((f) => f.material).filter(Boolean))]
+    if (bound.length) encodeMaterials(await toktxBinary(), out, await bakeMaterials({ out, machine, ids: bound }))
     for (const f of built) {
       const path = join(out, f.file)
-      writeFileSync(path, await compressGlb(readFileSync(path), { keepVertexOrder: report.families[f.id].meshlets !== null }))
+      const maps = f.material ? readMaps(out, f.material) : null
+      writeFileSync(path, await compressGlb(readFileSync(path), { keepVertexOrder: report.families[f.id].meshlets !== null, maps }))
       report.families[f.id].steps.push('compress')
     }
     report.steps.push('catalog')

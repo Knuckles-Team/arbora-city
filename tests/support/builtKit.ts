@@ -11,7 +11,7 @@ import { kitRequired } from './kit'
 export const kitAvailable = kitRequired || process.env.KIT_BLENDER !== undefined
 
 /** Families whose simplified levels fit the R004 budgets today. */
-export const FITTING = 'interior.workbench,prop.yield-sign,road.end-cap,vehicle.bicycle,vehicle.motorcycle'
+export const FITTING = 'interior.workbench,prop.yield-sign,vehicle.bicycle,vehicle.motorcycle'
 
 let built: Promise<{ dir: string; files: string[]; report: Awaited<ReturnType<typeof runKitBuild>> }> | undefined
 

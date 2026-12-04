@@ -233,7 +233,7 @@ SPECS = [
     ("road.bend-90", bend, "road"),
     ("road.t-junction", t_junction, "road"),
     ("road.cross-junction", cross_junction, "road"),
-    ("road.end-cap", end_cap, "road"),
+    ("road.end-cap", end_cap, "road", None, {"material": "masonry-brick-floor"}),
     ("road.width-transition", width_transition, "road"),
     ("road.crosswalk", crosswalk, "road"),
     ("road.curb-return", curb_return, "road"),

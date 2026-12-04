@@ -20,7 +20,8 @@ const catalog = (families: unknown[]): string => {
 describe('CITY-KIT-R004 budgets', () => {
   it('every_family_lod_is_within_its_budget', async () => {
     // the numbers of the row
-    expect(kitStyle.budgets).toEqual({
+    const { materials: _materials, ...triangles } = kitStyle.budgets
+    expect(triangles).toEqual({
       prop: [300, 120, 40],
       vehicle: [2500, 900, 250],
       character: [4000, 1500, 400],

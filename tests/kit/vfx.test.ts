@@ -9,37 +9,11 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { deflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { KitBuildMachine } from '../../kit/buildMachine.mjs'
 import { type EffectEntry, checkMeasured, loadEffects, packEffects } from '../../kit/vfx.mjs'
 import { REPO_ROOT } from '../support/kit'
-
-/** A valid square PNG of the given side (grey, 8 bit). */
-function png(side: number): Buffer {
-  const crc = (b: Buffer) => {
-    let c = ~0
-    for (const x of b) {
-      c ^= x
-      for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1))
-    }
-    return ~c >>> 0
-  }
-  const chunk = (type: string, data: Buffer) => {
-    const t = Buffer.concat([Buffer.from(type), data])
-    const len = Buffer.alloc(4)
-    len.writeUInt32BE(data.length)
-    const sum = Buffer.alloc(4)
-    sum.writeUInt32BE(crc(t))
-    return Buffer.concat([len, t, sum])
-  }
-  const ihdr = Buffer.alloc(13)
-  ihdr.writeUInt32BE(side, 0)
-  ihdr.writeUInt32BE(side, 4)
-  ihdr[8] = 8
-  const raw = Buffer.alloc((side + 1) * side)
-  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
-}
+import { png } from '../support/png'
 
 const entry = (id: string, over: Partial<EffectEntry> = {}): EffectEntry => ({ id, file: `${id}.efkefc`, textures: ['spark.png'], maxParticles: 500, maxDrawCalls: 2, durationFrames: 60, loop: false, ...over })
 
