@@ -15,20 +15,7 @@ const state: FullscreenState = {
 export function toggleFullscreen(force?: boolean): boolean {
   const next = force !== undefined ? force : !state.enabled;
 
-  // Attempt real browser fullscreen when available
-  if (typeof document !== 'undefined' && 'requestFullscreen' in document.documentElement) {
-    const element = document.documentElement as Element;
-    if (next) {
-      element.requestFullscreen().catch(() => {
-        // Silently fail — the setting still reflects the user's intent
-      });
-    } else {
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
-    }
-  }
-
+  // The browser request lives in the UI layer (src/game/ui/settings/video/fullscreen.ts).
   state.enabled = next;
   state.onChange?.(state.enabled);
   return state.enabled;

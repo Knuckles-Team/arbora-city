@@ -40,12 +40,17 @@ import { initUI, type CityUi } from './ui'
 import { createNpcDialogueManager } from './npcDialogue'
 import { answerQuery, type CityQuery, type QueryManager } from './queries'
 import { readContext, type ContextBuilding, type ContextCharacter, type ContextEvent } from './readContext'
+import { modeRefusal } from '../arch/wasm'
 import { loadCatalog } from '../mapping/catalog'
 import { roleFor, type RoleResult } from '../mapping/roles'
 import { exportBugReport } from '../runtime/bugReport'
 import { InputLog, INPUT_LOG_RECORD_ENTRIES, type SimInput } from '../runtime/inputLog'
 import { bootWorld, createSimTicker, DIGEST_EVERY_TICKS, type DigestRecord, type SimTicker } from '../runtime/replay'
 import { stateDigest } from '../runtime/digest'
+import type { ClockEvent } from '../runtime/clock'
+import type { EngineRefusal, SimMessage } from '../runtime/messages'
+import { startSim, type SimClient } from '../runtime/simClient'
+import type { ControlInput } from '../runtime/inputLog'
 import { assetsLockSchema, catalogSchema } from '../../source/schemas'
 import type { DebugResult } from '../control/debugCommands'
 import type { ActionDescriptor } from '../control/descriptors'
@@ -113,6 +118,8 @@ export interface CitySnapshot {
 /** One measurement of the renderer. */
 export interface PerfSample extends CityRenderDiagnostics {
   view: '3d' | '2d'
+  /** Each upstream engine the simulation worker could not start, with the code its modes refuse with (CITY-ARCH-R020.5). */
+  engineRefusals: Array<{ id: string; reason: string; refuses: string[] }>
 }
 
 export interface ConfirmRequest {
@@ -299,11 +306,37 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   const digests: DigestRecord[] = []
   let ticker: SimTicker | null = null
   let bootStart: { timeOfDayS: number; speed: number; layout: LayoutOverride | null } = { timeOfDayS: 0, speed, layout: null }
-  const logInput = (action: SimInput): void => {
-    if (ticker) inputLog.append({ tick: ticker.tick + 1, kind: 'input', payload: { substep: ticker.substeps, action } })
+  // spec: CITY-RUNTIME-R001.1, CITY-RUNTIME-R002.5, CITY-ARCH-R020.6 -- the simulation worker. Every command the
+  // runtime applies is forwarded once; the worker logs it at its own tick and posts a digest every 100 ticks.
+  let sim: SimClient | null = null
+  let simPaused = false
+  const simDigests: DigestRecord[] = []
+  let engineRefusals: EngineRefusal[] = []
+  const onSimMessage = (message: SimMessage): void => {
+    if (message.type === 'digest') {
+      simDigests.push({ tick: message.tick, digest: message.digest })
+      if (!record && simDigests.length > 60) simDigests.shift()
+    } else if (message.type === 'snapshot') sim?.returnBuffer(message.buffer)
+    else if (message.type === 'ready') engineRefusals = message.refusals
+  }
+  const simSend = (event: ClockEvent): void => sim?.send({ type: 'clock', event })
+  const logInput = (action: SimInput | ControlInput): void => {
+    sim?.send({ type: 'input', input: action })
+    if (ticker && action.type !== 'control') inputLog.append({ tick: ticker.tick + 1, kind: 'input', payload: { substep: ticker.substeps, action } })
   }
   const logSpeed = (value: number): void => {
     if (ticker) inputLog.append({ tick: ticker.tick + 1, kind: 'clock', payload: { substep: ticker.substeps, speed: value } })
+    // The clock machine lives in the worker only; it knows 1, 2 and 4 and pause.
+    if (value === 0 && !simPaused) {
+      simPaused = true
+      simSend({ type: 'Pause' })
+    } else if (value > 0) {
+      if (simPaused) {
+        simPaused = false
+        simSend({ type: 'Resume' })
+      }
+      if (value === 1 || value === 2 || value === 4) simSend({ type: 'SetSpeed', speed: value })
+    }
   }
   // spec: CITY-PERF-R011.6 -- the rings the Debug section reads.
   const frameRing = new NumberRing(LAG_FRAMES)
@@ -317,6 +350,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     const fired = source.player?.advance(tick) ?? []
     if (fired.length > 0 && ticker) {
       inputLog.append({ tick, kind: 'events', payload: { substep: ticker.substeps, events: fired } })
+      sim?.send({ type: 'events', events: fired })
       for (const event of fired) {
         applyEvent(event)
         applied.push(event)
@@ -741,6 +775,17 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     bootWorld(seed, layoutDoc, { timeOfDayS, fleet })
     bootStart = { timeOfDayS, speed, layout: layoutDoc }
     ticker = createSimTicker(onTick)
+    if (typeof Worker !== 'undefined') {
+      sim = startSim({
+        seed,
+        mode: source.kind === 'arbora' ? 'live' : 'demo',
+        startTimeS: timeOfDayS,
+        speed: 1,
+        record,
+        kitBaseUrl: new URL(options.kitBaseUrl, typeof location === 'undefined' ? 'http://localhost/' : location.href).href,
+      })
+      sim.onMessage(onSimMessage)
+    }
     try {
       const catalog = loadCatalog()
       const entries = source.classes ? await source.classes() : []
@@ -906,7 +951,14 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     },
     getState: snapshot,
     query: (q: CityQuery) => answerQuery(dialogue() as QueryManager | null, q),
-    getPerf: () => ({ ...(renderer?.diagnostics?.() ?? EMPTY_PERF), view }),
+    getPerf: () => ({
+      ...(renderer?.diagnostics?.() ?? EMPTY_PERF),
+      view,
+      engineRefusals: engineRefusals.map((r) => ({
+        ...r,
+        refuses: [...new Set((['ZoomIn', 'EnterVehicle', 'planTrip'] as const).map((a) => modeRefusal(a, [r])).filter((c) => c !== undefined))],
+      })),
+    }),
     getDebug: debugSample,
     on(event, listener) {
       const set = listeners[event] as Set<typeof listener>
@@ -925,6 +977,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       document.removeEventListener('keydown', onControlKeyDown)
       document.removeEventListener('keyup', onControlKeyUp)
       window.removeEventListener('blur', onBlur)
+      sim?.dispose()
+      sim = null
       surface.disconnect()
       kept3d?.dispose()
       renderer?.dispose()

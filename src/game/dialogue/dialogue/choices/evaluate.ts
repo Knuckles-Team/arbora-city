@@ -33,9 +33,8 @@ export function evaluateSingleCondition(conditionId: string): boolean {
  */
 function evaluateStateCondition(def: { nextNodeId: string | null; id: string }): boolean {
   if (def.nextNodeId !== null) return true;
-  // State conditions are always true at MVP; extend with game state hooks.
-  const gameState = typeof window !== 'undefined' ? (window as unknown as { __gameState__?: unknown }).__gameState__ : undefined;
-  return !!gameState;
+  // A state condition holds only when a game-state hook is wired; none is, so it never holds (no DOM global read).
+  return false;
 }
 
 /**

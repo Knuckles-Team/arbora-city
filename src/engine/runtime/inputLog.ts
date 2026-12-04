@@ -13,8 +13,20 @@ import type { SourceEvent } from '../core/effects'
 /** The actions that change the simulation, and so enter the log. */
 export type SimInput = Extract<CityAction, { type: 'dispatch' | 'onboard' | 'setActivity' }>
 
+/** A control input for one simulated actor (CITY-AVATAR-R009.7); it enters the log like any input. */
+export interface ControlInput {
+  type: 'control'
+  id: number
+  control:
+    | { kind: 'walker'; velocity: readonly [number, number, number] }
+    | { kind: 'wheeled'; input: { throttle: number; steer: number; brake: number; handbrake: boolean } }
+    | { kind: 'boat'; input: { throttle: number; steer: number } }
+    | { kind: 'plane'; input: { elevator: number; aileron: number; rudder: number; throttle: number } }
+    | { kind: 'heli'; input: { collective: number; cyclicPitch: number; cyclicRoll: number; pedal: number } }
+}
+
 export type InputLogEntry =
-  | { tick: number; kind: 'input'; payload: { substep: number; action: SimInput } }
+  | { tick: number; kind: 'input'; payload: { substep: number; action: SimInput | ControlInput } }
   | { tick: number; kind: 'events'; payload: { substep: number; events: SourceEvent[] } }
   | { tick: number; kind: 'clock'; payload: { substep: number; speed: number } }
 

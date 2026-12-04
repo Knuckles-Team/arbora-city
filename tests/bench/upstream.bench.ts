@@ -1,0 +1,159 @@
+/**
+ * @file upstream.bench.ts
+ * @description CITY-ARCH-R020.7: one benchmark records size, start, step and
+ * memory of each upstream engine at the `laptop` profile and at the `phone`
+ * profile. It writes `build/bench/upstream.json`, which
+ * `tests/engine/perf/upstreamBudget.test.ts` gates (CITY-PERF-R014.2).
+ *
+ * Node cannot throttle the CPU, so the `phone` rows are the measured time
+ * times the 4 times throttle of the profile, with the phone's smaller scene
+ * (100 bodies, 4 vehicles, 500 agents). The browser proof of CITY-ARCH-R020.8
+ * measures the same fields under the real CDP throttle.
+ */
+// spec: CITY-ARCH-R020.7
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+// @ts-expect-error -- plain ES module script without type declarations
+import { copyUpstream } from '../../scripts/copy-upstream.mjs'
+import { Crowd, NavMesh } from 'recast-navigation'
+import { generateSoloNavMesh } from 'recast-navigation/generators'
+import { createCharacter } from '../../src/engine/physics/jolt/character'
+import { createWheeled } from '../../src/engine/physics/jolt/wheeled'
+import { createPhysicsWorld, stepPhysics } from '../../src/engine/physics/jolt/world'
+import { bindJolt } from '../../src/engine/physics/jolt/world'
+import { configureWasm, loadUpstream, resetWasmForTests } from '../../src/engine/arch/wasm'
+import type { UpstreamId, UpstreamLockEntry } from '../../src/engine/arch/upstream'
+import { PHYSICS_SETTINGS } from '../../src/engine/physics/types'
+import { vehicleTuning } from '../../src/game/vehicles/vehicles/tuning'
+import { REPO_ROOT } from '../support/kit'
+
+/** The CPU throttle of the `phone` profile. */
+export const PHONE_THROTTLE = 4
+
+export interface UpstreamRecord {
+  engine: UpstreamId
+  profile: 'laptop' | 'phone'
+  wasmBytes: number
+  brotliBytes: number
+  startMs: number
+  memoryMiB: number
+  /** p95 of one tick: 3 physics substeps for jolt, one crowd update for recast. */
+  stepMs: number
+  /** Bodies for jolt, agents for recast. */
+  load: number
+  /** One 256 m tile build (recast only). */
+  tileBuildMs?: number
+  throttle: number
+}
+
+const p95 = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(xs.length * 0.95))] as number
+const now = (): number => performance.now()
+
+const measureJolt = (bodies: number, vehicles: number): number => {
+  const world = createPhysicsWorld(1, PHYSICS_SETTINGS.default)
+  world.loadChunk({ chunkId: 1, terrain: { id: 1, originX: -256, originZ: -256, samples: 513, heights: new Float32Array(513 * 513) } })
+  for (let i = 0; i < bodies; i++) {
+    world.addBody({ id: 1000 + i, shape: { kind: 'box', halfExtents: [0.4, 0.4, 0.4] }, pose: { position: [(i % 20) * 1.5 - 15, 1 + Math.floor(i / 20) * 1.2, Math.floor(i / 20) * 0.3], rotation: [0, 0, 0, 1] }, motion: 'dynamic', layer: 32, massKg: 20 })
+  }
+  createCharacter(world, 3, [30, 0, 0])
+  const tuning = vehicleTuning({ massKg: 1400, wheels: 4, maxTorqueNm: 350, gearRatios: [3.6, 2.2, 1.5, 1.1, 0.9, 0.75], reverseRatio: -3.5, restLengthM: 0.35, travelM: 0.3 })
+  for (let v = 0; v < vehicles; v++) {
+    createWheeled(world, { id: 100 + v, tuning, position: [-40 + v * 8, 1, 40], rotation: [0, 0, 0, 1], halfExtents: [0.9, 0.5, 2.2], wheelRadiusM: 0.33, wheelWidthM: 0.2, wheelbaseM: 2.7, trackM: 1.6, topSpeedMps: 55 })
+  }
+  for (let i = 0; i < 20; i++) for (let s = 0; s < 3; s++) stepPhysics(world, 1 / 60)
+  const times: number[] = []
+  for (let tick = 0; tick < 100; tick++) {
+    const t0 = now()
+    for (let s = 0; s < 3; s++) stepPhysics(world, 1 / 60)
+    times.push(now() - t0)
+  }
+  world.dispose()
+  return p95(times)
+}
+
+const flatGround = (size: number): { positions: Float32Array; indices: Uint32Array } => ({
+  positions: new Float32Array([0, 0, 0, size, 0, 0, size, 0, size, 0, 0, size]),
+  indices: new Uint32Array([0, 2, 1, 0, 3, 2]),
+})
+const SOLO = { cs: 0.5, ch: 0.25, walkableRadius: 0.4, walkableHeight: 2, walkableClimb: 0.4 } as const
+
+const measureTile = (): { ms: number; navMesh: NavMesh } => {
+  const { positions, indices } = flatGround(256)
+  const t0 = now()
+  const result = generateSoloNavMesh(positions, indices, SOLO)
+  const ms = now() - t0
+  if (!result.success) throw new Error('tile build failed')
+  return { ms, navMesh: result.navMesh }
+}
+
+const measureCrowd = (navMesh: NavMesh, agents: number): number => {
+  const crowd = new Crowd(navMesh, { maxAgents: agents, maxAgentRadius: 0.5 })
+  for (let i = 0; i < agents; i++) {
+    const agent = crowd.addAgent({ x: 20 + (i % 50) * 4, y: 0, z: 20 + Math.floor(i / 50) * 4 }, { radius: 0.4, height: 1.8, maxAcceleration: 8, maxSpeed: 1.5, collisionQueryRange: 2, pathOptimizationRange: 10, separationWeight: 1 })
+    agent.requestMoveTarget({ x: 230 - (i % 50) * 4, y: 0, z: 230 - Math.floor(i / 50) * 4 })
+  }
+  for (let i = 0; i < 20; i++) crowd.update(1 / 20)
+  const times: number[] = []
+  for (let tick = 0; tick < 60; tick++) {
+    const t0 = now()
+    crowd.update(1 / 20)
+    times.push(now() - t0)
+  }
+  crowd.destroy()
+  return p95(times)
+}
+
+/** Run every measurement once and return the records for both engines and both profiles. */
+export const measureUpstream = async (): Promise<UpstreamRecord[]> => {
+  const dist = mkdtempSync(join(tmpdir(), 'upstream-bench-'))
+  try {
+    copyUpstream({ outDir: join(dist, 'upstream') })
+    const lock = JSON.parse(readFileSync(join(dist, 'upstream', 'upstream.lock.json'), 'utf8')) as UpstreamLockEntry[]
+    resetWasmForTests()
+    configureWasm({ distDir: dist, wasmMemoryMiB: 512 })
+    const records: UpstreamRecord[] = []
+    const starts = {} as Record<UpstreamId, { ms: number; memoryMiB: number }>
+    for (const id of ['jolt', 'recast'] as const) {
+      const t0 = now()
+      const instance = await loadUpstream(id)
+      starts[id] = { ms: now() - t0, memoryMiB: instance.memoryBytes / (1024 * 1024) }
+      if (id === 'jolt') bindJolt(instance)
+    }
+    const entry = (id: UpstreamId): UpstreamLockEntry => lock.find((e) => e.id === id) as UpstreamLockEntry
+    const jolt = { laptop: measureJolt(200, 8), phone: measureJolt(100, 4) }
+    const tile = measureTile()
+    const crowd = { laptop: measureCrowd(tile.navMesh, 2000), phone: measureCrowd(tile.navMesh, 500) }
+    for (const profile of ['laptop', 'phone'] as const) {
+      const k = profile === 'phone' ? PHONE_THROTTLE : 1
+      const base = { profile, throttle: k }
+      records.push({ ...base, engine: 'jolt', wasmBytes: entry('jolt').bytes, brotliBytes: entry('jolt').brotliBytes, startMs: starts.jolt.ms * k, memoryMiB: starts.jolt.memoryMiB, stepMs: jolt[profile] * k, load: profile === 'phone' ? 100 : 200 })
+      records.push({ ...base, engine: 'recast', wasmBytes: entry('recast').bytes, brotliBytes: entry('recast').brotliBytes, startMs: starts.recast.ms * k, memoryMiB: starts.recast.memoryMiB, stepMs: crowd[profile] * k, load: profile === 'phone' ? 500 : 2000, tileBuildMs: tile.ms * k })
+    }
+    return records
+  } finally {
+    rmSync(dist, { recursive: true, force: true })
+  }
+}
+
+/** Where the record is written; `CITY-PERF-R014.2` reads it. */
+export const BENCH_FILE = join(REPO_ROOT, 'build', 'bench', 'upstream.json')
+
+describe('the upstream benchmark', () => {
+  // spec: CITY-ARCH-R020.7
+  it('records_size_start_step_and_memory', async () => {
+    const records = await measureUpstream()
+    mkdirSync(join(REPO_ROOT, 'build', 'bench'), { recursive: true })
+    writeFileSync(BENCH_FILE, JSON.stringify(records, null, 2))
+    const stored = JSON.parse(readFileSync(BENCH_FILE, 'utf8')) as UpstreamRecord[]
+    expect(stored.map((r) => `${r.engine}/${r.profile}`).sort()).toEqual(['jolt/laptop', 'jolt/phone', 'recast/laptop', 'recast/phone'])
+    for (const r of stored) {
+      for (const field of ['wasmBytes', 'brotliBytes', 'startMs', 'memoryMiB', 'stepMs', 'load', 'throttle'] as const) {
+        expect(Number.isFinite(r[field]), `${r.engine}/${r.profile}.${field}`).toBe(true)
+        expect(r[field], `${r.engine}/${r.profile}.${field}`).toBeGreaterThan(0)
+      }
+      if (r.engine === 'recast') expect(Number.isFinite(r.tileBuildMs)).toBe(true)
+    }
+  }, 180_000)
+})

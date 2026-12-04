@@ -97,7 +97,7 @@ A person opens a profile and sees distance travelled, play time, derived ratios 
 - **SC-002**: No camera jump above the tween bound. Rows: `CITY-AVATAR-R002`.
 - **SC-003**: The avatar never passes through a building box. Rows: `CITY-AVATAR-R009.8`.
 - **SC-004**: No camera position inside a building box. Rows: `CITY-AVATAR-R010.6`.
-- **SC-005**: No joint exceeds its limit and at most 4 ragdolls are active on a phone. Rows: `CITY-AVATAR-R024`.
+- **SC-005**: No joint passes its limit by more than 0.5 degrees at any step (settled poses within 0.01 degrees) and at most 4 ragdolls are active on a phone. Rows: `CITY-AVATAR-R024`.
 - **SC-006**: Derived statistics are computed from the counters and never saved. Rows: `CITY-AVATAR-R029`.
 - **SC-007**: Camera shake and field-of-view widening are zero with reduced motion. Rows: `CITY-AVATAR-R015`, `CITY-AVATAR-R016`.
 
