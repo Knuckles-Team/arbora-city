@@ -45,6 +45,10 @@ The Arbora City game, embeddable engine and asset kit. The local campaign uses i
 Every decision a row needs is already in the specs: the language, the thread, the module boundaries and the budgets are in the [foundation](specs/arch/spec.md#foundation), and the numbers, names, files and test are in the row. Follow these steps exactly, one row at a time.
 
 1. **Pick.** Run `pipelines-hook spec-status --write`, then `node scripts/next-rows.mjs` (filters: `--owner <dir>`, `--milestone <n>`). Take the first row listed. Its dependencies have landed.
+   - Install `pipelines-hook` from git, never from PyPI: `uv tool install git+https://github.com/Knuckles-Team/pipelines`.
+   - `spec-status` needs the full Git history. In a shallow clone, run `git fetch --unshallow` first.
+   - The `specs/*/status.json` files are computed and ignored by Git. Never commit them.
+   - The live sandbox (`pnpm dev:sandbox`) needs the `arbora-sandbox` command, which arbora 0.1.11 does not ship; it arrives with the next arbora release. Until then the launcher refuses with `SANDBOX_CLI_MISSING` (exit 3), which is the intended behavior. Build the rows that need no live sandbox; their tests use a stub `arbora-sandbox` on `PATH`.
 2. **Read.** Read the row in `specs/<owner>/requirements.md`, its line in `test-spec.md`, and the section of `plan.md` it belongs to. Read each row named in its `Depends:` clause and the files those rows name.
 3. **Write the test first.** Create the test at the exact `path::name` in the Acceptance cell. The `it(...)` name is the part after `::`. Put `// spec: <ROW-ID>` at the top of the test file. Assert every number the row states.
 4. **Write the code.** Create or edit exactly the files the row names, with the exported names the row gives. Put `// spec: <ROW-ID>` above the code that implements it. Use the values the row states; never pick your own. A game rule under `src/game/` joins the tick through its domain's `system.ts` and the `SYSTEMS` registry, and its commands through `applyPlayerCommand` (`CITY-ARCH-R014`).
