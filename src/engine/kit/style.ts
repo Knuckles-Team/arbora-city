@@ -1,0 +1,39 @@
+/**
+ * @file style.ts
+ * @description The kit style file as the engine reads it (CITY-KIT-R022.1): one source for the
+ * LOD, meshlet, budget and LOD-distance numbers shared with the kit build.
+ */
+// spec: CITY-KIT-R022.1
+import styleJson from '../../../kit/style/style.json'
+
+export interface LodKnobs {
+  readonly startError: number
+  readonly errorStep: number
+  readonly maxError: number
+  readonly lockBorder: boolean
+}
+export interface MeshletKnobs {
+  readonly minTriangles: number
+  readonly maxVertices: number
+  readonly maxTriangles: number
+  readonly coneWeight: number
+}
+export interface KitStyle {
+  readonly budgets: Readonly<Record<string, readonly number[]>>
+  readonly lodDistancesM: Readonly<Record<string, readonly number[]>>
+  readonly lod: LodKnobs
+  readonly meshlets: MeshletKnobs
+}
+
+/** Refuse `BAD_ARGUMENT` for meshlet limits the clusterizer cannot honour. */
+export function validateMeshlets(m: MeshletKnobs): MeshletKnobs {
+  if (m.maxTriangles > 512 || m.maxVertices > 256) throw new Error('BAD_ARGUMENT: meshlets.maxTriangles above 512 or maxVertices above 256')
+  return m
+}
+
+export function parseStyle(raw: KitStyle): KitStyle {
+  validateMeshlets(raw.meshlets)
+  return raw
+}
+
+export const kitStyle: KitStyle = parseStyle(styleJson as KitStyle)

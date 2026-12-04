@@ -1,0 +1,24 @@
+{
+  "budgets": {
+    "prop": [300, 120, 40],
+    "vehicle": [2500, 900, 250],
+    "character": [4000, 1500, 400],
+    "building-small": [3000, 1000, 250],
+    "building-large": [8000, 2500, 600],
+    "skyscraper": [6000, 2000, 500],
+    "road": [400, 150, 40],
+    "nature": [800, 250, 60],
+    "interior": [600, 200]
+  },
+  "lodDistancesM": {
+    "prop": [0, 30, 80],
+    "vehicle": [0, 60, 160],
+    "building-small": [0, 120, 300],
+    "building-large": [0, 200, 500],
+    "skyscraper": [0, 400, 1200],
+    "road": [0, 100, 250],
+    "nature": [0, 80, 200]
+  },
+  "lod": { "startError": 0.01, "errorStep": 0.01, "maxError": 0.08, "lockBorder": true },
+  "meshlets": { "minTriangles": 2000, "maxVertices": 64, "maxTriangles": 96, "coneWeight": 0.25 }
+}
