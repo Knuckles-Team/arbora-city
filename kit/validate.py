@@ -147,7 +147,14 @@ def check_effects(out):
 
 def check_noise_graphs(out):
     """`pnpm run planet:graphs:verify`: our evaluator agrees with the reference library (CITY-PLANET-R015.6)."""
-    r = subprocess.run(["pnpm", "run", "planet:graphs:verify"], cwd=ROOT, capture_output=True, text=True)
+    env = dict(os.environ)
+    if "RUSTUP_TOOLCHAIN" not in env:
+        # cargo runs from the repository root, so name the toolchain the engine pins
+        with open(os.path.join(ROOT, "planet-engine", "rust-toolchain.toml"), encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("channel"):
+                    env["RUSTUP_TOOLCHAIN"] = line.split('"')[1]
+    r = subprocess.run(["pnpm", "run", "planet:graphs:verify"], cwd=ROOT, env=env, capture_output=True, text=True)
     report_path = os.path.join(ROOT, "build", "planet", "graphs-verify.json")
     if r.returncode != 0 or not os.path.exists(report_path):
         raise KitRefusal("NOISE_GRAPH_MISMATCH", {"status": r.returncode, "tail": (r.stdout + r.stderr)[-1500:]})
