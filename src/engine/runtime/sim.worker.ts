@@ -16,6 +16,7 @@ import { TICK_MS, MAX_CATCHUP_TICKS } from './constants'
 import type { SimCommand } from './messages'
 import { step, type StepInput } from './step'
 import { bootWorld } from './replay'
+import { initSystems, SYSTEMS } from './systems'
 
 /** The worker's whole state — nothing else follows it. */
 export interface SimWorkerState {
@@ -42,6 +43,9 @@ export interface SimWorkerState {
 /** A fresh accumulator. The world boots through `bootWorld` (CITY-RUNTIME-R002.2). */
 export function createSimWorkerState(seed: number, nowMs: number, speed = 1): SimWorkerState {
   bootWorld(seed, null, { timeOfDayS: 9 * 3600 })
+  // The registry is initialized once at worker start (CITY-ARCH-R014); the
+  // step of R001.1 steps every system once per tick.
+  initSystems(SYSTEMS, { tick: 0, timeMs: 0 })
   return {
     tick: 0,
     timeMs: 0,
