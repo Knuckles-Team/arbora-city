@@ -32,7 +32,7 @@ export interface PipelineRenderer {
 
 /** The post-processing composer surface: the optional passes a tier toggles. */
 export interface PipelineComposer {
-  /** Screen-space ambient occlusion (high tier only). */
+  /** Always null: ambient occlusion is baked into the kit (CITY-KIT-R006). */
   aoPass: { enabled: boolean } | null
   /** Bloom, limited to emissive surfaces (high and medium tiers). */
   bloomPass: { enabled: boolean } | null
@@ -217,7 +217,7 @@ function realRenderer(container: HTMLElement): PipelineRenderer {
   return renderer
 }
 
-// The post pipeline (render, SSAO, bloom, FXAA, output passes) is assembled
+// The post pipeline (render, bloom, FXAA, output passes) is assembled
 // by the consumer's scene module, which owns the GL objects; the pipeline
 // owns the declared tier application on whatever composer it is handed.
 // This keeps the library importable in unit tests without a GL context.

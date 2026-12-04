@@ -243,6 +243,52 @@ def triangulate(obj):
     bm.free()
 
 
+AO_SAMPLES = 64
+AO_DISTANCE_M = 1.0
+_STYLE = load_style()
+_CLASS_OF = {sw["id"]: sw["materialClass"] for sw in _STYLE["palette"]}
+
+
+def bake_ao_to_vertex_colors(obj):
+    """Bake ambient occlusion with Cycles (64 samples, 1.0 m) into the vertex colour layer
+    `AO` (CITY-KIT-R006). The stored value is the occlusion mixed by the class `aoStrength` of
+    the corner's swatch, `1 - aoStrength * (1 - ao)`, so a class with strength 0 stays white.
+    The material multiplies it by the swatch colour at render time (CITY-RENDER-R001.2)."""
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = AO_SAMPLES
+    scene.cycles.seed = 0
+    scene.cycles.use_denoising = False
+    scene.render.bake.target = "VERTEX_COLORS"
+    scene.render.bake.use_clear = True
+    world = scene.world or bpy.data.worlds.new("KitWorld")
+    scene.world = world
+    world.light_settings.distance = AO_DISTANCE_M
+    mesh = obj.data
+    for layer in list(mesh.color_attributes):
+        mesh.color_attributes.remove(layer)
+    layer = mesh.color_attributes.new("AO", "FLOAT_COLOR", "CORNER")
+    mesh.color_attributes.active_color = layer
+    mesh.color_attributes.render_color_index = mesh.color_attributes.find("AO")
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.bake(type="AO")
+    layer = mesh.color_attributes["AO"]
+    strengths = []
+    for poly in mesh.polygons:
+        mat = mesh.materials[poly.material_index] if mesh.materials else None
+        cls = _CLASS_OF.get(mat.name if mat else "", "masonry")
+        strengths.append(_STYLE["materialClasses"][cls]["aoStrength"])
+    for poly, strength in zip(mesh.polygons, strengths):
+        for loop in poly.loop_indices:
+            ao = layer.data[loop].color[0]
+            v = 1.0 - strength * (1.0 - ao)
+            layer.data[loop].color = (v, v, v, 1.0)
+    mesh.update()
+
+
 def tri_count(obj):
     return sum(len(p.vertices) - 2 for p in obj.data.polygons)
 
@@ -285,6 +331,7 @@ def export_glb(obj, path, category):
         export_skins=False,
         export_materials="EXPORT",
         export_extras=True,
+        export_vertex_color="ACTIVE",
     )
 
 
@@ -320,6 +367,7 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None):
     origin_bottom(obj)
     obj.location = (0.0, 0.0, 0.0)  # export with the pivot at the world origin
     bpy.context.view_layer.update()  # refresh bound_box before measuring
+    bake_ao_to_vertex_colors(obj)
     tri = tri_count(obj)
     nmat = len(obj.data.materials)
     bb = [obj.matrix_world @ Vector(c) for c in obj.bound_box]

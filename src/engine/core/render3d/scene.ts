@@ -5,7 +5,7 @@
  * (CITY-WORLD-R031 / OVERSTORY-DESIGN-R012): the pipeline owns the
  * renderer state (linear lighting, sRGB, ACES tone mapping, PCF shadows),
  * the image-based environment, the one clock-following sun and the quality
- * tiers; this module supplies the real post pipeline (SSAO, bloom, FXAA),
+ * tiers; this module supplies the real post pipeline (bloom, FXAA),
  * the two sky domes, the controls and the static kit-built city geometry
  * (ground, roads, crosswalks, water, shore, pier, ships, houses, parks,
  * streetlamps) plus the day/night ambience. The WebGL context-loss
@@ -21,7 +21,6 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
-import { SSAOPass } from 'three/examples/jsm/postprocessing/SSAOPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { FXAAPass } from 'three/examples/jsm/postprocessing/FXAAPass.js'
@@ -986,7 +985,7 @@ export function buildCityCore(
   }
 }
 
-/** The real post pipeline: render, SSAO, bloom, FXAA, output (R012.1). */
+/** The real post pipeline: render, bloom, FXAA, output (R012.1). No screen-space AO pass: the kit bakes it. */
 function composerFor(
   renderer: PipelineRenderer,
   scene: THREE.Scene,
@@ -997,9 +996,6 @@ function composerFor(
   const gl = renderer as unknown as THREE.WebGLRenderer
   const composer = new EffectComposer(gl)
   composer.addPass(new RenderPass(scene, camera))
-  const aoPass = new SSAOPass(scene, camera, width, height)
-  aoPass.kernelRadius = 8
-  composer.addPass(aoPass)
   // Bloom is reserved for window, lamp and error emission. A low threshold
   // blooms the whole sunlit city into a white haze.
   const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.12, 0.3, 1.25)
@@ -1014,7 +1010,7 @@ function composerFor(
   // output pass applies tone mapping plus sRGB conversion once.
   composer.addPass(new OutputPass())
   return {
-    aoPass,
+    aoPass: null, // ambient occlusion is baked into the kit's vertex colours (CITY-KIT-R006)
     bloomPass,
     fxaaPass,
     setSize: (w: number, h: number): void => {
