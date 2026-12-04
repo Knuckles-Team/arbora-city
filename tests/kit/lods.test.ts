@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 import { KitBuildMachine } from '../../kit/buildMachine.mjs'
 import { buildLods } from '../../kit/lod.mjs'
 import { kitStyle } from '../../src/engine/kit/style'
-import { gridGlb } from '../support/glb'
+import { flatCubesGlb, gridGlb } from '../support/glb'
 
 const style = kitStyle as unknown as Parameters<typeof buildLods>[2]
 const tris = (n: number) => 2 * n * n
@@ -83,30 +83,90 @@ describe('CITY-KIT-R022.2 simplifier', () => {
   })
 })
 
+describe('CITY-KIT-R022.2 the simplifier sees the part, not the export seams', () => {
+  const trianglesOf = async (glb: Uint8Array, name: string) => {
+    const doc = await new NodeIO().readBinary(glb)
+    return doc.getRoot().listNodes().find((n) => n.getName() === name)!.getMesh()!.listPrimitives().reduce((a, p) => a + p.getIndices()!.getCount() / 3, 0)
+  }
+
+  it('flat_shaded_parts_are_simplified_across_their_split_vertices', async () => {
+    // 12 cubes of 12 triangles in the prop category (budgets 300, 120, 40): 144 triangles, every vertex split
+    // per face. Without welding by position the simplifier keeps all of them at every error.
+    const glb = await flatCubesGlb('cubes', 12)
+    expect(await trianglesOf(glb, 'cubes.lod0')).toBe(144)
+    const { glb: out, report } = await buildLods(glb, { id: 'cubes', category: 'prop' }, style)
+    expect(report[1].triangles).toBeLessThanOrEqual(40)
+    expect(await trianglesOf(out, 'cubes.lod2')).toBe(report[1].triangles)
+    // the kept corners take the normal of their own side back: every kept triangle faces along its vertex normal
+    const doc = await new NodeIO().readBinary(out)
+    const prim = doc.getRoot().listNodes().find((n) => n.getName() === 'cubes.lod1')!.getMesh()!.listPrimitives()[0]
+    const pos = prim.getAttribute('POSITION')!.getArray() as Float32Array
+    const nor = prim.getAttribute('NORMAL')!.getArray() as Float32Array
+    const idx = prim.getIndices()!.getArray()!
+    for (let i = 0; i < idx.length; i += 3) {
+      const [a, b, c] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3]
+      const u = [pos[b] - pos[a], pos[b + 1] - pos[a + 1], pos[b + 2] - pos[a + 2]]
+      const v = [pos[c] - pos[a], pos[c + 1] - pos[a + 1], pos[c + 2] - pos[a + 2]]
+      const f = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+      const dot = f[0] * nor[a] + f[1] * nor[a + 1] + f[2] * nor[a + 2]
+      expect(dot).toBeGreaterThan(-1e-6)
+    }
+  })
+
+  it('zero_area_triangles_do_not_pin_the_mesh', async () => {
+    // the bevel of a part thinner than its width leaves degenerate triangles in the export
+    const clean = await buildLods(await flatCubesGlb('c', 12), { id: 'c', category: 'prop' }, style)
+    const dirty = await buildLods(await flatCubesGlb('c', 12, { degenerate: 6 }), { id: 'c', category: 'prop' }, style)
+    expect(dirty.report.map((r) => r.triangles)).toEqual(clean.report.map((r) => r.triangles))
+  })
+
+  it('a_level_under_budget_still_falls_when_the_bound_allows', async () => {
+    // 3 cubes: 36 triangles, already under every prop level; the levels still fall
+    const { report } = await buildLods(await flatCubesGlb('three', 3), { id: 'three', category: 'prop' }, style)
+    expect(report[0].triangles).toBeLessThan(36)
+    expect(report[1].triangles).toBeLessThan(report[0].triangles)
+  })
+
+  it('a_mesh_at_its_floor_keeps_its_level_and_says_so', async () => {
+    // one cube: the simplifier cannot take 12 triangles lower without leaving the error bound of 0.08
+    const { report } = await buildLods(await flatCubesGlb('one', 1), { id: 'one', category: 'prop' }, style)
+    expect(report.map((r) => [r.triangles, r.floor, r.error])).toEqual([[12, true, 0.08], [12, true, 0.08]])
+  })
+})
+
 describe('CITY-KIT-R005 every family ships its levels', () => {
   it('every_family_has_three_levels_and_distances', async () => {
     const { kitAvailable, builtKit } = await import('../support/builtKit')
     const { readFileSync } = await import('node:fs')
     const { join } = await import('node:path')
     if (!kitAvailable) return
-    const { dir, files } = await builtKit()
+    const { dir, files, report } = await builtKit()
+    const catalog = JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8')) as { families: { id: string; category: string }[] }
+    const categoryOf = new Map(catalog.families.map((f) => [f.id, f.category]))
     expect(files.length).toBeGreaterThan(0)
+    let atFloor = 0
     for (const f of files) {
-      const category = f.split('/')[0]
-      const doc = await new NodeIO().registerExtensions((await import('@gltf-transform/extensions')).ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': (await import('meshoptimizer')).MeshoptDecoder }).readBinary(readFileSync(join(dir, f)))
       const id = f.split('/')[1].replace('.glb', '')
+      const category = categoryOf.get(id)!
+      const doc = await new NodeIO().registerExtensions((await import('@gltf-transform/extensions')).ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': (await import('meshoptimizer')).MeshoptDecoder }).readBinary(readFileSync(join(dir, f)))
       const tri = (n: string) =>
         doc.getRoot().listNodes().find((x) => x.getName() === n)?.getMesh()?.listPrimitives().reduce((a, p) => a + p.getIndices()!.getCount() / 3, 0)
       const levels = category === 'interior' ? 2 : 3
       const counts = Array.from({ length: levels }, (_, l) => tri(`${id}.lod${l}`))
       for (const c of counts) expect(c, f).toBeGreaterThan(0)
-      // a level falls whenever the previous one is over its budget; a family already under it is left as is
+      // each level falls below the one before it; a level that the simplifier could not take lower
+      // within `maxError` equals it and the build report marks it `floor`
+      const lod = report.families[id].lod as { level: number; floor?: boolean }[]
       for (let l = 1; l < levels; l++) {
-        if (counts[l - 1]! > kitStyle.budgets[category][l]) expect(counts[l]!, f).toBeLessThan(counts[l - 1]!)
-        else expect(counts[l]!, f).toBeLessThanOrEqual(counts[l - 1]!)
+        if (lod[l - 1].floor) {
+          atFloor++
+          expect(counts[l]!, f).toBe(counts[l - 1])
+        } else expect(counts[l]!, f).toBeLessThan(counts[l - 1]!)
       }
       if (category !== 'interior') expect(doc.getRoot().getExtras().lodDistancesM, f).toEqual(kitStyle.lodDistancesM[category])
       if (category === 'interior') expect(tri(`${id}.lod2`), f).toBeUndefined()
     }
+    // the floors are few: a mesh already at its simplifier floor is the only exception
+    expect(atFloor).toBeLessThanOrEqual(8)
   }, 300_000)
 })

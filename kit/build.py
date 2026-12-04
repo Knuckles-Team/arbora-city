@@ -15,7 +15,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy  # noqa: E402
 import kitlib  # noqa: E402
-from style import load_style  # noqa: E402
+from style import budget_category, load_style  # noqa: E402
 
 
 def parse(argv):
@@ -46,7 +46,8 @@ def main(argv=None):
             raise SystemExit("KIT_FAMILY_UNKNOWN: " + ",".join(missing))
     summary = [{k: r[k] for k in ("id", "category", "triangles", "materials", "bytes", "bbox", "qa", "material")} for r in reports]
     for r in summary:
-        r["file"] = "%s/%s.glb" % (r["category"], r["id"])
+        r["file"] = "%s/%s.glb" % (r["category"], r["id"])  # the output group names the directory
+        r["category"] = budget_category(style, r["category"], r["bbox"])  # the budget category names the caps
     sys.stdout.write("\nKIT_BUILD_REPORT " + json.dumps(summary, sort_keys=True) + "\n")
     sys.stdout.flush()
     return 0

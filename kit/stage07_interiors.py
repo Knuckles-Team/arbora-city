@@ -208,8 +208,6 @@ def restaurant_room(K):
                    mat=K.get_mat("timber_light")))
     o.append(K.box("planter", 0.4, 0.4, 0.3, x=1.7, y=-0.9, z=0.12,
                    mat=K.get_mat("terracotta")))
-    o.append(K.ico("plant", 0.3, x=1.7, y=-0.9, z=0.6, mat=K.get_mat("leaf"),
-                   detail=0))
     return o
 
 
@@ -247,16 +245,8 @@ def cafe_room(K):
                    mat=K.get_mat("timber_light")))
     o.append(K.box("espresso", 0.5, 0.45, 0.55, x=-0.9, y=-1.6, z=1.18,
                    mat=K.get_mat_metal("metal_dark")))
-    o.append(K.box("espresso-glow", 0.3, 0.06, 0.2, x=-0.9, y=-1.35, z=1.3,
-                   mat=K.get_mat("window_warm")))
     o.append(K.box("pastry-case", 1.2, 0.6, 0.9, x=0.8, y=-1.55, z=1.18,
                    mat=K.get_mat_glass("glass_cool")))
-    for i, x in enumerate((0.5, 0.9, 1.3)):
-        o.append(K.ico(f"pastry-{i}", 0.08, x=x, y=-1.55, z=1.5,
-                       mat=K.get_mat("food_yellow"), detail=0))
-    o.append(K.box("menu-board", 1.2, 0.06, 0.9, x=0.0, y=-1.95, z=1.7,
-                   mat=K.get_mat("charcoal")))
-    _place(shelf_stock(K), o, dx=-1.0, dy=1.4)
     _place(dining_table(K), o, dx=0.7, dy=0.9)
     _place(dining_table(K), o, dx=1.2, dy=-0.7)
     return o

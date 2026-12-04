@@ -51,6 +51,11 @@ export interface KitStyle {
   readonly sceneColors: Record<string, SceneColor>
   readonly budgets: Budgets
   readonly lodDistancesM: Readonly<Record<string, readonly number[]>>
+  /** The budget category of each output group; a group of mixed scale maps to `{ small, large, tall? }`. */
+  readonly categoryMap: {
+    readonly groups: Readonly<Record<string, string | { readonly small: string; readonly large: string; readonly tall?: string }>>
+    readonly thresholds: { readonly skyscraperMinHeightM: number; readonly largeMinSideM: number }
+  }
   readonly lod: LodKnobs
   readonly meshlets: MeshletKnobs
 }

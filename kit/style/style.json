@@ -449,6 +449,30 @@
       200
     ]
   },
+  "categoryMap": {
+    "groups": {
+      "road": "road",
+      "prop": "prop",
+      "vehicle": "vehicle",
+      "interior": "interior",
+      "landscape": {
+        "small": "nature",
+        "large": "building-large"
+      },
+      "arch": "building-small",
+      "marine": "vehicle",
+      "fauna": "prop",
+      "building": {
+        "small": "building-small",
+        "large": "building-large",
+        "tall": "skyscraper"
+      }
+    },
+    "thresholds": {
+      "skyscraperMinHeightM": 30,
+      "largeMinSideM": 20
+    }
+  },
   "lod": {
     "startError": 0.01,
     "errorStep": 0.01,

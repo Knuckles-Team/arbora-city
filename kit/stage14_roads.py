@@ -107,10 +107,6 @@ def toll_portal(K):
     # booths
     for x in (-5.25, 0.0, 5.25):
         o.append(K.box("booth", 1.6, 2.4, 2.2, x=x, z=T, mat=K.get_mat("offwhite")))
-        o.append(K.box("booth-glass", 1.2, 0.12, 1.2, x=x, y=-1.0, z=0.6,
-                       mat=K.get_mat_glass("glass_cool")))
-        o.append(K.box("canopy", 2.0, 2.8, 0.12, x=x, y=-0.2, z=2.35,
-                       mat=K.get_mat("offwhite")))
     # overhead beam + posts
     o.append(K.box("beam", w, 0.6, 0.35, z=3.6, mat=K.get_mat_metal("steel")))
     for x in (-w / 2 + 0.4, w / 2 - 0.4):
@@ -266,7 +262,7 @@ def runway(K):
                        mat=K.get_mat("white")))
     # edge lights: small white cubes
     for x in (-w / 2 + 0.5, w / 2 - 0.5):
-        for y in range(-14, 15, 4):
+        for y in range(-14, 15, 8):
             o.append(K.box("edgelight", 0.18, 0.18, 0.18, x=x, y=y, z=T,
                            mat=K.get_mat("window_warm")))
     return o
@@ -275,23 +271,19 @@ def runway(K):
 def roundabout(K):
     o = [K.prism("ring", _ring_pts(4.5, 8.0), T, mat=K.get_mat("asphalt"))]
     # island
-    o.append(K.cyl("island", 4.5, 0.14, verts=16, mat=K.get_mat("grass")))
-    o.append(K.box("monument", 1.2, 1.2, 0.9, mat=K.get_mat("stone_pale")))
-    o.append(K.ico("monument-top", 0.8, z=0.9, mat=K.get_mat("stone_pale"), detail=1))
-    for (sx, sy) in ((-2.6, -2.2), (2.8, -2.4), (-2.9, 2.3), (2.5, 2.6)):
-        o.append(K.ico("island-shrub", 0.6, x=sx, y=sy, z=0.74,
-                       mat=K.get_mat("leaf_dark"), detail=1))
+    o.append(K.cyl("island", 4.5, 0.14, verts=12, mat=K.get_mat("grass")))
+    o.append(K.box("monument", 1.2, 1.2, 1.4, mat=K.get_mat("stone_pale")))
+    o.append(K.ico("island-shrub", 0.7, x=-2.2, y=-1.9, z=0.74, mat=K.get_mat("leaf_dark"), detail=1))
     # four approach stubs joining the ring to the tile edges
     o.append(K.box("approach-n", 6.0, 2.0, T, x=0.0, y=9.0, z=0.0, mat=K.get_mat("asphalt")))
     o.append(K.box("approach-s", 6.0, 2.0, T, x=0.0, y=-9.0, z=0.0, mat=K.get_mat("asphalt")))
     o.append(K.box("approach-e", 2.0, 6.0, T, x=9.0, y=0.0, z=0.0, mat=K.get_mat("asphalt")))
     o.append(K.box("approach-w", 2.0, 6.0, T, x=-9.0, y=0.0, z=0.0, mat=K.get_mat("asphalt")))
-    # yield dashes across each approach, just outside the ring
-    for d in (-1.8, 0.0, 1.8):
-        o.append(K.box("yd-n", 1.1, 0.15, 0.012, x=d, y=8.55, z=T, mat=K.get_mat("white")))
-        o.append(K.box("yd-s", 1.1, 0.15, 0.012, x=d, y=-8.55, z=T, mat=K.get_mat("white")))
-        o.append(K.box("yd-e", 0.15, 1.1, 0.012, x=8.55, y=d, z=T, mat=K.get_mat("white")))
-        o.append(K.box("yd-w", 0.15, 1.1, 0.012, x=-8.55, y=d, z=T, mat=K.get_mat("white")))
+    # one yield bar across each approach, just outside the ring
+    o.append(K.box("yd-n", 5.0, 0.15, 0.012, y=8.55, z=T, mat=K.get_mat("white")))
+    o.append(K.box("yd-s", 5.0, 0.15, 0.012, y=-8.55, z=T, mat=K.get_mat("white")))
+    o.append(K.box("yd-e", 0.15, 5.0, 0.012, x=8.55, z=T, mat=K.get_mat("white")))
+    o.append(K.box("yd-w", 0.15, 5.0, 0.012, x=-8.55, z=T, mat=K.get_mat("white")))
     return o
 
 
@@ -305,9 +297,7 @@ def plaza_tile(K):
         o.append(K.box("joint-v", 0.08, 10.0, 0.09, x=x, z=0.0,
                        mat=K.get_mat("paving_joint")))
     # tree planter in the corner
-    o.append(K.box("planter", 2.0, 2.0, 0.4, x=3.5, y=3.5, z=0.08,
-                   mat=K.get_mat("stone_pale")))
-    o.append(K.cyl("trunk", 0.2, 2.0, verts=6, x=3.5, y=3.5, z=0.45,
+    o.append(K.cyl("trunk", 0.2, 2.4, verts=6, x=3.5, y=3.5, z=0.08,
                    mat=K.get_mat("palm_trunk")))
     o.append(K.ico("crown", 1.4, x=3.5, y=3.5, z=2.4, mat=K.get_mat("leaf"), detail=1))
     return o

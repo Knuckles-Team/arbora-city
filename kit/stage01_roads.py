@@ -186,8 +186,6 @@ def abutment_support(K):
     o = [K.box("base", 1.1, 1.1, 0.3, mat=K.get_mat("stone_pale"))]
     o.append(K.box("column", 0.9, 0.9, 4.2, z=0.3, mat=K.get_mat("stone_pale")))
     o.append(K.box("cap", 1.2, 1.2, 0.25, z=4.5, mat=K.get_mat("stone_pale")))
-    for z in (1.4, 2.8, 4.2):
-        o.append(K.box("band", 0.94, 0.94, 0.06, z=z, mat=K.get_mat("paving_joint")))
     return o
 
 

@@ -119,12 +119,6 @@ def fountain_garden(K):
                    mat=K.get_mat_glass("sea")))
     o.append(K.ico("spout", 0.2, x=0.55, z=0.62, mat=K.get_mat("stone_pale"),
                    detail=1))
-    o.append(K.box("sheet", 0.12, 0.03, 0.34, x=0.28, z=0.42,
-                   mat=K.get_mat_glass("sea")))
-    for sx in (-1, 1):
-        o.append(K.ico("flower", 0.09, x=sx * 0.72, y=0.55, z=0.52,
-                       mat=K.get_mat("mango" if sx > 0 else "coral"),
-                       detail=1))
     return o
 
 

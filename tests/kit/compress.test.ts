@@ -13,7 +13,7 @@ import { gridGlb } from '../support/glb'
 import { builtKit, kitAvailable } from '../support/builtKit'
 
 /** The GLB JSON chunk. */
-function json(glb: Uint8Array): { extensionsRequired?: string[] } {
+function json(glb: Uint8Array): { extensionsRequired?: string[]; extensionsUsed?: string[] } {
   const dv = new DataView(glb.buffer, glb.byteOffset, glb.byteLength)
   return JSON.parse(Buffer.from(glb.subarray(20, 20 + dv.getUint32(12, true))).toString('utf8'))
 }
@@ -34,6 +34,9 @@ describe('CITY-KIT-R010 meshopt pass', () => {
     for (const f of files) {
       const bytes = readFileSync(join(dir, f))
       expect(json(bytes).extensionsRequired, f).toContain('EXT_meshopt_compression')
+      // a family bound to a catalog material carries KTX2 maps, which need a GPU to transcode: those load
+      // in the browser golden suite (`e2e/golden.browser.ts`) with a renderer, the rest load here
+      if (json(bytes).extensionsUsed?.includes('KHR_texture_basisu')) continue
       expect((await loadFamily(ab(bytes))).scene.children.length, f).toBeGreaterThan(0)
     }
   }, 300_000)

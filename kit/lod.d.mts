@@ -13,6 +13,8 @@ export interface LodReportEntry {
   triangles: number
   budget: number
   error: number
+  /** The simplifier could not take this level below the one before it within `maxError`. */
+  floor?: true
 }
 export function buildLods(
   glb: Uint8Array,

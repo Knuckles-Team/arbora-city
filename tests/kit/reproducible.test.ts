@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { blenderBinary, exportFamilies, glbFiles, runKitBuild } from '../../scripts/kit-build.mjs'
 import { canonicalize } from '../../kit/canonical.mjs'
-import { FITTING } from '../support/builtKit'
+import { FAMILIES } from '../support/builtKit'
 import { kitRequired } from '../support/kit'
 
 const blender = process.env.KIT_BLENDER
@@ -37,7 +37,7 @@ describe.skipIf(!canRun)('CITY-KIT-R008 headless build', () => {
 
   it('report_state_is_passed_and_failed_builds_are_recorded', async () => {
     const out = mkdtempSync(join(tmpdir(), 'kit-report-'))
-    const a = await runKitBuild({ out, families: FITTING, blender })
+    const a = await runKitBuild({ out, families: FAMILIES, blender })
     expect(a.state).toBe('Passed')
     expect(JSON.parse(readFileSync(join(out, 'build-report.json'), 'utf8')).state).toBe('Passed')
     const bad = mkdtempSync(join(tmpdir(), 'kit-report-'))
