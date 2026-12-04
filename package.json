@@ -56,13 +56,15 @@
     "playtest:planet": "pnpm run planet:build && vite --host 127.0.0.1 --open '/universe-preview/?seed=42&terrain=rust-v1'",
     "playtest:headless": "node scripts/playtest-headless.mjs",
     "replay": "node scripts/replay.mjs",
-    "build": "rm -rf dist && tsc -p tsconfig.build.json --emitDeclarationOnly && vite build -c vite.lib.config.ts && vite build -c vite.embed.config.ts && node scripts/build-data.mjs"
+    "build": "rm -rf dist && tsc -p tsconfig.build.json --emitDeclarationOnly && vite build -c vite.lib.config.ts && vite build -c vite.embed.config.ts && node scripts/build-data.mjs && node scripts/copy-upstream.mjs"
   },
   "peerDependencies": {
     "three": "^0.186.1"
   },
   "dependencies": {
-    "zod": "^4.6.7"
+    "jolt-physics": "1.1.2",
+    "recast-navigation": "0.44.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
