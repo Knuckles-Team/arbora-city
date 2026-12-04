@@ -72,8 +72,10 @@ describe('ragdoll', () => {
     system.knockout(7, [0, 0.3, 0], 0.4, { bone: 1, impulse: [20, 10, 36] })
     expect(system.state(7)).toBe('Active')
     const worst: Record<string, number> = {}
-    // The engine solves limits per step, so a blow can pass a limit by a few degrees for a few steps; the settled pose is held tight below.
-    const tolerance = 6
+    const last: Record<string, number> = {}
+    // CITY-AVATAR-R024: at most 0.5 degrees past a limit at any step (measured 0.33), and 0.01 degrees once settled.
+    const transient = 0.5
+    const settledTolerance = 0.01
     for (let i = 0; i < 300; i++) {
       stepPhysics(world, DT)
       stepRagdoll(system, DT)
@@ -84,14 +86,17 @@ describe('ragdoll', () => {
         const a = jointAngles(relative((bones[bone.parent] as (typeof bones)[number]).rotation, (bones[k] as (typeof bones)[number]).rotation), bone.joint)
         if (bone.joint === 'elbow' || bone.joint === 'knee') {
           const [lo, hi] = RAGDOLL_LIMITS_DEG[bone.joint]
-          worst[`${bone.name}-over`] = Math.max(worst[`${bone.name}-over`] ?? 0, a.hinge - hi, lo - a.hinge)
+          last[bone.name] = Math.max(a.hinge - hi, lo - a.hinge)
+          worst[`${bone.name}-over`] = Math.max(worst[`${bone.name}-over`] ?? 0, last[bone.name])
         } else {
           const limit = RAGDOLL_LIMITS_DEG[bone.joint as 'neck']
-          worst[`${bone.name}-over`] = Math.max(worst[`${bone.name}-over`] ?? 0, a.swing - limit, Math.abs(a.twist) - limit)
+          last[bone.name] = Math.max(a.swing - limit, Math.abs(a.twist) - limit)
+          worst[`${bone.name}-over`] = Math.max(worst[`${bone.name}-over`] ?? 0, last[bone.name])
         }
       })
     }
-    for (const [name, over] of Object.entries(worst)) expect(over, name).toBeLessThan(tolerance)
+    for (const [name, over] of Object.entries(worst)) expect(over, name).toBeLessThan(transient)
+    for (const [name, over] of Object.entries(last)) expect(over, `${name} settled`).toBeLessThan(settledTolerance)
     expect(system.state(7)).toBe('Settled')
     system.recover(7)
     expect(system.state(7)).toBe('Inactive')

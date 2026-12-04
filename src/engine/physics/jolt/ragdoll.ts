@@ -63,6 +63,8 @@ const REST: ReadonlyArray<{ center: Vec3; anchor: Vec3; shape: ShapeSpec }> = [
 /** Solver passes for ragdoll bodies and joints, above the world default of 10 and 2. */
 const SOLVER_VELOCITY_STEPS = 40
 const SOLVER_POSITION_STEPS = 10
+/** While a ragdoll is in the world each step splits into this many collision steps, so a blow cannot carry a joint far past its limit. */
+export const RAGDOLL_COLLISION_STEPS = 8
 
 /** One ragdoll in a world, by our id. */
 export interface RagdollHandle {
@@ -181,6 +183,7 @@ export const createRagdoll = (world: PhysicsWorld, id: ShapeId, feet: Vec3, yaw 
   let map = built.get(w)
   if (!map) built.set(w, (map = new Map()))
   map.set(id, { ragdoll, bodyIds, bodies: w.bodies })
+  w.collisionSteps = RAGDOLL_COLLISION_STEPS
   return { id }
 }
 
@@ -252,4 +255,5 @@ export const removeRagdoll = (world: PhysicsWorld, handle: RagdollHandle): void 
   b.ragdoll.RemoveFromPhysicsSystem()
   w.jolt.destroy(b.ragdoll)
   built.get(w)?.delete(handle.id)
+  if (!built.get(w)?.size) w.collisionSteps = 1
 }

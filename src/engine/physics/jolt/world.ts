@@ -82,6 +82,8 @@ export interface WorldInternals {
   readonly filters: WorldFilters
   /** Sensor contacts in arrival order: `[sensorId, otherId, entered]`. */
   readonly sensorEvents: Array<[ShapeId, ShapeId, boolean]>
+  /** Collision steps per `Step`: 1, or the ragdoll count while a ragdoll is in the world (CITY-AVATAR-R024). */
+  collisionSteps: number
   /** Create and add one body; the body owns the shape from here on. */
   createBody(
     id: ShapeId,
@@ -128,6 +130,7 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
   readonly bodies: InstanceType<Jolt['BodyInterface']>
   readonly records = new Map<ShapeId, BodyRecord>()
   readonly contacts = new ContactBuffer()
+  collisionSteps = 1
   readonly ignore = new IgnoreTable()
   readonly filters: WorldFilters
   readonly sensorEvents: Array<[ShapeId, ShapeId, boolean]> = []
@@ -529,7 +532,7 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
   }
 
   step(dt: number): void {
-    this.ji.Step(dt, 1)
+    this.ji.Step(dt, this.collisionSteps)
   }
 
   dispose(): void {
