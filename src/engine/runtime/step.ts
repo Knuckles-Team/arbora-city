@@ -33,7 +33,7 @@ import type {
 import type { ControlInput, SimInput } from './inputLog'
 
 /** What an actor is, for its controller and its snapshot kind. */
-export type ActorKind = 'walker' | 'wheeled' | 'boat' | 'plane' | 'heli'
+export type ActorKind = 'walker' | 'wheeled' | 'boat' | 'plane' | 'heli' | 'body'
 
 /** Our record of one simulated actor: pose and velocity, never an engine handle. */
 export interface ActorRecord {
@@ -141,6 +141,18 @@ export const walkerActor = (world: PhysicsWorld, handle: CharacterHandle): Physi
   },
 })
 
+/** A free body the engine integrates; it has no controller, only a record. */
+export const bodyActor = (world: PhysicsWorld, id: ShapeId): PhysicsActor => ({
+  id,
+  kind: 'body',
+  world,
+  step: () => {
+    const s = world.bodyState(id)
+    if (!s) throw new Error(`unknown body ${id}`)
+    return { position: s.position, rotation: s.rotation, velocity: s.velocity }
+  },
+})
+
 /** A wheeled vehicle on the engine controller. */
 export const wheeledActor = (world: PhysicsWorld, handle: WheeledHandle, scripted = false): PhysicsActor => ({
   id: handle.id,
@@ -244,3 +256,43 @@ export const step = (state: SimState, inputs: readonly StepInput[], tickMs: numb
 
 /** Tick time in seconds, for callers that need `state.tick * TICK_MS`. */
 export const tickSeconds = (state: SimState): number => (state.tick * TICK_MS) / 1000
+
+/** One actor in a save: our record only, never an engine state blob (CITY-ARCH-R020.4). */
+export interface ActorSave {
+  id: ShapeId
+  kind: ActorKind
+  /** Position in centimetres. */
+  p: [number, number, number]
+  /** Rotation as signed 16-bit fixed point of the unit quaternion. */
+  q: [number, number, number, number]
+  /** Velocity in signed 16-bit fixed point of 1/256 m/s. */
+  v: [number, number, number]
+}
+
+const i16 = (x: number): number => Math.max(-32768, Math.min(32767, Math.round(x)))
+
+// spec: CITY-ARCH-R020.4
+/** The save of the actors of `state`: poses at 1 cm, rotations and velocities at 16-bit fixed point, ascending by id. */
+export const saveActors = (state: SimState): ActorSave[] =>
+  [...state.actors]
+    .sort(byId)
+    .map((a) => ({
+      id: a.id,
+      kind: a.kind,
+      p: [Math.round(a.position[0] * 100), Math.round(a.position[1] * 100), Math.round(a.position[2] * 100)],
+      q: [i16(a.rotation[0] * 32767), i16(a.rotation[1] * 32767), i16(a.rotation[2] * 32767), i16(a.rotation[3] * 32767)],
+      v: [i16(a.velocity[0] * 256), i16(a.velocity[1] * 256), i16(a.velocity[2] * 256)],
+    }))
+
+/** The pose and velocity a save record stands for, to rebuild the engines from in ascending id order. */
+export const loadActor = (save: ActorSave): ActorRecord => {
+  const q: [number, number, number, number] = [save.q[0] / 32767, save.q[1] / 32767, save.q[2] / 32767, save.q[3] / 32767]
+  const len = Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]) || 1
+  return {
+    id: save.id,
+    kind: save.kind,
+    position: [save.p[0] / 100, save.p[1] / 100, save.p[2] / 100],
+    rotation: [q[0] / len, q[1] / len, q[2] / len, q[3] / len],
+    velocity: [save.v[0] / 256, save.v[1] / 256, save.v[2] / 256],
+  }
+}

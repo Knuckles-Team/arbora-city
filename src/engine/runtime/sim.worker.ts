@@ -29,7 +29,7 @@ export const DIGEST_EVERY = 100
 /** Snapshot buffers in flight between the worker and the renderer. */
 const SNAPSHOT_POOL = 3
 
-const KIND_CODE = { walker: 0, wheeled: 1, boat: 2, plane: 3, heli: 4 } as const
+const KIND_CODE = { walker: 0, wheeled: 1, boat: 2, plane: 3, heli: 4, body: 5 } as const
 
 export type Post = (message: SimMessage, transfer?: Transferable[]) => void
 
