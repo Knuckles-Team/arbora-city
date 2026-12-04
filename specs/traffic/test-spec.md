@@ -22,7 +22,7 @@ Governing spec: [spec.md](spec.md).
 | T-016 | `CITY-TRAFFIC-R009` | Unit | The fixture named by the test, seeded at 42. | `tests/game/city/traffic.test.ts::Traffic generation should generate traffic`: the generator returns the requested number of vehicles up to the cap. |  |
 | T-017 | `CITY-TRAFFIC-R010` | Unit | The fixture named by the test, seeded at 42. (planned) | `tests/game/city/traffic.test.ts::Rerouting should reroute traffic from congested area` (planned): vehicles on a congested edge take a path that avoids it; none reroutes twice within 30 s. |  |
 | T-018 | `CITY-TRAFFIC-R008.7` | Unit | The frozen configuration and one changed fixture value. | `tests/engine/traffic/navConfig.test.ts::frozen_numbers_and_recipe_bump` (planned, unit): the numbers equal the row; a changed value bumps the recipe version and invalidates cached tiles. |  |
-| T-019 | `CITY-TRAFFIC-R008.8` | Unit | A 70000-polygon fixture chunk; a fresh chunk whose build throws. | `tests/engine/traffic/navmesh.test.ts::failed_tile_keeps_old_tile_and_routes_refuse` (planned, unit): `NAV_TILE_FAILED` with reason `polys`; the old tile stays; a route into the untiled chunk refuses `NO_ROUTE`. |  |
+| T-019 | `CITY-TRAFFIC-R008.8` | Unit | A Recast polygon-mesh failure message, and a configuration with `maxPolysPerTile` 8; a fresh chunk whose build throws. | `tests/engine/traffic/navmesh.test.ts::failed_tile_keeps_old_tile_and_routes_refuse` (planned, unit): `NAV_TILE_FAILED` with reason `polys`; the old tile stays; a route into the untiled chunk refuses `NO_ROUTE`. |  |
 
 ## Negative and boundary cases
 
