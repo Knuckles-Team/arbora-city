@@ -156,7 +156,7 @@ export interface Building {
   footTraffic?: number
 }
 
-class Character {
+export class Character {
   id: string
   kind: 'ai' | 'npc'
   name: string
@@ -1750,6 +1750,27 @@ export function getCharacter(id: string): Character | undefined {
 
 export function getBuilding(id: string): Building | undefined {
   return world.buildings[id]
+}
+
+/**
+ * Test seam (CITY-ARCH-R017): push one moving simulated character into the
+ * world by id — the >256-entity tick scenario the hot-path bound test runs
+ * (1000 entities through every registered system). The character is a real
+ * `Character` walked by the same `tickSim` as every other; it starts with a
+ * long, far-away path so the walk stays live for the whole scenario.
+ *
+ * @param id - The id it carries (must be unique; not checked).
+ * @param role - The simulated role; the kind is always 'npc'.
+ * @param x - The x position it is placed at.
+ * @param z - The z position it is placed at.
+ */
+export function spawnTestCharacter(id: string, role: RoleId, x: number, z: number): Character {
+  const ch = new Character({ kind: 'npc', id, role }, world.characters.length)
+  ch.setPos(x, z)
+  // A long, far-away waypoint: the walk stays live for the whole scenario.
+  ch.path = [[x + 10_000, z + 10_000]]
+  world.characters.push(ch)
+  return ch
 }
 
 // Test seam: reset the world between cases.

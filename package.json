@@ -48,7 +48,7 @@
     "dev:live": "node scripts/dev-live.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run",
+    "test": "NODE_OPTIONS=--expose-gc vitest run",
     "test:e2e": "playwright test",
     "planet:build": "node scripts/build-planet-engine.mjs",
     "kit:scene-check": "node scripts/scene-assets.mjs --check",
