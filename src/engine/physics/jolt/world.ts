@@ -82,6 +82,19 @@ export interface WorldInternals {
   readonly filters: WorldFilters
   /** Sensor contacts in arrival order: `[sensorId, otherId, entered]`. */
   readonly sensorEvents: Array<[ShapeId, ShapeId, boolean]>
+  /** Create and add one body; the body owns the shape from here on. */
+  createBody(
+    id: ShapeId,
+    shape: InstanceType<Jolt['Shape']>,
+    position: Vec3,
+    rotation: readonly [number, number, number, number],
+    motion: 'dynamic' | 'kinematic' | 'static',
+    layer: number,
+    mass: number | undefined,
+    chunkId: number | undefined,
+    sensor: boolean,
+    extra?: { restitution?: number; velocity?: Vec3; mask?: number },
+  ): BodyRecord
   registerBody(record: BodyRecord, index: number): void
   idOfBody(bodyPtr: number): ShapeId | undefined
 }
@@ -94,6 +107,7 @@ export interface WorldFilters {
   readonly shape: InstanceType<Jolt['ShapeFilter']>
 }
 
+export type { BodyRecord }
 const worlds = new Map<number, PhysicsWorldImpl>()
 const internalsOf = new WeakMap<object, WorldInternals>()
 

@@ -183,3 +183,71 @@ export interface CharacterState {
   readonly groundNormal: Vec3
   readonly velocity: Vec3
 }
+
+/** The plain drivetrain and tyre record of one wheeled vehicle (CITY-DRIVING-R009.7). */
+export interface VehicleTuning {
+  readonly massKg: number
+  readonly wheels: number
+  /** `[rpm, normalised torque]` pairs sorted by rpm. */
+  readonly torqueCurve: ReadonlyArray<readonly [number, number]>
+  readonly maxTorqueNm: number
+  readonly minRpm: number
+  readonly maxRpm: number
+  readonly gearRatios: readonly number[]
+  readonly reverseRatio: number
+  readonly shiftUpRpm: number
+  readonly shiftDownRpm: number
+  readonly clutchS: number
+  /** `[slip ratio, factor]` pairs sorted by slip ratio. */
+  readonly longitudinalFriction: ReadonlyArray<readonly [number, number]>
+  /** `[slip angle in degrees, factor]` pairs sorted by angle. */
+  readonly lateralFriction: ReadonlyArray<readonly [number, number]>
+  readonly suspension: { readonly restLengthM: number; readonly travelM: number }
+}
+
+/** Body and wheel geometry of one wheeled vehicle. */
+export interface WheeledProfile {
+  readonly id: ShapeId
+  readonly tuning: VehicleTuning
+  readonly position: Vec3
+  readonly rotation: Quat
+  /** Half sizes of the body box: x across, y up, z along the length. */
+  readonly halfExtents: Vec3
+  readonly wheelRadiusM: number
+  readonly wheelWidthM: number
+  readonly wheelbaseM: number
+  readonly trackM: number
+  readonly topSpeedMps: number
+  readonly velocity?: Vec3
+}
+
+/** One substep of driver input. */
+export interface VehicleInput {
+  /** -1 reverse to 1 forward. */
+  readonly throttle: number
+  /** -1 left to 1 right. */
+  readonly steer: number
+  readonly brake: number
+  readonly handbrake: boolean
+}
+
+/** What `stepWheeled` reads back. */
+export interface VehicleState {
+  readonly position: Vec3
+  readonly rotation: Quat
+  readonly velocity: Vec3
+  /** Forward speed along the body's heading, m/s. */
+  readonly speedMps: number
+  /** The front wheels' steering angle in degrees. */
+  readonly steerAngleDeg: number
+  /** Compression of each wheel's suspension in metres below its rest length. */
+  readonly suspensionCompressionM: readonly number[]
+  readonly rpm: number
+  readonly gear: number
+}
+
+/** A wheeled vehicle in a world, by our id. */
+export interface WheeledHandle {
+  readonly id: ShapeId
+  readonly topSpeedMps: number
+}
