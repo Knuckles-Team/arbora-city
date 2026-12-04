@@ -3,7 +3,7 @@
 #
 #   scripts/build-jolt-wasm.sh [work-dir]
 #
-# The module is the pinned JoltPhysics.js source with the patch series of packages/jolt-wasm/patches applied,
+# The modules are the pinned JoltPhysics.js source with the patch series of packages/jolt-wasm/patches applied,
 # built with Emscripten and WebAssembly SIMD. The output goes to packages/jolt-wasm/dist (never committed; the
 # release job publishes the package) and packages/jolt-wasm/build.lock.json (committed) records the source, the
 # toolchain, the command, the SHA-256 of every patch and the SHA-256 of every built file.
@@ -46,12 +46,19 @@ export EMCC_CFLAGS="$EMCC_CFLAGS_VALUE"
 # shellcheck disable=SC2086
 cmake -B Build/simd $CMAKE_FLAGS
 cmake --build Build/simd --target jolt-wasm -j"${BUILD_JOBS:-4}"
+# The multithreaded variant (pthreads, SharedArrayBuffer): built beside the single-thread module, never loaded by
+# the loader, and used only by the threaded proofs. It needs a cross-origin isolated page.
+# shellcheck disable=SC2086
+cmake -B Build/mt $CMAKE_FLAGS -DENABLE_MULTI_THREADING=ON
+cmake --build Build/mt --target jolt-wasm -j"${BUILD_JOBS:-4}"
 
 OUT="$PACKAGE/dist"
 rm -rf "$OUT"
 mkdir -p "$OUT"
-cp dist/jolt-physics.wasm.js dist/jolt-physics.wasm.wasm dist/types.d.ts "$OUT/"
-printf 'import Jolt from "./types";\n\nexport default Jolt;\nexport * from "./types";\n' >"$OUT/jolt-physics.wasm.d.ts"
+cp dist/jolt-physics.wasm.js dist/jolt-physics.wasm.wasm dist/jolt-physics.multithread.wasm.js dist/jolt-physics.multithread.wasm.wasm dist/types.d.ts "$OUT/"
+for name in jolt-physics.wasm jolt-physics.multithread.wasm; do
+  printf 'import Jolt from "./types";\n\nexport default Jolt;\nexport * from "./types";\n' >"$OUT/$name.d.ts"
+done
 EMSDK_VERSION="$EMSDK_VERSION" JS_URL="$JS_URL" JS_TAG="$JS_TAG" JS_COMMIT="$JS_COMMIT" JOLT_COMMIT="$JOLT_COMMIT" \
   CMAKE_FLAGS="$CMAKE_FLAGS" EMCC_CFLAGS_VALUE="$EMCC_CFLAGS_VALUE" OUT="$OUT" PATCHES="$PATCHES" PACKAGE="$PACKAGE" node -e '
 const { createHash } = require("node:crypto")
@@ -70,8 +77,9 @@ const lock = {
   toolchain: { emsdk: e.EMSDK_VERSION },
   features: ["wasm-simd128"],
   command: `EMCC_CFLAGS="${e.EMCC_CFLAGS_VALUE}" cmake -B Build/simd ${e.CMAKE_FLAGS} && cmake --build Build/simd --target jolt-wasm`,
+  threadedCommand: `EMCC_CFLAGS="${e.EMCC_CFLAGS_VALUE}" cmake -B Build/mt ${e.CMAKE_FLAGS} -DENABLE_MULTI_THREADING=ON && cmake --build Build/mt --target jolt-wasm`,
   recipe: "scripts/build-jolt-wasm.sh",
-  files: Object.fromEntries(["jolt-physics.wasm.wasm", "jolt-physics.wasm.js"].map((f) => [f, sha(`${e.OUT}/${f}`)])),
+  files: Object.fromEntries(["jolt-physics.wasm.wasm", "jolt-physics.wasm.js", "jolt-physics.multithread.wasm.wasm", "jolt-physics.multithread.wasm.js"].map((f) => [f, sha(`${e.OUT}/${f}`)])),
 }
 const text = `${JSON.stringify(lock, null, 2)}\n`
 writeFileSync(`${e.PACKAGE}/build.lock.json`, text)

@@ -21,6 +21,10 @@
     {
       "file": "0003-trimmed-bindings.patch",
       "sha256": "646ebba9d5a9d06e1923a1c3018bffa49a76988d98137893995beb8acb2a7837"
+    },
+    {
+      "file": "0004-four-job-threads.patch",
+      "sha256": "52725c4cb20faebee983ea1d9e5e0485a33a0793fadefc0cf5aab3ce303d2306"
     }
   ],
   "toolchain": {
@@ -30,9 +34,12 @@
     "wasm-simd128"
   ],
   "command": "EMCC_CFLAGS=\"-flto\" cmake -B Build/simd -DCMAKE_BUILD_TYPE=Distribution -DENABLE_SIMD=ON -DALLOW_MEMORY_GROWTH=ON -DINITIAL_MEMORY=67108864 && cmake --build Build/simd --target jolt-wasm",
+  "threadedCommand": "EMCC_CFLAGS=\"-flto\" cmake -B Build/mt -DCMAKE_BUILD_TYPE=Distribution -DENABLE_SIMD=ON -DALLOW_MEMORY_GROWTH=ON -DINITIAL_MEMORY=67108864 -DENABLE_MULTI_THREADING=ON && cmake --build Build/mt --target jolt-wasm",
   "recipe": "scripts/build-jolt-wasm.sh",
   "files": {
-    "jolt-physics.wasm.wasm": "e356128d38dcfc1068e17d5ffe079c7d64755cd3d1578f6515cab2faa67b22c9",
-    "jolt-physics.wasm.js": "2410fefe2fc269330d777db720e9ecbeefc9e99ab48bfeb9922f56c659ae1b9a"
+    "jolt-physics.wasm.wasm": "3720980d85c563ffb5fc4b8d93e1a4b6c8365c1c9f348715f1a8c7fd8655450b",
+    "jolt-physics.wasm.js": "2410fefe2fc269330d777db720e9ecbeefc9e99ab48bfeb9922f56c659ae1b9a",
+    "jolt-physics.multithread.wasm.wasm": "36bfc416d39cb223a11ea27db44760ebd7ef81aa96529798d715805b12c0a847",
+    "jolt-physics.multithread.wasm.js": "a77f51574a83a50f4c0830ed83307c84e1116562469b65f53f9a9e8727dd652b"
   }
 }

@@ -55,6 +55,10 @@ export interface UpstreamRecord {
   load: number
   /** One 256 m tile build through `buildNavTile` (recast only). */
   tileBuildMs?: number
+  /** Which Jolt build ran the rows above: the single-thread module the loader serves (jolt only). */
+  variant?: 'single'
+  /** The threaded build measured beside it (jolt only): job threads besides the caller, start and step. It needs a cross-origin isolated page in a browser. */
+  threaded?: Array<{ workers: number; startMs: number; stepMs: number }>
   /** The same measurements on the library defaults (recast only): one crowd update and one tile. */
   libraryStepMs?: number
   libraryTileBuildMs?: number
@@ -64,8 +68,8 @@ export interface UpstreamRecord {
 const p95 = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(xs.length * 0.95))] as number
 const now = (): number => performance.now()
 
-const measureJolt = (bodies: number, vehicles: number): number => {
-  const world = createPhysicsWorld(1, PHYSICS_SETTINGS.default)
+const measureJolt = (bodies: number, vehicles: number, workerThreads = 0): number => {
+  const world = createPhysicsWorld(1, { ...PHYSICS_SETTINGS.default, workerThreads })
   world.loadChunk({ chunkId: 1, terrain: { id: 1, originX: -256, originZ: -256, samples: 513, heights: new Float32Array(513 * 513) } })
   for (let i = 0; i < bodies; i++) {
     world.addBody({ id: 1000 + i, shape: { kind: 'box', halfExtents: [0.4, 0.4, 0.4] }, pose: { position: [(i % 20) * 1.5 - 15, 1 + Math.floor(i / 20) * 1.2, Math.floor(i / 20) * 0.3], rotation: [0, 0, 0, 1] }, motion: 'dynamic', layer: 32, massKg: 20 })
@@ -147,6 +151,17 @@ const measureCrowd = (world: ReturnType<typeof createNavWorld>, agents: number):
   return p95(times)
 }
 
+/** The threaded build, started directly (the loader never serves it): its start and its step at each thread count. */
+const measureThreaded = async (): Promise<Array<{ workers: number; startMs: number; stepMs: number }>> => {
+  const start = (await import('../../node_modules/jolt-physics/dist/jolt-physics.multithread.wasm.js')).default as () => Promise<unknown>
+  const t0 = now()
+  const handle = await start()
+  const startMs = now() - t0
+  bindJolt({ id: 'jolt', handle, memoryBytes: 0 })
+  measureJolt(200, 8) // tier-up of the module, so the first row is not slower than the rest
+  return [2, 4].map((workers) => ({ workers, startMs, stepMs: measureJolt(200, 8, workers) }))
+}
+
 /** Run every measurement once and return the records for both engines and both profiles. */
 export const measureUpstream = async (): Promise<UpstreamRecord[]> => {
   const dist = mkdtempSync(join(tmpdir(), 'upstream-bench-'))
@@ -170,10 +185,11 @@ export const measureUpstream = async (): Promise<UpstreamRecord[]> => {
     const tile = measureTile()
     const crowd = { laptop: measureCrowd(tile.world, 2000), phone: measureCrowd(tile.world, 500) }
     tile.world.dispose()
+    const threaded = await measureThreaded()
     for (const profile of ['laptop', 'phone'] as const) {
       const k = profile === 'phone' ? PHONE_THROTTLE : 1
       const base = { profile, throttle: k }
-      records.push({ ...base, engine: 'jolt', wasmBytes: entry('jolt').bytes, brotliBytes: entry('jolt').brotliBytes, startMs: starts.jolt.ms * k, memoryMiB: starts.jolt.memoryMiB, stepMs: jolt[profile] * k, load: profile === 'phone' ? 100 : 200 })
+      records.push({ ...base, engine: 'jolt', wasmBytes: entry('jolt').bytes, brotliBytes: entry('jolt').brotliBytes, startMs: starts.jolt.ms * k, memoryMiB: starts.jolt.memoryMiB, stepMs: jolt[profile] * k, load: profile === 'phone' ? 100 : 200, variant: 'single', ...(profile === 'laptop' ? { threaded } : {}) })
       records.push({ ...base, engine: 'recast', wasmBytes: entry('recast').bytes, brotliBytes: entry('recast').brotliBytes, startMs: starts.recast.ms * k, memoryMiB: starts.recast.memoryMiB, stepMs: crowd[profile] * k, load: profile === 'phone' ? 500 : 2000, tileBuildMs: tile.ms * k, libraryStepMs: libraryCrowd[profile] * k, libraryTileBuildMs: library.ms * k })
     }
     return records
@@ -197,6 +213,11 @@ describe('the upstream benchmark', () => {
       for (const field of ['wasmBytes', 'brotliBytes', 'startMs', 'memoryMiB', 'stepMs', 'load', 'throttle'] as const) {
         expect(Number.isFinite(r[field]), `${r.engine}/${r.profile}.${field}`).toBe(true)
         expect(r[field], `${r.engine}/${r.profile}.${field}`).toBeGreaterThan(0)
+      }
+      if (r.engine === 'jolt') {
+        expect(r.variant, `${r.engine}/${r.profile}.variant`).toBe('single')
+        for (const t of r.threaded ?? []) for (const field of ['workers', 'startMs', 'stepMs'] as const) expect(t[field] > 0 && Number.isFinite(t[field]), `${r.profile}.threaded.${field}`).toBe(true)
+        if (r.profile === 'laptop') expect((r.threaded ?? []).map((t) => t.workers)).toEqual([2, 4])
       }
       if (r.engine === 'recast') {
         for (const field of ['tileBuildMs', 'libraryStepMs', 'libraryTileBuildMs'] as const) expect(Number.isFinite(r[field]), `${r.engine}/${r.profile}.${field}`).toBe(true)

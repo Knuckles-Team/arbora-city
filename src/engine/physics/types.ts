@@ -69,6 +69,8 @@ export interface PhysicsSettings {
   readonly maxBodies: number
   readonly maxBodyPairs: number
   readonly maxContactConstraints: number
+  /** Job threads besides the calling one; 0 steps on the calling thread. Only the multithreaded module uses more than 0. */
+  readonly workerThreads?: number
 }
 
 /** `maxBodies` is 4096 on `phone` and 16384 otherwise. */

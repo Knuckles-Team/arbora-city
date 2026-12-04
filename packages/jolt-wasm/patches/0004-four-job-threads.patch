@@ -1,0 +1,28 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ed24230..1410573 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -73,7 +73,7 @@ if (ENABLE_MULTI_THREADING)
+ 		-s SHARED_MEMORY)
+ 	set(ENVIRONMENT_FLAG
+ 		-s ENVIRONMENT=web,node,worker
+-		-s PTHREAD_POOL_SIZE=16)
++		-s PTHREAD_POOL_SIZE=4)
+ 	set(CMAKE_CXX_FLAGS "-pthread -s SHARED_MEMORY")
+ 	set(OUTPUT_BASE_NAME "${OUTPUT_FOLDER}jolt-physics.multithread")
+ 	set(REMOVE_THREAD_LOCAL "")
+diff --git a/JoltJS.h b/JoltJS.h
+index 98575fc..8e18d13 100644
+--- a/JoltJS.h
++++ b/JoltJS.h
+@@ -429,8 +429,8 @@ public:
+ 		// Init temp allocator
+ 		mTempAllocator = new TempAllocatorImpl(inSettings.mTempAllocatorSize);
+ 
+-		// Limit to 16 threads since we limit the webworker thread pool size to this as well
+-		int num_workers = min<int>(thread::hardware_concurrency() - 1, min<int>(inSettings.mMaxWorkerThreads, 16));
++		// Limit to 4 threads since we limit the webworker thread pool size to this as well
++		int num_workers = min<int>(thread::hardware_concurrency() - 1, min<int>(inSettings.mMaxWorkerThreads, 4));
+ 		mJobSystem = new JobSystemThreadPool(cMaxPhysicsJobs, cMaxPhysicsBarriers, num_workers); 
+ 
+ 		// Check required objects

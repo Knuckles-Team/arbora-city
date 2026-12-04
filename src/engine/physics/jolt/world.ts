@@ -154,9 +154,9 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
     this.settings.mMaxBodies = settings.maxBodies
     this.settings.mMaxBodyPairs = settings.maxBodyPairs
     this.settings.mMaxContactConstraints = settings.maxContactConstraints
-    // The temp allocator is 8 MiB (CITY-AVATAR-R009.1); no job threads: the step runs on the calling thread.
+    // The temp allocator is 8 MiB (CITY-AVATAR-R009.1); no job threads unless the settings ask for them.
     this.settings.mTempAllocatorSize = TEMP_ALLOCATOR_BYTES
-    this.settings.mMaxWorkerThreads = 0
+    this.settings.mMaxWorkerThreads = settings.workerThreads ?? 0
     this.settings.mObjectLayerPairFilter = tables.pairs
     this.settings.mBroadPhaseLayerInterface = tables.broad
     this.settings.mObjectVsBroadPhaseLayerFilter = tables.vsBroad
