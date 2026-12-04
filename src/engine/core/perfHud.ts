@@ -20,6 +20,7 @@ export function perfLines(sample: PerfSample): string[] {
     `JS heap: ${fixed(sample.jsHeapMiB)} MiB`,
     `Chunks: ${sample.chunks}`,
     `Tier: ${sample.tier}`,
+    `Animation: ${fixed(sample.animationMs, 2)} ms, ${sample.skinnedVisible} skinned`,
     `Physics tick: ${fixed(sample.physicsTickMs, 2)} ms`,
     `Crowd tick: ${fixed(sample.crowdTickMs, 2)} ms, ${sample.crowdAgents} agents`,
     `Wasm memory: ${fixed(sample.wasmMemoryMiB)} MiB`,

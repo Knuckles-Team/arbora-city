@@ -197,6 +197,8 @@ const EMPTY_PERF: CityRenderDiagnostics = {
   avgFps: 0,
   floorFps: 0,
   slowFrames: 0,
+  animationMs: 0,
+  skinnedVisible: 0,
 }
 
 /** SubtleCrypto, or null where the environment lacks it (non-secure origins, test doubles). */

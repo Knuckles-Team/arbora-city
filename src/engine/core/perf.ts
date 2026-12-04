@@ -129,3 +129,19 @@ export function samplePerf(input: PerfInput): PerfSample {
     engineRefusals: input.engineRefusals,
   }
 }
+
+/** The measured trigger of CITY-PERF-R015: the numbers past which the mixer is revisited, per profile. */
+export const ANIMATION_TRIGGER = {
+  phone: { animationMs: 4.0, skinnedVisible: 150 },
+  laptop: { animationMs: 1.5, skinnedVisible: 300 },
+} as const
+
+/**
+ * The refusal `ANIMATION_REVISIT` with the numbers when a profile's mixer time or visible skinned count exceeds its trigger,
+ * else null. `desktop` and `software` use the `laptop` numbers.
+ */
+export function animationTrigger(profile: string, sample: Pick<PerfSample, 'animationMs' | 'skinnedVisible'>): string | null {
+  const limit = profile === 'phone' ? ANIMATION_TRIGGER.phone : ANIMATION_TRIGGER.laptop
+  if (sample.animationMs <= limit.animationMs && sample.skinnedVisible <= limit.skinnedVisible) return null
+  return `ANIMATION_REVISIT ${JSON.stringify({ profile, animationMs: sample.animationMs, skinnedVisible: sample.skinnedVisible, limit })}`
+}

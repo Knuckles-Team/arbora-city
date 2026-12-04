@@ -22,6 +22,7 @@ import { SCENE_COLORS } from '../../scene3d/palette'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { bus, makeEvent } from '../events'
 import { RIG_PATH, type RoleId } from '../ecosystem'
+import { LAG_FRAMES, NumberRing, percentile } from '../perf'
 import { tagExempt } from '../provenance'
 import { bubbleTexture } from './labels'
 import { isMesh } from './scene'
@@ -52,6 +53,8 @@ interface CharacterEntry {
 export interface CharactersApi {
   /** One frame of character updates (clip blend, position, bubble). */
   update(dtReal: number, timeAcc: number): void
+  /** The mixer time and the rigs drawn (CITY-PERF-R015): `animationMs` is the p95 over the last 120 frames. */
+  animationStats(): { animationMs: number; skinnedVisible: number }
   /** Show a speech bubble above one character for a couple of seconds. */
   say(charId: string, text: string): void
   /** Detach from the scene and release this layer's GPU resources. */
@@ -291,7 +294,11 @@ export async function initCharacters(
   }
 
   // ---- Per-frame update -------------------------------------------------------
+  const animationRing = new NumberRing(LAG_FRAMES)
+  let skinnedVisible = 0
   function update(dtReal: number, timeAcc: number): void {
+    let mixerMs = 0
+    let rigs = 0
     for (const entry of characters.values()) {
       const ch = entry.ch
       entry.group.visible = ch.visible
@@ -305,7 +312,12 @@ export async function initCharacters(
         // The state → clip mapping and the ≤0.25 s crossfade are the
         // shared rig's policy (R012.4); the city only names the state.
         entry.blender.playState(ch.state)
-        if (!isDistant) entry.blender.update(dtReal)
+        if (!isDistant) {
+          const started = performance.now()
+          entry.blender.update(dtReal)
+          mixerMs += performance.now() - started
+          rigs++
+        }
       } else if (entry.placeholder) {
         // A placeholder is still alive (never frozen): a gentle sway on
         // the inner root, the outer group keeping the sim's facing.
@@ -317,6 +329,8 @@ export async function initCharacters(
         if (entry.bubbleTimer <= 0) entry.bubble.visible = false
       }
     }
+    animationRing.push(mixerMs)
+    skinnedVisible = rigs
   }
 
   function say(charId: string, text: string): void {
@@ -448,5 +462,6 @@ export async function initCharacters(
 
   await loadCharacters()
 
-  return { update, say, dispose, updateAvatars, disposeAvatars }
+  const animationStats = (): { animationMs: number; skinnedVisible: number } => ({ animationMs: percentile(animationRing.values(), 95), skinnedVisible })
+  return { update, animationStats, say, dispose, updateAvatars, disposeAvatars }
 }

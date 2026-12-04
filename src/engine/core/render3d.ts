@@ -335,6 +335,7 @@ export async function init3D(
         avgFps: report.avgFps,
         floorFps: report.floorFps,
         slowFrames: report.slowFrames,
+        ...characters.current.animationStats(),
       }
     },
     say: (charId: string, text: string) => {
@@ -392,13 +393,14 @@ export async function init3D(
         return {
           tier: pipeline.tier,
           drawCalls: renderer.info.render.calls,
-          triangles: renderer.info.memory.geometries,
+          triangles: renderer.info.render.triangles,
           geometries: renderer.info.memory.geometries,
           textures: renderer.info.memory.textures,
           programs: 0,
           avgFps: report.avgFps,
           floorFps: report.floorFps,
           slowFrames: report.slowFrames,
+          ...characters.current.animationStats(),
         }
       },
     },

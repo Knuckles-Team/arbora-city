@@ -14,7 +14,7 @@ import { createDemoSource } from '../../../src/source/demo/index'
 import { startJolt } from '../../support/jolt'
 import { startRecast } from '../../support/recast'
 
-const diagnostics = { tier: 'high', drawCalls: 41, triangles: 120_000, geometries: 33, textures: 12, programs: 9, avgFps: 60, floorFps: 50, slowFrames: 2 }
+const diagnostics = { tier: 'high', drawCalls: 41, triangles: 120_000, geometries: 33, textures: 12, programs: 9, avgFps: 60, floorFps: 50, slowFrames: 2, animationMs: 0.4, skinnedVisible: 12 }
 
 beforeAll(async () => {
   await startRecast()

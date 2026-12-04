@@ -44,6 +44,10 @@ export interface CityRenderDiagnostics {
   floorFps: number
   /** Frames slower than the 120 FPS target frame time (R065). */
   slowFrames: number
+  /** The p95 over the last 120 frames of the mixer updates of the skinned characters, in ms (CITY-PERF-R015). */
+  animationMs: number
+  /** The skinned characters drawn with their rig this frame (CITY-PERF-R015). */
+  skinnedVisible: number
 }
 
 /** The engine numbers the simulation worker posts with each snapshot (CITY-PERF-R014.4); timings are measured outside the simulated state. */

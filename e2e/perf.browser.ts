@@ -6,6 +6,7 @@
 // spec: CITY-PERF-R011.7
 import { expect, test } from '@playwright/test'
 import { PROFILES, type ProfileName } from '../src/engine/arch/profiles'
+import { animationTrigger } from '../src/engine/core/perf'
 import { openCity } from './support/openCity'
 
 // spec: CITY-PERF-R011.7
@@ -72,3 +73,37 @@ for (const [name, throttle] of [['laptop', 1], ['phone', 4]] as [ProfileName, nu
     expect(agents).toBeLessThanOrEqual(budget.crowdAgents)
   })
 }
+
+// spec: CITY-PERF-R015
+for (const [name, throttle] of [['laptop', 1], ['phone', 4]] as [ProfileName, number][]) {
+  test(`skinned_animation_trigger_${name}`, async ({ page, context }) => {
+    test.setTimeout(120_000)
+    if (throttle > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: throttle })
+    const handle = await openCity(page, { seed: 42, quality: 'low', extra: { profile: name } })
+    await handle.dispatch({ type: 'setClock', action: 'speed', speed: 4 })
+    let animationMs = 0
+    let skinnedVisible = 0
+    for (let second = 0; second < 20; second++) {
+      await page.waitForTimeout(1000)
+      const sample = await handle.getPerf()
+      if (second < 3) continue
+      animationMs = Math.max(animationMs, sample.animationMs)
+      skinnedVisible = Math.max(skinnedVisible, sample.skinnedVisible)
+    }
+    // Without the shared character rig the city draws placeholders and there is nothing skinned to measure; a zero is not
+    // a measurement, so the case skips and says why rather than passing.
+    test.skip(skinnedVisible === 0, 'no skinned character was drawn: the shared rig (characters/robot-expressive.glb) is not in this kit build')
+    // recorded for the report of the run, and the trigger of the row must not fire
+    test.info().annotations.push({ type: 'animation', description: JSON.stringify({ profile: name, animationMs, skinnedVisible }) })
+    console.log(`ANIMATION ${JSON.stringify({ profile: name, animationMs, skinnedVisible })}`)
+    expect(Number.isFinite(animationMs) && Number.isFinite(skinnedVisible)).toBe(true)
+    expect(animationTrigger(name, { animationMs, skinnedVisible }), `measured ${JSON.stringify({ animationMs, skinnedVisible })}`).toBeNull()
+  })
+}
+
+test('skinned_animation_trigger_fires_on_400_visible_characters', () => {
+  expect(animationTrigger('laptop', { animationMs: 0.5, skinnedVisible: 400 })).toMatch(/^ANIMATION_REVISIT .*"skinnedVisible":400/)
+  expect(animationTrigger('laptop', { animationMs: 1.6, skinnedVisible: 10 })).toMatch(/^ANIMATION_REVISIT/)
+  expect(animationTrigger('phone', { animationMs: 3.9, skinnedVisible: 150 })).toBeNull()
+  expect(animationTrigger('phone', { animationMs: 0.1, skinnedVisible: 151 })).toMatch(/^ANIMATION_REVISIT/)
+})
