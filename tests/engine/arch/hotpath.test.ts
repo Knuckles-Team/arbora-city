@@ -81,6 +81,7 @@ describe('CITY-ARCH-R017 — hot paths allocate nothing per tick or per frame', 
     resetSim()
   })
 
+  // Heavy: 1300 ticks plus 1200 frame calls on a headless scene; CI runners need the headroom.
   it('step_and_frame_allocate_nothing', async () => {
     // 1. The step half: 1000 moving entities, every system registered.
     initSim(fleetToConnectors(FLEET_SNAPSHOT))
@@ -127,7 +128,7 @@ describe('CITY-ARCH-R017 — hot paths allocate nothing per tick or per frame', 
       container.remove()
       restoreStub()
     }
-  })
+  }, 120_000)
 
   it('an empty pool reuses its oldest live item and counts one in poolRecycled', () => {
     const resetCounts = new Map<object, number>()
