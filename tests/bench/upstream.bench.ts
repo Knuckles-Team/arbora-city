@@ -5,6 +5,10 @@
  * profile. It writes `build/bench/upstream.json`, which
  * `tests/engine/perf/upstreamBudget.test.ts` gates (CITY-PERF-R014.2).
  *
+ * The recast rows run our adapters with `NAV_CONFIG`: `buildNavTile` for the 256 m tile and `createNavCrowd`
+ * for the crowd, because that is the code that ships. The `library` fields keep the earlier measurement of
+ * Recast and Detour with their own defaults (0.5 m cells, no avoidance tuning), for comparison.
+ *
  * Node cannot throttle the CPU, so the `phone` rows are the measured time
  * times the 4 times throttle of the profile, with the phone's smaller scene
  * (100 bodies, 4 vehicles, 500 agents). The browser proof of CITY-ARCH-R020.8
@@ -19,6 +23,12 @@ import { describe, expect, it } from 'vitest'
 import { copyUpstream } from '../../scripts/copy-upstream.mjs'
 import { Crowd, NavMesh } from 'recast-navigation'
 import { generateSoloNavMesh } from 'recast-navigation/generators'
+import { installTile } from '../../src/engine/core/navmesh'
+import { createNavCrowd } from '../../src/engine/nav/recast/crowd'
+import { createNavWorld } from '../../src/engine/nav/recast/navWorld'
+import { buildNavTile } from '../../src/engine/nav/recast/tiles'
+import { NAV_CONFIG } from '../../src/engine/nav/types'
+import { chunk } from '../support/navFixtures'
 import { createCharacter } from '../../src/engine/physics/jolt/character'
 import { createWheeled } from '../../src/engine/physics/jolt/wheeled'
 import { createPhysicsWorld, stepPhysics } from '../../src/engine/physics/jolt/world'
@@ -43,8 +53,11 @@ export interface UpstreamRecord {
   stepMs: number
   /** Bodies for jolt, agents for recast. */
   load: number
-  /** One 256 m tile build (recast only). */
+  /** One 256 m tile build through `buildNavTile` (recast only). */
   tileBuildMs?: number
+  /** The same measurements on the library defaults (recast only): one crowd update and one tile. */
+  libraryStepMs?: number
+  libraryTileBuildMs?: number
   throttle: number
 }
 
@@ -79,7 +92,7 @@ const flatGround = (size: number): { positions: Float32Array; indices: Uint32Arr
 })
 const SOLO = { cs: 0.5, ch: 0.25, walkableRadius: 0.4, walkableHeight: 2, walkableClimb: 0.4 } as const
 
-const measureTile = (): { ms: number; navMesh: NavMesh } => {
+const measureLibraryTile = (): { ms: number; navMesh: NavMesh } => {
   const { positions, indices } = flatGround(256)
   const t0 = now()
   const result = generateSoloNavMesh(positions, indices, SOLO)
@@ -88,7 +101,7 @@ const measureTile = (): { ms: number; navMesh: NavMesh } => {
   return { ms, navMesh: result.navMesh }
 }
 
-const measureCrowd = (navMesh: NavMesh, agents: number): number => {
+const measureLibraryCrowd = (navMesh: NavMesh, agents: number): number => {
   const crowd = new Crowd(navMesh, { maxAgents: agents, maxAgentRadius: 0.5 })
   for (let i = 0; i < agents; i++) {
     const agent = crowd.addAgent({ x: 20 + (i % 50) * 4, y: 0, z: 20 + Math.floor(i / 50) * 4 }, { radius: 0.4, height: 1.8, maxAcceleration: 8, maxSpeed: 1.5, collisionQueryRange: 2, pathOptimizationRange: 10, separationWeight: 1 })
@@ -102,6 +115,35 @@ const measureCrowd = (navMesh: NavMesh, agents: number): number => {
     times.push(now() - t0)
   }
   crowd.destroy()
+  return p95(times)
+}
+
+/** One 256 m tile through our tile builder, and the nav world that holds it. */
+const measureTile = (): { ms: number; world: ReturnType<typeof createNavWorld> } => {
+  const input = chunk(0, 0)
+  const t0 = now()
+  const tile = buildNavTile(input, NAV_CONFIG, null)
+  const ms = now() - t0
+  const world = createNavWorld()
+  installTile(world, tile)
+  return { ms, world }
+}
+
+/** p95 of one update of our crowd over the tile. */
+const measureCrowd = (world: ReturnType<typeof createNavWorld>, agents: number): number => {
+  const crowd = createNavCrowd(world, agents)
+  for (let i = 0; i < agents; i++) {
+    crowd.add(i, [20 + (i % 50) * 4, 0, 20 + Math.floor(i / 50) * 4])
+    crowd.setTarget(i, [230 - (i % 50) * 4, 0, 230 - Math.floor(i / 50) * 4])
+  }
+  for (let i = 0; i < 20; i++) crowd.update(1 / 20)
+  const times: number[] = []
+  for (let tick = 0; tick < 60; tick++) {
+    const t0 = now()
+    crowd.update(1 / 20)
+    times.push(now() - t0)
+  }
+  crowd.dispose()
   return p95(times)
 }
 
@@ -123,13 +165,16 @@ export const measureUpstream = async (): Promise<UpstreamRecord[]> => {
     }
     const entry = (id: UpstreamId): UpstreamLockEntry => lock.find((e) => e.id === id) as UpstreamLockEntry
     const jolt = { laptop: measureJolt(200, 8), phone: measureJolt(100, 4) }
+    const library = measureLibraryTile()
+    const libraryCrowd = { laptop: measureLibraryCrowd(library.navMesh, 2000), phone: measureLibraryCrowd(library.navMesh, 500) }
     const tile = measureTile()
-    const crowd = { laptop: measureCrowd(tile.navMesh, 2000), phone: measureCrowd(tile.navMesh, 500) }
+    const crowd = { laptop: measureCrowd(tile.world, 2000), phone: measureCrowd(tile.world, 500) }
+    tile.world.dispose()
     for (const profile of ['laptop', 'phone'] as const) {
       const k = profile === 'phone' ? PHONE_THROTTLE : 1
       const base = { profile, throttle: k }
       records.push({ ...base, engine: 'jolt', wasmBytes: entry('jolt').bytes, brotliBytes: entry('jolt').brotliBytes, startMs: starts.jolt.ms * k, memoryMiB: starts.jolt.memoryMiB, stepMs: jolt[profile] * k, load: profile === 'phone' ? 100 : 200 })
-      records.push({ ...base, engine: 'recast', wasmBytes: entry('recast').bytes, brotliBytes: entry('recast').brotliBytes, startMs: starts.recast.ms * k, memoryMiB: starts.recast.memoryMiB, stepMs: crowd[profile] * k, load: profile === 'phone' ? 500 : 2000, tileBuildMs: tile.ms * k })
+      records.push({ ...base, engine: 'recast', wasmBytes: entry('recast').bytes, brotliBytes: entry('recast').brotliBytes, startMs: starts.recast.ms * k, memoryMiB: starts.recast.memoryMiB, stepMs: crowd[profile] * k, load: profile === 'phone' ? 500 : 2000, tileBuildMs: tile.ms * k, libraryStepMs: libraryCrowd[profile] * k, libraryTileBuildMs: library.ms * k })
     }
     return records
   } finally {
@@ -153,7 +198,9 @@ describe('the upstream benchmark', () => {
         expect(Number.isFinite(r[field]), `${r.engine}/${r.profile}.${field}`).toBe(true)
         expect(r[field], `${r.engine}/${r.profile}.${field}`).toBeGreaterThan(0)
       }
-      if (r.engine === 'recast') expect(Number.isFinite(r.tileBuildMs)).toBe(true)
+      if (r.engine === 'recast') {
+        for (const field of ['tileBuildMs', 'libraryStepMs', 'libraryTileBuildMs'] as const) expect(Number.isFinite(r[field]), `${r.engine}/${r.profile}.${field}`).toBe(true)
+      }
     }
   }, 180_000)
 })
