@@ -1,28 +1,26 @@
-mod noise;
+pub mod graph;
+
+use graph::embedded::{DETAIL, ELEVATION, RECIPE_VERSION};
+use graph::eval::sample;
 
 /// The ABI is shared by the native crate and the browser build.
+///
+/// Returns the recipe version of `graphs/graphs.json`.
+// spec: CITY-PLANET-R015.4
 #[unsafe(no_mangle)]
 pub extern "C" fn terrain_version() -> u32 {
-    1
+    RECIPE_VERSION
 }
 
 /// Return signed metres above the ocean datum for a unit body direction.
+///
+/// Sums the `elevation` and `detail` graphs of the recipe.
+// spec: CITY-PLANET-R015.3, CITY-PLANET-R015.4
 #[unsafe(no_mangle)]
 pub extern "C" fn elevation_m(seed: u32, x: f32, y: f32, z: f32) -> f32 {
     let seed = seed as i32;
-    let point = [x, y, z];
-    let layer = |offset: i32, frequency: f32| {
-        noise::value(
-            seed.wrapping_add(offset),
-            point.map(|axis| axis * frequency),
-        )
-    };
-
-    let land = layer(0, 2.1) + layer(14, 5.6) * 0.32 + layer(29, 15.0) * 0.11 - 0.10;
-    let ridge = (1.0 - layer(57, 23.0).abs()).powi(4);
-    let mountains = land.max(0.0) * ridge * 1_950.0;
-    let hills = layer(91, 85.0) * 60.0 + layer(103, 550.0) * 7.0;
-    land * 2_500.0 + mountains + hills
+    let direction = [x, y, z];
+    sample(&ELEVATION, seed, direction) + sample(&DETAIL, seed, direction)
 }
 
 #[cfg(test)]
@@ -67,5 +65,17 @@ mod tests {
                 elevation_m(42, neighbor[0], neighbor[1], neighbor[2]).to_bits()
             );
         }
+    }
+
+    // spec: CITY-PLANET-R015.4
+    #[test]
+    fn heights_are_the_sum_of_the_elevation_and_detail_graphs() {
+        let direction = [0.6, -0.48, 0.64];
+        let expected = sample(&ELEVATION, 7, direction) + sample(&DETAIL, 7, direction);
+        assert_eq!(
+            elevation_m(7, direction[0], direction[1], direction[2]).to_bits(),
+            expected.to_bits()
+        );
+        assert_eq!(terrain_version(), RECIPE_VERSION);
     }
 }

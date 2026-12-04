@@ -19,3 +19,11 @@ out of the tree and the history cost is paid once.
 Consequences: `tests/package/extraction.test.ts` checks the tree and the range
 `9695d54..HEAD`; the CI job `kit-artifacts-untracked` checks the tree on every
 push.
+
+## Upstream projects need a registry, not only vendored copies
+
+Question: `CITY-PACKAGE-R005` covers reference code copied into `third_party/`. Physics, navigation and asset tools now enter as npm packages, pinned tools and authoring applications. Where are their licences and tiers checked?
+
+Resolution: `CITY-PACKAGE-R013` adds `.config/upstream.json` and one test. The tiers come from constitution R-XIII. Licences were read from each upstream licence file: Jolt Physics and JoltPhysics.js MIT, recastnavigation Zlib, recast-navigation-js MIT, meshoptimizer MIT, Material Maker MIT, FastNoise2 MIT, Effekseer and its web runtime MIT, ozz-animation MIT, Terrain3D MIT, godot_voxel MIT and The Forge Apache-2.0. The KTX-Software encoder is Apache-2.0. Material Maker's licence puts no restriction on exported maps.
+
+Consequences: a shipped binary carries the notices of every project compiled into it, so the Recast entry needs both the Zlib and the MIT text. Authoring tools ship nothing, so they need a registry entry but no notice.

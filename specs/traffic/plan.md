@@ -48,6 +48,8 @@ src/engine/core/transit.ts        (new)
 src/engine/core/navmesh.ts        (new)
 src/engine/core/hierRoute.ts      (new)
 src/engine/core/crowd.ts          (new)
+src/engine/nav/types.ts           (new: NAV_CONFIG and our nav types)
+src/engine/nav/recast/            (new: tiles, navWorld, query and crowd adapters; the only importer of recast-navigation)
 src/engine/core/citizenSchedule.ts (new)
 e2e/crowd.browser.ts              (new)
 tests/engine/traffic/             (new)
@@ -86,4 +88,3 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 ## Cross-repo seams
 
 none
-

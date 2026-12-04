@@ -9,41 +9,39 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { applyEvent } from '../../../src/engine/core/effects'
 import { exportBugReport, parseBugReport, type BugReport } from '../../../src/engine/runtime/bugReport'
-import { stateDigest } from '../../../src/engine/runtime/digest'
-import { InputLog } from '../../../src/engine/runtime/inputLog'
-import { bootWorld, createSimTicker, type DigestRecord } from '../../../src/engine/runtime/replay'
 import { PACKAGE_VERSION } from '../../../src/engine/runtime/version'
-import { createDemoSource } from '../../../src/source/demo/index'
+import { DEMO_FLEET_CLASSES } from '../../../src/source/demo/fleetClasses'
 import { parseScenario } from '../../../src/source/scenario'
 import { ensureBuilt } from '../../support/build'
+import { startHeadlessCity } from '../../support/headlessCity'
 import { REPO_ROOT } from '../../support/kit'
 
 const outage = parseScenario(JSON.parse(readFileSync(join(REPO_ROOT, 'scenarios', 'outage.json'), 'utf8')))
 
-/** A headless demo run of `outage` at seed 7 from 22:00, exported at `until`. */
-function run(until: number): BugReport {
-  const source = createDemoSource(7, { scenario: outage })
-  bootWorld(7, null, { timeOfDayS: 22 * 3600 })
-  const log = new InputLog()
-  const digests: DigestRecord[] = []
-  const ticker = createSimTicker((tick) => {
-    const events = source.player!.advance(tick)
-    if (events.length > 0) {
-      log.append({ tick, kind: 'events', payload: { substep: ticker.substeps, events } })
-      for (const e of events) applyEvent(e)
-    }
-    if (tick % 100 === 0) digests.push({ tick, digest: stateDigest() })
-  })
+/** A headless demo run of `outage` at seed 7 from 22:00, through the worker's host, exported at `until`. */
+async function run(until: number): Promise<BugReport> {
+  const city = await startHeadlessCity({ seed: 7, startTimeS: 22 * 3600, speed: 4, scenario: outage, classes: DEMO_FLEET_CLASSES, record: true })
   // A dispatched task half-way through enters the log as an input.
-  while (ticker.tick < until) {
-    if (ticker.tick === 300) log.append({ tick: 301, kind: 'input', payload: { substep: ticker.substeps, action: { type: 'dispatch' } } })
-    ticker.substep(4)
-  }
+  let dispatched = false
+  await city.runTo(until, async (tick) => {
+    if (tick >= 300 && !dispatched) {
+      dispatched = true
+      await city.send({ type: 'input', input: { type: 'dispatch' } })
+    }
+  })
   return exportBugReport(
-    { seed: 7, mode: 'demo', backend: 'webgl', tier: 'low', start: { timeOfDayS: 22 * 3600, speed: 4, layout: null }, inputLog: log.entries(), digests, perf: {} },
-    ticker.tick,
+    {
+      seed: 7,
+      mode: 'demo',
+      backend: 'webgl',
+      tier: 'low',
+      start: { timeOfDayS: 22 * 3600, speed: 4, layout: null },
+      inputLog: city.host.log.entries(),
+      digests: city.digests.filter((d) => d.tick <= until),
+      perf: {},
+    },
+    city.host.cityTick,
   ).bundle
 }
 
@@ -57,12 +55,12 @@ function replayCli(dir: string, name: string, bundle: unknown): { status: number
 
 describe('the bug report', () => {
   // spec: CITY-RUNTIME-R002.4
-  it('bundle_replays_and_divergence_exits_five', () => {
+  it('bundle_replays_and_divergence_exits_five', async () => {
     ensureBuilt()
     const pkg = JSON.parse(execFileSync('node', ['-p', 'JSON.stringify(require("./package.json"))'], { cwd: REPO_ROOT, encoding: 'utf8' })) as { version: string }
     expect(PACKAGE_VERSION).toBe(pkg.version)
 
-    const bundle = run(600)
+    const bundle = await run(600)
     expect(bundle).toMatchObject({ version: 1, packageVersion: pkg.version, seed: 7, mode: 'demo', startSave: null, frame: null })
     expect(bundle.digests).toHaveLength(6)
     expect(parseBugReport(JSON.parse(JSON.stringify(bundle)))).toEqual(bundle)
@@ -90,7 +88,7 @@ describe('the bug report', () => {
     }
 
     // A live bundle holds no secret-named key.
-    const secret = run(100)
+    const secret = await run(100)
     const live = exportBugReport(
       {
         ...secret,

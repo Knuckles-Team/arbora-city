@@ -64,6 +64,7 @@ describe('parseEmbedQuery', () => {
       record: '1',
       replay: 'bundles/a.json',
     })
+    expect(parseEmbedQuery('?profile=phone&hud=perf').passthrough).toEqual({ profile: 'phone', hud: 'perf' })
 
     // Each bad value refuses and names its parameter.
     const bad: [string, string][] = [

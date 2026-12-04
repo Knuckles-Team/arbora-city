@@ -30,9 +30,14 @@ describe('the one build', () => {
     const page = readFileSync(join(dist, 'embed', 'index.html'), 'utf8')
     expect(page).toContain('src="./arbora-city.js"')
     expect(page).toContain('href="./arbora-city.css"')
-    const embedJs = walk(join(dist, 'embed')).filter((f) => f.endsWith('.js'))
-    expect(embedJs).toEqual(['arbora-city.js'])
-    expect(walk(join(dist, 'embed')).sort()).toEqual(['arbora-city.css', 'arbora-city.js', 'index.html'])
+    // The simulation worker is the one separate asset (CITY-PACKAGE-R001.2), with the pool worker of the threaded
+    // Jolt module beside it, which the module starts by URL (CITY-ARCH-R020.9).
+    const files = walk(join(dist, 'embed')).sort()
+    const assets = /^assets\/(sim\.worker|jolt-physics\.multithread\.wasm)-[\w-]+\.js$/
+    expect(files.filter((f) => !assets.test(f))).toEqual(['arbora-city.css', 'arbora-city.js', 'index.html'])
+    expect(files.filter((f) => /^assets\/sim\.worker-[\w-]+\.js$/.test(f))).toHaveLength(1)
+    expect(files.filter((f) => /^assets\/jolt-physics\.multithread\.wasm-[\w-]+\.js$/.test(f))).toHaveLength(1)
+    expect(files).toHaveLength(5)
   })
 
   it('writes the bin with a node shebang and the data files the exports map names', () => {

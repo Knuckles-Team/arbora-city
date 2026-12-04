@@ -2,7 +2,7 @@
 
 This repository inherits the [organization constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md) version 1.14.0. Every article of that constitution applies here. This file adds only the rules and limits of this repository.
 
-**Inherits**: organization constitution v1.14.0 | **Version**: 1.3.0 | **Ratified**: 2026-11-28 | **Last amended**: 2026-12-03
+**Inherits**: organization constitution v1.14.0 | **Version**: 1.4.0 | **Ratified**: 2026-11-28 | **Last amended**: 2026-12-03
 
 ## Organization standards
 
@@ -108,6 +108,23 @@ Article XXXIV asks for stateless servers. A game world cannot be stateless: one 
 
 **Plan check:** Does the change keep one authority per world, and does hosted state reach object storage?
 
+### R-XIII. Upstream engines and tools sit behind our seams
+
+Every upstream project has one tier, recorded in `.config/upstream.json`:
+
+- **Runtime**: a WebAssembly build shipped in the package. It is pinned to an exact version and loaded through `loadUpstream` of `CITY-ARCH-R020`. Today: Jolt Physics and Recast/Detour.
+- **Pipeline**: a library that runs in the kit build only. It ships no code in the bundle. Today: meshoptimizer.
+- **Authoring tool**: an application that a person uses to make a committed source file, or that the kit build runs headless (Blender). The kit build turns that source into a kit artifact and verifies it. Today: Blender, Material Maker and FastNoise2 NoiseTool.
+- **Trial**: a runtime candidate behind a flag, with a measured adopt or reject criterion in its row.
+- **Deferred**: a candidate with a written revisit trigger. It is never installed.
+- **Reference**: a design source only. It is never a dependency, a vendored import or a build input. Its lessons go into a `research.md`.
+
+Every upstream project has one kind. A `runtime` project ships in the bundle and must carry the MIT, Zlib, Apache-2.0, BSD-2-Clause or BSD-3-Clause licence. A `tool` project runs at build time only and never reaches `dist/`; it may carry any OSI-approved licence, and a test proves no tool bytes reach the built package. A runtime project must have a `THIRD_PARTY_NOTICES.md` section with its full licence text. Upstream code is wrapped behind one adapter module per project. Only that module imports the upstream package. No upstream type, handle or enum appears in an exported signature, in `SimState`, in a save or under `src/game/`. Simulation code reaches an upstream engine only through our own types, so replay and saves never depend on upstream memory layout. A runtime engine runs single-threaded inside the deterministic step and must give the same digest in Node and in every supported browser.
+
+**Enforced by:** `tests/package/upstream.test.ts::tiers_licences_pins_and_notices` (`CITY-PACKAGE-R013`), the `upstream-seams` ESLint block and its declaration scan (`CITY-ARCH-R020.3`), and the cross-engine digest test (`CITY-ARCH-R020.4`).
+
+**Plan check:** Which tier is the project in? Does any upstream type cross its adapter module?
+
 ## Repository limits
 
 | Limit | Value | Source |
@@ -119,6 +136,7 @@ Article XXXIV asks for stateless servers. A game world cannot be stateless: one 
 | Device budgets: frame interval, draw calls, visible triangles, heap and GPU memory per profile | the `phone`, `laptop` and `desktop` table of `CITY-ARCH-R016` | `src/engine/arch/profiles.ts` |
 | Kit triangles per category and level of detail | the table of `CITY-KIT-R004` | `kit/style/style.json` |
 | Kit files | GLB only, meshopt-compressed, three levels of detail, validated before release (`CITY-KIT-R005`, `CITY-KIT-R016`) | `kit/build.py` |
+| Upstream WebAssembly: lazy download, start time, step time and linear memory per profile | the table of `CITY-PERF-R014.1` | `src/engine/arch/profiles.ts` |
 | Session server | 4 GiB machine, 3072 MiB resident, 20 Hz tick | `src/server/budget.ts` (`CITY-ONLINE-R001.1`) |
 
 Amend this file in a reviewed change. State the impact in the pull request. When the organization constitution changes its version, update the **Inherits** line in the same change.

@@ -17,7 +17,7 @@ import { TIERS, selectTier, type TierName } from './tiers'
 
 /**
  * The renderer surface the pipeline touches (duck-typed). The real
- * `THREE.WebGLRenderer` satisfies it; tests supply a stub that records the
+ * `WebGPURenderer` satisfies it; tests supply a stub that records the
  * state the pipeline sets.
  */
 export interface PipelineRenderer {
@@ -32,7 +32,7 @@ export interface PipelineRenderer {
 
 /** The post-processing composer surface: the optional passes a tier toggles. */
 export interface PipelineComposer {
-  /** Screen-space ambient occlusion (high tier only). */
+  /** Always null: ambient occlusion is baked into the kit (CITY-KIT-R006). */
   aoPass: { enabled: boolean } | null
   /** Bloom, limited to emissive surfaces (high and medium tiers). */
   bloomPass: { enabled: boolean } | null
@@ -164,7 +164,7 @@ export class FrameTimeTracker {
 
 export interface ScenePipelineOptions {
   /** Injectable renderer factory (tests supply a stub recording the state). */
-  createRenderer?: (container: HTMLElement) => PipelineRenderer
+  createRenderer: (container: HTMLElement) => PipelineRenderer
   /** Injectable composer factory (tests supply a stub recording the passes). */
   createComposer?: (
     renderer: PipelineRenderer,
@@ -208,16 +208,7 @@ export interface ScenePipeline {
   dispose(): void
 }
 
-/** Build the real WebGL renderer for the browser path. */
-function realRenderer(container: HTMLElement): PipelineRenderer {
-  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25))
-  renderer.domElement.style.display = 'block'
-  container.appendChild(renderer.domElement)
-  return renderer
-}
-
-// The post pipeline (render, SSAO, bloom, FXAA, output passes) is assembled
+// The post pipeline (render, bloom, FXAA, output passes) is assembled
 // by the consumer's scene module, which owns the GL objects; the pipeline
 // owns the declared tier application on whatever composer it is handed.
 // This keeps the library importable in unit tests without a GL context.
@@ -229,9 +220,9 @@ function realRenderer(container: HTMLElement): PipelineRenderer {
  * render3d facade) layers its world content into `scene` and drives
  * `updateEnvironment` / `endFrame` / `renderFrame` per frame.
  */
-export function createScenePipeline(container: HTMLElement, opts: ScenePipelineOptions = {}): ScenePipeline {
+export function createScenePipeline(container: HTMLElement, opts: ScenePipelineOptions): ScenePipeline {
   const {
-    createRenderer = realRenderer,
+    createRenderer,
     createComposer,
     environment = null,
     fog = null,

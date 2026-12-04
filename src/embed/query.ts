@@ -27,7 +27,7 @@ export interface EmbedQuery {
 
 // spec: CITY-PACKAGE-R004.2
 const OWNED = ['seed', 'scenario', 'speed', 'time', 'quality', 'source'] as const
-const PASSTHROUGH = ['hud', 'renderer', 'record', 'replay', 'sandbox'] as const
+const PASSTHROUGH = ['hud', 'renderer', 'record', 'replay', 'sandbox', 'profile'] as const
 /** The parameters the platform owns when the source is the host. */
 const DEMO_ONLY = ['scenario', 'seed', 'speed', 'time'] as const
 

@@ -17,7 +17,8 @@ if (!path) {
   process.exit(2)
 }
 
-const { parseBugReport, replayBundle } = await import(pathToFileURL(resolve(root, 'dist/engine/runtime/bugReport.js')).href)
+const { parseBugReport } = await import(pathToFileURL(resolve(root, 'dist/engine/runtime/bugReport.js')).href)
+const { replayBundle } = await import(pathToFileURL(resolve(root, 'dist/engine/runtime/replay.js')).href)
 
 let bundle
 try {

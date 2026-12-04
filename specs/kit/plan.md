@@ -9,7 +9,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 ## Technical Context
 
 - **Language/Version**: TypeScript 6.0 (strict) on Node 22; Python 3.11 inside the pinned Blender for `kit/`
-- **Primary Dependencies**: `three` 0.186 (peer), `zod` 4.6; dev: `vite` 8, `vitest` 5, `@playwright/test` 1.64, `@gltf-transform/*`, `meshoptimizer`, `gltf-validator`, `pixelmatch`
+- **Primary Dependencies**: `three` 0.186 (peer), `zod` 4.6; dev: `vite` 8, `vitest` 5, `@playwright/test` 1.64, `@gltf-transform/*`, `meshoptimizer` (compression, simplifier, clusterizer), `gltf-validator`, `pixelmatch`; pinned tools: Blender 4.5.3, Material Maker 1.8, KTX-Software `toktx`
 - **Storage**: N/A: the engine keeps no durable state; Arbora and the engine of record hold every fact
 - **Testing**: Vitest unit and integration suites under `tests/`; Playwright browser suites under `e2e/`
 - **Target Platform**: Evergreen browsers with WebGL 2 and module workers; embedded web views of desktop hosts
@@ -43,6 +43,10 @@ kit/stage*.py               (moved, gain build functions)
 kit/families.json           (new)
 kit/blender.lock.json       (new)
 kit/compress.mjs            (new)
+kit/lod.mjs, meshlets.mjs, materials.mjs
+kit/materials/*.ptex, materials.json (new, committed graphs)
+kit/material-maker.lock.json, ktx.lock.json
+scripts/kit-materials.mjs   (new)
 kit/golden/cameras.json, approved.json (new)
 scripts/kit-build.mjs       (new)
 src/engine/kit/style.ts, sockets.ts, load.ts (new)
@@ -82,4 +86,3 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 ## Cross-repo seams
 
 - `CONN-BLENDER-CONNECTOR-CONTENT-R008` provides the review functionality that `R013` and `R015` consume. Contract: [contracts/blender-review.md](contracts/blender-review.md).
-

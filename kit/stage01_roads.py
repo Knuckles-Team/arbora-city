@@ -186,8 +186,6 @@ def abutment_support(K):
     o = [K.box("base", 1.1, 1.1, 0.3, mat=K.get_mat("stone_pale"))]
     o.append(K.box("column", 0.9, 0.9, 4.2, z=0.3, mat=K.get_mat("stone_pale")))
     o.append(K.box("cap", 1.2, 1.2, 0.25, z=4.5, mat=K.get_mat("stone_pale")))
-    for z in (1.4, 2.8, 4.2):
-        o.append(K.box("band", 0.94, 0.94, 0.06, z=z, mat=K.get_mat("paving_joint")))
     return o
 
 
@@ -233,7 +231,7 @@ SPECS = [
     ("road.bend-90", bend, "road"),
     ("road.t-junction", t_junction, "road"),
     ("road.cross-junction", cross_junction, "road"),
-    ("road.end-cap", end_cap, "road"),
+    ("road.end-cap", end_cap, "road", None, {"material": "masonry-brick-floor"}),
     ("road.width-transition", width_transition, "road"),
     ("road.crosswalk", crosswalk, "road"),
     ("road.curb-return", curb_return, "road"),
@@ -252,12 +250,8 @@ SPECS = [
 ]
 
 
-def build(lib):
-    reports = []
-    for i, (fid, fn, cat) in enumerate(SPECS):
-        rep, obj = lib.family(fid, fn, cat, lib)
-        reports.append(rep)
-        lib.shelf_add(obj, i)
-    lib.clear_stage()
-    lib._REPORTS.extend(reports)
-    return reports
+def build(family_ids, style):
+    """Build the named families (`"all"` for every one) and return their reports."""
+    import kitlib
+
+    return kitlib.build_specs(SPECS, family_ids, style)

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config'
 
-const common = { globals: true, maxWorkers: 1, exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'] }
+// The glue of the pinned Jolt build is a prebuilt 1 MB bundle: load it as Node would load a package, not through the transform.
+const common = { globals: true, maxWorkers: 1, exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'], benchmark: { include: [] as string[] } }
 
 export default defineConfig({
   test: {
@@ -29,6 +30,13 @@ export default defineConfig({
           environmentOptions: { jsdom: { url: 'http://localhost' } },
           testTimeout: 180_000,
         },
+      },
+      {
+        test: { ...common, name: 'bench', environment: 'node', include: ['tests/bench/**/*.bench.ts'], testTimeout: 180_000, benchmark: { include: ['tests/bench/**/*.bench.ts'] } },
+      },
+      {
+        // Timing budgets (CITY-PERF-R014.2): only `pnpm run perf` and the perf CI job set CITY_PERF, never the unit suite.
+        test: { ...common, name: 'perf', environment: 'node', include: process.env.CITY_PERF ? ['tests/perf/**/*.test.ts'] : [] },
       },
       {
         test: { ...common, name: 'source', environment: 'node', include: ['tests/source/**/*.test.ts'] },

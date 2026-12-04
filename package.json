@@ -51,28 +51,43 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "planet:build": "node scripts/build-planet-engine.mjs",
+    "planet:graphs:verify": "cargo run --release --locked --quiet --manifest-path planet-engine/tools/fn2-reference/Cargo.toml -- verify planet-engine/graphs/graphs.json",
+    "kit:build": "node scripts/kit-build.mjs",
+    "kit:validate": "python3 -I kit/validate.py build/kit",
     "kit:scene-check": "node scripts/scene-assets.mjs --check",
     "release:kit": "pnpm run kit:build && pnpm run kit:validate && node scripts/pack-kit.mjs",
     "playtest:planet": "pnpm run planet:build && vite --host 127.0.0.1 --open '/universe-preview/?seed=42&terrain=rust-v1'",
     "playtest:headless": "node scripts/playtest-headless.mjs",
     "replay": "node scripts/replay.mjs",
-    "build": "rm -rf dist && tsc -p tsconfig.build.json --emitDeclarationOnly && vite build -c vite.lib.config.ts && vite build -c vite.embed.config.ts && node scripts/build-data.mjs"
+    "bench": "vitest bench tests/bench",
+    "perf": "vitest run --project bench && CITY_PERF=1 vitest run --project perf",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json --emitDeclarationOnly && vite build -c vite.lib.config.ts && vite build -c vite.embed.config.ts && node scripts/build-data.mjs && node scripts/copy-upstream.mjs"
   },
   "peerDependencies": {
     "three": "^0.186.1"
   },
   "dependencies": {
-    "zod": "^4.6.7"
+    "jolt-physics": "npm:@knuckles-team/arbora-city-jolt@1.0.0",
+    "recast-navigation": "0.44.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@types/three": "^0.186.0",
     "eslint": "^9.39.5",
     "globals": "^17.15.0",
+    "gltf-validator": "2.0.0-dev.3.10",
     "jiti": "^2.7.0",
     "jsdom": "^30.1.3",
+    "meshoptimizer": "1.3.0",
+    "mikktspace": "^1.1.1",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
     "three": "^0.186.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",

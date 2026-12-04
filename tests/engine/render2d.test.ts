@@ -9,7 +9,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { FLEET_SNAPSHOT, fleetToConnectors } from '../../src/engine/core/ecosystem'
 import { init2D, supportsWebGL } from '../../src/engine/core/render2d'
-import { initSim, resetSim, tickSim, world } from '../../src/engine/core/sim'
+import { initSim, resetSim, world } from '../../src/engine/core/sim'
+import { stepCity } from '../../src/engine/runtime/cityRun'
 
 function installRecording2D(): { texts: string[]; rects: number; images: number[][]; restore: () => void } {
   const texts: string[] = []
@@ -83,7 +84,7 @@ describe('init2D (R015)', () => {
 
   it('renders shared traffic without advancing or resetting the simulation', () => {
     initSim(fleetToConnectors(FLEET_SNAPSHOT))
-    tickSim(1, 0.05)
+    stepCity(1, 0.05)
     const fleet = world.traffic
     expect(fleet?.routes.length).toBe(28)
     const before = fleet!.routes.map((route) => route.motion.distance)
@@ -98,7 +99,7 @@ describe('init2D (R015)', () => {
       second.render(0.05)
       expect(world.traffic).toBe(fleet)
       expect(fleet!.routes.map((route) => route.motion.distance)).toEqual(before)
-      tickSim(1, 0.05)
+      stepCity(1, 0.05)
       expect(fleet!.routes.some((route, i) => route.motion.distance !== before[i])).toBe(true)
       second.dispose()
     } finally {

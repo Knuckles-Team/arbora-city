@@ -35,12 +35,16 @@ export interface CityShell {
   fps: HTMLSpanElement | null
   cameraBadge: HTMLSpanElement
   enterButton: HTMLButtonElement
+  /** The `DEMO` badge; visible while the source is the demo source (CITY-SOURCE-R006). */
+  demoBadge: HTMLElement
   els: CityUiElements
   dispose(): void
 }
 
 export function createShell(container: HTMLElement, options: { debugFps?: boolean } = {}): CityShell {
   const mode = el('span', { class: 'badge sim' }, 'SIMULATED')
+  // spec: CITY-SOURCE-R006 -- shown only while the source is the demo source.
+  const demoBadge = el('span', { class: 'badge demo hidden', 'data-testid': 'demo-badge', 'aria-label': 'Demo city' }, 'DEMO')
   const activityBadge = el('span', { class: 'badge quiet' }, 'QUIET ACTIVITY')
   const clock = el('span', { class: 'city-clock' }, 'Day 1 · 09:00')
   const fps = options.debugFps
@@ -61,6 +65,7 @@ export function createShell(container: HTMLElement, options: { debugFps?: boolea
     { class: 'city-topbar' },
     el('div', { class: 'brand' }, 'ARBORA CITY', el('span', { class: 'brand-sub' }, 'the living view of a governed agent platform')),
     mode,
+    demoBadge,
     activityBadge,
     clock,
     ...(fps ? [fps] : []),
@@ -176,5 +181,18 @@ export function createShell(container: HTMLElement, options: { debugFps?: boolea
     legendPanel: null,
     tourBtn: btnTour,
   }
-  return { root, holder, booting, fps, cameraBadge, enterButton, els, dispose: () => root.remove() }
+  return { root, holder, booting, fps, cameraBadge, enterButton, demoBadge, els, dispose: () => root.remove() }
+}
+
+/** The text of the banner a demo city shows (CITY-SOURCE-R006). */
+export const DEMO_BANNER = 'Demo city: no Arbora connection'
+
+/** Label the source where the person looks: the `DEMO` badge and the banner show while the source is the demo source. */
+export function labelSource(shell: Pick<CityShell, 'demoBadge' | 'els'>, kind: 'arbora' | 'demo'): void {
+  // spec: CITY-SOURCE-R006
+  shell.demoBadge.classList.toggle('hidden', kind !== 'demo')
+  if (kind === 'demo' && shell.els.banner) {
+    shell.els.banner.textContent = DEMO_BANNER
+    shell.els.banner.classList.remove('hidden')
+  }
 }

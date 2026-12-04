@@ -1,12 +1,15 @@
 /**
  * @file perf.ts
- * @description The rings the Debug section reads (CITY-PERF-R011.6): frame
- * times, tick times, the step-to-frame lag and the applied event tail. Fixed
- * typed-array rings, so pushing allocates nothing per frame or per tick.
+ * @description The rings the HUD reads (CITY-PERF-R007, R011.6): frame
+ * times, tick times, the step-to-frame lag and the applied event tail, and
+ * `samplePerf`, which turns them and the renderer's counters into the one
+ * `PerfSample` the performance HUD shows and `CityHandle.getPerf()` returns.
+ * Fixed typed-array rings, so pushing allocates nothing per frame or per tick.
  */
-// spec: CITY-PERF-R011.6
+// spec: CITY-PERF-R011.6, CITY-PERF-R007
 import type { SourceEvent } from './effects'
-import type { DebugEvent } from './types'
+import { GROWTH_RULES } from './growth'
+import type { CityRenderDiagnostics, DebugEvent, EngineNumbers, PerfSample } from './types'
 
 /** A fixed ring of numbers. */
 export class NumberRing {
@@ -76,4 +79,69 @@ export function eventTail(events: readonly SourceEvent[]): DebugEvent[] {
     out.push({ seq: e.seq, kind: e.kind, state: e.state, role: e.subject?.role ?? null, at: e.at, attrKeys: Object.keys(e.attrs).sort() })
   }
   return out
+}
+
+/** Frames the frames-per-second percentiles cover. */
+export const FPS_FRAMES = 120
+
+/** The chunks of the streamed neighbourhood grid (CITY-WORLD-R041) that hold at least one building. */
+export function loadedChunks(buildings: readonly { x: number; z: number }[]): number {
+  const edge = GROWTH_RULES.cellPitch * GROWTH_RULES.chunkCells
+  const keys = new Set<string>()
+  for (const b of buildings) keys.add(`${Math.floor(b.x / edge)},${Math.floor(b.z / edge)}`)
+  return keys.size
+}
+
+/** The JavaScript heap in MiB, or 0 where the browser does not report it. */
+export function jsHeapMiB(): number {
+  const memory = (performance as { memory?: { usedJSHeapSize: number } }).memory
+  return memory ? memory.usedJSHeapSize / (1024 * 1024) : 0
+}
+
+export interface PerfInput {
+  readonly diagnostics: CityRenderDiagnostics
+  /** Frame times in ms, oldest first; the last `FPS_FRAMES` count. */
+  readonly frameMs: readonly number[]
+  readonly view: '3d' | '2d'
+  readonly engineRefusals: PerfSample['engineRefusals']
+  readonly buildings: readonly { x: number; z: number }[]
+  /** The numbers of the last snapshot the simulation worker posted (CITY-PERF-R014.4). */
+  readonly engine?: EngineNumbers
+}
+
+/** The one sample both the HUD and `getPerf()` show: fps as p50 and p1 over 120 frames, the last frame time, and the counters. */
+export function samplePerf(input: PerfInput): PerfSample {
+  const frames = input.frameMs.slice(-FPS_FRAMES)
+  const per = (ms: number): number => (ms > 0 ? 1000 / ms : 0)
+  return {
+    ...input.diagnostics,
+    view: input.view,
+    fpsP50: per(percentile(frames, 50)),
+    // the slowest 1% of frames is the 99th percentile of frame time
+    fpsP1: per(percentile(frames, 99)),
+    frameMs: frames.length ? frames[frames.length - 1] : 0,
+    jsHeapMiB: jsHeapMiB(),
+    chunks: loadedChunks(input.buildings),
+    physicsTickMs: input.engine?.physicsTickMs ?? 0,
+    crowdTickMs: input.engine?.crowdTickMs ?? 0,
+    crowdAgents: input.engine?.crowdAgents ?? 0,
+    wasmMemoryMiB: input.engine?.wasmMemoryMiB ?? 0,
+    engineRefusals: input.engineRefusals,
+  }
+}
+
+/** The measured trigger of CITY-PERF-R015: the numbers past which the mixer is revisited, per profile. */
+export const ANIMATION_TRIGGER = {
+  phone: { animationMs: 4.0, skinnedVisible: 150 },
+  laptop: { animationMs: 1.5, skinnedVisible: 300 },
+} as const
+
+/**
+ * The refusal `ANIMATION_REVISIT` with the numbers when a profile's mixer time or visible skinned count exceeds its trigger,
+ * else null. `desktop` and `software` use the `laptop` numbers.
+ */
+export function animationTrigger(profile: string, sample: Pick<PerfSample, 'animationMs' | 'skinnedVisible'>): string | null {
+  const limit = profile === 'phone' ? ANIMATION_TRIGGER.phone : ANIMATION_TRIGGER.laptop
+  if (sample.animationMs <= limit.animationMs && sample.skinnedVisible <= limit.skinnedVisible) return null
+  return `ANIMATION_REVISIT ${JSON.stringify({ profile, animationMs: sample.animationMs, skinnedVisible: sample.skinnedVisible, limit })}`
 }

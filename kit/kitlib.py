@@ -16,9 +16,13 @@ the bottom face; ico/torus z is the centre.
 import bmesh
 import math
 import os
+import sys
 
 import bpy
 import mathutils
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from style import load_style  # noqa: E402
+from sources import source_path  # noqa: E402,F401 - R018: the one way a stage reads an imported source
 from mathutils import Color, Euler, Vector
 
 OUT_ROOT = os.environ.get(
@@ -27,54 +31,10 @@ OUT_ROOT = os.environ.get(
                  "..", "..", "public", "city-assets", "kit"),
 )
 
-# --- Caribbean coastal palette (spec asset-pack.md "Visual target").
+# --- Caribbean coastal palette: one source, kit/style/style.json (CITY-KIT-R001).
 # Hex values are sRGB; converted to the linear space Blender's Principled
 # BSDF expects, so the glTF baseColorFactor round-trips.
-PALETTE = {
-    "plaster_warm": "#e9dcc3",
-    "stone_pale": "#dcd6c6",
-    "cream": "#f2ead6",
-    "terracotta": "#bf5f3f",
-    "timber": "#6d4a2f",
-    "timber_dark": "#54381f",
-    "timber_light": "#a97c50",
-    "asphalt": "#33363a",
-    "asphalt_wet": "#26282c",
-    "paving": "#c9c5b8",
-    "paving_joint": "#a8a496",
-    "sand": "#e3d3a4",
-    "grass": "#7d9a4e",
-    "glass_cool": "#9fc6d8",
-    "glass_dark": "#42586b",
-    "metal": "#8b9096",
-    "metal_dark": "#4c5157",
-    "charcoal": "#2b2d31",
-    "white": "#f4f3ef",
-    "offwhite": "#e6e2d4",
-    "coral": "#ef6a5a",
-    "mango": "#f2a53c",
-    "turquoise": "#45bfb4",
-    "sea": "#3a7ba6",
-    "leaf": "#4d7c2f",
-    "leaf_dark": "#33551f",
-    "palm_trunk": "#7a5a3a",
-    "brick": "#8a4a3a",
-    "red_paint": "#b3352c",
-    "taxi_yellow": "#f0c23a",
-    "police_blue": "#2f4f8f",
-    "amb_red": "#c63a2e",
-    "bus_green": "#4f8a52",
-    "blue_paint": "#5f88b5",
-    "purple_paint": "#8a6f9e",
-    "window_warm": "#d8b26a",
-    "wood_floor": "#b08a5e",
-    "tile_floor": "#dfe2da",
-    "counter_dark": "#3a3f45",
-    "food_red": "#c4573d",
-    "food_green": "#7fa348",
-    "food_yellow": "#e3c14f",
-    "steel": "#aeb4ba",
-}
+PALETTE = {swatch["id"]: swatch["srgb"] for swatch in load_style()["palette"]}
 
 
 def _srgb_to_linear(v):
@@ -274,6 +234,62 @@ def join(objs, name):
     return out
 
 
+def triangulate(obj):
+    """Triangulate once, here, so the exporter never triangulates (its fill order
+    was not stable between runs; CITY-KIT-R008)."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
+AO_SAMPLES = 64
+AO_DISTANCE_M = 1.0
+_STYLE = load_style()
+_CLASS_OF = {sw["id"]: sw["materialClass"] for sw in _STYLE["palette"]}
+
+
+def bake_ao_to_vertex_colors(obj):
+    """Bake ambient occlusion with Cycles (64 samples, 1.0 m) into the vertex colour layer
+    `AO` (CITY-KIT-R006). The stored value is the occlusion mixed by the class `aoStrength` of
+    the corner's swatch, `1 - aoStrength * (1 - ao)`, so a class with strength 0 stays white.
+    The material multiplies it by the swatch colour at render time (CITY-RENDER-R001.2)."""
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = AO_SAMPLES
+    scene.cycles.seed = 0
+    scene.cycles.use_denoising = False
+    scene.render.bake.target = "VERTEX_COLORS"
+    scene.render.bake.use_clear = True
+    world = scene.world or bpy.data.worlds.new("KitWorld")
+    scene.world = world
+    world.light_settings.distance = AO_DISTANCE_M
+    mesh = obj.data
+    for layer in list(mesh.color_attributes):
+        mesh.color_attributes.remove(layer)
+    layer = mesh.color_attributes.new("AO", "FLOAT_COLOR", "CORNER")
+    mesh.color_attributes.active_color = layer
+    mesh.color_attributes.render_color_index = mesh.color_attributes.find("AO")
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.bake(type="AO")
+    layer = mesh.color_attributes["AO"]
+    strengths = []
+    for poly in mesh.polygons:
+        mat = mesh.materials[poly.material_index] if mesh.materials else None
+        cls = _CLASS_OF.get(mat.name if mat else "", "masonry")
+        strengths.append(_STYLE["materialClasses"][cls]["aoStrength"])
+    for poly, strength in zip(mesh.polygons, strengths):
+        for loop in poly.loop_indices:
+            ao = layer.data[loop].color[0]
+            v = 1.0 - strength * (1.0 - ao)
+            layer.data[loop].color = (v, v, v, 1.0)
+    mesh.update()
+
+
 def tri_count(obj):
     return sum(len(p.vertices) - 2 for p in obj.data.polygons)
 
@@ -316,6 +332,7 @@ def export_glb(obj, path, category):
         export_skins=False,
         export_materials="EXPORT",
         export_extras=True,
+        export_vertex_color="ACTIVE",
     )
 
 
@@ -336,7 +353,7 @@ def _union_ext(objs):
             round(max(zs) - min(zs), 3))
 
 
-def family(fid, build_fn, category, lib=None, outdir=None, expect=None):
+def family(fid, build_fn, category, lib=None, outdir=None, expect=None, material=None):
     """Build one family: assemble, pivot, export, report. Returns (report, obj).
     Builders receive the kitlib module as their single argument.
     expect: optional (dx, dy, dz) max extents used as a size guard in the
@@ -347,9 +364,17 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None):
     bpy.context.view_layer.update()
     pre = _union_ext(objs)
     obj = join(objs, fid)
+    triangulate(obj)
     origin_bottom(obj)
     obj.location = (0.0, 0.0, 0.0)  # export with the pivot at the world origin
     bpy.context.view_layer.update()  # refresh bound_box before measuring
+    if material:
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.02)
+        bpy.ops.object.mode_set(mode="OBJECT")
+    bake_ao_to_vertex_colors(obj)
     tri = tri_count(obj)
     nmat = len(obj.data.materials)
     bb = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
@@ -362,6 +387,8 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None):
         for i, lim in enumerate(expect):
             if ext[i] > lim + 0.05:
                 qa.append(f"oversize {ext[i]:.1f}>{lim:.1f}m")
+    obj.name = fid + ".lod0"  # CITY-KIT-R005: the exported node is the LOD0 level
+    obj.data.name = fid + ".lod0"
     path = os.path.join(outdir or ensure_outdir(category), fid + ".glb")
     export_glb(obj, path, category)
     size = os.path.getsize(path)
@@ -375,8 +402,34 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None):
         "bbox": list(ext),
         "path": path,
         "qa": qa,
+        "material": material,
     }
     return report, obj
+
+
+def build_specs(specs, family_ids, style):
+    """Build each listed spec, seeded by its family id (CITY-KIT-R008), and drop it
+    from the scene after export so the next family starts clean."""
+    import random
+    import zlib
+
+    lib = sys.modules[__name__]
+    reports = []
+    for entry in specs:
+        fid, fn, cat = entry[:3]
+        if family_ids != "all" and fid not in family_ids:
+            continue
+        random.seed(zlib.crc32(fid.encode("utf-8")))
+        expect = entry[3] if len(entry) > 3 else None
+        options = entry[4] if len(entry) > 4 else {}  # `{"material": "<id>"}` binds a catalog material (CITY-KIT-R023.1)
+        rep, obj = family(fid, fn, cat, lib, expect=expect, material=options.get("material"))
+        reports.append(rep)
+        bpy.data.objects.remove(obj, do_unlink=True)
+        for block in (bpy.data.meshes, bpy.data.images):
+            for b in list(block):
+                if b.users == 0:
+                    block.remove(b)
+    return reports
 
 
 def collect_reports(reports):

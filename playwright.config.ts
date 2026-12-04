@@ -29,10 +29,17 @@ const baseURL = `http://127.0.0.1:${port}`
 
 export default defineConfig({
   testDir: 'e2e',
-  testMatch: ['dev.browser.ts', 'devSandbox.browser.ts', 'play.browser.ts', 'scenarios.browser.ts', 'perf.browser.ts', 'replay.browser.ts'],
+  testMatch: ['dev.browser.ts', 'devSandbox.browser.ts', 'play.browser.ts', 'scenarios.browser.ts', 'perf.browser.ts', 'replay.browser.ts', 'upstream.browser.ts', 'golden.browser.ts', 'effects.browser.ts', 'render.browser.ts', 'water.browser.ts', 'clusters.browser.ts', 'embed.browser.ts'],
   workers: 1,
   timeout: 120_000,
-  use: { baseURL, browserName: 'chromium' },
+  use: { baseURL },
+  // Firefox and WebKit run only the cross-engine proofs (CITY-ARCH-R020.8); they cannot run on every host,
+  // so CI runs them (the `upstream-browsers` job).
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium' } },
+    { name: 'firefox', use: { browserName: 'firefox' }, testMatch: ['upstream.browser.ts', 'embed.browser.ts'] },
+    { name: 'webkit', use: { browserName: 'webkit' }, testMatch: ['upstream.browser.ts', 'embed.browser.ts'] },
+  ],
   webServer: {
     command: `pnpm dev --port ${port}`,
     url: baseURL,

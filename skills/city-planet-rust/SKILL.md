@@ -54,6 +54,9 @@ rest of the game is TypeScript ([CITY-ARCH-R011](../../specs/arch/requirements.m
 | `src/engine/planet/native-terrain.ts` | Today's TypeScript caller of the kernel | exists |
 | `src/engine/arch/wasm.ts` | `loadKernel(name)`, the one loader | planned (ARCH-R018) |
 | `tests/bench/` | Benchmarks that justify a new kernel | planned (ARCH-R018) |
+| `planet-engine/graphs/*.fn2`, `graphs.json` | Committed terrain noise graphs from the node editor | planned (PLANET-R015) |
+| `planet-engine/src/graph/` | Decoder and scalar evaluator of those graphs | planned (PLANET-R015) |
+| `planet-engine/tools/fn2-reference/` | Native tool that checks our evaluator against the reference library | planned (PLANET-R015.6) |
 
 ## Usage
 
@@ -82,6 +85,11 @@ The built `.wasm` file is a build product. It is never committed (constitution R
 3. Edit `src/lib.rs` or `src/noise.rs`.
 4. Run `cargo test`, then `pnpm run planet:build`, then the TypeScript tests that read heights:
    `pnpm exec vitest run tests/engine/planet`.
+
+Once [CITY-PLANET-R015](../../specs/planet/requirements.md) lands, terrain shape changes are graph
+changes, not code changes: follow recipe 2 of
+[the kit recipes](../arbora-city-kit/references/recipes.md). Code changes then go to the decoder or
+the evaluator, and `pnpm run planet:graphs:verify` must pass.
 
 ## Rules that must not be broken
 

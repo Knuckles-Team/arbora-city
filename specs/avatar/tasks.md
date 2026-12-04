@@ -12,15 +12,15 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T006 [US3] CITY-AVATAR-R006 Implement and bind the test for Keyboard, mouse, gamepad and touch input.
 - [ ] T007 [US3] CITY-AVATAR-R007 Implement and bind the test for Avatar actions on the handle.
 - [ ] T008 [US3] CITY-AVATAR-R008 Implement and bind the test for The avatar position publishes as presence.
-- [ ] T009 [US2] CITY-AVATAR-R009.1 Implement and bind the test for One static collision world.
-- [ ] T010 [US1] CITY-AVATAR-R009.2 Implement and bind the test for A kinematic capsule controller.
-- [ ] T011 [US2] CITY-AVATAR-R009.3 Implement and bind the test for Wheeled vehicles ride raycast suspension.
-- [ ] T012 [US2] CITY-AVATAR-R009.4 Implement and bind the test for Boats float on the waves.
-- [ ] T013 [US2] CITY-AVATAR-R009.5 Implement and bind the test for Planes and helicopters fly a simple model.
-- [ ] T014 [US2] CITY-AVATAR-R009.6 Implement and bind the test for Triggers start entries and stops.
+- [ ] T009 [US2] CITY-AVATAR-R009.1 Implement and bind the test for One collision world per active frame over the Jolt engine.
+- [ ] T010 [US1] CITY-AVATAR-R009.2 Implement and bind the test for The character controller is the engine’s virtual character.
+- [ ] T011 [US2] CITY-AVATAR-R009.3 Implement and bind the test for Wheeled vehicles run the engine’s wheeled vehicle controller.
+- [ ] T012 [US2] CITY-AVATAR-R009.4 Implement and bind the test for Boats float on the waves through buoyancy impulses.
+- [ ] T013 [US2] CITY-AVATAR-R009.5 Implement and bind the test for Planes and helicopters apply our flight forces to engine bodies.
+- [ ] T014 [US2] CITY-AVATAR-R009.6 Implement and bind the test for Triggers are sensor bodies that start entries and stops.
 - [ ] T015 [US2] CITY-AVATAR-R009.7 Implement and bind the test for Wiring: physics runs in the simulation step.
 - [ ] T016 [US2] CITY-AVATAR-R009.8 Implement and bind the test for Hot-path proof: walk, drive, sail, fly and enter.
-- [ ] T017 [US1] CITY-AVATAR-R009 Prove the rollup through its child rows: A bounded kinematic physics layer moves people and vehicles (rollup).
+- [ ] T017 [US1] CITY-AVATAR-R009 Prove the rollup through its child rows: A physics layer over the Jolt engine moves people and vehicles (rollup).
 - [ ] T018 [US1] CITY-AVATAR-R010.1 Implement and bind the test for The planning camera.
 - [ ] T019 [US1] CITY-AVATAR-R010.2 Implement and bind the test for The third-person street camera.
 - [ ] T020 [US2] CITY-AVATAR-R010.3 Implement and bind the test for Vehicle chase and cockpit cameras.
@@ -60,3 +60,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T054 [US6] CITY-AVATAR-R029 Implement and bind the test for Derived statistics are computed, never stored.
 - [ ] T055 [US6] CITY-AVATAR-R030 Implement and bind the test for Career summary, breakdowns and local rankings.
 - [ ] T056 [US6] CITY-AVATAR-R031 Implement and bind the test for Exploration coverage counts visited cells per body.
+- [ ] T057 [US2] CITY-AVATAR-R009.9 Implement and bind the test for The hand-written collision module is removed.

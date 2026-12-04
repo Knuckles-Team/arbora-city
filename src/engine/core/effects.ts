@@ -7,6 +7,7 @@
  * plain data so a replay reproduces it.
  */
 // spec: CITY-SOURCE-R011.2
+import { advanceForms, applyFormsEvent, emptyForms, type SceneForms } from '../forms/sceneForms'
 
 /** One applied stream entry, as the source hands it to the engine. */
 export interface SourceEvent {
@@ -35,11 +36,14 @@ const FIRE_BY_SEVERITY: Readonly<Record<string, FireSize>> = { info: 'smoke', wa
 export const sceneEffects = {
   /** Subject server -> the fire burning there. */
   fires: new Map<string, FireSize>(),
+  /** The city form of every other capability (CITY-MAPPING-R002.2 to R002.31). */
+  forms: emptyForms() as SceneForms,
 }
 
 // spec: CITY-MAPPING-R002.10
 /** Apply one source event to the scene. Unknown kinds change nothing. */
 export function applyEvent(event: SourceEvent): void {
+  applyFormsEvent(sceneEffects.forms, event)
   if (event.kind === 'alert' && event.subject) {
     if (event.state === 'firing') {
       const size = FIRE_BY_SEVERITY[String(event.attrs.severity ?? 'warning')] ?? 'small'
@@ -60,4 +64,28 @@ export function burningBuildingIds(isBuilding: (id: string) => boolean): string[
 /** Clear every effect (a new run, a replay, a test). */
 export function resetEffects(): void {
   sceneEffects.fires.clear()
+  sceneEffects.forms = emptyForms()
+}
+
+/** Advance the timed forms to city tick `tick`; the city run calls it once per city tick, before the tick's source events. */
+export function advanceEffects(tick: number): void {
+  advanceForms(sceneEffects.forms, tick)
+}
+
+/** The plain-data form of the scene effects, for the world snapshot message and the mirror (CITY-RUNTIME-R001.1). */
+export interface EffectsState {
+  fires: [string, FireSize][]
+  forms: SceneForms
+}
+
+/** The scene effects as plain data, fires sorted by subject. */
+export function effectsState(): EffectsState {
+  return { fires: [...sceneEffects.fires].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)), forms: sceneEffects.forms }
+}
+
+/** Replace the scene effects with a posted state. */
+export function applyEffectsState(state: EffectsState): void {
+  sceneEffects.fires.clear()
+  for (const [id, size] of state.fires) sceneEffects.fires.set(id, size)
+  sceneEffects.forms = state.forms
 }

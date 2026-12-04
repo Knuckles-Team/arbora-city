@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { attribute, length, pointUV, smoothstep, uniform } from 'three/tsl'
+import { PointsNodeMaterial, type Node } from 'three/webgpu'
 import { generateGalaxy, LIGHT_YEAR_M, type AtlasStar } from '../engine/galaxy/catalog.js'
 
 export function createGalaxyLayer(seed: number) {
@@ -16,44 +18,25 @@ export function createGalaxyLayer(seed: number) {
   }
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
   geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3))
-  const material = new THREE.ShaderMaterial({
-    vertexColors: true,
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    uniforms: { opacity: { value: 1 }, pixelRatio: { value: 1 } },
-    vertexShader: `
-      uniform float pixelRatio;
-      varying vec3 starColor;
-      void main() {
-        starColor = color;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
-        gl_PointSize = (2.2 + color.r * 1.8) * pixelRatio;
-      }
-    `,
-    fragmentShader: `
-      uniform float opacity;
-      varying vec3 starColor;
-      void main() {
-        float strength = 1. - smoothstep(.02, .48, length(gl_PointCoord - .5));
-        if (strength <= .002) discard;
-        gl_FragColor = vec4(starColor, strength * opacity);
-        #include <colorspace_fragment>
-      }
-    `,
-  })
+  const fade = uniform(1)
+  const pixelRatio = uniform(1)
+  const starColor = attribute('color', 'vec3')
+  const material = new PointsNodeMaterial({ transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: false })
+  material.sizeNode = starColor.r.mul(1.8).add(2.2).mul(pixelRatio)
+  material.colorNode = starColor
+  material.opacityNode = smoothstep(0.02, 0.48, length((pointUV as unknown as Node<'vec2'>).sub(0.5))).oneMinus().mul(fade)
   const group = new THREE.Points(geometry, material)
   group.renderOrder = -5
   group.frustumCulled = false
   const projection = new THREE.Vector3()
 
-  function position(originLy: THREE.Vector3, systemOffsetM: THREE.Vector3, distanceM: number, pixelRatio: number) {
+  function position(originLy: THREE.Vector3, systemOffsetM: THREE.Vector3, distanceM: number, ratio: number) {
     group.scale.setScalar(LIGHT_YEAR_M / distanceM)
     group.position.copy(originLy).multiplyScalar(-group.scale.x).addScaledVector(systemOffsetM, -1 / distanceM)
-    const opacity = THREE.MathUtils.smoothstep(distanceM / LIGHT_YEAR_M, 0.12, 1.8)
-    material.uniforms.opacity.value = opacity
-    material.uniforms.pixelRatio.value = pixelRatio
-    group.visible = opacity > 0
+    const value = THREE.MathUtils.smoothstep(distanceM / LIGHT_YEAR_M, 0.12, 1.8)
+    fade.value = value
+    pixelRatio.value = ratio
+    group.visible = value > 0
   }
 
   function project(star: AtlasStar | null, camera: THREE.PerspectiveCamera, element: HTMLElement) {

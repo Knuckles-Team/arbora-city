@@ -1,0 +1,31 @@
+name: Perf
+
+# The timing budgets of CITY-PERF-R014.1 are enforced here, on a GitHub-hosted runner, never in the per-commit unit
+# suite (CITY-PERF-R014.2): ci.yml calls this workflow as a required job on main and on pull requests, and a
+# nightly run catches drift between commits.
+on:
+  workflow_call:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  perf:
+    name: perf
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/copy-upstream.mjs
+      # The browser measure writes build/bench/particles.json; the perf project compares it with its budget.
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --project=chromium e2e/render.browser.ts
+      # The bench writes build/bench/upstream.json, then the perf project compares it with the budgets.
+      - run: pnpm run perf

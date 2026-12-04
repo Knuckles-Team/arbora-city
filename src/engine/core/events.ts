@@ -113,13 +113,13 @@ export function isReplaying(): boolean {
   return replaying
 }
 
-function emit(evt: CityEvent): CityEvent {
+function emit(evt: CityEvent, relayedReplay = false): CityEvent {
   evt.id = `ev-${++seq}`
   evt.ts = evt.ts ?? (timeSource ? timeSource() : 0)
   // The replay mark is stamped by the bus from the replay driver's window
   // flag — a caller-supplied mark is stripped, so the feed's "replayed"
   // label is as trustworthy as its provenance mark (R029/R010).
-  if (replaying) evt.replay = true
+  if (replaying || relayedReplay) evt.replay = true
   else delete evt.replay
   // Every event lands in the recent ring, including startup asset-verification
   // and mode events: the UI mounts after them and must be able to replay a
@@ -137,8 +137,17 @@ function emit(evt: CityEvent): CityEvent {
   return evt
 }
 
+/**
+ * Re-emit an event the simulation worker emitted: it keeps the worker's time, provenance and replay mark and
+ * takes this thread's next id, so the feed, the audio cues and every subscriber see the worker's events in order.
+ */
+function relay(evt: CityEvent): CityEvent {
+  return emit({ ...evt }, evt.replay === true)
+}
+
 export const bus = {
   emit,
+  relay,
   subscribe(fn: Listener): () => void {
     listeners.add(fn)
     return () => listeners.delete(fn)

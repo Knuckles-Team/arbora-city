@@ -1,6 +1,8 @@
 import * as THREE from 'three'
+import { color as colorNode, fwidth, length, mix, normalize, positionLocal, sin, smoothstep, texture, vec3 } from 'three/tsl'
+import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu'
 import { mulberry32 } from '../engine/core/prng.js'
-import { surfaceNoiseGlsl } from '../engine/planet/surface-noise.js'
+import { surfaceNoise } from '../engine/planet/surface-noise.js'
 import { bakeNebula } from './nebula-texture.js'
 
 function nebulaTexture(bytes: Uint8Array<ArrayBuffer>, width: number, height: number) {
@@ -15,26 +17,14 @@ function nebulaTexture(bytes: Uint8Array<ArrayBuffer>, width: number, height: nu
 }
 
 export function createNebulaSky(seed: number) {
-  const material = new THREE.MeshBasicMaterial({
-    map: nebulaTexture(bakeNebula(seed, 512, 256), 512, 256),
-    side: THREE.BackSide, depthTest: false, depthWrite: false,
-  })
+  const mapNode = texture(nebulaTexture(bakeNebula(seed, 512, 256), 512, 256))
+  const material = new MeshBasicNodeMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false })
   const random = mulberry32(seed ^ 0x7a5277)
-  material.onBeforeCompile = shader => {
-    shader.vertexShader = 'varying vec3 skyDirection;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\nskyDirection = position;',
-    )
-    shader.fragmentShader = 'varying vec3 skyDirection;\n' + surfaceNoiseGlsl + shader.fragmentShader.replace(
-      '#include <map_fragment>', `
-        #include <map_fragment>
-        vec3 nebulaDirection = normalize(skyDirection);
-        float dust = surfaceNoise(nebulaDirection * 156.);
-        float detail = surfaceNoise(nebulaDirection * 432.);
-        float filterDust = 1. - smoothstep(.2, .8, length(fwidth(nebulaDirection)) * 156.);
-        diffuseColor.rgb *= 1. + filterDust * ((dust - .5) * .49 + (detail - .5) * .2);
-      `,
-    )
-  }
+  const nebulaDirection = normalize(positionLocal)
+  const dust = surfaceNoise(nebulaDirection.mul(156))
+  const detail = surfaceNoise(nebulaDirection.mul(432))
+  const filterDust = smoothstep(0.2, 0.8, length(fwidth(nebulaDirection)).mul(156)).oneMinus()
+  material.colorNode = mapNode.rgb.mul(filterDust.mul(dust.sub(0.5).mul(0.49).add(detail.sub(0.5).mul(0.2))).add(1))
   const sky = new THREE.Mesh(new THREE.SphereGeometry(6, 32, 24), material)
   sky.frustumCulled = false
   sky.renderOrder = -100
@@ -74,9 +64,9 @@ export function createNebulaSky(seed: number) {
     }
     const width = 2048, height = 1024
     worker.addEventListener('message', (event: MessageEvent<ArrayBuffer>) => {
-      const oldMap = material.map
-      material.map = nebulaTexture(new Uint8Array(event.data), width, height)
-      oldMap?.dispose()
+      const oldMap = mapNode.value
+      mapNode.value = nebulaTexture(new Uint8Array(event.data), width, height)
+      oldMap.dispose()
       worker.terminate()
       onReady(width, height)
     }, { once: true })
@@ -88,24 +78,14 @@ export function createNebulaSky(seed: number) {
 }
 
 export function makePhotosphere(color: THREE.Color) {
-  const material = new THREE.MeshBasicMaterial({ color, transparent: true })
-  material.onBeforeCompile = shader => {
-    shader.vertexShader = 'varying vec3 solarDirection;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\nsolarDirection = normalize(position);',
-    )
-    shader.fragmentShader = 'varying vec3 solarDirection;\n' + surfaceNoiseGlsl + shader.fragmentShader.replace(
-      '#include <color_fragment>', `
-        #include <color_fragment>
-        vec3 p = normalize(solarDirection);
-        float detail = 1. - smoothstep(.15, .7, length(fwidth(p)) * 32.);
-        float granules = surfaceNoise(p * 33. + surfaceNoise(p * 8.) * 4.);
-        float cells = surfaceNoise(p * 85.);
-        float hot = smoothstep(.2, .86, detail * (.76 * granules + .24 * cells) + (1. - detail) * .63);
-        diffuseColor.rgb *= .52 + hot * .89;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1., .92, .69), hot * .43);
-      `,
-    )
-  }
+  const material = new MeshBasicNodeMaterial({ transparent: true })
+  const p = normalize(positionLocal)
+  const detail = smoothstep(0.15, 0.7, length(fwidth(p)).mul(32)).oneMinus()
+  const granules = surfaceNoise(p.mul(33).add(surfaceNoise(p.mul(8)).mul(4)))
+  const cells = surfaceNoise(p.mul(85))
+  const hot = smoothstep(0.2, 0.86, detail.mul(granules.mul(0.76).add(cells.mul(0.24))).add(detail.oneMinus().mul(0.63)))
+  const base = colorNode(color).mul(hot.mul(0.89).add(0.52))
+  material.colorNode = mix(base, vec3(1, 0.92, 0.69), hot.mul(0.43))
   return material
 }
 
@@ -139,22 +119,11 @@ export function makeCorona(color: THREE.Color) {
 
 
 export function makePlanetMaterial(color: THREE.Color, giant: boolean) {
-  const material = new THREE.MeshStandardMaterial({ color, roughness: giant ? 0.55 : 0.9, emissive: color, emissiveIntensity: 0.17 })
-  material.customProgramCacheKey = () => giant ? 'giant' : 'solid'
-  material.onBeforeCompile = shader => {
-    shader.vertexShader = 'varying vec3 worldBodyDirection;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\nworldBodyDirection = position;',
-    )
-    shader.fragmentShader = 'varying vec3 worldBodyDirection;\n' + surfaceNoiseGlsl + shader.fragmentShader.replace(
-      '#include <color_fragment>', `
-        #include <color_fragment>
-        vec3 p = normalize(worldBodyDirection);
-        float sampleGrain = surfaceNoise(p * 19.);
-        float pattern = ${giant ? 'sin(p.y * 31. + sampleGrain * 3.)' : 'sampleGrain * 2. - 1.'};
-        float strength = 1. - smoothstep(.05, .25, length(fwidth(p)));
-        diffuseColor.rgb *= .92 + strength * pattern * .28;
-      `,
-    )
-  }
+  const material = new MeshStandardNodeMaterial({ roughness: giant ? 0.55 : 0.9, emissive: color, emissiveIntensity: 0.17 })
+  const p = normalize(positionLocal)
+  const grain = surfaceNoise(p.mul(19))
+  const pattern = giant ? sin(p.y.mul(31).add(grain.mul(3))) : grain.mul(2).sub(1)
+  const strength = smoothstep(0.05, 0.25, length(fwidth(p))).oneMinus()
+  material.colorNode = colorNode(color).mul(strength.mul(pattern).mul(0.28).add(0.92))
   return material
 }

@@ -1,6 +1,9 @@
 import * as THREE from 'three'
-import { createSettlement, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
+import { WebGPURenderer } from 'three/webgpu'
+import { detectSoftwareRenderer, selectProfile } from '../engine/arch/profiles.js'
+import { createSettlement, getSettlementLayout, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
 import { tickSettlementEconomy } from '../engine/planet/settlement-economy.js'
+import { waterFeaturesFor } from '../engine/planet/surface-water.js'
 import { createWorldNavigation } from '../engine/planet/navigation.js'
 import { loadNativeElevation } from '../engine/planet/native-terrain.js'
 import { NATIVE_RECIPE, type NativeElevation } from '../engine/planet/starter-world.js'
@@ -35,9 +38,13 @@ if (params.get('terrain') === NATIVE_RECIPE) {
     throw error
   }
 }
+// Device profile: multisampling and the nearby-water effects follow it (CITY-ARCH-R016, CITY-PLANET-R002.6).
+const profile = selectProfile({ coarsePointer: matchMedia('(pointer: coarse)').matches, shorterSideCssPx: Math.min(screen.width, screen.height), maxTextureDimension2D: 8192, softwareRenderer: detectSoftwareRenderer(), search: location.search })
+const water = waterFeaturesFor(profile.tier)
+canvas.dataset.profile = profile.name
 const galaxy = createGalaxyLayer(seed)
 let selected = galaxy.catalog.stars[0]
-let system = createPreviewSystem(seed, selected.index, nativeElevation)
+let system = createPreviewSystem(seed, selected.index, nativeElevation, water)
 canvas.dataset.terrainRecipe = nativeElevation ? NATIVE_RECIPE : 'starter-v1'
 const initialDistance = system.radius * 2.65
 const maximumDistance = GALAXY_RADIUS_LY * 3.8 * LIGHT_YEAR_M
@@ -116,8 +123,12 @@ function label(distanceM: number) {
   return `${distanceM.toFixed(1)} m`
 }
 
-function run() {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true })
+async function run() {
+  // WebGPU where the browser has it, WebGL2 through the same node materials where it does not. Every real device
+  // profile multisamples; the software-GL profile of the CI browsers does not (CITY-ARCH-R016).
+  const renderer = new WebGPURenderer({ canvas, antialias: profile.msaa, logarithmicDepthBuffer: true })
+  await renderer.init()
+  canvas.dataset.backend = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'webgpu' : 'webgl2'
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
   renderer.setClearColor(0x09141f)
@@ -148,6 +159,8 @@ function run() {
 
   function refreshSurvey() {
     canvas.dataset.settlementId = settlement?.id ?? ''
+    // the buildings of the settlement: the city hall and one id per lot, stable for one settlement
+    canvas.dataset.buildingIds = settlement ? getSettlementLayout(settlement).parcels.map((parcel, index) => `${settlement!.id}/building/${parcel.civic ? 'city-hall' : index}`).join(',') : ''
     foundButton.disabled = siteIssue !== null || Boolean(settlement)
     foundButton.hidden = Boolean(settlement)
     for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-survey]')) button.hidden = Boolean(settlement)
@@ -167,6 +180,7 @@ function run() {
   function publishFocus() {
     canvas.dataset.systemId = system.world.id
     canvas.dataset.planetId = system.world.home.id
+    canvas.dataset.planetRadius = String(system.world.home.radiusM)
     canvas.dataset.siteId = system.world.site.id
     selectedLabel.textContent = systemName(selected)
   }
@@ -287,6 +301,8 @@ function run() {
 
     zoomControl.value = String(Math.round((1 - navigation.fraction) * 1000))
     canvas.dataset.cameraDistance = String(distance)
+    // the camera's focus on the body: the unit direction it looks down at
+    canvas.dataset.focus = targetDirection.toArray().map(value => String(value)).join(',')
     const band = walk.active ? (canvas.dataset.walkLocation === 'city-hall' ? 'City hall' : 'Walking')
       : inGalaxy ? 'Galaxy' : focusStar && distance < SUN_RADIUS_M * 18 ? 'Star'
       : distance > planetRadius * 24 ? 'System' : distance > 2400 ? 'Planet' : 'Ground site'
@@ -324,7 +340,7 @@ function run() {
       walk.cancelScene()
       scene.remove(system.group)
       system.dispose()
-      system = createPreviewSystem(seed, star.index, nativeElevation)
+      system = createPreviewSystem(seed, star.index, nativeElevation, water)
       scene.add(system.group)
       selected = star
       showNight = false
@@ -529,10 +545,8 @@ function run() {
   resize()
 }
 
-try {
-  run()
-} catch (error) {
+run().catch((error: unknown) => {
   console.error(error)
   status.textContent = 'The world preview requires WebGL2.'
   zoomControl.disabled = true
-}
+})

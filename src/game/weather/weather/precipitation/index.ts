@@ -7,4 +7,7 @@ export {
   type WetSurface,
   type Puddle,
   type SnowAccumulation,
+  type ParticleSink,
+  RAIN_TYPE,
+  SNOW_TYPE,
 } from './precipitation.js';

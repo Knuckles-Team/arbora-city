@@ -9,7 +9,6 @@
 import { z } from 'zod'
 import type { LayoutOverride } from '../core/layoutEdit'
 import type { DigestRecord, ReplayBoot } from './replay'
-import { createReplay } from './replay'
 import type { InputLogEntry } from './inputLog'
 import { PACKAGE_VERSION } from './version'
 
@@ -35,6 +34,8 @@ export const BugReportSchema = z.object({
   startSave: z.null(),
   start: z.object({ timeOfDayS: z.number().min(0).max(86400), speed: z.number().min(0), layout: z.unknown().nullable() }),
   inputLog: z.array(Entry),
+  /** The session's fixed numbers (CITY-PERF-R014.3); absent in a bundle made before the header. */
+  header: z.object({ profile: z.string(), crowdAgents: z.number().int().min(0) }).optional(),
   digests: z.array(z.object({ tick: z.number().int().min(1), digest: z.string().regex(/^[0-9a-f]{16}$/) })),
   perf: z.unknown(),
   frame: z.unknown().nullable(),
@@ -62,6 +63,7 @@ export interface BugReportInput {
   tier: string
   start: BugReport['start']
   inputLog: readonly InputLogEntry[]
+  header?: { profile: string; crowdAgents: number }
   digests: readonly DigestRecord[]
   perf: unknown
   frame?: unknown
@@ -90,6 +92,7 @@ export function exportBugReport(input: BugReportInput, tick: number): { filename
     startSave: null,
     start: input.start,
     inputLog: input.mode === 'live' ? input.inputLog.map(withoutSecrets) : [...input.inputLog],
+    ...(input.header ? { header: input.header } : {}),
     digests: [...input.digests],
     perf: input.perf,
     frame: input.frame ?? null,
@@ -113,16 +116,4 @@ export const majorOf = (version: string): string => version.split('.')[0]
 /** The boot inputs of a bundle for `replay`. */
 export function bootOf(bundle: BugReport): ReplayBoot {
   return { timeOfDayS: bundle.start.timeOfDayS, speed: bundle.start.speed }
-}
-
-/** Replay a bundle and compare each digest: the first divergent tick, or null when every digest matches. */
-export function replayBundle(bundle: BugReport): { divergedAt: number | null; compared: number } {
-  const run = createReplay(bundle.seed, bundle.start.layout, bundle.inputLog, bootOf(bundle))
-  let compared = 0
-  for (const expected of bundle.digests) {
-    const got = run.advance(expected.tick).find((d) => d.tick === expected.tick)
-    compared++
-    if (!got || got.digest !== expected.digest) return { divergedAt: expected.tick, compared }
-  }
-  return { divergedAt: null, compared }
 }

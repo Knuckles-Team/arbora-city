@@ -93,3 +93,11 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T087 [US9] CITY-PLANET-R014.13 Implement and bind the test for Wiring: the simulation tick drives the local weather layer.
 - [ ] T088 [US9] CITY-PLANET-R014.14 Implement and bind the test for Hot-path proof: a storm crosses the settlement at the day-night boundary.
 - [ ] T089 [US9] CITY-PLANET-R014 Prove the rollup through its child rows: Local weather, time of day and play effects (rollup).
+- [ ] T090 [US10] CITY-PLANET-R015.1 Implement and bind the test for Model: each graph is one committed encoded tree with a registry entry.
+- [ ] T091 [US10] CITY-PLANET-R015.2 Implement and bind the test for Behavior: planet-engine decodes the encoded tree into its own node graph.
+- [ ] T092 [US10] CITY-PLANET-R015.3 Implement and bind the test for Behavior: a scalar evaluator samples the graph on the unit direction.
+- [ ] T093 [US10] CITY-PLANET-R015.4 Implement and bind the test for Wiring: the terrain kernel evaluates the committed graphs.
+- [ ] T094 [US10] CITY-PLANET-R015.5 Implement and bind the test for Refusal: an unsupported, altered or oversized graph fails the build.
+- [ ] T095 [US10] CITY-PLANET-R015.6 Implement and bind the test for Evidence: the reference library and our evaluator agree on every graph.
+- [ ] T096 [US10] CITY-PLANET-R015.7 Implement and bind the test for Hot-path proof: the browser and Node sample identical graph terrain.
+- [ ] T097 [US10] CITY-PLANET-R015 Prove the rollup through its child rows: Terrain recipes are noise node graphs evaluated in planet-engine (rollup).

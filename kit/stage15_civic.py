@@ -220,9 +220,6 @@ def parking_meter(K):
     o.append(K.box("head", 0.35, 0.2, 0.4, z=1.1, mat=K.get_mat("metal_dark")))
     o.append(K.box("display", 0.25, 0.02, 0.15, z=1.28,
                    mat=K.get_mat("window_warm")))
-    o.append(K.box("coin-door", 0.18, 0.02, 0.12, x=0.0, y=0.1, z=1.05,
-                   mat=K.get_mat("charcoal")))
-    o.append(K.box("base", 0.3, 0.3, 0.08, mat=K.get_mat("charcoal")))
     return o
 
 
@@ -284,9 +281,6 @@ def playground_set(K):
     o.append(K.box("crossbar", 6.4, 0.12, 0.12, z=2.7,
                    mat=K.get_mat_metal("metal_dark")))
     for sx in (-1.5, 1.5):
-        for s in (-1, 1):
-            o.append(K.box("chain", 0.03, 0.03, 1.1, x=sx + 0.25 * s, z=1.7,
-                           mat=K.get_mat("charcoal")))
         o.append(K.box("seat", 0.6, 0.15, 0.06, x=sx, z=1.15,
                        mat=K.get_mat("bus_green" if sx < 0 else "mango")))
     # slide: platform + chute + ladder
@@ -337,15 +331,15 @@ def scaffold_section(K):
 def construction_crane(K):
     h = 14.0
     o = [K.box("base", 3.0, 3.0, 1.0, mat=K.get_mat("charcoal"))]
-    # lattice tower (stacked frames)
-    for i in range(5):
-        z = 1.0 + i * (h / 5)
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                o.append(K.box("t-post", 0.14, 0.14, h / 5, x=sx * 0.8, y=sy * 0.8,
-                               z=z, mat=K.get_mat_metal("metal_dark")))
+    # lattice tower: four full-height posts tied by three frames
+    for sx in (-1, 1):
         for sy in (-1, 1):
-            o.append(K.box("t-frame", 1.8, 0.1, 0.1, y=sy * 0.8, z=z + h / 10,
+            o.append(K.box("t-post", 0.14, 0.14, h, x=sx * 0.8, y=sy * 0.8,
+                           z=1.0, mat=K.get_mat_metal("metal_dark")))
+    for i in range(3):
+        z = 1.0 + (i + 0.5) * (h / 3)
+        for sy in (-1, 1):
+            o.append(K.box("t-frame", 1.8, 0.1, 0.1, y=sy * 0.8, z=z,
                            mat=K.get_mat("metal_dark")))
     # cab + jib
     o.append(K.box("cab", 1.2, 1.2, 1.0, z=1.0 + h, mat=K.get_mat("mango")))
@@ -373,24 +367,16 @@ def construction_crane(K):
 
 def seagull(K):
     o = [K.ico("body", 0.28, z=0.42, mat=K.get_mat("white"), detail=1)]
-    o.append(K.ico("head", 0.16, x=0.0, y=0.3, z=0.62, mat=K.get_mat("white"),
-                   detail=1))
+    o.append(K.box("head", 0.2, 0.22, 0.2, y=0.3, z=0.52, mat=K.get_mat("white")))
     o.append(K.cone("beak", 0.05, 0.22, verts=6, y=0.45, z=0.6,
                     rot=(math.radians(-90), 0, 0), mat=K.get_mat("food_yellow")))
-    for sx in (-1, 1):
-        o.append(K.box("eye", 0.03, 0.03, 0.03, x=sx * 0.11, y=0.4, z=0.66,
-                       mat=K.get_mat("charcoal")))
     # folded wings
     for sx in (-1, 1):
         o.append(K.box("wing", 0.22, 0.7, 0.06, x=sx * 0.26, y=-0.05, z=0.52,
                        rot=(0, 0, math.radians(-14 * sx)),
                        mat=K.get_mat("metal")))
-    o.append(K.cone("tail", 0.12, 0.3, verts=6, y=-0.42, z=0.48,
-                    rot=(math.radians(90), 0, 0), mat=K.get_mat("white")))
     for sx in (-1, 1):
         o.append(K.box("leg", 0.025, 0.025, 0.18, x=sx * 0.08, z=0.12,
-                       mat=K.get_mat("food_yellow")))
-        o.append(K.box("foot", 0.05, 0.1, 0.02, x=sx * 0.08, z=0.0,
                        mat=K.get_mat("food_yellow")))
     return o
 
@@ -414,11 +400,8 @@ SPECS = [
 ]
 
 
-def build(lib):
-    reports = []
-    for entry in SPECS:
-        fid, fn, cat, expect = entry
-        rep, obj = lib.family(fid, fn, cat, lib, expect=expect)
-        reports.append(rep)
-        lib.shelf_add(obj, cat)
-    return reports
+def build(family_ids, style):
+    """Build the named families (`"all"` for every one) and return their reports."""
+    import kitlib
+
+    return kitlib.build_specs(SPECS, family_ids, style)

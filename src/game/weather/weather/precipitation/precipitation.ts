@@ -6,6 +6,21 @@
 // CITY-PLANET-R014.5 — Puddle formation on low surfaces during rain
 // CITY-PLANET-R014.5 — Snow accumulation on horizontal surfaces over time
 // CITY-PLANET-R014.4 — Particle collision detection with the world
+// CITY-RENDER-R009.5 — Rain and snow spawn through the one particle system
+import { defineParticleType } from '../../../rendering/particles/define.js';
+
+/** What precipitation needs of the one particle system (CITY-RENDER-R009.5): `ParticleSystem.spawnParticles`. */
+export interface ParticleSink {
+  spawnParticles(typeId: string, origin: { x: number; y: number; z: number }, count: number): number;
+}
+
+/** The particle types precipitation spawns. */
+export const RAIN_TYPE = 'rain';
+export const SNOW_TYPE = 'snow';
+/** Spawn spread over the player, in metres, and the height they start at. */
+const SPREAD_M = 60;
+const HEIGHT_M = 25;
+const SPAWN_POINTS = 10;
 
 /** Precipitation particle type. */
 export const PrecipitationType = {
@@ -86,6 +101,10 @@ export class PrecipitationManager {
   private maxParticles = 50000;
 
   private rainRate = 50; // particles per tick
+  private sink: ParticleSink | null = null;
+  private anchor: () => { x: number; y: number; z: number } = () => ({ x: 0, y: 0, z: 0 });
+  private falling: PrecipitationType | null = null;
+  private spread = 0x70726563;
   private gravity = 0.5;
   private windX = 0;
 
@@ -283,9 +302,51 @@ export class PrecipitationManager {
   }
 
   /**
-   * Tick the precipitation system.
+   * Spawn through the one particle system (R009.5) instead of the grid list. `anchor` is the player; the
+   * particles start above it. Defines the `rain` and `snow` particle types.
+   */
+  bindParticles(sink: ParticleSink, anchor: () => { x: number; y: number; z: number }): void {
+    this.sink = sink;
+    this.anchor = anchor;
+    defineParticleType({ id: RAIN_TYPE, lifetime: 3, startSize: 0.06, endSize: 0.05, gravity: 18, velocityRange: { min: 0, max: 1 }, startColor: { r: 0.6, g: 0.75, b: 1, a: 0.6 }, endColor: { r: 0.6, g: 0.75, b: 1, a: 0.3 }, onCollide: 'die' });
+    defineParticleType({ id: SNOW_TYPE, lifetime: 8, startSize: 0.1, endSize: 0.1, gravity: 1.2, drag: 0.5, velocityRange: { min: 0, max: 0.6 }, startColor: { r: 1, g: 1, b: 1, a: 0.9 }, endColor: { r: 1, g: 1, b: 1, a: 0.6 }, onCollide: 'die' });
+  }
+
+  /** Particles spawned per tick while it falls (the weather machine sets it from the tier, CITY-RENDER-R002.3). */
+  setRainRate(perTick: number): void {
+    this.rainRate = Math.max(0, perTick);
+  }
+
+  /** Start or stop precipitation of one kind (null stops). Only meaningful once bound. */
+  setFalling(kind: PrecipitationType | null): void {
+    this.falling = kind;
+  }
+
+  private random(): number {
+    this.spread = (Math.imul(this.spread ^ (this.spread >>> 15), 0x2c1b3c6d) + 0x297a2d39) >>> 0;
+    return this.spread / 4294967296;
+  }
+
+  /** One tick of bound precipitation: `rainRate` particles in `SPAWN_POINTS` groups over the player. */
+  private emit(): number {
+    if (!this.sink || !this.falling) return 0;
+    const at = this.anchor();
+    let made = 0;
+    const each = Math.max(1, Math.round(this.rainRate / SPAWN_POINTS));
+    for (let i = 0; i < SPAWN_POINTS; i++) {
+      made += this.sink.spawnParticles(this.falling, { x: at.x + (this.random() - 0.5) * SPREAD_M, y: at.y + HEIGHT_M, z: at.z + (this.random() - 0.5) * SPREAD_M }, each);
+    }
+    return made;
+  }
+
+  /**
+   * Tick the precipitation system. Bound to the one particle system it only spawns; otherwise it moves its own list.
    */
   tick(): void {
+    if (this.sink) {
+      this.emit();
+      return;
+    }
     // Generate new particles based on rate
     if (Math.random() < 0.5) {
       this.generateRain(this.rainRate);

@@ -1,0 +1,13 @@
+{
+  "sizePx": 512,
+  "compare": { "pixelThreshold": 0.1, "maxDifferingFraction": 0.005 },
+  "backendCompare": { "maxDifferingFraction": 0.01 },
+  "light": { "direction": [-0.45, 0.8, 0.4], "intensity": 2.4, "hemisphereIntensity": 0.9 },
+  "cameras": [
+    { "id": "front-three-quarter", "direction": [1, 0.55, -1], "distanceRadii": 2.8, "fovDeg": 35 },
+    { "id": "top-down", "direction": [0, 1, -0.001], "distanceRadii": 2.8, "fovDeg": 35 },
+    { "id": "street-level", "direction": [0.25, 0, -1], "distanceRadii": 2.8, "fovDeg": 35, "eyeHeightM": 1.6 }
+  ],
+  "materialCamera": { "id": "material-ball", "direction": [0.55, 0.4, 1], "distanceM": 2.6, "fovDeg": 30, "sphereRadiusM": 0.5 },
+  "lodWalk": { "families": ["building.skyscraper-setback", "prop.bench"], "fovDeg": 35 }
+}

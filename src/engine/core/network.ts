@@ -6,7 +6,7 @@
  * produced it, so the generated network is the sole source of vehicle,
  * vessel, rail and pedestrian paths.
  */
-import { mulberry32 } from '../scene3d/generators'
+import { mulberry32 } from '../scene3d/generators/rng'
 import type { RoadGraph } from '../scene3d/roads'
 import {
   CITY_WORLD_SEED,

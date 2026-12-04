@@ -7,6 +7,7 @@
  * Includes dynamic asset scale-out types (R024).
  */
 // spec: CITY-WORLD-R011, CITY-WORLD-R015, CITY-KIT-R008, CITY-WORLD-R021
+import type { WeatherView } from '../render/weather'
 import type * as THREE from 'three'
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { RoadGraph } from '../scene3d/roads'
@@ -44,6 +45,44 @@ export interface CityRenderDiagnostics {
   floorFps: number
   /** Frames slower than the 120 FPS target frame time (R065). */
   slowFrames: number
+  /** The p95 over the last 120 frames of the mixer updates of the skinned characters, in ms (CITY-PERF-R015). */
+  animationMs: number
+  /** The skinned characters drawn with their rig this frame (CITY-PERF-R015). */
+  skinnedVisible: number
+}
+
+/** The engine numbers the simulation worker posts with each snapshot (CITY-PERF-R014.4); timings are measured outside the simulated state. */
+export interface EngineNumbers {
+  /** The physics substeps of the last tick, in ms. */
+  physicsTickMs: number
+  /** The crowd update of the last tick, in ms. */
+  crowdTickMs: number
+  /** The agents the crowd holds. */
+  crowdAgents: number
+  /** The memory of the largest loaded wasm engine, in MiB: the figure the profile budget limits per engine. */
+  wasmMemoryMiB: number
+}
+
+/** One measurement of the renderer and the frame loop (CITY-PERF-R007); the HUD and `CityHandle.getPerf()` show the same value. */
+export interface PerfSample extends CityRenderDiagnostics {
+  view: '3d' | '2d'
+  /** Frames per second as the median over the last 120 frames. */
+  fpsP50: number
+  /** Frames per second at the 1st percentile over the last 120 frames (the slow tail). */
+  fpsP1: number
+  /** The last frame's time in ms. */
+  frameMs: number
+  /** The JavaScript heap in MiB; 0 where the browser does not report it. */
+  jsHeapMiB: number
+  /** The chunks of the city the renderer holds (CITY-WORLD-R041 grid). */
+  chunks: number
+  /** The engine numbers of the last snapshot (CITY-PERF-R014.4); zero before the first. */
+  physicsTickMs: number
+  crowdTickMs: number
+  crowdAgents: number
+  wasmMemoryMiB: number
+  /** Each upstream engine the simulation worker could not start, with the code its modes refuse with (CITY-ARCH-R020.5). */
+  engineRefusals: Array<{ id: string; reason: string; refuses: string[] }>
 }
 
 /** One renderer (3D scene or 2D schematic) of the same city. */
@@ -79,6 +118,8 @@ export interface CityRenderer {
    * needs no call.
    */
   setRoads?(graph: RoadGraph): void
+  /** Draw the weather machine's view: rain through the one particle system and wet roads (CITY-RENDER-R002.3); 3D only. */
+  setWeather?(view: WeatherView): void
   /** Enter the selected building's generated 3D interior, when supported. */
   enterInterior?(buildingId: string): void
   /** Return from the generated interior to the exterior city view. */

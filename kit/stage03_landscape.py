@@ -9,8 +9,6 @@ def broadleaf(K):
     o.append(K.ico("canopy-a", 1.15, x=0.0, z=3.3, mat=K.get_mat("leaf")))
     o.append(K.ico("canopy-b", 0.85, x=0.8, y=0.3, z=2.9, mat=K.get_mat("leaf")))
     o.append(K.ico("canopy-c", 0.8, x=-0.75, y=-0.35, z=2.85, mat=K.get_mat("leaf_dark")))
-    o.append(K.ico("canopy-d", 0.7, x=0.2, y=-0.85, z=3.1, mat=K.get_mat("leaf")))
-    o.append(K.ico("canopy-e", 0.6, x=-0.3, y=0.7, z=3.5, mat=K.get_mat("leaf_dark")))
     return o
 
 
@@ -27,8 +25,9 @@ def palm(K):
     # fronds
     for i in range(6):
         a = i / 6 * 2 * math.pi
-        o.append(K.ico(f"frond-{i}", 0.75, x=top[0] + math.cos(a) * 0.75, y=math.sin(a) * 0.75,
-                       z=top[1] + 0.1, mat=K.get_mat("leaf_dark"), detail=0))
+        # a three-sided cone is four triangles; the fronds droop outward from the crown
+        o.append(K.cone(f"frond-{i}", 0.3, 1.6, verts=3, x=top[0] + math.cos(a) * 0.6, y=math.sin(a) * 0.6,
+                        z=top[1] - 0.2, rot=(0, math.radians(80), a), mat=K.get_mat("leaf_dark")))
     o.append(K.ico("crown", 0.5, x=top[0], z=top[1] + 0.25, mat=K.get_mat("leaf"), detail=0))
     for i in range(3):
         o.append(K.ico("coco", 0.07, x=top[0] + 0.1 * i, z=top[1] - 0.15, mat=K.get_mat("timber"), detail=0))
@@ -53,20 +52,17 @@ def shrub(K):
 def flower_cluster(K):
     o = [K.ico("grass-a", 0.4, x=-0.3, z=0.15, mat=K.get_mat("grass"), detail=0)]
     o.append(K.ico("grass-b", 0.35, x=0.25, z=0.13, mat=K.get_mat("grass"), detail=0))
-    flowers = [("coral", -0.4, 0.1), ("mango", 0.0, -0.25), ("turquoise", 0.35, 0.15),
-               ("white", -0.15, 0.35), ("coral", 0.45, -0.15), ("mango", -0.45, -0.3)]
+    flowers = [("coral", -0.4, 0.1), ("mango", 0.0, -0.25), ("turquoise", 0.35, 0.15)]
     for i, (m, x, y) in enumerate(flowers):
         o.append(K.cyl(f"stem-{i}", 0.015, 0.3, verts=4, x=x, y=y, z=0.15, mat=K.get_mat("leaf")))
-        o.append(K.ico(f"head-{i}", 0.07, x=x, y=y, z=0.45, mat=K.get_mat(m), detail=0))
+        o.append(K.cone(f"head-{i}", 0.07, 0.1, verts=3, x=x, y=y, z=0.42, mat=K.get_mat(m)))
     return o
 
 
 def reef_rocks(K):
     o = [K.ico("rock-a", 0.55, x=-0.4, z=0.25, mat=K.get_mat("paving"))]
     o.append(K.ico("rock-b", 0.4, x=0.35, z=0.2, mat=K.get_mat("stone_pale")))
-    o.append(K.ico("rock-c", 0.3, x=0.1, y=0.5, z=0.15, mat=K.get_mat("paving_joint")))
-    o.append(K.cyl("shallows", 1.5, 0.08, verts=12, mat=K.get_mat("sea")))
-    o.append(K.ico("shallow-crest", 0.9, z=0.05, mat=K.get_mat("sea"), detail=0))
+    o.append(K.cyl("shallows", 1.5, 0.08, verts=8, mat=K.get_mat("sea")))
     return o
 
 
@@ -90,12 +86,8 @@ SPECS = [
 ]
 
 
-def build(lib):
-    reports = []
-    for i, (fid, fn, cat) in enumerate(SPECS):
-        rep, obj = lib.family(fid, fn, cat, lib)
-        reports.append(rep)
-        lib.shelf_add(obj, i + 36)
-    lib.clear_stage()
-    lib._REPORTS.extend(reports)
-    return reports
+def build(family_ids, style):
+    """Build the named families (`"all"` for every one) and return their reports."""
+    import kitlib
+
+    return kitlib.build_specs(SPECS, family_ids, style)

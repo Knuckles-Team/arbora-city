@@ -9,8 +9,8 @@
 // spec: CITY-SOURCE-R011.2
 import type { SourceEvent } from '../../engine/core/effects'
 import { loadCatalog, type Catalog } from '../../engine/mapping/catalog'
-import { roleFor, type ConnectorClassEntry } from '../../engine/mapping/roles'
-import { ScenarioError } from '../errors'
+import type { ConnectorClassEntry } from '../../engine/mapping/roles'
+import { resolveScenarioRoles } from '../scenarioRoles'
 import { SCENARIO_TICKS_PER_S, type Scenario, type ScenarioStep } from '../scenario'
 
 export const SCENARIO_PLAYER_STATES = ['Empty', 'Loaded', 'Playing', 'Paused', 'Finished'] as const
@@ -126,18 +126,7 @@ export function createScenarioPlayer(
 
   const resolve = (): void => {
     servers.clear()
-    const byRole = new Map<string, string>()
-    for (const entry of [...classes].sort((a, b) => (a.server < b.server ? -1 : a.server > b.server ? 1 : 0))) {
-      const result = roleFor(entry, catalog)
-      if (result.role && !byRole.has(result.role.key)) byRole.set(result.role.key, entry.server)
-    }
-    scenario.steps.forEach((step, i) => {
-      const role = subjectRole(step)
-      if (role === null) return
-      const server = byRole.get(role)
-      if (!server) throw new ScenarioError('SCENARIO_ROLE_ABSENT', `$.steps[${i}].entry.subject.role`, `no connector of the fleet serves the role ${role}`)
-      servers.set(role, server)
-    })
+    for (const [role, server] of resolveScenarioRoles(scenario, classes, catalog)) servers.set(role, server)
   }
 
   return {

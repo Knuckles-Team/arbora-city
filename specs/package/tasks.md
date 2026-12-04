@@ -50,3 +50,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T044 [US7] CITY-PACKAGE-R010 Implement and bind the test for Repository skills teach each part of the game, and a test keeps them gradeable.
 - [ ] T045 [US1] CITY-PACKAGE-R011 Implement and bind the test for The handle snapshot carries the read context a host tool needs.
 - [ ] T046 [US1] CITY-PACKAGE-R012 Implement and bind the test for The handle answers queries that return values.
+- [ ] T047 [US1] CITY-PACKAGE-R013 Implement and bind the test for One registry names every upstream project with its tier, licence, pin and notice.

@@ -1,3 +1,5 @@
+import { Fn, cos, sin } from 'three/tsl'
+import type { Node } from 'three/webgpu'
 import { mulberry32 } from '../core/prng.js'
 
 type Vector = readonly [number, number, number]
@@ -95,18 +97,17 @@ export function terrainHeight([x, y, z]: Vector, phase: number): number {
   return (landmass + relief + ridges + coast + hills - 0.2) * 1200
 }
 
-/** Keep the fragment coast and the CPU mesh elevation on the same directional field. */
-export const terrainHeightGlsl = `
-  float sampleTerrain(vec3 p, float phase) {
-    float landmass = sin(p.x * 7. + phase + .54 * sin(p.y * 6. + p.z * 3.)) *
-      cos(p.z * 5. - phase + .45 * sin(p.x * 8. - p.y * 5.));
-    float relief = sin(12. * (p.x + p.y + p.z)) * .18;
-    float ridges = sin(p.x * 27. + p.z * 17. + phase) * cos(p.y * 23. - p.z * 30.) * .07;
-    float coast = sin(p.x * 79. - p.y * 48. + p.z * 33.) * cos(p.y * 63. + p.z * 83. + phase) * .025;
-    float hills = sin(p.x * 584. + p.y * 831. - p.z * 631.) * sin(p.x * 936. - p.y * 253. + p.z * 557.) * .007;
-    return (landmass + relief + ridges + coast + hills - .2) * 1200.;
-  }
-`
+/** Keep the fragment coast and the CPU mesh elevation on the same directional field (node form of `terrainHeight`). */
+export const sampleTerrain = Fn(([p, phase]: [Node<'vec3'>, Node<'float'>]) => {
+  const landmass = sin(p.x.mul(7).add(phase).add(sin(p.y.mul(6).add(p.z.mul(3))).mul(0.54))).mul(
+    cos(p.z.mul(5).sub(phase).add(sin(p.x.mul(8).sub(p.y.mul(5))).mul(0.45))),
+  )
+  const relief = sin(p.x.add(p.y).add(p.z).mul(12)).mul(0.18)
+  const ridges = sin(p.x.mul(27).add(p.z.mul(17)).add(phase)).mul(cos(p.y.mul(23).sub(p.z.mul(30)))).mul(0.07)
+  const coast = sin(p.x.mul(79).sub(p.y.mul(48)).add(p.z.mul(33))).mul(cos(p.y.mul(63).add(p.z.mul(83)).add(phase))).mul(0.025)
+  const hills = sin(p.x.mul(584).add(p.y.mul(831)).sub(p.z.mul(631))).mul(sin(p.x.mul(936).sub(p.y.mul(253)).add(p.z.mul(557)))).mul(0.007)
+  return landmass.add(relief).add(ridges).add(coast).add(hills).sub(0.2).mul(1200)
+})
 
 function scale([x, y, z]: Vector, magnitude: number): Vector {
   return [x * magnitude, y * magnitude, z * magnitude]

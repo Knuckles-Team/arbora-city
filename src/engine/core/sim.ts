@@ -477,10 +477,9 @@ export const SIM_SUBSTEP_GAME_S = 2
  * time (R012, amended 2026-11-25).
  */
 export const SIM_SUBSTEPS_PER_FRAME_MAX = 24
-
 /**
- * Pure fixed sub-step accumulator (R012, amended 2026-11-25): the frame
- * loop feeds in-game seconds (real dt × speed × timeScale) and releases
+ * Pure fixed sub-step accumulator (R012, amended 2026-11-25): a caller feeds
+ * in-game seconds (real dt × speed × timeScale) and releases
  * them as a bounded number of fixed sub-steps. `pending` carries
  * unexecuted in-game time across frames — a slow frame defers time, it
  * never loses it — and the executed total is always an exact multiple of
