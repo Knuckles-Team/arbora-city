@@ -55,7 +55,7 @@ importers:
         specifier: ^30.1.3
         version: 30.1.3
       meshoptimizer:
-        specifier: ^1.3.0
+        specifier: 1.3.0
         version: 1.3.0
       pixelmatch:
         specifier: ^8.0.0
