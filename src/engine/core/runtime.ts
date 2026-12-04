@@ -14,6 +14,8 @@ import { setCatalog } from './catalog'
 import { FLEET_SNAPSHOT } from './ecosystem'
 import { applyEvent, burningBuildingIds, type SourceEvent } from './effects'
 import { bus, makeEvent, setMode, setTimeSource } from './events'
+import { loadMods, type ModLoadResult, type ModDirectoryReader } from '../mods/load'
+import type { RowsReader } from '../mods/tables'
 import { installCityFidelity, type CityFidelityHandle } from './fidelity'
 import { derivedRoadGraph, nextDocument, validateEdit, type LayoutOverride } from './layoutEdit'
 import { EXEMPT_NONKIT_PINS } from './provenance'
@@ -61,6 +63,18 @@ export const SPEEDS = [0, 0.5, 1, 1.25, 1.5, 2, 4, 8, 20] as const
 
 export type CityQuality = 'low' | 'medium' | 'high' | 'auto'
 
+/** The host's mod-loading option: where the mods live and how they are read (CITY-PACKAGE-R007.4). */
+export interface CityModsOption {
+  /** The directory the host serves the mods from. */
+  dir: string
+  /** The running package version; the validator checks the engine range against it. */
+  packageVersion: string
+  /** The reader the host injects (the engine never reads a file). */
+  reader: ModDirectoryReader
+  /** The rows reader the host injects; omitted means no mod contributes rows. */
+  rows?: RowsReader
+}
+
 export interface MountOptions {
   /** Where every city read and write goes. The host injects it. */
   source: CitySource
@@ -81,6 +95,8 @@ export interface MountOptions {
   debugView?: boolean
   /** `hud=perf`: open the performance HUD at mount (CITY-PERF-R007). */
   perfView?: boolean
+  /** The mods the host serves, loaded before the first frame (CITY-PACKAGE-R007.4). Absent means no mod loads. */
+  mods?: CityModsOption
 }
 
 /** What the host can read about the city at any time. */
@@ -150,6 +166,8 @@ export interface CityHandle {
   getPerf(): PerfSample
   /** What the Debug section shows (CITY-PERF-R011.6). */
   getDebug(): DebugSample
+  /** The merged mod tables, conflicts and events the mod loader emitted (CITY-PACKAGE-R007.4). */
+  getMods(): ModLoadResult | null
   on<E extends keyof HandleEvents>(event: E, listener: (payload: HandleEvents[E]) => void): () => void
   dispose(): void
 }
@@ -171,6 +189,7 @@ export const HANDLE_METHODS = [
   'query',
   'getPerf',
   'getDebug',
+  'getMods',
   'on',
   'dispose',
 ] as const satisfies readonly (keyof CityHandle)[]
@@ -269,6 +288,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   }
 
   let disposed = false
+  let modsResult: ModLoadResult | null = null
   let status: CitySnapshot['status'] = 'booting'
   let errorText: string | undefined
   let raf = 0
@@ -751,6 +771,24 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     setMode(source.kind === 'arbora' ? 'live' : 'simulated')
     await verifyAssets()
     if (disposed) return
+    // spec: CITY-PACKAGE-R007.4 -- the mount loads mods after the kit catalog loads and before the first frame.
+    if (options.mods) {
+      try {
+        modsResult = loadMods(
+          options.mods.reader,
+          { dir: options.mods.dir, packageVersion: options.mods.packageVersion },
+          { rows: options.mods.rows },
+        )
+      } catch (err) {
+        if (disposed) return
+        status = 'error'
+        errorText = err instanceof Error ? err.message : String(err)
+        shell.booting.textContent = `The city cannot load its mods: ${errorText}`
+        emitState()
+        return
+      }
+      if (disposed) return
+    }
     // spec: CITY-RUNTIME-R002.2 -- the run boots from the seed, the fleet, the start time and the layout,
     // the same way `replay` boots; the start time of day is set before the first tick (CITY-PACKAGE-R004.3).
     const timeOfDayS = options.startTime ?? 9 * 3600
@@ -925,6 +963,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     query: (q: CityQuery) => answerQuery(dialogue() as QueryManager | null, q),
     getPerf: () => currentPerfSample,
     getDebug: debugSample,
+    getMods: () => modsResult,
     on(event, listener) {
       const set = listeners[event] as Set<typeof listener>
       set.add(listener)
