@@ -182,7 +182,27 @@ describe('city 3D fidelity over the real snapshot scene (R031, R012)', () => {
     expect(result.surfaceCount).toBeGreaterThan(100)
     // The declared markers are genuinely declared (reserved-plot markers at
     // least), not an empty allowlist hiding the audit.
-    expect(result.markerCount).toBeGreaterThanOrEqual(world.plots.filter((p) => p.reservedName !== null).length)
+    // The reserved-plot markers are one instanced mesh (CITY-PERF-R016.3): its live instances are exactly the reserved
+    // plots, each at its plot's position.
+    const reserved = world.plots.filter((p) => p.reservedName !== null && !p.buildingId && !p.construction)
+    let rings: THREE.InstancedMesh | undefined
+    scene.traverse((o) => {
+      if (o instanceof THREE.InstancedMesh && o.userData.marker === 'reserved-plot') rings = o
+    })
+    expect(rings).toBeDefined()
+    expect(result.markerCount).toBeGreaterThanOrEqual(1)
+    expect(reserved.length).toBeGreaterThan(0)
+    expect(rings!.count).toBe(reserved.length)
+    const m = new THREE.Matrix4()
+    const at = new THREE.Vector3()
+    const placed: string[] = []
+    for (let i = 0; i < rings!.count; i++) {
+      rings!.getMatrixAt(i, m)
+      at.setFromMatrixPosition(m)
+      expect(at.y).toBeCloseTo(0.04)
+      placed.push(`${at.x}:${at.z}`)
+    }
+    expect(placed.sort()).toEqual(reserved.map((p) => `${p.x}:${p.z}`).sort())
     expect(result.ok).toBe(true)
   })
 
