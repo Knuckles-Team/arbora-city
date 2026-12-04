@@ -166,16 +166,16 @@ Verdict: **reject**. The runtime draws each live effect instance on its own: 111
 
 ### Meshlet cluster culling trial (`CITY-RENDER-R012`)
 
-The route was 10 distances from 1500 m to 15 m and 4 azimuths round `building.skyscraper-setback` (89 meshlets, 2792 triangles), on WebGPU through the software Vulkan device of the lane host, 9 frames per stop, 3 alternating rounds with and without the pass.
+The route was 10 distances from 1500 m to 15 m and 4 azimuths round `building.skyscraper-setback`, on WebGPU through the software Vulkan device of the lane host, 9 frames per stop, 3 alternating rounds with and without the pass. Two kit builds were measured: the first clustered the exported vertices as they were (89 meshlets, 2792 triangles on the route's family); the second welds vertices at one position before clustering (116 meshlets, `CITY-KIT-R022.3`).
 
-| Measure | Rule | Measured | Holds |
-|---|---|---|---|
-| Triangles drawn on the LOD0 stops, with the pass over without it | at most 70% | 89.6% (70050 of 78176) | no |
-| Frame time p50 | no worse than without | 4.3 ms with, 4.4 ms without | yes |
-| Meshlets with a usable cone | | 1 of 89 | |
-| Pass matches its CPU twin | exact | exact at every LOD0 stop | yes |
+| Measure | Rule | Unwelded | Welded | Holds |
+|---|---|---|---|---|
+| Triangles drawn on the LOD0 stops, with the pass over without it | at most 70% | 89.6% (70050 of 78176) | 87.1% (68077 of 78176) | no |
+| Frame time p50 | no worse than without | 4.8 ms with, 5.2 ms without | 50.4 ms with, 6.2 ms without (one run; the software device is noisy) | no (welded run) |
+| Meshlets with a usable cone | | 1 of 89 | 28 of 116 (the other two tall families: 30 of 136, 22 of 97) | |
+| Pass matches its CPU twin | exact | exact | exact at every LOD0 stop | yes |
 
-The frustum test cuts about 10% on this route and the cone test almost nothing: the facade clusters of this family mix opposing normals, so meshopt returns a degenerate cone (cutoff 1) for all but one. The first rule fails, so the pass stays off unless `?clusters=1` is given. A kit change that gives the clusterizer welded positions (so clusters follow surfaces) is what would let the cone test cut; it belongs to `CITY-KIT-R022.3`.
+Welding made clusters follow surfaces (a flat-faced box now has a cone on over 90% of its clusters, `tests/kit/meshlets.test.ts`), but the facade of this family is dense with small windows and trim at many orientations, so only about a quarter of its clusters have a cone and the route still draws 87% of the triangles. The first rule fails, so `clustersOnByDefault` stays false and the pass runs only with `?clusters=1`. The levers left are a higher `coneWeight` (a `CITY-KIT-R022.1` value, trading cluster compactness for tighter cones) and clustering by facade; neither is applied without a decision on the row.
 
 ### What the reference projects lend
 
