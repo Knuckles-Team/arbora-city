@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { MeshStandardNodeMaterial } from 'three/webgpu'
+import { FACES } from './coordinates.js'
 import { terrainHeight } from './starter-world.js'
 import { createTerrainMaterial } from './terrain-material.js'
 
@@ -10,14 +11,7 @@ const tileLimit = 102
 const cacheLimit = 192
 const targetPixelsPerSegment = 16
 
-const faces = [
-  [[1, 0, 0], [0, 0, -1], [0, 1, 0]],
-  [[-1, 0, 0], [0, 0, 1], [0, 1, 0]],
-  [[0, 1, 0], [1, 0, 0], [0, 0, -1]],
-  [[0, -1, 0], [1, 0, 0], [0, 0, 1]],
-  [[0, 0, 1], [1, 0, 0], [0, 1, 0]],
-  [[0, 0, -1], [-1, 0, 0], [0, 1, 0]],
-].map(face => face.map(axis => new THREE.Vector3(...axis)))
+const faces = FACES.map(face => face.map(axis => new THREE.Vector3(...axis)))
 
 interface Tile {
   id: string
