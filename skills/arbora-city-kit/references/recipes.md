@@ -28,7 +28,7 @@ until they land, stop at the step that needs them and report the row.
    CITY-KIT-R023.1)*, download the Linux archive, and check it:
 
    ```bash
-   sha256sum material_maker_*_linux.tar.gz   # must equal the sha256 in the lock
+   sha256sum material_maker_1_8_linux.tar.gz   # must equal the sha256 in the lock; unpack, the binary is material_maker.x86_64
    ```
 
 2. Open Material Maker. Build the graph from its procedural nodes. Use no imported photo or texture:
@@ -51,10 +51,15 @@ until they land, stop at the step that needs them and report the row.
 
    ```bash
    LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=1 xvfb-run -a \
-     material_maker --export-material --target Godot \
+     material_maker.x86_64 --export-material --target Godot \
      -o build/kit/materials/raw/masonry-brick-red/ kit/materials/masonry-brick-red.ptex
    ls build/kit/materials/raw/masonry-brick-red/   # *_albedo.png, *_normal.png, *_orm.png
    ```
+
+   *Blocked (CITY-KIT-R023.2):* measured with Material Maker 1.8 (Godot 4.7.2) under `xvfb-run` and
+   Mesa software Vulkan on a CPU without AVX, the command exits with a segmentation fault before it
+   writes a map, even for `--quit`; `--headless` has no renderer to bake with. Until a bake host is
+   found, the rows of `R023` stay unbuilt.
 
 8. Build and verify:
 
