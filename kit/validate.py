@@ -13,6 +13,7 @@ Sections, in order: gltf, budgets, lod, meshlets, materials, effects, noiseGraph
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -148,6 +149,11 @@ def check_effects(out):
 def check_noise_graphs(out):
     """`pnpm run planet:graphs:verify`: our evaluator agrees with the reference library (CITY-PLANET-R015.6)."""
     env = dict(os.environ)
+    if shutil.which("cargo", path=env.get("PATH")) is None:
+        # a non-login shell does not read ~/.cargo/env, which is where rustup puts cargo
+        cargo_bin = os.path.join(env.get("CARGO_HOME") or os.path.expanduser("~/.cargo"), "bin")
+        if os.path.exists(os.path.join(cargo_bin, "cargo")):
+            env["PATH"] = cargo_bin + os.pathsep + env.get("PATH", "")
     if "RUSTUP_TOOLCHAIN" not in env:
         # cargo runs from the repository root, so name the toolchain the engine pins
         with open(os.path.join(ROOT, "planet-engine", "rust-toolchain.toml"), encoding="utf-8") as fh:
