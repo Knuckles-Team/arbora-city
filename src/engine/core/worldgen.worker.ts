@@ -12,6 +12,7 @@
  * change for that.
  */
 import { generateWorld, type WorldManifest } from './worldgen'
+import { generateTerrainChunk } from './terrain'
 
 /** The message the main thread posts. */
 export interface GenerateMessage {
@@ -34,17 +35,69 @@ export function generateInWorker(message: GenerateMessage): GenerateResult {
   return { type: 'result', seed: message.seed, manifest: generateWorld(message.seed) }
 }
 
+/** The message the queue posts for one chunk. */
+export interface ChunkMessage {
+  type: 'chunk'
+  seed: number
+  cx: number
+  cz: number
+  requestId: number
+}
+
+/** The chunk the worker posts back: the buffer is transferred, never cloned. */
+export interface ChunkResult {
+  type: 'chunkResult'
+  requestId: number
+  cx: number
+  cz: number
+  buffer: Float32Array
+}
+
+/** The cancel message the queue posts; the worker ignores it — the result is already dropped. */
+export interface ChunkCancelMessage {
+  type: 'cancel'
+  requestId: number
+}
+
+/** Run one chunk request. The real worker calls exactly this. */
+export function generateChunkInWorker(message: ChunkMessage): ChunkResult {
+  if (message?.type !== 'chunk') throw new Error('WORLDGEN_UNKNOWN_MESSAGE')
+  if (typeof message.seed !== 'number' || !Number.isFinite(message.seed)) throw new Error('WORLDGEN_UNKNOWN_MESSAGE')
+  if (!Number.isInteger(message.cx) || !Number.isInteger(message.cz) || !Number.isInteger(message.requestId)) {
+    throw new Error('WORLDGEN_UNKNOWN_MESSAGE')
+  }
+  return {
+    type: 'chunkResult',
+    requestId: message.requestId,
+    cx: message.cx,
+    cz: message.cz,
+    buffer: generateTerrainChunk(message.seed, message.cx, message.cz),
+  }
+}
+
 // Real worker wiring: only when running inside a DedicatedWorkerGlobalScope.
 // A browser window has `window` on `self`, so the window-kind of global never
 // enters this branch — the module is safe to import in the main thread.
+// The scope is typed locally so the transfer list is expressible under the
+// DOM lib's window-shaped `self` overloads.
 if (typeof self !== 'undefined' && typeof (self as { window?: unknown }).window === 'undefined') {
-  self.onmessage = (event: MessageEvent<GenerateMessage>) => {
+  type WorkerSelf = {
+    onmessage: ((event: MessageEvent<GenerateMessage | ChunkMessage | ChunkCancelMessage>) => void) | null
+    postMessage: (message: unknown, transfer?: Transferable[]) => void
+  }
+  const workerSelf = self as unknown as WorkerSelf
+  workerSelf.onmessage = (event) => {
     if (event.data?.type === 'generate') {
       const result = generateInWorker(event.data)
       // The current manifest is plain JSON, so the structured clone is the
-      // whole story. When chunk buffers arrive (CITY-PERF-R012) they transfer
-      // as ArrayBuffers through the transfer list — the message stays the same.
-      self.postMessage(result)
+      // whole story. The chunk buffers (CITY-PERF-R012.2) transfer through
+      // the transfer list.
+      workerSelf.postMessage(result)
+    } else if (event.data?.type === 'chunk') {
+      const result = generateChunkInWorker(event.data)
+      workerSelf.postMessage(result, [result.buffer.buffer as ArrayBuffer])
     }
+    // The cancel message is ignored: the queue has already dropped the
+    // request and will ignore the result too.
   }
 }
