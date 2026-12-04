@@ -72,9 +72,9 @@ const TRIG = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'exp', 'expm
 
 const MATH_MESSAGES = TRIG.map((property) => ({ object: 'Math', property, message: `Non-exact Math call ${property}; simulation math comes from src/engine/arch/detmath.ts (dsin/dcos/datan2/dexp/dlog/dpow) or the allowed exact operators.` }))
 
-const MATH_RULES = {
-  'no-restricted-properties': ['error', ...MATH_MESSAGES],
-  'no-restricted-syntax': ['error', { selector: "BinaryExpression[operator='**']", message: 'The ** operator is not IEEE-exact; use dpow from src/engine/arch/detmath.ts or explicit multiplication.' }],
+const MATH_RULES: { 'no-restricted-properties': Linter.RuleEntry; 'no-restricted-syntax': Linter.RuleEntry } = {
+  'no-restricted-properties': ['error', ...MATH_MESSAGES] as Linter.RuleEntry,
+  'no-restricted-syntax': ['error', { selector: "BinaryExpression[operator='**']", message: 'The ** operator is not IEEE-exact; use dpow from src/engine/arch/detmath.ts or explicit multiplication.' }] as Linter.RuleEntry,
 }
 
 const CLOCK_PROPERTIES = [
