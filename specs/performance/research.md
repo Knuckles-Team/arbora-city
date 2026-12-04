@@ -34,3 +34,19 @@ The p95 tail is not one spike. The slowest 7 percent of frames average 8.7 ms ag
 Crowd: the shipped renderer draws no crowd agents. A stand-in of N instanced capsules in the city scene (one draw call, a
 matrix write per agent per frame) adds 0.3 ms at 4,000 agents, so a crowd cap does not limit the frame while the crowd
 is drawn that cheaply. The crowd step on the simulation thread is 1.3 ms (1,400) to 5.0 ms (4,000) at p50 of a 50 ms tick.
+
+## Measured series, one fix at a time
+
+`pnpm run perf:frame -- --crowd 0`, 20 s of intervals without the profiler, desktop profile, tier `high`, the same GPU,
+one run per row except where noted. Run-to-run noise is about 0.15 ms at p95.
+
+| State | Frame p50 | Frame p95 | Render objects | Matrices | Particles | Draw |
+|---|---|---|---|---|---|---|
+| Before the fixes | 6.38 ms | 8.47 ms | 652 | 1.14 ms | 1.11 ms | 2.90 ms |
+| One matrix walk, hidden rigs detached (`R016.1`) | 5.41 ms | 7.24 ms | 329 | 0.18 ms | 1.10 ms | 2.81 ms |
+| Particles by time, cheap drop and compaction (`R016.2`) | 4.68 ms | 6.63 ms | 329 | 0.16 ms | 0.48 ms | 2.76 ms |
+| Houses and bus shelters batched (`R016.3`, first half; three runs) | 4.56 to 4.68 ms | 6.52 to 6.72 ms | 273 | 0.14 ms | 0.47 ms | 2.6 ms |
+
+Batching 56 objects of houses and shelters changed the frame by less than the noise: the renderer's cost per object is
+smaller than first estimated (about 5 microseconds), and the shadow and post passes repeat the work of the objects they
+draw. The p95 target of 6.67 ms is inside the noise of the last three rows.

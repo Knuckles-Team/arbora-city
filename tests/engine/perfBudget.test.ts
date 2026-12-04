@@ -222,7 +222,7 @@ describe('performance budgets measured from the real scene graph (R028)', () => 
     const core = buildCityCore(new THREE.Scene())
     expect(core.watercraft.hull).toBeInstanceOf(THREE.InstancedMesh)
     expect(core.watercraft.cabin).toBeInstanceOf(THREE.InstancedMesh)
-    expect(core.houseWindows.length).toBeGreaterThan(0)
+    expect(core.houseLights.count).toBeGreaterThan(0)
     expect(core.lampGlowMaterial).toBeInstanceOf(THREE.MeshBasicMaterial)
     expect(core.traffic.routes).toHaveLength(28)
     for (const trafficRoute of core.traffic.routes) {
