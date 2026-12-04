@@ -120,20 +120,25 @@ async function measure(browser, base, crowd, seconds, profile, quality) {
     if (/swiftshader|llvmpipe|software|no-webgl/i.test(gpu)) throw new Error(`FRAME_NO_GPU: ${gpu}`)
     await page.evaluate(installCrowd, crowd)
     await page.waitForTimeout(4000)
+    // The frame intervals come from a pass without the profiler, which slows the page; the sections from a second pass with it.
+    await page.evaluate(() => { window.__frameState.collecting = true })
+    await page.waitForTimeout(seconds * 1000)
+    await page.evaluate(() => { window.__frameState.collecting = false })
+    const intervals = await page.evaluate(() => window.__frameState.intervals.splice(0))
+    const calls = await page.evaluate(() => ({ crowdMs: window.__frameState.crowdMs.splice(0), renderMs: window.__frameState.renderMs.splice(0) }))
     const cdp = await page.context().newCDPSession(page)
     await cdp.send('Profiler.enable')
     await cdp.send('Profiler.setSamplingInterval', { interval: 100 })
     await cdp.send('Profiler.start')
     await page.evaluate(() => { window.__frameState.collecting = true })
-    await page.waitForTimeout(seconds * 1000)
+    await page.waitForTimeout(Math.max(5, seconds / 2) * 1000)
     await page.evaluate(() => { window.__frameState.collecting = false })
     const { profile: cpu } = await cdp.send('Profiler.stop')
-    const intervals = await page.evaluate(() => window.__frameState.intervals)
+    const profiledFrames = (await page.evaluate(() => window.__frameState.intervals)).length
     const census = await page.evaluate(() => window.__frameState.census())
-    const calls = await page.evaluate(() => ({ crowdMs: window.__frameState.crowdMs, renderMs: window.__frameState.renderMs }))
     const perf = await page.evaluate(() => window.arboraCityHandle.getPerf())
     const timed = { crowdUpdateMs: { p50: percentile(calls.crowdMs, 50), p95: percentile(calls.crowdMs, 95) }, renderCallMs: { p50: percentile(calls.renderMs, 50), p95: percentile(calls.renderMs, 95) } }
-    return { crowd, gpu, drawCalls: perf.drawCalls, triangles: perf.triangles, census, ...timed, ...summarize(intervals, profileShares(cpu)) }
+    return { crowd, gpu, drawCalls: perf.drawCalls, triangles: perf.triangles, census, ...timed, ...summarize(intervals, profileShares(cpu), profiledFrames) }
   } finally {
     await page.close()
   }

@@ -79,14 +79,14 @@ export function profileShares(profile) {
 }
 
 /**
- * One run summary from its frame intervals (ms) and the profile's section totals (ms): the percentiles, each
- * section's share of the profiled time, and each section's time per frame in ms.
+ * One run summary from its frame intervals (ms, measured without the profiler) and the profile's section totals (ms, over
+ * `profiledFrames` frames): the percentiles, each section's share of the profiled time, and each section's time per frame in ms.
  */
-export function summarize(intervals, shares) {
+export function summarize(intervals, shares, profiledFrames = intervals.length) {
   const busy = SECTIONS.reduce((sum, s) => sum + shares[s], 0)
   const all = busy + shares.idle
   const share = Object.fromEntries(SECTIONS.map((s) => [s, all > 0 ? shares[s] / all : 0]))
-  const msPerFrame = Object.fromEntries(SECTIONS.map((s) => [s, intervals.length > 0 ? shares[s] / intervals.length : 0]))
+  const msPerFrame = Object.fromEntries(SECTIONS.map((s) => [s, profiledFrames > 0 ? shares[s] / profiledFrames : 0]))
   return { frames: intervals.length, p50Ms: percentile(intervals, 50), p95Ms: percentile(intervals, 95), share, msPerFrame, idleShare: all > 0 ? shares.idle / all : 0 }
 }
 
