@@ -20,3 +20,4 @@ export function buildLods(
   style: LodStyle,
   machine?: KitBuildMachine,
 ): Promise<{ glb: Uint8Array; report: LodReportEntry[] }>
+export function lod0Info(glb: Uint8Array, familyId: string): Promise<{ bounds: number[][]; triangles: number[] }>

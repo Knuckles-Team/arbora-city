@@ -20,7 +20,7 @@ import { parseArgs } from 'node:util'
 import { KitBuildMachine } from '../kit/buildMachine.mjs'
 import { canonicalize } from '../kit/canonical.mjs'
 import { compressGlb } from '../kit/compress.mjs'
-import { buildLods } from '../kit/lod.mjs'
+import { buildLods, lod0Info } from '../kit/lod.mjs'
 import { buildMeshlets } from '../kit/meshlets.mjs'
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -117,11 +117,13 @@ export async function runKitBuild({ out, families = 'all', blender, style = JSON
       const path = join(out, f.file)
       const fam = { id: f.id, category: f.category }
       let glb = readFileSync(path)
+      Object.assign(report.families[f.id], await lod0Info(glb, f.id))
       if (style.budgets[f.category]) {
         const lod = await buildLods(glb, fam, style, machine)
         glb = Buffer.from(lod.glb)
         writeFileSync(path, glb)
         report.families[f.id].lod = lod.report
+        report.families[f.id].triangles = [report.families[f.id].triangles[0], ...lod.report.map((r) => r.triangles)]
       }
       report.families[f.id].steps.push('lod')
       report.families[f.id].meshlets = await buildMeshlets(glb, fam, style, out)
@@ -133,6 +135,11 @@ export async function runKitBuild({ out, families = 'all', blender, style = JSON
       writeFileSync(path, await compressGlb(readFileSync(path), { keepVertexOrder: report.families[f.id].meshlets !== null }))
       report.families[f.id].steps.push('compress')
     }
+    report.steps.push('catalog')
+    save()
+    const cat = spawnSync('python3', ['-I', join(ROOT, 'kit', 'catalog.py'), out], { encoding: 'utf8' })
+    if (cat.status !== 0) throw new Error(`KIT_CATALOG_FAILED: ${cat.stderr.slice(-1000)}`)
+    for (const f of built) report.families[f.id].steps.push('catalog')
     machine.send('Validate')
     machine.send('Pass')
   } catch (e) {

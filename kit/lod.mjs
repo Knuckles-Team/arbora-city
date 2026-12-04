@@ -116,3 +116,19 @@ export async function buildLods(glb, family, style, machine) {
   if (distances) doc.getRoot().setExtras({ ...doc.getRoot().getExtras(), lodDistancesM: distances })
   return { glb: await io.writeBinary(doc), report }
 }
+
+/** The LOD0 node's POSITION bounds `[[min], [max]]` and triangle count as `triangles: [n]`. */
+export async function lod0Info(glb, familyId) {
+  const doc = await new NodeIO().readBinary(glb)
+  const node = doc.getRoot().listNodes().find((n) => n.getName() === `${familyId}.lod0`)
+  const lo = [Infinity, Infinity, Infinity]
+  const hi = [-Infinity, -Infinity, -Infinity]
+  let triangles = 0
+  for (const prim of node?.getMesh()?.listPrimitives() ?? []) {
+    const acc = prim.getAttribute('POSITION')
+    lo.forEach((_, i) => (lo[i] = Math.min(lo[i], acc.getMin([])[i])))
+    hi.forEach((_, i) => (hi[i] = Math.max(hi[i], acc.getMax([])[i])))
+    triangles += (prim.getIndices()?.getCount() ?? acc.getCount()) / 3
+  }
+  return { bounds: [lo, hi], triangles: [triangles] }
+}
