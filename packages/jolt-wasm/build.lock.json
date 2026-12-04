@@ -9,7 +9,20 @@
     "commit": "4a180925b90660a19b75ae576bd8abca6673bf71",
     "joltPhysicsCommit": "1a14e5e68d25c425a70fd1f04dcad21339176615"
   },
-  "patches": [],
+  "patches": [
+    {
+      "file": "0001-expose-temp-allocator-size.patch",
+      "sha256": "12113ca1dfca42a5a366977ff19a9a3c88d074cc92fd5b1b050a3d18e14ac35e"
+    },
+    {
+      "file": "0002-native-contact-listener.patch",
+      "sha256": "be676a4987d0feba5e070feec7b8ea55a18cbe57951e5207493d3eb61d601149"
+    },
+    {
+      "file": "0003-trimmed-bindings.patch",
+      "sha256": "646ebba9d5a9d06e1923a1c3018bffa49a76988d98137893995beb8acb2a7837"
+    }
+  ],
   "toolchain": {
     "emsdk": "6.0.13"
   },
@@ -19,7 +32,7 @@
   "command": "EMCC_CFLAGS=\"-flto\" cmake -B Build/simd -DCMAKE_BUILD_TYPE=Distribution -DENABLE_SIMD=ON -DALLOW_MEMORY_GROWTH=ON -DINITIAL_MEMORY=67108864 && cmake --build Build/simd --target jolt-wasm",
   "recipe": "scripts/build-jolt-wasm.sh",
   "files": {
-    "jolt-physics.wasm.wasm": "b21e09e868434692a602861ac734a7bf359f4a009a47d2467fb435ba7c401d24",
-    "jolt-physics.wasm.js": "fab88b0d039479483b00d41ba83302647b08fedaa00ce37cdb400dafdbae8780"
+    "jolt-physics.wasm.wasm": "e356128d38dcfc1068e17d5ffe079c7d64755cd3d1578f6515cab2faa67b22c9",
+    "jolt-physics.wasm.js": "2410fefe2fc269330d777db720e9ecbeefc9e99ab48bfeb9922f56c659ae1b9a"
   }
 }

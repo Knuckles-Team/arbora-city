@@ -1,0 +1,161 @@
+diff --git a/JoltJS.h b/JoltJS.h
+index dcee23e..98575fc 100644
+--- a/JoltJS.h
++++ b/JoltJS.h
+@@ -2,6 +2,9 @@
+ // SPDX-License-Identifier: MIT
+ 
+ #include "Jolt/Jolt.h"
++#include "Jolt/Core/Mutex.h"
++#include "Jolt/Core/UnorderedSet.h"
++#include <limits>
+ #include "Jolt/RegisterTypes.h"
+ #include "Jolt/Core/Factory.h"
+ #include "Jolt/Core/JobSystemThreadPool.h"
+@@ -648,6 +651,122 @@ public:
+ 	}
+ };
+ 
++/// A contact listener that runs inside the engine. It filters pairs by layer, mask and an ignore list,
++/// and records contacts and sensor crossings in a buffer that JavaScript reads once after a step, so no
++/// callback crosses into JavaScript while the step runs. It also runs inside the job threads of the
++/// multi-threaded build, where JavaScript callbacks do not work.
++class NativeContactListener : public ContactListener
++{
++public:
++	/// One recorded event: kind (0 contact, 1 sensor entered, 2 sensor left), the shape ids of body 1 and 2,
++	/// the contact point, the normal and the impulse estimate. All fields are doubles.
++	static constexpr uint	cEventDoubles = 10;
++
++	void					SetBody(const BodyID &inID, uint32 inShapeID, uint32 inLayer, uint32 inMask, bool inSensor)
++	{
++		uint index = inID.GetIndex();
++		if (index >= mInfo.size())
++			mInfo.resize(index + 1);
++		mInfo[index] = { inShapeID, inLayer, inMask, inSensor, true };
++	}
++
++	void					ClearBody(const BodyID &inID)
++	{
++		uint index = inID.GetIndex();
++		if (index < mInfo.size())
++			mInfo[index].mKnown = false;
++	}
++
++	void					IgnorePair(uint32 inA, uint32 inB)	{ mIgnored.insert(Key(inA, inB)); }
++	void					UnignorePair(uint32 inA, uint32 inB)	{ mIgnored.erase(Key(inA, inB)); }
++
++	uint					GetEventCount() const				{ return (uint)(mEvents.size() / cEventDoubles); }
++	uint					GetEvents() const					{ return (uint)(uintptr_t)mEvents.data(); }
++	void					ClearEvents()						{ mEvents.clear(); }
++
++	virtual ValidateResult	OnContactValidate(const Body &inBody1, const Body &inBody2, RVec3Arg, const CollideShapeResult &) override
++	{
++		const Info *a = Get(inBody1.GetID());
++		const Info *b = Get(inBody2.GetID());
++		if (a != nullptr && b != nullptr && !a->mSensor && !b->mSensor)
++		{
++			bool collide = (a->mMask & b->mLayer) != 0 && (b->mMask & a->mLayer) != 0;
++			if (!collide || (!mIgnored.empty() && mIgnored.find(Key(a->mShapeID, b->mShapeID)) != mIgnored.end()))
++				return ValidateResult::RejectAllContactsForThisBodyPair;
++		}
++		return ValidateResult::AcceptAllContactsForThisBodyPair;
++	}
++
++	virtual void			OnContactAdded(const Body &inBody1, const Body &inBody2, const ContactManifold &inManifold, ContactSettings &) override
++	{
++		const Info *a = Get(inBody1.GetID());
++		const Info *b = Get(inBody2.GetID());
++		if (a == nullptr || b == nullptr)
++			return;
++		if (a->mSensor || b->mSensor)
++		{
++			if (a->mSensor)
++				Push(1, a->mShapeID, b->mShapeID, 0, 0, 0, 0, 0, 0, 0);
++			else
++				Push(1, b->mShapeID, a->mShapeID, 0, 0, 0, 0, 0, 0, 0);
++			return;
++		}
++		Vec3 n = inManifold.mWorldSpaceNormal;
++		RVec3 p = inManifold.GetWorldSpaceContactPointOn1(0);
++		Vec3 va = inBody1.GetLinearVelocity();
++		Vec3 vb = inBody2.GetLinearVelocity();
++		double closing = ((double)va.GetX() - (double)vb.GetX()) * (double)n.GetX() + ((double)va.GetY() - (double)vb.GetY()) * (double)n.GetY() + ((double)va.GetZ() - (double)vb.GetZ()) * (double)n.GetZ();
++		const double inf = std::numeric_limits<double>::infinity();
++		double ma = inBody1.GetMotionType() == EMotionType::Dynamic ? 1.0 / (double)inBody1.GetMotionProperties()->GetInverseMass() : inf;
++		double mb = inBody2.GetMotionType() == EMotionType::Dynamic ? 1.0 / (double)inBody2.GetMotionProperties()->GetInverseMass() : inf;
++		double reduced = ma == inf ? mb : mb == inf ? ma : (ma * mb) / (ma + mb);
++		double impulse = reduced < inf ? std::abs(closing) * reduced : 0.0;
++		Push(0, a->mShapeID, b->mShapeID, (double)p.GetX(), (double)p.GetY(), (double)p.GetZ(), (double)n.GetX(), (double)n.GetY(), (double)n.GetZ(), impulse);
++	}
++
++	virtual void			OnContactRemoved(const SubShapeIDPair &inSubShapePair) override
++	{
++		const Info *a = Get(inSubShapePair.GetBody1ID());
++		const Info *b = Get(inSubShapePair.GetBody2ID());
++		if (a == nullptr || b == nullptr)
++			return;
++		if (a->mSensor)
++			Push(2, a->mShapeID, b->mShapeID, 0, 0, 0, 0, 0, 0, 0);
++		else if (b->mSensor)
++			Push(2, b->mShapeID, a->mShapeID, 0, 0, 0, 0, 0, 0, 0);
++	}
++
++private:
++	struct Info
++	{
++		uint32				mShapeID = 0;
++		uint32				mLayer = 0;
++		uint32				mMask = 0;
++		bool				mSensor = false;
++		bool				mKnown = false;
++	};
++
++	static uint64			Key(uint32 inA, uint32 inB)			{ return inA < inB ? ((uint64)inA << 32) | inB : ((uint64)inB << 32) | inA; }
++
++	const Info *			Get(const BodyID &inID) const
++	{
++		uint index = inID.GetIndex();
++		return index < mInfo.size() && mInfo[index].mKnown ? &mInfo[index] : nullptr;
++	}
++
++	void					Push(double inKind, uint32 inA, uint32 inB, double inPx, double inPy, double inPz, double inNx, double inNy, double inNz, double inImpulse)
++	{
++		lock_guard lock(mMutex);
++		const double values[cEventDoubles] = { inKind, (double)inA, (double)inB, inPx, inPy, inPz, inNx, inNy, inNz, inImpulse };
++		mEvents.insert(mEvents.end(), values, values + cEventDoubles);
++	}
++
++	Array<Info>				mInfo;
++	UnorderedSet<uint64>	mIgnored;
++	Array<double>			mEvents;
++	Mutex					mMutex;
++};
++
+ /// A wrapper around SoftBodyContactListener that is compatible with JavaScript
+ class SoftBodyContactListenerEm: public SoftBodyContactListener
+ {
+diff --git a/JoltJS.idl b/JoltJS.idl
+index d78db40..dc46f19 100644
+--- a/JoltJS.idl
++++ b/JoltJS.idl
+@@ -2212,6 +2212,19 @@ interface ContactListenerJS {
+ 	void OnContactRemoved([Const, Ref] SubShapeIDPair inSubShapePair);
+ };
+ 
++interface NativeContactListener {
++	void NativeContactListener();
++	void SetBody([Const, Ref] BodyID inID, unsigned long inShapeID, unsigned long inLayer, unsigned long inMask, boolean inSensor);
++	void ClearBody([Const, Ref] BodyID inID);
++	void IgnorePair(unsigned long inA, unsigned long inB);
++	void UnignorePair(unsigned long inA, unsigned long inB);
++	unsigned long GetEventCount();
++	unsigned long GetEvents();
++	void ClearEvents();
++};
++
++NativeContactListener implements ContactListener;
++
+ interface SoftBodyManifold {
+ 	[Const, Ref] ArraySoftBodyVertex GetVertices();
+ 	boolean HasContact([Const, Ref] SoftBodyVertex inVertex);
