@@ -12,6 +12,11 @@
  * at the tick it applies, and a digest is posted every 100 ticks.
  */
 import { applyEvent } from '../core/effects'
+import { bindCrowd, CROWD_DT } from '../core/crowd'
+import { installTile } from '../core/navmesh'
+import { createPedestrians, sendScheduleEvent, stepPedestrians, type Pedestrians } from '../core/pedestrians'
+import { createNavWorld, type NavWorld } from '../nav/recast/navWorld'
+import { onNavmeshChanged } from '../npc/replan'
 import { startEngines } from '../arch/engines'
 import { configureWasm } from '../arch/wasm'
 import { createPhysicsWorld } from '../physics/jolt/world'
@@ -38,7 +43,7 @@ export interface SimDeps {
   /** The pure step; the worker never replaces it in production. */
   step?: typeof realStep
   /** The other systems of the tick: actors, worlds, traffic. Built after both engines are loaded. */
-  makeHost?: (engines: { physics: PhysicsWorld | undefined }) => StepHost
+  makeHost?: (engines: { physics: PhysicsWorld | undefined; nav: NavWorld | undefined; pedestrians: Pedestrians | undefined }) => StepHost
   /** Start the engines; defaults to `loadUpstream` of both. */
   loadEngines?: () => Promise<EngineRefusal[]>
 }
@@ -64,6 +69,8 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
   let state: SimState | undefined
   let host: StepHost | undefined
   let physicsWorld: PhysicsWorld | undefined
+  let navWorld: NavWorld | undefined
+  let pedestrians: Pedestrians | undefined
   let clock = new CityClockMachine('demo')
   let log = new InputLog()
   let accumulator = 0
@@ -134,7 +141,16 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
           let physics: PhysicsWorld | undefined
           if (!refusals.some((r) => r.id === 'jolt')) physics = createPhysicsWorld(1, command.phone ? PHYSICS_SETTINGS.phone : PHYSICS_SETTINGS.default)
           physicsWorld = physics
-          host = deps.makeHost?.({ physics }) ?? (physics ? { actors: [] as PhysicsActor[], worlds: [physics] } : undefined)
+          // The nav world is built after both engines are loaded; without `recast` citizens hold their last place.
+          if (!refusals.some((r) => r.id === 'recast')) {
+            navWorld = createNavWorld()
+            bindCrowd(navWorld)
+            pedestrians = createPedestrians(navWorld.limits.crowdAgents)
+          }
+          const crowd = pedestrians
+          const base: StepHost = { actors: [] as PhysicsActor[], worlds: physics ? [physics] : [] }
+          if (crowd) base.citizens = (next) => void stepPedestrians(crowd, (next.tick * TICK_MS) / 1000, CROWD_DT)
+          host = deps.makeHost?.({ physics, nav: navWorld, pedestrians }) ?? base
           post({ type: 'ready', refusals })
           return
         }
@@ -159,6 +175,15 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
           if (command.event.type === 'SetSpeed') pending.push({ type: 'speed', value: clock.speed })
           return
         }
+        case 'tile': {
+          // A built tile replaces the chunk's tile; a changed tile re-plans the walks that cross it (CITY-NPC-R015).
+          if (navWorld) installTile(navWorld, command.result, (chunkId) => void onNavmeshChanged(chunkId))
+          return
+        }
+        case 'schedule': {
+          if (pedestrians) sendScheduleEvent(pedestrians, command.citizenId, command.event, command.at, command.target)
+          return
+        }
         case 'returnBuffer': {
           free.push(command.buffer)
           return
@@ -168,6 +193,10 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
           state = undefined
           physicsWorld?.dispose()
           physicsWorld = undefined
+          bindCrowd(null)
+          navWorld?.dispose()
+          navWorld = undefined
+          pedestrians = undefined
           return
         }
       }

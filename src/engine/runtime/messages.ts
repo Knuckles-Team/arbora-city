@@ -6,6 +6,8 @@
  */
 import type { EngineRefusal } from '../arch/engines'
 import type { SourceEvent } from '../core/effects'
+import type { ScheduleEvent } from '../core/citizenSchedule'
+import type { NavTile, NavTileFailure, NavVec3 } from '../nav/types'
 import type { ClockEvent } from './clock'
 import type { ControlInput, SimInput } from './inputLog'
 
@@ -15,6 +17,10 @@ export type SimCommand =
   | { type: 'input'; input: SimInput | ControlInput }
   | { type: 'events'; events: SourceEvent[] }
   | { type: 'clock'; event: ClockEvent }
+  /** A built nav tile from the generation pool (CITY-TRAFFIC-R008). */
+  | { type: 'tile'; result: NavTile | NavTileFailure }
+  /** One citizen schedule event at simulation time `at` seconds (CITY-TRAFFIC-R008.5). */
+  | { type: 'schedule'; citizenId: number; event: ScheduleEvent; at: number; target?: NavVec3 }
   | { type: 'returnBuffer'; buffer: ArrayBuffer }
   | { type: 'dispose' }
 

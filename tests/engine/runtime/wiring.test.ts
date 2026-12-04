@@ -8,8 +8,10 @@ import type { SourceEvent } from '../../../src/engine/core/effects'
 import type { SimMessage } from '../../../src/engine/runtime/messages'
 import { createSimHost } from '../../../src/engine/runtime/sim.worker'
 import { startJolt } from '../../support/jolt'
+import { startRecast } from '../../support/recast'
 
 beforeAll(async () => {
+  await startRecast()
   await startJolt()
 }, 60_000)
 

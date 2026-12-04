@@ -24,7 +24,7 @@ import { startSim, type SimWorkerLike } from '../../../src/engine/runtime/simCli
 import type { step as StepFn } from '../../../src/engine/runtime/step'
 import * as runtimeModule from '../../../src/engine/core/runtime'
 
-const noEngines = { loadEngines: async () => [{ id: 'jolt' as const, reason: 'fetch' as const }] }
+const noEngines = { loadEngines: async () => [{ id: 'jolt' as const, reason: 'fetch' as const }, { id: 'recast' as const, reason: 'fetch' as const }] }
 
 /** A host whose step is a spy; `calls` counts what the worker loop ran. */
 const makeHost = async () => {

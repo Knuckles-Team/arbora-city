@@ -5,12 +5,13 @@
 // spec: CITY-ARCH-R020.6
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-const probe = vi.hoisted(() => ({ calls: [] as string[], hold: undefined as Promise<void> | undefined }))
+const probe = vi.hoisted(() => ({ calls: [] as string[], hold: undefined as Promise<void> | undefined, passthrough: true }))
 vi.mock('../../../src/engine/arch/wasm', async (importOriginal) => {
   const original = await importOriginal<typeof import('../../../src/engine/arch/wasm')>()
   return {
     ...original,
     loadUpstream: async (id: 'jolt' | 'recast') => {
+      if (probe.passthrough) return original.loadUpstream(id)
       probe.calls.push(id)
       await probe.hold
       return id === 'recast' ? { id, handle: {}, memoryBytes: 0 } : original.loadUpstream(id)
@@ -23,9 +24,12 @@ import type { SimMessage } from '../../../src/engine/runtime/messages'
 import { createSimHost } from '../../../src/engine/runtime/sim.worker'
 import { bootServerEngines } from '../../../src/server/main'
 import { startJolt } from '../../support/jolt'
+import { startRecast } from '../../support/recast'
 
 beforeAll(async () => {
+  await startRecast()
   await startJolt()
+  probe.passthrough = false
 }, 60_000)
 
 describe('engine start wiring', () => {
