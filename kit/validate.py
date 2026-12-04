@@ -9,7 +9,7 @@ Sections, in order: gltf, budgets, lod, meshlets, materials, effects, noiseGraph
 # spec: CITY-KIT-R025
 # spec: CITY-KIT-R012
 # spec: CITY-KIT-R023.5
-# spec: CITY-KIT-R024.4
+# spec: CITY-KIT-R025
 import hashlib
 import json
 import os
@@ -140,8 +140,8 @@ def check_materials(out):
 
 
 def check_effects(out):
-    """Every effect loads, stays within its budget and matches three golden frames (R024.4)."""
-    r = run_suite(out, "e2e/vfx.browser.ts", "effects-results.json")
+    """Every effect preset plays within its caps and matches three golden frames (R025)."""
+    r = run_suite(out, "e2e/effects.browser.ts", "effects-results.json")
     return r
 
 

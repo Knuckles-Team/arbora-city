@@ -76,7 +76,6 @@ The player sees a lit atmospheric rim and cloud systems from orbit, giant towers
 - **FR-010**: One batched particle system. Rows: `CITY-RENDER-R009.1`–`CITY-RENDER-R009.4`.
 - **FR-011**: Wind and seasonal visuals read the planet outputs. Rows: `CITY-RENDER-R010.1`, `CITY-RENDER-R010.2`.
 - **FR-012**: Each new rollup has a wiring row and a served browser proof. Rows: `CITY-RENDER-R005.7`, `CITY-RENDER-R005.8`, `CITY-RENDER-R006.4`, `CITY-RENDER-R006.5`, `CITY-RENDER-R007.10`, `CITY-RENDER-R007.11`, `CITY-RENDER-R008.4`, `CITY-RENDER-R008.5`, `CITY-RENDER-R009.5`, `CITY-RENDER-R009.6`, `CITY-RENDER-R010.3`, `CITY-RENDER-R010.4`.
-- **FR-013**: A trial of the effect runtime decides adoption against the particle system by fixed numbers. Rows: `CITY-RENDER-R011`.
 - **FR-014**: Meshlet cluster culling trims large static meshes on WebGPU once it proves its gain. Rows: `CITY-RENDER-R012`.
 
 ## Success Criteria

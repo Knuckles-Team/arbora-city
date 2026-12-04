@@ -52,8 +52,6 @@ Each project has one tier in `.config/upstream.json` (`CITY-PACKAGE-R013`). Reac
 | meshoptimizer (`meshoptimizer`) | Pipeline | Compression, LOD chains, meshlets in the kit build | `kit/compress.mjs`, `kit/lod.mjs`, `kit/meshlets.mjs` | `CITY-KIT-R010`, `CITY-KIT-R022` |
 | Material Maker | Authoring tool | A procedural PBR material baked to maps | `kit/materials/*.ptex` | `CITY-KIT-R023` |
 | FastNoise2 node editor | Authoring tool | A terrain noise graph; `planet-engine` evaluates it in scalar Rust | `planet-engine/graphs/*.fn2` | `CITY-PLANET-R015` |
-| Effekseer editor | Authoring tool | A visual effect | `kit/vfx/*.efkefc` | `CITY-KIT-R024` |
-| Effekseer web runtime | Trial | Only behind `?vfx=effect-runtime` until the trial verdict | `src/engine/render/vfx/effectTrial.ts` | `CITY-RENDER-R011` |
 | ozz-animation | Deferred | Never, until the trigger of `CITY-PERF-R015` fires; use the three.js mixer | none | `CITY-PERF-R015` |
 | Terrain3D, godot_voxel, The Forge | Reference | Never as code; read the lessons in `specs/arch/research.md` | none | none |
 

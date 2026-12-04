@@ -58,8 +58,6 @@ def write_catalog(out_dir, style=None):
             entry["meshlets"] = fam["meshlets"]
         families.append(entry)
     catalog = {"families": families}
-    if report.get("effects"):
-        catalog["effects"] = report["effects"]
     with open(os.path.join(out_dir, "catalog.json"), "w", encoding="utf-8") as fh:
         json.dump(catalog, fh, indent=2, sort_keys=True)
         fh.write("\n")

@@ -59,7 +59,7 @@ change a family.
 | `kit/golden/` | Golden-render cameras and approvals | exists (KIT-R012) |
 | `kit/lod.mjs`, `kit/meshlets.mjs` | meshopt LOD chains and meshlet sidecars | exists (KIT-R022) |
 | `kit/materials/*.ptex`, `kit/materials/materials.json`, `scripts/kit-materials.mjs` | Material graphs, catalog and bake | exists (KIT-R023) |
-| `kit/vfx/*.efkefc`, `kit/vfx/effects.json`, `kit/vfx.mjs` | Effects, catalog and pack step | exists (KIT-R024) |
+| `src/game/rendering/particles/presets.ts`, `e2e/effects.browser.ts` | Effects as particle presets and their verifier | exists (KIT-R025) |
 | `planet-engine/graphs/*.fn2`, `graphs.json` | Terrain noise graphs | exists (PLANET-R015) |
 | [references/review-loop.md](references/review-loop.md) | The exact review calls through Arbora | this skill |
 | [references/recipes.md](references/recipes.md) | Step-by-step recipes for every authoring tool | this skill |
@@ -77,7 +77,7 @@ change a family.
 | LODs | LOD1 and LOD2 by the meshopt simplifier, node names and switch distances | [CITY-KIT-R005](../../specs/kit/requirements.md), [CITY-KIT-R022](../../specs/kit/requirements.md) |
 | Meshlets | Clusters of 64 vertices and 96 triangles for families of 2000 or more triangles | [CITY-KIT-R022](../../specs/kit/requirements.md) |
 | Materials | Baked PBR maps from a committed Material Maker graph, encoded as KTX2 | [CITY-KIT-R023](../../specs/kit/requirements.md) |
-| Effects | Committed effect-editor files with a particle and draw-call budget | [CITY-KIT-R024](../../specs/kit/requirements.md) |
+| Effects | Particle presets with a particle and batch cap | [CITY-KIT-R025](../../specs/kit/requirements.md) |
 | Recipe verifiers | One `kit:validate` section per recipe | [CITY-KIT-R025](../../specs/kit/requirements.md) |
 | AO bake | Ambient occlusion baked into vertex colour `COLOR_0`; the only images are catalog material maps | [CITY-KIT-R006](../../specs/kit/requirements.md) |
 | Provenance | `asset.extras.arboraCity` names the script and style digests | [CITY-KIT-R007](../../specs/kit/requirements.md) |
@@ -203,7 +203,7 @@ Adding a third variant of a fast-food building:
 - Boolean cutters that end exactly on a face. They leave a stray cap; overshoot every face.
 - Importing a craft mesh in millimetres. It arrives a thousand times too big.
 - Keeping an imported texture. The AO row refuses any image that is not a catalog material map.
-- Committing a baked map, a KTX2 file or a packed effect. Commit only the `.ptex`, `.efkefc` or
+- Committing a baked map or a KTX2 file. Commit only the `.ptex` or
   `.fn2` source and its catalog entry.
 - Using a node-editor node that `planet-engine` does not evaluate. The build refuses it; check the
   list in [CITY-PLANET-R015.3](../../specs/planet/requirements.md) first.

@@ -53,7 +53,6 @@ const LICENCE_TEXT: Record<string, string> = {
 const HOLDERS: Record<string, string[]> = {
   'jolt-physics': ['Jorrit Rouwe'],
   'recast-navigation': ['Mikko Mononen', 'Isaac Mason'],
-  'effekseer-webgl': ['Effekseer Project'],
 }
 
 const section = (notices: string, heading: string): string | undefined => {
@@ -150,7 +149,6 @@ describe('the upstream registry', () => {
       'meshoptimizer:pipeline:MIT',
       'material-maker:tool:MIT',
       'fastnoise2:tool:MIT',
-      'effekseer-editor:tool:MIT',
       'effekseer-webgl:reference:MIT',
       'ktx-software:tool:Apache-2.0',
       'ozz-animation:deferred:MIT',

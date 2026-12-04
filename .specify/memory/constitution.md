@@ -114,7 +114,7 @@ Every upstream project has one tier, recorded in `.config/upstream.json`:
 
 - **Runtime**: a WebAssembly build shipped in the package. It is pinned to an exact version and loaded through `loadUpstream` of `CITY-ARCH-R020`. Today: Jolt Physics and Recast/Detour.
 - **Pipeline**: a library that runs in the kit build only. It ships no code in the bundle. Today: meshoptimizer.
-- **Authoring tool**: an application that a person uses to make a committed source file. The kit build turns that source into a kit artifact and verifies it. Today: Material Maker, FastNoise2 NoiseTool and the Effekseer editor.
+- **Authoring tool**: an application that a person uses to make a committed source file. The kit build turns that source into a kit artifact and verifies it. Today: Material Maker and FastNoise2 NoiseTool.
 - **Trial**: a runtime candidate behind a flag, with a measured adopt or reject criterion in its row.
 - **Deferred**: a candidate with a written revisit trigger. It is never installed.
 - **Reference**: a design source only. It is never a dependency, a vendored import or a build input. Its lessons go into a `research.md`.

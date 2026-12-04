@@ -4,7 +4,6 @@
  */
 // spec: CITY-KIT-R022.4
 // spec: CITY-KIT-R013
-// spec: CITY-KIT-R024.5
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -14,22 +13,9 @@ import { builtKit, kitAvailable } from '../support/builtKit'
 describe.skipIf(!kitAvailable)('CITY-KIT-R022.4 step order', () => {
   it('steps_run_in_order', async () => {
     const { report } = await builtKit()
-    expect(report.steps).toEqual(['export', 'lod', 'meshlets', 'compress', 'vfx', 'catalog'])
+    expect(report.steps).toEqual(['export', 'lod', 'meshlets', 'compress', 'catalog'])
     expect(Object.keys(report.families).length).toBeGreaterThan(0)
     for (const f of Object.values(report.families)) expect(f.steps).toEqual(['export', 'lod', 'meshlets', 'compress', 'catalog'])
-  }, 300_000)
-})
-
-describe.skipIf(!kitAvailable)('CITY-KIT-R024.5 effects wiring', () => {
-  it('effects_pack_before_the_catalog', async () => {
-    const { report, dir } = await builtKit()
-    expect(report.steps.indexOf('vfx')).toBeGreaterThan(report.steps.indexOf('compress'))
-    expect(report.steps.indexOf('vfx')).toBeLessThan(report.steps.indexOf('catalog'))
-    const catalog = JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8'))
-    const listed = JSON.parse(readFileSync(join(REPO_ROOT, 'kit', 'vfx', 'effects.json'), 'utf8')).effects.map((e: { id: string }) => e.id)
-    expect(catalog.effects.map((e: { id: string }) => e.id)).toEqual(listed)
-    const lock = JSON.parse(readFileSync(join(dir, 'assets.lock.json'), 'utf8')) as { file: string }[]
-    for (const id of listed) expect(lock.some((l) => l.file.startsWith(`vfx/${id}/`))).toBe(true)
   }, 300_000)
 })
 

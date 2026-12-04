@@ -120,7 +120,7 @@ This section is the single answer to "which language, where does it run, what ma
 | Multiplayer authority, replication, AI players | One Node 22 session server process | TypeScript | `CITY-ONLINE`, `CITY-ARCH-R019` |
 | Arbora facts, writes and authorization | The host, through `CitySource` | (host) | `CITY-SOURCE`, `CITY-CONTROL` |
 | Asset kit | Blender 4.5.3 headless at build time; Node for the meshopt, material, effect and noise-graph steps | Python, TypeScript | `CITY-KIT` |
-| Authoring tools (materials, noise graphs, effects) | A person's machine; the output is a committed source file | (tool) | `CITY-KIT-R023`, `CITY-KIT-R024`, `CITY-PLANET-R015` |
+| Authoring tools (materials, noise graphs) | A person's machine; the output is a committed source file | (tool) | `CITY-KIT-R023`, `CITY-PLANET-R015` |
 
 ### Authority
 

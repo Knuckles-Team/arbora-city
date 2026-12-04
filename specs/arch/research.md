@@ -115,8 +115,7 @@ The owner reviewed the hand-written physics, navigation and asset steps against 
 | [meshoptimizer](https://github.com/zeux/meshoptimizer) (npm `meshoptimizer` 1.3.0) | Pipeline | MIT (Arseny Kapoulkine) | Compression (already), simplification for LOD chains, meshlets | `CITY-KIT-R010`, `CITY-KIT-R005`, `CITY-KIT-R022`, `CITY-RENDER-R012` |
 | [Material Maker](https://github.com/RodZill4/material-maker) 1.8 | Authoring tool | MIT (Rodolphe Suescun and contributors); no clause restricts exported maps | Procedural PBR materials baked to texture maps | `CITY-KIT-R023` |
 | [FastNoise2](https://github.com/Auburn/FastNoise2) 1.1.1 and its node editor | Authoring tool | MIT (Jordan Peck) | Terrain noise node graphs, evaluated by our own Rust in `planet-engine` | `CITY-PLANET-R015` |
-| [Effekseer](https://github.com/effekseer/Effekseer) 1.80.8 editor | Authoring tool | MIT (Effekseer Project) | Visual effects | `CITY-KIT-R024` |
-| [EffekseerForWebGL](https://github.com/effekseer/EffekseerForWebGL) 1.80.8 | Reference | MIT (Effekseer Project) | Effect playback, measured against the particle system | `CITY-RENDER-R011` |
+| [EffekseerForWebGL](https://github.com/effekseer/EffekseerForWebGL) 1.80.8 | Reference | MIT (Effekseer Project) | Effect playback; trialled and rejected, so effects are particle presets | `CITY-RENDER-R009`, `CITY-KIT-R025` |
 | [ozz-animation](https://github.com/guillaumeblanc/ozz-animation) | Deferred | MIT | Skeletal animation for large skinned crowds | `CITY-PERF-R015` |
 | [Terrain3D](https://github.com/TokisanGames/Terrain3D) | Reference | MIT | Clipmap terrain design | none; see below |
 | [godot_voxel](https://github.com/Zylann/godot_voxel) | Reference | MIT | Chunked voxel streaming and destruction design | none; see below |
@@ -150,7 +149,7 @@ Measured against `CITY-PERF-R014.1`: jolt laptop step (12.4 ms) is 6 times the 2
 
 ### Effect runtime trial (`CITY-RENDER-R011.2`)
 
-`e2e/vfxTrial.browser.ts` ran one scene twice: heavy rain, 30 spark bursts and 4 smoke columns, first through the particle system of `CITY-RENDER-R009`, then through `vfx.rain-splash`, `vfx.spark-burst` and `vfx.smoke-column` played by EffekseerForWebGL 1.80.8. The host was a 12-core laptop CPU with software GL (SwiftShader), so the absolute frame times are those of software rendering; the numbers that decided the verdict do not depend on the GPU. `phone` ran at the 4 times CPU throttle. The file is `build/bench/vfx-trial.json`.
+The trial suite ran one scene twice: heavy rain, 30 spark bursts and 4 smoke columns, first through the particle system of `CITY-RENDER-R009`, then through `vfx.rain-splash`, `vfx.spark-burst` and `vfx.smoke-column` played by EffekseerForWebGL 1.80.8. The host was a 12-core laptop CPU with software GL (SwiftShader), so the absolute frame times are those of software rendering; the numbers that decided the verdict do not depend on the GPU. `phone` ran at the 4 times CPU throttle. The numbers are kept in `specs/arch/evidence/vfx-trial.json`. The trial suite, the runtime adapter and the effect rows were removed with the verdict.
 
 | Measure | Rule | Effects | Particles | Holds |
 |---|---|---|---|---|
@@ -163,7 +162,7 @@ Measured against `CITY-PERF-R014.1`: jolt laptop step (12.4 ms) is 6 times the 2
 | Heap growth over a 10 minute soak | at most 4 MiB | -0.07 MiB over 36736 frames | | yes |
 | WebGPU playback meets the first three | yes | refused: `VFX_BACKEND_UNSUPPORTED` | 53 ms p50 | no |
 
-Verdict: **reject**. The runtime draws each live effect instance on its own: 111 draw calls against 3 for the batched particle system, so the draw-call rule fails by a wide margin on any GPU. The web runtime is WebGL only (its release notes and files hold no WebGPU path), so the WebGPU rule cannot hold. The tier of EffekseerForWebGL becomes reference; effects stay on `CITY-RENDER-R009`. The editor stays an authoring tool.
+Verdict: **reject**. The runtime draws each live effect instance on its own: 111 draw calls against 3 for the batched particle system, so the draw-call rule fails by a wide margin on any GPU. The web runtime is WebGL only (its release notes and files hold no WebGPU path), so the WebGPU rule cannot hold. The tier of EffekseerForWebGL becomes reference; effects stay on `CITY-RENDER-R009`, and the three catalog effects are particle presets (`src/game/rendering/particles/presets.ts`, `CITY-KIT-R025`). The editor is no longer an authoring tool of the kit.
 
 ### What the reference projects lend
 

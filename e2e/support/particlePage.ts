@@ -1,15 +1,13 @@
 /**
  * @file particlePage.ts
- * @description The page side of the particle proofs (CITY-RENDER-R009.6, R011.2): one scene of heavy rain,
- * 30 spark bursts and 4 smoke columns, drawn either by the particle system of R009 through `renderParticles`
- * or by the catalog effects of the effect runtime through `createEffectTrial`. It returns the measured numbers.
+ * @description The page side of the particle proof (CITY-RENDER-R009.6): one scene of heavy rain, 30 spark bursts
+ * and 4 smoke columns drawn by the particle system of R009 through `renderParticles`. It returns the measured numbers.
  */
 // spec: CITY-RENDER-R009.6
 import * as THREE from 'three'
 import { WebGPURenderer } from 'three/webgpu'
 import { defineParticleType } from '../../src/game/rendering/particles/define'
 import { createParticleSystem, type ParticleTier } from '../../src/game/rendering/particles/system'
-import { createEffectTrial } from '../../src/engine/render/vfx/effectTrial'
 import { createParticleRenderer } from '../../src/engine/render/particles'
 
 export const SCENE = { frames: 600, rainEventsPerFrame: 2, rainDropsPerEvent: 20, sparkBursts: 30, sparksPerBurst: 60, smokeColumns: 4, smokePerFramePerColumn: 3 }
@@ -90,91 +88,4 @@ export async function runParticles(backend: 'webgl2' | 'webgpu', tier: ParticleT
   out.heapMiB = await heap()
   ;(out as unknown as Record<string, number>).rendererCalls = calls
   return out
-}
-
-export async function runEffects(sizePx: number, frames = SCENE.frames, runtimeBase = '/city-kit/upstream/effekseer'): Promise<Run & { effectDrawCalls: number }> {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = sizePx
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true })
-  renderer.setPixelRatio(1)
-  renderer.setSize(sizePx, sizePx, false)
-  renderer.setClearColor(0x30343c)
-  const gl = renderer.getContext()
-  let counting = false
-  let draws = 0
-  for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced'] as const) {
-    const original = (gl[name] as (...a: unknown[]) => void).bind(gl)
-    ;(gl as unknown as Record<string, unknown>)[name] = (...a: unknown[]) => {
-      if (counting) draws++
-      return original(...a)
-    }
-  }
-  const ids = ['vfx.rain-splash', 'vfx.spark-burst', 'vfx.smoke-column']
-  const trial = (await createEffectTrial(renderer, { search: '?vfx=effect-runtime', runtimeBase, effects: Object.fromEntries(ids.map((id) => [id, `/city-kit/vfx/${id}/${id}.efkefc`])) }))!
-  const scene = new THREE.Scene()
-  const cam = camera()
-  const out: Run & { effectDrawCalls: number } = { backend: 'webgl2', frameMs: [], passMs: [], drawCalls: 0, peakLive: 0, types: 3, heapMiB: 0, effectDrawCalls: 0 }
-  const rand = (i: number) => ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1
-  for (let f = 0; f < frames; f++) {
-    const t0 = performance.now()
-    for (let e = 0; e < SCENE.rainEventsPerFrame; e++) trial.play('vfx.rain-splash', { x: (rand(f * 7 + e) - 0.5) * 20, y: 0, z: (rand(f * 11 + e * 3) - 0.5) * 20 })
-    if (f < SCENE.sparkBursts * 2 && f % 2 === 0) trial.play('vfx.spark-burst', { x: (rand(f) - 0.5) * 8, y: 1, z: (rand(f + 99) - 0.5) * 8 })
-    if (f % 180 === 0) for (let c = 0; c < SCENE.smokeColumns; c++) trial.play('vfx.smoke-column', { x: -6 + c * 4, y: 0.2, z: -2 })
-    trial.update(1)
-    const t1 = performance.now()
-    renderer.render(scene, cam)
-    counting = true
-    draws = 0
-    const d0 = performance.now()
-    trial.draw(cam)
-    const d1 = performance.now()
-    counting = false
-    sync(gl as WebGL2RenderingContext)
-    const t2 = performance.now()
-    const stats = trial.stats()
-    // the effect pass is the plays and update plus the runtime's draw submission, by the wall clock
-    out.passMs.push(t1 - t0 + (d1 - d0))
-    out.frameMs.push(t2 - t0)
-    out.peakLive = Math.max(out.peakLive, stats.alive)
-    out.effectDrawCalls = Math.max(out.effectDrawCalls, draws)
-    out.drawCalls = out.effectDrawCalls
-    await new Promise((r) => requestAnimationFrame(r))
-  }
-  out.heapMiB = await heap()
-  return out
-}
-
-/** Start the soak: the scene of `runEffects` replayed on every frame until `stop`. Heap numbers are read by the caller. */
-export async function startSoak(sizePx: number, runtimeBase = '/city-kit/upstream/effekseer'): Promise<void> {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = sizePx
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false })
-  renderer.setSize(sizePx, sizePx, false)
-  const ids = ['vfx.rain-splash', 'vfx.spark-burst', 'vfx.smoke-column']
-  const trial = (await createEffectTrial(renderer, { search: '?vfx=effect-runtime', runtimeBase, effects: Object.fromEntries(ids.map((id) => [id, `/city-kit/vfx/${id}/${id}.efkefc`])) }))!
-  const scene = new THREE.Scene()
-  const cam = camera()
-  const state = { running: true, frames: 0 }
-  ;(window as unknown as { __soak: typeof state }).__soak = state
-  const tick = (): void => {
-    if (!state.running) return
-    const f = state.frames++
-    for (let e = 0; e < SCENE.rainEventsPerFrame; e++) trial.play('vfx.rain-splash', { x: ((f * 7 + e * 3) % 20) - 10, y: 0, z: ((f * 11 + e) % 20) - 10 })
-    if (f % 60 === 0) for (let b = 0; b < 15; b++) trial.play('vfx.spark-burst', { x: (b % 5) - 2, y: 1, z: Math.floor(b / 5) - 1 })
-    if (f % 180 === 0) for (let c = 0; c < SCENE.smokeColumns; c++) trial.play('vfx.smoke-column', { x: -6 + c * 4, y: 0.2, z: -2 })
-    trial.update(1)
-    renderer.render(scene, cam)
-    trial.draw(cam)
-    requestAnimationFrame(tick)
-  }
-  requestAnimationFrame(tick)
-}
-
-export function soakFrames(): number {
-  return (window as unknown as { __soak: { frames: number } }).__soak.frames
-}
-
-export function heapMiB(): number {
-  const perf = performance as unknown as { memory?: { usedJSHeapSize: number } }
-  return (perf.memory?.usedJSHeapSize ?? 0) / (1024 * 1024)
 }

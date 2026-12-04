@@ -82,3 +82,5 @@ export {
   type ParticleCollision,
   type TypeStore,
 } from './system.js';
+
+export { EFFECT_PRESETS, type EffectPreset, defineEffectPresets, effectPreset, emissionAt, playEffect } from './presets.js';

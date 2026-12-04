@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path'
 import { KHRTextureBasisu } from '@gltf-transform/extensions'
 import { fetchPinned, ROOT } from '../scripts/kit-tools.mjs'
 import { MAPS } from '../scripts/kit-materials.mjs'
-import { pngSize } from './vfx.mjs'
+import { pngSize } from './png.mjs'
 
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 

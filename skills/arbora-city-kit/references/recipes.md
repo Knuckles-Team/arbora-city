@@ -13,7 +13,7 @@ until they land, stop at the step that needs them and report the row.
 |---|---|---|---|---|
 | 1. Material | Material Maker 1.8 | `kit/materials/<id>.ptex`, `kit/materials/materials.json` | `materials` | [CITY-KIT-R023](../../../specs/kit/requirements.md) |
 | 2. Terrain noise graph | FastNoise2 1.1.1 node editor | `planet-engine/graphs/<id>.fn2`, `planet-engine/graphs/graphs.json` | `noiseGraphs` | [CITY-PLANET-R015](../../../specs/planet/requirements.md) |
-| 3. Effect | Effekseer 1.80.8 editor | `kit/vfx/<id>.efkefc`, `kit/vfx/<id>/*.png`, `kit/vfx/effects.json` | `effects` | [CITY-KIT-R024](../../../specs/kit/requirements.md) |
+| 3. Effect | A particle preset (R009) | `src/game/rendering/particles/presets.ts` | `effects` | [CITY-KIT-R025](../../../specs/kit/requirements.md) |
 | 4. LOD and meshlets | `meshoptimizer` (npm, in the build) | nothing new; the knobs live in `kit/style/style.json` | `lod`, `meshlets` | [CITY-KIT-R022](../../../specs/kit/requirements.md) |
 | 5. Blender family | Blender 4.5.3 | `kit/stage*.py` | `gltf`, `budgets`, `golden` | [SKILL.md](../SKILL.md) |
 
@@ -121,46 +121,36 @@ and server CPUs lack AVX2. The verify step proves both give the same terrain.
 `pnpm run kit:validate` runs the reference comparison as its `noiseGraphs` section and refuses
 `NOISE_GRAPH_MISMATCH` (CITY-PLANET-R015.6).
 
-## 3. Author an effect in the Effekseer editor and export it
+## 3. Author an effect as a particle preset
 
-**Inputs:** an effect id such as `vfx.spark-burst`, and its budget.
-**Outputs:** `build/kit/vfx/<id>/` with the effect and its textures, listed in the kit catalog.
+**Inputs:** an effect id such as `vfx.spark-burst`, and its caps.
+**Outputs:** one entry of `EFFECT_PRESETS` in `src/game/rendering/particles/presets.ts`.
 
-1. Install the editor version pinned as `editor` in `kit/effekseer.lock.json` (1.80.8).
-2. Author the effect. Stay inside the caps of CITY-KIT-R024.1: at most 2000 particles at the peak,
-   at most 4 draw calls (one per distinct material and blend), textures at most 512 pixels a side,
-   at most 2 MiB of files. Use only textures you made.
-3. Put the textures in `kit/vfx/<id>/` and reference them by relative path from the effect.
-4. Save with File, Save As, to `kit/vfx/<id>.efkefc`. The web runtime loads this file directly, so
-   no separate export runs in the build.
-5. Register it in `kit/vfx/effects.json`:
+1. Pick the particle type options of `defineParticleType` (CITY-RENDER-R009.1): lifetime, start and end
+   size and colour, gravity, drag, blending (`alpha` or `additive`) and the collision rule.
+2. Add the preset to `EFFECT_PRESETS`: `{ id, type, emit: { count, everyFrames, untilFrame },
+   maxParticles, maxBatches: 1, durationFrames }`. A preset is one particle type, so it is one batch.
+   `durationFrames` runs from the first emission to the last particle's death at 60 fps.
 
-   ```json
-   { "id": "vfx.spark-burst", "file": "vfx.spark-burst.efkefc", "textures": ["spark.png"],
-     "maxParticles": 600, "maxDrawCalls": 2, "durationFrames": 45, "loop": false }
+   ```ts
+   { id: 'vfx.spark-burst', type: { lifetime: 0.7, startSize: 0.12, endSize: 0.02, gravity: 9, blending: 'additive' },
+     emit: { count: 120, everyFrames: 1, untilFrame: 1 }, maxParticles: 400, maxBatches: 1, durationFrames: 45 }
    ```
 
-6. Build and verify:
+3. Check the caps and the seed repeat, then the frames:
 
    ```bash
-   pnpm run kit:build      # packs the effect and its textures, writes vfx.lock.json
-   pnpm run kit:validate   # section "effects": loads each effect, measures peaks, frames 10, 30, 60
+   pnpm exec vitest run tests/game/rendering-particles/presets.test.ts
+   pnpm run kit:validate   # section "effects": peak live count and draw calls, frames 10, 30, 60
    ```
 
-7. Watch it in the game, on the WebGL2 backend only, while the runtime is a trial
-   ([CITY-RENDER-R011](../../../specs/render/requirements.md)):
+4. Play it in the game with `playEffect(system, id, origin, frames)` through the one particle system.
+5. Approve the first frame digests in `kit/golden/approved.json`.
 
-   ```bash
-   pnpm dev   # then open the page with ?renderer=webgl2&vfx=effect-runtime
-   ```
-
-8. Approve the first frame digests in `kit/golden/approved.json`. Commit the `.efkefc`, its PNG
-   sources and `effects.json`.
-
-**How the kit verifies it:** `VFX_ASSET_MISSING` and `VFX_OVER_BUDGET` fail the build
-(CITY-KIT-R024.3). Each effect's three frames must match the previous release or be approved
-(CITY-KIT-R024.4). If the trial of CITY-RENDER-R011 rejects the runtime, this recipe is removed with
-its rows.
+**How the kit verifies it:** a preset above its `maxParticles` or `maxBatches` fails the `effects`
+section with `EFFECT_OVER_BUDGET` (CITY-KIT-R025); its three frames must match the previous release or
+be approved (CITY-KIT-R012). The effect-runtime trial of the earlier plan was rejected, and its record
+is in `specs/arch/research.md`.
 
 ## 4. Run meshopt simplification, LODs and meshlets on a GLB
 

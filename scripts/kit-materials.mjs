@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { KitBuildMachine } from '../kit/buildMachine.mjs'
 import { KitError } from '../kit/lod.mjs'
-import { pngSize } from '../kit/vfx.mjs'
+import { pngSize } from '../kit/png.mjs'
 import { fetchPinned, ROOT } from './kit-tools.mjs'
 
 export const MAPS = ['albedo', 'normal', 'orm']
