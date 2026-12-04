@@ -6,7 +6,7 @@
  */
 // spec: CITY-PERF-R011.6
 import type { SourceEvent } from './effects'
-import type { DebugEvent } from './types'
+import type { CityRenderDiagnostics, DebugEvent } from './types'
 
 /** A fixed ring of numbers. */
 export class NumberRing {
@@ -66,6 +66,94 @@ export function tickRate(tickTimesMs: readonly number[], nowMs: number): number 
   if (count < 2) return count
   const span = Math.min(TICK_RATE_WINDOW_MS, nowMs - first) / 1000
   return span > 0 ? (count - 1) / span : 0
+}
+
+// --- CITY-PERF-R007: the performance sample behind the F3 HUD ---------------------
+
+/** Frames the HUD covers: frames per second as p50 and p1 over 120 frames. */
+export const PERF_HUD_FRAMES = 120
+
+/** One measurement of the renderer and its performance (CITY-PERF-R007). */
+export interface PerfSample extends CityRenderDiagnostics {
+  view: '3d' | '2d'
+  /** Frames per second as p50 over the last 120 frames. */
+  fpsP50: number
+  /** Frames per second as p1 over the last 120 frames. */
+  fpsP1: number
+  /** Frame time in ms as p50 over the last 120 frames. */
+  frameTimeMs: number
+  /** JS heap in MB, or null when the source is absent. */
+  heapMB: number | null
+  /** Chunks loaded in the current frame. */
+  loadedChunks: number
+}
+
+export interface PerfFrameInput {
+  /** Frame times in ms, oldest first (may be shorter than the window). */
+  frameTimesMs: readonly number[]
+  /** Renderer diagnostics (draw calls, triangles, geometries, textures, tier, ...). */
+  diagnostics: CityRenderDiagnostics
+  view: '3d' | '2d'
+  /** JS heap in MB, null when absent. */
+  heapMB: number | null
+  loadedChunks: number
+}
+
+/**
+ * The one place the performance sample is built: the HUD panel and
+ * `CityHandle.getPerf()` read the same value. Frame times come off the ring;
+ * everything else is the renderer's diagnostics.
+ */
+export function samplePerf(input: PerfFrameInput): PerfSample {
+  const frameTimes = input.frameTimesMs.slice(-PERF_HUD_FRAMES)
+  // Frames with a non-positive or non-finite time are excluded — a stalled
+  // frame would poison the fps percentiles.
+  const fps = frameTimes
+    .filter((ms) => Number.isFinite(ms) && ms > 0)
+    .map((ms) => 1000 / ms)
+  const d = input.diagnostics
+  return {
+    tier: d.tier,
+    drawCalls: d.drawCalls,
+    triangles: d.triangles,
+    geometries: d.geometries,
+    textures: d.textures,
+    programs: d.programs,
+    avgFps: d.avgFps,
+    floorFps: d.floorFps,
+    slowFrames: d.slowFrames,
+    view: input.view,
+    fpsP50: percentile(fps, 50),
+    fpsP1: percentile(fps, 1),
+    frameTimeMs: percentile(frameTimes.filter((ms) => Number.isFinite(ms)), 50),
+    heapMB: input.heapMB,
+    loadedChunks: input.loadedChunks,
+  }
+}
+
+/** Read the JS heap in MB; null when `performance.memory` is absent. */
+export function jsHeapMB(): number | null {
+  const mem = (performance as unknown as { memory?: { usedJSHeapSize?: unknown } }).memory
+  if (mem && typeof mem.usedJSHeapSize === 'number' && Number.isFinite(mem.usedJSHeapSize)) {
+    return mem.usedJSHeapSize / (1024 * 1024)
+  }
+  return null
+}
+
+/** The HUD lines for one sample — the exact text `CityHandle.getPerf()` shows. */
+export function perfLines(sample: PerfSample): string[] {
+  const fixed = (v: number, digits = 1): string => (Number.isFinite(v) ? v.toFixed(digits) : '-')
+  return [
+    `FPS: ${fixed(sample.fpsP50)} (p1 ${fixed(sample.fpsP1)})`,
+    `Frame time: ${fixed(sample.frameTimeMs)} ms (p50)`,
+    `Draw calls: ${sample.drawCalls}`,
+    `Triangles: ${sample.triangles}`,
+    `Geometries: ${sample.geometries}`,
+    `Textures: ${sample.textures}`,
+    `JS heap: ${sample.heapMB === null ? 'n/a' : `${fixed(sample.heapMB)} MB`}`,
+    `Loaded chunks: ${sample.loadedChunks}`,
+    `Tier: ${sample.tier}`,
+  ]
 }
 
 /** The newest `EVENT_TAIL` events, newest first, with attribute keys and never their values. */

@@ -21,7 +21,9 @@ import { init2D, supportsWebGL } from './render2d'
 import { init3D } from './render3d'
 import { replayRun } from './replay'
 import { createShell, type CityShell } from './shell'
-import { eventTail, LAG_FRAMES, NumberRing, percentile, tickRate } from './perf'
+import { eventTail, jsHeapMB, LAG_FRAMES, NumberRing, percentile, samplePerf, tickRate, type PerfSample } from './perf'
+
+export type { PerfSample } from './perf'
 import {
   AGENT_STATES,
   advanceSubSteps,
@@ -77,6 +79,8 @@ export interface MountOptions {
   record?: boolean
   /** `hud=debug`: open the Debug section at mount (CITY-PERF-R011.6). */
   debugView?: boolean
+  /** `hud=perf`: open the performance HUD at mount (CITY-PERF-R007). */
+  perfView?: boolean
 }
 
 /** What the host can read about the city at any time. */
@@ -108,11 +112,6 @@ export interface CitySnapshot {
   tick: number
   /** The buildings an alert has set on fire, sorted (CITY-MAPPING-R002.10). */
   burningBuildingIds: string[]
-}
-
-/** One measurement of the renderer. */
-export interface PerfSample extends CityRenderDiagnostics {
-  view: '3d' | '2d'
 }
 
 export interface ConfirmRequest {
@@ -311,6 +310,20 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   const tickRing = new NumberRing(512)
   const applied: SourceEvent[] = []
   let roles = new Map<string, { result: RoleResult; classIri: string | null }>()
+
+  // spec: CITY-PERF-R007 -- the frame loop samples perf for the F3 HUD and getPerf().
+  function perfSample(): PerfSample {
+    const diag = renderer?.diagnostics?.() ?? EMPTY_PERF
+    return samplePerf({
+      frameTimesMs: frameRing.values(),
+      diagnostics: diag,
+      view,
+      heapMB: jsHeapMB(),
+      loadedChunks: 0,
+    })
+  }
+
+  let currentPerfSample = perfSample()
   const onTick = (tick: number): void => {
     tickRing.push(performance.now())
     // spec: CITY-SOURCE-R011.2 -- the steps due at this tick enter as one logged batch.
@@ -779,7 +792,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         viewport: () => ({ width: holder.clientWidth, height: holder.clientHeight }),
       })
     }
-    ui = initUI(world, renderer, surface.interfaceActions, els, { debug: debugSample, debugOpen: options.debugView ?? false, hudRoot: shell.root })
+    ui = initUI(world, renderer, surface.interfaceActions, els, { debug: debugSample, debugOpen: options.debugView ?? false, perf: () => currentPerfSample, perfOpen: options.perfView ?? false, hudRoot: shell.root })
     syncSpeedButtons()
     syncViewButtons()
     observer = new ResizeObserver(() => {
@@ -812,6 +825,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       renderer?.render(dt)
       frameRing.push(dt * 1000)
       if (steppedAt >= 0) lagRing.push(performance.now() - steppedAt)
+      currentPerfSample = perfSample()
       ui?.tick(dt)
       const canEnter = selection?.kind === 'building' ? world.buildings[selection.id].rooms.length > 0 : false
       shell.enterButton.style.display = canEnter || world.cameraMode === 'enterable' ? '' : 'none'
@@ -906,7 +920,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     },
     getState: snapshot,
     query: (q: CityQuery) => answerQuery(dialogue() as QueryManager | null, q),
-    getPerf: () => ({ ...(renderer?.diagnostics?.() ?? EMPTY_PERF), view }),
+    getPerf: () => currentPerfSample,
     getDebug: debugSample,
     on(event, listener) {
       const set = listeners[event] as Set<typeof listener>

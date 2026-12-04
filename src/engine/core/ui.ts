@@ -21,6 +21,7 @@ import type { TaxConfig } from './economy'
 import { isNight } from './sim'
 import type { world as simWorld } from './sim'
 import type { CityActions, CityRenderer, CityUiElements, DebugSample, SelectionHit } from './types'
+import { perfLines, type PerfSample } from './perf'
 import { DISTRICT_DOMAINS } from './layout'
 import { ARCHETYPES, REFUSAL_TEXT, ROTATIONS, type LayoutEdit, type Rotation } from './layoutEdit'
 import type { DistrictArchetype } from '../scene3d/generators'
@@ -66,6 +67,33 @@ function escapeHtml(s: unknown): string {
   )
 }
 
+/** The performance HUD for one sample: a section with one <pre> of lines. */
+function createPerfHud(parent: HTMLElement): {
+  update(sample: PerfSample): void
+  setOpen(open: boolean): void
+  dispose(): void
+} {
+  const section = document.createElement('section')
+  section.className = 'city-perf'
+  section.dataset.hudSection = 'perf'
+  section.setAttribute('aria-label', 'Performance')
+  section.hidden = true
+  const pre = document.createElement('pre')
+  section.append(pre)
+  parent.append(section)
+  return {
+    update(sample) {
+      pre.textContent = perfLines(sample).join('\n')
+    },
+    setOpen(open) {
+      section.hidden = !open
+    },
+    dispose() {
+      section.remove()
+    },
+  }
+}
+
 function fmtClock(ts: number): string {
   const s = Math.floor(ts % 86400)
   const h = Math.floor(s / 3600)
@@ -91,7 +119,11 @@ export interface CityUiOptions {
   debug?: () => DebugSample
   /** Open the Debug section at mount (`hud=debug`). */
   debugOpen?: boolean
-  /** Where the Debug section mounts. */
+  /** The performance HUD's sample, the same as `CityHandle.getPerf()` (CITY-PERF-R007). */
+  perf?: () => PerfSample
+  /** Open the performance HUD at mount (`hud=perf`). */
+  perfOpen?: boolean
+  /** Where the HUD sections mount. */
   hudRoot?: HTMLElement
 }
 
@@ -1125,6 +1157,7 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
     if (acc > 0.25) {
       acc = 0
       if (debugOpen && debugSection && options.debug) debugSection.update(options.debug())
+      if (perfOpen && perfSection && options.perf) perfSection.update(options.perf())
       updateTopBar()
       updatePopList()
       updateScrubber()
@@ -1156,6 +1189,26 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
   }
   document.addEventListener('keydown', onDebugKey)
   if (options.debugOpen) void toggleDebug()
+
+  // spec: CITY-PERF-R007 -- F3 or `hud=perf` toggles the performance HUD.
+  let perfOpen = false
+  let perfSection: { update(sample: PerfSample): void; setOpen(open: boolean): void; dispose(): void } | null = null
+  function togglePerf(): void {
+    if (!options.perf) return
+    perfOpen = !perfOpen
+    if (!perfSection) {
+      perfSection = createPerfHud(options.hudRoot ?? document.body)
+    }
+    perfSection.setOpen(perfOpen)
+    if (perfOpen) perfSection.update(options.perf())
+  }
+  const onPerfKey = (e: KeyboardEvent): void => {
+    if (e.code !== 'F3' || e.repeat) return
+    e.preventDefault()
+    togglePerf()
+  }
+  document.addEventListener('keydown', onPerfKey)
+  if (options.perfOpen) togglePerf()
 
   // Replay events that fired before the UI mounted (asset verification,
   // mode selection, character spawns) — they are in the bus's recent ring,
@@ -1189,8 +1242,10 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
       unsub()
       document.removeEventListener('keydown', onModalKey)
       document.removeEventListener('keydown', onDebugKey)
+      document.removeEventListener('keydown', onPerfKey)
       debugDisposed = true
       debugSection?.dispose()
+      perfSection?.dispose()
     },
   }
 }
