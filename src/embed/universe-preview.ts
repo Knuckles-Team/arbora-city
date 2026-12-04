@@ -180,6 +180,7 @@ async function run() {
   function publishFocus() {
     canvas.dataset.systemId = system.world.id
     canvas.dataset.planetId = system.world.home.id
+    canvas.dataset.planetRadius = String(system.world.home.radiusM)
     canvas.dataset.siteId = system.world.site.id
     selectedLabel.textContent = systemName(selected)
   }
@@ -301,7 +302,7 @@ async function run() {
     zoomControl.value = String(Math.round((1 - navigation.fraction) * 1000))
     canvas.dataset.cameraDistance = String(distance)
     // the camera's focus on the body: the unit direction it looks down at
-    canvas.dataset.focus = targetDirection.toArray().map(value => value.toFixed(5)).join(',')
+    canvas.dataset.focus = targetDirection.toArray().map(value => String(value)).join(',')
     const band = walk.active ? (canvas.dataset.walkLocation === 'city-hall' ? 'City hall' : 'Walking')
       : inGalaxy ? 'Galaxy' : focusStar && distance < SUN_RADIUS_M * 18 ? 'Star'
       : distance > planetRadius * 24 ? 'System' : distance > 2400 ? 'Planet' : 'Ground site'
