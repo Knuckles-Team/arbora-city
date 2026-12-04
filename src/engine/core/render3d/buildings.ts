@@ -24,6 +24,7 @@ import { domainOf } from '../ecosystem'
 import { encodingColor } from '../encoding'
 import { bus } from '../events'
 import { isMesh } from './scene'
+import { createShadowProxy, type ShadowProxySource } from './shadowProxy'
 import { litWindowSheet, remapUVs, roofFlashSheet, trimSheetTexture } from './trimSheet'
 import {
   buildingFunctionFor,
@@ -235,6 +236,14 @@ export function createBuildings(
   const buildingGroups = new Map<string, BuildingEntry>()
   const constructionGroups = new Map<string, ConstructionEntry>()
   const dressingGroups = new Map<string, THREE.Group>()
+  // spec: CITY-PERF-R016.4 -- the building meshes cast their shadow through one merged proxy; the parts of a landmark
+  // that animate keep casting on their own.
+  const shadowProxy = createShadowProxy(scene, function* (): Iterable<ShadowProxySource> {
+    for (const entry of buildingGroups.values()) {
+      const bits = entry.bits ? Object.values(entry.bits) : []
+      yield { group: entry.group, animated: new Set<THREE.Object3D>(bits) }
+    }
+  })
 
   // ---- Shared authored maps and materials (R012.2) ------------------------
   const trimTex = trimSheetTexture()
@@ -421,6 +430,7 @@ export function createBuildings(
       height: floors * floorHeight,
     }
     buildingGroups.set(b.id, entry)
+    shadowProxy.invalidate()
     return entry
   }
 
@@ -445,6 +455,7 @@ export function createBuildings(
       m.dispose()
     })
     buildingGroups.delete(id)
+    shadowProxy.invalidate()
     makeBuildingMesh(b)
   }
 
@@ -628,6 +639,7 @@ export function createBuildings(
       landmark: true,
       bits,
     })
+    shadowProxy.invalidate()
   }
 
   // ---- Construction rig -----------------------------------------------------
@@ -1129,6 +1141,7 @@ export function createBuildings(
       if (b && b.fresh > 900) b.fresh = 900
       if (entry.group.scale.x < 1) entry.group.scale.setScalar(Math.min(1, entry.group.scale.x + dtReal * 2.5))
     }
+    shadowProxy.update()
   }
 
   /** The live night-window resolution (R066): every kit building's grid,
@@ -1197,6 +1210,7 @@ export function createBuildings(
     for (const geometry of geometries) geometry.dispose()
     for (const material of materials) material.dispose()
     buildingGroups.clear()
+    shadowProxy.dispose()
     plotMarkerGeo.dispose()
     plotMarkerMat.dispose()
     pulseGeo.dispose()

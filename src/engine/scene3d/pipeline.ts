@@ -49,7 +49,7 @@ export interface PipelineSun {
   color: THREE.Color
   intensity: number
   castShadow: boolean
-  shadow: { mapSize: { set(width: number, height: number): void } }
+  shadow: { mapSize: { set(width: number, height: number): void }; camera?: { layers: THREE.Layers } }
 }
 
 /** Everything one tier application touches. */
