@@ -5,7 +5,6 @@
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { glbFiles, runKitBuild } from '../../scripts/kit-build.mjs'
 import { kitRequired } from './kit'
 
@@ -16,7 +15,7 @@ export const FAMILIES = 'all'
 
 /** The kit paths of imported sources (CITY-KIT-R018): files of the kit, but not families. */
 const SOURCED = new Set(
-  (JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/sources.json', import.meta.url)), 'utf8')) as { sources: { kit?: string }[] }).sources.flatMap((s) => (s.kit ? [s.kit] : [])),
+  (JSON.parse(readFileSync(join(__dirname, '..', '..', 'kit', 'sources.json'), 'utf8')) as { sources: { kit?: string }[] }).sources.flatMap((s) => (s.kit ? [s.kit] : [])),
 )
 
 let built: Promise<{ dir: string; files: string[]; report: Awaited<ReturnType<typeof runKitBuild>> }> | undefined
