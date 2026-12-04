@@ -2,6 +2,7 @@
 
 import type { Vector3 } from '../../types/physics.js';
 
+import { dsin } from '../../../engine/arch/detmath'
 /**
  * Calculate wave displacement at a position and time.
  * Uses a sum of sine waves for natural-looking water.
@@ -18,9 +19,9 @@ export function simulateWave(
   waveHeight: number = 1.0,
   waveFrequency: number = 1.0,
 ): number {
-  const wave1 = Math.sin(position.x * 0.5 * waveFrequency + time) * 0.5;
-  const wave2 = Math.sin(position.z * 0.3 * waveFrequency + time * 1.3) * 0.3;
-  const wave3 = Math.sin((position.x + position.z) * 0.2 * waveFrequency + time * 0.7) * 0.2;
+  const wave1 = dsin((position.x * 0.5 * waveFrequency + time) % (Math.PI * 2)) * 0.5;
+  const wave2 = dsin((position.z * 0.3 * waveFrequency + time * 1.3) % (Math.PI * 2)) * 0.3;
+  const wave3 = dsin(((position.x + position.z) * 0.2 * waveFrequency + time * 0.7) % (Math.PI * 2)) * 0.2;
 
   return (wave1 + wave2 + wave3) * waveHeight;
 }

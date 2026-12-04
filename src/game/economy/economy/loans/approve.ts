@@ -3,6 +3,7 @@
 
 import { type LoanApplication, getApplication } from './apply.js';
 
+import { dexp, dlog } from '../../../../engine/arch/detmath'
 export interface ApproveResult {
   success: boolean;
   applicationId: string;
@@ -40,7 +41,8 @@ export function approveLoan(
   if (monthlyRate === 0) {
     monthlyPayment = approvedAmount / months;
   } else {
-    monthlyPayment = (approvedAmount * monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+    const growthFactor = dexp(months * dlog(1 + monthlyRate));
+    monthlyPayment = (approvedAmount * monthlyRate * growthFactor) / (growthFactor - 1);
   }
 
   const totalRepayment = Math.round(monthlyPayment * months);

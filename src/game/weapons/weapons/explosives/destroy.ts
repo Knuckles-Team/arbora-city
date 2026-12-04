@@ -28,7 +28,7 @@ export function destroyDestructibles(
     if (obj.destroyed || !obj.isDestructible) continue;
 
     const distance = Math.sqrt(
-      obj.position.x ** 2 + obj.position.y ** 2 + obj.position.z ** 2,
+      obj.position.x * obj.position.x + obj.position.y * obj.position.y + obj.position.z * obj.position.z,
     );
 
     if (distance <= explosion.blastRadius) {
@@ -55,7 +55,7 @@ export function isInBlastRadius(
   explosion: ExplosionState,
 ): boolean {
   const distance = Math.sqrt(
-    position.x ** 2 + position.y ** 2 + position.z ** 2,
+    position.x * position.x + position.y * position.y + position.z * position.z,
   );
   return distance <= explosion.blastRadius;
 }

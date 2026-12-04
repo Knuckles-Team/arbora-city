@@ -15,8 +15,8 @@ export class HeliEnterSystem {
   ): InteractionResult {
     // Check distance.
     const distance = Math.sqrt(
-      (playerPosition.x - heliState.position.x) ** 2 +
-      (playerPosition.y - heliState.position.y) ** 2,
+      (playerPosition.x - heliState.position.x) * (playerPosition.x - heliState.position.x) +
+      (playerPosition.y - heliState.position.y) * (playerPosition.y - heliState.position.y),
     );
     const enterRange = 8;
 
@@ -47,8 +47,8 @@ export class HeliEnterSystem {
     heliState: HelicopterState,
   ): boolean {
     const distance = Math.sqrt(
-      (playerPosition.x - heliState.position.x) ** 2 +
-      (playerPosition.y - heliState.position.y) ** 2,
+      (playerPosition.x - heliState.position.x) * (playerPosition.x - heliState.position.x) +
+      (playerPosition.y - heliState.position.y) * (playerPosition.y - heliState.position.y),
     );
     if (distance > 8) return false;
     if (heliState.altitude > 3) return false;

@@ -3,6 +3,7 @@
 
 import { type FlashlightState } from '../types.js';
 
+import { dcos, dsin } from '../../../../engine/arch/detmath'
 export interface LightSource {
   id: string;
   position: { x: number; y: number; z: number };
@@ -22,7 +23,7 @@ export function createFlashlightLight(
   state: FlashlightState,
   heading: number, // degrees for direction
 ): LightSource {
-  const rad = (heading * Math.PI) / 180;
+  const rad = ((heading % 360) * Math.PI) / 180;
   return {
     id: `flashlight_${state.itemId}`,
     position,
@@ -30,7 +31,7 @@ export function createFlashlightLight(
     intensity: state.isOn ? 1.0 : 0.0,
     radius: state.lightRadius,
     isOn: state.isOn,
-    direction: { x: -Math.sin(rad), y: Math.cos(rad), z: 0 },
+    direction: { x: -dsin(rad), y: dcos(rad), z: 0 },
   };
 }
 

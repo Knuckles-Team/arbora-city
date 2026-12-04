@@ -32,11 +32,11 @@ export function getDamageForEntities(
 ): { id: string; damage: number }[] {
   return entities
     .filter((e) => {
-      const dist = Math.sqrt(e.position.x ** 2 + e.position.y ** 2 + e.position.z ** 2);
+      const dist = Math.sqrt(e.position.x * e.position.x + e.position.y * e.position.y + e.position.z * e.position.z);
       return dist <= explosion.blastRadius;
     })
     .map((e) => {
-      const dist = Math.sqrt(e.position.x ** 2 + e.position.y ** 2 + e.position.z ** 2);
+      const dist = Math.sqrt(e.position.x * e.position.x + e.position.y * e.position.y + e.position.z * e.position.z);
       return {
         id: e.id,
         damage: calculateDamage(dist, explosion.maxDamage, explosion.blastRadius, explosion.falloffRate),

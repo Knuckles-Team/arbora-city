@@ -9,6 +9,7 @@
 
 import type { WeaponInstance, BulletProjectile } from '../types.js';
 
+import { dcos, dsin } from '../../../../engine/arch/detmath'
 /** Gravity constant for bullet drop */
 const GRAVITY = 9.81;
 
@@ -51,7 +52,7 @@ export function calculateTrajectory(
   // Calculate spread at distance
   const spreadDeg = calculateSpread(weapon);
   const spreadRad = (spreadDeg * Math.PI) / 180;
-  const spreadOffset = distance * Math.tan(spreadRad / 2);
+  const spreadOffset = distance * (dsin(spreadRad / 2) / dcos(spreadRad / 2));
 
   // Generate trajectory points
   const points: { x: number; y: number; z: number }[] = [];
@@ -152,8 +153,8 @@ export function handleRicochet(
     // Calculate ricochet direction (simplified: reflect off normal)
     const angle = ((impactAngle - ricochetThreshold) / (90 - ricochetThreshold)) * Math.PI / 4;
     return {
-      x: Math.cos(angle),
-      y: Math.sin(angle),
+      x: dcos(angle),
+      y: dsin(angle),
       z: 0,
     };
   }
@@ -182,7 +183,7 @@ export function calculateWindDrift(
   const velocity = DEFAULT_MUZZLE_VELOCITY;
   const flightTime = distance / velocity;
   const windAngleRad = (windAngle * Math.PI) / 180;
-  return windSpeed * Math.sin(windAngleRad) * flightTime * 0.3;
+  return windSpeed * dsin(windAngleRad) * flightTime * 0.3;
 }
 
 /**

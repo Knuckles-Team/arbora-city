@@ -10,6 +10,6 @@ export class HitCorrection {
   isHit(targetId: string, shot: { x: number; y: number; z: number }, clientTime: number): boolean {
     const p = this.rewinder.positionAt(targetId, clientTime);
     if (!p) return false;
-    return Math.hypot(p.x - shot.x, p.y - shot.y, p.z - shot.z) <= this.radius;
+    return Math.sqrt((p.x - shot.x) * (p.x - shot.x) + (p.y - shot.y) * (p.y - shot.y) + (p.z - shot.z) * (p.z - shot.z)) <= this.radius;
   }
 }

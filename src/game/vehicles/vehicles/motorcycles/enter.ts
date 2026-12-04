@@ -16,8 +16,8 @@ export class MotoEnterSystem {
   ): InteractionResult {
     // Check distance.
     const distance = Math.sqrt(
-      (playerPosition.x - motoState.position.x) ** 2 +
-      (playerPosition.y - motoState.position.y) ** 2,
+      (playerPosition.x - motoState.position.x) * (playerPosition.x - motoState.position.x) +
+      (playerPosition.y - motoState.position.y) * (playerPosition.y - motoState.position.y),
     );
     const enterRange = 4;
 
@@ -40,8 +40,8 @@ export class MotoEnterSystem {
   /** Check if player can enter the motorcycle. */
   canEnter(playerPosition: Vec3, motoState: MotorcycleState): boolean {
     const distance = Math.sqrt(
-      (playerPosition.x - motoState.position.x) ** 2 +
-      (playerPosition.y - motoState.position.y) ** 2,
+      (playerPosition.x - motoState.position.x) * (playerPosition.x - motoState.position.x) +
+      (playerPosition.y - motoState.position.y) * (playerPosition.y - motoState.position.y),
     );
     if (distance > 4) return false;
     if (Math.abs(motoState.speed) > 2) return false;

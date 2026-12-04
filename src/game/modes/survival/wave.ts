@@ -2,6 +2,7 @@
 
 import { type WorldPosition } from '../../types/mode';
 
+import { dcos, dsin } from '../../../engine/arch/detmath'
 export interface SurvivalEnemy {
   id: string;
   position: WorldPosition;
@@ -19,14 +20,17 @@ const currentWaveEnemies: SurvivalEnemy[] = [];
  */
 export function spawnWave(waveNumber: number, baseCount: number, difficulty: number): SurvivalEnemy[] {
   currentWaveEnemies.length = 0;
-  const count = Math.ceil(baseCount * Math.pow(difficulty, waveNumber - 1));
+  const exponent = waveNumber - 1;
+  let scaleFactor = 1;
+  for (let i = 0; i < exponent; i++) scaleFactor *= difficulty;
+  const count = Math.ceil(baseCount * scaleFactor);
 
   for (let i = 0; i < count; i++) {
     const angle = (Math.PI * 2 * i) / count;
     const distance = 150 + Math.random() * 100;
     currentWaveEnemies.push({
       id: `enemy-w${waveNumber}-${i}`,
-      position: { x: Math.cos(angle) * distance, y: 0, z: Math.sin(angle) * distance },
+      position: { x: dcos(angle) * distance, y: 0, z: dsin(angle) * distance },
       health: 20 + waveNumber * 5,
       damage: 5 + waveNumber * 2,
       speed: 0.5 + waveNumber * 0.1,

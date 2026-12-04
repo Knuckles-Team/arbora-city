@@ -1,5 +1,6 @@
 // CITY-RENDER-R004.2 — Cloud rendering in the sky
 
+import { dsin } from '../../../engine/arch/detmath'
 /**
  * A cloud layer in the sky.
  */
@@ -50,7 +51,8 @@ export function updateClouds(state: CloudState, deltaTime: number): CloudState {
   if (!state.visible) return state;
 
   for (const layer of state.layers) {
-    layer.opacity += deltaTime * 0.01 * Math.sin(Date.now() * 0.001);
+    const t = (Date.now() * 0.001) % (Math.PI * 2);
+    layer.opacity += deltaTime * 0.01 * dsin(t);
     layer.opacity = Math.max(0.1, Math.min(1, layer.opacity));
   }
 

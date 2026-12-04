@@ -2,6 +2,7 @@
 
 import type { Vector3 } from '../types/physics.js';
 
+import { dcos, dsin } from '../../engine/arch/detmath'
 /** Internal shake state. */
 interface ShakeState {
   offset: Vector3;
@@ -49,12 +50,12 @@ export function updateShake(deltaSeconds: number): Vector3 {
     return state.offset;
   }
 
-  const t = state.elapsed * state.frequency * Math.PI * 2;
+  const t = (state.elapsed * state.frequency * Math.PI * 2) % (Math.PI * 2);
   const envelope = 1 - state.elapsed / state.duration;
   state.offset = {
-    x: Math.sin(t) * state.amplitude * envelope,
-    y: Math.cos(t * 1.37) * state.amplitude * envelope * 0.7,
-    z: Math.sin(t * 0.73) * state.amplitude * envelope * 0.3,
+    x: dsin(t) * state.amplitude * envelope,
+    y: dcos((t * 1.37) % (Math.PI * 2)) * state.amplitude * envelope * 0.7,
+    z: dsin((t * 0.73) % (Math.PI * 2)) * state.amplitude * envelope * 0.3,
   };
   return state.offset;
 }

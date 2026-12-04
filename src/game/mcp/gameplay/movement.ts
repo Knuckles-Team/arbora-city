@@ -4,6 +4,7 @@
 import type { JsonValue, JsonRpcResponse } from '../core/types.js';
 import type { PlayerState, PlayerPosition, MovementParams } from './types.js';
 
+import { dcos, dsin } from '../../../engine/arch/detmath'
 /** Default movement speed in units per second */
 const DEFAULT_SPEED = 5.0;
 /** Maximum movement speed cap */
@@ -48,28 +49,29 @@ export function processMovement(
   const duration = moveParams.duration ?? 1;
 
   const pos = { ...state.position };
+  const y = pos.yaw % (Math.PI * 2);
 
   // Process direction (WASD keys or directional strings)
   switch (direction) {
     case 'w':
     case 'forward':
-      pos.x += Math.sin(pos.yaw) * speed * duration;
-      pos.z += Math.cos(pos.yaw) * speed * duration;
+      pos.x += dsin(y) * speed * duration;
+      pos.z += dcos(y) * speed * duration;
       break;
     case 's':
     case 'backward':
-      pos.x -= Math.sin(pos.yaw) * speed * duration;
-      pos.z -= Math.cos(pos.yaw) * speed * duration;
+      pos.x -= dsin(y) * speed * duration;
+      pos.z -= dcos(y) * speed * duration;
       break;
     case 'a':
     case 'left':
-      pos.x += Math.cos(pos.yaw) * speed * duration;
-      pos.z -= Math.sin(pos.yaw) * speed * duration;
+      pos.x += dcos(y) * speed * duration;
+      pos.z -= dsin(y) * speed * duration;
       break;
     case 'd':
     case 'right':
-      pos.x -= Math.cos(pos.yaw) * speed * duration;
-      pos.z += Math.sin(pos.yaw) * speed * duration;
+      pos.x -= dcos(y) * speed * duration;
+      pos.z += dsin(y) * speed * duration;
       break;
     default:
       return {
@@ -85,7 +87,7 @@ export function processMovement(
     jsonrpc: '2.0' as const,
     result: {
       success: true,
-      previousPosition: { ...pos, x: pos.x - Math.sin(pos.yaw) * speed * duration, z: pos.z - Math.cos(pos.yaw) * speed * duration },
+      previousPosition: { ...pos, x: pos.x - dsin(pos.yaw % (Math.PI * 2)) * speed * duration, z: pos.z - dcos(pos.yaw % (Math.PI * 2)) * speed * duration },
       currentPosition: pos,
       speed,
       duration,
@@ -123,26 +125,26 @@ export function calculateMovementDelta(
     case 'w':
     case 'forward':
       return {
-        x: Math.sin(yaw) * moveSpeed * duration,
-        z: Math.cos(yaw) * moveSpeed * duration,
+        x: dsin(yaw % (Math.PI * 2)) * moveSpeed * duration,
+        z: dcos(yaw % (Math.PI * 2)) * moveSpeed * duration,
       };
     case 's':
     case 'backward':
       return {
-        x: -Math.sin(yaw) * moveSpeed * duration,
-        z: -Math.cos(yaw) * moveSpeed * duration,
+        x: -dsin(yaw % (Math.PI * 2)) * moveSpeed * duration,
+        z: -dcos(yaw % (Math.PI * 2)) * moveSpeed * duration,
       };
     case 'a':
     case 'left':
       return {
-        x: Math.cos(yaw) * moveSpeed * duration,
-        z: -Math.sin(yaw) * moveSpeed * duration,
+        x: dcos(yaw % (Math.PI * 2)) * moveSpeed * duration,
+        z: -dsin(yaw % (Math.PI * 2)) * moveSpeed * duration,
       };
     case 'd':
     case 'right':
       return {
-        x: -Math.cos(yaw) * moveSpeed * duration,
-        z: Math.sin(yaw) * moveSpeed * duration,
+        x: -dcos(yaw % (Math.PI * 2)) * moveSpeed * duration,
+        z: dsin(yaw % (Math.PI * 2)) * moveSpeed * duration,
       };
     default:
       return { x: 0, z: 0 };

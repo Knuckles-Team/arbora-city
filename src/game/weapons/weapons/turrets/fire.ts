@@ -23,7 +23,7 @@ export function fireTurretAttack(
 
   for (const target of targets) {
     const distance = Math.sqrt(
-      target.position.x ** 2 + target.position.y ** 2 + target.position.z ** 2,
+      target.position.x * target.position.x + target.position.y * target.position.y + target.position.z * target.position.z,
     );
 
     if (distance <= 80) { // Turret range

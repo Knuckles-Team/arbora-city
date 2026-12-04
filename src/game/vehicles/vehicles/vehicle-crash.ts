@@ -5,6 +5,7 @@
 
 import type { CrashEvent } from './interfaces.js';
 
+import { dcos } from '../../../engine/arch/detmath'
 /**
  * Vehicle crash system implementation.
  * R001 — Detect vehicle crash.
@@ -22,7 +23,7 @@ export class VehicleCrashSystemImpl {
   /** R002: Calculate crash damage. The game calculates damage based on crash impact. */
   calculateDamage(impactSpeed: number, impactAngle: number): number {
     // Damage scales with impact speed and angle (head-on is worst).
-    const angleFactor = Math.cos(impactAngle); // 1 = head-on, 0 = glancing.
+    const angleFactor = dcos(impactAngle); // 1 = head-on, 0 = glancing.
     const damage = impactSpeed * 2 * (0.5 + 0.5 * angleFactor);
     return Math.min(100, Math.max(0, damage));
   }

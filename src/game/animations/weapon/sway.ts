@@ -2,6 +2,7 @@
 
 import { getAnimationState } from '../core/index.js';
 
+import { dcos, dsin } from '../../../engine/arch/detmath'
 /**
  * Calculate weapon idle sway offset.
  * Sway amplitude depends on breathing (static sway) and movement velocity.
@@ -21,14 +22,14 @@ export function calculateSway(
   // Breathing sway: slow sine oscillation
   const breathFreq = 0.3;
   const breathAmp = isMoving ? 0.02 : 0.05;
-  const breathX = Math.sin(time * breathFreq) * breathAmp;
-  const breathY = Math.sin(time * breathFreq * 1.3) * breathAmp * 0.5;
+  const breathX = dsin((time * breathFreq) % (Math.PI * 2)) * breathAmp;
+  const breathY = dsin((time * breathFreq * 1.3) % (Math.PI * 2)) * breathAmp * 0.5;
 
   // Movement sway: faster, more pronounced
   const moveFreq = isMoving ? 2.0 : 0;
   const moveAmp = isMoving ? 0.04 : 0;
-  const moveX = Math.sin(time * moveFreq) * moveAmp;
-  const moveY = Math.cos(time * moveFreq * 0.7) * moveAmp * 0.3;
+  const moveX = dsin((time * moveFreq) % (Math.PI * 2)) * moveAmp;
+  const moveY = dcos((time * moveFreq * 0.7) % (Math.PI * 2)) * moveAmp * 0.3;
 
   return {
     x: breathX + moveX,

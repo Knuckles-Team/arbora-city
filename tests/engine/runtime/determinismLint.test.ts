@@ -20,7 +20,7 @@ import { simDeterminism } from '../../../eslint.config'
 const linter = new Linter({ configType: 'flat' })
 const config: Linter.Config[] = [
   { files: ['src/**/*.ts'], languageOptions: { parser: tseslint.parser as Linter.Parser, sourceType: 'module' } },
-  simDeterminism,
+  ...simDeterminism,
 ]
 
 const count = (source: string, filename: string): number =>

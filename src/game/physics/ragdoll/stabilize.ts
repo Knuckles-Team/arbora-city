@@ -12,7 +12,7 @@ const STABILIZE_VELOCITY_THRESHOLD = 0.5;
  * @returns Whether the body has stabilized
  */
 export function isStabilized(body: PhysicsBody): boolean {
-  const speedSq = body.velocity.x ** 2 + body.velocity.y ** 2 + body.velocity.z ** 2;
+  const speedSq = body.velocity.x * body.velocity.x + body.velocity.y * body.velocity.y + body.velocity.z * body.velocity.z;
   return speedSq < STABILIZE_VELOCITY_THRESHOLD * STABILIZE_VELOCITY_THRESHOLD;
 }
 

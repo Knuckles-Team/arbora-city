@@ -2,6 +2,7 @@
 
 import { setAnimationState, AnimationState } from '../core/index.js';
 
+import { dsin } from '../../../engine/arch/detmath'
 /** Weapon-type specific reload parameters. */
 export interface WeaponReloadConfig {
   /** Weapon type category. */
@@ -47,7 +48,7 @@ export function blendReload(
   // Apply type-specific smoothing curve
   // Slow start, fast middle, slow end
   const t = progress * (Math.PI - Math.PI * progress * 2); // smoothstep
-  return Math.sin(t * Math.PI * config.cycles) * config.duration * 0.1;
+  return dsin(t * Math.PI * config.cycles) * config.duration * 0.1;
 }
 
 /**

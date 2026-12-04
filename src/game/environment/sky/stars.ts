@@ -1,5 +1,6 @@
 // CITY-RENDER-R005.2 — Stars rendering at night
 
+import { dsin } from '../../../engine/arch/detmath'
 /**
  * A single star in the night sky.
  */
@@ -62,5 +63,6 @@ export function isStarVisible(star: Star, sunElevation: number): boolean {
 export function getStarBrightness(star: Star, time: number): number {
   if (!star.twinkling) return star.brightness;
   // Simple sine-based twinkle
-  return star.brightness * (0.7 + 0.3 * Math.sin(time * 3 + star.twinklePhase));
+  const t = (time * 3 + star.twinklePhase) % (Math.PI * 2);
+  return star.brightness * (0.7 + 0.3 * dsin(t));
 }

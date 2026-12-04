@@ -97,45 +97,103 @@ export const boundaries: Linter.Config[] = [
 ]
 
 /** The rule block `simDeterminism`: simulation steps read no clock and no
- * unseeded random value. Time inside a step is `state.tick * TICK_MS` only;
- * every random draw comes from the seeded generator of
- * `src/engine/core/prng.ts`, carried in the state. A violation is an error. */
-export const simDeterminism: Linter.Config = {
-  files: [
-    'src/engine/runtime/step.ts',
-    'src/engine/core/sim.ts',
-    'src/engine/core/traffic.ts',
-    'src/engine/core/transit.ts',
-    'src/engine/physics/**/*.ts',
-    'src/engine/nav/**/*.ts',
-  ],
-  rules: {
-    'no-restricted-properties': [
-      'error',
-      {
-        object: 'Math',
-        property: 'random',
-        message: 'Simulation steps read no unseeded random value; draw from the seeded generator of src/engine/core/prng.ts.',
-      },
-      {
-        object: 'Date',
-        property: 'now',
-        message: 'Time inside a step is state.tick * TICK_MS only; no Date.now().',
-      },
-      {
-        object: 'performance',
-        property: 'now',
-        message: 'Time inside a step is state.tick * TICK_MS only; no performance.now().',
-      },
+ * unseeded random value, and all trigonometry, exponentials and powers come
+ * from `src/engine/arch/detmath.ts` — IEEE 754 fixes `+ - * /` exactly, and
+ * every transcendentally-derived value comes from the fixed-polynomial
+ * kernels. Time inside a step is `state.tick * TICK_MS` only; every random
+ * draw comes from the seeded generator of `src/engine/core/prng.ts`. A
+ * violation is an error.
+ *
+ * Two halves, mirroring the spec: the math refusals (CITY-ARCH-R015) cover
+ * the step-reachable files, `src/engine/arch/**` and `src/game/**` — the game
+ * files are where the spec's caller chain (`step` -> any game system ->
+ * `detmath`) reaches. The clock and unseeded-random refusals (CITY-RUNTIME-R002.1)
+ * cover the step-reachable files only — the DOM/display layers of `src/game/`
+ * are not steps. Rendering, audio and the DOM may use `Math` freely, so the
+ * math refusals are turned off for those folders, keeping the clock rules. */
+export const simDeterminism: Linter.Config[] = [
+  {
+    files: [
+      'src/engine/runtime/step.ts',
+      'src/engine/core/sim.ts',
+      'src/engine/core/traffic.ts',
+      'src/engine/core/transit.ts',
+      'src/engine/physics/**/*.ts',
+      'src/engine/nav/**/*.ts',
+      'src/engine/arch/**/*.ts',
+      'src/game/**/*.ts',
     ],
-    'no-restricted-globals': [
-      'error',
-      { name: 'Date', message: 'Time inside a step is state.tick * TICK_MS only; no Date.' },
-      { name: 'setTimeout', message: 'Simulation steps never schedule wall-clock work.' },
-      { name: 'setInterval', message: 'Simulation steps never schedule wall-clock work.' },
-    ],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        ...[
+          'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2',
+          'exp', 'expm1', 'log', 'log1p', 'log2', 'log10',
+          'pow', 'hypot', 'cbrt', 'sinh', 'cosh', 'tanh',
+        ].map((property) => ({
+          object: 'Math',
+          property,
+          message: `Non-exact Math call ${property}; simulation math comes from src/engine/arch/detmath.ts (dsin/dcos/datan2/dexp/dlog/dpow) or the allowed exact operators.`,
+        })),
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "BinaryExpression[operator='**']",
+          message: 'The ** operator is not IEEE-exact; use dpow from src/engine/arch/detmath.ts or explicit multiplication.',
+        },
+      ],
+    },
   },
-}
+  // The clock and unseeded-random refusals of CITY-RUNTIME-R002.1 cover the
+  // step-reachable files only: time inside a step is tick * TICK_MS, and the
+  // DOM/display layers of src/game/ are not steps.
+  {
+    files: [
+      'src/engine/runtime/step.ts',
+      'src/engine/core/sim.ts',
+      'src/engine/core/traffic.ts',
+      'src/engine/core/transit.ts',
+      'src/engine/physics/**/*.ts',
+      'src/engine/nav/**/*.ts',
+    ],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Math',
+          property: 'random',
+          message: 'Simulation steps read no unseeded random value; draw from the seeded generator of src/engine/core/prng.ts.',
+        },
+        {
+          object: 'Date',
+          property: 'now',
+          message: 'Time inside a step is state.tick * TICK_MS only; no Date.now().',
+        },
+        {
+          object: 'performance',
+          property: 'now',
+          message: 'Time inside a step is state.tick * TICK_MS only; no performance.now().',
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        { name: 'Date', message: 'Time inside a step is state.tick * TICK_MS only; no Date.' },
+        { name: 'setTimeout', message: 'Simulation steps never schedule wall-clock work.' },
+        { name: 'setInterval', message: 'Simulation steps never schedule wall-clock work.' },
+      ],
+    },
+  },
+  // Rendering, audio and the DOM may use Math freely: the math refusals are
+  // turned off for these folders, keeping the clock and randomness rules.
+  {
+    files: ['src/game/ui/**/*.ts', 'src/game/hud/**/*.ts', 'src/game/renderer/**/*.ts', 'src/game/rendering/**/*.ts', 'src/game/audio/**/*.ts'],
+    rules: {
+      'no-restricted-properties': 'off',
+      'no-restricted-syntax': 'off',
+    },
+  },
+]
 
 export const networkFree: Linter.Config = {
   files: ['src/engine/**/*.ts', 'src/source/**/*.ts'],
@@ -182,5 +240,5 @@ export default defineConfig(
   { files: ['tests/**/*.ts', 'e2e/**/*.ts'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
   networkFree,
   ...boundaries,
-  simDeterminism,
+  ...simDeterminism,
 )

@@ -2,6 +2,7 @@
 
 import { type WorldPosition } from '../../types/mode';
 
+import { dcos, dsin } from '../../../engine/arch/detmath'
 export interface RaceCheckpoint {
   id: string;
   position: WorldPosition;
@@ -21,7 +22,7 @@ export function defineCheckpoints(count: number, radius: number): RaceCheckpoint
     const angle = (Math.PI * 2 * i) / count;
     checkpoints.push({
       id: `checkpoint-${i}`,
-      position: { x: Math.cos(angle) * radius, y: 0, z: Math.sin(angle) * radius },
+      position: { x: dcos(angle) * radius, y: 0, z: dsin(angle) * radius },
       active: i === 0,
       index: i,
     });

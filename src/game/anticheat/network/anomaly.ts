@@ -136,7 +136,7 @@ function calculateTimingScore(state: AnomalyPlayerState): number {
   let varianceSum = 0;
   for (let i = 1; i < recent.length; i++) {
     const interval = recent[i] - recent[i - 1];
-    varianceSum += (interval - avgInterval) ** 2;
+    varianceSum += (interval - avgInterval) * (interval - avgInterval);
   }
   const variance = varianceSum / (recent.length - 1);
   const stdDev = Math.sqrt(variance);

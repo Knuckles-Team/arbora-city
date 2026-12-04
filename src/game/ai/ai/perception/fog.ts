@@ -23,7 +23,7 @@ export function applyFogOfWar(
   const aiVisible = new Set<string>();
   for (const area of areas) {
     const dist = Math.sqrt(
-      (aiPosition.x - area.position.x) ** 2 + (aiPosition.z - area.position.z) ** 2,
+      (aiPosition.x - area.position.x) * (aiPosition.x - area.position.x) + (aiPosition.z - area.position.z) * (aiPosition.z - area.position.z),
     );
     const visible = dist <= area.radius + perceptionRange;
     if (visible) {

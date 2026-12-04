@@ -27,8 +27,8 @@ export class HeliWeaponsSystem {
     // Check if in range.
     const range = 200;
     const distance = Math.sqrt(
-      (targetPosition.x - heliState.position.x) ** 2 +
-      (targetPosition.y - heliState.position.y) ** 2,
+      (targetPosition.x - heliState.position.x) * (targetPosition.x - heliState.position.x) +
+      (targetPosition.y - heliState.position.y) * (targetPosition.y - heliState.position.y),
     );
 
     if (distance > range) {

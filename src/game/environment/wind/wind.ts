@@ -3,6 +3,7 @@
 // CITY-PLANET-R014.11 — Wind audio effects (howling)
 // CITY-PLANET-R014.11 — Wind force applied to light objects (physics)
 
+import { dsin } from '../../../engine/arch/detmath'
 /** Wind direction. */
 export const WindDirection = {
   North: 0,
@@ -136,7 +137,7 @@ export class WindManager {
     this.tickCounter++;
 
     // Wind fluctuation (gusts)
-    this.state.gustFactor = 0.5 + Math.sin(this.tickCounter * 0.1) * 0.3 + Math.random() * 0.2;
+    this.state.gustFactor = 0.5 + dsin((this.tickCounter * 0.1) % (Math.PI * 2)) * 0.3 + Math.random() * 0.2;
     this.state.strength += (Math.random() - 0.5) * 0.05;
     this.state.strength = Math.max(0, Math.min(1, this.state.strength));
 

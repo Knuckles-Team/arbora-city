@@ -54,6 +54,7 @@ import {
 } from './worldgen'
 import { applyDocument, derivedRoadGraph, type LayoutOverride } from './layoutEdit'
 import { bus, makeEvent, type CityEvent } from './events'
+import { dsin, dcos, datan2 } from '../arch/detmath'
 import { DEFAULT_SEED, createGenerator, defaultPrng, type Generator, type Prng } from './prng'
 import * as Economy from './economy'
 
@@ -257,7 +258,7 @@ class Character {
     const target = this.path[this.pathPos]
     const dx = target[0] - this.pos.x
     const dz = target[1] - this.pos.z
-    const dist = Math.hypot(dx, dz)
+    const dist = Math.sqrt(dx * dx + dz * dz)
     // R110: economic mood affects walk speed (0.7-1.2x)
     const moodSpeedFactor = 0.7 + (this.economicMood + 1) * 0.25
     const step = WALK * dtReal * moodSpeedFactor
@@ -273,7 +274,7 @@ class Character {
       }
     } else {
       this.pos = { x: this.pos.x + (dx / dist) * step, z: this.pos.z + (dz / dist) * step }
-      this.facing = Math.atan2(dx, dz)
+      this.facing = datan2(dx, dz)
       this.walkPhase += step * 4.2
     }
     return false
@@ -843,8 +844,8 @@ export function initSim(connectors: ConnectorDef[]): void {
     ...world.homes.map((home) => ({ ...home, w: 4, d: 4 })),
     ...world.regionalMassing.map((building) => ({
       ...building,
-      w: Math.hypot(building.w, building.d),
-      d: Math.hypot(building.w, building.d),
+      w: Math.sqrt(building.w * building.w + building.d * building.d),
+      d: Math.sqrt(building.w * building.w + building.d * building.d),
     })),
   ]
   const plantPaths = [
@@ -863,7 +864,7 @@ export function initSim(connectors: ConnectorDef[]): void {
     const ch = new Character(r, i)
     const a = (i / ROSTER.length) * Math.PI * 2
     if ('seed:0' in world.roadGraph!.nodes) ch.setPos(ch.homeDoor.x, ch.homeDoor.z)
-    else ch.setPos(Math.cos(a) * 4.5, Math.sin(a) * 4.5)
+    else ch.setPos(dcos(a) * 4.5, dsin(a) * 4.5)
     world.characters.push(ch)
     // Spawn events live in the sim, not the renderer, so both views emit
     // the identical vocabulary (constitution P2).
@@ -1402,7 +1403,7 @@ function tickHumans(ch: Character, _dtReal: number): void {
     // Stroll the plaza — labelled demo behaviour only (R026).
     if (world.activity === 'demo' && ch.state === 'idle' && !ch.moving() && ch.wanderTimer <= 0) {
       const a = simRandom() * Math.PI * 2
-      ch.go(Math.cos(a) * 5, Math.sin(a) * 5, null, 'supervising')
+      ch.go(dcos(a) * 5, dsin(a) * 5, null, 'supervising')
       ch.wanderTimer = 8 + simRandom() * 10
     }
   } else if (ch.id === 'operator-02') {

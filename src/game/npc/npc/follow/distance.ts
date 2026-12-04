@@ -39,7 +39,7 @@ export function isWithinDistance(
 ): boolean {
   const dist = getFollowDistance(npcId);
   const actualDist = Math.sqrt(
-    (npcPos.x - targetPos.x) ** 2 + (npcPos.y - targetPos.y) ** 2
+    (npcPos.x - targetPos.x) * (npcPos.x - targetPos.x) + (npcPos.y - targetPos.y) * (npcPos.y - targetPos.y)
   );
   return actualDist <= dist;
 }
@@ -51,7 +51,7 @@ export function calculateDistanceDelta(
 ): number {
   const desired = getFollowDistance(npcId);
   const actual = Math.sqrt(
-    (npcPos.x - targetPos.x) ** 2 + (npcPos.y - targetPos.y) ** 2
+    (npcPos.x - targetPos.x) * (npcPos.x - targetPos.x) + (npcPos.y - targetPos.y) * (npcPos.y - targetPos.y)
   );
   return desired - actual;
 }

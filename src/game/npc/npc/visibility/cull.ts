@@ -93,7 +93,7 @@ function isOccluded(from: Vec3, to: Vec3, obstacle: Obstacle): boolean {
   const closestX = from.x + toNpcX * projT;
   const closestY = from.y + toNpcY * projT;
 
-  const distSq = (obstacle.position.x - closestX) ** 2 + (obstacle.position.y - closestY) ** 2;
+  const distSq = (obstacle.position.x - closestX) * (obstacle.position.x - closestX) + (obstacle.position.y - closestY) * (obstacle.position.y - closestY);
 
   return distSq <= obstacle.radius * obstacle.radius;
 }

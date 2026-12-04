@@ -2,6 +2,7 @@
 
 import { type WindForce } from '../types';
 
+import { dsin } from '../../../engine/arch/detmath'
 /**
  * Wind configuration.
  */
@@ -46,7 +47,8 @@ export class WindStrengthController {
   /** Get the current wind force vector (including gusts). */
   getForce(time: number): WindForce {
     // Add gusts
-    const gustOffset = Math.sin(time * this.config.gustFrequency) * this.config.gustAmplitude;
+    const t = (time * this.config.gustFrequency) % (Math.PI * 2);
+    const gustOffset = dsin(t) * this.config.gustAmplitude;
     return {
       directionX: this.config.force.directionX * (1 + gustOffset),
       directionY: this.config.force.directionY,

@@ -1,5 +1,6 @@
 // CITY-NPC-R004.9
 
+import { dcos, dsin } from '../../../../engine/arch/detmath'
 /**
  * Calculate flee path away from threat.
  * CITY-NPC-R004.9
@@ -70,8 +71,8 @@ export function generateRandomFleePath(
     const angle = Math.random() * Math.PI * 2;
     const step = Math.floor(Math.random() * 3) + 1;
     const waypoint = {
-      x: npcPos.x + Math.round(Math.cos(angle) * step),
-      y: npcPos.y + Math.round(Math.sin(angle) * step),
+      x: npcPos.x + Math.round(dcos(angle) * step),
+      y: npcPos.y + Math.round(dsin(angle) * step),
     };
     waypoints.push(waypoint);
   }

@@ -4,6 +4,7 @@
 import type { BoatState, Vec3 } from '../types.js';
 import type { BoatType } from './define.js';
 
+import { dcos, dsin } from '../../../../engine/arch/detmath'
 /** Boat throttle system. */
 export class BoatThrottleSystem {
   /** Control boat throttle (R005). The game controls boat engine throttle with forward and backward. */
@@ -37,8 +38,8 @@ export class BoatThrottleSystem {
     // Return velocity vector based on heading.
     const heading = boatState.rotation.yaw;
     return {
-      x: Math.cos(heading) * newSpeed,
-      y: Math.sin(heading) * newSpeed,
+      x: dcos(heading) * newSpeed,
+      y: dsin(heading) * newSpeed,
       z: 0,
     };
   }

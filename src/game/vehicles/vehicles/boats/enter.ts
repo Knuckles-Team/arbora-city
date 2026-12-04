@@ -15,8 +15,8 @@ export class BoatEnterSystem {
   ): InteractionResult {
     // Check if player is close enough to enter.
     const distance = Math.sqrt(
-      (playerPosition.x - boatState.position.x) ** 2 +
-      (playerPosition.y - boatState.position.y) ** 2,
+      (playerPosition.x - boatState.position.x) * (playerPosition.x - boatState.position.x) +
+      (playerPosition.y - boatState.position.y) * (playerPosition.y - boatState.position.y),
     );
     const enterRange = 5; // units
 
@@ -45,8 +45,8 @@ export class BoatEnterSystem {
   /** Check if a player can enter the boat from a given position. */
   canEnter(playerPosition: Vec3, boatState: BoatState, boatType: BoatType): boolean {
     const distance = Math.sqrt(
-      (playerPosition.x - boatState.position.x) ** 2 +
-      (playerPosition.y - boatState.position.y) ** 2,
+      (playerPosition.x - boatState.position.x) * (playerPosition.x - boatState.position.x) +
+      (playerPosition.y - boatState.position.y) * (playerPosition.y - boatState.position.y),
     );
     if (distance > 5) return false;
     if (boatState.passengerCount >= boatType.capacity) return false;

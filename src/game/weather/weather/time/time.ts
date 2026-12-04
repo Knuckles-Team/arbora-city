@@ -7,6 +7,7 @@
 // CITY-PLANET-R014.9 — Moon phase tracking and display
 // CITY-PLANET-R014.10 — NPC behavior modification based on time of day
 
+import { dcos, dsin } from '../../../../engine/arch/detmath'
 /** Time of day phase. */
 export const TimePhase = {
   Dawn: 'dawn',
@@ -136,8 +137,8 @@ export class TimeController {
   getSunPosition(): { x: number; y: number } {
     const angle = this.state.sunAngle * (Math.PI / 180);
     return {
-      x: Math.cos(angle) * 512 + 256,
-      y: Math.sin(angle) * 256 + 128,
+      x: dcos(angle) * 512 + 256,
+      y: dsin(angle) * 256 + 128,
     };
   }
 
