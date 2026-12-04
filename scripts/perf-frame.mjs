@@ -14,7 +14,7 @@ import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { chromium } from '@playwright/test'
-import { MARGIN, percentile, profileShares, recommendCap, summarize, TARGET_P95_MS } from './perf-frame-stats.mjs'
+import { checkAssertions, MARGIN, percentile, profileShares, recommendCap, SECTIONS, summarize, TARGET_P95_MS } from './perf-frame-stats.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -44,10 +44,17 @@ const installCrowd = async (count) => {
     }
     state.mesh.instanceMatrix.needsUpdate = true
   }
+  // The city's scene is the first one with many objects; the renderer also draws small helper scenes (sky, passes).
+  const MAIN_SCENE_OBJECTS = 500
+  const countObjects = (scene) => {
+    let n = 0
+    scene.traverse(() => n++)
+    return n
+  }
   // The node renderer calls `render` again for its own passes (shadow, bloom); only the outermost call of a frame updates the crowd and is timed.
   let depth = 0
   proto.render = function patched(scene, camera) {
-    if (!state.scene && scene.isScene && camera) {
+    if (!state.scene && scene.isScene && camera && countObjects(scene) >= MAIN_SCENE_OBJECTS) {
       state.scene = scene
       if (count > 0) {
         for (let i = 0; i < count; i++) phase[i] = (i * 2.399963) % (Math.PI * 2)
@@ -85,6 +92,22 @@ const installCrowd = async (count) => {
     requestAnimationFrame(loop)
   }
   requestAnimationFrame(loop)
+  state.census = () => {
+    const c = { renderObjects: 0, meshes: 0, autoMatrixObjects: 0, shadowCasters: 0, materials: 0, objects: 0 }
+    const mats = new Set()
+    state.scene.traverse((o) => {
+      c.objects++
+      if (o.matrixAutoUpdate) c.autoMatrixObjects++
+      if (o.isMesh || o.isLine || o.isPoints || o.isSprite) {
+        c.renderObjects++
+        if (o.isMesh) c.meshes++
+        if (o.castShadow) c.shadowCasters++
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) mats.add(m.uuid)
+      }
+    })
+    c.materials = mats.size
+    return c
+  }
   window.__frameState = state
 }
 
@@ -106,17 +129,18 @@ async function measure(browser, base, crowd, seconds, profile, quality) {
     await page.evaluate(() => { window.__frameState.collecting = false })
     const { profile: cpu } = await cdp.send('Profiler.stop')
     const intervals = await page.evaluate(() => window.__frameState.intervals)
+    const census = await page.evaluate(() => window.__frameState.census())
     const calls = await page.evaluate(() => ({ crowdMs: window.__frameState.crowdMs, renderMs: window.__frameState.renderMs }))
     const perf = await page.evaluate(() => window.arboraCityHandle.getPerf())
     const timed = { crowdUpdateMs: { p50: percentile(calls.crowdMs, 50), p95: percentile(calls.crowdMs, 95) }, renderCallMs: { p50: percentile(calls.renderMs, 50), p95: percentile(calls.renderMs, 95) } }
-    return { crowd, gpu, drawCalls: perf.drawCalls, triangles: perf.triangles, ...timed, ...summarize(intervals, profileShares(cpu)) }
+    return { crowd, gpu, drawCalls: perf.drawCalls, triangles: perf.triangles, census, ...timed, ...summarize(intervals, profileShares(cpu)) }
   } finally {
     await page.close()
   }
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { crowd: { type: 'string', default: '0,1400,2000,3000,4000' }, seconds: { type: 'string', default: '20' }, profile: { type: 'string', default: 'desktop' }, quality: { type: 'string', default: 'high' }, port: { type: 'string', default: '5197' } } })
+  const { values } = parseArgs({ options: { crowd: { type: 'string', default: '0,1400,2000,3000,4000' }, seconds: { type: 'string', default: '20' }, assert: { type: 'string', multiple: true, default: [] }, profile: { type: 'string', default: 'desktop' }, quality: { type: 'string', default: 'high' }, port: { type: 'string', default: '5197' } } })
   const server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), '--config', 'vite.dev.config.ts', '--port', values.port, '--strictPort'], { cwd: ROOT, stdio: 'ignore' })
   const base = `http://127.0.0.1:${values.port}`
   try {
@@ -130,16 +154,19 @@ async function main() {
       for (const crowd of values.crowd.split(',').map(Number)) {
         const run = await measure(browser, base, crowd, Number(values.seconds), values.profile, values.quality)
         runs.push(run)
-        const s = run.share
-        console.log(`crowd ${crowd} frames=${run.frames} p50=${run.p50Ms.toFixed(2)} ms p95=${run.p95Ms.toFixed(2)} ms | crowd ${(s.crowd * 100).toFixed(1)}% render ${(s.render * 100).toFixed(1)}% particles ${(s.particles * 100).toFixed(1)}% ui ${(s.ui * 100).toFixed(1)}% other ${(s.other * 100).toFixed(1)}% idle/GPU-wait ${(run.idleShare * 100).toFixed(1)}% | crowd update p50=${run.crowdUpdateMs.p50.toFixed(2)} p95=${run.crowdUpdateMs.p95.toFixed(2)} ms, render call p50=${run.renderCallMs.p50.toFixed(2)} p95=${run.renderCallMs.p95.toFixed(2)} ms`)
+        const s = run.msPerFrame
+        console.log(`crowd ${crowd} frames=${run.frames} p50=${run.p50Ms.toFixed(2)} ms p95=${run.p95Ms.toFixed(2)} ms | ms/frame ${SECTIONS.map((n) => `${n} ${s[n].toFixed(2)}`).join(' ')} | idle ${(run.idleShare * 100).toFixed(1)}% | objects ${run.census.renderObjects} auto-matrix ${run.census.autoMatrixObjects} casters ${run.census.shadowCasters} | draws ${run.drawCalls}`)
       }
     } finally {
       await browser.close()
     }
+    const failures = runs.flatMap((run) => checkAssertions(run, values.assert).map((f) => ({ crowd: run.crowd, ...f })))
     const cap = recommendCap(runs)
     console.log(`target p95 ${TARGET_P95_MS.toFixed(2)} ms with a ${MARGIN * 100}% margin = ${(TARGET_P95_MS * (1 - MARGIN)).toFixed(2)} ms; highest crowd inside it: ${cap ?? 'none'}`)
     mkdirSync(join(ROOT, 'build/bench'), { recursive: true })
+    for (const f of failures) console.log(`PERF_FRAME_ASSERTION_FAILED crowd ${f.crowd}: ${f.assertion} (measured ${Number(f.value).toFixed(3)})`)
     writeFileSync(join(ROOT, 'build/bench/frame.json'), `${JSON.stringify({ targetP95Ms: TARGET_P95_MS, margin: MARGIN, profile: values.profile, quality: values.quality, runs }, null, 2)}\n`)
+    if (failures.length > 0) process.exitCode = 1
   } finally {
     server.kill()
   }

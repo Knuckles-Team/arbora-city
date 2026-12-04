@@ -3,7 +3,7 @@
  */
 // spec: CITY-PERF-R014.6
 import { describe, expect, it } from 'vitest'
-import { percentile, profileShares, recommendCap, summarize, TARGET_P95_MS } from '../../scripts/perf-frame-stats.mjs'
+import { checkAssertions, parseAssertion, percentile, profileShares, recommendCap, summarize, TARGET_P95_MS } from '../../scripts/perf-frame-stats.mjs'
 
 const frame = (functionName: string, url = '') => ({ functionName, url })
 
@@ -27,11 +27,18 @@ describe('CITY-PERF-R014.6 the whole-frame measure', () => {
       timeDeltas: [1000, 2000, 2000, 1000, 4000],
     }
     const shares = profileShares(profile)
-    expect(shares).toMatchObject({ particles: 1, render: 4, crowd: 1, ui: 0, idle: 4 })
+    expect(shares).toMatchObject({ particles: 1, draw: 4, app: 0, crowd: 1, ui: 0, idle: 4 })
     const run = summarize([6, 7, 8, 9, 10], shares)
-    expect(run.share.render).toBeCloseTo(0.4)
+    expect(run.share.draw).toBeCloseTo(0.4)
+    expect(run.msPerFrame.draw).toBeCloseTo(0.8)
     expect(run.idleShare).toBeCloseTo(0.4)
     expect(run.p95Ms).toBe(10)
+    // an assertion bounds a section's ms per frame, a percentile or a census count (CITY-PERF-R016)
+    expect(parseAssertion('matrices<=0.4')).toEqual({ name: 'matrices', max: 0.4 })
+    expect(() => parseAssertion('matrices>0.4')).toThrow('PERF_ASSERTION_INVALID')
+    const measured = { p50Ms: 6, p95Ms: 9, msPerFrame: { matrices: 0.3, particles: 1 }, census: { renderObjects: 120 } }
+    expect(checkAssertions(measured, ['matrices<=0.4', 'p95<=9', 'renderObjects<=150'])).toEqual([])
+    expect(checkAssertions(measured, ['particles<=0.4', 'p95<=6.67', 'shadowCasters<=10']).map((f) => f.assertion)).toEqual(['particles<=0.4', 'p95<=6.67', 'shadowCasters<=10'])
     // the cap is the largest size whose p95 holds 8.33 ms less 20 percent
     const limit = TARGET_P95_MS * 0.8
     expect(recommendCap([{ crowd: 1400, p95Ms: limit - 0.1 }, { crowd: 2000, p95Ms: limit + 0.1 }, { crowd: 3000, p95Ms: limit - 1 }])).toBe(3000)
