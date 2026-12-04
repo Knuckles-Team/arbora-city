@@ -29,7 +29,7 @@ const baseURL = `http://127.0.0.1:${port}`
 
 export default defineConfig({
   testDir: 'e2e',
-  testMatch: ['dev.browser.ts', 'devSandbox.browser.ts', 'play.browser.ts', 'scenarios.browser.ts', 'perf.browser.ts', 'replay.browser.ts', 'upstream.browser.ts', 'golden.browser.ts', 'effects.browser.ts', 'render.browser.ts', 'water.browser.ts'],
+  testMatch: ['dev.browser.ts', 'devSandbox.browser.ts', 'play.browser.ts', 'scenarios.browser.ts', 'perf.browser.ts', 'replay.browser.ts', 'upstream.browser.ts', 'golden.browser.ts', 'effects.browser.ts', 'render.browser.ts', 'water.browser.ts', 'clusters.browser.ts'],
   workers: 1,
   timeout: 120_000,
   use: { baseURL },

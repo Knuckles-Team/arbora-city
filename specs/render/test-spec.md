@@ -72,7 +72,7 @@ Governing spec: [spec.md](spec.md).
 | T-066 | `CITY-RENDER-R010.3` | Unit | The fixture named by the test. | `tests/engine/render/wiring.test.ts::wind_and_foliage_update_once_per_frame`: one frame updates both uniform sets once; the uniforms read the planet outputs and write no planet state. |  |
 | T-067 | `CITY-RENDER-R010.4` | Browser | The embed page at seed 42 with autumn and wind 0.7. | `e2e/render.browser.ts::windy_autumn_street`: the canopy tint is orange; the sway differs between two frames 0.5 s apart; the summer capture is greener by mean hue than the autumn capture. |  |
 | T-068 | `CITY-RENDER-R004` | Unit | The fixture named by the test. | `tests/engine/render/weatherBudget.test.ts::tiers_keep_storm_position`: the rollup holds when every child row holds. |  |
-| T-073 | `CITY-RENDER-R012` | Browser | The fixture named by the test. | `e2e/clusters.browser.ts::culling_cuts_triangles_without_costing_frames` (planned, browser): on the route, visible triangles with the pass are at most 70% of those without it, frame time p50 is no worse, and the WebGL2 run draws LOD nodes only. |  |
+| T-073 | `CITY-RENDER-R012` | Browser | A camera route from 1500 m to 15 m round `building.skyscraper-setback` on WebGPU, and the same family on WebGL2. | `e2e/clusters.browser.ts::culling_cuts_triangles_without_costing_frames`: the pass equals its CPU twin at every LOD0 stop, never exceeds the LOD0 node, and `clustersOnByDefault` equals whether the route shows at most 70% of the triangles and frame time p50 no worse. `e2e/clusters.browser.ts::webgl2_draws_lod_nodes_only`: no pass, LOD nodes only. |  |
 
 ## Negative and boundary cases
 

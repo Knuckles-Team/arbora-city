@@ -164,6 +164,19 @@ The trial suite ran one scene twice: heavy rain, 30 spark bursts and 4 smoke col
 
 Verdict: **reject**. The runtime draws each live effect instance on its own: 111 draw calls against 3 for the batched particle system, so the draw-call rule fails by a wide margin on any GPU. The web runtime is WebGL only (its release notes and files hold no WebGPU path), so the WebGPU rule cannot hold. The tier of EffekseerForWebGL becomes reference; effects stay on `CITY-RENDER-R009`, and the three catalog effects are particle presets (`src/game/rendering/particles/presets.ts`, `CITY-KIT-R025`). The editor is no longer an authoring tool of the kit.
 
+### Meshlet cluster culling trial (`CITY-RENDER-R012`)
+
+The route was 10 distances from 1500 m to 15 m and 4 azimuths round `building.skyscraper-setback` (89 meshlets, 2792 triangles), on WebGPU through the software Vulkan device of the lane host, 9 frames per stop, 3 alternating rounds with and without the pass.
+
+| Measure | Rule | Measured | Holds |
+|---|---|---|---|
+| Triangles drawn on the LOD0 stops, with the pass over without it | at most 70% | 89.6% (70050 of 78176) | no |
+| Frame time p50 | no worse than without | 4.3 ms with, 4.4 ms without | yes |
+| Meshlets with a usable cone | | 1 of 89 | |
+| Pass matches its CPU twin | exact | exact at every LOD0 stop | yes |
+
+The frustum test cuts about 10% on this route and the cone test almost nothing: the facade clusters of this family mix opposing normals, so meshopt returns a degenerate cone (cutoff 1) for all but one. The first rule fails, so the pass stays off unless `?clusters=1` is given. A kit change that gives the clusterizer welded positions (so clusters follow surfaces) is what would let the cone test cut; it belongs to `CITY-KIT-R022.3`.
+
 ### What the reference projects lend
 
 - **Terrain3D (clipmap terrain).** Borrow nested clipmap rings around the camera with a fixed vertex count per ring, and geomorphing between rings so a level change never pops. Borrow the split of one height source into collision regions near the player and render-only rings further out. Do not borrow its region texture layout: our planet uses cube-sphere tiles and the shared height field of `CITY-PLANET-R002.5`. Candidate rows: `CITY-PLANET-R002.2` and `CITY-ARCH-R005`.
