@@ -17,7 +17,7 @@ Profile of the main thread (CPU sampling at 100 microseconds, 15 s, ms per frame
 | Rank | Cause | ms per frame | Share | Fixed by |
 |---|---|---|---|---|
 | 1 | Per-object draw submission in the node renderer (state compare, bindings, uniforms) | 3.4 main pass, 0.4 post | about 50% | `CITY-PERF-R016.3` |
-| 2 | Matrix updates: every object updates, and the scene is walked again by each nested render call | 1.1 | 15% | `CITY-PERF-R016.1` |
+| 2 | Matrix updates: 17 hidden character rigs (about 1,500 of the 1,838 objects) updated bone by bone, and the scene walked again by each nested render call | 1.1 | 15% | `CITY-PERF-R016.1` |
 | 3 | Particle CPU: rain emit and `spawnParticles` 0.44, `dropOldest` 0.40, `updateParticles` 0.59 | 1.1 | 14% | `CITY-PERF-R016.2` |
 | 4 | Shadow-map pass, 456 casters, redrawn on a share of frames | 0.8 (0.4 of it matrices) | 11% | `CITY-PERF-R016.4` |
 | 5 | Native driver time (GL binding calls) | 0.6 | 8% | follows from rank 1 |

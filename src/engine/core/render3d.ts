@@ -23,6 +23,7 @@ import { FrameBudgetMonitor, initialLadderState, stepQualityLadder, type FrameBu
 import type { TierName } from '../scene3d/tiers'
 import type { world as simWorld } from './sim'
 import { createCityScene } from './render3d/scene'
+import { ownSceneMatrices, updateSceneMatrices } from './render3d/staticMatrices'
 import { createBuildings } from './render3d/buildings'
 import { initCharacters } from './render3d/characters'
 import { createAsyncLayerSlot } from './render3d/asyncLayer'
@@ -93,6 +94,8 @@ export async function init3D(
     onContextRestored,
   })
   const { scene, renderer, camera, controls, pipeline } = sceneCore
+  // spec: CITY-PERF-R016.1 -- the scene walks its matrices once per frame, not once per nested render call.
+  ownSceneMatrices(scene)
   // The screen-space label layer (R012.7): a pointer-transparent canvas
   // overlay inside the container, driven per frame.
   const labelLayer = createLabelLayer(container)
@@ -252,6 +255,7 @@ export async function init3D(
     }
     // The shared pipeline owns the frame: the composer renders, and the
     // measured frame time drives the tier (p95 drop, R012.1).
+    updateSceneMatrices(scene)
     pipeline.renderFrame()
     pipeline.endFrame(performance.now() - frameStart)
     // The adaptive quality ladder steps on the measured budget (R065): a

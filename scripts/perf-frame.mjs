@@ -45,7 +45,7 @@ const installCrowd = async (count) => {
     state.mesh.instanceMatrix.needsUpdate = true
   }
   // The city's scene is the first one with many objects; the renderer also draws small helper scenes (sky, passes).
-  const MAIN_SCENE_OBJECTS = 500
+  const MAIN_SCENE_OBJECTS = 100
   const countObjects = (scene) => {
     let n = 0
     scene.traverse(() => n++)
