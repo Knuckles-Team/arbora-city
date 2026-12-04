@@ -4,6 +4,7 @@
  */
 // spec: CITY-KIT-R022.2
 // spec: CITY-KIT-R022.5
+// spec: CITY-KIT-R005
 import { NodeIO } from '@gltf-transform/core'
 import { MeshoptSimplifier } from 'meshoptimizer'
 import { describe, expect, it } from 'vitest'
@@ -80,4 +81,32 @@ describe('CITY-KIT-R022.2 simplifier', () => {
     expect(machine.state).toBe('Failed')
     expect(machine.failure).toMatchObject({ code: 'LOD_BUDGET_UNREACHED', family: 'big' })
   })
+})
+
+describe('CITY-KIT-R005 every family ships its levels', () => {
+  it('every_family_has_three_levels_and_distances', async () => {
+    const { kitAvailable, builtKit } = await import('../support/builtKit')
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    if (!kitAvailable) return
+    const { dir, files } = await builtKit()
+    expect(files.length).toBeGreaterThan(0)
+    for (const f of files) {
+      const category = f.split('/')[0]
+      const doc = await new NodeIO().registerExtensions((await import('@gltf-transform/extensions')).ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': (await import('meshoptimizer')).MeshoptDecoder }).readBinary(readFileSync(join(dir, f)))
+      const id = f.split('/')[1].replace('.glb', '')
+      const tri = (n: string) =>
+        doc.getRoot().listNodes().find((x) => x.getName() === n)?.getMesh()?.listPrimitives().reduce((a, p) => a + p.getIndices()!.getCount() / 3, 0)
+      const levels = category === 'interior' ? 2 : 3
+      const counts = Array.from({ length: levels }, (_, l) => tri(`${id}.lod${l}`))
+      for (const c of counts) expect(c, f).toBeGreaterThan(0)
+      // a level falls whenever the previous one is over its budget; a family already under it is left as is
+      for (let l = 1; l < levels; l++) {
+        if (counts[l - 1]! > kitStyle.budgets[category][l]) expect(counts[l]!, f).toBeLessThan(counts[l - 1]!)
+        else expect(counts[l]!, f).toBeLessThanOrEqual(counts[l - 1]!)
+      }
+      if (category !== 'interior') expect(doc.getRoot().getExtras().lodDistancesM, f).toEqual(kitStyle.lodDistancesM[category])
+      if (category === 'interior') expect(tri(`${id}.lod2`), f).toBeUndefined()
+    }
+  }, 300_000)
 })
