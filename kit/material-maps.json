@@ -1,5 +1,30 @@
 {
   "version": 1,
-  "release": null,
-  "maps": []
+  "release": "kit-materials-1",
+  "maps": [
+    {
+      "id": "masonry-brick-floor",
+      "map": "albedo",
+      "file": "masonry-brick-floor_albedo.png",
+      "url": "https://github.com/Knuckles-Team/arbora-city/releases/download/kit-materials-1/masonry-brick-floor_albedo.png",
+      "sha256": "1b257c9309467418701b6e88bcbaa35c24040f1ba8f8c0045ee8961f71b2de41",
+      "bytes": 874026
+    },
+    {
+      "id": "masonry-brick-floor",
+      "map": "normal",
+      "file": "masonry-brick-floor_normal.png",
+      "url": "https://github.com/Knuckles-Team/arbora-city/releases/download/kit-materials-1/masonry-brick-floor_normal.png",
+      "sha256": "755989dc195b23648984d70d652a31ae37ce41ebb6d3c82b54d5cf79c1dda487",
+      "bytes": 7888
+    },
+    {
+      "id": "masonry-brick-floor",
+      "map": "orm",
+      "file": "masonry-brick-floor_orm.png",
+      "url": "https://github.com/Knuckles-Team/arbora-city/releases/download/kit-materials-1/masonry-brick-floor_orm.png",
+      "sha256": "d59f4c995ddd24c5c90ee6913c8efb531d6367888b240524f5107a1cce859cda",
+      "bytes": 367032
+    }
+  ]
 }

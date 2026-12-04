@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { KitBuildMachine } from '../../kit/buildMachine.mjs'
-import { bakeAndPin } from '../../scripts/kit-bake-materials.mjs'
+import { bakeAndPin, bakeArgs } from '../../scripts/kit-bake-materials.mjs'
 import { assertGpuRenderer, fetchMaterialMaps } from '../../scripts/kit-materials.mjs'
 import { REPO_ROOT } from '../support/kit'
 import { png } from '../support/png'
@@ -113,4 +113,13 @@ describe('CITY-KIT-R023.7 the bake command needs a GPU renderer', () => {
       expect(existsSync(join(work, e.file))).toBe(true)
     }
   })
+})
+
+describe('CITY-KIT-R023.7 the bake command line', () => {
+  it('a_leading_double_dash_from_pnpm_is_accepted_and_ignored', () => {
+    expect(bakeArgs(['--', '--release', 'kit-materials-1'])).toMatchObject({ release: 'kit-materials-1', 'no-upload': false })
+    expect(bakeArgs(['--release', 'kit-materials-1', '--no-upload'])).toMatchObject({ release: 'kit-materials-1', 'no-upload': true })
+    expect(bakeArgs(['--', '--no-upload'])).toMatchObject({ 'no-upload': true })
+  })
+
 })

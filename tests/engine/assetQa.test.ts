@@ -12,14 +12,14 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { BUDGETS } from '../../src/engine/core/budgets'
-import { PUBLIC_DIR, kitBuilt } from '../support/kit'
+import { KIT_DIR, kitBuilt, readKitLock } from '../support/kit'
 
 
 interface GltfJson {
   meshes?: { primitives?: { indices?: number; attributes: Record<string, number> }[] }[]
   accessors?: { count: number }[]
   materials?: unknown[]
-  images?: { width?: number; height?: number; uri?: string }[]
+  images?: { width?: number; height?: number; uri?: string; mimeType?: string }[]
 }
 
 /** Parse the glTF JSON chunk out of a GLB binary (glTF 2.0 layout). */
@@ -59,35 +59,26 @@ describe.skipIf(!kitBuilt)('asset QA budgets (R013/R028)', () => {
     expect(BUDGETS.assetTexturePx).toBe(2048)
   })
 
-  it('every pinned GLB clears the triangle, material and texture budgets', () => {
-    const raw = JSON.parse(readFileSync(join(PUBLIC_DIR, 'city-assets', 'assets.lock.json'), 'utf8')) as {
-      files: Record<string, unknown>
-    }
-    const paths = Object.keys(raw.files)
-    for (const path of paths) {
-      expect(path, 'every pin lives under city-assets/').toMatch(/^city-assets\//)
-    }
-    expect(paths).toContain('city-assets/characters/robot-expressive.glb')
-    expect(paths).toContain('city-assets/marker-cube.glb')
-    for (const path of paths) {
-      const g = parseGlb(readFileSync(join(PUBLIC_DIR, path)))
-      expect(trianglesOf(g), `${path} triangle budget`).toBeLessThanOrEqual(BUDGETS.assetTriangles)
-      expect(g.materials?.length ?? 0, `${path} material budget`).toBeLessThanOrEqual(BUDGETS.assetMaterials)
+  // The imported sources are held to the generic QA budgets; the built families are held to their category budgets by
+  // tests/kit/budgets.test.ts (CITY-KIT-R004), so the generic limits apply to the files the build did not make.
+  it('every imported GLB clears the triangle, material and texture budgets', () => {
+    const imported = readKitLock().filter((e) => e.source !== undefined)
+    expect(imported.map((e) => e.file)).toContain('characters/robot-expressive.glb')
+    for (const { file } of imported) {
+      const g = parseGlb(readFileSync(join(KIT_DIR, file)))
+      expect(trianglesOf(g), `${file} triangle budget`).toBeLessThanOrEqual(BUDGETS.assetTriangles)
+      expect(g.materials?.length ?? 0, `${file} material budget`).toBeLessThanOrEqual(BUDGETS.assetMaterials)
       for (const img of g.images ?? []) {
-        expect(Math.max(img.width ?? 0, img.height ?? 0), `${path} texture size budget`).toBeLessThanOrEqual(
-          BUDGETS.assetTexturePx,
-        )
+        expect(Math.max(img.width ?? 0, img.height ?? 0), `${file} texture size budget`).toBeLessThanOrEqual(BUDGETS.assetTexturePx)
       }
     }
   })
 
-  it('the v1 asset set carries no embedded images (audit: zero textures)', () => {
-    const raw = JSON.parse(readFileSync(join(PUBLIC_DIR, 'city-assets', 'assets.lock.json'), 'utf8')) as {
-      files: Record<string, unknown>
-    }
-    for (const path of Object.keys(raw.files)) {
-      const g = parseGlb(readFileSync(join(PUBLIC_DIR, path)))
-      expect(g.images?.length ?? 0, `${path} has embedded images`).toBe(0)
+  it('every embedded image of a built GLB is a KTX2 map of the bound material (R023.3)', () => {
+    for (const { file } of readKitLock()) {
+      if (!file.endsWith('.glb')) continue
+      const g = parseGlb(readFileSync(join(KIT_DIR, file)))
+      for (const img of g.images ?? []) expect(img.mimeType, `${file}: embedded image`).toBe('image/ktx2')
     }
   })
 })
