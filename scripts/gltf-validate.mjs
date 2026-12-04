@@ -11,8 +11,8 @@ import validator from 'gltf-validator'
 import { glbFiles } from './kit-build.mjs'
 
 /**
- * The validator knows no KTX2 image, so each KTX2 map reads as an unrecognised image. The maps are checked by their own
- * section (CITY-KIT-R023.3); for this one the texture references are taken out of a copy of the JSON chunk and the
+ * gltf-validator 2.0.0-dev.3.10 (the newest release) cannot read a KTX2 image (CITY-KIT-R011 names the errors). The maps are checked by their own
+ * section (check_materials, CITY-KIT-R023.5); for this one the texture references are taken out of a copy of the JSON chunk and the
  * geometry, materials, skins and extensions are validated as they are.
  */
 function withoutKtx2(bytes) {
