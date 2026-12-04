@@ -17,6 +17,16 @@ export interface RunOptions {
   timeoutMs?: number
   settleMs?: number
   sizePx?: number
+  software?: boolean
 }
 export function runExport(bin: string, ptex: string, outDir: string, opts?: RunOptions): Promise<Record<string, string>>
 export function bakeMaterials(opts: { root?: string; out: string; machine?: KitBuildMachine; bin?: string; runOptions?: RunOptions; ids?: string[] }): Promise<Record<string, Record<string, string>>>
+export function fetchMaterialMaps(opts: {
+  root?: string
+  out: string
+  machine?: KitBuildMachine
+  ids?: string[]
+  fetchImpl?: (url: string) => Promise<{ ok: boolean; arrayBuffer(): Promise<ArrayBuffer> }>
+  manifestPath?: string
+}): Promise<Record<string, Record<string, string>>>
+export function assertGpuRenderer(env?: NodeJS.ProcessEnv, hasRenderNode?: () => boolean): void

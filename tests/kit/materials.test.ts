@@ -8,6 +8,7 @@
 // spec: CITY-KIT-R023.3
 // spec: CITY-KIT-R023.4
 // spec: CITY-KIT-R023.5
+// spec: CITY-KIT-R023.7
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -175,12 +176,12 @@ describe.skipIf(!toktx)('CITY-KIT-R023.3 KTX2 binding', () => {
 })
 
 const bake = process.env.KIT_MATERIAL_MAKER !== undefined && process.env.DISPLAY !== undefined
-describe.skipIf(!bake)('CITY-KIT-R023.2 pinned bake', () => {
+describe.skipIf(!bake)('CITY-KIT-R023.7 pinned bake on a GPU host', () => {
   it('two_bakes_are_byte_identical', async () => {
     const digests: Record<string, string>[] = []
     for (let run = 0; run < 2; run++) {
       const out = mkdtempSync(join(tmpdir(), 'bake-'))
-      const baked = await bakeMaterials({ out })
+      const baked = await bakeMaterials({ out, runOptions: { software: false } })
       const d: Record<string, string> = {}
       for (const [id, files] of Object.entries(baked)) {
         const m = loadMaterials(REPO_ROOT).find((x) => x.id === id)!

@@ -23,7 +23,7 @@ import { repairSource } from '../kit/repair.mjs'
 import { buildLods, lod0Info } from '../kit/lod.mjs'
 import { encodeMaterials, readMaps, toktxBinary } from '../kit/materials.mjs'
 import { buildMeshlets } from '../kit/meshlets.mjs'
-import { bakeMaterials } from './kit-materials.mjs'
+import { fetchMaterialMaps } from './kit-materials.mjs'
 
 export { ROOT, cacheDir, sha256Of, fetchPinned }
 
@@ -124,7 +124,7 @@ export async function runKitBuild({ out, families = 'all', blender, style = JSON
     }
     report.steps.push('compress')
     const bound = [...new Set(built.map((f) => f.material).filter(Boolean))]
-    if (bound.length) encodeMaterials(await toktxBinary(), out, await bakeMaterials({ out, machine, ids: bound }))
+    if (bound.length) encodeMaterials(await toktxBinary(), out, await fetchMaterialMaps({ out, machine, ids: bound }))
     for (const f of built) {
       const path = join(out, f.file)
       const maps = f.material ? readMaps(out, f.material) : null

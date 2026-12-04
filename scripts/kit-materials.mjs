@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 /**
- * Bake every material graph to PNG maps with the pinned Material Maker (CITY-KIT-R023.1, R023.2, R023.4).
+ * Material maps (CITY-KIT-R023.1, R023.2, R023.4, R023.7).
  *
- *   node scripts/kit-materials.mjs [--out build/kit]
+ *   node scripts/kit-materials.mjs [--out build/kit]    fetch and verify the pinned maps, as `kit:build` does
+ *   pnpm run kit:bake-materials                         re-render the graphs on a GPU host (scripts/kit-bake-materials.mjs)
  *
- * Runs `material_maker --export-material --target Godot --size <sizePx> -o build/kit/materials/raw/<id>/ kit/materials/<id>.ptex`
- * under `xvfb-run -a` (or the display already set in `DISPLAY`) with `LIBGL_ALWAYS_SOFTWARE=1` and
- * `LP_NUM_THREADS=1`. The pinned tool writes its maps and then keeps running, so the bake waits for the
- * three maps to settle and ends the tool by its recorded process id.
+ * The bake runs `material_maker --export-material --target Godot --size <sizePx> -o <out>/materials/raw/<id>/ kit/materials/<id>.ptex`
+ * on a real GPU renderer (`software: false`). The pinned tool writes its maps and then keeps running, so the bake waits for the
+ * three maps to settle and ends the tool by its recorded process id. `kit:build` never bakes.
  */
 // spec: CITY-KIT-R023.1
 // spec: CITY-KIT-R023.2
 // spec: CITY-KIT-R023.4
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
@@ -21,7 +21,7 @@ import { parseArgs } from 'node:util'
 import { KitBuildMachine } from '../kit/buildMachine.mjs'
 import { KitError } from '../kit/lod.mjs'
 import { pngSize } from '../kit/png.mjs'
-import { fetchPinned, ROOT } from './kit-tools.mjs'
+import { fetchPinned, ROOT, sha256Of } from './kit-tools.mjs'
 
 export const MAPS = ['albedo', 'normal', 'orm']
 const SIZES = [512, 1024]
@@ -79,13 +79,13 @@ export function mapFiles(dir) {
  */
 const defaultLaunch = (cmd, args, env) => spawn(cmd, args, { env, stdio: 'ignore' })
 
-export async function runExport(bin, ptex, outDir, { launch = defaultLaunch, timeoutMs = 300_000, settleMs = 1500, sizePx = 1024 } = {}) {
+export async function runExport(bin, ptex, outDir, { launch = defaultLaunch, timeoutMs = 300_000, settleMs = 1500, sizePx = 1024, software = true } = {}) {
   rmSync(outDir, { recursive: true, force: true })
   mkdirSync(outDir, { recursive: true })
   const args = ['--export-material', '--target', 'Godot', '--size', String(sizePx), '-o', `${outDir}/`, ptex]
-  const needsXvfb = !process.env.DISPLAY && spawnSync('which', ['xvfb-run']).status === 0
+  const needsXvfb = software && !process.env.DISPLAY && spawnSync('which', ['xvfb-run']).status === 0
   const [cmd, full] = needsXvfb ? ['xvfb-run', ['-a', bin, ...args]] : [bin, args]
-  const child = launch(cmd, full, { ...process.env, LIBGL_ALWAYS_SOFTWARE: '1', LP_NUM_THREADS: '1' })
+  const child = launch(cmd, full, software ? { ...process.env, LIBGL_ALWAYS_SOFTWARE: '1', LP_NUM_THREADS: '1' } : { ...process.env })
   const pid = child.pid
   let exited = false
   child.on?.('exit', () => {
@@ -152,10 +152,64 @@ export async function bakeMaterials({ root = ROOT, out, machine = new KitBuildMa
   return result
 }
 
+/**
+ * The maps `kit:build` uses: fetched from the pinned `kit/material-maps.json` and verified by digest (CITY-KIT-R023.2).
+ * It never renders. Refusals (each sends `Fail`): `MATERIAL_MAPS_UNPINNED` { id }, `MATERIAL_MAP_MISSING` { id, map, url },
+ * `MATERIAL_MAP_DIGEST` { id, map, expected, actual }, `MATERIAL_SIZE_MISMATCH` { id, map, width, height }.
+ * Returns `{ <id>: { albedo, normal, orm } }` of files under `<out>/materials/raw/<id>/`.
+ */
+export async function fetchMaterialMaps({ root = ROOT, out, machine = new KitBuildMachine(), ids, fetchImpl = fetch, manifestPath = join(root, 'kit', 'material-maps.json') } = {}) {
+  const fail = (code, detail) => {
+    if (machine.state === 'Building') machine.send('Fail', { code, ...detail })
+    throw new KitError(code, detail)
+  }
+  if (machine.state === 'Pending') machine.send('Start')
+  const pinned = JSON.parse(readFileSync(manifestPath, 'utf8')).maps
+  const result = {}
+  for (const m of loadMaterials(root).filter((x) => !ids || ids.includes(x.id))) {
+    const entries = pinned.filter((e) => e.id === m.id)
+    if (entries.length === 0) fail('MATERIAL_MAPS_UNPINNED', { id: m.id })
+    const dir = join(out, 'materials', 'raw', m.id)
+    mkdirSync(dir, { recursive: true })
+    const files = {}
+    for (const map of MAPS) {
+      const e = entries.find((x) => x.map === map)
+      if (!e) fail('MATERIAL_MAPS_UNPINNED', { id: m.id, map })
+      const file = join(dir, e.file)
+      let bytes = existsSync(file) ? readFileSync(file) : null
+      if (!bytes || sha256Of(bytes) !== e.sha256) {
+        const res = await fetchImpl(e.url).catch(() => null)
+        if (!res?.ok) fail('MATERIAL_MAP_MISSING', { id: m.id, map, url: e.url })
+        bytes = Buffer.from(await res.arrayBuffer())
+        if (bytes.length !== e.bytes || sha256Of(bytes) !== e.sha256) fail('MATERIAL_MAP_DIGEST', { id: m.id, map, expected: e.sha256, actual: sha256Of(bytes) })
+        writeFileSync(file, bytes)
+      }
+      const size = pngSize(bytes)
+      if (!size || size.width !== m.sizePx || size.height !== m.sizePx) fail('MATERIAL_SIZE_MISMATCH', { id: m.id, map, width: size?.width, height: size?.height })
+      files[map] = file
+    }
+    result[m.id] = files
+  }
+  return result
+}
+
+/**
+ * The bake needs a real GPU renderer: the pinned tool cannot render under Mesa software rendering (it segfaults on lavapipe
+ * and the OpenGL path writes nothing). Refuses `MATERIAL_BAKE_NO_GPU` unless a window system is set, a DRM render node exists
+ * and software rendering is not forced (CITY-KIT-R023.7).
+ */
+export function assertGpuRenderer(env = process.env, hasRenderNode = () => existsSync('/dev/dri') && readdirSync('/dev/dri').some((n) => n.startsWith('renderD'))) {
+  const reasons = []
+  if (!env.DISPLAY && !env.WAYLAND_DISPLAY) reasons.push('no DISPLAY or WAYLAND_DISPLAY')
+  if (env.LIBGL_ALWAYS_SOFTWARE) reasons.push('LIBGL_ALWAYS_SOFTWARE is set')
+  if (!hasRenderNode()) reasons.push('no /dev/dri render node')
+  if (reasons.length) throw new KitError('MATERIAL_BAKE_NO_GPU', { reasons })
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: { out: { type: 'string', default: 'build/kit' } } })
-  bakeMaterials({ out: resolve(ROOT, values.out) })
-    .then((r) => console.log(`kit:materials baked ${Object.keys(r).length} materials`))
+  fetchMaterialMaps({ out: resolve(ROOT, values.out) })
+    .then((r) => console.log(`kit:materials fetched ${Object.keys(r).length} materials`))
     .catch((e) => {
       console.error(e.message)
       process.exit(1)

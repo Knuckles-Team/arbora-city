@@ -53,6 +53,7 @@
     "planet:build": "node scripts/build-planet-engine.mjs",
     "planet:graphs:verify": "cargo run --release --locked --quiet --manifest-path planet-engine/tools/fn2-reference/Cargo.toml -- verify planet-engine/graphs/graphs.json",
     "kit:build": "node scripts/kit-build.mjs",
+    "kit:bake-materials": "node scripts/kit-bake-materials.mjs",
     "kit:validate": "python3 -I kit/validate.py build/kit",
     "kit:scene-check": "node scripts/scene-assets.mjs --check",
     "release:kit": "pnpm run kit:build && pnpm run kit:validate && node scripts/pack-kit.mjs",

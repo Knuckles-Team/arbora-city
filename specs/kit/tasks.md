@@ -47,6 +47,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T041 [US2] CITY-KIT-R023.4 Implement and bind the test for Refusal: a bad tool, a missing map or a wrong size fails the build.
 - [ ] T042 [US2] CITY-KIT-R023.5 Implement and bind the test for Evidence: map digests and material-ball renders guard each material.
 - [ ] T043 [US2] CITY-KIT-R023.6 Implement and bind the test for Hot-path proof: a textured family renders on both backends.
+- [ ] T052 [US2] CITY-KIT-R023.7 Implement and bind the test for Behavior: a maintainer command bakes the maps on a GPU host and pins them.
 - [ ] T049 [US2] CITY-KIT-R025 Implement and bind the test for `kit:validate` runs one verifier per authoring recipe.
 - [ ] T050 [US2] CITY-KIT-R022 Prove the rollup through its child rows: meshoptimizer builds the LOD chains and meshlets (rollup).
 - [ ] T051 [US2] CITY-KIT-R023 Prove the rollup through its child rows: Baked PBR materials come from committed material-tool graphs (rollup).

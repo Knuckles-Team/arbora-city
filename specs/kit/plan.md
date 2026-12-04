@@ -55,7 +55,7 @@ skills/arbora-city-kit/     (new)
 
 ## Phase 0: Research
 
-No unknowns. The pinned Blender version, the compression library and the validator are recorded in the rows.
+Unknown: whether the pinned material tool renders without a GPU. It does not; the measurements are in [research.md](research.md), and `R023.2` pins the baked maps as sources. The pinned Blender version, the compression library and the validator are recorded in the rows.
 
 ## Phase 1: Design
 
