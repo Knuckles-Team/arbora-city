@@ -10,3 +10,5 @@ node_modules/
 /planet-engine/target/
 test-results/
 playwright-report/
+# The pinned Jolt build is a vendored binary with a recorded digest, not a build product (CITY-PACKAGE-R013).
+!/vendor/jolt-physics/dist/

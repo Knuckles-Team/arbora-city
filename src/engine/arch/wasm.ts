@@ -193,6 +193,9 @@ export const loadUpstream = (id: UpstreamId): Promise<UpstreamInstance> => {
   let started = upstreams.get(id)
   if (!started) {
     started = (async (): Promise<UpstreamInstance> => {
+      // The adapter module loads while the bytes are fetched and hashed, so the start does not wait for it twice.
+      const adapter = id === 'jolt' && !starters.has('jolt') ? import('../physics/jolt/factory') : undefined
+      adapter?.catch(() => undefined)
       const entries = await readLock().catch(() => {
         throw new KernelUnavailableError({ id, reason: 'fetch' })
       })
@@ -200,7 +203,7 @@ export const loadUpstream = (id: UpstreamId): Promise<UpstreamInstance> => {
       if (!entry) throw new KernelUnavailableError({ id, reason: 'fetch' })
       const bytes = await readBytes(`upstream/${id}/${entry.file}`, id)
       if ((await sha256Hex(bytes)) !== entry.sha256) throw new KernelUnavailableError({ id, reason: 'digest' })
-      if (id === 'jolt' && !starters.has('jolt')) await import('../physics/jolt/factory')
+      if (adapter) await adapter
       const starter = starters.get(id)
       if (!starter) throw new KernelUnavailableError({ id, reason: 'instantiate' })
       let memory: WebAssembly.Memory | undefined

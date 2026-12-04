@@ -1,6 +1,6 @@
 /**
  * Starts the real Jolt engine for a test file through `loadUpstream`, serving
- * the installed single-thread file and a lock built from its digest.
+ * the pinned SIMD build of vendor/jolt-physics and a lock built from its digest.
  */
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -12,7 +12,7 @@ import { REPO_ROOT } from './kit'
 
 export const startJolt = async (): Promise<void> => {
   const file = 'jolt-physics.wasm.wasm'
-  const bytes = readFileSync(join(REPO_ROOT, 'node_modules/jolt-physics/dist', file))
+  const bytes = readFileSync(join(REPO_ROOT, 'vendor/jolt-physics/dist', file))
   const lock = [{ id: 'jolt', version: UPSTREAM_MODULES.jolt.version, file, sha256: createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length, brotliBytes: 0 }]
   resetWasmForTests()
   configureWasm({

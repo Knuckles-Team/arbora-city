@@ -64,6 +64,35 @@ describe('the upstream table', () => {
     }
     expect(JSON.parse(readFileSync(join(out, 'upstream.lock.json'), 'utf8'))).toEqual(lock)
 
+    // The jolt bytes are the pinned SIMD build: the lock entry equals the record of `vendor/jolt-physics/build.lock.json`.
+    const vendored = join(REPO_ROOT, 'vendor/jolt-physics')
+    const record = JSON.parse(readFileSync(join(vendored, 'build.lock.json'), 'utf8')) as {
+      version: string
+      licence: string
+      source: { commit: string; joltPhysicsCommit: string }
+      features: string[]
+      command: string
+      files: Record<string, string>
+    }
+    const joltEntry = lock.find((e) => e.id === 'jolt')!
+    expect(record.files[joltEntry.file]).toBe(joltEntry.sha256)
+    expect(record).toMatchObject({ version: UPSTREAM_MODULES.jolt.version, licence: UPSTREAM_MODULES.jolt.licence, features: ['wasm-simd128'] })
+    expect(record.command).toContain('-DENABLE_SIMD=ON')
+    expect(record.source.commit).toMatch(/^[0-9a-f]{40}$/)
+    expect(record.source.joltPhysicsCommit).toMatch(/^[0-9a-f]{40}$/)
+
+    // A vendored file with one byte changed refuses.
+    const root = join(fixture, 'vendor-root')
+    const altered = join(root, 'vendor/jolt-physics')
+    mkdirSync(join(altered, 'dist'), { recursive: true })
+    for (const name of ['package.json', 'build.lock.json']) writeFileSync(join(altered, name), readFileSync(join(vendored, name)))
+    for (const file of Object.keys(record.files)) {
+      const bytes = readFileSync(join(vendored, 'dist', file))
+      if (file.endsWith('.wasm')) bytes[bytes.length >> 1] ^= 0xff
+      writeFileSync(join(altered, 'dist', file), bytes)
+    }
+    expect(() => copyUpstream({ projectRoot: root, outDir: join(fixture, 'o4'), table: oneModule })).toThrow(/UPSTREAM_VENDOR_DRIFT/)
+
     // A package with two candidate files refuses.
     const two = fakePackage('two', 'jolt-physics', '1.1.2', ['a.wasm', 'b.wasm', 'c.multithread.wasm'])
     expect(() => copyUpstream({ outDir: join(fixture, 'o1'), table: oneModule, locate: () => two })).toThrow(/UPSTREAM_WASM_AMBIGUOUS/)
@@ -160,7 +189,7 @@ describe('a refused engine', () => {
   // spec: CITY-ARCH-R020.5
   it('bad_digest_refuses_and_modes_stay_refused', async () => {
     // A flipped byte in each module: the digest differs, so both refuse `KERNEL_UNAVAILABLE` with reason `digest`.
-    const joltBytes = new Uint8Array(readFileSync(join(REPO_ROOT, 'node_modules/jolt-physics/dist/jolt-physics.wasm.wasm')))
+    const joltBytes = new Uint8Array(readFileSync(join(REPO_ROOT, 'vendor/jolt-physics/dist/jolt-physics.wasm.wasm')))
     const flipped = joltBytes.slice()
     flipped[100] = (flipped[100] ?? 0) ^ 0xff
     const recastBytes = new Uint8Array([1, 2, 3, 4])

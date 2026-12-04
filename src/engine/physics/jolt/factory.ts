@@ -2,10 +2,11 @@
  * @file factory.ts
  * @description Starts Jolt from bytes the loader has checked (CITY-ARCH-R020.2).
  * Importing this module registers the starter with `src/engine/arch/wasm.ts`.
- * The published loader takes no `wasmBinary` option, so the checked bytes go in
- * through the factory's `instantiateWasm` hook and the package never fetches.
+ * The module is the pinned SIMD build of `vendor/jolt-physics` (`scripts/build-jolt-wasm.sh`); the published
+ * package ships none. Its loader takes no `wasmBinary` option, so the checked bytes go in through the
+ * factory's `instantiateWasm` hook and the glue never fetches.
  */
-import createJolt from 'jolt-physics/wasm'
+import createJolt from '../../../../vendor/jolt-physics/dist/jolt-physics.wasm.js'
 import { instantiateChecked, registerUpstreamStarter } from '../../arch/wasm'
 
 /** The started Jolt namespace. Only files in this folder read it. */

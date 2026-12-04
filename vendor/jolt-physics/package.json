@@ -1,0 +1,8 @@
+{
+  "name": "jolt-physics",
+  "version": "1.1.2",
+  "type": "module",
+  "description": "The pinned JoltPhysics.js 1.1.2 WebAssembly build with SIMD; the recipe is scripts/build-jolt-wasm.sh and the record is build.lock.json.",
+  "license": "MIT",
+  "private": true
+}

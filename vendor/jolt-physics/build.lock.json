@@ -1,0 +1,23 @@
+{
+  "module": "jolt-physics",
+  "version": "1.1.2",
+  "licence": "MIT",
+  "source": {
+    "url": "https://github.com/jrouwe/JoltPhysics.js.git",
+    "tag": "1.1.2",
+    "commit": "4a180925b90660a19b75ae576bd8abca6673bf71",
+    "joltPhysicsCommit": "1a14e5e68d25c425a70fd1f04dcad21339176615"
+  },
+  "toolchain": {
+    "emsdk": "6.0.13"
+  },
+  "features": [
+    "wasm-simd128"
+  ],
+  "command": "EMCC_CFLAGS=\"-flto\" cmake -B Build/simd -DCMAKE_BUILD_TYPE=Distribution -DENABLE_SIMD=ON -DALLOW_MEMORY_GROWTH=ON -DINITIAL_MEMORY=67108864 && cmake --build Build/simd --target jolt-wasm",
+  "recipe": "scripts/build-jolt-wasm.sh",
+  "files": {
+    "jolt-physics.wasm.wasm": "b21e09e868434692a602861ac734a7bf359f4a009a47d2467fb435ba7c401d24",
+    "jolt-physics.wasm.js": "fab88b0d039479483b00d41ba83302647b08fedaa00ce37cdb400dafdbae8780"
+  }
+}

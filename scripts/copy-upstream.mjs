@@ -26,8 +26,16 @@ const readTable = (tableFile) => {
 /** Packages between a project dependency and the package that holds its `.wasm` file. */
 const CHAINS = { 'recast-navigation': ['@recast-navigation/core', '@recast-navigation/wasm'] }
 
+/**
+ * Modules whose bytes are our own pinned build, not the published package: the directory under the project root
+ * holds a package.json with the pinned version, `dist/` with the one `.wasm` file and `build.lock.json` with the
+ * digests that `copyUpstream` re-checks (`UPSTREAM_VENDOR_DRIFT`).
+ */
+const VENDORED = { 'jolt-physics': 'vendor/jolt-physics' }
+
 /** The real directory of an installed package: the project's own dependency, then each link of its chain. */
 const packageDir = (projectRoot, npm, chain = CHAINS[npm] ?? []) => {
+  if (VENDORED[npm]) return join(projectRoot, VENDORED[npm])
   let dir = realpathSync(join(projectRoot, 'node_modules', npm))
   let name = npm
   for (const next of chain) {
@@ -37,6 +45,15 @@ const packageDir = (projectRoot, npm, chain = CHAINS[npm] ?? []) => {
     name = next
   }
   return dir
+}
+
+/** Every file named in `build.lock.json` must hold the recorded SHA-256, or the vendored build was altered. */
+const checkVendorLock = (dir, dist) => {
+  const recorded = JSON.parse(readFileSync(join(dir, 'build.lock.json'), 'utf8')).files
+  for (const [file, digest] of Object.entries(recorded)) {
+    const actual = createHash('sha256').update(readFileSync(join(dist, file))).digest('hex')
+    if (actual !== digest) throw fail('UPSTREAM_VENDOR_DRIFT', `${file}: ${actual} differs from build.lock.json`)
+  }
 }
 
 const fail = (code, detail) => {
@@ -60,6 +77,7 @@ export const copyUpstream = (options = {}) => {
     const installed = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version
     if (installed !== m.version) throw fail('UPSTREAM_VERSION_DRIFT', `${id}: installed ${installed}, table ${m.version}`)
     const dist = join(dir, 'dist')
+    if (VENDORED[m.npm] && join(projectRoot, VENDORED[m.npm]) === dir) checkVendorLock(dir, dist)
     const candidates = readdirSync(dist).filter((f) => f.endsWith('.wasm') && !f.includes('multithread'))
     if (candidates.length !== 1) throw fail('UPSTREAM_WASM_AMBIGUOUS', `${id}: ${candidates.length} candidate files in ${dist}`)
     const file = basename(candidates[0])
