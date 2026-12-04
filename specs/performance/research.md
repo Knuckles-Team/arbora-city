@@ -50,3 +50,18 @@ one run per row except where noted. Run-to-run noise is about 0.15 ms at p95.
 Batching 56 objects of houses and shelters changed the frame by less than the noise: the renderer's cost per object is
 smaller than first estimated (about 5 microseconds), and the shadow and post passes repeat the work of the objects they
 draw. The p95 target of 6.67 ms is inside the noise of the last three rows.
+
+## Measurement method (stable numbers)
+
+Identical code gave 6.35 to 7.37 ms at p95 with the CPU frequency governor on `powersave`, which is too wide to judge a
+change of 0.2 ms. The reference GPU host now measures like this:
+
+1. Set the CPU governor to `performance` on every core (`cpupower frequency-set -g performance`, needs root) and confirm
+   with `sort /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor | uniq -c`.
+2. Check that nothing else is busy: `ps -eo pcpu,comm --sort=-pcpu | head`. On this host the cluster agents, kubelet and
+   the craft stack idle at 1 to 6 percent of one core each; a run starts only when the load average is under 1.
+3. Run `pnpm run perf:frame -- --crowd 0 --seconds 20` five times and report the median of the five p95 values, with the range.
+
+Result with the reserved-plot markers batched (207 render objects): p95 6.15, 6.20, 6.32, 6.33, 6.36 ms; median 6.32 ms.
+p50 4.34 to 4.46 ms. The run-to-run spread falls from about 1.0 ms to 0.2 ms, and the rollup target of 6.67 ms holds on
+the median with 0.35 ms of margin.
