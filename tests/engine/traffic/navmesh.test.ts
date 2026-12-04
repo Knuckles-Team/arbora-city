@@ -7,6 +7,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { buildNavmesh, installTile, isNavTileFailure, resetNavBudgetForTests } from '../../../src/engine/core/navmesh'
 import { createHierRouter, hierRoute, portalBetween } from '../../../src/engine/core/hierRoute'
+import { reasonOfGeneratorError } from '../../../src/engine/nav/recast/tiles'
 import { createNavWorld, type NavWorld } from '../../../src/engine/nav/recast/navWorld'
 import { findPath } from '../../../src/engine/nav/recast/query'
 import { NAV_CONFIG, chunkIdOf, type NavBox, type NavTile, type NavVec3 } from '../../../src/engine/nav/types'
@@ -123,6 +124,10 @@ describe('the navmesh tile of a chunk', () => {
     installTile(world, good)
     const router = createHierRouter(world, { nodes: [portalBetween(1, [0, 0], [1, 0])] })
     hierRoute.bind(router)
+
+    // A Recast polygon-mesh failure maps to `polys`, other generator failures to `build`.
+    expect(reasonOfGeneratorError('Failed to triangulate contours')).toBe('polys')
+    expect(reasonOfGeneratorError('Could not rasterize triangles')).toBe('build')
 
     // A build over the polygon limit refuses with reason `polys`; the old tile stays.
     const limit = { ...NAV_CONFIG, world: { ...NAV_CONFIG.world, maxPolysPerTile: 8 } }

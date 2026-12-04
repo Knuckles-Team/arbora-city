@@ -23,6 +23,12 @@ import { NAV_CONFIG, NavTileFailedError, navRecipeVersion, type NavBox, type Nav
 /** Bytes 24..27 of a Detour tile header hold the polygon count (magic, version, x, y, layer, userId, polyCount). */
 const HEADER_POLY_COUNT_OFFSET = 24
 
+/**
+ * The reason of a failed generator run. Recast's polygon mesh fails its build only when it exceeds
+ * its own polygon limit (65534), so that failure counts as `polys` (CITY-TRAFFIC-R008.8).
+ */
+export const reasonOfGeneratorError = (error: string): 'build' | 'polys' => (/triangulate contours/i.test(error) ? 'polys' : 'build')
+
 /** The height of the lid that blocks the floor under a building box, below the agent height. */
 const LID_M = 0.5
 
@@ -170,7 +176,7 @@ export function buildNavTile(input: NavTileInput, config: NavConfig = NAV_CONFIG
       { x: input.tx, y: input.tz, bmin, bmax },
       { offMeshConnections: offMesh, buildBvTree: true },
     )
-    if (!result.success) throw new NavTileFailedError('build', result.error)
+    if (!result.success) throw new NavTileFailedError(reasonOfGeneratorError(result.error), result.error)
     if (!result.data) throw new NavTileFailedError('build', 'tile has no walkable surface')
     const data = result.data.toTypedArray()
     result.data.destroy()
