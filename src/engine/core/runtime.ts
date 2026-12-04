@@ -25,6 +25,7 @@ import { init3D } from './render3d'
 import { replayRun } from './replay'
 import { createShell, type CityShell } from './shell'
 import { eventTail, jsHeapMB, LAG_FRAMES, NumberRing, percentile, samplePerf, tickRate, type PerfSample } from './perf'
+import { recordFrame, frameIntervals } from '../perf/telemetry'
 
 export type { PerfSample } from './perf'
 import {
@@ -342,7 +343,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   function perfSample(): PerfSample {
     const diag = renderer?.diagnostics?.() ?? EMPTY_PERF
     return samplePerf({
-      frameTimesMs: frameRing.values(),
+      // spec: CITY-PERF-R013.1 -- the HUD reads the same ring the report reads.
+      frameTimesMs: frameIntervals(),
       diagnostics: diag,
       view,
       // The 3D renderer is WebGL today; the webgpu backend is wired in by
@@ -872,6 +874,9 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       }
       renderer?.render(dt)
       frameRing.push(dt * 1000)
+      // spec: CITY-PERF-R013.1 -- one frame interval per display frame, recorded
+      // into the shared ring the telemetry report reads.
+      recordFrame(dt * 1000)
       if (steppedAt >= 0) lagRing.push(performance.now() - steppedAt)
       currentPerfSample = perfSample()
       ui?.tick(dt)
