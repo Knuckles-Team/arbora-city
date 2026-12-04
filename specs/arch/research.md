@@ -137,46 +137,71 @@ The owner reviewed the hand-written physics, navigation and asset steps against 
 
 ### Upstream runtime engines
 
-Measured by `tests/bench/upstream.bench.ts` (`CITY-ARCH-R020.7`), which writes `build/bench/upstream.json`. The `phone` rows are Node measurements times the 4 times throttle with the phone scene (100 bodies and 4 vehicles; 500 agents); the real CDP throttle is applied by the browser proof of `CITY-ARCH-R020.8`. Step is the p95 of one tick: 3 physics substeps with 1 character, or one crowd update; the recast tile is one 256 m flat tile at 0.5 m cells.
+Measured by `tests/bench/upstream.bench.ts` (`CITY-ARCH-R020.7`), which writes `build/bench/upstream.json`. The `phone` rows are Node measurements times the 4 times throttle with the phone scene (100 bodies and 4 vehicles; 500 agents); the real CDP throttle is applied by the browser proof of `CITY-ARCH-R020.8`. Step is the p95 of one tick: 3 physics substeps with 1 character, or one crowd update; the recast tile is one 256 m flat tile through our adapter at 0.32 m cells. Each row is the minimum of 5 bench runs on a shared host whose load average was above 20 (a single run was up to 1.5 times slower; the run-to-run spread of the minimums is under 5%).
 
-Measured against `CITY-PERF-R014.1`, first as the bench found the engines and then after the changes of `CITY-ARCH-R020.7`'s performance pass (one bench run on a quiet host; runs while other jobs used the host were up to 2 times slower; the laptop numbers are Node, the `phone` numbers are Node times 4):
+Measured against `CITY-PERF-R014.1`: as the bench first found the engines, after the first pass (SIMD build, adapter tuning), and now (the patched build of `packages/jolt-wasm`):
 
-| Measure | Budget (`laptop`) | Before | After | Met |
-| --- | --- | --- | --- | --- |
-| jolt step, 200 bodies, 1 character, 8 vehicles | 2.0 ms | 12.4 ms | 7.2 ms | no, 3.6 times |
-| jolt linear memory after start | 160 MiB laptop, 96 MiB phone | 128 MiB | 64 MiB | yes |
-| jolt start | 250 ms laptop, 600 ms phone | 168 ms, 671 ms phone | 152 ms, 608 ms phone | laptop yes, phone by 8 ms |
-| jolt `.wasm` brotli | 1536 KiB for both engines | 500 KiB | 459 KiB | yes |
-| recast crowd step, 2000 agents | 3.0 ms | 7.8 ms (library defaults) | 5.0 ms (our adapter; 9.2 ms before the changes) | no, 1.7 times |
-| recast 256 m tile | 250 ms | 512 ms (library defaults) | 286 ms (our adapter; 540 ms before the changes) | no, 1.15 times |
-| jolt step, `phone` (100 bodies, 4 vehicles, times 4) | 6.0 ms | 22.7 ms | 15.0 ms | no, 2.5 times |
-| recast crowd step, `phone` (500 agents, times 4) | 4.0 ms | 8.7 ms | 6.0 ms | no, 1.5 times |
-| recast 256 m tile, `phone` (times 4) | 1000 ms | 2047 ms | 1145 ms | no, 1.15 times |
+| Measure | Budget (`laptop`) | First found | First pass | Now | Gap now |
+| --- | --- | --- | --- | --- | --- |
+| jolt step, 200 bodies, 1 character, 8 vehicles | 2.0 ms | 12.4 ms | 7.2 ms | 5.2 ms | 3.2 ms (2.6 times) |
+| jolt linear memory after start | 160 MiB laptop, 96 MiB phone | 128 MiB | 64 MiB | 64 MiB | met |
+| jolt start | 250 ms laptop, 600 ms phone | 168 ms, 671 ms phone | 152 ms, 608 ms phone | 108 ms, 432 ms phone | met |
+| jolt `.wasm` brotli | 1536 KiB for both engines | 500 KiB | 459 KiB | 405 KiB | met (508 KiB with recast) |
+| recast crowd step, 2000 agents | 3.0 ms | 7.8 ms | 5.0 ms | 5.1 ms | 2.1 ms (1.7 times) |
+| recast 256 m tile | 250 ms | 512 ms | 286 ms | 285 ms | 35 ms (1.14 times) |
+| jolt step, `phone` (100 bodies, 4 vehicles, times 4) | 6.0 ms | 22.7 ms | 15.0 ms | 11.7 ms | 5.7 ms (1.95 times) |
+| recast crowd step, `phone` (500 agents, times 4) | 4.0 ms | 8.7 ms | 6.0 ms | 5.95 ms | 1.95 ms (1.5 times) |
+| recast 256 m tile, `phone` (times 4) | 1000 ms | 2047 ms | 1145 ms | 1139 ms | 139 ms (1.14 times) |
 
 What moved each number:
 
-- **Jolt step 12.4 to 7.2 ms.** The published package has no SIMD build; the pinned source built with WebAssembly SIMD and LTO (`packages/jolt-wasm`, `scripts/build-jolt-wasm.sh`) is 1.45 times faster and the state digest is identical in Node, Chromium and Firefox. A pointer-keyed body lookup in the contact callbacks gained 5%. Profile of the remaining time (a names-keeping build of the same source, shares approximate): 25% box-box and box-triangle narrow phase (GJK, closest point, manifold between faces), 10% contact solver, 8% height field and wheel ray casts, and about 25% the presence of the JavaScript contact listener. Measured with no listener the step is 5.3 ms, so the listener costs 1.7 ms of native manifold work and callback crossings. Settings changed nothing outside the noise: velocity steps 10 to 5, position steps 2 to 1, no active-edge check, a larger speculative distance, a coarser height field block (2, 4 or 8) and 4 to 16 bits per sample all stayed within 0.5 ms, so the solver and the height field layout are not where the time goes. Sleeping does not help this scene, because the 95th percentile tick is the pile-up while the bodies land (the first 60 of 100 ticks), not the settled state.
-- **Jolt memory 128 to 64 MiB.** The build starts at 64 MiB and may grow. The temp allocator stays at the engine's 10 MiB because the published bindings do not expose its size (`CITY-AVATAR-R009.1` names 8 MiB).
-- **Jolt start.** The adapter module loads while the bytes are fetched and hashed. Of the 150 ms, about 20 ms is the digest, 20 ms the instantiation and 70 ms the generated JavaScript bindings; the compile of the module is 12 ms.
-- **Recast tile 540 to 286 ms.** The monotone partition replaces the watershed; the watershed took 237 of 510 ms. The rest of the 286 ms at 0.32 m cells (800 by 800 cells): rasterising 44 ms, span filters 31, compact heightfield 31, erosion 30, detail mesh 68, contours and polygons 35.
+- **Jolt step 12.4 to 7.2 ms (SIMD, LTO, pointer-keyed lookups), then 7.2 to 5.2 ms (native contact listener).** The published package has no SIMD build; the pinned source built with WebAssembly SIMD and LTO is 1.45 times faster, with an identical state digest in Node, Chromium and Firefox. Patch `0002` of `packages/jolt-wasm/patches` adds `NativeContactListener`: pair filtering by layer, mask and ignore list, contacts and sensor crossings are recorded inside the engine and the adapter reads one buffer per step. The JavaScript listener had cost 1.7 ms of callback crossings; the native one costs nothing measurable (5.2 ms against 5.3 ms with no listener at all), and the state digest is unchanged. Settings changed nothing outside the noise (velocity steps 10 to 5, position steps 2 to 1, no active-edge check, a larger speculative distance, a coarser height field block, fewer bits per sample), and sleeping does not help, because the 95th percentile tick is the pile-up while the bodies land (the first 60 of 100 ticks): about 25% box-box and box-triangle narrow phase, 10% contact solver, 8% height field and wheel ray casts.
+- **Jolt memory 128 to 64 MiB.** The build starts at 64 MiB and may grow. Patch `0001` exposes `mTempAllocatorSize`, so the temp allocator is the 8 MiB of `CITY-AVATAR-R009.1` instead of the engine's 10 MiB.
+- **Jolt start 152 to 108 ms.** Patch `0003` trims the generated bindings to the 165 of 367 interfaces the adapter uses: the glue shrinks from 971 KB to 453 KB and the module from 2.45 MB to 2.13 MB, and the generated binding setup was the largest part of the start. The digest is unchanged.
+- **Recast tile 540 to 286 ms.** The monotone partition replaces the watershed; the watershed took 237 of 510 ms. The rest at 0.32 m cells (800 by 800 cells): rasterising 44 ms, span filters 31, compact heightfield 31, erosion 30, detail mesh 68, contours and polygons 35.
 - **Recast crowd 9.2 to 5.0 ms.** Neighbour grid cells of 3 m instead of 0.9 m (1.3 ms), and 5 directions on 1 ring over 2 refinements for avoidance (3 ms). With every update flag off a 2000 agent update still costs 4.7 ms, so the floor of Detour's per-agent corridor, steering and collision work is above the 3 ms budget.
-- **Recast on SIMD.** A build of the same source with `-msimd128` changed the crowd step by under 7% and the tile build not at all against a build without it, so the engine stays on the published bytes.
+- **Recast on SIMD.** A build of the same source with `-msimd128` changed the crowd step by under 7% and the tile build not at all, so the engine stays on the published bytes.
 
-What would close the remaining gaps (none is in place):
+The package and the build: `@knuckles-team/arbora-city-jolt` is built by `scripts/build-jolt-wasm.sh` from `packages/jolt-wasm/build.lock.json` (source commits, emsdk 6.0.13, the commands, the digest of each of 4 patches and of each output file). Clean builds of the final series (patches, single-thread and threaded modules) in two separate work directories, each with a fresh emsdk install, are byte-identical in every output file and in the lock, and a CI job rebuilds from the lock and fails on any digest difference. The publish step is written (`.github/workflows/jolt-release.yml`) but has not run: the first publish of a package the registry does not know needs the repository secret `NPM_TOKEN` and the one-time trusted-publisher registration by the owner, and `pnpm-lock.yaml` of the main package gains the alias entry only after that publish. The shared npm lane checks the tag against the package version as `v` plus the version, so the tag `jolt-wasm-v*` of the workflow needs the lane to accept a prefix, or the package needs a `v` tag of its own repository.
 
-- **Jolt, 7.2 to 2.0 ms.** A native contact listener in the bindings that records events into a buffer the adapter reads once per tick would remove about 1.7 ms. That is a patch to the pinned JoltPhysics.js source. Past that, the scene itself is the cost: 200 bodies stacked in towers is 5 ms of narrow phase on its own. A budget that measures the settled scene, or fewer than about 60 simultaneously colliding bodies, would meet 2.0 ms; the budget as written does not follow from the engine.
-- **Recast crowd, 5.0 to 3.0 ms.** Detour has no partial update, and two half crowds would stop avoiding each other. Staggering needs a row change to `CITY-TRAFFIC-R008.3`: update the agents near the camera every tick and the rest every second tick as one crowd of two priority groups, which Detour cannot express without a fork. Or lower `crowdAgents` on `laptop` to about 1200.
-- **Recast tile, 286 to 250 ms.** The cells (0.32 m, `CITY-TRAFFIC-R008.7`) set the work: every stage is linear in the 640 000 cells, so 0.4 m cells (64% of them) would meet 250 ms. Dropping the three span filters (31 ms) changes which pier edges are walkable.
-- **`phone` start, 608 to 600 ms.** The generated JavaScript bindings are 70 ms; a smaller binding set needs a patch to the pinned source.
+The threaded Jolt build (pthreads over shared memory), measured with the bench scene:
 
-Measured table of this pass (`tests/bench/upstream.bench.ts`, one quiet run; the `phone` start and step rows are Node times 4):
+| Job threads besides the caller | p95 of a 3 substep tick, best to worst of 6 interleaved runs | Median tick |
+| --- | --- | --- |
+| 0 (single-thread module) | 5.0 to 6.6 ms | 2.9 to 3.6 ms |
+| 2 | 2.7 to 5.8 ms | 1.6 to 3.5 ms |
+| 4 | 2.3 to 4.4 ms | 1.5 to 3.2 ms |
+
+- The results are bimodal on this host: a run either gets the parallel speedup (2.3 to 3.1 ms) or loses it (4.3 to 5.8 ms), depending on where the host places the worker threads, so the threaded step cannot be budgeted below about 4.5 ms without controlling the cores.
+- The state digest of the 1200 tick scene is `69b1450bdc49608f` at 0, 1, 2 and 4 job threads in Node, Chromium and Firefox, and equals the single-thread digest of the fixture (`tests/engine/arch/upstreamThreads.test.ts`, `e2e/upstream.browser.ts`). Jolt's job system gives the same result at every thread count; our adapter sorts contacts by id.
+- Start grows by 40 to 70 ms (module with a worker pool of 4, patch `0004`) and the module is 2.17 MB. WebKit does not run the threaded build.
+- The page must be cross-origin isolated: `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (or `credentialless` in Chromium and Firefox) on the document and on the worker script, and every cross-origin subresource (kit assets, tiles, fonts, images) must send `Cross-Origin-Resource-Policy` or CORS. A host that embeds the page in an iframe must be isolated itself and grant `allow="cross-origin-isolated"`; an embedding page that is not isolated cannot create a `SharedArrayBuffer`, so the single-thread module must stay the fallback. The adapter takes `workerThreads` in `PhysicsSettings` (default 0), the bench records `variant` and `threaded` per Jolt row, and the loader serves only the single-thread module, so the profile shows which build ran. Turning the threaded module on in the product needs row changes: `CITY-ARCH-R020.4` (single-thread builds only, no `SharedArrayBuffer`), `CITY-ARCH-R020.1` (the one file the loader copies), and a host requirement row for the isolation headers.
+
+Remaining gaps and the spec options that close them (none is in place; the rows and budgets are the owner's):
+
+- **Jolt laptop step, 5.2 against 2.0 ms (gap 3.2 ms).**
+  - Threaded build with 4 job threads: 2.3 ms at best (gap 0.3 ms), 4.4 ms when the host places the threads badly. Cost: the isolation headers and the row changes above; no gain on WebKit and iOS; 4 more workers; start 40 to 70 ms later. It does not meet 2.0 ms by itself.
+  - A settled-scene budget: the median tick of this scene is 2.9 to 3.1 ms single-thread (1.5 to 2.0 ms with job threads), because the 8 driven vehicles never sleep. A budget on the median of the settled scene with job threads would hold; a budget on the single-thread median would not.
+  - A smaller scene: the step is linear in the load, 5.3 ms at 200 bodies and 8 vehicles and 2.9 ms at 100 bodies and 4 vehicles, so 2.0 ms single-thread is about 60 colliding bodies and 2 vehicles. Cost: the rows that name 200 bodies and 8 vehicles (`CITY-ARCH-R020.7`, `CITY-PERF-R014.1`).
+- **Jolt phone step, 11.7 against 6.0 ms (gap 5.7 ms).** The phone scene needs 1.5 ms on the laptop: about 40 bodies and 1 to 2 vehicles single-thread. Job threads do not help on iPhone (no threaded WebKit build) and Android phones are not modelled by the throttle.
+- **Recast crowd, 5.1 against 3.0 ms (gap 2.1 ms).** One crowd update costs about 1.2 ms plus 1.8 ms per 1000 agents (measured: 500 agents 1.5 ms, 1000 agents 2.6, 1200 agents 3.0, 1500 agents 3.7, 2000 agents 4.8).
+  - `crowdAgents` 1200 on `laptop` meets 3.0 ms with no margin; 1000 gives 2.6 ms. Cost: 40 to 50% fewer simulated pedestrians on a laptop; the phone profile already runs 500.
+  - Staggering (half the agents per tick, 1000 per update at 2.6 ms): each agent steers at 10 Hz instead of 20 Hz, and two half crowds stop avoiding each other, so one crowd with two priority groups needs a fork of Detour or a row change to `CITY-TRAFFIC-R008.3`.
+  - 0.4 m cells with a simplification error of 1.0 cell (below) also lower the crowd step to 3.6 ms (0.6 ms above budget) because the mesh has fewer polygons.
+- **Recast tile, 285 against 250 ms (gap 35 ms), phone 1139 against 1000 ms.** Every stage is linear in the 640 000 cells, so 0.4 m cells (640 by 640 cells, a 256 m tile is still exact, so neighbouring tiles abut) meet both profiles. Measured on the bench tile: 0.4 m cells alone 186 ms (phone 744 ms); 0.4 m cells with a simplification error of 1.0 cell 131 ms (phone 526 ms), crowd 3.6 ms (phone 3.4 ms). What they lose:
+  - The erosion radius is `ceil((0.3 m + simplification error times cell) / cell)` cells, the slack that keeps simplified polygons 0.3 m clear of boxes. Today (0.32 m, error 1.3 cells) that is 3 cells, 0.96 m per side, and the narrowest walkable strip a 12 m passage keeps open is 2.45 m wide (measured with a strip between two plazas at 0.05 m steps). A walkable strip, alley or pier deck narrower than 2.45 m is already closed today; the 0.3 m agent radius alone would allow 0.6 m.
+  - 0.4 m cells with the error left at 1.3 cells: 3 cells are 1.2 m per side and the narrowest open strip becomes 3.25 m, so every walkable strip between 2.45 and 3.25 m wide closes. That includes the sidewalks, alleys between buildings and pier decks of that width.
+  - 0.4 m cells with the error at 1.0 cell: the erosion is 2 cells, 0.8 m per side, and the narrowest open strip stays 2.45 m, so no passage is lost. The polygon edges snap to a 0.4 m grid instead of 0.32 m (0.08 m coarser) and the simplification is 1.0 cell (0.4 m) instead of 1.3 cells (0.42 m). With these two numbers in `NAV_CONFIG` all of `tests/engine/traffic`, `tests/engine/nav` and `tests/game` pass except `tests/engine/traffic/navConfig.test.ts`, which pins the numbers of `CITY-TRAFFIC-R008.7`; the recipe version changes, so cached tiles rebuild, and the recast digest of `tests/fixtures/upstream-digest.json` is regenerated.
+  - Dropping the three span filters (31 ms) would meet 250 ms at 0.32 m cells but changes which pier edges are walkable.
+
+Measured table of this pass (`tests/bench/upstream.bench.ts`, minimum of 5 runs; the `phone` start and step rows are Node times 4):
 
 | Engine | Profile | `.wasm` bytes | Brotli bytes | Start ms | Memory MiB | Step ms |
 | --- | --- | --- | --- | --- | --- | --- |
-| jolt | laptop | 2448488 | 470021 | 152 | 64 | 7.22 (200 bodies) |
-| jolt | phone | 2448488 | 470021 | 608 | 64 | 15.04 (100 bodies) |
-| recast | laptop | 340097 | 105092 | 32 | 64 | 4.97 (crowd 2000); tile 286; library defaults 7.87 and 500 |
-| recast | phone | 340097 | 105092 | 127 | 64 | 6.01 (crowd 500); tile 1145; library defaults 8.34 and 1998 |
+| jolt | laptop | 2131413 | 414516 | 108 | 64 | 5.16 (200 bodies); threaded 2.3 to 5.2 (2 and 4 job threads) |
+| jolt | phone | 2131413 | 414516 | 432 | 64 | 11.71 (100 bodies) |
+| recast | laptop | 340097 | 105092 | 28 | 64 | 5.09 (crowd 2000); tile 285 |
+| recast | phone | 340097 | 105092 | 113 | 64 | 5.95 (crowd 500); tile 1139 |
 
 ### What the reference projects lend
 
