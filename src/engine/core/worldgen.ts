@@ -6,6 +6,7 @@
  */
 import { mulberry32 } from '../scene3d/generators'
 import { isCitySandbox } from './sandbox'
+import { childId, recipeId } from '../arch/ids'
 import { sampleRoadCurve, type RoadGraph } from '../scene3d/roads'
 
 export interface WorldRect {
@@ -1229,6 +1230,10 @@ export function spawnZoneBuildings(
  * complete world.
  */
 export function generateWorld(seed = CITY_WORLD_SEED): WorldManifest {
+  // The recipe id: every generated placement carries an id that is a pure
+  // function of this parent, its child type and a stable index
+  // (CITY-ARCH-R001).
+  const recipe = recipeId(seed)
   // Environment: the seeded coastline, the biome field on the tile grid and
   // the hydrology (the water tiles).
   const coastline = Array.from({ length: 72 }, (_, i) => {
@@ -1264,11 +1269,12 @@ export function generateWorld(seed = CITY_WORLD_SEED): WorldManifest {
     const b = graph.nodes[segment.to]
     return { x1: a.x, z1: a.z, x2: b.x, z2: b.z, width: segment.width }
   })
+  let roadIndex = 0
   for (const segment of Object.values(graph.segments)) {
     const a = graph.nodes[segment.from]
     const b = graph.nodes[segment.to]
     placements.push({
-      id: segment.id,
+      id: childId(recipe, 'road', roadIndex++),
       kind: 'road',
       x: (a.x + b.x) / 2,
       z: (a.z + b.z) / 2,
@@ -1291,9 +1297,10 @@ export function generateWorld(seed = CITY_WORLD_SEED): WorldManifest {
       regionalMassing.map((b) => rotatedAabb(b.x, b.z, b.w, b.d, b.yaw)),
     ),
   ]
-  massing.forEach((building, index) =>
+  let buildingIndex = 0
+  massing.forEach((building) =>
     placements.push({
-      id: `massing:${index}`,
+      id: childId(recipe, 'building', buildingIndex++),
       kind: 'building',
       x: building.x,
       z: building.z,
@@ -1311,7 +1318,7 @@ export function generateWorld(seed = CITY_WORLD_SEED): WorldManifest {
   )
   zoneSpawns.forEach((spawn) =>
     placements.push({
-      id: spawn.id,
+      id: childId(recipe, 'building', buildingIndex++),
       kind: 'building',
       x: spawn.x,
       z: spawn.z,
@@ -1327,9 +1334,10 @@ export function generateWorld(seed = CITY_WORLD_SEED): WorldManifest {
     ...zoneSpawns.map((s) => rotatedAabb(s.x, s.z, s.w, s.d, s.yaw)),
   ]
   const props = generateRoadsideProps(graph, seed, buildingObstacles)
-  props.forEach((prop, index) =>
+  let propIndex = 0
+  props.forEach((prop) =>
     placements.push({
-      id: `prop:${index}`,
+      id: childId(recipe, 'prop', propIndex++),
       kind: 'prop',
       x: prop.x,
       z: prop.z,
@@ -1360,7 +1368,7 @@ export function generateWorld(seed = CITY_WORLD_SEED): WorldManifest {
     )
     .forEach((plant, index) =>
       placements.push({
-        id: `vegetation:${index}`,
+        id: childId(recipe, 'vegetation', index),
         kind: 'vegetation',
         x: plant.x,
         z: plant.z,
