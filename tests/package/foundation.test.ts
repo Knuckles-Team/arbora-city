@@ -42,3 +42,16 @@ describe('the closed toolchain', () => {
     expect(files.filter((f) => f.endsWith('.py') && outside(f) && !f.startsWith('kit/'))).toEqual([])
   })
 })
+
+describe('one collision implementation', () => {
+  // spec: CITY-AVATAR-R009.9
+  it('one_collision_implementation', () => {
+    const files = tracked()
+    expect(files.filter((f) => f.startsWith('src/game/physics/collisions/'))).toEqual([])
+    const banned = /export\s+(?:async\s+)?(?:function|const|let|class)\s+(?:raycast|queryOverlaps|detectCollision)\b/
+    const offenders = files
+      .filter((f) => f.startsWith('src/') && f.endsWith('.ts') && !f.startsWith('src/engine/physics/jolt/'))
+      .filter((f) => banned.test(readFileSync(join(REPO_ROOT, f), 'utf8')))
+    expect(offenders).toEqual([])
+  })
+})
