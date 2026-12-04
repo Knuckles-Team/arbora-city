@@ -1,3 +1,4 @@
+// spec: CITY-RENDER-R008.1
 // CITY-RENDER-R008.1 — LOD distance settings
 // Set the distance thresholds for LOD switching.
 
@@ -76,4 +77,60 @@ export function setFullLODDistances(objectId: string, config: LODDistances): voi
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
+}
+
+// --- Class-based switch distances (CITY-RENDER-R008.1) -------------------------
+
+/** The level switch distances shared by every class: [LOD0, LOD1, LOD2, LOD3]. */
+export const DEFAULT_SWITCH_DISTANCES: readonly number[] = [25, 75, 200, 500]
+
+/** The four switch distances of each known class, ascending in metres. */
+export const CLASS_DISTANCES: Record<string, readonly number[]> = {
+  building: [40, 120, 300, 800],
+  vehicle: [20, 60, 150, 400],
+  prop: [10, 30, 80, 200],
+  tree: [30, 90, 250, 600],
+}
+
+/** Custom distances for pack-added classes, keyed by class name. */
+const customDistances = new Map<string, readonly number[]>()
+
+/**
+ * Register custom switch distances for a class (an asset pack may do this with
+ * no code change). The four distances must be finite, positive and strictly
+ * increasing; anything else is refused.
+ */
+export function registerClassDistances(name: string, distances: readonly number[]): void {
+  if (!name || !name.trim()) throw new Error('LOD_DISTANCE_BAD_NAME')
+  if (!Array.isArray(distances) || distances.length !== 4) {
+    throw new Error('LOD_DISTANCE_BAD_LEVELS: a class has exactly four distances')
+  }
+  const out: number[] = []
+  for (const value of distances) {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+      throw new Error('LOD_DISTANCE_BAD_VALUE: a distance must be a positive finite number')
+    }
+    out.push(value)
+  }
+  for (let i = 1; i < out.length; i++) {
+    if (out[i] <= out[i - 1]) throw new Error('LOD_DISTANCE_NOT_ASCENDING: distances must strictly increase')
+  }
+  customDistances.set(name, out)
+}
+
+/**
+ * The switch distances of a class — its custom distances, the known table, or
+ * the defaults for an unknown class.
+ */
+export function lodDistances(name: string): readonly number[] {
+  const custom = customDistances.get(name)
+  if (custom) return [...custom]
+  const table = CLASS_DISTANCES[name]
+  if (table) return [...table]
+  return [...DEFAULT_SWITCH_DISTANCES]
+}
+
+/** Clear the custom distances (tests only). */
+export function resetLodDistances(): void {
+  customDistances.clear()
 }
