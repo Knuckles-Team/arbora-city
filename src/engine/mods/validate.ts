@@ -14,6 +14,22 @@
  * loader through the `readFacts` reader; this module is pure.
  */
 
+// --- CITY-PACKAGE-R007.3: the declared extension list and read-only views ---
+
+/** The tables a mod may extend (CITY-PACKAGE-R007.3). */
+export const MOD_TABLE_NAMES = ['items', 'recipes', 'scenarios', 'strings', 'kitPieces'] as const
+/** The read-only views a mod may request (CITY-PACKAGE-R007.3). */
+export const MOD_VIEW_NAMES = ['items', 'settlements', 'clock'] as const
+/** One declared extension of a mod: a table it extends, and the row ids it may override. */
+export interface ModExtension {
+  table: ModTableName
+  overrides?: string[]
+}
+/** The tables the mod interface extends. */
+export type ModTableName = typeof MOD_TABLE_NAMES[number]
+/** The read-only views a mod may request. */
+export type ModViewName = typeof MOD_VIEW_NAMES[number]
+
 /** Maximum size of one mod file, in bytes. */
 export const MAX_MOD_SIZE_BYTES = 16 * 1024 * 1024
 /** File extensions a mod may never carry; a mod is data, never code. */
@@ -38,6 +54,10 @@ export interface ModManifest {
   engine: { min: string; max: string }
   dependencies: string[]
   files: ModFileEntry[]
+  /** The tables the mod extends (CITY-PACKAGE-R007.3). Absent means it extends nothing. */
+  extensions?: ModExtension[]
+  /** The read-only views the mod requests (CITY-PACKAGE-R007.3). Absent means it reads nothing. */
+  views?: string[]
 }
 
 /** A measured fact about one declared file, gathered by the loader. */
@@ -149,7 +169,36 @@ export function validateMod(
       if (typeof f.sha256 !== 'string' || !SHA256_RE.test(f.sha256)) throw new Error('file entries must name a sha256')
       entries.push({ path: f.path, sha256: f.sha256.toLowerCase() })
     }
-    manifest = { id: id.trim(), version: version.trim(), engine: { min: minStr, max: maxStr }, dependencies: dependencies as string[], files: entries }
+    let extensions: ModExtension[] | undefined
+    if (rawManifest.extensions !== undefined) {
+      if (!Array.isArray(rawManifest.extensions)) throw new Error('extensions must be a list')
+      const parsed: ModExtension[] = []
+      for (const e of rawManifest.extensions) {
+        if (!isRecord(e)) throw new Error('each extension must be an object')
+        if (typeof e.table !== 'string' || !(MOD_TABLE_NAMES as readonly string[]).includes(e.table)) {
+          throw new Error(`extension table must be one of ${MOD_TABLE_NAMES.join(', ')}`)
+        }
+        let overrides: string[] | undefined
+        if (e.overrides !== undefined) {
+          if (!Array.isArray(e.overrides) || !e.overrides.every((o) => typeof o === 'string' && o.trim() !== '')) {
+            throw new Error('overrides must be a list of strings')
+          }
+          overrides = [...new Set(e.overrides.map((o) => (o as string).trim()))]
+        }
+        parsed.push({ table: e.table as ModTableName, ...(overrides ? { overrides } : {}) })
+      }
+      extensions = parsed
+    }
+
+    let views: string[] | undefined
+    if (rawManifest.views !== undefined) {
+      if (!Array.isArray(rawManifest.views) || !rawManifest.views.every((v) => typeof v === 'string' && (MOD_VIEW_NAMES as readonly string[]).includes(v))) {
+        throw new Error(`views must be a list of known views (${MOD_VIEW_NAMES.join(', ')})`)
+      }
+      views = [...new Set(rawManifest.views as string[])]
+    }
+
+    manifest = { id: id.trim(), version: version.trim(), engine: { min: minStr, max: maxStr }, dependencies: dependencies as string[], files: entries, ...(extensions ? { extensions } : {}), ...(views ? { views } : {}) }
   } catch (err) {
     return { valid: false, refusal: 'MOD_BAD_FORMAT', message: `MOD_BAD_FORMAT: ${(err as Error).message}` }
   }

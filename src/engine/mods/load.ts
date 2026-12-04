@@ -17,6 +17,8 @@
  * `ModDirectoryReader`. This module is pure: it never touches the file system.
  */
 import { validateMod, type ModFileFact, type ModManifest, type ModValidation } from './validate'
+import { mergeTables, type RowsReader, type TableConflict, type TableEvent, type TableMergeInput, type TableRow } from './tables'
+import type { ModTableName } from './validate'
 
 /** The status machine of one mod. Every discovered mod appears exactly once. */
 export type ModStatus =
@@ -65,6 +67,12 @@ export interface ModLoadResult {
   statuses: ModStatusMap
   /** The mods that loaded, in dependency order. */
   loaded: Array<{ id: string; path: string; manifest: ModManifest }>
+  /** The merged data tables (CITY-PACKAGE-R007.3). */
+  tables: Record<ModTableName, Map<string, TableRow>>
+  /** The refused overrides, in load order. */
+  conflicts: TableConflict[]
+  /** The debug events the engine emitted, in order. */
+  events: TableEvent[]
 }
 
 /** Everything the engine needs to gather facts, injected by the host loader. */
@@ -228,10 +236,15 @@ export function orderMods(mods: ModEntry[]): OrderedMods {
  * mod reaches the status machine exactly once; a failed mod never stops the
  * others.
  */
-export function loadMods(reader: ModDirectoryReader, options: { dir: string; packageVersion: string }): ModLoadResult {
+export function loadMods(
+  reader: ModDirectoryReader,
+  options: { dir: string; packageVersion: string },
+  tables?: { rows?: RowsReader },
+): ModLoadResult {
   const records = discoverMods(reader, options.dir)
   const statuses: ModStatusMap = {}
   const validated: ModEntry[] = []
+  const manifestById = new Map<string, ModManifest>()
 
   for (const record of records) {
     const id = (record.manifest as { id?: string } | null)?.id ?? basename(record.path)
@@ -246,6 +259,7 @@ export function loadMods(reader: ModDirectoryReader, options: { dir: string; pac
     }
     statuses[id] = { kind: 'Validated' }
     validated.push({ path: record.path, manifest })
+    manifestById.set(id, manifest)
   }
 
   const { order, refusals } = orderMods(validated)
@@ -259,7 +273,20 @@ export function loadMods(reader: ModDirectoryReader, options: { dir: string; pac
     loaded.push({ id: mod.manifest.id, path: mod.path, manifest: mod.manifest })
   }
 
-  return { statuses, loaded }
+  // Merge the data tables (CITY-PACKAGE-R007.3). Every mod reaches the
+  // merge; a failed mod merges nothing.
+  const inputs: TableMergeInput[] = Object.keys(statuses).map((id) => {
+    const status = statuses[id]
+    return {
+      id,
+      status: status.kind === 'Loaded' ? 'Loaded' : 'Failed',
+      manifest: manifestById.get(id) ?? null,
+      ...(status.kind === 'Failed' ? { refusalCode: status.code } : {}),
+    }
+  })
+  const rows: RowsReader = tables?.rows ?? (() => null)
+  const merged = mergeTables(inputs, rows)
+  return { statuses, loaded, tables: merged.tables, conflicts: merged.conflicts, events: merged.events }
 }
 
 /** Basename of a path, used only as a fallback id when the manifest is unreadable. */
