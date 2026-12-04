@@ -22,7 +22,7 @@ import { pass } from 'three/tsl'
 import { PMREMGenerator, RenderPipeline, type WebGPURenderer } from 'three/webgpu'
 import { bloom } from 'three/examples/jsm/tsl/display/BloomNode.js'
 import { fxaa } from 'three/examples/jsm/tsl/display/FXAANode.js'
-import { createRenderer, selectBackend } from '../../render/backend'
+import { backendOf, createRenderer, selectBackend } from '../../render/backend'
 import { createParticleFrame } from '../../render/particleFrame'
 import { PrecipitationType } from '../../../game/weather/weather/precipitation/precipitation'
 import { detectSoftwareRenderer, selectProfile, type Profile } from '../../arch/profiles'
@@ -1053,6 +1053,7 @@ export async function createCityScene(container: HTMLElement, world: World, opts
   })
   const backend = await selectBackend(canvas, search)
   const renderer = await createRenderer(canvas, backend, { antialias: profile.msaa })
+  canvas.dataset.engine = backendOf(renderer)
   try {
     return assembleCityScene(container, world, opts, renderer, profile)
   } catch (error) {

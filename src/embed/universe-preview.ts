@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { WebGPURenderer } from 'three/webgpu'
 import { detectSoftwareRenderer, selectProfile } from '../engine/arch/profiles.js'
-import { createSettlement, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
+import { createSettlement, getSettlementLayout, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
 import { tickSettlementEconomy } from '../engine/planet/settlement-economy.js'
 import { waterFeaturesFor } from '../engine/planet/surface-water.js'
 import { createWorldNavigation } from '../engine/planet/navigation.js'
@@ -41,6 +41,7 @@ if (params.get('terrain') === NATIVE_RECIPE) {
 // Device profile: multisampling and the nearby-water effects follow it (CITY-ARCH-R016, CITY-PLANET-R002.6).
 const profile = selectProfile({ coarsePointer: matchMedia('(pointer: coarse)').matches, shorterSideCssPx: Math.min(screen.width, screen.height), maxTextureDimension2D: 8192, softwareRenderer: detectSoftwareRenderer(), search: location.search })
 const water = waterFeaturesFor(profile.tier)
+canvas.dataset.profile = profile.name
 const galaxy = createGalaxyLayer(seed)
 let selected = galaxy.catalog.stars[0]
 let system = createPreviewSystem(seed, selected.index, nativeElevation, water)
@@ -158,6 +159,8 @@ async function run() {
 
   function refreshSurvey() {
     canvas.dataset.settlementId = settlement?.id ?? ''
+    // the buildings of the settlement: the city hall and one id per lot, stable for one settlement
+    canvas.dataset.buildingIds = settlement ? getSettlementLayout(settlement).parcels.map((parcel, index) => `${settlement!.id}/building/${parcel.civic ? 'city-hall' : index}`).join(',') : ''
     foundButton.disabled = siteIssue !== null || Boolean(settlement)
     foundButton.hidden = Boolean(settlement)
     for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-survey]')) button.hidden = Boolean(settlement)
@@ -297,6 +300,8 @@ async function run() {
 
     zoomControl.value = String(Math.round((1 - navigation.fraction) * 1000))
     canvas.dataset.cameraDistance = String(distance)
+    // the camera's focus on the body: the unit direction it looks down at
+    canvas.dataset.focus = targetDirection.toArray().map(value => value.toFixed(5)).join(',')
     const band = walk.active ? (canvas.dataset.walkLocation === 'city-hall' ? 'City hall' : 'Walking')
       : inGalaxy ? 'Galaxy' : focusStar && distance < SUN_RADIUS_M * 18 ? 'Star'
       : distance > planetRadius * 24 ? 'System' : distance > 2400 ? 'Planet' : 'Ground site'
