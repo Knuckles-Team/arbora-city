@@ -328,13 +328,13 @@ export function createHierRouter(world: NavWorld, layout: HierLayout): HierRoute
       return out
     }
 
-    type State = { node: number; line: string | null }
-    const key = (s: State): string => `${s.node}|${s.line ?? ''}`
-    const best = new Map<string, number>([[key({ node: START, line: null }), 0]])
+    type State = { node: number; line: string | null; rode: boolean }
+    const key = (s: State): string => `${s.node}|${s.line ?? ''}|${s.rode ? 1 : 0}`
+    const best = new Map<string, number>([[key({ node: START, line: null, rode: false }), 0]])
     const prev = new Map<string, { from: string; edge: Edge; fromNode: number }>()
     const open = new Heap<{ state: State; g: number }>()
     const h = (id: number): number => dist(point(id), to) / vmax
-    open.push(h(START), { state: { node: START, line: null }, g: 0 })
+    open.push(h(START), { state: { node: START, line: null, rode: false }, g: 0 })
     let goalKey: string | null = null
     while (open.size > 0) {
       const { state, g } = open.pop()!
@@ -354,12 +354,13 @@ export function createHierRouter(world: NavWorld, layout: HierLayout): HierRoute
           if (state.line === line) {
             seconds = e.travelS
             waitS = 0
-          } else if (state.line !== null) {
+          } else if (state.rode) {
+            // Boarding after an earlier ride is a transfer, even with a walk in between.
             transferS = TRANSFER_S
             seconds += TRANSFER_S
           }
         }
-        const next: State = { node: e.to, line }
+        const next: State = { node: e.to, line, rode: state.rode || e.mode !== 'walk' }
         const nk = key(next)
         const ng = g + seconds
         if (ng < (best.get(nk) ?? Infinity) - 1e-9) {
