@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { KitBuildMachine } from '../kit/buildMachine.mjs'
 import { canonicalize } from '../kit/canonical.mjs'
+import { compressGlb } from '../kit/compress.mjs'
 import { buildLods } from '../kit/lod.mjs'
 import { buildMeshlets } from '../kit/meshlets.mjs'
 
@@ -125,6 +126,12 @@ export async function runKitBuild({ out, families = 'all', blender, style = JSON
       report.families[f.id].steps.push('lod')
       report.families[f.id].meshlets = await buildMeshlets(glb, fam, style, out)
       report.families[f.id].steps.push('meshlets')
+    }
+    report.steps.push('compress')
+    for (const f of built) {
+      const path = join(out, f.file)
+      writeFileSync(path, await compressGlb(readFileSync(path), { keepVertexOrder: report.families[f.id].meshlets !== null }))
+      report.families[f.id].steps.push('compress')
     }
     machine.send('Validate')
     machine.send('Pass')

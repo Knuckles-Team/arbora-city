@@ -17,7 +17,7 @@ const canRun = kitRequired || process.env.KIT_BLENDER !== undefined
 const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex')
 
 /** Families whose simplified levels fit the R004 budgets today. */
-const FITTING = 'interior.workbench,prop.yield-sign,road.end-cap,vehicle.bicycle,vehicle.motorcycle'
+import { FITTING } from '../support/builtKit'
 
 describe.skipIf(!canRun)('CITY-KIT-R008 headless build', () => {
   it('two_builds_are_byte_identical', async () => {

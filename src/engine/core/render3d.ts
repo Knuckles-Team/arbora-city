@@ -13,7 +13,8 @@
  */
 // spec: CITY-RENDER-R002.2, CITY-WORLD-R011, CITY-WORLD-R015, CITY-SOURCE-R007, CITY-WORLD-R025, CITY-ACCESS-R001.5, CITY-RUNTIME-R002.2, CITY-WORLD-R031, CITY-WORLD-R033
 import * as THREE from 'three'
-import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { createKitLoader } from '../kit/load'
 import { zoomBandFor } from '../scene3d/labels'
 import type { RoadGraph } from '../scene3d/roads'
 import { ensurePinned } from './assets'
@@ -48,7 +49,7 @@ export async function init3D(
   },
 ): Promise<CityRenderer> {
   const { onSelect, onContextLost, onContextRestored } = opts
-  const loader = new GLTFLoader()
+  const loader = createKitLoader() // meshopt-capable (CITY-KIT-R010)
 
   // Pinned GLBs are served only from the startup-verified byte cache, so
   // each pinned file is fetched exactly once and its bytes are the verified
