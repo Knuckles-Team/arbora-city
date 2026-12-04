@@ -8,5 +8,6 @@ node_modules/
 .vite/
 *.tsbuildinfo
 /planet-engine/target/
+/planet-engine/tools/fn2-reference/target/
 test-results/
 playwright-report/

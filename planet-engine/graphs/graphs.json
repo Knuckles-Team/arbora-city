@@ -1,0 +1,46 @@
+{
+  "recipeVersion": 2,
+  "recipeDigest": "da8f3a096ddf77504275690358b6dd2b610dc781b8dee57622a90a6b84dcece8",
+  "graphs": [
+    {
+      "id": "elevation",
+      "file": "elevation.fn2",
+      "sha256": "3001a8e32aaaa91c8bfeaedb49e8181c9374863167b956a35d4b753b07013cad",
+      "toolVersion": "1.1.1",
+      "role": "elevation",
+      "frequency": 1.5,
+      "amplitudeM": 1200,
+      "seedOffset": 0
+    },
+    {
+      "id": "detail",
+      "file": "detail.fn2",
+      "sha256": "a13bb5f3fa1480738d600854e0cadae18e2801ad0878ca3bf83e14448a2420f4",
+      "toolVersion": "1.1.1",
+      "role": "detail",
+      "frequency": 9.0,
+      "amplitudeM": 400,
+      "seedOffset": 1000
+    },
+    {
+      "id": "cavern",
+      "file": "cavern.fn2",
+      "sha256": "df8f4923decb31ced118cdb400d17358fa5c22b28d567739e7dd0c81609d4857",
+      "toolVersion": "1.1.1",
+      "role": "cavern",
+      "frequency": 3.0,
+      "amplitudeM": 300,
+      "seedOffset": 2000
+    },
+    {
+      "id": "moisture",
+      "file": "moisture.fn2",
+      "sha256": "587ec4551ee6f3fb88043e3069f49969225aebe74de820b5aa2d25818087f6fe",
+      "toolVersion": "1.1.1",
+      "role": "moisture",
+      "frequency": 0.7,
+      "amplitudeM": 1,
+      "seedOffset": 3000
+    }
+  ]
+}

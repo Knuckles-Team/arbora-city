@@ -4,33 +4,12 @@ This file covers third-party code that game code has copied or ported into `src/
 
 ## Scalar terrain noise
 
-Adapted from [Nerthus at b80c3e5](https://github.com/danemadsen/nerthus/tree/b80c3e5e792d45832b517674a054df7d50928afa/crates/nerthus-noise), based on [FastNoiseSIMD](https://github.com/Auburn/FastNoiseSIMD). The scalar implementation is included in Arbora and requires no third-party runtime.
+`planet-engine/src/graph/eval.rs` is a scalar Rust port of the node formulas of [FastNoise2 1.1.1](https://github.com/Auburn/FastNoise2/tree/v1.1.1), and `planet-engine/src/graph/decode.rs` reads its encoded node tree format. The library itself is an authoring and test tool; it ships no code in the package. The scalar implementation is included in Arbora and requires no third-party runtime.
 
 ```
 MIT License
 
-Copyright (c) 2026 Dane Madsen
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-MIT License
-
-Copyright (c) 2016 Jordan Peck
+Copyright (c) 2020 Jordan Peck
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

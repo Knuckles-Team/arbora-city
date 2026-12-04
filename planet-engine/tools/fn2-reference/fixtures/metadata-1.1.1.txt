@@ -1,0 +1,231 @@
+0 Constant
+  var 0 Value float 1
+1 White
+  var 0 Seed Offset int 0
+  var 1 Output Min float -1
+  var 2 Output Max float 1
+2 Checkerboard
+  var 0 Feature Scale float 100
+  var 1 Output Min float -1
+  var 2 Output Max float 1
+3 SineWave
+  var 0 Feature Scale float 100
+  var 1 Output Min float -1
+  var 2 Output Max float 1
+4 Gradient
+  var 0 Multiplier float 0
+  var 1 Multiplier float 0
+  var 2 Multiplier float 0
+  var 3 Multiplier float 0
+  hyb 0 Offset 0
+  hyb 1 Offset 0
+  hyb 2 Offset 0
+  hyb 3 Offset 0
+5 DistanceToPoint
+  var 0 Distance Function enum 0 [Euclidean,Euclidean Squared,Manhattan,Hybrid,Max Axis,Minkowski]
+  hyb 0 Point 0
+  hyb 1 Point 0
+  hyb 2 Point 0
+  hyb 3 Point 0
+  hyb 4 Minkowski P 1.5
+6 Simplex
+  var 0 Feature Scale float 100
+  var 1 Seed Offset int 0
+  var 2 Output Min float -1
+  var 3 Output Max float 1
+7 SuperSimplex
+  var 0 Feature Scale float 100
+  var 1 Seed Offset int 0
+  var 2 Output Min float -1
+  var 3 Output Max float 1
+8 Perlin
+  var 0 Feature Scale float 100
+  var 1 Seed Offset int 0
+  var 2 Output Min float -1
+  var 3 Output Max float 1
+9 Value
+  var 0 Feature Scale float 100
+  var 1 Seed Offset int 0
+  var 2 Output Min float -1
+  var 3 Output Max float 1
+10 CellularValue
+  var 0 Feature Scale float 100
+  var 1 Seed Offset int 0
+  var 2 Output Min float -1
+  var 3 Output Max float 1
+  var 4 Distance Function enum 1 [Euclidean,Euclidean Squared,Manhattan,Hybrid,Max Axis,Minkowski]
+  var 5 Value Index int 0
+  hyb 0 Minkowski P 1.5
+  hyb 1 Grid Jitter 1
+  hyb 2 Size Jitter 0
+11 CellularDistance
+  var 0 Feature Scale float 100
+  var 1 Seed Offset int 0
+  var 2 Output Min float -1
+  var 3 Output Max float 1
+  var 4 Distance Function enum 1 [Euclidean,Euclidean Squared,Manhattan,Hybrid,Max Axis,Minkowski]
+  var 5 Distance Index 0 int 0
+  var 6 Distance Index 1 int 1
+  var 7 Return Type enum 0 [Index0,Index0Add1,Index0Sub1,Index0Mul1,Index0Div1]
+  hyb 0 Minkowski P 1.5
+  hyb 1 Grid Jitter 1
+  hyb 2 Size Jitter 0
+12 CellularLookup
+  var 0 Feature Scale float 100
+  var 1 Seed Offset int 0
+  var 2 Distance Function enum 1 [Euclidean,Euclidean Squared,Manhattan,Hybrid,Max Axis,Minkowski]
+  src 0 Lookup
+  hyb 0 Minkowski P 1.5
+  hyb 1 Grid Jitter 1
+  hyb 2 Size Jitter 0
+13 FractalFBm
+  var 0 Octaves int 3
+  var 1 Lacunarity float 2
+  src 0 Source
+  hyb 0 Gain 0.5
+  hyb 1 Weighted Strength 0
+14 PingPong
+  src 0 Source
+  hyb 0 Ping Pong Strength 2
+15 FractalRidged
+  var 0 Octaves int 3
+  var 1 Lacunarity float 2
+  src 0 Source
+  hyb 0 Gain 0.5
+  hyb 1 Weighted Strength 0
+16 DomainWarpSimplex
+  var 0 Feature Scale float 100
+  var 1 Seed Offset int 0
+  var 2 Amplitude Scaling float 1
+  var 3 Amplitude Scaling float 1
+  var 4 Amplitude Scaling float 1
+  var 5 Amplitude Scaling float 1
+  var 6 Vectorization Scheme enum 0 [Orthogonal Gradient Matrix,Gradient Outer Product]
+  src 0 Source
+  hyb 0 Warp Amplitude 50
+17 DomainWarpSuperSimplex
+  var 0 Feature Scale float 100
+  var 1 Seed Offset int 0
+  var 2 Amplitude Scaling float 1
+  var 3 Amplitude Scaling float 1
+  var 4 Amplitude Scaling float 1
+  var 5 Amplitude Scaling float 1
+  var 6 Vectorization Scheme enum 0 [Orthogonal Gradient Matrix,Gradient Outer Product]
+  src 0 Source
+  hyb 0 Warp Amplitude 50
+18 DomainWarpGradient
+  var 0 Feature Scale float 100
+  var 1 Seed Offset int 0
+  var 2 Amplitude Scaling float 1
+  var 3 Amplitude Scaling float 1
+  var 4 Amplitude Scaling float 1
+  var 5 Amplitude Scaling float 1
+  src 0 Source
+  hyb 0 Warp Amplitude 50
+19 DomainWarpFractalProgressive
+  var 0 Octaves int 3
+  var 1 Lacunarity float 2
+  src 0 Domain Warp Source
+  hyb 0 Gain 0.5
+  hyb 1 Weighted Strength 0
+20 DomainWarpFractalIndependent
+  var 0 Octaves int 3
+  var 1 Lacunarity float 2
+  src 0 Domain Warp Source
+  hyb 0 Gain 0.5
+  hyb 1 Weighted Strength 0
+21 Add
+  src 0 LHS
+  hyb 0 RHS 0
+22 Subtract
+  hyb 0 LHS 0
+  hyb 1 RHS 0
+23 Multiply
+  src 0 LHS
+  hyb 0 RHS 0
+24 Divide
+  hyb 0 LHS 0
+  hyb 1 RHS 0
+25 Abs
+  src 0 Source
+26 Min
+  src 0 LHS
+  hyb 0 RHS 0
+27 Max
+  src 0 LHS
+  hyb 0 RHS 0
+28 MinSmooth
+  src 0 LHS
+  hyb 0 RHS 0
+  hyb 1 Smoothness 0.100000001
+29 MaxSmooth
+  src 0 LHS
+  hyb 0 RHS 0
+  hyb 1 Smoothness 0.100000001
+30 SignedSquareRoot
+  src 0 Source
+31 PowFloat
+  hyb 0 Value 2
+  hyb 1 Pow 2
+32 PowInt
+  var 0 Pow int 2
+  src 0 Value
+33 DomainScale
+  var 0 Scaling float 1
+  src 0 Source
+34 DomainOffset
+  src 0 Source
+  hyb 0 Offset 0
+  hyb 1 Offset 0
+  hyb 2 Offset 0
+  hyb 3 Offset 0
+35 DomainRotate
+  var 0 Yaw float 0
+  var 1 Pitch float 0
+  var 2 Roll float 0
+  src 0 Source
+36 DomainAxisScale
+  var 0 Scaling float 1
+  var 1 Scaling float 1
+  var 2 Scaling float 1
+  var 3 Scaling float 1
+  src 0 Source
+37 SeedOffset
+  var 0 Seed Offset int 1
+  src 0 Source
+38 ConvertRGBA8
+  var 0 Min float -1
+  var 1 Max float 1
+  src 0 Source
+39 GeneratorCache
+  src 0 Source
+40 Fade
+  var 0 Interpolation enum 0 [Linear,Hermite,Quintic]
+  src 0 A
+  src 1 B
+  hyb 0 Fade 0
+  hyb 1 Fade Min -1
+  hyb 2 Fade Max 1
+41 Remap
+  var 0 Clamp Output enum 0 [False,True]
+  src 0 Source
+  hyb 0 From Min -1
+  hyb 1 From Max 1
+  hyb 2 To Min 0
+  hyb 3 To Max 1
+42 Terrace
+  var 0 Step Count float 1
+  src 0 Source
+  hyb 0 Smoothness 0
+43 AddDimension
+  src 0 Source
+  hyb 0 New Dimension Position 0
+44 RemoveDimension
+  var 0 Remove Dimension enum 1 [X,Y,Z,W]
+  src 0 Source
+45 Modulus
+  hyb 0 LHS 0
+  hyb 1 RHS 0
+46 DomainRotatePlane
+  var 0 Rotation Type enum 0 [Improve XY Planes,Improve XZ Planes]
+  src 0 Source
