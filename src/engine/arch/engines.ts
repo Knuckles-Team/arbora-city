@@ -23,7 +23,7 @@ const refusalOf = (error: unknown, id: UpstreamId): EngineRefusal => {
 }
 
 let loadedMemoryMiB = 0
-/** The memory of the engines the last `startEngines` loaded, in MiB (CITY-PERF-R014.4). */
+/** The memory of the largest engine the last `startEngines` loaded, in MiB: the figure `wasmMemoryMiB` of CITY-PERF-R014.1 limits per engine (CITY-PERF-R014.4). */
 export const loadedEnginesMemoryMiB = (): number => loadedMemoryMiB
 
 // spec: CITY-ARCH-R020.6
@@ -37,7 +37,7 @@ export const startEngines = async (): Promise<EngineRefusal[]> => {
     const id = ids[i] as UpstreamId
     if (result.status === 'rejected') refusals.push(refusalOf(result.reason, id))
     else {
-      loadedMemoryMiB += (result.value as UpstreamInstance).memoryBytes / (1024 * 1024)
+      loadedMemoryMiB = Math.max(loadedMemoryMiB, (result.value as UpstreamInstance).memoryBytes / (1024 * 1024))
       if (id === 'jolt') bindJolt(result.value as UpstreamInstance)
     }
   })

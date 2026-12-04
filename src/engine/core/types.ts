@@ -54,7 +54,7 @@ export interface EngineNumbers {
   crowdTickMs: number
   /** The agents the crowd holds. */
   crowdAgents: number
-  /** The memory of the loaded wasm engines, in MiB. */
+  /** The memory of the largest loaded wasm engine, in MiB: the figure the profile budget limits per engine. */
   wasmMemoryMiB: number
 }
 
