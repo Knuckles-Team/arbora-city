@@ -8,7 +8,15 @@
  * silently invented answer.
  */
 import { FLEET_SNAPSHOT } from '../../engine/core/ecosystem'
-import type { CitySource } from '../citySource'
+import type {
+  ApprovalDecision,
+  ApprovalFilter,
+  ApprovalList,
+  CitySource,
+  ProposalDecision,
+  ProposalList,
+  ToolList,
+} from '../citySource'
 import type { Scenario } from '../scenario'
 import { SourceError } from '../errors'
 import { DEMO_FLEET_CLASSES } from './fleetClasses'
@@ -45,7 +53,7 @@ export function createDemoSource(
     // spec: CITY-PACKAGE-R004.3
     scenario,
     player,
-    capabilities: { heartbeat: false, edits: false, dispatch: false },
+    capabilities: { heartbeat: false, edits: false, dispatch: false, control: false },
     classes: () => Promise.resolve(DEMO_FLEET_CLASSES),
     fleet: () => Promise.resolve(FLEET_SNAPSHOT),
     layout: () => Promise.resolve(null),
@@ -60,6 +68,17 @@ export function createDemoSource(
     planRun: () => refuse('UNSUPPORTED', 'the demo source plans no run', 'planRun'),
     confirm: () => refuse('UNSUPPORTED', 'the demo source accepts no write', 'confirm'),
     ask: () => refuse('UNSUPPORTED', 'the demo source answers no question', 'ask'),
+    // Control: the demo source has no signed-in user; every read is empty
+    // and every write refuses DEMO_NO_ACTIONS (CITY-SOURCE-R010.4).
+    tools: () => Promise.resolve([] as ToolList),
+    callTool: () => refuse('DEMO_NO_ACTIONS', 'the demo source takes no tool call', 'callTool'),
+    approvals: (_filter?: ApprovalFilter) => Promise.resolve([] as ApprovalList),
+    approval: () => refuse('DEMO_NO_ACTIONS', 'the demo source has no approvals', 'approval'),
+    decideApproval: (_id: string, _decision: ApprovalDecision) =>
+      refuse('DEMO_NO_ACTIONS', 'the demo source takes no approval decision', 'decideApproval'),
+    proposals: () => Promise.resolve([] as ProposalList),
+    decideProposal: (_id: string, _decision: ProposalDecision) =>
+      refuse('DEMO_NO_ACTIONS', 'the demo source takes no proposal decision', 'decideProposal'),
     close: () => undefined,
   }
 }

@@ -429,3 +429,51 @@ export const EVENT_KIND_NAMES: readonly string[] = EVENT_KINDS
 export function schemaForEventKind(kind: string): z.ZodType | null {
   return EVENT_KIND_SCHEMAS[kind] ?? null
 }
+
+// ---- CITY-SOURCE-R010.1: the control methods of the CitySource contract ──
+
+/** One tool the host lists for one server. */
+export const toolItemSchema = z.object({
+  name: z.string().min(1).max(120),
+  description: z.string().max(400),
+  inputSchema: z.record(z.string(), z.unknown()),
+  schemaFingerprint: z.string().min(1).max(200),
+  server: z.string().min(1).max(200),
+})
+export const toolListSchema = z.array(toolItemSchema).max(200)
+
+/** One approval of the gate. */
+export const approvalItemSchema = z.object({
+  id: z.string().min(1).max(200),
+  op: z.string().min(1).max(120),
+  planDigest: z.string().min(1).max(200),
+  proposer: z.string().min(1).max(200),
+  gateClass: z.string().min(1).max(80),
+  state: z.enum(['pending', 'decided', 'expired']),
+  expiresAt: z.number().nullable(),
+  preview: z.string().max(400),
+  server: z.string().min(1).max(200).optional(),
+})
+export const approvalListSchema = z.array(approvalItemSchema).max(1000)
+
+/** The decision a control method writes for an approval. */
+export const approvalDecisionSchema = z.object({
+  decision: z.enum(['granted', 'denied']),
+  planDigest: z.string().min(1).max(200),
+  reason: z.string().min(1).max(400),
+})
+
+/** One proposal of the evolution list. */
+export const proposalItemSchema = z.object({
+  id: z.string().min(1).max(200),
+  state: z.string().min(1).max(40),
+  digest: z.string().min(1).max(200),
+})
+export const proposalListSchema = z.array(proposalItemSchema).max(1000)
+
+/** The decision a control method writes for a proposal. */
+export const proposalDecisionSchema = z.object({
+  decision: z.enum(['approve', 'veto']),
+  proposalDigest: z.string().min(1).max(200),
+  reason: z.string().min(1).max(400),
+})

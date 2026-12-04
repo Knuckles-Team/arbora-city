@@ -40,6 +40,8 @@ export interface SourceCapabilities {
   heartbeat: boolean
   edits: boolean
   dispatch: boolean
+  /** `true` when the host declares a signed-in user; false for the demo source (CITY-SOURCE-R010.1). */
+  control: boolean
 }
 
 /** The outcome of one write: a preview that awaits a confirm, or the stored value. */
@@ -153,6 +155,65 @@ export interface AskAnswer {
 
 export type { AvatarHeartbeat } from '../engine/core/types'
 
+/** One tool the host lists for one server. */
+export interface ToolItem {
+  name: string
+  description: string
+  /** The input schema as a JSON object; the source does not evaluate it. */
+  inputSchema: Record<string, unknown>
+  schemaFingerprint: string
+  server: string
+}
+export type ToolList = readonly ToolItem[]
+
+/** The state an approval item is in. */
+export type ApprovalState = 'pending' | 'decided' | 'expired'
+
+/** One approval of the gate. */
+export interface ApprovalItem {
+  id: string
+  /** The operation the item gates, e.g. `fleet.call`. */
+  op: string
+  planDigest: string
+  proposer: string
+  gateClass: string
+  state: ApprovalState
+  /** Expiry of the item, in milliseconds since the epoch; null when it never expires. */
+  expiresAt: number | null
+  /** The preview text the gate shows. */
+  preview: string
+  /** The fleet.call target when the item's operation is `fleet.call`. */
+  server?: string
+}
+export type ApprovalList = readonly ApprovalItem[]
+
+/** Filters an `approvals()` read by state. */
+export interface ApprovalFilter {
+  state?: ApprovalState
+}
+
+/** The decision a control method writes for an approval. */
+export interface ApprovalDecision {
+  decision: 'granted' | 'denied'
+  planDigest: string
+  reason: string
+}
+
+/** One proposal of the evolution list. */
+export interface ProposalItem {
+  id: string
+  state: string
+  digest: string
+}
+export type ProposalList = readonly ProposalItem[]
+
+/** The decision a control method writes for a proposal. */
+export interface ProposalDecision {
+  decision: 'approve' | 'veto'
+  proposalDigest: string
+  reason: string
+}
+
 /** What the runtime drives of a scenario player: the tick in, the fired entries out. */
 export interface SourceScenarioPlayer {
   state(): string
@@ -201,6 +262,20 @@ export interface CitySource {
   confirm(planRef: string): Promise<WriteOutcome>
   /** Answer one free-form question. */
   ask(question: string): Promise<AskAnswer>
+  /** The tools the host lists for one server. */
+  tools(server: string): Promise<ToolList>
+  /** A controlled tool call: a preview waits for `confirm`. */
+  callTool(server: string, tool: string, args: Record<string, unknown>): Promise<WriteOutcome>
+  /** The approvals in one state, or all of them. */
+  approvals(filter?: ApprovalFilter): Promise<ApprovalList>
+  /** One approval by id. */
+  approval(id: string): Promise<ApprovalItem>
+  /** Decide one approval; a preview waits for `confirm`. */
+  decideApproval(id: string, decision: ApprovalDecision): Promise<WriteOutcome>
+  /** The evolution proposals. */
+  proposals(): Promise<ProposalList>
+  /** Decide one proposal; a preview waits for `confirm`. */
+  decideProposal(id: string, decision: ProposalDecision): Promise<WriteOutcome>
   /** Release the source's resources. */
   close(): void
 }

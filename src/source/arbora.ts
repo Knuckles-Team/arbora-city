@@ -20,6 +20,13 @@ export interface ArboraSourceOptions {
   timeoutMs?: number
   /** The most catalog pages one read follows (default 10). */
   pageCap?: number
+  /**
+   * The host's declaration that a signed-in user is present. When true the
+   * source reports `capabilities.control: true` (CITY-SOURCE-R010.1) — the
+   * control rows of R010 land the signed-in-user plumbing; until then every
+   * control method refuses with `SourceError`.
+   */
+  signedInUser?: boolean
 }
 
 const PAGE_LIMIT = 100
@@ -69,7 +76,7 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
 
   return {
     kind: 'arbora',
-    capabilities: { heartbeat: false, edits: true, dispatch: false },
+    capabilities: { heartbeat: false, edits: true, dispatch: false, control: options.signedInUser ?? false },
     async fleet(): Promise<FleetServer[]> {
       const servers: FleetServer[] = []
       let cursor: string | undefined
@@ -117,5 +124,14 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     heartbeat: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source publishes no heartbeat yet', 'heartbeat')),
     planRun: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no planRun yet', 'planRun')),
     ask: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source answers no question yet', 'ask')),
+    // The control rows of CITY-SOURCE-R010.2 land these reads and writes; until
+    // then each refuses honestly.
+    tools: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no tools read yet', 'tools')),
+    callTool: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no callTool yet', 'callTool')),
+    approvals: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no approvals read yet', 'approvals')),
+    approval: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no approval read yet', 'approval')),
+    decideApproval: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no decideApproval yet', 'decideApproval')),
+    proposals: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no proposals read yet', 'proposals')),
+    decideProposal: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no decideProposal yet', 'decideProposal')),
   }
 }
