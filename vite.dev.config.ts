@@ -70,7 +70,7 @@ export default defineConfig({
   plugins: [
     // The built upstream engines and their lock, for the browser proofs of CITY-ARCH-R020.8 (`node scripts/copy-upstream.mjs`).
     serveDir('/city-kit/upstream', resolve(ROOT, 'dist/upstream')),
-    serveDir('/city-kit', resolve(ROOT, 'build/kit')),
+    serveDir('/city-kit', resolve(ROOT, process.env.CITY_KIT_OUT ?? 'build/kit')),
     serveDir('/scenarios', resolve(ROOT, 'scenarios')),
     devHostScript(),
   ],

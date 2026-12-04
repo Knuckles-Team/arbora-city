@@ -3,6 +3,7 @@
  * @description CITY-KIT-R022.3: large families get meshlet clusters with culling bounds.
  */
 // spec: CITY-KIT-R022.3
+// spec: CITY-KIT-R022.7
 import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -10,6 +11,7 @@ import { join } from 'node:path'
 import { NodeIO } from '@gltf-transform/core'
 import { describe, expect, it } from 'vitest'
 import { buildMeshlets } from '../../kit/meshlets.mjs'
+import { readMeshletSidecar } from '../../src/engine/kit/meshlets'
 import { kitStyle } from '../../src/engine/kit/style'
 import { gridGlb } from '../support/glb'
 
@@ -61,5 +63,21 @@ describe('CITY-KIT-R022.3 meshlets', () => {
     const small = await gridGlb('hut', 20)
     expect(await buildMeshlets(small, { id: 'hut', category: 'building-small' }, kitStyle, out)).toBeNull()
     expect(existsSync(join(out, 'meshlets', 'hut.lod0.meshlets.bin'))).toBe(false)
+  })
+
+  it('engine_reader_agrees_with_the_sidecar', async () => {
+    const out = mkdtempSync(join(tmpdir(), 'meshlets-'))
+    const entry = (await buildMeshlets(await gridGlb('tower', 40, { bump: 0.1 }), { id: 'tower', category: 'skyscraper' }, kitStyle, out))!
+    const bytes = readFileSync(join(out, entry.file))
+    const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length) as ArrayBuffer
+    const side = readMeshletSidecar(buf)
+    expect(side.count).toBe(entry.count)
+    expect(side.bounds).toHaveLength(entry.count)
+    for (let i = 0; i < side.count; i++) {
+      expect(side.meshlets[i * 4 + 2]).toBeLessThanOrEqual(64)
+      expect(side.meshlets[i * 4 + 3]).toBeLessThanOrEqual(96)
+      expect(side.bounds[i].radius).toBeGreaterThan(0)
+    }
+    expect(() => readMeshletSidecar(buf.slice(0, buf.byteLength - 4))).toThrow('MESHLET_SIDECAR_BAD')
   })
 })

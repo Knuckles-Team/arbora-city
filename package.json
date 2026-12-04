@@ -51,6 +51,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "planet:build": "node scripts/build-planet-engine.mjs",
+    "planet:graphs:verify": "cargo run --release --locked --quiet --manifest-path planet-engine/tools/fn2-reference/Cargo.toml -- verify planet-engine/graphs/graphs.json",
     "kit:build": "node scripts/kit-build.mjs",
     "kit:validate": "python3 -I kit/validate.py build/kit",
     "kit:scene-check": "node scripts/scene-assets.mjs --check",

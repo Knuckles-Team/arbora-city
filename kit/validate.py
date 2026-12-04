@@ -7,6 +7,9 @@ Sections, in order: gltf, budgets, lod, meshlets, materials, effects, noiseGraph
 # spec: CITY-KIT-R004
 # spec: CITY-KIT-R022.6
 # spec: CITY-KIT-R025
+# spec: CITY-KIT-R012
+# spec: CITY-KIT-R023.5
+# spec: CITY-KIT-R024.4
 import hashlib
 import json
 import os
@@ -86,15 +89,82 @@ def read_result(out, name):
     return _read(out, name)
 
 
+_SUITES_RUN = set()
+
+
+def run_suite(out, spec_file, results_name):
+    """Run one Playwright suite against the kit in `out` once per process and return its results file.
+
+    The dev server of `playwright.config.ts` serves `CITY_KIT_OUT` at `/city-kit`; the suite writes
+    `<out>/<results_name>`. A suite that fails to run refuses `KIT_SUITE_FAILED` with the tail of its output.
+    """
+    if (out, spec_file) not in _SUITES_RUN:
+        env = dict(os.environ, CITY_KIT_OUT=out)
+        r = subprocess.run(["pnpm", "exec", "playwright", "test", spec_file, "--project=chromium"], cwd=ROOT, env=env, capture_output=True, text=True)
+        _SUITES_RUN.add((out, spec_file))
+        path = os.path.join(out, results_name)
+        if not os.path.exists(path):
+            raise KitRefusal("KIT_SUITE_FAILED", {"suite": spec_file, "status": r.returncode, "tail": (r.stdout + r.stderr)[-1500:]})
+    return _read(out, results_name)
+
+
+def check_golden(out):
+    """Every family and camera matches the previous release or is approved (R012, R022.7, R023.6)."""
+    r = run_suite(out, "e2e/golden.browser.ts", "golden-results.json")
+    renders = r.get("renders") or []
+    counts = {}
+    for item in renders:
+        counts[item["status"]] = counts.get(item["status"], 0) + 1
+    ok = bool(r.get("passed")) and r.get("textured") is not None and r.get("lod") is not None
+    return {"passed": ok, "reference": r.get("reference"), "renders": len(renders), "statuses": counts, "failed": r.get("failed", []), "textured": r.get("textured"), "lod": r.get("lod")}
+
+
+def check_materials(out):
+    """Every material has map digests that match the files, and an approved ball render (R023.5)."""
+    lock = _read(os.path.join(out, "materials"), "maps.lock.json")
+    bad = []
+    for entry in lock:
+        ktx = os.path.join(out, "materials", entry["id"], "%s.ktx2" % entry["map"])
+        if not os.path.exists(ktx):
+            bad.append({"id": entry["id"], "map": entry["map"], "problem": "KTX2_MISSING"})
+            continue
+        with open(ktx, "rb") as fh:
+            if hashlib.sha256(fh.read()).hexdigest() != entry["ktx2Sha256"]:
+                bad.append({"id": entry["id"], "map": entry["map"], "problem": "KTX2_DIGEST"})
+    golden = run_suite(out, "e2e/golden.browser.ts", "golden-results.json")
+    balls = golden.get("materials") or []
+    changed = [b["key"] for b in balls if b["status"] == "changed"]
+    ids = sorted({e["id"] for e in lock})
+    missing = [i for i in ids if not any(b["key"].startswith(i + ".") for b in balls)]
+    return {"passed": not bad and not changed and not missing and bool(balls), "maps": len(lock), "balls": len(balls), "bad": bad, "changed": changed, "missingBalls": missing}
+
+
+def check_effects(out):
+    """Every effect loads, stays within its budget and matches three golden frames (R024.4)."""
+    r = run_suite(out, "e2e/vfx.browser.ts", "effects-results.json")
+    return r
+
+
+def check_noise_graphs(out):
+    """`pnpm run planet:graphs:verify`: our evaluator agrees with the reference library (CITY-PLANET-R015.6)."""
+    r = subprocess.run(["pnpm", "run", "planet:graphs:verify"], cwd=ROOT, capture_output=True, text=True)
+    report_path = os.path.join(ROOT, "build", "planet", "graphs-verify.json")
+    if r.returncode != 0 or not os.path.exists(report_path):
+        raise KitRefusal("NOISE_GRAPH_MISMATCH", {"status": r.returncode, "tail": (r.stdout + r.stderr)[-1500:]})
+    with open(report_path, encoding="utf-8") as fh:
+        graphs = json.load(fh)
+    return {"passed": bool(graphs), "graphs": graphs}
+
+
 VERIFIERS = {
     "gltf": check_gltf,
     "budgets": check_budgets,
     "lod": check_lod,
     "meshlets": check_meshlets,
-    "materials": lambda out: read_result(out, "materials-results.json"),
-    "effects": lambda out: read_result(out, "effects-results.json"),
-    "noiseGraphs": lambda out: read_result(out, "noise-graphs-results.json"),
-    "golden": lambda out: read_result(out, "golden-results.json"),
+    "materials": check_materials,
+    "effects": check_effects,
+    "noiseGraphs": check_noise_graphs,
+    "golden": check_golden,
 }
 
 
