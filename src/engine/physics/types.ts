@@ -251,3 +251,85 @@ export interface WheeledHandle {
   readonly id: ShapeId
   readonly topSpeedMps: number
 }
+
+/** Our id of one boat, plane or helicopter body. */
+export interface HullHandle {
+  readonly id: ShapeId
+}
+
+/** A boat's shape and engine. */
+export interface BoatProfile {
+  readonly id: ShapeId
+  readonly position: Vec3
+  readonly halfExtents: Vec3
+  readonly massKg: number
+  /** Thrust at full throttle in newtons. */
+  readonly thrustN: number
+  /** Linear drag coefficient in N s/m. */
+  readonly dragNsPerM: number
+  /** The water surface height at a point and time (CITY-RENDER-R002.4). */
+  readonly waveHeight: (x: number, z: number, tSec: number) => number
+}
+
+/** Boat input for one substep. */
+export interface BoatInput {
+  readonly throttle: number
+  readonly steer: number
+}
+
+/** What `stepHull` reads back. */
+export interface BoatState {
+  readonly position: Vec3
+  readonly rotation: Quat
+  readonly velocity: Vec3
+  /** Metres of hull below the water surface at the keel centre. */
+  readonly draftM: number
+  /** True when the water is under 0.8 m deep and the boat will not move. */
+  readonly grounded: boolean
+}
+
+/** An aircraft's shape and limits. */
+export interface AircraftProfile {
+  readonly id: ShapeId
+  readonly position: Vec3
+  readonly rotation: Quat
+  readonly velocity?: Vec3
+  readonly halfExtents: Vec3
+  readonly massKg: number
+  readonly wingAreaM2: number
+  readonly thrustN: number
+  /** Zero-lift drag coefficient. */
+  readonly cd0: number
+  readonly aspectRatio: number
+  /** Pitch, roll and yaw rate limits in rad/s. */
+  readonly maxRates: Vec3
+}
+
+/** Plane input: each of elevator, aileron, rudder and throttle. */
+export interface PlaneInput {
+  readonly elevator: number
+  readonly aileron: number
+  readonly rudder: number
+  readonly throttle: number
+}
+
+/** Helicopter input. */
+export interface HeliInput {
+  /** -1 to 1 around the hover thrust. */
+  readonly collective: number
+  /** Cyclic pitch and roll, -1 to 1, up to 20 degrees of rotor tilt. */
+  readonly cyclicPitch: number
+  readonly cyclicRoll: number
+  readonly pedal: number
+}
+
+/** What the flight steps read back. */
+export interface AircraftState {
+  readonly position: Vec3
+  readonly rotation: Quat
+  readonly velocity: Vec3
+  /** Angle of attack in degrees (planes). */
+  readonly alphaDeg: number
+  /** Lift in newtons (planes). */
+  readonly liftN: number
+}
