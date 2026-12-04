@@ -151,7 +151,7 @@ describe('the upstream registry', () => {
       'material-maker:tool:MIT',
       'fastnoise2:tool:MIT',
       'effekseer-editor:tool:MIT',
-      'effekseer-webgl:trial:MIT',
+      'effekseer-webgl:reference:MIT',
       'ktx-software:tool:Apache-2.0',
       'ozz-animation:deferred:MIT',
       'terrain3d:reference:MIT',

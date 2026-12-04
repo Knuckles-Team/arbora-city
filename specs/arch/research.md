@@ -116,7 +116,7 @@ The owner reviewed the hand-written physics, navigation and asset steps against 
 | [Material Maker](https://github.com/RodZill4/material-maker) 1.8 | Authoring tool | MIT (Rodolphe Suescun and contributors); no clause restricts exported maps | Procedural PBR materials baked to texture maps | `CITY-KIT-R023` |
 | [FastNoise2](https://github.com/Auburn/FastNoise2) 1.1.1 and its node editor | Authoring tool | MIT (Jordan Peck) | Terrain noise node graphs, evaluated by our own Rust in `planet-engine` | `CITY-PLANET-R015` |
 | [Effekseer](https://github.com/effekseer/Effekseer) 1.80.8 editor | Authoring tool | MIT (Effekseer Project) | Visual effects | `CITY-KIT-R024` |
-| [EffekseerForWebGL](https://github.com/effekseer/EffekseerForWebGL) 1.80.8 | Trial | MIT (Effekseer Project) | Effect playback, measured against the particle system | `CITY-RENDER-R011` |
+| [EffekseerForWebGL](https://github.com/effekseer/EffekseerForWebGL) 1.80.8 | Reference | MIT (Effekseer Project) | Effect playback, measured against the particle system | `CITY-RENDER-R011` |
 | [ozz-animation](https://github.com/guillaumeblanc/ozz-animation) | Deferred | MIT | Skeletal animation for large skinned crowds | `CITY-PERF-R015` |
 | [Terrain3D](https://github.com/TokisanGames/Terrain3D) | Reference | MIT | Clipmap terrain design | none; see below |
 | [godot_voxel](https://github.com/Zylann/godot_voxel) | Reference | MIT | Chunked voxel streaming and destruction design | none; see below |
@@ -147,6 +147,23 @@ Measured against `CITY-PERF-R014.1`: jolt laptop step (12.4 ms) is 6 times the 2
 | jolt | phone | 2027832 | 511895 | 671 | 128 | 22.66 (100 bodies) |
 | recast | laptop | 340097 | 105092 | 35 | 64 | 7.79 (crowd 2000); tile 512 |
 | recast | phone | 340097 | 105092 | 140 | 64 | 8.69 (crowd 500); tile 2047 |
+
+### Effect runtime trial (`CITY-RENDER-R011.2`)
+
+`e2e/vfxTrial.browser.ts` ran one scene twice: heavy rain, 30 spark bursts and 4 smoke columns, first through the particle system of `CITY-RENDER-R009`, then through `vfx.rain-splash`, `vfx.spark-burst` and `vfx.smoke-column` played by EffekseerForWebGL 1.80.8. The host was a 12-core laptop CPU with software GL (SwiftShader), so the absolute frame times are those of software rendering; the numbers that decided the verdict do not depend on the GPU. `phone` ran at the 4 times CPU throttle. The file is `build/bench/vfx-trial.json`.
+
+| Measure | Rule | Effects | Particles | Holds |
+|---|---|---|---|---|
+| Frame time p50, `laptop` | at most 8.3 ms | 32.3 ms | 0.9 ms | no |
+| Frame time p95, `phone` | at most 33.4 ms | 32.8 ms | 2.5 ms | yes |
+| Runtime update and draw p95, `laptop` | at most 0.8 ms | 3.9 ms | 1.1 ms | no |
+| Frame p50 within 0.5 ms of the particle run | 0.5 ms | 31.4 ms apart | | no |
+| Draw calls | particle run plus 4 | 111 | 3 | no |
+| Runtime files, brotli | at most 600 KiB | 294.7 KiB | | yes |
+| Heap growth over a 10 minute soak | at most 4 MiB | -0.07 MiB over 36736 frames | | yes |
+| WebGPU playback meets the first three | yes | refused: `VFX_BACKEND_UNSUPPORTED` | 53 ms p50 | no |
+
+Verdict: **reject**. The runtime draws each live effect instance on its own: 111 draw calls against 3 for the batched particle system, so the draw-call rule fails by a wide margin on any GPU. The web runtime is WebGL only (its release notes and files hold no WebGPU path), so the WebGPU rule cannot hold. The tier of EffekseerForWebGL becomes reference; effects stay on `CITY-RENDER-R009`. The editor stays an authoring tool.
 
 ### What the reference projects lend
 

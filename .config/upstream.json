@@ -7,7 +7,7 @@
     { "id": "material-maker", "name": "Material Maker", "url": "https://github.com/RodZill4/material-maker", "tier": "tool", "spdx": "MIT", "pin": "kit/material-maker.lock.json", "notice": null },
     { "id": "fastnoise2", "name": "FastNoise2 node editor", "url": "https://github.com/Auburn/FastNoise2", "tier": "tool", "spdx": "MIT", "pin": "kit/fastnoise2.lock.json", "notice": null },
     { "id": "effekseer-editor", "name": "Effekseer editor", "url": "https://github.com/effekseer/Effekseer", "tier": "tool", "spdx": "MIT", "pin": "kit/effekseer.lock.json", "notice": null },
-    { "id": "effekseer-webgl", "name": "EffekseerForWebGL", "url": "https://github.com/effekseer/EffekseerForWebGL", "tier": "trial", "spdx": "MIT", "pin": "kit/effekseer-webgl.lock.json", "notice": "Effekseer runtime" },
+    { "id": "effekseer-webgl", "name": "EffekseerForWebGL", "url": "https://github.com/effekseer/EffekseerForWebGL", "tier": "reference", "spdx": "MIT", "pin": "kit/effekseer-webgl.lock.json", "notice": "Effekseer runtime" },
     { "id": "ktx-software", "name": "KTX-Software encoder", "url": "https://github.com/KhronosGroup/KTX-Software", "tier": "tool", "spdx": "Apache-2.0", "pin": "kit/ktx.lock.json", "notice": null },
     { "id": "ozz-animation", "name": "ozz-animation", "url": "https://github.com/guillaumeblanc/ozz-animation", "tier": "deferred", "spdx": "MIT", "pin": "744eb9d99f606eda849acb0b1204f7a3dc20bca1", "notice": null },
     { "id": "terrain3d", "name": "Terrain3D", "url": "https://github.com/TokisanGames/Terrain3D", "tier": "reference", "spdx": "MIT", "pin": "69699ff0e3b629230dd1a0d7e6e7dda84cca2d26", "notice": null },

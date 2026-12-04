@@ -125,12 +125,15 @@ export async function runEffects(sizePx: number, frames = SCENE.frames, runtimeB
     renderer.render(scene, cam)
     counting = true
     draws = 0
+    const d0 = performance.now()
     trial.draw(cam)
+    const d1 = performance.now()
     counting = false
     sync(gl as WebGL2RenderingContext)
     const t2 = performance.now()
     const stats = trial.stats()
-    out.passMs.push(stats.updateMs + stats.drawMs || t1 - t0)
+    // the effect pass is the plays and update plus the runtime's draw submission, by the wall clock
+    out.passMs.push(t1 - t0 + (d1 - d0))
     out.frameMs.push(t2 - t0)
     out.peakLive = Math.max(out.peakLive, stats.alive)
     out.effectDrawCalls = Math.max(out.effectDrawCalls, draws)
@@ -139,4 +142,39 @@ export async function runEffects(sizePx: number, frames = SCENE.frames, runtimeB
   }
   out.heapMiB = await heap()
   return out
+}
+
+/** Start the soak: the scene of `runEffects` replayed on every frame until `stop`. Heap numbers are read by the caller. */
+export async function startSoak(sizePx: number, runtimeBase = '/city-kit/upstream/effekseer'): Promise<void> {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = sizePx
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false })
+  renderer.setSize(sizePx, sizePx, false)
+  const ids = ['vfx.rain-splash', 'vfx.spark-burst', 'vfx.smoke-column']
+  const trial = (await createEffectTrial(renderer, { search: '?vfx=effect-runtime', runtimeBase, effects: Object.fromEntries(ids.map((id) => [id, `/city-kit/vfx/${id}/${id}.efkefc`])) }))!
+  const scene = new THREE.Scene()
+  const cam = camera()
+  const state = { running: true, frames: 0 }
+  ;(window as unknown as { __soak: typeof state }).__soak = state
+  const tick = (): void => {
+    if (!state.running) return
+    const f = state.frames++
+    for (let e = 0; e < SCENE.rainEventsPerFrame; e++) trial.play('vfx.rain-splash', { x: ((f * 7 + e * 3) % 20) - 10, y: 0, z: ((f * 11 + e) % 20) - 10 })
+    if (f % 60 === 0) for (let b = 0; b < 15; b++) trial.play('vfx.spark-burst', { x: (b % 5) - 2, y: 1, z: Math.floor(b / 5) - 1 })
+    if (f % 180 === 0) for (let c = 0; c < SCENE.smokeColumns; c++) trial.play('vfx.smoke-column', { x: -6 + c * 4, y: 0.2, z: -2 })
+    trial.update(1)
+    renderer.render(scene, cam)
+    trial.draw(cam)
+    requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+}
+
+export function soakFrames(): number {
+  return (window as unknown as { __soak: { frames: number } }).__soak.frames
+}
+
+export function heapMiB(): number {
+  const perf = performance as unknown as { memory?: { usedJSHeapSize: number } }
+  return (perf.memory?.usedJSHeapSize ?? 0) / (1024 * 1024)
 }
