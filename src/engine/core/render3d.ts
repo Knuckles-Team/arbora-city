@@ -25,6 +25,7 @@ import type { world as simWorld } from './sim'
 import { createCityScene } from './render3d/scene'
 import { ownSceneMatrices, updateSceneMatrices } from './render3d/staticMatrices'
 import { createBuildings } from './render3d/buildings'
+import { SHADOW_CASTER_LAYER, SHADOW_PROXY_LAYER, syncCasterLayers } from './render3d/shadowProxy'
 import { initCharacters } from './render3d/characters'
 import { createAsyncLayerSlot } from './render3d/asyncLayer'
 import { collectLabelCandidates, createLabelLayer } from './render3d/labelLayer'
@@ -114,6 +115,13 @@ export async function init3D(
     console.warn('[city] marker cube unavailable:', err)
   }
 
+  // The shadow camera draws the casters only (layers 1 and 2), not the whole scene.
+  const shadowLayers = pipeline.sun.shadow.camera?.layers
+  if (shadowLayers) {
+    shadowLayers.disable(0)
+    shadowLayers.enable(SHADOW_PROXY_LAYER)
+    shadowLayers.enable(SHADOW_CASTER_LAYER)
+  }
   const buildings = createBuildings(scene, world, markerRoot, sceneCore.groundHeight)
   const characters = createAsyncLayerSlot(
     await initCharacters(scene, world, markerRoot, loadPinnedGLB, camera, sceneCore.groundHeight),
@@ -255,6 +263,7 @@ export async function init3D(
     }
     // The shared pipeline owns the frame: the composer renders, and the
     // measured frame time drives the tier (p95 drop, R012.1).
+    syncCasterLayers(scene)
     updateSceneMatrices(scene)
     pipeline.renderFrame()
     pipeline.endFrame(performance.now() - frameStart)

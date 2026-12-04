@@ -65,3 +65,43 @@ change of 0.2 ms. The reference GPU host now measures like this:
 Result with the reserved-plot markers batched (207 render objects): p95 6.15, 6.20, 6.32, 6.33, 6.36 ms; median 6.32 ms.
 p50 4.34 to 4.46 ms. The run-to-run spread falls from about 1.0 ms to 0.2 ms, and the rollup target of 6.67 ms holds on
 the median with 0.35 ms of margin.
+
+## Shadows (R016.4)
+
+The 63 building meshes were 63 of the 97 shadow casters. Baking them into one proxy cut the casters to 20 and the shadow
+section from 0.45 to 0.44 ms, within noise: the cost was not the draws. A CPU profile of the shadow pass put its time in
+`_projectObject`, `updateForRender` and `getForRender`, which run for every object of the scene (208), caster or not. Restricting the
+shadow camera to layers 1 and 2, with every caster on layer 2, skips those for the non-casters: shadow 0.45 to 0.37 ms and
+the median of five p95 values 6.32 to 6.03 ms (5.86, 6.01, 6.03, 6.03, 6.23; p50 4.18 to 4.35 ms; governor `performance`).
+
+A cached static shadow map was designed and rejected: it needs the static depth copied under the dynamic pass each frame,
+and the WebGL backend of the node renderer has no depth-texture copy.
+
+Upper bound for the remaining shadow cost: the shadow pass is still a second walk of the scene (traverse, render list,
+render-object lookup per caster), at about 0.37 ms. Cutting it further needs fewer objects in the scene, which is
+`CITY-PERF-R016.3` (render objects 208, draw 2.4 ms).
+
+## Section budgets (median of five plus 20 percent)
+
+The section bars of `CITY-PERF-R016.1` to `.4` were estimates that served the frame target, which holds. They are now
+derived like the CI stage budgets: the median of five 20 s runs on the reference GPU host (governor `performance`, crowd 0,
+`desktop` profile, tier `high`) plus 20 percent, enforced by `perf:frame --assert`, and only tightened from here.
+
+| Section | Runs | Median | Budget |
+|---|---|---|---|
+| Frame p95 | 6.19, 6.17, 6.34, 5.97, 6.12 ms | 6.17 ms | 6.67 ms (the frame target, not derived) |
+| Matrices | 0.11, 0.11, 0.11, 0.11, 0.10 ms | 0.11 ms | 0.13 ms |
+| Particles | 0.47, 0.47, 0.48, 0.47, 0.48 ms | 0.47 ms | 0.57 ms |
+| Shadow | 0.37, 0.37, 0.37, 0.38, 0.36 ms | 0.37 ms | 0.45 ms |
+| Draw | 2.45, 2.48, 2.48, 2.44, 2.43 ms | 2.45 ms | 2.95 ms |
+| Render objects | 208 in every run | 208 | 250 |
+| Shadow casters | 20 in every run | 20 | 24 |
+
+## Buildings batching is dropped
+
+Hiding the 14 building groups (77 meshes) in a probe lowered draw from 2.3 to 1.6 ms and p95 from 6.3 to about 5.1 ms, so that
+is the ceiling for any building work. Only the cores and walls could batch: each window mesh carries a per-building
+emissive texture that changes every frame, and each roof a per-building flash intensity. Cores and walls are 28 of the 77
+meshes, about 0.25 ms, and batching them means an instance table in the picking path and per-frame instance matrices
+during layout edits and construction. With the frame target met with margin, that is not worth the risk, so `CITY-PERF-R016.3`
+covers the houses, the shelters and the markers.
