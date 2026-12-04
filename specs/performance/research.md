@@ -80,3 +80,28 @@ and the WebGL backend of the node renderer has no depth-texture copy.
 Upper bound for the remaining shadow cost: the shadow pass is still a second walk of the scene (traverse, render list,
 render-object lookup per caster), at about 0.37 ms. Cutting it further needs fewer objects in the scene, which is
 `CITY-PERF-R016.3` (render objects 208, draw 2.4 ms).
+
+## Section budgets (median of five plus 20 percent)
+
+The section bars of `CITY-PERF-R016.1` to `.4` were estimates that served the frame target, which holds. They are now
+derived like the CI stage budgets: the median of five 20 s runs on the reference GPU host (governor `performance`, crowd 0,
+`desktop` profile, tier `high`) plus 20 percent, enforced by `perf:frame --assert`, and only tightened from here.
+
+| Section | Runs | Median | Budget |
+|---|---|---|---|
+| Frame p95 | 6.19, 6.17, 6.34, 5.97, 6.12 ms | 6.17 ms | 6.67 ms (the frame target, not derived) |
+| Matrices | 0.11, 0.11, 0.11, 0.11, 0.10 ms | 0.11 ms | 0.13 ms |
+| Particles | 0.47, 0.47, 0.48, 0.47, 0.48 ms | 0.47 ms | 0.57 ms |
+| Shadow | 0.37, 0.37, 0.37, 0.38, 0.36 ms | 0.37 ms | 0.45 ms |
+| Draw | 2.45, 2.48, 2.48, 2.44, 2.43 ms | 2.45 ms | 2.95 ms |
+| Render objects | 208 in every run | 208 | 250 |
+| Shadow casters | 20 in every run | 20 | 24 |
+
+## Buildings batching is dropped
+
+Hiding the 14 building groups (77 meshes) in a probe lowered draw from 2.3 to 1.6 ms and p95 from 6.3 to about 5.1 ms, so that
+is the ceiling for any building work. Only the cores and walls could batch: each window mesh carries a per-building
+emissive texture that changes every frame, and each roof a per-building flash intensity. Cores and walls are 28 of the 77
+meshes, about 0.25 ms, and batching them means an instance table in the picking path and per-frame instance matrices
+during layout edits and construction. With the frame target met with margin, that is not worth the risk, so `CITY-PERF-R016.3`
+covers the houses, the shelters and the markers.
