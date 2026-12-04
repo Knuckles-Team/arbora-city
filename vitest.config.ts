@@ -35,6 +35,10 @@ export default defineConfig({
         test: { ...common, name: 'bench', environment: 'node', include: ['tests/bench/**/*.bench.ts'], testTimeout: 180_000, benchmark: { include: ['tests/bench/**/*.bench.ts'] } },
       },
       {
+        // Timing budgets (CITY-PERF-R014.2): only `pnpm run perf` and the perf CI job set CITY_PERF, never the unit suite.
+        test: { ...common, name: 'perf', environment: 'node', include: process.env.CITY_PERF ? ['tests/perf/**/*.test.ts'] : [] },
+      },
+      {
         test: { ...common, name: 'source', environment: 'node', include: ['tests/source/**/*.test.ts'] },
       },
       {

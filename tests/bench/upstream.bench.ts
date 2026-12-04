@@ -3,7 +3,7 @@
  * @description CITY-ARCH-R020.7: one benchmark records size, start, step and
  * memory of each upstream engine at the `laptop` profile and at the `phone`
  * profile. It writes `build/bench/upstream.json`, which
- * `tests/engine/perf/upstreamBudget.test.ts` gates (CITY-PERF-R014.2).
+ * `tests/perf/upstreamBudget.test.ts` gates in the perf job (CITY-PERF-R014.2); this file asserts structure only.
  *
  * The recast rows run our adapters with `NAV_CONFIG`: `buildNavTile` for the 256 m tile and `createNavCrowd`
  * for the crowd, because that is the code that ships. The `library` fields keep the earlier measurement of
@@ -57,9 +57,6 @@ export interface ThreadedRow {
   /** The city scene, the one `physicsTickMs` of CITY-PERF-R014.1 budgets. */
   cityStepMs: number
 }
-
-/** `physicsTickMs` of `laptop` (CITY-PERF-R014.1), the budget the threaded city scene must meet when the page is isolated. */
-export const LAPTOP_PHYSICS_TICK_MS = 2.0
 
 export interface UpstreamRecord {
   engine: UpstreamId
@@ -171,8 +168,7 @@ const measureThreaded = async (dist: string): Promise<{ variant: 'threaded' | 's
     workers,
     startMs,
     stepMs: measureJoltStep(stress.bodies, stress.vehicles, workers),
-    // The smallest of five runs: a busy host adds time but never removes it.
-    cityStepMs: Math.min(...[0, 1, 2, 3, 4].map(() => measureJoltStep(city.bodies, city.vehicles, workers))),
+    cityStepMs: measureJoltStep(city.bodies, city.vehicles, workers),
   }))
   return { variant: instance.variant, rows }
 }
@@ -240,12 +236,9 @@ describe('the upstream benchmark', () => {
         for (const t of r.threaded ?? []) for (const field of ['workers', 'startMs', 'stepMs', 'cityStepMs'] as const) expect(t[field] > 0 && Number.isFinite(t[field]), `${r.profile}.threaded.${field}`).toBe(true)
         if (r.profile === 'laptop') {
           expect((r.threaded ?? []).map((t) => t.workers)).toEqual([2, 4])
-          // The loader chose the threaded module for the isolated run, and the budget is asserted on it (CITY-ARCH-R020.9).
+          // The loader chose the threaded module for the isolated run; its budget is gated by the perf project (CITY-PERF-R014.2).
           expect(r.threadedVariant, 'laptop.threadedVariant').toBe('threaded')
-          // The row of the thread count the laptop profile asks for.
-          const asked = (r.threaded ?? []).find((t) => t.workers === PHYSICS_SETTINGS.default.workerThreads)
-          expect(asked, 'the laptop profile thread count is measured').toBeDefined()
-          expect(asked?.cityStepMs, `laptop city scene on the threaded variant, ${LAPTOP_PHYSICS_TICK_MS} ms budget`).toBeLessThanOrEqual(LAPTOP_PHYSICS_TICK_MS)
+          expect((r.threaded ?? []).some((t) => t.workers === PHYSICS_SETTINGS.default.workerThreads), 'the laptop profile thread count is measured').toBe(true)
         }
       }
       if (r.engine === 'recast') {

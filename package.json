@@ -60,6 +60,7 @@
     "playtest:headless": "node scripts/playtest-headless.mjs",
     "replay": "node scripts/replay.mjs",
     "bench": "vitest bench tests/bench",
+    "perf": "vitest run --project bench && CITY_PERF=1 vitest run --project perf",
     "build": "rm -rf dist && tsc -p tsconfig.build.json --emitDeclarationOnly && vite build -c vite.lib.config.ts && vite build -c vite.embed.config.ts && node scripts/build-data.mjs && node scripts/copy-upstream.mjs"
   },
   "peerDependencies": {

@@ -89,12 +89,16 @@ jobs:
       - name: The build equals the committed lock
         run: git diff --exit-code -- packages/jolt-wasm/build.lock.json
 
+  # The timing budgets of the upstream engines run on a GitHub-hosted runner, not in the unit suite (CITY-PERF-R014.2).
+  perf:
+    uses: ./.github/workflows/perf.yml
+
   # The one required status check of the main ruleset (the fleet merge standard):
   # it fails when any job above failed or was cancelled; a skipped job is fine.
   ci-required:
     name: CI required
     if: always()
-    needs: [npm, planet-engine, kit-artifacts-untracked, upstream-browsers, jolt-wasm]
+    needs: [npm, planet-engine, kit-artifacts-untracked, upstream-browsers, jolt-wasm, perf]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
