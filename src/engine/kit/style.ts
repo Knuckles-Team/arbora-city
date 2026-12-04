@@ -3,6 +3,7 @@
  * @description The kit style file as the engine reads it (CITY-KIT-R022.1): one source for the
  * LOD, meshlet, budget and LOD-distance numbers shared with the kit build.
  */
+// spec: CITY-KIT-R001
 // spec: CITY-KIT-R022.1
 import styleJson from '../../../kit/style/style.json'
 
@@ -18,7 +19,29 @@ export interface MeshletKnobs {
   readonly maxTriangles: number
   readonly coneWeight: number
 }
+export interface Swatch {
+  readonly id: string
+  readonly srgb: string
+  readonly roughness: number
+  readonly metalness: number
+  readonly materialClass: string
+}
+export interface MaterialClass {
+  readonly bevelWidthM: number
+  readonly bevelSegments: number
+  readonly aoStrength: number
+}
+/** One scene colour and its provenance (the design tokens are the source of truth). */
+export interface SceneColor {
+  hex: string
+  token: string
+  derivation: string
+}
 export interface KitStyle {
+  readonly palette: readonly Swatch[]
+  readonly materialClasses: Readonly<Record<string, MaterialClass>>
+  readonly grid: { readonly moduleM: number; readonly storeyM: number; readonly footprintMultipleM: number; readonly roadTileM: number }
+  readonly sceneColors: Record<string, SceneColor>
   readonly budgets: Readonly<Record<string, readonly number[]>>
   readonly lodDistancesM: Readonly<Record<string, readonly number[]>>
   readonly lod: LodKnobs

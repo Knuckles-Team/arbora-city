@@ -16,9 +16,12 @@ the bottom face; ico/torus z is the centre.
 import bmesh
 import math
 import os
+import sys
 
 import bpy
 import mathutils
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from style import load_style  # noqa: E402
 from mathutils import Color, Euler, Vector
 
 OUT_ROOT = os.environ.get(
@@ -27,54 +30,10 @@ OUT_ROOT = os.environ.get(
                  "..", "..", "public", "city-assets", "kit"),
 )
 
-# --- Caribbean coastal palette (spec asset-pack.md "Visual target").
+# --- Caribbean coastal palette: one source, kit/style/style.json (CITY-KIT-R001).
 # Hex values are sRGB; converted to the linear space Blender's Principled
 # BSDF expects, so the glTF baseColorFactor round-trips.
-PALETTE = {
-    "plaster_warm": "#e9dcc3",
-    "stone_pale": "#dcd6c6",
-    "cream": "#f2ead6",
-    "terracotta": "#bf5f3f",
-    "timber": "#6d4a2f",
-    "timber_dark": "#54381f",
-    "timber_light": "#a97c50",
-    "asphalt": "#33363a",
-    "asphalt_wet": "#26282c",
-    "paving": "#c9c5b8",
-    "paving_joint": "#a8a496",
-    "sand": "#e3d3a4",
-    "grass": "#7d9a4e",
-    "glass_cool": "#9fc6d8",
-    "glass_dark": "#42586b",
-    "metal": "#8b9096",
-    "metal_dark": "#4c5157",
-    "charcoal": "#2b2d31",
-    "white": "#f4f3ef",
-    "offwhite": "#e6e2d4",
-    "coral": "#ef6a5a",
-    "mango": "#f2a53c",
-    "turquoise": "#45bfb4",
-    "sea": "#3a7ba6",
-    "leaf": "#4d7c2f",
-    "leaf_dark": "#33551f",
-    "palm_trunk": "#7a5a3a",
-    "brick": "#8a4a3a",
-    "red_paint": "#b3352c",
-    "taxi_yellow": "#f0c23a",
-    "police_blue": "#2f4f8f",
-    "amb_red": "#c63a2e",
-    "bus_green": "#4f8a52",
-    "blue_paint": "#5f88b5",
-    "purple_paint": "#8a6f9e",
-    "window_warm": "#d8b26a",
-    "wood_floor": "#b08a5e",
-    "tile_floor": "#dfe2da",
-    "counter_dark": "#3a3f45",
-    "food_red": "#c4573d",
-    "food_green": "#7fa348",
-    "food_yellow": "#e3c14f",
-    "steel": "#aeb4ba",
-}
+PALETTE = {swatch["id"]: swatch["srgb"] for swatch in load_style()["palette"]}
 
 
 def _srgb_to_linear(v):

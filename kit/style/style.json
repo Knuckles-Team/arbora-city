@@ -1,24 +1,665 @@
 {
+  "palette": [
+    {
+      "id": "plaster_warm",
+      "srgb": "#e9dcc3",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "masonry"
+    },
+    {
+      "id": "stone_pale",
+      "srgb": "#dcd6c6",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "masonry"
+    },
+    {
+      "id": "cream",
+      "srgb": "#f2ead6",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "masonry"
+    },
+    {
+      "id": "terracotta",
+      "srgb": "#bf5f3f",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "masonry"
+    },
+    {
+      "id": "timber",
+      "srgb": "#6d4a2f",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "wood"
+    },
+    {
+      "id": "timber_dark",
+      "srgb": "#54381f",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "wood"
+    },
+    {
+      "id": "timber_light",
+      "srgb": "#a97c50",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "wood"
+    },
+    {
+      "id": "asphalt",
+      "srgb": "#33363a",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "road"
+    },
+    {
+      "id": "asphalt_wet",
+      "srgb": "#26282c",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "road"
+    },
+    {
+      "id": "paving",
+      "srgb": "#c9c5b8",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "masonry"
+    },
+    {
+      "id": "paving_joint",
+      "srgb": "#a8a496",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "masonry"
+    },
+    {
+      "id": "sand",
+      "srgb": "#e3d3a4",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "masonry"
+    },
+    {
+      "id": "grass",
+      "srgb": "#7d9a4e",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "foliage"
+    },
+    {
+      "id": "glass_cool",
+      "srgb": "#9fc6d8",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "glass"
+    },
+    {
+      "id": "glass_dark",
+      "srgb": "#42586b",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "glass"
+    },
+    {
+      "id": "metal",
+      "srgb": "#8b9096",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "metal"
+    },
+    {
+      "id": "metal_dark",
+      "srgb": "#4c5157",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "metal"
+    },
+    {
+      "id": "charcoal",
+      "srgb": "#2b2d31",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "metal"
+    },
+    {
+      "id": "white",
+      "srgb": "#f4f3ef",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "trim"
+    },
+    {
+      "id": "offwhite",
+      "srgb": "#e6e2d4",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "trim"
+    },
+    {
+      "id": "coral",
+      "srgb": "#ef6a5a",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "plastic"
+    },
+    {
+      "id": "mango",
+      "srgb": "#f2a53c",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "plastic"
+    },
+    {
+      "id": "turquoise",
+      "srgb": "#45bfb4",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "water"
+    },
+    {
+      "id": "sea",
+      "srgb": "#3a7ba6",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "water"
+    },
+    {
+      "id": "leaf",
+      "srgb": "#4d7c2f",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "foliage"
+    },
+    {
+      "id": "leaf_dark",
+      "srgb": "#33551f",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "foliage"
+    },
+    {
+      "id": "palm_trunk",
+      "srgb": "#7a5a3a",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "wood"
+    },
+    {
+      "id": "brick",
+      "srgb": "#8a4a3a",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "masonry"
+    },
+    {
+      "id": "red_paint",
+      "srgb": "#b3352c",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "vehicle_body"
+    },
+    {
+      "id": "taxi_yellow",
+      "srgb": "#f0c23a",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "vehicle_body"
+    },
+    {
+      "id": "police_blue",
+      "srgb": "#2f4f8f",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "vehicle_body"
+    },
+    {
+      "id": "amb_red",
+      "srgb": "#c63a2e",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "vehicle_body"
+    },
+    {
+      "id": "bus_green",
+      "srgb": "#4f8a52",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "vehicle_body"
+    },
+    {
+      "id": "blue_paint",
+      "srgb": "#5f88b5",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "vehicle_body"
+    },
+    {
+      "id": "purple_paint",
+      "srgb": "#8a6f9e",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "vehicle_body"
+    },
+    {
+      "id": "window_warm",
+      "srgb": "#d8b26a",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "glass"
+    },
+    {
+      "id": "wood_floor",
+      "srgb": "#b08a5e",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "wood"
+    },
+    {
+      "id": "tile_floor",
+      "srgb": "#dfe2da",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "masonry"
+    },
+    {
+      "id": "counter_dark",
+      "srgb": "#3a3f45",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "metal"
+    },
+    {
+      "id": "food_red",
+      "srgb": "#c4573d",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "plastic"
+    },
+    {
+      "id": "food_green",
+      "srgb": "#7fa348",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "foliage"
+    },
+    {
+      "id": "food_yellow",
+      "srgb": "#e3c14f",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "plastic"
+    },
+    {
+      "id": "steel",
+      "srgb": "#aeb4ba",
+      "roughness": 0.85,
+      "metalness": 0,
+      "materialClass": "metal"
+    }
+  ],
+  "materialClasses": {
+    "masonry": {
+      "bevelWidthM": 0.02,
+      "bevelSegments": 2,
+      "aoStrength": 1
+    },
+    "wood": {
+      "bevelWidthM": 0.015,
+      "bevelSegments": 2,
+      "aoStrength": 1
+    },
+    "metal": {
+      "bevelWidthM": 0.008,
+      "bevelSegments": 3,
+      "aoStrength": 1
+    },
+    "plastic": {
+      "bevelWidthM": 0.01,
+      "bevelSegments": 3,
+      "aoStrength": 1
+    },
+    "trim": {
+      "bevelWidthM": 0.01,
+      "bevelSegments": 2,
+      "aoStrength": 1
+    },
+    "vehicle_body": {
+      "bevelWidthM": 0.03,
+      "bevelSegments": 3,
+      "aoStrength": 1
+    },
+    "glass": {
+      "bevelWidthM": 0,
+      "bevelSegments": 0,
+      "aoStrength": 1
+    },
+    "foliage": {
+      "bevelWidthM": 0,
+      "bevelSegments": 0,
+      "aoStrength": 1
+    },
+    "road": {
+      "bevelWidthM": 0,
+      "bevelSegments": 0,
+      "aoStrength": 1
+    },
+    "water": {
+      "bevelWidthM": 0,
+      "bevelSegments": 0,
+      "aoStrength": 1
+    }
+  },
+  "grid": {
+    "moduleM": 1,
+    "storeyM": 3.2,
+    "footprintMultipleM": 4,
+    "roadTileM": 8
+  },
   "budgets": {
-    "prop": [300, 120, 40],
-    "vehicle": [2500, 900, 250],
-    "character": [4000, 1500, 400],
-    "building-small": [3000, 1000, 250],
-    "building-large": [8000, 2500, 600],
-    "skyscraper": [6000, 2000, 500],
-    "road": [400, 150, 40],
-    "nature": [800, 250, 60],
-    "interior": [600, 200]
+    "prop": [
+      300,
+      120,
+      40
+    ],
+    "vehicle": [
+      2500,
+      900,
+      250
+    ],
+    "character": [
+      4000,
+      1500,
+      400
+    ],
+    "building-small": [
+      3000,
+      1000,
+      250
+    ],
+    "building-large": [
+      8000,
+      2500,
+      600
+    ],
+    "skyscraper": [
+      6000,
+      2000,
+      500
+    ],
+    "road": [
+      400,
+      150,
+      40
+    ],
+    "nature": [
+      800,
+      250,
+      60
+    ],
+    "interior": [
+      600,
+      200
+    ]
   },
   "lodDistancesM": {
-    "prop": [0, 30, 80],
-    "vehicle": [0, 60, 160],
-    "building-small": [0, 120, 300],
-    "building-large": [0, 200, 500],
-    "skyscraper": [0, 400, 1200],
-    "road": [0, 100, 250],
-    "nature": [0, 80, 200]
+    "prop": [
+      0,
+      30,
+      80
+    ],
+    "vehicle": [
+      0,
+      60,
+      160
+    ],
+    "building-small": [
+      0,
+      120,
+      300
+    ],
+    "building-large": [
+      0,
+      200,
+      500
+    ],
+    "skyscraper": [
+      0,
+      400,
+      1200
+    ],
+    "road": [
+      0,
+      100,
+      250
+    ],
+    "nature": [
+      0,
+      80,
+      200
+    ]
   },
-  "lod": { "startError": 0.01, "errorStep": 0.01, "maxError": 0.08, "lockBorder": true },
-  "meshlets": { "minTriangles": 2000, "maxVertices": 64, "maxTriangles": 96, "coneWeight": 0.25 }
+  "lod": {
+    "startError": 0.01,
+    "errorStep": 0.01,
+    "maxError": 0.08,
+    "lockBorder": true
+  },
+  "meshlets": {
+    "minTriangles": 2000,
+    "maxVertices": 64,
+    "maxTriangles": 96,
+    "coneWeight": 0.25
+  },
+  "sceneColors": {
+    "sky-day": {
+      "hex": "#faf3de",
+      "token": "--atmosphere-light",
+      "derivation": "direct"
+    },
+    "sky-night": {
+      "hex": "#45685b",
+      "token": "--glass-field-floor",
+      "derivation": "direct"
+    },
+    "sun-day": {
+      "hex": "#fff2d8",
+      "token": "--atmosphere-light",
+      "derivation": "lightened toward white for the high sun"
+    },
+    "sun-dusk": {
+      "hex": "#ffb37a",
+      "token": "--chart-3",
+      "derivation": "lightened ochre for the low-sun window"
+    },
+    "moon-night": {
+      "hex": "#8fa8d8",
+      "token": "--chart-2",
+      "derivation": "lightened slate blue for the cool moonlight"
+    },
+    "wall-gateway": {
+      "hex": "#3e634f",
+      "token": "--primary",
+      "derivation": "direct — the core landmark carries the brand green"
+    },
+    "wall-datahall": {
+      "hex": "#35b9c9",
+      "token": "--glass-field-blue",
+      "derivation": "brightened aqua civic facade derivative"
+    },
+    "wall-workshop": {
+      "hex": "#cf7a32",
+      "token": "--chart-3",
+      "derivation": "sunlit mango trades facade derivative"
+    },
+    "wall-storehouse": {
+      "hex": "#d35e58",
+      "token": "--destructive",
+      "derivation": "softened coral service facade derivative"
+    },
+    "wall-studio": {
+      "hex": "#87b85a",
+      "token": "--primary",
+      "derivation": "sunlit lime studio facade derivative"
+    },
+    "wall-docks": {
+      "hex": "#2d9db7",
+      "token": "--chart-2",
+      "derivation": "bright harbour-aqua docks facade derivative"
+    },
+    "window-glass": {
+      "hex": "#87aaba",
+      "token": "--glass-field-blue",
+      "derivation": "direct — the glass from the field"
+    },
+    "roof": {
+      "hex": "#111111",
+      "token": "--foreground",
+      "derivation": "direct — the dark roofline carries the silhouette"
+    },
+    "road": {
+      "hex": "#738170",
+      "token": "--input",
+      "derivation": "direct — the slate-sage asphalt"
+    },
+    "sidewalk": {
+      "hex": "#c9bea4",
+      "token": "--atmosphere-light",
+      "derivation": "weathered warm-concrete derivative for walkable public realm"
+    },
+    "curb": {
+      "hex": "#9c927c",
+      "token": "--atmosphere-sage",
+      "derivation": "shadowed concrete curb derivative"
+    },
+    "asphalt": {
+      "hex": "#46524f",
+      "token": "--input",
+      "derivation": "darkened charcoal-sage asphalt derivative for legible streets"
+    },
+    "road-marking": {
+      "hex": "#f7f8f2",
+      "token": "--card",
+      "derivation": "direct — the ivory markings"
+    },
+    "water": {
+      "hex": "#2a5c75",
+      "token": "--chart-2",
+      "derivation": "direct"
+    },
+    "park": {
+      "hex": "#b5c5ab",
+      "token": "--atmosphere-sage",
+      "derivation": "direct"
+    },
+    "tropical-sky": {
+      "hex": "#54bfe3",
+      "token": "--glass-field-blue",
+      "derivation": "brightened Caribbean daytime sky derivative"
+    },
+    "tropical-sea": {
+      "hex": "#167ca8",
+      "token": "--chart-2",
+      "derivation": "saturated shallow-water derivative"
+    },
+    "tropical-forest": {
+      "hex": "#207c50",
+      "token": "--primary",
+      "derivation": "sunlit tropical foliage derivative"
+    },
+    "tropical-grass": {
+      "hex": "#5da55f",
+      "token": "--primary",
+      "derivation": "sunlit coastal grassland derivative"
+    },
+    "tropical-trunk": {
+      "hex": "#8d5a35",
+      "token": "--chart-5",
+      "derivation": "warm coastal palm-trunk derivative"
+    },
+    "tropical-sun": {
+      "hex": "#ffc65a",
+      "token": "--chart-3",
+      "derivation": "warm Caribbean sun derivative"
+    },
+    "terrain-grass": {
+      "hex": "#5da55f",
+      "token": "--primary",
+      "derivation": "sunlit island grassland terrain derivative"
+    },
+    "terrain-jungle": {
+      "hex": "#2d7044",
+      "token": "--primary",
+      "derivation": "dense jungle canopy terrain derivative"
+    },
+    "terrain-sand": {
+      "hex": "#d6bd78",
+      "token": "--atmosphere-light",
+      "derivation": "dry island sand terrain derivative"
+    },
+    "terrain-canyon": {
+      "hex": "#a86e46",
+      "token": "--chart-3",
+      "derivation": "weathered canyon terrain derivative"
+    },
+    "terrain-alpine": {
+      "hex": "#748181",
+      "token": "--glass-field-blue",
+      "derivation": "cool alpine rock terrain derivative"
+    },
+    "terrain-snow": {
+      "hex": "#edf1e9",
+      "token": "--card",
+      "derivation": "high peak snow terrain derivative"
+    },
+    "facade-cloud": {
+      "hex": "#ded9cb",
+      "token": "--atmosphere-light",
+      "derivation": "warm limestone architectural finish derivative"
+    },
+    "facade-stone": {
+      "hex": "#b7ad99",
+      "token": "--atmosphere-sage",
+      "derivation": "weathered concrete architectural finish derivative"
+    },
+    "facade-sage": {
+      "hex": "#a9bd9e",
+      "token": "--primary",
+      "derivation": "muted tropical stucco architectural finish derivative"
+    },
+    "facade-ocean": {
+      "hex": "#829ba0",
+      "token": "--glass-field-blue",
+      "derivation": "desaturated coastal metal architectural finish derivative"
+    },
+    "facade-sand": {
+      "hex": "#c69d6d",
+      "token": "--chart-3",
+      "derivation": "sun-warmed sand plaster architectural finish derivative"
+    },
+    "role-operations": {
+      "hex": "#245f70",
+      "token": "--ring",
+      "derivation": "direct — blue reads as the control layer"
+    },
+    "role-maintenance": {
+      "hex": "#78520a",
+      "token": "--chart-3",
+      "derivation": "direct — ochre reads as the trades"
+    },
+    "role-security": {
+      "hex": "#963f37",
+      "token": "--destructive",
+      "derivation": "direct — the guard accent"
+    },
+    "role-core": {
+      "hex": "#3e634f",
+      "token": "--primary",
+      "derivation": "direct — the core actors"
+    }
+  }
 }
