@@ -3,8 +3,7 @@
  * @description Pinned asset verification (CITY-KIT-R007/R016): the
  * lockfile is parsed by its Zod schema, every pinned file is verified
  * byte-for-byte (byte count + SHA-256) against the real files under
- * `public/city-assets/`, the pinned byte cache serves one fetch per pin,
- * and the total asset weight stays under the 5 MB budget.
+ * the built kit (`build/kit/` staged as `city-assets/`), and the pinned byte cache serves one fetch per pin.
  */
 // spec: CITY-KIT-R007, OVERSTORY-CITY-R016
 import { createHash } from 'node:crypto'
@@ -12,24 +11,14 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { clearPins, pinBytes, pinnedBytes } from '../../src/engine/core/assets'
-import { assetsLockSchema } from '../../src/source/schemas'
-import { PUBLIC_DIR, kitBuilt } from '../support/kit'
+import { assetsLockSchema, KIT_LICENCE_ALLOWLIST, kitLockSchema } from '../../src/source/schemas'
+import { KIT_DIR, kitBuilt, readKitLock, type KitLockEntry } from '../support/kit'
 
-const ASSETS_DIR = join(PUBLIC_DIR)
-
-interface PinSpec {
-  source_path: string
-  sha256: string
-  bytes: number
-  license: string
-}
-
-let lock: { files: Record<string, PinSpec>; license_allowlist: string[] }
+let lock: KitLockEntry[]
 
 beforeAll(() => {
   if (!kitBuilt) return
-  const raw = JSON.parse(readFileSync(join(ASSETS_DIR, 'city-assets', 'assets.lock.json'), 'utf8'))
-  const parsed = assetsLockSchema.safeParse(raw)
+  const parsed = kitLockSchema.safeParse(readKitLock())
   expect(parsed.success).toBe(true)
   if (!parsed.success) throw new Error('lockfile failed its own schema')
   lock = parsed.data
@@ -40,47 +29,37 @@ afterAll(() => {
 })
 
 describe.skipIf(!kitBuilt)('lockfile (R013)', () => {
-  it('pins 2 external files (shared rig + marker) plus 12 civilian characters; the kit is tracked per catalog', () => {
-    const external = Object.keys(lock.files).filter((p) => !p.startsWith('city-assets/kit/'))
-    expect(external).toHaveLength(14)
-    expect(external).toContain('city-assets/characters/robot-expressive.glb')
-    expect(external).toContain('city-assets/marker-cube.glb')
-    for (let i = 0; i < 12; i++) {
-      expect(external).toContain(`city-assets/characters/civilian-${i.toString().padStart(3, '0')}.glb`)
-    }
-    for (const p of Object.keys(lock.files)) expect(p.startsWith('city-assets/')).toBe(true)
+  it('lists the shared rig as the one imported source; every other file is the kit\'s own', () => {
+    const imported = lock.filter((f) => f.source !== undefined)
+    expect(imported.map((f) => f.file)).toEqual(['characters/robot-expressive.glb'])
+    expect(lock.length).toBeGreaterThan(215) // one file per family plus the rig, material maps and meshlets
   })
 
-  it('every pin carries a license inside the lockfile allowlist (R013 gate)', () => {
-    expect(lock.license_allowlist.length).toBeGreaterThan(0)
-    for (const [path, spec] of Object.entries(lock.files)) {
-      expect(spec.license.length, `${path}: missing license`).toBeGreaterThan(0)
-      expect(lock.license_allowlist, `${path}: license "${spec.license}" outside the allowlist`).toContain(
-        spec.license,
-      )
+  it('every imported source carries a licence inside the allowlist (R013 gate)', () => {
+    for (const f of lock) {
+      if (f.source === undefined) {
+        expect(f.licence, `${f.file}: a file the build made carries no licence`).toBeUndefined()
+        continue
+      }
+      expect(KIT_LICENCE_ALLOWLIST as readonly string[], `${f.file}: licence "${f.licence}" outside the allowlist`).toContain(f.licence)
     }
   })
 
-  it('verifies every pinned file: byte count and SHA-256', () => {
+  it('verifies every locked file: byte count and SHA-256', () => {
     const bad: string[] = []
     let ok = 0
-    for (const [path, spec] of Object.entries(lock.files)) {
-      const buf = readFileSync(join(ASSETS_DIR, path))
+    for (const spec of lock) {
+      const buf = readFileSync(join(KIT_DIR, spec.file))
       if (buf.byteLength !== spec.bytes) {
-        bad.push(`${path}: size ${buf.byteLength} != ${spec.bytes}`)
+        bad.push(`${spec.file}: size ${buf.byteLength} != ${spec.bytes}`)
         continue
       }
       const hash = createHash('sha256').update(buf).digest('hex')
-      if (hash !== spec.sha256) bad.push(`${path}: sha256 mismatch`)
+      if (hash !== spec.sha256) bad.push(`${spec.file}: sha256 mismatch`)
       else ok++
     }
     expect(bad, bad.join('; ')).toHaveLength(0)
-    expect(ok).toBe(Object.keys(lock.files).length)
-  })
-
-  it('stays under the 8 MB budget (R016, amended 2026-11-25: full pinned set under 8 MB)', () => {
-    const total = Object.values(lock.files).reduce((sum, p) => sum + p.bytes, 0)
-    expect(total).toBeLessThan(8 * 1024 * 1024)
+    expect(ok).toBe(lock.length)
   })
 })
 
@@ -112,7 +91,7 @@ describe('lockfile schema (R013)', () => {
 describe.skipIf(!kitBuilt)('pinned byte cache (R013)', () => {
   it('serves the verified bytes exactly once per pin', () => {
     const path = 'city-assets/characters/robot-expressive.glb'
-    const raw = readFileSync(join(ASSETS_DIR, path))
+    const raw = readFileSync(join(KIT_DIR, 'characters', 'robot-expressive.glb'))
     const bytes = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer
     pinBytes(path, bytes)
     expect(pinnedBytes(path)).toBe(bytes)

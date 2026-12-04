@@ -8,21 +8,19 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { PUBLIC_DIR, REPO_ROOT, kitBuilt } from '../support/kit'
+import { REPO_ROOT, kitBuilt, readKitLock } from '../support/kit'
+import { KIT_LICENCE_ALLOWLIST } from '../../src/source/schemas'
 import { ROSTER } from '../../src/engine/core/ecosystem'
 
-const lock = (
-  kitBuilt ? JSON.parse(readFileSync(join(PUBLIC_DIR, 'city-assets/assets.lock.json'), 'utf8')) : { license_allowlist: [], files: {} }
-) as {
-  license_allowlist: string[]
-  files: Record<string, { license: string; source_path: string }>
-}
+const lock = readKitLock()
 
 describe('identity', () => {
-  it.skipIf(!kitBuilt)('admits only allowlisted licenses, each with a recorded source', () => {
-    for (const [p, f] of Object.entries(lock.files)) {
-      expect(lock.license_allowlist, p).toContain(f.license)
-      expect(f.source_path.length, p).toBeGreaterThan(0)
+  it.skipIf(!kitBuilt)('admits only allowlisted licences, each imported source with a recorded origin', () => {
+    const origins = new Map((JSON.parse(readFileSync(join(REPO_ROOT, 'kit', 'sources.json'), 'utf8')) as { sources: { id: string; origin: string }[] }).sources.map((x) => [x.id, x.origin]))
+    for (const f of lock) {
+      if (f.licence === undefined && f.source === undefined) continue
+      expect(KIT_LICENCE_ALLOWLIST as readonly string[], f.file).toContain(f.licence)
+      expect(origins.get(f.source ?? '')?.length ?? 0, f.file).toBeGreaterThan(0)
     }
   })
 
@@ -40,10 +38,11 @@ describe('identity', () => {
   })
 
   it.skipIf(!kitBuilt)('flags the interim third-party rig for replacement by a generated rig', () => {
-    const sources = readFileSync(join(PUBLIC_DIR, 'city-assets/SOURCES.md'), 'utf8').toLowerCase()
-    // Non-kit pins: shared rig, marker cube and 12 civilian variants.
-    const nonKit = Object.keys(lock.files).filter((p) => !p.startsWith('city-assets/kit/'))
-    expect(nonKit).toHaveLength(14)
-    expect(sources).toMatch(/interim|replace/)
+    // The only imported source of the kit is the shared rig; its origin is recorded in kit/sources.json (CITY-KIT-R018).
+    const imported = lock.filter((f) => f.source !== undefined)
+    expect(imported.map((f) => f.file)).toEqual(['characters/robot-expressive.glb'])
+    // R046 states the rule: a third-party asset leaves when a generated equivalent lands.
+    const rule = readFileSync(join(REPO_ROOT, 'specs', 'world', 'requirements.md'), 'utf8')
+    expect(rule).toContain('leave when a generated equivalent lands')
   })
 })

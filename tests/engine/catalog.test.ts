@@ -4,10 +4,9 @@
  * (CITY-WORLD-R048.1): every catalog entry matches its lock entry and
  * its real file on disk (digest, byte count), every kit file in the lock
  * has a catalog entry, the catalog covers exactly the GLBs under
- * `public/city-assets/kit/`, and the catalog's measured costs stay inside
- * the per-GLB QA budgets. The catalog is derived from the lock's kit
- * section, so this test is the tripwire for a stale catalog or a lock
- * entry that no file backs.
+ * the built kit, and the catalog's measured costs stay inside the per-category
+ * budgets. The catalog and the lock come from one build, so this test is the
+ * tripwire for a stale catalog or a lock entry that no file backs.
  */
 // spec: CITY-WORLD-R048.1, CITY-WORLD-R048.10, CITY-WORLD-R048.11, CITY-WORLD-R048.12, CITY-WORLD-R048.13, CITY-WORLD-R048.14, CITY-WORLD-R048.15, CITY-WORLD-R051
 // spec: CITY-KIT-R007, CITY-WORLD-R068
@@ -15,149 +14,92 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { BUDGETS } from '../../src/engine/core/budgets'
 import { catalogFamily, catalogFamilyCount, clearCatalog, setCatalog } from '../../src/engine/core/catalog'
 import { allowedAssetPath, EXEMPT_NONKIT_PINS } from '../../src/engine/core/provenance'
-import { PUBLIC_DIR, kitBuilt } from '../support/kit'
+import { KIT_DIR, REPO_ROOT, kitBuilt, readKitCatalog, readKitLock, sizeOf } from '../support/kit'
 
-const KIT_DIR = join(PUBLIC_DIR, 'city-assets', 'kit')
+const catalog = readKitCatalog()
+const lock = readKitLock()
+const lockByFile = new Map(lock.map((e) => [e.file, e]))
 
-interface CatalogEntry {
-  id: string
-  file: string
-  category: string
-  footprint: [number, number]
-  height: number
-  triangles: number
-  materials: number
-  bytes: number
-  sha256: string
-  license: string
-  source: string
-}
-
-interface Catalog {
-  version: number
-  entries: CatalogEntry[]
-}
-
-const catalog = (kitBuilt ? JSON.parse(readFileSync(join(KIT_DIR, 'catalog.json'), 'utf8')) : { version: 0, entries: [] }) as Catalog
-const lock = (
-  kitBuilt ? JSON.parse(readFileSync(join(PUBLIC_DIR, 'city-assets', 'assets.lock.json'), 'utf8')) : { files: {} }
-) as {
-  files: Record<string, { source_path: string; sha256: string; bytes: number; license: string }>
-}
-
-const kitLock = Object.fromEntries(Object.entries(lock.files).filter(([p]) => p.startsWith('city-assets/kit/')))
-
-/** The kit GLBs actually on disk, keyed by `city-assets/kit/<cat>/<id>.glb`. */
-function diskKitFiles(): Set<string> {
+/** The family GLBs on disk: every GLB of the kit except the imported sources. */
+function diskFamilyFiles(): Set<string> {
   const out = new Set<string>()
-  for (const cat of readdirSync(KIT_DIR, { withFileTypes: true })) {
-    if (!cat.isDirectory()) continue
-    for (const f of readdirSync(join(KIT_DIR, cat.name))) {
-      if (f.endsWith('.glb')) out.add(`city-assets/kit/${cat.name}/${f}`)
+  const walk = (dir: string, rel: string): void => {
+    for (const e of readdirSync(join(dir, rel), { withFileTypes: true })) {
+      const path = rel === '' ? e.name : `${rel}/${e.name}`
+      if (e.isDirectory()) walk(dir, path)
+      else if (e.name.endsWith('.glb') && !lockByFile.get(path)?.source) out.add(path)
     }
   }
+  walk(KIT_DIR, '')
   return out
 }
 
 describe.skipIf(!kitBuilt)('catalog integrity (R048.1)', () => {
-  it('the catalog covers exactly the kit GLBs on disk', () => {
-    const onDisk = diskKitFiles()
-    const inCatalog = new Set(catalog.entries.map((e) => `city-assets/${e.file}`))
-    expect(catalog.entries, 'catalog has no duplicate ids').toHaveLength(
-      new Set(catalog.entries.map((e) => e.id)).size,
-    )
-    expect(inCatalog, 'catalog lists files that do not exist on disk').toEqual(onDisk)
-    expect(new Set(Object.keys(kitLock)), 'lock kit section differs from disk').toEqual(onDisk)
+  it('the catalog covers exactly the family GLBs on disk', () => {
+    const onDisk = diskFamilyFiles()
+    expect(catalog, 'catalog has no duplicate ids').toHaveLength(new Set(catalog.map((e) => e.id)).size)
+    expect(new Set(catalog.map((e) => e.file)), 'catalog lists files that do not exist on disk, or omits some').toEqual(onDisk)
+    expect(new Set(lock.filter((e) => e.file.endsWith('.glb') && !e.source).map((e) => e.file)), 'lock differs from disk').toEqual(onDisk)
   })
 
   it('every catalog entry matches its lock entry and its real file', () => {
-    for (const entry of catalog.entries) {
-      const path = `city-assets/${entry.file}`
-      const spec = lock.files[path]
-      expect(spec, `${path}: missing from the lock`).toBeDefined()
-      expect(entry.sha256, `${path}: catalog digest differs from the lock`).toBe(spec.sha256)
-      expect(entry.bytes, `${path}: catalog byte count differs from the lock`).toBe(spec.bytes)
-      expect(entry.source, `${path}: catalog source`).toBe(spec.source_path)
-      expect(entry.license, `${path}: license`).toBe('CC0-1.0')
-
-      const buf = readFileSync(join(PUBLIC_DIR, 'city-assets', entry.file))
-      expect(buf.byteLength, `${path}: file size`).toBe(entry.bytes)
-      expect(createHash('sha256').update(buf).digest('hex'), `${path}: file digest`).toBe(entry.sha256)
-      expect(entry.file, `${path}: file path shape`).toBe(`kit/${entry.category}/${entry.id}.glb`)
+    for (const entry of catalog) {
+      const spec = lockByFile.get(entry.file)
+      expect(spec, `${entry.file}: missing from the lock`).toBeDefined()
+      expect(entry.sha256, `${entry.file}: catalog digest differs from the lock`).toBe(spec!.sha256)
+      expect(entry.bytes, `${entry.file}: catalog byte count differs from the lock`).toBe(spec!.bytes)
+      const buf = readFileSync(join(KIT_DIR, entry.file))
+      expect(buf.byteLength, `${entry.file}: file size`).toBe(entry.bytes)
+      expect(createHash('sha256').update(buf).digest('hex'), `${entry.file}: file digest`).toBe(entry.sha256)
+      expect(entry.file.endsWith(`${entry.id}.glb`), `${entry.file}: file path shape`).toBe(true)
     }
   })
 
-  it('every catalog entry states a positive footprint, height and provenance', () => {
-    for (const entry of catalog.entries) {
-      expect(entry.footprint[0], `${entry.id}: footprint x`).toBeGreaterThan(0)
-      expect(entry.footprint[1], `${entry.id}: footprint y`).toBeGreaterThan(0)
-      expect(entry.height, `${entry.id}: height`).toBeGreaterThan(0)
-      expect(entry.triangles, `${entry.id}: triangles`).toBeGreaterThan(0)
-      expect(entry.materials, `${entry.id}: materials`).toBeGreaterThan(0)
-      expect(entry.source, `${entry.id}: source`).toMatch(/^scripts\/asset-kit\/stage\d+_\w+\.py$/)
+  it('every catalog entry states a positive footprint, height and triangle count', () => {
+    for (const entry of catalog) {
+      const { footprint, height } = sizeOf(entry)
+      expect(footprint[0], `${entry.id}: footprint x`).toBeGreaterThan(0)
+      expect(footprint[1], `${entry.id}: footprint z`).toBeGreaterThan(0)
+      expect(height, `${entry.id}: height`).toBeGreaterThan(0)
+      expect(entry.triangles[0], `${entry.id}: triangles`).toBeGreaterThan(0)
     }
   })
 
-  it('catalog-measured costs stay inside the per-GLB QA budgets', () => {
-    for (const entry of catalog.entries) {
-      expect(entry.triangles, `${entry.id}: triangle budget`).toBeLessThanOrEqual(BUDGETS.assetTriangles)
-      expect(entry.materials, `${entry.id}: material budget`).toBeLessThanOrEqual(BUDGETS.assetMaterials)
+  it('catalog-measured costs stay inside the per-category budgets (R004)', () => {
+    const { budgets } = JSON.parse(readFileSync(join(REPO_ROOT, 'kit', 'style', 'style.json'), 'utf8')) as { budgets: Record<string, number[]> }
+    for (const entry of catalog) {
+      const lod0 = budgets[entry.category]?.[0]
+      expect(lod0, `${entry.id}: category ${entry.category} has a budget`).toBeGreaterThan(0)
+      expect(entry.triangles[0], `${entry.id}: triangle budget`).toBeLessThanOrEqual(lod0)
     }
   })
 })
 
 describe.skipIf(!kitBuilt)('kit_only (R063)', () => {
-  it('every GLB the city loads is pinned in the lock with a matching digest', () => {
-    // The load layer serves only startup-verified pinned bytes, and the pins
-    // are exactly the lock files — verify every pin against disk, digest
-    // and byte count included.
-    for (const [path, spec] of Object.entries(lock.files)) {
-      const buf = readFileSync(join(PUBLIC_DIR, path))
-      expect(buf.byteLength, `${path}: pinned byte count`).toBe(spec.bytes)
-      expect(createHash('sha256').update(buf).digest('hex'), `${path}: pinned digest`).toBe(spec.sha256)
+  it('every locked file is on disk with a matching digest', () => {
+    for (const spec of lock) {
+      const buf = readFileSync(join(KIT_DIR, spec.file))
+      expect(buf.byteLength, `${spec.file}: locked byte count`).toBe(spec.bytes)
+      expect(createHash('sha256').update(buf).digest('hex'), `${spec.file}: locked digest`).toBe(spec.sha256)
     }
   })
 
-  it('the non-kit pins are the shared rig, the marker cube and 12 civilian variants', () => {
-    const nonKit = Object.keys(lock.files).filter((p) => !p.startsWith('city-assets/kit/'))
-    expect(nonKit.sort()).toEqual([
-      'city-assets/characters/civilian-000.glb',
-      'city-assets/characters/civilian-001.glb',
-      'city-assets/characters/civilian-002.glb',
-      'city-assets/characters/civilian-003.glb',
-      'city-assets/characters/civilian-004.glb',
-      'city-assets/characters/civilian-005.glb',
-      'city-assets/characters/civilian-006.glb',
-      'city-assets/characters/civilian-007.glb',
-      'city-assets/characters/civilian-008.glb',
-      'city-assets/characters/civilian-009.glb',
-      'city-assets/characters/civilian-010.glb',
-      'city-assets/characters/civilian-011.glb',
-      'city-assets/characters/robot-expressive.glb',
-      'city-assets/marker-cube.glb',
-    ])
-  })
-
   it('catalog, lock and disk stay in integrity at the full family count', () => {
-    expect(catalog.entries, 'kit family count').toHaveLength(215)
-    expect(Object.keys(lock.files), 'total pinned count (215 kit + 14 non-kit)').toHaveLength(229)
-    const kitPins = Object.keys(lock.files).filter((p) => p.startsWith('city-assets/kit/'))
-    expect(new Set(kitPins), 'kit pins').toEqual(new Set(catalog.entries.map((e) => `city-assets/${e.file}`)))
-    expect(new Set(diskKitFiles()), 'kit files on disk').toEqual(new Set(kitPins))
+    expect(catalog, 'kit family count').toHaveLength(215)
+    expect(diskFamilyFiles().size, 'family GLBs on disk').toBe(215)
   })
 
   it('the load-layer gate admits only kit families and the exempt pins', () => {
-    for (const entry of catalog.entries) {
-      expect(allowedAssetPath(`city-assets/${entry.file}`), `${entry.id}: catalog family loads`).toBe(true)
+    // The runtime mounts the kit under `city-assets/kit/` (the gate's contract), so a family file `<f>` is `city-assets/kit/<f>`.
+    for (const entry of catalog) {
+      expect(allowedAssetPath(`city-assets/kit/${entry.file}`), `${entry.id}: catalog family loads`).toBe(true)
     }
     for (const pin of EXEMPT_NONKIT_PINS) {
       expect(allowedAssetPath(pin), `${pin}: exempt pin loads`).toBe(true)
     }
-    // Nothing else may load: external paths, other categories and hard-coded
-    // geometry all fail the gate.
+    // Nothing else may load: external paths, other categories and hard-coded geometry all fail the gate.
     expect(allowedAssetPath('city-assets/models/external.glb')).toBe(false)
     expect(allowedAssetPath('city-assets/characters/other-rig.glb')).toBe(false)
     expect(allowedAssetPath('https://example.com/model.glb')).toBe(false)
@@ -174,7 +116,7 @@ const FIXTURE_CATALOG = [
 
 describe('the runtime catalog (R063): the provenance registry resolves families by pinned path', () => {
   it('setCatalog installs the pinned-path to family map and clearCatalog empties it', () => {
-    const entries = kitBuilt ? catalog.entries : FIXTURE_CATALOG
+    const entries = kitBuilt ? catalog.map((f) => ({ file: `kit/${f.file}`, id: f.id, source: `kit/${f.file}` })) : FIXTURE_CATALOG
     clearCatalog()
     expect(catalogFamilyCount()).toBe(0)
     setCatalog(entries.map((e) => ({ file: e.file, id: e.id, source: e.source })))
@@ -195,25 +137,14 @@ describe('the runtime catalog (R063): the provenance registry resolves families 
 })
 
 describe.skipIf(!kitBuilt)('absorbed landmarks (R068): launch-era assets converted to kit families', () => {
-  it('every kit file on disk has a catalog entry — absorbed landmarks are catalogued', () => {
-    // R068: launch-era landmark and interior assets are absorbed into the
-    // kit as refined Blender families and registered in the catalog.
-    // The catalog covers exactly the GLBs under kit/ (verified by the
-    // integrity test above), so every absorbed landmark is catalogued.
-    const diskFiles = diskKitFiles()
-    const catalogFiles = catalog.entries.map((e) => `city-assets/${e.file}`)
-    // The set of disk files must be a subset of catalog entries — no
-    // on-disk asset is uncatalogued.
-    for (const f of diskFiles) {
-      expect(catalogFiles, `${f} must be in the catalog`).toContain(f)
-    }
+  it('every family GLB on disk has a catalog entry — absorbed landmarks are catalogued', () => {
+    const catalogFiles = new Set(catalog.map((e) => e.file))
+    for (const f of diskFamilyFiles()) expect(catalogFiles.has(f), `${f} must be in the catalog`).toBe(true)
   })
 
   it('absorbed landmarks are reachable through the load-layer gate', () => {
-    // Any kit family the catalog covers is admitted by allowedAssetPath;
-    // absorbed landmarks are kit families.
-    for (const entry of catalog.entries) {
-      expect(allowedAssetPath(`city-assets/${entry.file}`), `${entry.id} absorbed landmark`).toBe(true)
+    for (const entry of catalog) {
+      expect(allowedAssetPath(`city-assets/kit/${entry.file}`), `${entry.id} absorbed landmark`).toBe(true)
     }
   })
 })

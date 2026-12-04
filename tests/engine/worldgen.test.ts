@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import {
   auditManifest,
   clearPropPositions,
@@ -31,7 +29,7 @@ import {
 } from '../../src/engine/core/worldgen'
 import { BUILDING_POS, HOUSES, PLOTS, inWater } from '../../src/engine/core/layout'
 import { graphConnected, sampleRoadCurve } from '../../src/engine/scene3d/roads'
-import { PUBLIC_DIR, kitBuilt } from '../support/kit'
+import { kitBuilt, readKitCatalog, sizeOf } from '../support/kit'
 
 describe('deterministic world generation', () => {
   // spec: CITY-WORLD-R048, CITY-WORLD-R048.5, CITY-WORLD-R059
@@ -83,10 +81,7 @@ describe('deterministic world generation', () => {
     const seed = 11
     const spawns = spawnZoneBuildings(seed)
     // The catalog is the vocabulary: load it from disk for the cross-check.
-    const catalog = JSON.parse(
-      readFileSync(join(PUBLIC_DIR, 'city-assets', 'kit', 'catalog.json'), 'utf8'),
-    ) as { entries: { id: string; footprint: [number, number]; height: number; category: string }[] }
-    const catalogById = new Map(catalog.entries.map((entry) => [entry.id, entry]))
+    const catalogById = new Map(readKitCatalog().map((family) => [family.id, { ...sizeOf(family), category: family.category }]))
     // Every generated map carries at least one zone of each tier.
     for (const tier of ['rural', 'suburban', 'city-center'] as const) {
       expect(
@@ -107,7 +102,7 @@ describe('deterministic world generation', () => {
       ).toBe(true)
       const family = catalogById.get(spawn.familyId)
       expect(family, `catalog family ${spawn.familyId}`).toBeDefined()
-      expect(family!.category).toBe('building')
+      expect(family!.category).toMatch(/^(building|skyscraper)/)
       expect(spawn.w).toBeCloseTo(family!.footprint[0], 3)
       expect(spawn.d).toBeCloseTo(family!.footprint[1], 3)
       expect(spawn.h).toBeCloseTo(family!.height, 3)

@@ -56,6 +56,42 @@ jobs:
             exit 1
           fi
 
+  # Every kit suite runs against a freshly built kit (CITY-KIT-R021). The build fetches the pinned material maps
+  # of kit/material-maps.json and never renders them, so the job needs no GPU.
+  kit-suites:
+    name: kit-suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run kit:build
+      - name: Stage the built kit where the suites read it
+        run: |
+          set -euo pipefail
+          mkdir -p build/kit-public
+          cp -r build/kit build/kit-public/city-assets
+      - name: Run every suite that imports the kit
+        env:
+          CITY_KIT_REQUIRED: '1'
+          CITY_KIT_PUBLIC_DIR: build/kit-public
+        run: |
+          pnpm exec vitest run \
+            tests/engine/assetQa.test.ts \
+            tests/engine/assets.test.ts \
+            tests/engine/audio.test.ts \
+            tests/engine/budgets.test.ts \
+            tests/engine/catalog.test.ts \
+            tests/engine/ecosystem.test.ts \
+            tests/engine/faunaAssets.test.ts \
+            tests/engine/identity.test.ts \
+            tests/engine/perfBudget.test.ts \
+            tests/engine/worldgen.test.ts \
+            tests/kit/kitGate.test.ts
+
   # The cross-engine proofs run in every supported browser (CITY-ARCH-R020.4, CITY-ARCH-R020.8).
   upstream-browsers:
     name: upstream-browsers (${{ matrix.browser }})
@@ -98,7 +134,7 @@ jobs:
   ci-required:
     name: CI required
     if: always()
-    needs: [npm, planet-engine, kit-artifacts-untracked, upstream-browsers, jolt-wasm, perf]
+    needs: [npm, planet-engine, kit-artifacts-untracked, kit-suites, upstream-browsers, jolt-wasm, perf]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

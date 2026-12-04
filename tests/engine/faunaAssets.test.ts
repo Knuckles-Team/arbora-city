@@ -7,27 +7,21 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { PUBLIC_DIR, kitBuilt } from '../support/kit'
+import { KIT_DIR, kitBuilt, readKitLock } from '../support/kit'
 
-const ROOT = join(PUBLIC_DIR)
-const lock = (
-  kitBuilt ? JSON.parse(readFileSync(join(ROOT, 'city-assets', 'assets.lock.json'), 'utf8')) : { license_allowlist: [], files: {} }
-) as {
-  license_allowlist: string[]
-  files: Record<string, { sha256: string; bytes: number; license: string }>
-}
-const FAUNA = ['seagull', 'dog', 'fish'].map((name) => `city-assets/kit/fauna/fauna.${name}.glb`)
+const lock = readKitLock()
+const FAUNA = ['seagull', 'dog', 'fish'].map((name) => `fauna/fauna.${name}.glb`)
 
 describe.skipIf(!kitBuilt)('fauna asset families (R054)', () => {
   // spec: CITY-WORLD-R054
   it('pins the fauna families with licence and sha256 and parses them as GLBs', () => {
     for (const path of FAUNA) {
-      const pin = lock.files[path]
+      const pin = lock.find((e) => e.file === path)
       expect(pin, path).toBeDefined()
-      expect(lock.license_allowlist).toContain(pin.license)
-      const bytes = readFileSync(join(ROOT, path))
-      expect(bytes.length).toBe(pin.bytes)
-      expect(createHash('sha256').update(bytes).digest('hex')).toBe(pin.sha256)
+      expect(pin?.licence, 'a file the build made carries no imported licence').toBeUndefined()
+      const bytes = readFileSync(join(KIT_DIR, path))
+      expect(bytes.length).toBe(pin!.bytes)
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe(pin!.sha256)
       // A binary glTF: magic, version 2, declared length, and a JSON chunk naming a scene.
       expect(bytes.toString('ascii', 0, 4)).toBe('glTF')
       expect(bytes.readUInt32LE(4)).toBe(2)
