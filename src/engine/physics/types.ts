@@ -63,3 +63,106 @@ export interface CollisionWorld {
   /** Register a handler for the contacts delivered after each step. */
   onContact(handler: (event: ContactEvent) => void): void
 }
+
+/** Settings of one physics world (CITY-AVATAR-R009.1). */
+export interface PhysicsSettings {
+  readonly maxBodies: number
+  readonly maxBodyPairs: number
+  readonly maxContactConstraints: number
+}
+
+/** `maxBodies` is 4096 on `phone` and 16384 otherwise. */
+export const PHYSICS_SETTINGS = {
+  phone: { maxBodies: 4096, maxBodyPairs: 16384, maxContactConstraints: 8192 },
+  default: { maxBodies: 16384, maxBodyPairs: 16384, maxContactConstraints: 8192 },
+} as const satisfies Record<string, PhysicsSettings>
+
+/** One axis-aligned-in-yaw box of a building footprint. */
+export interface BoxStatic {
+  readonly id: ShapeId
+  readonly center: Vec3
+  readonly halfExtents: Vec3
+  readonly yaw?: number
+}
+
+/** One road ribbon segment as the points of its convex hull, x y z triples. */
+export interface RoadStatic {
+  readonly id: ShapeId
+  readonly points: Float32Array
+}
+
+/** One prop as a vertical cylinder. */
+export interface PropStatic {
+  readonly id: ShapeId
+  readonly position: Vec3
+  readonly radius: number
+  readonly halfHeight: number
+}
+
+/** The terrain of one chunk: a square grid of heights at 1 m spacing. */
+export interface TerrainStatic {
+  readonly id: ShapeId
+  /** World position of sample (0, 0) in x and z. */
+  readonly originX: number
+  readonly originZ: number
+  /** Samples per side. */
+  readonly samples: number
+  /** Metres between samples; 1 when absent. The adapter resamples to 1 m. */
+  readonly spacing?: number
+  /** `samples * samples` heights, row-major by z then x. */
+  readonly heights: Float32Array
+}
+
+/** The static shapes of one loaded chunk. */
+export interface ChunkStatics {
+  readonly chunkId: number
+  readonly terrain?: TerrainStatic
+  readonly buildings?: readonly BoxStatic[]
+  readonly roads?: readonly RoadStatic[]
+  readonly props?: readonly PropStatic[]
+}
+
+/** A dynamic or kinematic body that game code adds to a world. */
+export interface BodyDesc {
+  readonly id: ShapeId
+  readonly shape: { readonly kind: 'sphere'; readonly radius: number } | { readonly kind: 'box'; readonly halfExtents: Vec3 }
+  readonly pose: Pose
+  readonly motion: 'dynamic' | 'kinematic' | 'static'
+  readonly layer: number
+  /** Layers this body collides with; the layer default when absent. */
+  readonly mask?: number
+  readonly massKg?: number
+  readonly restitution?: number
+  readonly velocity?: Vec3
+}
+
+/** The state of one body after a step, in our terms. */
+export interface BodyState {
+  readonly position: Vec3
+  readonly rotation: Quat
+  readonly velocity: Vec3
+}
+
+/** One physics world: the queries of `CollisionWorld` plus chunk loading and body control. */
+export interface PhysicsWorld extends CollisionWorld {
+  /** Add the static shapes of a chunk in ascending id order. */
+  loadChunk(chunk: ChunkStatics): void
+  /** Remove every shape of a chunk. */
+  unloadChunk(chunkId: number): void
+  addBody(desc: BodyDesc): void
+  removeBody(id: ShapeId): void
+  bodyState(id: ShapeId): BodyState | undefined
+  /** Never collide the two bodies. */
+  ignorePair(a: ShapeId, b: ShapeId): void
+  /** Set the world gravity vector in m/s squared. */
+  setGravity(g: Vec3): void
+  /** Add a force through the centre of mass for the next step; the engine clears it after the step. */
+  applyForce(id: ShapeId, force: Vec3): void
+  /** Add a force at a world point for the next step. */
+  applyForceAt(id: ShapeId, force: Vec3, point: Vec3): void
+  /** Add a torque for the next step. */
+  applyTorque(id: ShapeId, torque: Vec3): void
+  /** Contacts dropped over the per-step cap since creation. */
+  readonly droppedContacts: number
+  dispose(): void
+}
