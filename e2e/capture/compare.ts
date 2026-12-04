@@ -1,4 +1,5 @@
 // spec: CITY-CAPTURE-R003.1
+// spec: CITY-CAPTURE-R003.2
 
 /**
  * Approved goldens: one tracked JSON file holding the 2304-byte luminance grid
@@ -16,6 +17,7 @@
  * the commit that lands it — regenerate before relying on it.
  */
 import { readFileSync } from 'node:fs'
+import { lumaGrid } from '../../src/engine/capture/lumaGrid'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -72,4 +74,103 @@ export function readApproved(path: string = APPROVED_PATH): ApprovedGoldens {
     }
   }
   return raw
+}
+
+// --- CITY-CAPTURE-R003.2: the compare fails on a mean or a single-cell difference ----
+
+/** The mean absolute cell difference threshold: 0.1 of 255. */
+export const MEAN_THRESHOLD = 25.5
+/** The largest single-cell difference threshold. */
+export const MAX_THRESHOLD = 96
+
+/** One capture under comparison: either its raw RGBA pixels, or a precomputed grid. */
+export interface CaptureInput {
+  /** Raw RGBA pixels (4 bytes per pixel, row-major) — the real e2e path. */
+  rgba?: Uint8Array | number[]
+  width?: number
+  height?: number
+  /** A precomputed luminance grid (used by tests; skips the lumaGrid decode). */
+  grid?: Uint8Array | number[]
+}
+
+/** The outcome of comparing one capture against one approved golden. */
+export interface GoldenComparison {
+  key: string
+  passed: boolean
+  /** 'mean' | 'max' | 'missing-capture' | 'missing-approved' | null when it passes */
+  reason: string | null
+  mean: number
+  max: number
+}
+
+/** Resolve the grid for one capture: either the precomputed one or the decoded one. */
+function captureGrid(capture: CaptureInput): Uint8Array {
+  if (capture.grid !== undefined) {
+    const grid = capture.grid instanceof Uint8Array ? capture.grid : new Uint8Array(capture.grid)
+    if (grid.length !== 2304) throw new Error(`grid must be 2304 bytes, got ${grid.length}`)
+    return grid
+  }
+  if (capture.rgba === undefined || !capture.width || !capture.height) {
+    throw new Error('capture needs rgba+width+height or a precomputed grid')
+  }
+  return lumaGrid(capture.rgba, capture.width, capture.height)
+}
+
+/** The approved grid for one key, decoded from the approved file. */
+function approvedGrid(approved: ApprovedGoldens, key: string): Uint8Array {
+  const entry = approved[key]
+  if (!entry) throw new Error(`no approved entry for ${key}`)
+  return new Uint8Array(Buffer.from(entry.grid, 'base64'))
+}
+
+/**
+ * Compare captures against the approved goldens.
+ *
+ * For each capture key, the grid is compared cell-by-cell against the
+ * approved grid: `mean` is the mean absolute cell difference and `max` the
+ * largest single-cell difference. A capture with no approved entry fails.
+ * An approved entry with no capture fails. A pass requires mean <= 25.5
+ * AND max <= 96; exact boundaries pass.
+ *
+ * @param captures - Captures keyed by `<camera>-<time>`.
+ * @param approved - The approved goldens (from `readApproved`).
+ * @returns One comparison per capture key and per uncaptured golden, in sorted order.
+ */
+export function compareGoldens(
+  captures: Record<string, CaptureInput>,
+  approved: ApprovedGoldens,
+): GoldenComparison[] {
+  const results: GoldenComparison[] = []
+
+  for (const key of Object.keys(captures).sort()) {
+    if (!approved[key]) {
+      results.push({ key, passed: false, reason: 'missing-approved', mean: NaN, max: NaN })
+      continue
+    }
+    const grid = captureGrid(captures[key])
+    const ref = approvedGrid(approved, key)
+    let sum = 0
+    let max = 0
+    for (let i = 0; i < grid.length; i++) {
+      const d = Math.abs(grid[i] - ref[i])
+      sum += d
+      if (d > max) max = d
+    }
+    const mean = sum / grid.length
+    if (mean > MEAN_THRESHOLD) {
+      results.push({ key, passed: false, reason: 'mean', mean, max })
+    } else if (max > MAX_THRESHOLD) {
+      results.push({ key, passed: false, reason: 'max', mean, max })
+    } else {
+      results.push({ key, passed: true, reason: null, mean, max })
+    }
+  }
+
+  for (const key of Object.keys(approved).sort()) {
+    if (!captures[key]) {
+      results.push({ key, passed: false, reason: 'missing-capture', mean: NaN, max: NaN })
+    }
+  }
+
+  return results
 }
