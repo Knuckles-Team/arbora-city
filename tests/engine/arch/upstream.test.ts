@@ -70,3 +70,82 @@ describe('the upstream table', () => {
     expect(() => copyUpstream({ outDir: join(fixture, 'o3'), table: oneModule, locate: () => drift })).toThrow(/UPSTREAM_VERSION_DRIFT/)
   }, 60_000) // brotli at the default quality is slow for 2 MB
 })
+
+// --- CITY-ARCH-R020.2 and CITY-ARCH-R020.5: the loader --------------------------------------------------------
+
+import { copyFileSync, cpSync, readdirSync } from 'node:fs'
+import { beforeAll, beforeEach, vi } from 'vitest'
+import { configureWasm, KernelUnavailableError, loadUpstream, resetWasmForTests, upstreamRefusals } from '../../../src/engine/arch/wasm'
+
+const served = join(fixture, 'served')
+const KIT = 'http://kit.test/city-kit'
+let requests: string[] = []
+
+const serve = (root: string): typeof fetch =>
+  (async (input: RequestInfo | URL) => {
+    const url = new URL(String(input))
+    requests.push(url.href)
+    try {
+      return new Response(readFileSync(join(root, url.pathname.replace('/city-kit/', ''))))
+    } catch {
+      return new Response(null, { status: 404 })
+    }
+  }) as typeof fetch
+
+beforeAll(() => {
+  copyUpstream({ outDir: join(served, 'upstream') })
+}, 60_000)
+
+beforeEach(() => {
+  resetWasmForTests()
+  requests = []
+  configureWasm({ kitBaseUrl: KIT, wasmMemoryMiB: 160, fetchImpl: serve(served) })
+})
+
+describe('the upstream loader', () => {
+  // spec: CITY-ARCH-R020.2
+  it('one_checked_instance_per_worker', async () => {
+    const lock = JSON.parse(readFileSync(join(served, 'upstream', 'upstream.lock.json'), 'utf8')) as UpstreamLockEntry[]
+    const instantiate = vi.spyOn(WebAssembly, 'instantiate')
+    for (const id of ['jolt', 'recast'] as const) {
+      const [a, b] = await Promise.all([loadUpstream(id), loadUpstream(id)])
+      expect(a).toBe(b)
+      expect(await loadUpstream(id)).toBe(a)
+      expect(a.memoryBytes).toBeGreaterThan(0)
+      const entry = lock.find((e) => e.id === id)!
+      // The factory started from the checked bytes through the instantiate hook, not by fetching itself.
+      expect(instantiate.mock.calls.some(([bytes]) => (bytes as Uint8Array).byteLength === entry.bytes)).toBe(true)
+      expect(requests.filter((r) => r.endsWith(`/upstream/${id}/${entry.file}`))).toHaveLength(1)
+    }
+    instantiate.mockRestore()
+    expect(requests.every((r) => r.startsWith(`${KIT}/upstream/`))).toBe(true)
+    expect(requests.filter((r) => r.endsWith('upstream.lock.json'))).toHaveLength(1)
+  }, 60_000)
+
+  // spec: CITY-ARCH-R020.5
+  it('bad_digest_refuses_and_modes_stay_refused', async () => {
+    const lock = JSON.parse(readFileSync(join(served, 'upstream', 'upstream.lock.json'), 'utf8')) as UpstreamLockEntry[]
+    const altered = join(fixture, 'altered')
+    cpSync(join(served, 'upstream'), join(altered, 'upstream'), { recursive: true })
+    for (const entry of lock) {
+      const path = join(altered, 'upstream', entry.id, entry.file)
+      const bytes = readFileSync(path)
+      bytes[bytes.length >> 1] ^= 0xff
+      writeFileSync(path, bytes)
+    }
+    configureWasm({ fetchImpl: serve(altered) })
+    for (const id of ['jolt', 'recast'] as const) {
+      await expect(loadUpstream(id)).rejects.toMatchObject({ code: 'KERNEL_UNAVAILABLE', detail: { id, reason: 'digest' } })
+      expect(upstreamRefusals().get(id)).toBeInstanceOf(KernelUnavailableError)
+    }
+    // A missing file refuses with reason fetch, a tight ceiling with reason memory.
+    resetWasmForTests()
+    configureWasm({ kitBaseUrl: KIT, fetchImpl: serve(join(fixture, 'nothing')) })
+    await expect(loadUpstream('jolt')).rejects.toMatchObject({ detail: { id: 'jolt', reason: 'fetch' } })
+    resetWasmForTests()
+    configureWasm({ kitBaseUrl: KIT, wasmMemoryMiB: 1, fetchImpl: serve(served) })
+    await expect(loadUpstream('jolt')).rejects.toMatchObject({ detail: { id: 'jolt', reason: 'memory' } })
+    expect(readdirSync(join(served, 'upstream')).sort()).toEqual(['jolt', 'recast', 'upstream.lock.json'])
+    void copyFileSync
+  }, 120_000)
+})
