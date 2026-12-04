@@ -22,7 +22,7 @@ import type { DistrictArchetype } from '../scene3d/generators'
 import { DISTRICT_DOMAINS, ROAD_W, X_ROADS, Z_ROADS, plotDoor } from './layout'
 import type { world as SimWorld } from './sim'
 import { CITY_WORLD_SEED, generateIslandRoads, isDryFootprint } from './worldgen'
-import { isCitySandbox } from './sandbox'
+import { isCitySandbox, pageSearch } from './sandbox'
 
 /** The quarter-turn rotations the layout edit accepts (R032; mirrors schemas.ts). */
 const QUARTER_TURNS = [0, 90, 180, 270] as const
@@ -422,7 +422,7 @@ export function validateDocument(
 
 /** The road graph the derived layout ships with (the grid the district grew on). */
 export function derivedRoadGraph(): RoadGraph {
-  if (isCitySandbox() && new URLSearchParams(window.location.search).has('seed')) {
+  if (isCitySandbox() && new URLSearchParams(pageSearch()).has('seed')) {
     return generateIslandRoads(CITY_WORLD_SEED, [])
   }
   return deriveRoadGraph(X_ROADS, Z_ROADS, { segmentWidth: ROAD_W })

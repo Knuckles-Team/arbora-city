@@ -59,7 +59,11 @@ describe('mountCity', () => {
     const handle = mountCity(container, { source, kitBaseUrl: '/city-assets-test', seed: 7 })
     await ready(handle)
 
-    expect(handle.getState()).toMatchObject({ source: 'demo', view: '2d', seed: 7, quality: 'auto' })
+    expect(handle.getState()).toMatchObject({ source: 'demo', view: '2d', seed: 7, quality: 'auto', badge: 'DEMO' })
+    // spec: CITY-SOURCE-R006 -- the page labels the demo source.
+    expect(container.querySelector('[data-testid=demo-badge]')?.textContent).toBe('DEMO')
+    expect(container.querySelector('[data-testid=demo-badge]')?.classList.contains('hidden')).toBe(false)
+    expect(container.querySelector('.city-banner')?.textContent).toBe('Demo city: no Arbora connection')
     expect(container.querySelector('.city-scope')?.getAttribute('data-renderer')).toBe('2d')
     expect(container.querySelector('canvas')).not.toBeNull()
     expect(pending.size).toBe(1)

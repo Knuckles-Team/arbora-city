@@ -4,6 +4,7 @@
  * APIs jsdom lacks (matchMedia, ResizeObserver, Worker, WebGL2 and 2D canvas).
  */
 import { vi } from 'vitest'
+import { SimWorkerDouble } from './support/simWorkerDouble'
 
 
 // Mock window.matchMedia
@@ -56,12 +57,14 @@ elementProto.releasePointerCapture ??= vi.fn()
 // layout.worker.ts's own unit tests do by calling `runLayout` directly,
 // in-process, with no `Worker` involved.
 // ---------------------------------------------------------------------------
+// The simulation worker is the exception: `SimWorkerDouble` runs its host in process, in a module graph of its own.
 if (typeof (globalThis as { Worker?: unknown }).Worker === 'undefined') {
   // Same `vi.fn()`-per-instance-member shape as `ResizeObserverMock` above,
   // rather than empty class method bodies — matches this file's own
   // convention and sidesteps `no-empty-function` for methods that are
   // legitimately no-ops (see the file doc above for why).
-  function WorkerMock(this: Record<string, unknown>) {
+  function WorkerMock(this: Record<string, unknown>, url?: unknown, options?: { name?: string }) {
+    if (String(url).includes('sim.worker')) return new SimWorkerDouble(url, options)
     this.onmessage = null
     this.onerror = null
     this.postMessage = vi.fn()

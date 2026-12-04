@@ -7,12 +7,9 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { applyEvent } from '../../src/engine/core/effects'
-import { InputLog } from '../../src/engine/runtime/inputLog'
-import { stateDigest } from '../../src/engine/runtime/digest'
-import { bootWorld, createSimTicker, replay, type DigestRecord } from '../../src/engine/runtime/replay'
+import { replay } from '../../src/engine/runtime/replay'
+import { startHeadlessCity } from '../support/headlessCity'
 import { DEMO_FLEET_CLASSES } from '../../src/source/demo/fleetClasses'
-import { createDemoSource } from '../../src/source/demo/index'
 import {
   createScenarioPlayer,
   IllegalScenarioTransition,
@@ -28,7 +25,7 @@ const outage = parseScenario(JSON.parse(readFileSync(join(__dirname, '..', '..',
 
 describe('the scenario player', () => {
   // spec: CITY-SOURCE-R011.2
-  it('every_edge_fires_steps_by_tick_and_replays_from_the_log', () => {
+  it('every_edge_fires_steps_by_tick_and_replays_from_the_log', async () => {
     // The 6 edges hold ...
     expect(transition('Empty', 'Load')).toBe('Loaded')
     expect(transition('Loaded', 'Start')).toBe('Playing')
@@ -69,25 +66,15 @@ describe('the scenario player', () => {
     expect(player.advance(100)).toEqual([])
     expect(player.state()).toBe('Finished')
 
-    // A live pass of `outage` at speed 1 logs every fired batch; a replay of the log gives the same digests.
-    const source = createDemoSource(42, { scenario: outage })
-    bootWorld(42, null, { timeOfDayS: 22 * 3600 })
-    const log = new InputLog()
-    const live: DigestRecord[] = []
-    const ticker = createSimTicker((tick) => {
-      const events = source.player!.advance(tick)
-      if (events.length > 0) {
-        log.append({ tick, kind: 'events', payload: { substep: ticker.substeps, events } })
-        for (const e of events) applyEvent(e)
-      }
-      if (tick % 100 === 0) live.push({ tick, digest: stateDigest() })
-    })
+    // A live pass of `outage` at speed 4 through the worker's host logs every fired batch; a replay of the log gives the same digests.
+    const city = await startHeadlessCity({ seed: 42, startTimeS: 22 * 3600, speed: 4, scenario: outage, classes: DEMO_FLEET_CLASSES })
     const until = 2400
-    while (ticker.tick < until) ticker.substep(1)
-    expect(source.player!.state()).toBe('Finished')
-    expect(log.entries().flatMap((e) => (e.kind === 'events' ? e.payload.events : []))).toHaveLength(outage.steps.length)
+    await city.runTo(until)
+    expect(city.posted.filter((m) => m.type === 'world').at(-1)).toMatchObject({ scenarioState: 'Finished' })
+    expect(city.host.log.entries().flatMap((e) => (e.kind === 'events' ? e.payload.events : []))).toHaveLength(outage.steps.length)
+    const live = city.digests.filter((d) => d.tick <= until)
     expect(live).toHaveLength(until / 100)
-    expect(replay(42, null, log.entries(), until, { timeOfDayS: 22 * 3600, speed: 1 })).toEqual(live)
+    expect(replay(42, null, city.host.log.entries(), until, { timeOfDayS: 22 * 3600, speed: 4 })).toEqual(live)
 
     // An absent role refuses at Start.
     const absent = createScenarioPlayer(outage, DEMO_FLEET_CLASSES.filter((c) => c.server !== 'nextcloud-mcp' && c.server !== 'paperless-ngx-mcp' && c.server !== 'stirlingpdf-mcp'))

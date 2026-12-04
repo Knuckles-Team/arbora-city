@@ -10,9 +10,10 @@
 // spec: CITY-PERF-R014.3
 import type { CityAction } from '../core/actions'
 import type { SourceEvent } from '../core/effects'
+import type { LayoutOverride } from '../core/layoutEdit'
 
-/** The actions that change the simulation, and so enter the log. */
-export type SimInput = Extract<CityAction, { type: 'dispatch' | 'onboard' | 'setActivity' }>
+/** The actions that change the simulation, and so enter the log; a saved layout document is one of them. */
+export type SimInput = Extract<CityAction, { type: 'dispatch' | 'onboard' | 'setActivity' }> | { type: 'layout'; doc: LayoutOverride }
 
 /** A control input for one simulated actor (CITY-AVATAR-R009.7); it enters the log like any input. */
 export interface ControlInput {

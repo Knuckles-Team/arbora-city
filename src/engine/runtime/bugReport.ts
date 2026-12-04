@@ -9,7 +9,6 @@
 import { z } from 'zod'
 import type { LayoutOverride } from '../core/layoutEdit'
 import type { DigestRecord, ReplayBoot } from './replay'
-import { createReplay } from './replay'
 import type { InputLogEntry } from './inputLog'
 import { PACKAGE_VERSION } from './version'
 
@@ -117,16 +116,4 @@ export const majorOf = (version: string): string => version.split('.')[0]
 /** The boot inputs of a bundle for `replay`. */
 export function bootOf(bundle: BugReport): ReplayBoot {
   return { timeOfDayS: bundle.start.timeOfDayS, speed: bundle.start.speed }
-}
-
-/** Replay a bundle and compare each digest: the first divergent tick, or null when every digest matches. */
-export function replayBundle(bundle: BugReport): { divergedAt: number | null; compared: number } {
-  const run = createReplay(bundle.seed, bundle.start.layout, bundle.inputLog, bootOf(bundle))
-  let compared = 0
-  for (const expected of bundle.digests) {
-    const got = run.advance(expected.tick).find((d) => d.tick === expected.tick)
-    compared++
-    if (!got || got.digest !== expected.digest) return { divergedAt: expected.tick, compared }
-  }
-  return { divergedAt: null, compared }
 }

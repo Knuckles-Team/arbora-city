@@ -11,8 +11,12 @@
  * substitutes for it. Every command it applies is appended to the `InputLog`
  * at the tick it applies, and a digest is posted every 100 ticks.
  */
-import { applyEvent } from '../core/effects'
+import { applyEvent, type SourceEvent } from '../core/effects'
 import { bindCrowd, CROWD_DT } from '../core/crowd'
+import { bus, setTimeSource, type CityEvent } from '../core/events'
+import { replayRun } from '../core/replay'
+import { world } from '../core/sim'
+import { createScenarioPlayer, type ScenarioPlayer } from '../../source/demo/scenarioPlayer'
 import { installTile } from '../core/navmesh'
 import { createPedestrians, sendScheduleEvent, stepPedestrians, type Pedestrians } from '../core/pedestrians'
 import { createNavWorld, type NavWorld } from '../nav/recast/navWorld'
@@ -22,16 +26,19 @@ import { loadedEnginesMemoryMiB, startEngines } from '../arch/engines'
 import { configureWasm } from '../arch/wasm'
 import { createPhysicsWorld } from '../physics/jolt/world'
 import { PHYSICS_SETTINGS, type PhysicsWorld } from '../physics/types'
-import { CityClockMachine } from './clock'
+import { CityClockMachine, DEMO_SPEEDS } from './clock'
+import { applyCityInput, bootCity, createCityRun, DIGEST_EVERY_TICKS, type CityRun } from './cityRun'
 import { MAX_CATCHUP_TICKS, PHYSICS_SUBSTEPS, TICK_MS } from './constants'
-import { simStateDigest } from './digest'
+import { stateDigest } from './digest'
 import { InputLog, INPUT_LOG_RECORD_ENTRIES, type ControlInput, type SimInput } from './inputLog'
 import type { EngineRefusal, SimCommand, SimMessage } from './messages'
+import { createReplay } from './replay'
+import { createWorldSender, type WorldSender } from './worldSync'
 import { createSnapshotBuffer, readSnapshot, writeSnapshot, type SnapshotEntity } from './snapshot'
 import { createSimState, step as realStep, type PhysicsActor, type SimState, type StepHost, type StepInput } from './step'
 
-/** A digest is posted every this many ticks. */
-export const DIGEST_EVERY = 100
+/** A digest is posted every this many city ticks. */
+export const DIGEST_EVERY = DIGEST_EVERY_TICKS
 /** Snapshot buffers in flight between the worker and the renderer. */
 const SNAPSHOT_POOL = 3
 
@@ -58,6 +65,8 @@ export interface SimWorkerHost {
   readonly state: SimState | undefined
   readonly overrunTicks: number
   readonly ticksRun: number
+  /** City ticks completed: 50 ms of simulation time each at speed 1. */
+  readonly cityTick: number
 }
 
 /** Load both engines in parallel and report every refusal (CITY-ARCH-R020.6). */
@@ -78,8 +87,20 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
   let last: number | undefined
   let overrunTicks = 0
   let ticksRun = 0
+  // The city world (CITY-RUNTIME-R001.1): the run over its fixed substeps, the scenario player, the speed.
+  let run: CityRun | undefined
+  let player: ScenarioPlayer | undefined
+  let citySpeed = 1
+  let sender: WorldSender | undefined
+  let unsubscribeBus: (() => void) | undefined
+  let resync = true
+  let busEvents: CityEvent[] = []
+  let appliedEvents: SourceEvent[] = []
+  let fleetOf: Extract<SimCommand, { type: 'init' }>['fleet']
+  let layoutOf: Extract<SimCommand, { type: 'init' }>['layout']
+  // Commands apply in the order they arrived, at the start of the next tick (CITY-RUNTIME-R002.2).
+  const queue: Array<{ kind: 'input'; action: SimInput | ControlInput } | { kind: 'events'; events: SourceEvent[] }> = []
   const pending: StepInput[] = []
-  const pendingEvents: Array<Parameters<typeof applyEvent>[0]> = []
   const free: ArrayBuffer[] = []
   let issued = 0
   let disposed = false
@@ -89,9 +110,56 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
 
   const stamp = (kind: 'input' | 'events' | 'clock', payload: Record<string, unknown>): void => {
     if (!state) return
-    // Applies at the next tick after receipt; the substep is the count of physics substeps before it.
-    const tick = state.tick + 1
-    log.append({ tick, kind, payload: { substep: state.tick * PHYSICS_SUBSTEPS, ...payload } } as never)
+    // Applies at the next city tick after receipt; the substep is the count of city substeps before it.
+    const tick = (run?.tick ?? state.tick) + 1
+    log.append({ tick, kind, payload: { substep: run?.substeps ?? state.tick * PHYSICS_SUBSTEPS, ...payload } } as never)
+  }
+
+  const effectiveSpeed = (): number => (clock.state === 'Paused' ? 0 : citySpeed)
+
+  const postWorld = (): void => {
+    if (!state || !sender) return
+    const full = resync
+    resync = false
+    post(
+      sender.delta({
+        tick: run?.tick ?? 0,
+        wallTick: state.tick,
+        provenance: clock.mode === 'demo' ? 'demo' : 'live',
+        scenarioState: player?.state() ?? null,
+        full,
+        busEvents: busEvents.splice(0),
+        applied: appliedEvents.splice(0),
+      }),
+    )
+  }
+
+  /** Apply the commands that arrived since the last tick, in arrival order; returns how many applied. */
+  const flushQueue = (): number => {
+    let applied = 0
+    for (const item of queue.splice(0)) {
+      if (item.kind === 'input') applyCityInput(item.action)
+      else
+        for (const event of item.events) {
+          applyEvent(event)
+          appliedEvents.push(event)
+        }
+      applied++
+    }
+    return applied
+  }
+
+  const onCityTick = (tick: number): void => {
+    // spec: CITY-SOURCE-R011.2 -- the steps due at this tick enter as one logged batch.
+    const fired = player?.advance(tick) ?? []
+    if (fired.length > 0) {
+      stamp('events', { events: fired })
+      for (const event of fired) {
+        applyEvent(event)
+        appliedEvents.push(event)
+      }
+    }
+    if (state && tick % DIGEST_EVERY === 0) post({ type: 'digest', tick, digest: stateDigest(state) })
   }
 
   const postSnapshot = (next: SimState): void => {
@@ -119,19 +187,21 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
     post({ type: 'snapshot', tick: next.tick, buffer, engine: { ...engine } }, [buffer])
   }
 
-  const runTick = (): void => {
-    if (!state) return
+  const runTick = (speed: number): void => {
+    if (!state || !run) return
+    flushQueue()
     for (const event of clock.drainTick()) {
       stamp('events', { events: [event] })
       applyEvent(event)
+      appliedEvents.push(event)
     }
-    for (const event of pendingEvents.splice(0)) applyEvent(event)
+    run.feed(speed)
     const inputs = pending.splice(0)
     physicsAcc = 0
     state = stepFn(state, inputs, TICK_MS, host)
     engine.physicsTickMs = physicsAcc
     ticksRun++
-    if (state.tick % DIGEST_EVERY === 0) post({ type: 'digest', tick: state.tick, digest: simStateDigest(state) })
+    postWorld()
     postSnapshot(state)
   }
 
@@ -142,7 +212,10 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
         case 'init': {
           state = createSimState(command.seed, command.startTimeS, command.speed)
           clock = new CityClockMachine(command.mode)
-          log = command.record ? new InputLog({ maxEntries: INPUT_LOG_RECORD_ENTRIES, maxTicks: Infinity }) : new InputLog()
+          citySpeed = command.speed > 0 ? command.speed : 1
+          if (command.speed === 0) clock.transition({ type: 'Pause' })
+          const logOptions = command.header ? { header: command.header } : {}
+          log = command.record ? new InputLog({ maxEntries: INPUT_LOG_RECORD_ENTRIES, maxTicks: Infinity, ...logOptions }) : new InputLog(logOptions)
           const physicsSettings = command.phone ? PHYSICS_SETTINGS.phone : PHYSICS_SETTINGS.default
           configureWasm({
             ...(command.kitBaseUrl ? { kitBaseUrl: command.kitBaseUrl } : {}),
@@ -177,12 +250,28 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
             physicsAcc += performance.now() - started
           }
           engine.wasmMemoryMiB = loadedEnginesMemoryMiB()
+          // The city world boots the way a replay boots: seed, fleet, start time, layout (CITY-RUNTIME-R002.2).
+          unsubscribeBus?.()
+          busEvents = []
+          appliedEvents = []
+          unsubscribeBus = bus.subscribe((event) => busEvents.push({ ...event }))
+          setTimeSource(() => world.clock)
+          fleetOf = command.fleet
+          layoutOf = command.layout
+          bootCity(command.seed, command.layout ?? null, { timeOfDayS: command.startTimeS, ...(command.fleet ? { fleet: command.fleet } : {}) })
+          run = createCityRun(onCityTick)
+          player = command.scenario ? createScenarioPlayer(command.scenario, command.classes ?? []) : undefined
+          player?.start()
+          sender = createWorldSender()
+          resync = true
           post({ type: 'ready', refusals })
+          postWorld()
           return
         }
         case 'input': {
           stamp('input', { action: command.input })
-          pending.push(command.input as SimInput | ControlInput)
+          queue.push({ kind: 'input', action: command.input as SimInput | ControlInput })
+          if (command.input.type === 'control') pending.push(command.input)
           return
         }
         case 'events': {
@@ -190,15 +279,57 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
           const applied = clock.offer(command.events, now)
           if (applied.length > 0) {
             stamp('events', { events: applied })
-            pendingEvents.push(...applied)
+            queue.push({ kind: 'events', events: applied })
           }
           return
         }
         case 'clock': {
           // The `clock` command reaches the machine inside the worker only.
           clock.transition(command.event)
-          stamp('clock', { speed: clock.speed })
+          if (command.event.type === 'SetSpeed') citySpeed = clock.speed
+          stamp('clock', { speed: effectiveSpeed() })
           if (command.event.type === 'SetSpeed') pending.push({ type: 'speed', value: clock.speed })
+          return
+        }
+        case 'speed': {
+          // The speed buttons: 0 pauses, any other value runs the city at that speed (CITY-RUNTIME-R002.3).
+          const value = command.value
+          if (value <= 0) {
+            if (clock.state === 'Running') clock.transition({ type: 'Pause' })
+            if (player?.state() === 'Playing') player.pause()
+          } else {
+            if (clock.state === 'Paused') clock.transition({ type: 'Resume' })
+            if (clock.mode === 'demo' && (DEMO_SPEEDS as readonly number[]).includes(value)) clock.transition({ type: 'SetSpeed', speed: value })
+            citySpeed = value
+            pending.push({ type: 'speed', value })
+            if (player?.state() === 'Paused') player.resume()
+          }
+          stamp('clock', { speed: value > 0 ? value : 0 })
+          return
+        }
+        case 'step': {
+          runTick(Math.max(citySpeed, 1))
+          return
+        }
+        case 'scrub': {
+          // The replayed window replaces the world; the run restarts over it and the mirror resyncs (R029).
+          replayRun(command.actions, { durationGameS: command.durationGameS, dtGame: 5, ...(fleetOf ? { fleet: fleetOf } : {}), ...(world.layoutDoc ?? layoutOf ? { layout: (world.layoutDoc ?? layoutOf) as NonNullable<typeof layoutOf> } : {}) })
+          run = createCityRun(onCityTick)
+          resync = true
+          postWorld()
+          return
+        }
+        case 'exportLog': {
+          post({ type: 'log', entries: log.entries(), header: log.header, dropped: log.droppedCount() })
+          return
+        }
+        case 'replay': {
+          const replayed = createReplay(command.seed, command.layout, command.log, command.boot)
+          for (const tick of command.ticks) {
+            const got = replayed.advance(tick).find((d) => d.tick === tick)
+            post({ type: 'replayDigest', tick, digest: got?.digest ?? null })
+          }
+          post({ type: 'replayDone' })
           return
         }
         case 'tile': {
@@ -216,6 +347,10 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
         }
         case 'dispose': {
           disposed = true
+          unsubscribeBus?.()
+          unsubscribeBus = undefined
+          run = undefined
+          player = undefined
           state = undefined
           physicsWorld?.dispose()
           physicsWorld = undefined
@@ -234,12 +369,14 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
       last = nowMs
       if (clock.state === 'Paused') {
         accumulator = 0
+        // A command sent while paused still applies and shows (CITY-RUNTIME-R002.2).
+        if (queue.length > 0 && flushQueue() > 0) postWorld()
         return 0
       }
       let ran = 0
       while (accumulator >= TICK_MS && ran < MAX_CATCHUP_TICKS) {
         accumulator -= TICK_MS
-        runTick()
+        runTick(effectiveSpeed())
         ran++
       }
       if (accumulator >= TICK_MS) {
@@ -260,6 +397,9 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
     },
     get ticksRun() {
       return ticksRun
+    },
+    get cityTick() {
+      return run?.tick ?? 0
     },
   }
 }

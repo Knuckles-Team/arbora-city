@@ -2564,6 +2564,24 @@ export function projectTreasury(n: number): number[] {
   return projection
 }
 
+/** What the interface layer reads of the economy: the service networks and the demand markers (CITY-RUNTIME-R001.1). */
+export interface EconomyMirror {
+  serviceNetworks: ServiceNetwork[]
+  demandMarkers: DemandMarker[]
+}
+
+/** The part of the economy the main thread mirrors; the worker posts it whenever it changes. */
+export function economyMirror(): EconomyMirror {
+  return { serviceNetworks, demandMarkers }
+}
+
+/** Replace the mirrored part of the economy on the main thread with what the worker posted. */
+export function applyEconomyMirror(mirror: EconomyMirror): void {
+  serviceNetworks = mirror.serviceNetworks
+  demandMarkers.length = 0
+  demandMarkers.push(...mirror.demandMarkers)
+}
+
 /** Test seam: reset all state. */
 export function clearEconomy(): void {
   districts.clear()

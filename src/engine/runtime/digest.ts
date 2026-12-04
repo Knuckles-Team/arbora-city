@@ -35,12 +35,16 @@ export function canonicalState(state: { world: typeof world; effects: typeof sce
   for (const b of Object.values(w.buildings).sort(byId)) parts.push(`B${b.id}|${b.online ? 1 : 0}|${b.visits}`)
   for (const t of w.tasks) parts.push(`T${t.id}|${t.state}`)
   for (const [id, size] of [...state.effects.fires].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))) parts.push(`F${id}|${size}`)
+  parts.push(`E${JSON.stringify(state.effects.forms)}`)
   return parts.join(';')
 }
 
-/** The state digest of the running simulation. */
-export function stateDigest(state?: { world: typeof world; effects: typeof sceneEffects }): string {
-  return fnv1a64(canonicalState(state))
+/**
+ * The state digest of the running simulation: the city world and the scene effects, and, when the worker has
+ * physics actors, their state (CITY-RUNTIME-R002.2). The worker and `replay` both call it, never the main thread.
+ */
+export function stateDigest(physics?: SimState, state?: { world: typeof world; effects: typeof sceneEffects }): string {
+  return fnv1a64(physics ? `${canonicalState(state)}|${simCanonical(physics)}` : canonicalState(state))
 }
 
 const micro = (v: number): number => Math.round(v * 1e6)
@@ -50,6 +54,11 @@ const micro = (v: number): number => Math.round(v * 1e6)
  * quaternions to 1e-6, velocities to 1 mm/s, then the held controls, the clock and the generator state.
  */
 export function simStateDigest(state: SimState): string {
+  return fnv1a64(simCanonical(state))
+}
+
+/** The canonical encoding of a `SimState`. */
+function simCanonical(state: SimState): string {
   const parts: string[] = [`t${state.tick}`, `r${state.rng >>> 0}`, `c${mm(state.clockS)}`, `v${state.speed}`]
   for (const a of [...state.actors].sort((x, y) => x.id - y.id)) {
     parts.push(
@@ -57,5 +66,5 @@ export function simStateDigest(state: SimState): string {
     )
   }
   for (const c of [...state.controls].sort((x, y) => x.id - y.id)) parts.push(`K${c.id}|${JSON.stringify(c.control)}`)
-  return fnv1a64(parts.join(';'))
+  return parts.join(';')
 }

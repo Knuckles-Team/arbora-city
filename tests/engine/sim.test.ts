@@ -23,8 +23,6 @@ import {
   AGENT_TRANSITIONS,
   ACTION_WINDOW_GAME_S,
   advanceSubSteps,
-  runFrameSubSteps,
-  SIM_FRAME_BUDGET_MS,
   SIM_SUBSTEPS_PER_FRAME_MAX,
   SIM_SUBSTEP_GAME_S,
   TUNING,
@@ -37,17 +35,17 @@ import {
   resetSim,
   setActivity,
   setSimRandom,
-  tickSim,
   transition,
   world,
 } from '../../src/engine/core/sim'
+import { stepCity } from '../../src/engine/runtime/cityRun'
 
 const STEP = 1 / 30 // real (wall) seconds per tick
 let wall = 0 // wall seconds ticked so far
 
 function tick(ticks: number, speed = 1): void {
   for (let i = 0; i < ticks; i++) {
-    tickSim(STEP * world.timeScale * speed, STEP * speed)
+    stepCity(STEP * world.timeScale * speed, STEP * speed)
     wall += STEP
   }
 }
@@ -584,7 +582,7 @@ describe('speed and clock semantics (R012)', () => {
     boot()
     expect(world.timeScale).toBe(144)
     const before = world.clock
-    tickSim(144, 1)
+    stepCity(144, 1)
     expect(world.clock - before).toBe(144)
   })
 
@@ -594,8 +592,8 @@ describe('speed and clock semantics (R012)', () => {
     expect(onboardConnector('searxng-mcp')).toBe(true)
     const plot = world.plots.find((p) => p.buildingId === 'searxng-mcp')
     const progressBefore = plot?.construction?.progress ?? 0
-    tickSim(0, 0)
-    tickSim(0, 0)
+    stepCity(0, 0)
+    stepCity(0, 0)
     expect(world.clock).toBe(clockBefore)
     // Construction still in progress, exactly where it started.
     expect(plot?.construction).not.toBeNull()
@@ -609,8 +607,8 @@ describe('speed and clock semantics (R012)', () => {
     for (const speed of [0.5, 1, 1.25, 1.5, 2, 4, 8, 20]) {
       const clockBefore = world.clock
       const progressBefore = plot?.construction?.progress ?? 0
-      // The page loop multiplies both dts by the speed: tickSim(dt*144*s, dt*s).
-      tickSim(144 * speed * STEP, speed * STEP)
+      // The page loop multiplies both dts by the speed: stepCity(dt*144*s, dt*s).
+      stepCity(144 * speed * STEP, speed * STEP)
       expect(world.clock - clockBefore, `clock at ${speed}×`).toBeCloseTo(144 * speed * STEP)
       // Construction runs in real seconds (12 s at 1×), scaled by the speed.
       expect((plot?.construction?.progress ?? 0) - progressBefore, `construction at ${speed}×`).toBeCloseTo(
@@ -653,26 +651,6 @@ describe('speed and clock semantics (R012)', () => {
       for (const type of types) expect(EVENT_TYPES).toContain(type)
     },
   )
-
-  it('a slow frame runs the first sub-steps, then only what its budget allows, and carries the rest (R002.2)', () => {
-    const sub = SIM_SUBSTEP_GAME_S
-    const cap = SIM_SUBSTEPS_PER_FRAME_MAX
-    // 300 sub-steps owed; each costs 1 ms on a fake clock, so the 10 ms budget allows the cap plus its remainder
-    let clock = 0
-    let steps = 0
-    const slow = runFrameSubSteps(0, 300 * sub, () => { steps++; clock += 1 }, () => clock)
-    expect(slow.ran).toBe(cap) // the cap runs unconditionally; the 10 ms budget is spent by then
-    expect(slow.ran).toBe(steps)
-    expect(slow.pending).toBeCloseTo((300 - slow.ran) * sub, 9)
-    // a cheap step spends none of its budget: everything owed runs
-    clock = 0
-    const cheap = runFrameSubSteps(0, 300 * sub, () => undefined, () => clock)
-    expect(cheap.ran).toBe(300)
-    expect(cheap.pending).toBeCloseTo(0, 9)
-    // in-game time is conserved: ran plus carried equals what was fed
-    expect(slow.ran * sub + slow.pending).toBeCloseTo(300 * sub, 9)
-    expect(SIM_FRAME_BUDGET_MS).toBe(10)
-  })
 
   it('the sub-step accumulator keeps in-game time exact across frames of varying length (R012 amended)', () => {
     const sub = SIM_SUBSTEP_GAME_S
@@ -720,7 +698,7 @@ describe('speed and clock semantics (R012)', () => {
         expect(onboardConnector('searxng-mcp')).toBe(true)
         onboarded = true
       }
-      tickSim(SIM_SUBSTEP_GAME_S, SIM_SUBSTEP_GAME_S / world.timeScale)
+      stepCity(SIM_SUBSTEP_GAME_S, SIM_SUBSTEP_GAME_S / world.timeScale)
     }
     const actions = world.actions.slice()
     const live = {

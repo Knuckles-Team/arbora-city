@@ -4,8 +4,8 @@
  * engine or noise texture is required to decide whether a road, tree or
  * building may occupy a place.
  */
-import { mulberry32 } from '../scene3d/generators'
-import { isCitySandbox } from './sandbox'
+import { mulberry32 } from '../scene3d/generators/rng'
+import { isCitySandbox, pageSearch } from './sandbox'
 import { sampleRoadCurve, type RoadGraph } from '../scene3d/roads'
 
 export interface WorldRect {
@@ -90,10 +90,7 @@ export function cityWorldSeed(search: string, sandbox: boolean): number {
   return seed <= 0xffffffff ? seed : 20261120
 }
 
-export const CITY_WORLD_SEED = cityWorldSeed(
-  typeof window === 'undefined' ? '' : window.location.search,
-  isCitySandbox(),
-)
+export const CITY_WORLD_SEED = cityWorldSeed(pageSearch(), isCitySandbox())
 export const SEA_LEVEL_M = -0.18
 const FOUNDATION_FREEBOARD_M = 0.12
 

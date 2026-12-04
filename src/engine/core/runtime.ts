@@ -12,28 +12,17 @@ import { pinsInFlight, readAssetJson, registerLazyPin, setAssetsBase, verifyPin 
 import { AUDIO_OVERVIEW_HEIGHT, createAudioEngine } from './audio'
 import { setCatalog } from './catalog'
 import { FLEET_SNAPSHOT } from './ecosystem'
-import { applyEvent, burningBuildingIds, type SourceEvent } from './effects'
+import { burningBuildingIds, sceneEffects, type SourceEvent } from './effects'
+import type { SceneForms } from '../forms/sceneForms'
 import { bus, makeEvent, setMode, setTimeSource } from './events'
 import { installCityFidelity, type CityFidelityHandle } from './fidelity'
 import { derivedRoadGraph, nextDocument, validateEdit, type LayoutOverride } from './layoutEdit'
 import { EXEMPT_NONKIT_PINS } from './provenance'
 import { init2D, supportsWebGL } from './render2d'
 import { init3D } from './render3d'
-import { replayRun } from './replay'
-import { createShell, type CityShell } from './shell'
+import { createShell, labelSource, type CityShell } from './shell'
 import { eventTail, LAG_FRAMES, NumberRing, percentile, samplePerf, tickRate } from './perf'
-import {
-  AGENT_STATES,
-  runFrameSubSteps,
-  applyLayoutEdit,
-  dispatchTask,
-  onboardConnector,
-  resetSim,
-  setActivity as setSimActivity,
-  SIM_FEED_MAX_S,
-  world,
-  type RecordedAction,
-} from './sim'
+import { AGENT_STATES, resetSim, world, type RecordedAction } from './sim'
 import type { CityActions, CityRenderDiagnostics, CityRenderer, DebugSample, DebugSelection, EngineNumbers, PerfSample, SelectionHit } from './types'
 import { initUI, type CityUi } from './ui'
 import { createNpcDialogueManager } from './npcDialogue'
@@ -41,16 +30,14 @@ import { answerQuery, type CityQuery, type QueryManager } from './queries'
 import { readContext, type ContextBuilding, type ContextCharacter, type ContextEvent } from './readContext'
 import { modeRefusal } from '../arch/wasm'
 import { loadCatalog } from '../mapping/catalog'
-import { roleFor, type RoleResult } from '../mapping/roles'
+import { roleFor, type ConnectorClassEntry, type RoleResult } from '../mapping/roles'
 import { exportBugReport } from '../runtime/bugReport'
-import { InputLog, INPUT_LOG_RECORD_ENTRIES, type SimInput } from '../runtime/inputLog'
+import type { InputLogEntry, InputLogHeader } from '../runtime/inputLog'
 import { selectProfile, type ProfileName } from '../arch/profiles'
-import { bootWorld, createSimTicker, DIGEST_EVERY_TICKS, type DigestRecord, type SimTicker } from '../runtime/replay'
-import { stateDigest } from '../runtime/digest'
-import type { ClockEvent } from '../runtime/clock'
+import type { DigestRecord } from '../runtime/replay'
 import type { EngineRefusal, SimMessage } from '../runtime/messages'
 import { startSim, type SimClient } from '../runtime/simClient'
-import type { ControlInput } from '../runtime/inputLog'
+import { createWorldMirror, type WorldApplied } from '../runtime/worldSync'
 import { assetsLockSchema, catalogSchema, KIT_LICENCE_ALLOWLIST, kitLockSchema } from '../../source/schemas'
 import type { DebugResult } from '../control/debugCommands'
 import type { ActionDescriptor } from '../control/descriptors'
@@ -117,6 +104,10 @@ export interface CitySnapshot {
   tick: number
   /** The buildings an alert has set on fire, sorted (CITY-MAPPING-R002.10). */
   burningBuildingIds: string[]
+  /** The city form of every capability, as the simulation worker holds it (CITY-MAPPING-R002.2 to R002.31). */
+  forms: SceneForms
+  /** The `DEMO` badge reads this while the source is the demo source (CITY-SOURCE-R006). */
+  badge: 'DEMO' | null
 }
 
 export type { PerfSample }
@@ -301,16 +292,14 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   let controlAccum = 0
   let lastFrameMs = 0
   let eventCursor = 0
-  let simAccum = 0
   let selection: SelectionHit | null = null
-  let bootFleet = FLEET_SNAPSHOT
   let historyActions: RecordedAction[] = []
   let scrubTimer: ReturnType<typeof setTimeout> | null = null
   let lastEnterKey = 0
   let lastStateEmit = 0
   const actionKey = (a: RecordedAction): string => `${a.kind}:${a.ts}:${a.target ?? ''}`
 
-  // spec: CITY-RUNTIME-R002.2, CITY-RUNTIME-R002.5 -- the tick, the input log and the digests of this run.
+  // spec: CITY-RUNTIME-R002.2, CITY-RUNTIME-R002.5 -- the session's fixed numbers and the digests of this run.
   const record = options.record ?? false
   // spec: CITY-PERF-R014.3 -- the crowd cap is read from the profile once, here, and fixed for the session: it goes
   // into the input log header and the worker's init. The tier controller changes render work only and never this.
@@ -321,72 +310,59 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     option: options.profile,
     search: typeof location === 'undefined' ? '' : location.search,
   })
-  const header = { profile: profile.name, crowdAgents: profile.upstream.crowdAgents } as const
-  const inputLog = record ? new InputLog({ maxEntries: INPUT_LOG_RECORD_ENTRIES, maxTicks: Infinity, header }) : new InputLog({ header })
-  const digests: DigestRecord[] = []
-  let ticker: SimTicker | null = null
+  const header: InputLogHeader = { profile: profile.name, crowdAgents: profile.upstream.crowdAgents }
   let bootStart: { timeOfDayS: number; speed: number; layout: LayoutOverride | null } = { timeOfDayS: 0, speed, layout: null }
-  // spec: CITY-RUNTIME-R001.1, CITY-RUNTIME-R002.5, CITY-ARCH-R020.6 -- the simulation worker. Every command the
-  // runtime applies is forwarded once; the worker logs it at its own tick and posts a digest every 100 ticks.
+  // spec: CITY-RUNTIME-R001.1, CITY-RUNTIME-R002.5, CITY-ARCH-R020.6 -- the simulation worker owns the city world.
+  // Every state-changing call below is one command to it; the worker logs it at its own tick, posts a digest every
+  // 100 ticks and posts the world after every tick, which the mirror patches into `world` in place.
   let sim: SimClient | null = null
-  let simPaused = false
   const simDigests: DigestRecord[] = []
   let engineRefusals: EngineRefusal[] = []
   // spec: CITY-PERF-R014.4 -- the engine numbers of the last snapshot the worker posted
   let engineNumbers: EngineNumbers = { physicsTickMs: 0, crowdTickMs: 0, crowdAgents: 0, wasmMemoryMiB: 0 }
+  const mirror = createWorldMirror()
+  let lastWorldMs = 0
+  let firstWorld: (() => void) | null = null
+  const worldWaiters: Array<(applied: WorldApplied) => void> = []
+  let logWaiter: ((message: Extract<SimMessage, { type: 'log' }>) => void) | null = null
+  const tickRing = new NumberRing(512)
+  const applied: SourceEvent[] = []
+  let roles = new Map<string, { result: RoleResult; classIri: string | null }>()
+  let lastTick = 0
+  const onWorld = (message: Extract<SimMessage, { type: 'world' }>): void => {
+    lastWorldMs = performance.now()
+    const result = mirror.apply(message, lastWorldMs)
+    for (let t = lastTick; t < Math.min(result.tick, lastTick + 8); t++) tickRing.push(lastWorldMs)
+    lastTick = result.tick
+    if (message.applied.length > 0) {
+      applied.push(...message.applied)
+      if (applied.length > 64) applied.splice(0, applied.length - 64)
+    }
+    if (result.roadGraph && !result.full && renderer?.setRoads && world.roadGraph) renderer.setRoads(world.roadGraph)
+    if (result.roadGraph && !result.full) ui?.refresh()
+    firstWorld?.()
+    firstWorld = null
+    for (const waiter of worldWaiters.splice(0)) waiter(result)
+  }
   const onSimMessage = (message: SimMessage): void => {
-    if (message.type === 'digest') {
+    if (message.type === 'world') onWorld(message)
+    else if (message.type === 'digest') {
       simDigests.push({ tick: message.tick, digest: message.digest })
       if (!record && simDigests.length > 60) simDigests.shift()
     } else if (message.type === 'snapshot') {
       engineNumbers = message.engine
       sim?.returnBuffer(message.buffer)
-    }
-    else if (message.type === 'ready') engineRefusals = message.refusals
-  }
-  const simSend = (event: ClockEvent): void => sim?.send({ type: 'clock', event })
-  const logInput = (action: SimInput | ControlInput): void => {
-    sim?.send({ type: 'input', input: action })
-    if (ticker && action.type !== 'control') inputLog.append({ tick: ticker.tick + 1, kind: 'input', payload: { substep: ticker.substeps, action } })
-  }
-  const logSpeed = (value: number): void => {
-    if (ticker) inputLog.append({ tick: ticker.tick + 1, kind: 'clock', payload: { substep: ticker.substeps, speed: value } })
-    // The clock machine lives in the worker only; it knows 1, 2 and 4 and pause.
-    if (value === 0 && !simPaused) {
-      simPaused = true
-      simSend({ type: 'Pause' })
-    } else if (value > 0) {
-      if (simPaused) {
-        simPaused = false
-        simSend({ type: 'Resume' })
-      }
-      if (value === 1 || value === 2 || value === 4) simSend({ type: 'SetSpeed', speed: value })
+    } else if (message.type === 'ready') engineRefusals = message.refusals
+    else if (message.type === 'log') {
+      logWaiter?.(message)
+      logWaiter = null
     }
   }
+  /** The next `world` message the worker posts. */
+  const nextWorld = (): Promise<WorldApplied> => new Promise((resolve) => worldWaiters.push(resolve))
   // spec: CITY-PERF-R011.6 -- the rings the Debug section reads.
   const frameRing = new NumberRing(LAG_FRAMES)
   const lagRing = new NumberRing(LAG_FRAMES)
-  const tickRing = new NumberRing(512)
-  const applied: SourceEvent[] = []
-  let roles = new Map<string, { result: RoleResult; classIri: string | null }>()
-  const onTick = (tick: number): void => {
-    tickRing.push(performance.now())
-    // spec: CITY-SOURCE-R011.2 -- the steps due at this tick enter as one logged batch.
-    const fired = source.player?.advance(tick) ?? []
-    if (fired.length > 0 && ticker) {
-      inputLog.append({ tick, kind: 'events', payload: { substep: ticker.substeps, events: fired } })
-      sim?.send({ type: 'events', events: fired })
-      for (const event of fired) {
-        applyEvent(event)
-        applied.push(event)
-      }
-      if (applied.length > 64) applied.splice(0, applied.length - 64)
-    }
-    if (tick % DIGEST_EVERY_TICKS === 0) {
-      digests.push({ tick, digest: stateDigest() })
-      if (!record && digests.length > 60) digests.shift()
-    }
-  }
 
   const audio = createAudioEngine(() => (typeof AudioContext === 'undefined' ? null : new AudioContext()))
   const unsubscribeCues = bus.subscribe((e) => {
@@ -411,9 +387,11 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     scenario: source.scenario ? { id: source.scenario.id, title: source.scenario.title } : null,
     // spec: CITY-PACKAGE-R011
     ...readContext(world.characters, world.buildings, bus.recent()),
-    scenarioState: source.player?.state() ?? null,
-    tick: ticker?.tick ?? 0,
+    scenarioState: mirror.scenarioState,
+    tick: mirror.tick,
     burningBuildingIds: burningBuildingIds((id) => Object.hasOwn(world.buildings, id)),
+    forms: sceneEffects.forms,
+    badge: source.kind === 'demo' ? 'DEMO' : null,
   })
   const emitState = (): void => {
     emit('state', snapshot())
@@ -525,12 +503,13 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       return { ok: true as const }
     }
     const stored = (outcome.value as LayoutOverride | null) ?? fallback
-    applyLayoutEdit(stored)
-    world.layoutDoc = stored
-    if (renderer?.setRoads && world.roadGraph) renderer.setRoads(world.roadGraph)
-    bus.emit(makeEvent('layout.edited', edit.buildingId ? { building: edit.buildingId } : {}, `Layout edit saved: ${edit.kind}`))
-    ui?.refresh()
-    return { ok: true as const }
+    // The worker applies the saved document; the mirror and the roads follow in the world message that carries it.
+    const applied = nextWorld()
+    sim?.send({ type: 'input', input: { type: 'layout', doc: stored } })
+    return applied.then(() => {
+      bus.emit(makeEvent('layout.edited', edit.buildingId ? { building: edit.buildingId } : {}, `Layout edit saved: ${edit.kind}`))
+      return { ok: true as const }
+    })
   }
 
   // spec: CITY-PACKAGE-R012
@@ -548,12 +527,10 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
 
   const actions: CityActions = {
     dispatch: () => {
-      logInput({ type: 'dispatch' })
-      dispatchTask()
+      sim?.send({ type: 'input', input: { type: 'dispatch' } })
     },
     onboard: (id) => {
-      logInput({ type: 'onboard', connectorId: id })
-      onboardConnector(id)
+      sim?.send({ type: 'input', input: { type: 'onboard', connectorId: id } })
     },
     focus: (x, z) => renderer?.focus(x, z),
     overview: () => renderer?.overview(),
@@ -563,17 +540,13 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     },
     speed: (v) => {
       if (!SPEEDS.includes(v as (typeof SPEEDS)[number])) return
-      if (v !== speed) logSpeed(v)
+      // The worker owns the clock; the scenario player pauses and resumes with it (CITY-SOURCE-R011.2).
+      if (v !== speed) sim?.send({ type: 'speed', value: v })
       speed = v
-      // The scenario player pauses and resumes with the clock (CITY-SOURCE-R011.2).
-      const player = source.player
-      if (player && v === 0 && player.state() === 'Playing') player.pause()
-      else if (player && v > 0 && player.state() === 'Paused') player.resume()
       syncSpeedButtons()
     },
     setActivity: (mode) => {
-      logInput({ type: 'setActivity', mode })
-      setSimActivity(mode)
+      sim?.send({ type: 'input', input: { type: 'setActivity', mode } })
       ui?.refresh()
     },
     setView: (v) => {
@@ -590,15 +563,15 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         for (const a of historyActions) merged.set(actionKey(a), a)
         for (const a of world.actions) merged.set(actionKey(a), a)
         historyActions = [...merged.values()].sort((a, b) => a.ts - b.ts)
-        replayRun(historyActions, {
-          durationGameS: Math.max(0, Math.round(offsetS)),
-          dtGame: 5,
-          fleet: bootFleet,
-          layout: world.layoutDoc ?? undefined,
+        // The worker replays the window over its own world and posts the whole of it back.
+        const replaced = nextWorld()
+        sim?.send({ type: 'scrub', actions: historyActions, durationGameS: Math.max(0, Math.round(offsetS)) })
+        void replaced.then(() => {
+          if (disposed) return
+          renderer?.resync?.()
+          if (renderer?.setRoads && world.roadGraph) renderer.setRoads(world.roadGraph)
+          ui?.refresh()
         })
-        renderer?.resync?.()
-        if (renderer?.setRoads && world.roadGraph) renderer.setRoads(world.roadGraph)
-        ui?.refresh()
       }, 250)
     },
     setAudio: (on) => {
@@ -660,7 +633,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     },
     paused: () => speed === 0,
     stepSim: () => {
-      if (world.initialized) ticker?.substep(1)
+      sim?.send({ type: 'step' })
     },
     diagnostics: () => {
       const avgFps = renderer?.diagnostics?.().avgFps ?? 0
@@ -739,9 +712,17 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   }
 
   // spec: CITY-RUNTIME-R002.4 -- `Export report` downloads the bundle of this run.
-  function downloadReport(): void {
+  async function downloadReport(): Promise<void> {
+    if (!sim) return
     const diag = renderer?.diagnostics?.() ?? EMPTY_PERF
-    const tick = ticker?.tick ?? 0
+    // The input log lives in the worker, which stamped every command at its own tick.
+    const logged = new Promise<Extract<SimMessage, { type: 'log' }>>((resolve) => {
+      logWaiter = resolve
+    })
+    sim.send({ type: 'exportLog' })
+    const log = await logged
+    if (disposed) return
+    const tick = mirror.tick
     const { filename, bundle } = exportBugReport(
       {
         seed,
@@ -749,9 +730,9 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         backend: view === '3d' ? 'webgl' : '2d',
         tier: diag.tier,
         start: bootStart,
-        inputLog: inputLog.entries(),
-        header,
-        digests,
+        inputLog: log.entries as InputLogEntry[],
+        header: log.header ?? header,
+        digests: simDigests,
         perf: { ...diag, view },
       },
       tick,
@@ -770,7 +751,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   exportButton.type = 'button'
   exportButton.className = 'btn ghost city-export-report'
   exportButton.textContent = 'Export report'
-  exportButton.addEventListener('click', downloadReport)
+  exportButton.addEventListener('click', () => void downloadReport())
   controlBar.append(exportButton)
   const isTyping = (e: KeyboardEvent): boolean => {
     const target = e.target as HTMLElement | null
@@ -804,38 +785,53 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       return
     }
     if (disposed) return
-    bootFleet = fleet
     setTimeSource(() => world.clock)
     setMode(source.kind === 'arbora' ? 'live' : 'simulated')
+    labelSource(shell, source.kind)
     await verifyAssets()
     if (disposed) return
-    // spec: CITY-RUNTIME-R002.2 -- the run boots from the seed, the fleet, the start time and the layout,
-    // the same way `replay` boots; the start time of day is set before the first tick (CITY-PACKAGE-R004.3).
+    // spec: CITY-RUNTIME-R002.2 -- the worker boots the run from the seed, the fleet, the start time and the
+    // layout, the same way `replay` boots; the start time of day is set before the first tick (CITY-PACKAGE-R004.3).
     const timeOfDayS = options.startTime ?? 9 * 3600
-    bootWorld(seed, layoutDoc, { timeOfDayS, fleet })
     bootStart = { timeOfDayS, speed, layout: layoutDoc }
-    ticker = createSimTicker(onTick)
-    if (typeof Worker !== 'undefined') {
-      sim = startSim({
-        seed,
-        mode: source.kind === 'arbora' ? 'live' : 'demo',
-        startTimeS: timeOfDayS,
-        speed: 1,
-        record,
-        phone: profile.name === 'phone',
-        crowdAgents: header.crowdAgents,
-        navTileBuildMs: profile.upstream.navTileBuildMs,
-        kitBaseUrl: new URL(options.kitBaseUrl, typeof location === 'undefined' ? 'http://localhost/' : location.href).href,
-      })
-      sim.onMessage(onSimMessage)
-    }
+    let entries: readonly ConnectorClassEntry[] = []
     try {
       const catalog = loadCatalog()
-      const entries = source.classes ? await source.classes() : []
+      entries = source.classes ? await source.classes() : []
       roles = new Map(entries.map((entry) => [entry.server, { result: roleFor(entry, catalog), classIri: entry.classes[0] ?? null }]))
     } catch {
       roles = new Map()
     }
+    if (disposed) return
+    if (typeof Worker === 'undefined') {
+      status = 'error'
+      errorText = 'The city simulation runs in a worker and this page has none.'
+      shell.booting.textContent = errorText
+      emitState()
+      return
+    }
+    const worldReady = new Promise<void>((resolve) => {
+      firstWorld = resolve
+    })
+    sim = startSim({
+      seed,
+      mode: source.kind === 'arbora' ? 'live' : 'demo',
+      startTimeS: timeOfDayS,
+      speed,
+      record,
+      phone: profile.name === 'phone',
+      crowdAgents: header.crowdAgents,
+      navTileBuildMs: profile.upstream.navTileBuildMs,
+      kitBaseUrl: new URL(options.kitBaseUrl, typeof location === 'undefined' ? 'http://localhost/' : location.href).href,
+      fleet,
+      layout: layoutDoc,
+      scenario: source.scenario ?? null,
+      classes: entries,
+      header,
+    })
+    sim.onMessage(onSimMessage)
+    // The renderers draw the mirror, so they wait for the worker's first whole world.
+    await worldReady
     if (disposed) return
 
     view = supportsWebGL() ? '3d' : '2d'
@@ -878,25 +874,20 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     let last = performance.now()
     let audioClock = 0
     const frame = (now: number): void => {
-      const frameS = Math.min(SIM_FEED_MAX_S, (now - last) / 1000)
-      // The render step and the HUD see a clamped dt; the simulation is fed the whole frame, so a slow frame defers no time
-      const dt = Math.min(0.1, frameS)
+      // The render step and the HUD see a clamped dt. The simulation is not fed here: the worker ticks at 20 Hz
+      // whatever the frame rate is, and a slow frame only lowers the frame rate (CITY-RUNTIME-R001.1).
+      const dt = Math.min(0.1, (now - last) / 1000)
       last = now
       audioClock += dt
       if (audioClock >= 0.25) {
         audioClock = 0
         audio.update(renderer?.fidelity?.camera.position.y ?? AUDIO_OVERVIEW_HEIGHT, false)
       }
-      let steppedAt = -1
-      const active = ticker
-      if (speed > 0 && active) {
-        const { ran, pending } = runFrameSubSteps(simAccum, frameS * world.timeScale * speed, () => active.substep(speed), () => performance.now())
-        simAccum = pending
-        if (ran > 0) steppedAt = performance.now()
-      }
+      // The render draws the mirror between the worker's last two worlds.
+      mirror.interpolate(performance.now())
       renderer?.render(dt)
       frameRing.push(dt * 1000)
-      if (steppedAt >= 0) lagRing.push(performance.now() - steppedAt)
+      if (lastWorldMs > 0) lagRing.push(performance.now() - lastWorldMs)
       ui?.tick(dt)
       const canEnter = selection?.kind === 'building' ? world.buildings[selection.id].rooms.length > 0 : false
       shell.enterButton.style.display = canEnter || world.cameraMode === 'enterable' ? '' : 'none'
@@ -940,7 +931,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         void source.confirm(action.planRef).then(
           (outcome) => {
             if (!disposed && outcome.status === 'done' && outcome.value) {
-              applyLayoutEdit(outcome.value as LayoutOverride)
+              sim?.send({ type: 'input', input: { type: 'layout', doc: outcome.value as LayoutOverride } })
               ui?.refresh()
             }
           },
@@ -950,7 +941,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       }
       // spec: CITY-RUNTIME-R002.4
       if (action.type === 'exportBugReport') {
-        downloadReport()
+        void downloadReport()
         return
       }
       // spec: CITY-PACKAGE-R004.3

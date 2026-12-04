@@ -4,6 +4,7 @@
  * (CITY-RUNTIME-R001.1). The main thread never calls `step`; it sends
  * `SimCommand` messages and reads `SimMessage` answers.
  */
+import { pageSearch } from '../core/sandbox'
 import type { EngineRefusal, SimCommand, SimMessage } from './messages'
 
 /** The part of a `Worker` the client uses; tests supply a stub. */
@@ -32,7 +33,7 @@ export type SimInit = Extract<SimCommand, { type: 'init' }>
 export const startSim = (init: Omit<SimInit, 'type'>, make?: () => SimWorkerLike): SimClient => {
   const worker: SimWorkerLike = make
     ? make()
-    : (new Worker(new URL('./sim.worker.ts', import.meta.url), { type: 'module' }) as unknown as SimWorkerLike)
+    : (new Worker(new URL('./sim.worker.ts', import.meta.url), { type: 'module', name: pageSearch() }) as unknown as SimWorkerLike)
   const listeners = new Set<(message: SimMessage) => void>()
   let resolveReady: (refusals: EngineRefusal[]) => void = () => {}
   const ready = new Promise<EngineRefusal[]>((resolve) => {
@@ -59,4 +60,33 @@ export const startSim = (init: Omit<SimInit, 'type'>, make?: () => SimWorkerLike
       listeners.clear()
     },
   }
+}
+
+/** What a replay needs of a bug report bundle. */
+export type ReplayRequest = Omit<Extract<SimCommand, { type: 'replay' }>, 'type'>
+
+// spec: CITY-RUNTIME-R002.7
+/**
+ * Replay a recorded run inside a simulation worker and report the digest at each requested tick, so the replay page
+ * runs the same code the live worker runs and the main thread steps nothing. `make` lets a test stand in for the `Worker`.
+ */
+export const replayInWorker = (request: ReplayRequest, onDigest: (tick: number, digest: string | null) => boolean | void, make?: () => SimWorkerLike): Promise<void> => {
+  const worker: SimWorkerLike = make
+    ? make()
+    : (new Worker(new URL('./sim.worker.ts', import.meta.url), { type: 'module', name: pageSearch() }) as unknown as SimWorkerLike)
+  return new Promise<void>((resolve) => {
+    worker.addEventListener('message', (event) => {
+      if (event.data.type === 'replayDigest') {
+        // The listener returns true to stop at the first divergent digest.
+        if (onDigest(event.data.tick, event.data.digest) === true) {
+          worker.terminate()
+          resolve()
+        }
+      } else if (event.data.type === 'replayDone') {
+        worker.terminate()
+        resolve()
+      }
+    })
+    worker.postMessage({ type: 'replay', ...request })
+  })
 }

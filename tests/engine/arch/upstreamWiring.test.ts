@@ -48,7 +48,9 @@ describe('engine start wiring', () => {
     expect(posted).toEqual([])
     release()
     await init
-    expect(posted).toEqual([{ type: 'ready', refusals: [] }])
+    // `ready` comes first, with no refusal, and the first whole world follows it.
+    expect(posted.map((m) => m.type)).toEqual(['ready', 'world'])
+    expect(posted[0]).toEqual({ type: 'ready', refusals: [] })
     probe.hold = undefined
     await host.handle({ type: 'dispose' })
 

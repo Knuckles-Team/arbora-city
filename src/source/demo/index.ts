@@ -7,7 +7,7 @@ import { FLEET_SNAPSHOT } from '../../engine/core/ecosystem'
 import type { CitySource } from '../citySource'
 import type { Scenario } from '../scenario'
 import { DEMO_FLEET_CLASSES } from './fleetClasses'
-import { createScenarioPlayer, type ScenarioPlayer } from './scenarioPlayer'
+import { resolveScenarioRoles } from '../scenarioRoles'
 
 /** A parsed scenario document (CITY-SOURCE-R011.1). */
 export type ScenarioDocument = Scenario
@@ -19,23 +19,21 @@ export interface DemoSourceOptions {
 
 /**
  * Create the demo source. The seed is kept for the generators that read it.
- * With a scenario the player starts at tick 0; a role subject no demo connector
- * serves refuses `SCENARIO_ROLE_ABSENT` here (CITY-SOURCE-R011.2).
+ * A role subject no demo connector serves refuses `SCENARIO_ROLE_ABSENT` here;
+ * the worker plays the scenario from tick 0 (CITY-SOURCE-R011.2).
  */
 export function createDemoSource(
   seed = 42,
   options: DemoSourceOptions = {},
-): CitySource & { readonly seed: number; readonly scenario: ScenarioDocument | null; readonly player: ScenarioPlayer | null } {
+): CitySource & { readonly seed: number; readonly scenario: ScenarioDocument | null } {
   const scenario = options.scenario ?? null
-  // spec: CITY-SOURCE-R011.2
-  const player = scenario ? createScenarioPlayer(scenario, DEMO_FLEET_CLASSES) : null
-  player?.start()
+  // spec: CITY-SOURCE-R011.2 -- the simulation worker plays the scenario; the source only refuses one it cannot cast.
+  if (scenario) resolveScenarioRoles(scenario, DEMO_FLEET_CLASSES)
   return {
     kind: 'demo',
     seed,
     // spec: CITY-PACKAGE-R004.3
     scenario,
-    player,
     capabilities: { heartbeat: false, edits: false, dispatch: false },
     classes: () => Promise.resolve(DEMO_FLEET_CLASSES),
     fleet: () => Promise.resolve(FLEET_SNAPSHOT),

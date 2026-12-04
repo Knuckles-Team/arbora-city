@@ -15,7 +15,7 @@ import { startEngines } from '../../../src/engine/arch/engines'
 import { UPSTREAM_MODULES, type UpstreamLockEntry } from '../../../src/engine/arch/upstream'
 import { getLastEvents, getTreasury } from '../../../src/engine/core/economy'
 import type { SimMessage } from '../../../src/engine/runtime/messages'
-import { bootWorld, createSimTicker } from '../../../src/engine/runtime/replay'
+import { bootCity, createCityRun } from '../../../src/engine/runtime/cityRun'
 import { createSimHost } from '../../../src/engine/runtime/sim.worker'
 import { REPO_ROOT } from '../../support/kit'
 
@@ -245,10 +245,10 @@ describe('a refused engine', () => {
     host.wake(0)
     expect(host.wake(250)).toBe(5)
     expect(host.state?.tick).toBe(5)
-    bootWorld(42, null, { timeOfDayS: 8 * 3600 })
+    bootCity(42, null, { timeOfDayS: 8 * 3600 })
     const before = getLastEvents().length + getTreasury()
-    const ticker = createSimTicker(() => {})
-    for (let i = 0; i < 200; i++) ticker.substep(1)
+    const run = createCityRun(() => {})
+    for (let i = 0; i < 200; i++) run.substep(1)
     expect(getLastEvents().length + getTreasury()).not.toBe(before)
     await host.handle({ type: 'dispose' })
     resetWasmForTests()

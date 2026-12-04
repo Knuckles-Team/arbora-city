@@ -3,8 +3,9 @@
  * @description CITY-RUNTIME-R002.5: the worker logs every command and digests every 100 ticks.
  */
 // spec: CITY-RUNTIME-R002.5
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { SourceEvent } from '../../../src/engine/core/effects'
+import { world as workerWorld } from '../../../src/engine/core/sim'
 import type { SimMessage } from '../../../src/engine/runtime/messages'
 import { createSimHost } from '../../../src/engine/runtime/sim.worker'
 import { startJolt } from '../../support/jolt'
@@ -14,6 +15,36 @@ beforeAll(async () => {
   await startRecast()
   await startJolt()
 }, 60_000)
+
+/** Every field of the city world the renderers and the interface read, as plain data. */
+const view = (w: typeof workerWorld): Record<string, any> =>
+  JSON.parse(
+    JSON.stringify({
+      day: w.day,
+      clock: w.clock,
+      absGameS: w.absGameS,
+      activity: w.activity,
+      stats: w.stats,
+      characters: w.characters,
+      buildings: w.buildings,
+      plots: w.plots,
+      tasks: w.tasks,
+      actions: w.actions,
+      connectors: w.connectors,
+      overflow: w.overflow,
+      homes: w.homes,
+      regionalMassing: w.regionalMassing,
+      regionalPlants: w.regionalPlants,
+      roadGraph: w.roadGraph,
+      districtStyles: w.districtStyles,
+      layoutDoc: w.layoutDoc,
+      avatars: w.avatars,
+      waterFleet: w.waterFleet,
+      traffic: w.traffic && { elapsed: w.traffic.elapsed, routes: w.traffic.routes },
+      firstVisit: w.firstVisit,
+      initialized: w.initialized,
+    }),
+  )
 
 const event = (seq: number): SourceEvent => ({ seq, at: seq * 50, tick: 0, stream: 'events', kind: 'run', state: null, subject: null, attrs: {}, provenance: 'demo' })
 
@@ -34,13 +65,21 @@ describe('the worker wiring', () => {
       [200, [() => host.handle({ type: 'clock', event: { type: 'SetSpeed', speed: 2 } })]],
     ])
     host.wake(0)
-    for (let tick = 1; tick <= 300; tick++) {
-      for (const send of forwarded.get(tick - 1) ?? []) await send()
-      host.wake(tick * 50)
+    // A tick is 50 ms of simulation time: the run lasts 300 ticks, and the speed change at tick 200 shortens it in worker ticks.
+    let wakes = 0
+    while (host.cityTick < 300) {
+      for (const send of forwarded.get(wakes) ?? []) await send()
+      wakes++
+      host.wake(wakes * 50)
     }
 
-    expect(host.ticksRun).toBe(300)
+    expect(host.cityTick).toBe(300)
     expect(posted.filter((m) => m.type === 'digest').map((m) => (m as { tick: number }).tick)).toEqual([100, 200, 300])
+    // One `world` message per worker tick, after the first whole one the worker posts at `ready`.
+    const worlds = posted.filter((m): m is Extract<SimMessage, { type: 'world' }> => m.type === 'world')
+    expect(worlds).toHaveLength(host.ticksRun + 1)
+    expect(worlds[0].full).toBe(true)
+    expect(worlds.slice(1).every((w) => !w.full)).toBe(true)
     const entries = host.log.entries()
     expect(entries.map((e) => [e.kind, e.tick])).toEqual([
       ['input', 11],
@@ -50,5 +89,19 @@ describe('the worker wiring', () => {
     ])
     // Every digest is a 16-digit hash.
     for (const m of posted) if (m.type === 'digest') expect(m.digest).toMatch(/^[0-9a-f]{16}$/)
+
+    // A mirror in its own module graph (its own `world`) that applies the `world` messages holds the worker's world field for field.
+    const held = view(workerWorld)
+    vi.resetModules()
+    const { createWorldMirror } = await import('../../../src/engine/runtime/worldSync')
+    const { world: mirrored } = await import('../../../src/engine/core/sim')
+    expect(mirrored).not.toBe(workerWorld)
+    const mirror = createWorldMirror()
+    for (const w of worlds) mirror.apply(w, 0)
+    const copy = view(mirrored)
+    expect(Object.keys(copy.buildings).length).toBeGreaterThan(0)
+    expect(copy.characters.length).toBeGreaterThan(0)
+    expect(copy).toEqual(held)
+    expect(mirror.tick).toBe(host.cityTick)
   })
 })
