@@ -1,0 +1,3209 @@
+diff --git a/JoltJS.idl b/JoltJS.idl
+index dc46f19..e36f1b9 100644
+--- a/JoltJS.idl
++++ b/JoltJS.idl
+@@ -7,6 +7,7 @@ interface JPHString {
+ 	unsigned long size();
+ };
+ 
++
+ interface ArrayVec3 {
+ 	void ArrayVec3();
+ 	boolean empty();
+@@ -16,78 +17,34 @@ interface ArrayVec3 {
+ 	void reserve(unsigned long inSize);
+ 	void resize(unsigned long inSize);
+ 	void clear();
+-	Vec3MemRef data();
+-};
+-
+-interface ArrayQuat {
+-	void ArrayQuat();
+-	boolean empty();
+-	long size();
+-	[Ref] Quat at(long inIndex);
+-	void push_back([Const, Ref] Quat inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-	QuatMemRef data();
+-};
+-
+-interface ArrayMat44 {
+-	void ArrayMat44();
+-	boolean empty();
+-	long size();
+-	[Ref] Mat44 at(long inIndex);
+-	void push_back([Const, Ref] Mat44 inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-	Mat44MemRef data();
+-};
+-
+-interface ArrayBodyID {
+-	void ArrayBodyID();
+-	boolean empty();
+-	long size();
+-	[Ref] BodyID at(long inIndex);
+-	void push_back([Const, Ref] BodyID inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-	BodyIDMemRef data();
+ };
+ 
+-interface ArrayBodyPtr {
+-	void ArrayBodyPtr();
+-	boolean empty();
+-	long size();
+-	Body at(long inIndex);
+-	void push_back(Body inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-	BodyPtrMemRef data();
+-};
+ 
+ enum EBodyType {
+ 	"EBodyType_RigidBody",
+ 	"EBodyType_SoftBody"
+ };
+ 
++
+ enum EMotionType {
+ 	"EMotionType_Static",
+ 	"EMotionType_Kinematic",
+ 	"EMotionType_Dynamic"
+ };
+ 
++
+ enum EMotionQuality {
+ 	"EMotionQuality_Discrete",
+ 	"EMotionQuality_LinearCast"
+ };
+ 
++
+ enum EActivation {
+ 	"EActivation_Activate",
+ 	"EActivation_DontActivate"
+ };
+ 
++
+ enum EShapeType {
+ 	"EShapeType_Convex",
+ 	"EShapeType_Compound",
+@@ -98,6 +55,7 @@ enum EShapeType {
+ 	"EShapeType_Empty"
+ };
+ 
++
+ enum EShapeSubType {
+ 	"EShapeSubType_Sphere",
+ 	"EShapeSubType_Box",
+@@ -117,23 +75,27 @@ enum EShapeSubType {
+ 	"EShapeSubType_Empty"
+ };
+ 
++
+ enum EConstraintSpace {
+ 	"EConstraintSpace_LocalToBodyCOM",
+ 	"EConstraintSpace_WorldSpace"
+ };
+ 
++
+ enum ESpringMode {
+ 	"ESpringMode_FrequencyAndDamping",
+ 	"ESpringMode_StiffnessAndDamping",
+ 	"ESpringMode_MassNormalizedStiffnessAndDamping"
+ };
+ 
++
+ enum EOverrideMassProperties {
+ 	"EOverrideMassProperties_CalculateMassAndInertia",
+ 	"EOverrideMassProperties_CalculateInertia",
+ 	"EOverrideMassProperties_MassAndInertiaProvided"
+ };
+ 
++
+ enum EAllowedDOFs {
+ 	"EAllowedDOFs_TranslationX",
+ 	"EAllowedDOFs_TranslationY",
+@@ -145,6 +107,7 @@ enum EAllowedDOFs {
+ 	"EAllowedDOFs_All"
+ };
+ 
++
+ enum EStateRecorderState {
+ 	"EStateRecorderState_None",
+ 	"EStateRecorderState_Global",
+@@ -154,11 +117,13 @@ enum EStateRecorderState {
+ 	"EStateRecorderState_All"
+ };
+ 
++
+ enum EBackFaceMode {
+ 	"EBackFaceMode_IgnoreBackFaces",
+ 	"EBackFaceMode_CollideWithBackFaces"
+ };
+ 
++
+ enum EGroundState {
+ 	"EGroundState_OnGround",
+ 	"EGroundState_OnSteepGround",
+@@ -166,42 +131,25 @@ enum EGroundState {
+ 	"EGroundState_InAir"
+ };
+ 
+-enum ValidateResult {
+-	"ValidateResult_AcceptAllContactsForThisBodyPair",
+-	"ValidateResult_AcceptContact",
+-	"ValidateResult_RejectContact",
+-	"ValidateResult_RejectAllContactsForThisBodyPair"
+-};
+-
+-enum SoftBodyValidateResult {
+-	"SoftBodyValidateResult_AcceptContact",
+-	"SoftBodyValidateResult_RejectContact",
+-};
+ 
+ enum EActiveEdgeMode {
+ 	"EActiveEdgeMode_CollideOnlyWithActive",
+ 	"EActiveEdgeMode_CollideWithAll"
+ };
+ 
++
+ enum ECollectFacesMode {
+ 	"ECollectFacesMode_CollectFaces",
+ 	"ECollectFacesMode_NoFaces"
+ };
+ 
+-enum SixDOFConstraintSettings_EAxis {
+-	"SixDOFConstraintSettings_EAxis_TranslationX",
+-	"SixDOFConstraintSettings_EAxis_TranslationY",
+-	"SixDOFConstraintSettings_EAxis_TranslationZ",
+-	"SixDOFConstraintSettings_EAxis_RotationX",
+-	"SixDOFConstraintSettings_EAxis_RotationY",
+-	"SixDOFConstraintSettings_EAxis_RotationZ"
+-};
+ 
+ enum EConstraintType {
+ 	"EConstraintType_Constraint",
+ 	"EConstraintType_TwoBodyConstraint",
+ };
+ 
++
+ enum EConstraintSubType {
+ 	"EConstraintSubType_Fixed",
+ 	"EConstraintSubType_Point",
+@@ -218,77 +166,34 @@ enum EConstraintSubType {
+ 	"EConstraintSubType_Pulley",
+ };
+ 
+-enum EMotorState {
+-	"EMotorState_Off",
+-	"EMotorState_Velocity",
+-	"EMotorState_Position",
+-	"EMotorState_PositionAndVelocity"
+-};
+ 
+ enum ETransmissionMode {
+ 	"ETransmissionMode_Auto",
+ 	"ETransmissionMode_Manual",
+ };
+ 
+-enum ETireFrictionDirection {
+-	"ETireFrictionDirection_Longitudinal",
+-	"ETireFrictionDirection_Lateral",
+-};
+ 
+ enum ESwingType {
+ 	"ESwingType_Cone",
+ 	"ESwingType_Pyramid",
+ };
+ 
+-enum EPathRotationConstraintType {
+-	"EPathRotationConstraintType_Free",
+-	"EPathRotationConstraintType_ConstrainAroundTangent",
+-	"EPathRotationConstraintType_ConstrainAroundNormal",
+-	"EPathRotationConstraintType_ConstrainAroundBinormal",
+-	"EPathRotationConstraintType_ConstrainToPath",
+-	"EPathRotationConstraintType_FullyConstrained"
+-};
+-
+-enum SoftBodySharedSettings_EBendType {
+-	"SoftBodySharedSettings_EBendType_None",
+-	"SoftBodySharedSettings_EBendType_Distance",
+-	"SoftBodySharedSettings_EBendType_Dihedral"
+-};
+-
+-enum SoftBodySharedSettings_ELRAType {
+-	"SoftBodySharedSettings_ELRAType_None",
+-	"SoftBodySharedSettings_ELRAType_EuclideanDistance",
+-	"SoftBodySharedSettings_ELRAType_GeodesicDistance"
+-};
+-
+-enum MeshShapeSettings_EBuildQuality {
+-	"MeshShapeSettings_EBuildQuality_FavorRuntimePerformance",
+-	"MeshShapeSettings_EBuildQuality_FavorBuildSpeed"
+-};
+-
+-interface Vec3MemRef {
+-};
+-
+-interface QuatMemRef {
+-};
+ 
+ interface Mat44MemRef {
+ };
+ 
++
+ interface BodyIDMemRef {
+ };
+ 
++
+ interface BodyPtrMemRef {
+ };
+ 
+-interface FloatMemRef {
+-};
+ 
+-interface Uint8MemRef {
++interface FloatMemRef {
+ };
+ 
+-interface UintMemRef {
+-};
+ 
+ interface Vec3 {
+ 	void Vec3();
+@@ -354,6 +259,7 @@ interface Vec3 {
+ 	[Const, Value] Vec3 GetSign();
+ };
+ 
++
+ interface RVec3 {
+ 	void RVec3();
+ 	void RVec3(double inX, double inY, double inZ);
+@@ -401,6 +307,7 @@ interface RVec3 {
+ 	[Const, Value] RVec3 GetSign();
+ };
+ 
++
+ interface Vec4 {
+ 	void Vec4();
+ 	void Vec4([Const, Ref] Vec4 inV);
+@@ -443,24 +350,6 @@ interface Vec4 {
+ 	[Operator = "-", Value] Vec4 SubVec4([Const, Ref] Vec4 inV);
+ };
+ 
+-interface Vector2 {
+-	void Vector2();
+-	void SetZero();
+-	void IsZero();
+-	void IsClose([Const, Ref] Vector2 inV, optional float inMaxDistSq);
+-	void IsNormalized(optional float inTolerance);
+-	[Const, Value] Vector2 Normalized();
+-	[Operator="[]"] float GetComponent(unsigned long inCoordinate);
+-	[Operator="+=", Ref] Vector2 Add([Const, Ref] Vector2 inV);
+-	[Operator="-=", Ref] Vector2 Sub([Const, Ref] Vector2 inV);
+-	[Operator="*=", Ref] Vector2 Mul(float inV);
+-	[Operator="/=", Ref] Vector2 Div(float inV);
+-	[Operator = "*", Value] Vector2 MulFloat(float inV);
+-	[Operator = "/", Value] Vector2 DivFloat(float inV);
+-	[Operator = "+", Value] Vector2 AddVector2([Const, Ref] Vector2 inV);
+-	[Operator = "-", Value] Vector2 SubVector2([Const, Ref] Vector2 inV);
+-	float Dot([Const, Ref] Vector2 inRHS);
+-};
+ 
+ interface Quat {
+ 	void Quat();
+@@ -509,6 +398,7 @@ interface Quat {
+ 	[Const, Value] Quat SLERP([Const, Ref] Quat inDestination, float inFraction);
+ };
+ 
++
+ interface Float3 {
+ 	void Float3(float inX, float inY, float inZ);
+ 	[Operator="=="] boolean Equals([Const, Ref] Float3 inV);
+@@ -519,6 +409,7 @@ interface Float3 {
+ 	attribute float z;
+ };
+ 
++
+ interface Mat44 {
+ 	void Mat44();
+ 	[Value] static Mat44 sZero();
+@@ -588,6 +479,7 @@ interface Mat44 {
+ 	[Value] Vec4 GetColumn4(long inCol);
+ };
+ 
++
+ interface RMat44 {
+ 	void RMat44();
+ 	[Value] static RMat44 sZero();
+@@ -632,6 +524,7 @@ interface RMat44 {
+ 	[Value] RMat44 Decompose([Ref] Vec3 outScale);
+ };
+ 
++
+ interface AABox {
+ 	void AABox();
+ 	void AABox([Const, Ref] Vec3 inMin, [Const, Ref] Vec3 inMax);
+@@ -670,27 +563,6 @@ interface AABox {
+ 	[Value] attribute Vec3 mMax;
+ };
+ 
+-interface OrientedBox {
+-	void OrientedBox();
+-	void OrientedBox([Const, Ref] Mat44 inOrientation, [Const, Ref] Vec3 inHalfExtents);
+-
+-	[BindTo="Overlaps"] boolean OverlapsAABox([Const, Ref] AABox inBox, optional float inEpsilon);
+-	[BindTo="Overlaps"] boolean OverlapsOrientedBox([Const, Ref] OrientedBox inBox, optional float inEpsilon);
+-
+-	[Value] attribute Mat44 mOrientation;
+-	[Value] attribute Vec3 mHalfExtents;
+-};
+-
+-interface RayCast {
+-	void RayCast();
+-	void RayCast([Const, Ref] Vec3 inOrigin, [Const, Ref] Vec3 inDirection);
+-	[Const, Value] RayCast Transformed([Const, Ref] Mat44 inTransform);
+-	[Const, Value] RayCast Translated([Const, Ref] Vec3 inTranslation);
+-	[Const, Value] Vec3 GetPointOnRay(float inFraction);
+-
+-	[Value] attribute Vec3 mOrigin;
+-	[Value] attribute Vec3 mDirection;
+-};
+ 
+ interface RRayCast {
+ 	void RRayCast();
+@@ -703,6 +575,7 @@ interface RRayCast {
+ 	[Value] attribute Vec3 mDirection;
+ };
+ 
++
+ interface BroadPhaseCastResult {
+ 	void BroadPhaseCastResult();
+ 	void Reset();
+@@ -711,40 +584,15 @@ interface BroadPhaseCastResult {
+ 	attribute float mFraction;
+ };
+ 
++
+ interface RayCastResult {
+ 	void RayCastResult();
+ 
+ 	[Value] attribute SubShapeID mSubShapeID2;
+ };
+ 
+-RayCastResult implements BroadPhaseCastResult;
+-
+-interface AABoxCast {
+-	void AABoxCast();
+-
+-	[Value] attribute AABox mBox;
+-	[Value] attribute Vec3 mDirection;
+-};
+-
+-interface ShapeCast {
+-	void ShapeCast([Const] Shape inShape, [Const, Ref] Vec3 inScale, [Const, Ref] Mat44 inCenterOfMassStart, [Const, Ref] Vec3 inDirection);
+-
+-	[Const] readonly attribute Shape mShape;
+-	[Const, Value] readonly attribute Vec3 mScale;
+-	[Const, Value] readonly attribute Mat44 mCenterOfMassStart;
+-	[Const, Value] readonly attribute Vec3 mDirection;
+-	[Const, Value] Vec3 GetPointOnRay(float inFraction);
+-};
+-
+-interface RShapeCast {
+-	void RShapeCast([Const] Shape inShape, [Const, Ref] Vec3 inScale, [Const, Ref] RMat44 inCenterOfMassStart, [Const, Ref] Vec3 inDirection);
+ 
+-	[Const] readonly attribute Shape mShape;
+-	[Const, Value] readonly attribute Vec3 mScale;
+-	[Const, Value] readonly attribute RMat44 mCenterOfMassStart;
+-	[Const, Value] readonly attribute Vec3 mDirection;
+-	[Const, Value] RVec3 GetPointOnRay(float inFraction);
+-};
++RayCastResult implements BroadPhaseCastResult;
+ 
+ interface Plane {
+ 	void Plane([Const, Ref] Vec3 inNormal, float inConstant);
+@@ -761,14 +609,12 @@ interface Plane {
+ 	float SignedDistance([Const, Ref] Vec3 inPoint);
+ };
+ 
++
+ interface TransformedShape {
+ 	void TransformedShape();
+ 	void CastRay([Const, Ref] RRayCast inRay, [Ref] RayCastResult ioHit);
+ 	void CastRay([Const, Ref] RRayCast inRay, [Const, Ref] RayCastSettings inRayCastSettings, [Ref] CastRayCollector ioCollector, [Const, Ref] ShapeFilter inShapeFilter);
+-	void CollidePoint([Const, Ref] RVec3 inPoint, [Ref] CollidePointCollector ioCollector, [Const, Ref] ShapeFilter inShapeFilter);
+ 	void CollideShape([Const] Shape inShape, [Const, Ref] Vec3 inShapeScale, [Const, Ref] RMat44 inCenterOfMassTransform, [Const, Ref] CollideShapeSettings inCollideShapeSettings, [Const, Ref] RVec3 inBaseOffset, [Ref] CollideShapeCollector ioCollector, [Const, Ref] ShapeFilter inShapeFilter);
+-	void CastShape([Const, Ref] RShapeCast inShapeCast, [Const, Ref] ShapeCastSettings inShapeCastSettings, [Const, Ref] RVec3 inBaseOffset, [Ref] CastShapeCollector ioCollector, [Const, Ref] ShapeFilter inShapeFilter);
+-	void CollectTransformedShapes([Const, Ref] AABox inBox, [Ref] TransformedShapeCollector ioCollector, [Const, Ref] ShapeFilter inShapeFilter);
+ 	[Value] Vec3 GetShapeScale();
+ 	void SetShapeScale([Const, Ref] Vec3 inScale);
+ 	[Value] RMat44 GetCenterOfMassTransform();
+@@ -787,6 +633,7 @@ interface TransformedShape {
+ 	[Value] attribute BodyID mBodyID;
+ };
+ 
++
+ interface PhysicsMaterial {
+ 	void PhysicsMaterial();
+ 	unsigned long GetRefCount();
+@@ -794,6 +641,7 @@ interface PhysicsMaterial {
+ 	void Release();
+ };
+ 
++
+ interface PhysicsMaterialList {
+ 	void PhysicsMaterialList();
+ 	boolean empty();
+@@ -805,6 +653,7 @@ interface PhysicsMaterialList {
+ 	void clear();
+ };
+ 
++
+ interface Triangle {
+ 	void Triangle();
+ 	void Triangle([Const, Ref] Vec3 inV1, [Const, Ref] Vec3 inV2, [Const, Ref] Vec3 inV3, optional unsigned long inMaterialIndex, optional unsigned long inUserData);
+@@ -814,16 +663,6 @@ interface Triangle {
+ 	attribute unsigned long mUserData;
+ };
+ 
+-interface TriangleList {
+-	void TriangleList();
+-	boolean empty();
+-	long size();
+-	[Ref] Triangle at(long inIndex);
+-	void push_back([Const, Ref] Triangle inTriangle);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+ 
+ interface VertexList {
+ 	void VertexList();
+@@ -836,6 +675,7 @@ interface VertexList {
+ 	void clear();
+ };
+ 
++
+ interface IndexedTriangle {
+ 	void IndexedTriangle();
+ 	void IndexedTriangle(unsigned long inI1, unsigned long inI2, unsigned long inI3, unsigned long inMaterialIndex, optional unsigned long inUserData);
+@@ -845,16 +685,6 @@ interface IndexedTriangle {
+ 	attribute unsigned long mUserData;
+ };
+ 
+-interface IndexedTriangleList {
+-	void IndexedTriangleList();
+-	boolean empty();
+-	long size();
+-	[Ref] IndexedTriangle at(long inIndex);
+-	void push_back([Const, Ref] IndexedTriangle inTriangle);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+ 
+ [Prefix="Shape::"]
+ interface ShapeResult {
+@@ -865,6 +695,7 @@ interface ShapeResult {
+ 	void Clear();
+ };
+ 
++
+ // Shape
+ interface ShapeSettings {
+ 	unsigned long GetRefCount();
+@@ -876,6 +707,7 @@ interface ShapeSettings {
+ 	attribute unsigned long mUserData;
+ };
+ 
++
+ interface Shape {
+ 	unsigned long GetRefCount();
+ 	void AddRef();
+@@ -902,13 +734,6 @@ interface Shape {
+ 	[Value] ShapeResult ScaleShape([Const, Ref] Vec3 inScale);
+ };
+ 
+-interface ShapeGetTriangles {
+-	void ShapeGetTriangles(Shape inShape, [Const, Ref] AABox inBox, [Const, Ref] Vec3 inPositionCOM, [Const, Ref] Quat inRotation, [Const, Ref] Vec3 inScale);
+-	long GetNumTriangles();
+-	long GetVerticesSize();
+-	[Const] any GetVerticesData();
+-	[Const] PhysicsMaterial GetMaterial(long inTriangle);
+-};
+ 
+ // Convex shape
+ interface ConvexShapeSettings {
+@@ -916,6 +741,7 @@ interface ConvexShapeSettings {
+ 	attribute float mDensity;
+ };
+ 
++
+ ConvexShapeSettings implements ShapeSettings;
+ 
+ interface ConvexShape {
+@@ -924,22 +750,15 @@ interface ConvexShape {
+ 	void SetDensity(float inDensity);
+ };
+ 
+-ConvexShape implements Shape;
+-
+-// Sphere
+-interface SphereShapeSettings {
+-	void SphereShapeSettings(float inRadius, [Const] optional PhysicsMaterial inMaterial);
+-
+-	attribute float mRadius;
+-};
+ 
+-SphereShapeSettings implements ConvexShapeSettings;
++ConvexShape implements Shape;
+ 
+ interface SphereShape {
+ 	void SphereShape(float inRadius, [Const] optional PhysicsMaterial inMaterial);
+ 	float GetRadius();
+ };
+ 
++
+ SphereShape implements ConvexShape;
+ 
+ // Box
+@@ -950,6 +769,7 @@ interface BoxShapeSettings {
+ 	attribute float mConvexRadius;
+ };
+ 
++
+ BoxShapeSettings implements ConvexShapeSettings;
+ 
+ interface BoxShape {
+@@ -957,18 +777,8 @@ interface BoxShape {
+ 	[Value] Vec3 GetHalfExtent();
+ };
+ 
+-BoxShape implements ConvexShape;
+-
+-// Cylinder
+-interface CylinderShapeSettings {
+-	void CylinderShapeSettings(float inHalfHeight, float inRadius, optional float inConvexRadius, [Const] optional PhysicsMaterial inMaterial);
+-
+-	attribute float mHalfHeight;
+-	attribute float mRadius;
+-	attribute float mConvexRadius;
+-};
+ 
+-CylinderShapeSettings implements ConvexShapeSettings;
++BoxShape implements ConvexShape;
+ 
+ interface CylinderShape {
+ 	void CylinderShape(float inHalfHeight, float inRadius, float inConvexRadius, [Const] optional PhysicsMaterial inMaterial);
+@@ -976,28 +786,8 @@ interface CylinderShape {
+ 	float GetHalfHeight();
+ };
+ 
+-CylinderShape implements ConvexShape;
+-
+-// TaperedCylinder
+-interface TaperedCylinderShapeSettings {
+-	void TaperedCylinderShapeSettings(float inHalfHeightOfTaperedCylinder, float inTopRadius, float inBottomRadius, optional float inConvexRadius, [Const] optional PhysicsMaterial inMaterial);
+-
+-	attribute float mHalfHeight;
+-	attribute float mTopRadius;
+-	attribute float mBottomRadius;
+-	attribute float mConvexRadius;
+-};
+-
+-TaperedCylinderShapeSettings implements ConvexShapeSettings;
+-
+-interface TaperedCylinderShape {
+-	float GetHalfHeight();
+-	float GetTopRadius();
+-	float GetBottomRadius();
+-	float GetConvexRadius();
+-};
+ 
+-TaperedCylinderShape implements ConvexShape;
++CylinderShape implements ConvexShape;
+ 
+ // Capsule
+ interface CapsuleShapeSettings {
+@@ -1007,6 +797,7 @@ interface CapsuleShapeSettings {
+ 	attribute float mHalfHeightOfCylinder;
+ };
+ 
++
+ CapsuleShapeSettings implements ConvexShapeSettings;
+ 
+ interface CapsuleShape {
+@@ -1015,26 +806,8 @@ interface CapsuleShape {
+ 	float GetHalfHeightOfCylinder();
+ };
+ 
+-CapsuleShape implements ConvexShape;
+-
+-// Tapered capsule
+-interface TaperedCapsuleShapeSettings {
+-	void TaperedCapsuleShapeSettings(float inHalfHeightOfTaperedCylinder, float inTopRadius, float inBottomRadius, [Const] optional PhysicsMaterial inMaterial);
+-
+-	attribute float mHalfHeightOfTaperedCylinder;
+-	attribute float mTopRadius;
+-	attribute float mBottomRadius;
+-};
+-
+-TaperedCapsuleShapeSettings implements ConvexShapeSettings;
+-
+-interface TaperedCapsuleShape {
+-	float GetHalfHeight();
+-	float GetTopRadius();
+-	float GetBottomRadius();
+-};
+ 
+-TaperedCapsuleShape implements ConvexShape;
++CapsuleShape implements ConvexShape;
+ 
+ // Convex hull
+ interface ConvexHullShapeSettings {
+@@ -1046,94 +819,15 @@ interface ConvexHullShapeSettings {
+ 	attribute float mHullTolerance;
+ };
+ 
+-ConvexHullShapeSettings implements ConvexShapeSettings;
+-
+-interface ConvexHullShape {
+-};
+-
+-ConvexHullShape implements ConvexShape;
+-
+-// Compound shape
+-interface CompoundShapeSettings {
+-	void AddShape([Const, Ref] Vec3 inPosition, [Const, Ref] Quat inRotation, [Const] ShapeSettings inShape, unsigned long inUserData); // Deprecated
+-	[BindTo="AddShape"] void AddShapeShapeSettings([Const, Ref] Vec3 inPosition, [Const, Ref] Quat inRotation, [Const] ShapeSettings inShape, unsigned long inUserData);
+-	[BindTo="AddShape"] void AddShapeShape([Const, Ref] Vec3 inPosition, [Const, Ref] Quat inRotation, [Const] Shape inShape, unsigned long inUserData);
+-};
+-
+-CompoundShapeSettings implements ShapeSettings;
+-
+-interface CompoundShapeSubShape {
+-	[Value] Vec3 GetPositionCOM();
+-	[Value] Quat GetRotation();
+-
+-	[Const] attribute Shape mShape;
+-	attribute unsigned long mUserData;
+-};
+-
+-interface CompoundShape {
+-	long GetNumSubShapes();
+-	[Const, Ref] CompoundShapeSubShape GetSubShape(long inIdx);
+-};
+-
+-CompoundShape implements Shape;
+-
+-// Static compound
+-interface StaticCompoundShapeSettings {
+-	void StaticCompoundShapeSettings();
+-};
+-
+-StaticCompoundShapeSettings implements CompoundShapeSettings;
+-
+-interface StaticCompoundShape {
+-};
+-
+-StaticCompoundShape implements CompoundShape;
+-
+-// Mutable compound
+-interface MutableCompoundShapeSettings {
+-	void MutableCompoundShapeSettings();
+-};
+-
+-MutableCompoundShapeSettings implements CompoundShapeSettings;
+ 
+-interface MutableCompoundShape {
+-	unsigned long AddShape([Const, Ref] Vec3 inPosition, [Const, Ref] Quat inRotation, Shape inShape, unsigned long inUserData, optional long inIndex);
+-	void RemoveShape(unsigned long inIndex);
+-	void ModifyShape(unsigned long inIndex, [Const, Ref] Vec3 inPosition, [Const, Ref] Quat inRotation);
+-	void ModifyShape(unsigned long inIndex, [Const, Ref] Vec3 inPosition, [Const, Ref] Quat inRotation, Shape inShape);
+-	void ModifyShapes(unsigned long inStartIndex, unsigned long inNumber, Vec3MemRef inPositions, QuatMemRef inRotations);
+-	void AdjustCenterOfMass();
+-};
+-
+-MutableCompoundShape implements CompoundShape;
++ConvexHullShapeSettings implements ConvexShapeSettings;
+ 
+ // Decorated shape
+ interface DecoratedShapeSettings {
+ };
+ 
+-DecoratedShapeSettings implements ShapeSettings;
+-
+-interface DecoratedShape {
+-	[Const] Shape GetInnerShape();
+-};
+-
+-DecoratedShape implements Shape;
+-
+-// Scaled shape
+-interface ScaledShapeSettings {
+-	void ScaledShapeSettings(ShapeSettings inShape, [Ref, Const] Vec3 inScale);
+-
+-	[Value] attribute Vec3 mScale;
+-};
+-
+-ScaledShapeSettings implements DecoratedShapeSettings;
+ 
+-interface ScaledShape {
+-	void ScaledShape(Shape inShape, [Ref, Const] Vec3 inScale);
+-	[Value] Vec3 GetScale();
+-};
+-
+-ScaledShape implements DecoratedShape;
++DecoratedShapeSettings implements ShapeSettings;
+ 
+ // Offset COM
+ interface OffsetCenterOfMassShapeSettings {
+@@ -1142,13 +836,8 @@ interface OffsetCenterOfMassShapeSettings {
+ 	[Value] attribute Vec3 mOffset;
+ };
+ 
+-OffsetCenterOfMassShapeSettings implements DecoratedShapeSettings;
+-
+-interface OffsetCenterOfMassShape {
+-	void OffsetCenterOfMassShape([Const] Shape inShape, [Const, Ref] Vec3 inOffset);
+-};
+ 
+-OffsetCenterOfMassShape implements DecoratedShape;
++OffsetCenterOfMassShapeSettings implements DecoratedShapeSettings;
+ 
+ // Rotated translated
+ interface RotatedTranslatedShapeSettings {
+@@ -1158,42 +847,8 @@ interface RotatedTranslatedShapeSettings {
+ 	[Value] attribute Quat mRotation;
+ };
+ 
+-RotatedTranslatedShapeSettings implements DecoratedShapeSettings;
+-
+-interface RotatedTranslatedShape {
+-	[Value] Quat GetRotation();
+-	[Value] Vec3 GetPosition();
+-};
+-
+-RotatedTranslatedShape implements DecoratedShape;
+-
+-// Mesh shape
+-interface MeshShapeSettings {
+-	void MeshShapeSettings();
+-	void MeshShapeSettings([Ref, Const] TriangleList inTriangleList, [Ref, Const] optional PhysicsMaterialList inMaterialList);
+-	void MeshShapeSettings([Ref, Const] VertexList inVertices, [Ref, Const] IndexedTriangleList inTriangles, [Ref, Const] PhysicsMaterialList inMaterialList);
+-	void Sanitize();
+-
+-	[Value] attribute VertexList mTriangleVertices;
+-	[Value] attribute IndexedTriangleList mIndexedTriangles;
+-	[Value] attribute PhysicsMaterialList mMaterials;
+-	attribute unsigned long mMaxTrianglesPerLeaf;
+-	attribute float mActiveEdgeCosThresholdAngle;
+-	attribute boolean mPerTriangleUserData;
+-	attribute MeshShapeSettings_EBuildQuality mBuildQuality;
+-};
+-
+-MeshShapeSettings implements ShapeSettings;
+-
+-interface MeshShape {
+-	unsigned long GetTriangleUserData([Const, Ref] SubShapeID inSubShapeID);
+-};
+-
+-MeshShape implements Shape;
+ 
+-interface HeightFieldShapeConstantValues {
+-	[Const] static readonly attribute float	cNoCollisionValue;
+-};
++RotatedTranslatedShapeSettings implements DecoratedShapeSettings;
+ 
+ interface HeightFieldShapeSettings {
+ 	void HeightFieldShapeSettings();
+@@ -1212,57 +867,8 @@ interface HeightFieldShapeSettings {
+ 	attribute float mActiveEdgeCosThresholdAngle;
+ };
+ 
+-HeightFieldShapeSettings implements ShapeSettings;
+-
+-interface HeightFieldShape {
+-	long GetSampleCount();
+-	long GetBlockSize();
+-	[Value] Vec3 GetPosition(long inX, long inY);
+-	boolean IsNoCollision(long inX, long inY);
+-	float GetMinHeightValue();
+-	float GetMaxHeightValue();
+-	void GetHeights(long inX, long inY, long inSizeX, long inSizeY, FloatMemRef outHeights, long inHeightsStride);
+-	void SetHeights(long inX, long inY, long inSizeX, long inSizeY, FloatMemRef inHeights, long inHeightsStride, [Ref] TempAllocator inAllocator, optional float inActiveEdgeCosThresholdAngle);
+-	void GetMaterials(long inX, long inY, long inSizeX, long inSizeY, Uint8MemRef outMaterials, long inMaterialsStride);
+-	boolean SetMaterials(long inX, long inY, long inSizeX, long inSizeY, Uint8MemRef inMaterials, long inMaterialsStride, PhysicsMaterialList inMaterialList, [Ref] TempAllocator inAllocator);
+-};
+-
+-HeightFieldShape implements Shape;
+-
+-// Plane
+-interface PlaneShapeSettings {
+-	void PlaneShapeSettings([Const, Ref] Plane inPlane, [Const] optional PhysicsMaterial inMaterial, optional float inHalfExtent);
+-
+-	[Value] attribute Plane mPlane;
+-	[Const] attribute PhysicsMaterial mMaterial;
+-	attribute float mHalfExtent;
+-};
+-
+-PlaneShapeSettings implements ShapeSettings;
+-
+-interface PlaneShape {
+-	void PlaneShape([Const, Ref] Plane inPlane, [Const] optional PhysicsMaterial inMaterial, optional float inHalfExtent);
+-	void SetMaterial([Const] PhysicsMaterial inMaterial);
+-	[Value] Plane GetPlane();
+-	float GetHalfExtent();
+-};
+-
+-PlaneShape implements Shape;
+ 
+-// Empty
+-interface EmptyShapeSettings {
+-	void EmptyShapeSettings();
+-
+-	[Value] attribute Vec3 mCenterOfMass;
+-};
+-
+-EmptyShapeSettings implements ShapeSettings;
+-
+-interface EmptyShape {
+-	void EmptyShape([Const, Ref] optional Vec3 inCenterOfMass);
+-};
+-
+-EmptyShape implements Shape;
++HeightFieldShapeSettings implements ShapeSettings;
+ 
+ // Constraint
+ interface ConstraintSettings {
+@@ -1275,6 +881,7 @@ interface ConstraintSettings {
+ 	attribute long mNumPositionStepsOverride;
+ };
+ 
++
+ interface Constraint {
+ 	unsigned long GetRefCount();
+ 	void AddRef();
+@@ -1297,11 +904,13 @@ interface Constraint {
+ 	void RestoreState([Ref] StateRecorder inStream);
+ };
+ 
++
+ // Two body constraint
+ interface TwoBodyConstraintSettings {
+ 	Constraint Create([Ref] Body inBody1, [Ref] Body inBody2);
+ };
+ 
++
+ TwoBodyConstraintSettings implements ConstraintSettings;
+ 
+ interface TwoBodyConstraint {
+@@ -1311,23 +920,8 @@ interface TwoBodyConstraint {
+ 	[Value] Mat44 GetConstraintToBody2Matrix();
+ };
+ 
+-TwoBodyConstraint implements Constraint;
+-
+-// Fixed constraint
+-interface FixedConstraintSettings {
+-	void FixedConstraintSettings();
+-
+-	attribute EConstraintSpace mSpace;
+-	attribute boolean mAutoDetectPoint;
+-	[Value] attribute RVec3 mPoint1;
+-	[Value] attribute Vec3 mAxisX1;
+-	[Value] attribute Vec3 mAxisY1;
+-	[Value] attribute RVec3 mPoint2;
+-	[Value] attribute Vec3 mAxisX2;
+-	[Value] attribute Vec3 mAxisY2;
+-};
+ 
+-FixedConstraintSettings implements TwoBodyConstraintSettings;
++TwoBodyConstraint implements Constraint;
+ 
+ // Spring settings
+ interface SpringSettings {
+@@ -1340,6 +934,7 @@ interface SpringSettings {
+ 	attribute float mDamping;
+ };
+ 
++
+ // Motor settings
+ interface MotorSettings {
+ 	void MotorSettings();
+@@ -1351,171 +946,28 @@ interface MotorSettings {
+ 	attribute float mMaxTorqueLimit;
+ };
+ 
+-// Distance constraint
+-interface DistanceConstraintSettings {
+-	void DistanceConstraintSettings();
++
++// Hinge constraint
++interface HingeConstraintSettings {
++	void HingeConstraintSettings();
+ 
+ 	attribute EConstraintSpace mSpace;
+ 	[Value] attribute RVec3 mPoint1;
++	[Value] attribute Vec3 mHingeAxis1;
++	[Value] attribute Vec3 mNormalAxis1;
+ 	[Value] attribute RVec3 mPoint2;
+-	attribute float mMinDistance;
+-	attribute float mMaxDistance;
++	[Value] attribute Vec3 mHingeAxis2;
++	[Value] attribute Vec3 mNormalAxis2;
++	attribute float mLimitsMin;
++	attribute float mLimitsMax;
+ 	[Value] attribute SpringSettings mLimitsSpringSettings;
++	attribute float mMaxFrictionTorque;
++	[Value] attribute MotorSettings mMotorSettings;
+ };
+ 
+-DistanceConstraintSettings implements TwoBodyConstraintSettings;
+-
+-interface DistanceConstraint {
+-	void SetDistance(float inMinDistance, float inMaxDistance);
+-	float GetMinDistance();
+-	float GetMaxDistance();
+-	[Ref] SpringSettings GetLimitsSpringSettings();
+-	void SetLimitsSpringSettings([Const, Ref] SpringSettings inSettings);
+-	float GetTotalLambdaPosition();
+-};
+-
+-DistanceConstraint implements TwoBodyConstraint;
+-
+-// Point constraint
+-interface PointConstraintSettings {
+-	void PointConstraintSettings();
+-
+-	attribute EConstraintSpace mSpace;
+-	[Value] attribute RVec3 mPoint1;
+-	[Value] attribute RVec3 mPoint2;
+-};
+-
+-PointConstraintSettings implements TwoBodyConstraintSettings;
+-
+-interface PointConstraint {
+-	[Value] Vec3 GetLocalSpacePoint1();
+-	[Value] Vec3 GetLocalSpacePoint2();
+-	[Value] Vec3 GetTotalLambdaPosition();
+-};
+-
+-PointConstraint implements TwoBodyConstraint;
+-
+-// Hinge constraint
+-interface HingeConstraintSettings {
+-	void HingeConstraintSettings();
+-
+-	attribute EConstraintSpace mSpace;
+-	[Value] attribute RVec3 mPoint1;
+-	[Value] attribute Vec3 mHingeAxis1;
+-	[Value] attribute Vec3 mNormalAxis1;
+-	[Value] attribute RVec3 mPoint2;
+-	[Value] attribute Vec3 mHingeAxis2;
+-	[Value] attribute Vec3 mNormalAxis2;
+-	attribute float mLimitsMin;
+-	attribute float mLimitsMax;
+-	[Value] attribute SpringSettings mLimitsSpringSettings;
+-	attribute float mMaxFrictionTorque;
+-	[Value] attribute MotorSettings mMotorSettings;
+-};
+ 
+ HingeConstraintSettings implements TwoBodyConstraintSettings;
+ 
+-interface HingeConstraint {
+-	[Value] Vec3 GetLocalSpacePoint1();
+-	[Value] Vec3 GetLocalSpacePoint2();
+-	[Value] Vec3 GetLocalSpaceHingeAxis1();
+-	[Value] Vec3 GetLocalSpaceHingeAxis2();
+-	[Value] Vec3 GetLocalSpaceNormalAxis1();
+-	[Value] Vec3 GetLocalSpaceNormalAxis2();
+-	float GetCurrentAngle();
+-	void SetMaxFrictionTorque(float inFrictionTorque);
+-	float GetMaxFrictionTorque();
+-	[Ref] MotorSettings GetMotorSettings();
+-	void SetMotorState(EMotorState inState);
+-	EMotorState GetMotorState();
+-	void SetTargetAngularVelocity(float inAngularVelocity);
+-	float GetTargetAngularVelocity();
+-	void SetTargetAngle(float inAngle);
+-	float GetTargetAngle();
+-	void SetTargetOrientationBS([Const, Ref] Quat inOrientation);
+-	void SetLimits(float inLimitsMin, float inLimitsMax);
+-	float GetLimitsMin();
+-	float GetLimitsMax();
+-	boolean HasLimits();
+-	[Ref] SpringSettings GetLimitsSpringSettings();
+-	void SetLimitsSpringSettings([Const, Ref] SpringSettings inLimitsSpringSettings);
+-	[Value] Vec3 GetTotalLambdaPosition();
+-	[Value] Vector2 GetTotalLambdaRotation();
+-	float GetTotalLambdaRotationLimits();
+-	float GetTotalLambdaMotor();
+-};
+-
+-HingeConstraint implements TwoBodyConstraint;
+-
+-// Cone constraint
+-interface ConeConstraintSettings {
+-	void ConeConstraintSettings();
+-
+-	attribute EConstraintSpace mSpace;
+-	[Value] attribute RVec3 mPoint1;
+-	[Value] attribute Vec3 mTwistAxis1;
+-	[Value] attribute RVec3 mPoint2;
+-	[Value] attribute Vec3 mTwistAxis2;
+-	attribute float mHalfConeAngle;
+-};
+-
+-ConeConstraintSettings implements TwoBodyConstraintSettings;
+-
+-interface ConeConstraint {
+-	void SetHalfConeAngle(float inHalfConeAngle);
+-	float GetCosHalfConeAngle();
+-	[Value] Vec3 GetTotalLambdaPosition();
+-	float GetTotalLambdaRotation();
+-};
+-
+-ConeConstraint implements TwoBodyConstraint;
+-
+-// Slider constraint
+-interface SliderConstraintSettings {
+-	void SliderConstraintSettings();
+-
+-	attribute EConstraintSpace mSpace;
+-	attribute boolean mAutoDetectPoint;
+-	[Value] attribute RVec3 mPoint1;
+-	[Value] attribute Vec3 mSliderAxis1;
+-	[Value] attribute Vec3 mNormalAxis1;
+-	[Value] attribute RVec3 mPoint2;
+-	[Value] attribute Vec3 mSliderAxis2;
+-	[Value] attribute Vec3 mNormalAxis2;
+-	attribute float mLimitsMin;
+-	attribute float mLimitsMax;
+-	[Value] attribute SpringSettings mLimitsSpringSettings;
+-	attribute float mMaxFrictionForce;
+-	[Value] attribute MotorSettings mMotorSettings;
+-};
+-
+-SliderConstraintSettings implements TwoBodyConstraintSettings;
+-
+-interface SliderConstraint {
+-	float GetCurrentPosition();
+-	void SetMaxFrictionForce(float inFrictionForce);
+-	float GetMaxFrictionForce();
+-	[Ref] MotorSettings GetMotorSettings();
+-	void SetMotorState(EMotorState inState);
+-	EMotorState GetMotorState();
+-	void SetTargetVelocity(float inVelocity);
+-	float GetTargetVelocity();
+-	void SetTargetPosition(float inPosition);
+-	float GetTargetPosition();
+-	void SetLimits(float inLimitsMin, float inLimitsMax);
+-	float GetLimitsMin();
+-	float GetLimitsMax();
+-	boolean HasLimits();
+-	[Ref] SpringSettings GetLimitsSpringSettings();
+-	void SetLimitsSpringSettings([Const, Ref] SpringSettings inLimitsSpringSettings);
+-	[Value] Vector2 GetTotalLambdaPosition();
+-	float GetTotalLambdaPositionLimits();
+-	[Value] Vec3 GetTotalLambdaRotation();
+-	float GetTotalLambdaMotor();
+-};
+-
+-SliderConstraint implements TwoBodyConstraint;
+-
+ // Swing twist constraint
+ interface SwingTwistConstraintSettings {
+ 	void SwingTwistConstraintSettings();
+@@ -1537,225 +989,8 @@ interface SwingTwistConstraintSettings {
+ 	[Value] attribute MotorSettings mTwistMotorSettings;
+ };
+ 
+-SwingTwistConstraintSettings implements TwoBodyConstraintSettings;
+-
+-interface SwingTwistConstraint {
+-	[Value] Vec3 GetLocalSpacePosition1();
+-	[Value] Vec3 GetLocalSpacePosition2();
+-	[Value] Quat GetConstraintToBody1();
+-	[Value] Quat GetConstraintToBody2();
+-	float GetNormalHalfConeAngle();
+-	void SetNormalHalfConeAngle(float inAngle);
+-	float GetPlaneHalfConeAngle();
+-	void SetPlaneHalfConeAngle(float inAngle);
+-	float GetTwistMinAngle();
+-	void SetTwistMinAngle(float inAngle);
+-	float GetTwistMaxAngle();
+-	void SetTwistMaxAngle(float inAngle);
+-	[Ref] MotorSettings GetSwingMotorSettings();
+-	[Ref] MotorSettings GetTwistMotorSettings();
+-	void SetMaxFrictionTorque(float inFrictionTorque);
+-	float GetMaxFrictionTorque();
+-	void SetSwingMotorState(EMotorState inState);
+-	EMotorState GetSwingMotorState();
+-	void SetTwistMotorState(EMotorState inState);
+-	EMotorState GetTwistMotorState();
+-	void SetTargetAngularVelocityCS([Const, Ref] Vec3 inAngularVelocity);
+-	[Value] Vec3 GetTargetAngularVelocityCS();
+-	void SetTargetOrientationCS([Const, Ref] Quat inOrientation);
+-	[Value] Quat GetTargetOrientationCS();
+-	void SetTargetOrientationBS([Const, Ref] Quat inOrientation);
+-	[Value] Quat GetRotationInConstraintSpace();
+-	[Value] Vec3 GetTotalLambdaPosition();
+-	float GetTotalLambdaTwist();
+-	float GetTotalLambdaSwingY();
+-	float GetTotalLambdaSwingZ();
+-	[Value] Vec3 GetTotalLambdaMotor();
+-};
+-
+-SwingTwistConstraint implements TwoBodyConstraint;
+-
+-// Six DOF constraint
+-interface SixDOFConstraintSettings {
+-	void SixDOFConstraintSettings();
+-	void MakeFreeAxis(SixDOFConstraintSettings_EAxis inAxis);
+-	boolean IsFreeAxis(SixDOFConstraintSettings_EAxis inAxis);
+-	void MakeFixedAxis(SixDOFConstraintSettings_EAxis inAxis);
+-	boolean IsFixedAxis(SixDOFConstraintSettings_EAxis inAxis);
+-	void SetLimitedAxis(SixDOFConstraintSettings_EAxis inAxis, float inMin, float inMax);
+-
+-	attribute EConstraintSpace mSpace;
+-	[Value] attribute RVec3 mPosition1;
+-	[Value] attribute Vec3 mAxisX1;
+-	[Value] attribute Vec3 mAxisY1;
+-	[Value] attribute RVec3 mPosition2;
+-	[Value] attribute Vec3 mAxisX2;
+-	[Value] attribute Vec3 mAxisY2;
+-	attribute float[] mMaxFriction;
+-	attribute ESwingType mSwingType;
+-	attribute float[] mLimitMin;
+-	attribute float[] mLimitMax;
+-	[Value] attribute SpringSettings[] mLimitsSpringSettings;
+-	[Value] attribute MotorSettings[] mMotorSettings;
+-};
+-
+-SixDOFConstraintSettings implements TwoBodyConstraintSettings;
+-
+-interface SixDOFConstraint {
+-	void SetTranslationLimits([Const, Ref] Vec3 inLimitMin, [Const, Ref] Vec3 inLimitMax);
+-	void SetRotationLimits([Const, Ref] Vec3 inLimitMin, [Const, Ref] Vec3 inLimitMax);
+-	float GetLimitsMin(SixDOFConstraintSettings_EAxis inAxis);
+-	float GetLimitsMax(SixDOFConstraintSettings_EAxis inAxis);
+-	[Const, Value] Vec3 GetTranslationLimitsMin();
+-	[Const, Value] Vec3 GetTranslationLimitsMax();
+-	[Const, Value] Vec3 GetRotationLimitsMin();
+-	[Const, Value] Vec3 GetRotationLimitsMax();
+-	boolean IsFixedAxis(SixDOFConstraintSettings_EAxis inAxis);
+-	boolean IsFreeAxis(SixDOFConstraintSettings_EAxis inAxis);
+-	[Const, Ref] SpringSettings GetLimitsSpringSettings(SixDOFConstraintSettings_EAxis inAxis);
+-	void SetLimitsSpringSettings(SixDOFConstraintSettings_EAxis inAxis, [Const, Ref] SpringSettings inLimitsSpringSettings);
+-	void SetMaxFriction(SixDOFConstraintSettings_EAxis inAxis, float inFriction);
+-	float GetMaxFriction(SixDOFConstraintSettings_EAxis inAxis);
+-	[Value] Quat GetRotationInConstraintSpace();
+-	[Ref] MotorSettings GetMotorSettings(SixDOFConstraintSettings_EAxis inAxis);
+-	void SetMotorState(SixDOFConstraintSettings_EAxis inAxis, EMotorState inState);
+-	EMotorState GetMotorState(SixDOFConstraintSettings_EAxis inAxis);
+-	[Value] Vec3 GetTargetVelocityCS();
+-	void SetTargetVelocityCS([Const, Ref] Vec3 inVelocity);
+-	void SetTargetAngularVelocityCS([Const, Ref] Vec3 inAngularVelocity);
+-	[Value] Vec3 GetTargetAngularVelocityCS();
+-	[Value] Vec3 GetTargetPositionCS();
+-	void SetTargetPositionCS([Const, Ref] Vec3 inPosition);
+-	void SetTargetOrientationCS([Const, Ref] Quat inOrientation);
+-	[Value] Quat GetTargetOrientationCS();
+-	void SetTargetOrientationBS([Const, Ref] Quat inOrientation);
+-	[Value] Vec3 GetTotalLambdaPosition();
+-	[Value] Vec3 GetTotalLambdaRotation();
+-	[Value] Vec3 GetTotalLambdaMotorTranslation();
+-	[Value] Vec3 GetTotalLambdaMotorRotation();
+-};
+-
+-SixDOFConstraint implements TwoBodyConstraint;
+-
+-interface PathConstraintSettings {
+-	void PathConstraintSettings();
+-
+-	[Const] attribute PathConstraintPath mPath;
+-	[Value] attribute Vec3 mPathPosition;
+-	[Value] attribute Quat mPathRotation;
+-	attribute float mPathFraction;
+-	attribute float mMaxFrictionForce;
+-	attribute EPathRotationConstraintType mRotationConstraintType;
+-	[Value] attribute MotorSettings mPositionMotorSettings;
+-};
+-
+-PathConstraintSettings implements TwoBodyConstraintSettings;
+-
+-interface PathConstraintPath {
+-	boolean IsLooping();
+-	void SetIsLooping(boolean inIsLooping);
+-	unsigned long GetRefCount();
+-	void AddRef();
+-	void Release();
+-};
+-
+-interface PathConstraintPathHermite {
+-	void AddPoint([Const, Ref] Vec3 inPosition, [Const, Ref] Vec3 inTangent, [Const, Ref] Vec3 inNormal);
+-};
+-
+-PathConstraintPathHermite implements PathConstraintPath;
+-
+-interface PathConstraintPathEm {
+-};
+-
+-PathConstraintPathEm implements PathConstraintPath;
+-
+-[JSImplementation="PathConstraintPathEm"]
+-interface PathConstraintPathJS {
+-	[Const] void PathConstraintPathJS();
+-	[Const] float GetPathMaxFraction();
+-	[Const] float GetClosestPoint([Const] Vec3 inPosition, float inFractionHint);
+-	[Const] void GetPointOnPath(float inFraction, Vec3 outPathPosition, Vec3 outPathTangent, Vec3 outPathNormal, Vec3 outPathBinormal);
+-};
+-
+-interface PathConstraint {
+-	void SetPath([Const] PathConstraintPath inPath, float inPathFraction);
+-	[Const] PathConstraintPath GetPath();
+-	float GetPathFraction();
+-	void SetMaxFrictionForce(float inFrictionForce);
+-	float GetMaxFrictionForce();
+-	[Ref] MotorSettings GetPositionMotorSettings();
+-	void SetPositionMotorState(EMotorState inState);
+-	EMotorState GetPositionMotorState();
+-	void SetTargetVelocity(float inVelocity);
+-	float GetTargetVelocity();
+-	void SetTargetPathFraction(float inFraction);
+-	float GetTargetPathFraction();
+-};
+-
+-PathConstraint implements TwoBodyConstraint;
+-
+-interface PulleyConstraintSettings {
+-	void PulleyConstraintSettings();
+-
+-	attribute EConstraintSpace mSpace;
+-	[Value] attribute RVec3 mBodyPoint1;
+-	[Value] attribute RVec3 mFixedPoint1;
+-	[Value] attribute RVec3 mBodyPoint2;
+-	[Value] attribute RVec3 mFixedPoint2;
+-	attribute float mRatio;
+-	attribute float mMinLength;
+-	attribute float mMaxLength;
+-};
+-
+-PulleyConstraintSettings implements TwoBodyConstraintSettings;
+ 
+-interface PulleyConstraint {
+-	void SetLength(float inMinLength, float inMaxLength);
+-	float GetMinLength();
+-	float GetMaxLength();
+-	float GetCurrentLength();
+-};
+-
+-PulleyConstraint implements TwoBodyConstraint;
+-
+-interface GearConstraintSettings {
+-	void GearConstraintSettings();
+-	void SetRatio(long inNumTeethGear1, long inNumTeethGear2);
+-
+-	attribute EConstraintSpace mSpace;
+-	[Value] attribute Vec3 mHingeAxis1;
+-	[Value] attribute Vec3 mHingeAxis2;
+-	attribute float mRatio;
+-};
+-
+-GearConstraintSettings implements TwoBodyConstraintSettings;
+-
+-interface GearConstraint {
+-	void SetConstraints([Const] Constraint inGear1, [Const] Constraint inGear2);
+-	float GetTotalLambda();
+-};
+-
+-GearConstraint implements TwoBodyConstraint;
+-
+-interface RackAndPinionConstraintSettings {
+-	void RackAndPinionConstraintSettings();
+-	void SetRatio(long inNumTeethRack, float inRackLength, long inNumTeethPinion);
+-
+-	attribute EConstraintSpace mSpace;
+-	[Value] attribute Vec3 mHingeAxis;
+-	[Value] attribute Vec3 mSliderAxis;
+-	attribute float mRatio;
+-};
+-
+-RackAndPinionConstraintSettings implements TwoBodyConstraintSettings;
+-
+-interface RackAndPinionConstraint {
+-	void SetConstraints([Const] Constraint inPinion, [Const] Constraint inRack);
+-	float GetTotalLambda();
+-};
+-
+-RackAndPinionConstraint implements TwoBodyConstraint;
++SwingTwistConstraintSettings implements TwoBodyConstraintSettings;
+ 
+ interface BodyID {
+ 	void BodyID();
+@@ -1764,12 +999,14 @@ interface BodyID {
+ 	unsigned long GetIndexAndSequenceNumber();
+ };
+ 
++
+ interface SubShapeID {
+ 	void SubShapeID();
+ 	[Const] long GetValue();
+ 	void SetValue(long inValue);
+ };
+ 
++
+ interface MotionProperties {
+ 	EMotionQuality GetMotionQuality();
+ 	EAllowedDOFs GetAllowedDOFs();
+@@ -1818,17 +1055,13 @@ interface MotionProperties {
+ 	unsigned long GetNumPositionStepsOverride();
+ };
+ 
++
+ interface GroupFilter {
+ 	unsigned long GetRefCount();
+ 	void AddRef();
+ 	void Release();
+ };
+ 
+-[JSImplementation="GroupFilter"]
+-interface GroupFilterJS {
+-	void GroupFilterJS();
+-	[Const] boolean CanCollide([Const, Ref] CollisionGroup inGroup1, [Const, Ref] CollisionGroup inGroup2);
+-};
+ 
+ interface GroupFilterTable {
+ 	void GroupFilterTable(unsigned long inNumGroups);
+@@ -1837,6 +1070,7 @@ interface GroupFilterTable {
+ 	boolean IsCollisionEnabled(unsigned long inSubGroup1, unsigned long inSubGroup2);
+ };
+ 
++
+ GroupFilterTable implements GroupFilter;
+ 
+ interface CollisionGroup {
+@@ -1850,6 +1084,7 @@ interface CollisionGroup {
+ 	unsigned long GetSubGroupID();
+ };
+ 
++
+ [NoDelete]
+ interface Body {
+ 	[Const, Ref] BodyID GetID();
+@@ -1923,10 +1158,12 @@ interface Body {
+ 	void RestoreState([Ref] StateRecorder inStream);
+ };
+ 
++
+ [NoDelete]
+ interface BodyInterface_AddState {
+ };
+ 
++
+ interface BodyInterface {
+ 	Body CreateBody([Const, Ref] BodyCreationSettings inSettings);
+ 	Body CreateSoftBody([Const, Ref] SoftBodyCreationSettings inSettings);
+@@ -2021,17 +1258,10 @@ interface BodyInterface {
+ 	void InvalidateContactCache([Const, Ref] BodyID inBodyID);
+ };
+ 
++
+ interface StateRecorderFilter {
+ };
+ 
+-[JSImplementation="StateRecorderFilter"]
+-interface StateRecorderFilterJS {
+-	void StateRecorderFilterJS();
+-	[Const] boolean ShouldSaveBody([Const, Ref] Body inBody);
+-	[Const] boolean ShouldSaveConstraint([Const, Ref] Constraint inConstraint);
+-	[Const] boolean ShouldSaveContact([Const, Ref] BodyID inBody1, [Const, Ref] BodyID inBody2);
+-	[Const] boolean ShouldRestoreContact([Const, Ref] BodyID inBody1, [Const, Ref] BodyID inBody2);
+-};
+ 
+ interface StateRecorder {
+ 	void SetValidating(boolean inValidating);
+@@ -2040,41 +1270,22 @@ interface StateRecorder {
+ 	boolean IsLastPart();
+ };
+ 
+-interface StateRecorderEm {
+-};
+-
+-StateRecorderEm implements StateRecorder;
+-
+-[JSImplementation="StateRecorderEm"]
+-interface StateRecorderJS {
+-	void StateRecorderJS();
+-	void ReadBytes(any outData, unsigned long inNumBytes);
+-	void WriteBytes([Const] any inData, unsigned long inNumBytes);
+-	[Const] boolean IsEOF();
+-	[Const] boolean IsFailed();
+-};
+-
+-interface StateRecorderImpl {
+-	void StateRecorderImpl();
+-	void Clear();
+-	void Rewind();
+-	boolean	IsEqual([Ref] StateRecorderImpl inReference);
+-};
+-
+-StateRecorderImpl implements StateRecorder;
+ 
+ interface BodyLockInterface {
+ 	Body TryGetBody([Const, Ref] BodyID inBodyID);
+ };
+ 
++
+ interface BodyLockInterfaceNoLock {
+ };
+ 
++
+ BodyLockInterfaceNoLock implements BodyLockInterface;
+ 
+ interface BodyLockInterfaceLocking {
+ };
+ 
++
+ BodyLockInterfaceLocking implements BodyLockInterface;
+ 
+ interface PhysicsSettings {
+@@ -2108,6 +1319,7 @@ interface PhysicsSettings {
+ 	attribute boolean mCheckActiveEdges;
+ };
+ 
++
+ interface CollideShapeResultFace {
+ 	boolean empty();
+ 	long size();
+@@ -2117,6 +1329,7 @@ interface CollideShapeResultFace {
+ 	void clear();
+ };
+ 
++
+ interface CollideShapeResult {
+ 	void CollideShapeResult();
+ 
+@@ -2131,14 +1344,6 @@ interface CollideShapeResult {
+ 	[Value] attribute CollideShapeResultFace mShape2Face;
+ };
+ 
+-interface ContactPoints {
+-	boolean empty();
+-	long size();
+-	[Ref] Vec3 at(long inIndex);
+-	void push_back([Const, Ref] Vec3 inValue);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+ 
+ interface ContactManifold {
+ 	void ContactManifold();
+@@ -2151,10 +1356,9 @@ interface ContactManifold {
+ 	attribute float mPenetrationDepth;
+ 	[Value] attribute SubShapeID mSubShapeID1;
+ 	[Value] attribute SubShapeID mSubShapeID2;
+-	[Value] attribute ContactPoints mRelativeContactPointsOn1;
+-	[Value] attribute ContactPoints mRelativeContactPointsOn2;
+ };
+ 
++
+ interface ContactSettings {
+ 	void ContactSettings();
+ 	attribute float mCombinedFriction;
+@@ -2168,12 +1372,6 @@ interface ContactSettings {
+ 	[Value] attribute Vec3 mRelativeAngularSurfaceVelocity;
+ };
+ 
+-interface ContactImpulses {
+-	boolean empty();
+-	long size();
+-	float at(long inIndex);
+-	FloatMemRef data();
+-};
+ 
+ interface CollisionEstimationResult {
+ 	void CollisionEstimationResult();
+@@ -2184,33 +1382,12 @@ interface CollisionEstimationResult {
+ 	[Value] attribute Vec3 mFrictionPoint;
+ 	[Value] attribute Vec3 mFrictionImpulse;
+ 	attribute float mAngularFrictionImpulse;
+-	[Value] attribute ContactImpulses mContactImpulse;
+ };
+ 
+-interface SubShapeIDPair {
+-	void SubShapeIDPair();
+-	[Const, Ref] BodyID GetBody1ID();
+-	[Const, Ref] SubShapeID GetSubShapeID1();
+-	[Const, Ref] BodyID GetBody2ID();
+-	[Const, Ref] SubShapeID GetSubShapeID2();
+-};
+ 
+ interface ContactListener {
+ };
+ 
+-interface ContactListenerEm {
+-};
+-
+-ContactListenerEm implements ContactListener;
+-
+-[JSImplementation="ContactListenerEm"]
+-interface ContactListenerJS {
+-	void ContactListenerJS();
+-	long OnContactValidate([Const, Ref] Body inBody1, [Const, Ref] Body inBody2, [Const] RVec3 inBaseOffset, [Const, Ref] CollideShapeResult inCollisionResult); // Return value ValidateResult doesn't work with emscripten
+-	void OnContactAdded([Const, Ref] Body inBody1, [Const, Ref] Body inBody2, [Const, Ref] ContactManifold inManifold, [Ref] ContactSettings ioSettings);
+-	void OnContactPersisted([Const, Ref] Body inBody1, [Const, Ref] Body inBody2, [Const, Ref] ContactManifold inManifold, [Ref] ContactSettings ioSettings);
+-	void OnContactRemoved([Const, Ref] SubShapeIDPair inSubShapePair);
+-};
+ 
+ interface NativeContactListener {
+ 	void NativeContactListener();
+@@ -2223,58 +1400,12 @@ interface NativeContactListener {
+ 	void ClearEvents();
+ };
+ 
+-NativeContactListener implements ContactListener;
+ 
+-interface SoftBodyManifold {
+-	[Const, Ref] ArraySoftBodyVertex GetVertices();
+-	boolean HasContact([Const, Ref] SoftBodyVertex inVertex);
+-	[Value] Vec3 GetLocalContactPoint([Const, Ref] SoftBodyVertex inVertex);
+-	[Value] Vec3 GetContactNormal([Const, Ref] SoftBodyVertex inVertex);
+-	[Value] BodyID GetContactBodyID([Const, Ref] SoftBodyVertex inVertex);
+-	unsigned long GetNumSensorContacts();
+-	[Value] BodyID GetSensorContactBodyID(unsigned long inIndex);
+-};
+-
+-interface SoftBodyContactSettings {
+-	attribute float mInvMassScale1;
+-	attribute float mInvMassScale2;
+-	attribute float mInvInertiaScale2;
+-	attribute boolean mIsSensor;
+-};
++NativeContactListener implements ContactListener;
+ 
+ interface SoftBodyContactListener {
+ };
+ 
+-interface SoftBodyContactListenerEm {
+-};
+-
+-SoftBodyContactListenerEm implements SoftBodyContactListener;
+-
+-[JSImplementation="SoftBodyContactListenerEm"]
+-interface SoftBodyContactListenerJS {
+-	void SoftBodyContactListenerJS();
+-	long OnSoftBodyContactValidate([Const, Ref] Body inSoftBody, [Const, Ref] Body inOtherBody, SoftBodyContactSettings ioSettings);
+-	void OnSoftBodyContactAdded([Const, Ref] Body inSoftBody, [Const, Ref] SoftBodyManifold inManifold);
+-};
+-
+-interface RayCastBodyCollector {
+-	void Reset();
+-	void SetContext([Const] TransformedShape inContext);
+-	[Const] TransformedShape GetContext();
+-	void UpdateEarlyOutFraction(float inFraction);
+-	void ResetEarlyOutFraction(optional float inFraction);
+-	void ForceEarlyOut();
+-	boolean ShouldEarlyOut();
+-	float GetEarlyOutFraction();
+-	float GetPositiveEarlyOutFraction();
+-};
+-
+-[JSImplementation="RayCastBodyCollector"]
+-interface RayCastBodyCollectorJS {
+-	void RayCastBodyCollectorJS();
+-	void Reset();
+-	void AddHit([Const, Ref] BroadPhaseCastResult inResult);
+-};
+ 
+ interface CollideShapeBodyCollector {
+ 	void Reset();
+@@ -2288,6 +1419,7 @@ interface CollideShapeBodyCollector {
+ 	float GetPositiveEarlyOutFraction();
+ };
+ 
++
+ [JSImplementation="CollideShapeBodyCollector"]
+ interface CollideShapeBodyCollectorJS {
+ 	void CollideShapeBodyCollectorJS();
+@@ -2295,35 +1427,15 @@ interface CollideShapeBodyCollectorJS {
+ 	void AddHit([Const, Ref] BodyID inResult);
+ };
+ 
+-interface CastShapeBodyCollector {
+-	void Reset();
+-	void SetContext([Const] TransformedShape inContext);
+-	[Const] TransformedShape GetContext();
+-	void UpdateEarlyOutFraction(float inFraction);
+-	void ResetEarlyOutFraction(optional float inFraction);
+-	void ForceEarlyOut();
+-	boolean ShouldEarlyOut();
+-	float GetEarlyOutFraction();
+-	float GetPositiveEarlyOutFraction();
+-};
+-
+-[JSImplementation="CastShapeBodyCollector"]
+-interface CastShapeBodyCollectorJS {
+-	void CastShapeBodyCollectorJS();
+-	void Reset();
+-	void AddHit([Const, Ref] BroadPhaseCastResult inResult);
+-};
+ 
+ interface BroadPhaseQuery {
+-	void CastRay([Const, Ref] RayCast inRay, [Ref] RayCastBodyCollector ioCollector, [Const, Ref] BroadPhaseLayerFilter inBroadPhaseFilter, [Const, Ref] ObjectLayerFilter inObjectLayerFilter);
+ 	void CollideAABox([Const, Ref] AABox inBox, [Ref] CollideShapeBodyCollector ioCollector, [Const, Ref] BroadPhaseLayerFilter inBroadPhaseFilter, [Const, Ref] ObjectLayerFilter inObjectLayerFilter);
+ 	void CollideSphere([Const, Ref] Vec3 inCenter, float inRadius, [Ref] CollideShapeBodyCollector ioCollector, [Const, Ref] BroadPhaseLayerFilter inBroadPhaseLayerFilter, [Const, Ref] ObjectLayerFilter inObjectLayerFilter);
+ 	void CollidePoint([Const, Ref] Vec3 inPoint, [Ref] CollideShapeBodyCollector ioCollector, [Const, Ref] BroadPhaseLayerFilter inBroadPhaseFilter, [Const, Ref] ObjectLayerFilter inObjectLayerFilter);
+-	void CollideOrientedBox([Const, Ref] OrientedBox inBox, [Ref] CollideShapeBodyCollector ioCollector, [Const, Ref] BroadPhaseLayerFilter inBroadPhaseFilter, [Const, Ref] ObjectLayerFilter inObjectLayerFilter);
+-	void CastAABox([Const, Ref] AABoxCast inBox, [Ref] CastShapeBodyCollector ioCollector, [Const, Ref] BroadPhaseLayerFilter inBroadPhaseFilter, [Const, Ref] ObjectLayerFilter inObjectLayerFilter);
+ 	[Const, Value] AABox GetBounds();
+ };
+ 
++
+ interface RayCastSettings {
+ 	void RayCastSettings();
+ 	void SetBackFaceMode(EBackFaceMode inBackFaceMode);
+@@ -2333,6 +1445,7 @@ interface RayCastSettings {
+ 	attribute boolean mTreatConvexAsSolid;
+ };
+ 
++
+ interface CastRayCollector {
+ 	void Reset();
+ 	void SetContext([Const] TransformedShape inContext);
+@@ -2345,33 +1458,6 @@ interface CastRayCollector {
+ 	float GetPositiveEarlyOutFraction();
+ };
+ 
+-[JSImplementation="CastRayCollector"]
+-interface CastRayCollectorJS {
+-	void CastRayCollectorJS();
+-	void Reset();
+-	void OnBody([Const, Ref] Body inBody);
+-	void AddHit([Const, Ref] RayCastResult inResult);
+-};
+-
+-interface ArrayRayCastResult {
+-	void ArrayRayCastResult();
+-	boolean empty();
+-	long size();
+-	[Ref] RayCastResult at(long inIndex);
+-	void push_back([Const, Ref] RayCastResult inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface CastRayAllHitCollisionCollector {
+-	void CastRayAllHitCollisionCollector();
+-	void Sort();
+-	boolean HadHit();
+-	[Value] attribute ArrayRayCastResult mHits;
+-};
+-
+-CastRayAllHitCollisionCollector implements CastRayCollector;
+ 
+ interface CastRayClosestHitCollisionCollector {
+ 	void CastRayClosestHitCollisionCollector();
+@@ -2379,78 +1465,8 @@ interface CastRayClosestHitCollisionCollector {
+ 	[Value] attribute RayCastResult mHit;
+ };
+ 
+-CastRayClosestHitCollisionCollector implements CastRayCollector;
+-
+-interface CastRayAnyHitCollisionCollector {
+-	void CastRayAnyHitCollisionCollector();
+-	boolean HadHit();
+-	[Value] attribute RayCastResult mHit;
+-};
+-
+-CastRayAnyHitCollisionCollector implements CastRayCollector;
+-
+-interface CollidePointResult {
+-	void CollidePointResult();
+-
+-	[Value] attribute BodyID mBodyID;
+-	[Value] attribute SubShapeID mSubShapeID2;
+-};
+-
+-interface CollidePointCollector {
+-	void Reset();
+-	void SetContext([Const] TransformedShape inContext);
+-	[Const] TransformedShape GetContext();
+-	void UpdateEarlyOutFraction(float inFraction);
+-	void ResetEarlyOutFraction(optional float inFraction);
+-	void ForceEarlyOut();
+-	boolean ShouldEarlyOut();
+-	float GetEarlyOutFraction();
+-	float GetPositiveEarlyOutFraction();
+-};
+-
+-[JSImplementation="CollidePointCollector"]
+-interface CollidePointCollectorJS {
+-	void CollidePointCollectorJS();
+-	void Reset();
+-	void OnBody([Const, Ref] Body inBody);
+-	void AddHit([Const, Ref] CollidePointResult inResult);
+-};
+-
+-interface ArrayCollidePointResult {
+-	void ArrayCollidePointResult();
+-	boolean empty();
+-	long size();
+-	[Ref] CollidePointResult at(long inIndex);
+-	void push_back([Const, Ref] CollidePointResult inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface CollidePointAllHitCollisionCollector {
+-	void CollidePointAllHitCollisionCollector();
+-	void Sort();
+-	boolean HadHit();
+-	[Value] attribute ArrayCollidePointResult mHits;
+-};
+-
+-CollidePointAllHitCollisionCollector implements CollidePointCollector;
+-
+-interface CollidePointClosestHitCollisionCollector {
+-	void CollidePointClosestHitCollisionCollector();
+-	boolean HadHit();
+-	[Value] attribute CollidePointResult mHit;
+-};
+-
+-CollidePointClosestHitCollisionCollector implements CollidePointCollector;
+ 
+-interface CollidePointAnyHitCollisionCollector {
+-	void CollidePointAnyHitCollisionCollector();
+-	boolean HadHit();
+-	[Value] attribute CollidePointResult mHit;
+-};
+-
+-CollidePointAnyHitCollisionCollector implements CollidePointCollector;
++CastRayClosestHitCollisionCollector implements CastRayCollector;
+ 
+ interface CollideSettingsBase {
+ 	attribute EActiveEdgeMode mActiveEdgeMode;
+@@ -2460,6 +1476,7 @@ interface CollideSettingsBase {
+ 	[Value] attribute Vec3 mActiveEdgeMovementDirection;
+ };
+ 
++
+ interface CollideShapeSettings {
+ 	void CollideShapeSettings();
+ 
+@@ -2468,6 +1485,7 @@ interface CollideShapeSettings {
+ 	attribute float mInternalEdgeRemovalVertexToleranceSq;
+ };
+ 
++
+ CollideShapeSettings implements CollideSettingsBase;
+ 
+ interface CollideShapeCollector {
+@@ -2482,13 +1500,6 @@ interface CollideShapeCollector {
+ 	float GetPositiveEarlyOutFraction();
+ };
+ 
+-[JSImplementation="CollideShapeCollector"]
+-interface CollideShapeCollectorJS {
+-	void CollideShapeCollectorJS();
+-	void Reset();
+-	void OnBody([Const, Ref] Body inBody);
+-	void AddHit([Const, Ref] CollideShapeResult inResult);
+-};
+ 
+ interface ArrayCollideShapeResult {
+ 	void ArrayCollideShapeResult();
+@@ -2501,6 +1512,7 @@ interface ArrayCollideShapeResult {
+ 	void clear();
+ };
+ 
++
+ interface CollideShapeAllHitCollisionCollector {
+ 	void CollideShapeAllHitCollisionCollector();
+ 	void Sort();
+@@ -2508,160 +1520,23 @@ interface CollideShapeAllHitCollisionCollector {
+ 	[Value] attribute ArrayCollideShapeResult mHits;
+ };
+ 
+-CollideShapeAllHitCollisionCollector implements CollideShapeCollector;
+-
+-interface CollideShapeClosestHitCollisionCollector {
+-	void CollideShapeClosestHitCollisionCollector();
+-	boolean HadHit();
+-	[Value] attribute CollideShapeResult mHit;
+-};
+-
+-CollideShapeClosestHitCollisionCollector implements CollideShapeCollector;
+-
+-interface CollideShapeAnyHitCollisionCollector {
+-	void CollideShapeAnyHitCollisionCollector();
+-	boolean HadHit();
+-	[Value] attribute CollideShapeResult mHit;
+-};
+-
+-CollideShapeAnyHitCollisionCollector implements CollideShapeCollector;
+-
+-interface ShapeCastSettings {
+-	void ShapeCastSettings();
+-
+-	attribute float mExtraConvexRadius;
+-	attribute EBackFaceMode mBackFaceModeTriangles;
+-	attribute EBackFaceMode mBackFaceModeConvex;
+-	attribute boolean mUseShrunkenShapeAndConvexRadius;
+-	attribute boolean mReturnDeepestPoint;
+-};
+-
+-ShapeCastSettings implements CollideSettingsBase;
+-
+-interface ShapeCastResult {
+-	void ShapeCastResult();
+-
+-	attribute float mFraction;
+-	attribute boolean mIsBackFaceHit;
+-};
+-
+-ShapeCastResult implements CollideShapeResult;
+-
+-interface CastShapeCollector {
+-	void Reset();
+-	void SetContext([Const] TransformedShape inContext);
+-	[Const] TransformedShape GetContext();
+-	void UpdateEarlyOutFraction(float inFraction);
+-	void ResetEarlyOutFraction(optional float inFraction);
+-	void ForceEarlyOut();
+-	boolean ShouldEarlyOut();
+-	float GetEarlyOutFraction();
+-	float GetPositiveEarlyOutFraction();
+-};
+-
+-[JSImplementation="CastShapeCollector"]
+-interface CastShapeCollectorJS {
+-	void CastShapeCollectorJS();
+-	void Reset();
+-	void OnBody([Const, Ref] Body inBody);
+-	void AddHit([Const, Ref] ShapeCastResult inResult);
+-};
+-
+-interface ArrayShapeCastResult {
+-	void ArrayShapeCastResult();
+-	boolean empty();
+-	long size();
+-	[Ref] ShapeCastResult at(long inIndex);
+-	void push_back([Const, Ref] ShapeCastResult inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface CastShapeAllHitCollisionCollector {
+-	void CastShapeAllHitCollisionCollector();
+-	void Sort();
+-	boolean HadHit();
+-	[Value] attribute ArrayShapeCastResult mHits;
+-};
+-
+-CastShapeAllHitCollisionCollector implements CastShapeCollector;
+-
+-interface CastShapeClosestHitCollisionCollector {
+-	void CastShapeClosestHitCollisionCollector();
+-	boolean HadHit();
+-	[Value] attribute ShapeCastResult mHit;
+-};
+-
+-CastShapeClosestHitCollisionCollector implements CastShapeCollector;
+-
+-interface CastShapeAnyHitCollisionCollector {
+-	void CastShapeAnyHitCollisionCollector();
+-	boolean HadHit();
+-	[Value] attribute ShapeCastResult mHit;
+-};
+-
+-CastShapeAnyHitCollisionCollector implements CastShapeCollector;
+-
+-interface TransformedShapeCollector {
+-	void Reset();
+-	void SetContext([Const] TransformedShape inContext);
+-	[Const] TransformedShape GetContext();
+-	void UpdateEarlyOutFraction(float inFraction);
+-	void ResetEarlyOutFraction(optional float inFraction);
+-	void ForceEarlyOut();
+-	boolean ShouldEarlyOut();
+-	float GetEarlyOutFraction();
+-	float GetPositiveEarlyOutFraction();
+-};
+ 
+-[JSImplementation="TransformedShapeCollector"]
+-interface TransformedShapeCollectorJS {
+-	void TransformedShapeCollectorJS();
+-	void Reset();
+-	void OnBody([Const, Ref] Body inBody);
+-	void AddHit([Const, Ref] TransformedShape inResult);
+-};
++CollideShapeAllHitCollisionCollector implements CollideShapeCollector;
+ 
+ interface NarrowPhaseQuery {
+ 	void CastRay([Const, Ref] RRayCast inRay, [Const, Ref] RayCastSettings inRayCastSettings, [Ref] CastRayCollector ioCollector, [Const, Ref] BroadPhaseLayerFilter inBroadPhaseLayerFilter, [Const, Ref] ObjectLayerFilter inObjectLayerFilter, [Const, Ref] BodyFilter inBodyFilter, [Const, Ref] ShapeFilter inShapeFilter);
+-	void CollidePoint([Const, Ref] RVec3 inPoint, [Ref] CollidePointCollector ioCollector, [Const, Ref] BroadPhaseLayerFilter inBroadPhaseLayerFilter, [Const, Ref] ObjectLayerFilter inObjectLayerFilter, [Const, Ref] BodyFilter inBodyFilter, [Const, Ref] ShapeFilter inShapeFilter);
+ 	void CollideShape([Const] Shape inShape, [Const, Ref] Vec3 inShapeScale, [Const, Ref] RMat44 inCenterOfMassTransform, [Const, Ref] CollideShapeSettings inCollideShapeSettings, [Const, Ref] RVec3 inBaseOffset, [Ref] CollideShapeCollector ioCollector, [Const, Ref] BroadPhaseLayerFilter inBroadPhaseLayerFilter, [Const, Ref] ObjectLayerFilter inObjectLayerFilter, [Const, Ref] BodyFilter inBodyFilter, [Const, Ref] ShapeFilter inShapeFilter);
+ 	void CollideShapeWithInternalEdgeRemoval([Const] Shape inShape, [Const, Ref] Vec3 inShapeScale, [Const, Ref] RMat44 inCenterOfMassTransform, [Const, Ref] CollideShapeSettings inCollideShapeSettings, [Const, Ref] RVec3 inBaseOffset, [Ref] CollideShapeCollector ioCollector, [Const, Ref] BroadPhaseLayerFilter inBroadPhaseLayerFilter, [Const, Ref] ObjectLayerFilter inObjectLayerFilter, [Const, Ref] BodyFilter inBodyFilter, [Const, Ref] ShapeFilter inShapeFilter);
+-	void CastShape([Const, Ref] RShapeCast inShapeCast, [Const, Ref] ShapeCastSettings inShapeCastSettings, [Const, Ref] RVec3 inBaseOffset, [Ref] CastShapeCollector ioCollector, [Const, Ref] BroadPhaseLayerFilter inBroadPhaseLayerFilter, [Const, Ref] ObjectLayerFilter inObjectLayerFilter, [Const, Ref] BodyFilter inBodyFilter, [Const, Ref] ShapeFilter inShapeFilter);
+-	void CollectTransformedShapes([Const, Ref] AABox inBox, [Ref] TransformedShapeCollector ioCollector, [Const, Ref] BroadPhaseLayerFilter inBroadPhaseLayerFilter, [Const, Ref] ObjectLayerFilter inObjectLayerFilter, [Const, Ref] BodyFilter inBodyFilter, [Const, Ref] ShapeFilter inShapeFilter);
+ };
+ 
+-interface PhysicsStepListenerContext {
+-	attribute float mDeltaTime;
+-	attribute boolean mIsFirstStep;
+-	attribute boolean mIsLastStep;
+-	attribute PhysicsSystem mPhysicsSystem;
+-};
+ 
+ interface PhysicsStepListener {
+ };
+ 
+-[JSImplementation="PhysicsStepListener"]
+-interface PhysicsStepListenerJS {
+-	void PhysicsStepListenerJS();
+-	void OnStep([Const, Ref] PhysicsStepListenerContext inContext);
+-};
+ 
+ interface BodyActivationListener {
+ };
+ 
+-interface BodyActivationListenerEm {
+-};
+-
+-BodyActivationListenerEm implements BodyActivationListener;
+-
+-[JSImplementation="BodyActivationListenerEm"]
+-interface BodyActivationListenerJS {
+-	void BodyActivationListenerJS();
+-	void OnBodyActivated([Const, Ref] BodyID inBodyID, unsigned long inBodyUserData);
+-	void OnBodyDeactivated([Const, Ref] BodyID inBodyID, unsigned long inBodyUserData);
+-};
+ 
+ interface BodyIDVector {
+ 	void BodyIDVector();
+@@ -2674,6 +1549,7 @@ interface BodyIDVector {
+ 	void clear();
+ };
+ 
++
+ interface PhysicsSystem {
+ 	void SetGravity([Const, Ref] Vec3 inGravity);
+ 	[Value] Vec3 GetGravity();
+@@ -2710,6 +1586,7 @@ interface PhysicsSystem {
+ 	[Const] SimShapeFilter GetSimShapeFilter();
+ };
+ 
++
+ interface MassProperties {
+ 	void MassProperties();
+ 	void SetMassAndInertiaOfSolidBox([Const, Ref] Vec3 inBoxSize, float inDensity);
+@@ -2723,296 +1600,51 @@ interface MassProperties {
+ 	[Value] attribute Mat44 mInertia;
+ };
+ 
+-interface BodyCreationSettings {
+-	void BodyCreationSettings();
+-	void BodyCreationSettings([Const] Shape inShape, [Ref] RVec3 inPosition, [Ref] Quat inRotation, EMotionType inMotionType, unsigned long inObjectLayer);
+-	[Const] ShapeSettings GetShapeSettings();
+-	void SetShapeSettings([Const] ShapeSettings inShape);
+-	[Value] ShapeResult ConvertShapeSettings();
+-	[Const] Shape GetShape();
+-	void SetShape([Const] Shape inShape);
+-	boolean HasMassProperties();
+-	[Value] MassProperties GetMassProperties();
+-
+-	[Value] attribute RVec3 mPosition;
+-	[Value] attribute Quat mRotation;
+-	[Value] attribute Vec3 mLinearVelocity;
+-	[Value] attribute Vec3 mAngularVelocity;
+-	attribute unsigned long mUserData;
+-	attribute unsigned long mObjectLayer;
+-	[Value] attribute CollisionGroup mCollisionGroup;
+-	attribute EMotionType mMotionType;
+-	attribute EAllowedDOFs mAllowedDOFs;
+-	attribute boolean mAllowDynamicOrKinematic;
+-	attribute boolean mIsSensor;
+-	attribute boolean mUseManifoldReduction;
+-	attribute boolean mCollideKinematicVsNonDynamic;
+-	attribute boolean mApplyGyroscopicForce;
+-	attribute EMotionQuality mMotionQuality;
+-	attribute boolean mEnhancedInternalEdgeRemoval;
+-	attribute boolean mAllowSleeping;
+-	attribute float mFriction;
+-	attribute float mRestitution;
+-	attribute float mLinearDamping;
+-	attribute float mAngularDamping;
+-	attribute float mMaxLinearVelocity;
+-	attribute float mMaxAngularVelocity;
+-	attribute float mGravityFactor;
+-	attribute unsigned long mNumVelocityStepsOverride;
+-	attribute unsigned long mNumPositionStepsOverride;
+-	attribute EOverrideMassProperties mOverrideMassProperties;
+-	attribute float mInertiaMultiplier;
+-	[Value] attribute MassProperties mMassPropertiesOverride;
+-};
+-
+-interface SoftBodySharedSettingsVertex {
+-	void SoftBodySharedSettingsVertex();
+-
+-	[Value] attribute Float3 mPosition;
+-	[Value] attribute Float3 mVelocity;
+-	attribute float mInvMass;
+-};
+-
+-interface SoftBodySharedSettingsFace {
+-	void SoftBodySharedSettingsFace(unsigned long inVertex1, unsigned long inVertex2, unsigned long inVertex3, unsigned long inMaterialIndex);
+-
+-	attribute unsigned long[] mVertex;
+-	attribute unsigned long mMaterialIndex;
+-};
+-
+-interface SoftBodySharedSettingsEdge {
+-	void SoftBodySharedSettingsEdge(unsigned long inVertex1, unsigned long inVertex2, float inCompliance);
+-
+-	attribute unsigned long[] mVertex;
+-	attribute float mRestLength;
+-	attribute float mCompliance;
+-};
+-
+-interface SoftBodySharedSettingsDihedralBend {
+-	void SoftBodySharedSettingsDihedralBend(unsigned long inVertex1, unsigned long inVertex2, unsigned long inVertex3, unsigned long inVertex4, float inCompliance);
+-
+-	attribute unsigned long[] mVertex;
+-	attribute float mCompliance;
+-	attribute float mInitialAngle;
+-};
+-
+-interface SoftBodySharedSettingsVolume {
+-	void SoftBodySharedSettingsVolume(unsigned long inVertex1, unsigned long inVertex2, unsigned long inVertex3, unsigned long inVertex4, float inCompliance);
+-
+-	attribute unsigned long[] mVertex;
+-	attribute float mSixRestVolume;
+-	attribute float mCompliance;
+-};
+-
+-interface SoftBodySharedSettingsInvBind
+-{
+-	attribute unsigned long mJointIndex;
+-	[Value] attribute Mat44 mInvBind;
+-};
+-
+-interface SoftBodySharedSettingsSkinWeight
+-{
+-	attribute unsigned long mInvBindIndex;
+-	attribute float mWeight;
+-};
+-
+-interface SoftBodySharedSettingsSkinned
+-{
+-	attribute unsigned long mVertex;
+-	[Value] attribute SoftBodySharedSettingsSkinWeight[] mWeights;
+-	attribute float mMaxDistance;
+-	attribute float mBackStopDistance;
+-	attribute float mBackStopRadius;
+-};
+-
+-interface SoftBodySharedSettingsLRA {
+-	void SoftBodySharedSettingsLRA(unsigned long inVertex1, unsigned long inVertex2, float inMaxDistance);
+-
+-	attribute unsigned long[] mVertex;
+-	attribute float mMaxDistance;
+-};
+-
+-interface SoftBodySharedSettingsRodStretchShear {
+-	void SoftBodySharedSettingsRodStretchShear(unsigned long inVertex1, unsigned long inVertex2, float inCompliance);
+-
+-	attribute unsigned long[] mVertex;
+-	attribute float mLength;
+-	attribute float mInvMass;
+-	attribute float mCompliance;
+-	[Value] attribute Quat mBishop;
+-};
+-
+-interface SoftBodySharedSettingsRodBendTwist {
+-	void SoftBodySharedSettingsRodBendTwist(unsigned long inRod1, unsigned long inRod2, float inCompliance);
+-
+-	attribute unsigned long[] mRod;
+-	attribute float mCompliance;
+-	[Value] attribute Quat mOmega0;
+-};
+-
+-interface ArraySoftBodySharedSettingsVertex {
+-	void ArraySoftBodySharedSettingsVertex();
+-	boolean empty();
+-	long size();
+-	[Ref] SoftBodySharedSettingsVertex at(long inIndex);
+-	void push_back([Const, Ref] SoftBodySharedSettingsVertex inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface ArraySoftBodySharedSettingsFace {
+-	void ArraySoftBodySharedSettingsFace();
+-	boolean empty();
+-	long size();
+-	[Ref] SoftBodySharedSettingsFace at(long inIndex);
+-	void push_back([Const, Ref] SoftBodySharedSettingsFace inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface ArraySoftBodySharedSettingsEdge {
+-	void ArraySoftBodySharedSettingsEdge();
+-	boolean empty();
+-	long size();
+-	[Ref] SoftBodySharedSettingsEdge at(long inIndex);
+-	void push_back([Const, Ref] SoftBodySharedSettingsEdge inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface ArraySoftBodySharedSettingsDihedralBend {
+-	void ArraySoftBodySharedSettingsDihedralBend();
+-	boolean empty();
+-	long size();
+-	[Ref] SoftBodySharedSettingsDihedralBend at(long inIndex);
+-	void push_back([Const, Ref] SoftBodySharedSettingsDihedralBend inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface ArraySoftBodySharedSettingsVolume {
+-	void ArraySoftBodySharedSettingsVolume();
+-	boolean empty();
+-	long size();
+-	[Ref] SoftBodySharedSettingsVolume at(long inIndex);
+-	void push_back([Const, Ref] SoftBodySharedSettingsVolume inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface ArraySoftBodySharedSettingsInvBind {
+-	void ArraySoftBodySharedSettingsInvBind();
+-	boolean empty();
+-	long size();
+-	[Ref] SoftBodySharedSettingsInvBind at(long inIndex);
+-	void push_back([Const, Ref] SoftBodySharedSettingsInvBind inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface ArraySoftBodySharedSettingsSkinned {
+-	void ArraySoftBodySharedSettingsSkinned();
+-	boolean empty();
+-	long size();
+-	[Ref] SoftBodySharedSettingsSkinned at(long inIndex);
+-	void push_back([Const, Ref] SoftBodySharedSettingsSkinned inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface ArraySoftBodySharedSettingsLRA {
+-	void ArraySoftBodySharedSettingsLRA();
+-	boolean empty();
+-	long size();
+-	[Ref] SoftBodySharedSettingsLRA at(long inIndex);
+-	void push_back([Const, Ref] SoftBodySharedSettingsLRA inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface ArraySoftBodySharedSettingsRodStretchShear {
+-	void ArraySoftBodySharedSettingsRodStretchShear();
+-	boolean empty();
+-	long size();
+-	[Ref] SoftBodySharedSettingsRodStretchShear at(long inIndex);
+-	void push_back([Const, Ref] SoftBodySharedSettingsRodStretchShear inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface ArraySoftBodySharedSettingsRodBendTwist {
+-	void ArraySoftBodySharedSettingsRodBendTwist();
+-	boolean empty();
+-	long size();
+-	[Ref] SoftBodySharedSettingsRodBendTwist at(long inIndex);
+-	void push_back([Const, Ref] SoftBodySharedSettingsRodBendTwist inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface SoftBodySharedSettingsVertexAttributes {
+-	void SoftBodySharedSettingsVertexAttributes();
+ 
+-	attribute float mCompliance;
+-	attribute float mShearCompliance;
+-	attribute float mBendCompliance;
+-	attribute SoftBodySharedSettings_ELRAType mLRAType;
+-	attribute float mLRAMaxDistanceMultiplier;
+-};
++interface BodyCreationSettings {
++	void BodyCreationSettings();
++	void BodyCreationSettings([Const] Shape inShape, [Ref] RVec3 inPosition, [Ref] Quat inRotation, EMotionType inMotionType, unsigned long inObjectLayer);
++	[Const] ShapeSettings GetShapeSettings();
++	void SetShapeSettings([Const] ShapeSettings inShape);
++	[Value] ShapeResult ConvertShapeSettings();
++	[Const] Shape GetShape();
++	void SetShape([Const] Shape inShape);
++	boolean HasMassProperties();
++	[Value] MassProperties GetMassProperties();
+ 
+-interface ArraySoftBodySharedSettingsVertexAttributes {
+-	void ArraySoftBodySharedSettingsVertexAttributes();
+-	boolean empty();
+-	long size();
+-	[Ref] SoftBodySharedSettingsVertexAttributes at(long inIndex);
+-	void push_back([Const, Ref] SoftBodySharedSettingsVertexAttributes inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-	SoftBodySharedSettingsVertexAttributes data();
++	[Value] attribute RVec3 mPosition;
++	[Value] attribute Quat mRotation;
++	[Value] attribute Vec3 mLinearVelocity;
++	[Value] attribute Vec3 mAngularVelocity;
++	attribute unsigned long mUserData;
++	attribute unsigned long mObjectLayer;
++	[Value] attribute CollisionGroup mCollisionGroup;
++	attribute EMotionType mMotionType;
++	attribute EAllowedDOFs mAllowedDOFs;
++	attribute boolean mAllowDynamicOrKinematic;
++	attribute boolean mIsSensor;
++	attribute boolean mUseManifoldReduction;
++	attribute boolean mCollideKinematicVsNonDynamic;
++	attribute boolean mApplyGyroscopicForce;
++	attribute EMotionQuality mMotionQuality;
++	attribute boolean mEnhancedInternalEdgeRemoval;
++	attribute boolean mAllowSleeping;
++	attribute float mFriction;
++	attribute float mRestitution;
++	attribute float mLinearDamping;
++	attribute float mAngularDamping;
++	attribute float mMaxLinearVelocity;
++	attribute float mMaxAngularVelocity;
++	attribute float mGravityFactor;
++	attribute unsigned long mNumVelocityStepsOverride;
++	attribute unsigned long mNumPositionStepsOverride;
++	attribute EOverrideMassProperties mOverrideMassProperties;
++	attribute float mInertiaMultiplier;
++	[Value] attribute MassProperties mMassPropertiesOverride;
+ };
+ 
+-interface SoftBodySharedSettings {
+-	void SoftBodySharedSettings();
+-	unsigned long GetRefCount();
+-	void AddRef();
+-	void Release();
+-	void CreateConstraints(SoftBodySharedSettingsVertexAttributes inVertexAttributes, unsigned long inVertexAttributesLength, optional SoftBodySharedSettings_EBendType inBendType, optional float inAngleTolerance);
+-	void AddFace([Const, Ref] SoftBodySharedSettingsFace inFace);
+-	void CalculateEdgeLengths();
+-	void CalculateRodProperties();
+-	void CalculateLRALengths();
+-	void CalculateBendConstraintConstants();
+-	void CalculateVolumeConstraintVolumes();
+-	void CalculateSkinnedConstraintNormals();
+-	void Optimize();
+-	SoftBodySharedSettings Clone();
+-
+-	[Value] attribute ArraySoftBodySharedSettingsVertex mVertices;
+-	[Value] attribute ArraySoftBodySharedSettingsFace mFaces;
+-	[Value] attribute ArraySoftBodySharedSettingsEdge mEdgeConstraints;
+-	[Value] attribute ArraySoftBodySharedSettingsDihedralBend mDihedralBendConstraints;
+-	[Value] attribute ArraySoftBodySharedSettingsVolume mVolumeConstraints;
+-	[Value] attribute ArraySoftBodySharedSettingsSkinned mSkinnedConstraints;
+-	[Value] attribute ArraySoftBodySharedSettingsInvBind mInvBindMatrices;
+-	[Value] attribute ArraySoftBodySharedSettingsLRA mLRAConstraints;
+-	[Value] attribute ArraySoftBodySharedSettingsRodStretchShear mRodStretchShearConstraints;
+-	[Value] attribute ArraySoftBodySharedSettingsRodBendTwist mRodBendTwistConstraints;
+-	[Value] attribute PhysicsMaterialList mMaterials;
+-};
+ 
+ interface SoftBodyCreationSettings {
+-	void SoftBodyCreationSettings([Const] SoftBodySharedSettings inSettings, [Ref] RVec3 inPosition, [Ref] Quat inRotation, unsigned long inObjectLayer);
+ 
+ 	[Value] attribute RVec3 mPosition;
+ 	[Value] attribute Quat mRotation;
+@@ -3033,64 +1665,6 @@ interface SoftBodyCreationSettings {
+ 	attribute boolean mFacesDoubleSided;
+ };
+ 
+-interface SoftBodyVertex {
+-	[Value] attribute Vec3 mPreviousPosition;
+-	[Value] attribute Vec3 mPosition;
+-	[Value] attribute Vec3 mVelocity;
+-	attribute float mInvMass;
+-};
+-
+-interface SoftBodyVertexTraits {
+-	static readonly attribute unsigned long mPreviousPositionOffset;
+-	static readonly attribute unsigned long mPositionOffset;
+-	static readonly attribute unsigned long mVelocityOffset;
+-};
+-
+-interface ArraySoftBodyVertex {
+-	void ArraySoftBodyVertex();
+-	boolean empty();
+-	long size();
+-	[Ref] SoftBodyVertex at(long inIndex);
+-	void push_back([Const, Ref] SoftBodyVertex inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface SoftBodyMotionProperties {
+-	[Const] SoftBodySharedSettings GetSettings();
+-	[Ref] ArraySoftBodyVertex GetVertices();
+-	[Ref] SoftBodyVertex GetVertex(unsigned long inIndex);
+-	[Value] Quat GetRodRotation(unsigned long inIndex);
+-	[Value] Vec3 GetRodAngularVelocity(unsigned long inIndex);
+-	[Const, Ref] PhysicsMaterialList GetMaterials();
+-	[Const, Ref] ArraySoftBodySharedSettingsFace GetFaces();
+-	[Const, Ref] SoftBodySharedSettingsFace GetFace(unsigned long inIndex);
+-	unsigned long GetNumIterations();
+-	void SetNumIterations(unsigned long inNumIterations);
+-	float GetPressure();
+-	void SetPressure(float inPressure);
+-	boolean GetUpdatePosition();
+-	void SetUpdatePosition(boolean inUpdatePosition);
+-	boolean GetEnableSkinConstraints();
+-	void SetEnableSkinConstraints(boolean inEnableSkinConstraints);
+-	float GetSkinnedMaxDistanceMultiplier();
+-	void SetSkinnedMaxDistanceMultiplier(float inSkinnedMaxDistanceMultiplier);
+-	float GetVertexRadius();
+-	void SetVertexRadius(float inVertexRadius);
+-	[Const, Ref] AABox GetLocalBounds();
+-	void CustomUpdate(float inDeltaTime, [Ref] Body ioSoftBody, [Ref] PhysicsSystem inSystem);
+-	void SkinVertices([Const, Ref] RMat44 inRootTransform, Mat44MemRef inJointMatrices, unsigned long inNumJoints, boolean inHardSkinAll, [Ref] TempAllocator ioTempAllocator);
+-};
+-
+-SoftBodyMotionProperties implements MotionProperties;
+-
+-interface SoftBodyShape {
+-	[Const] unsigned long GetSubShapeIDBits();
+-	[Const] unsigned long GetFaceIndex([Const, Ref] SubShapeID inSubShapeID);
+-};
+-
+-SoftBodyShape implements Shape;
+ 
+ interface CharacterBaseSettings {
+ 	unsigned long GetRefCount();
+@@ -3104,6 +1678,7 @@ interface CharacterBaseSettings {
+ 	[Const] attribute Shape mShape;
+ };
+ 
++
+ interface CharacterID {
+ 	void CharacterID();
+ 	unsigned long GetValue();
+@@ -3112,6 +1687,7 @@ interface CharacterID {
+ 	static void sSetNextCharacterID(unsigned long inNextValue);
+ };
+ 
++
+ interface CharacterVirtualSettings {
+ 	void CharacterVirtualSettings();
+ 
+@@ -3134,49 +1710,16 @@ interface CharacterVirtualSettings {
+ 	attribute unsigned long mInnerBodyLayer;
+ };
+ 
+-CharacterVirtualSettings implements CharacterBaseSettings;
+-
+-interface CharacterContactSettings {
+-	void CharacterContactSettings();
+ 
+-	attribute boolean mCanPushCharacter;
+-	attribute boolean mCanReceiveImpulses;
+-};
++CharacterVirtualSettings implements CharacterBaseSettings;
+ 
+ interface CharacterContactListener {
+ };
+ 
+-interface CharacterContactListenerEm {
+-};
+-
+-CharacterContactListenerEm implements CharacterContactListener;
+-
+-[JSImplementation="CharacterContactListenerEm"]
+-interface CharacterContactListenerJS {
+-	void CharacterContactListenerJS();
+-	void OnAdjustBodyVelocity([Const] CharacterVirtual inCharacter, [Const, Ref] Body inBody2, [Ref] Vec3 ioLinearVelocity, [Ref] Vec3 ioAngularVelocity);
+-	boolean OnContactValidate([Const] CharacterVirtual inCharacter, [Const, Ref] BodyID inBodyID2, [Const, Ref] SubShapeID inSubShapeID2);
+-	boolean OnCharacterContactValidate([Const] CharacterVirtual inCharacter, [Const] CharacterVirtual inOtherCharacter, [Const, Ref] SubShapeID inSubShapeID2);
+-	void OnContactAdded([Const] CharacterVirtual inCharacter, [Const, Ref] BodyID inBodyID2, [Const, Ref] SubShapeID inSubShapeID2, [Const] RVec3 inContactPosition, [Const] Vec3 inContactNormal, [Ref] CharacterContactSettings ioSettings);
+-	void OnContactPersisted([Const] CharacterVirtual inCharacter, [Const, Ref] BodyID inBodyID2, [Const, Ref] SubShapeID inSubShapeID2, [Const] RVec3 inContactPosition, [Const] Vec3 inContactNormal, [Ref] CharacterContactSettings ioSettings);
+-	void OnContactRemoved([Const] CharacterVirtual inCharacter, [Const, Ref] BodyID inBodyID2, [Const, Ref] SubShapeID inSubShapeID2);
+-	void OnCharacterContactAdded([Const] CharacterVirtual inCharacter, [Const] CharacterVirtual inOtherCharacter, [Const, Ref] SubShapeID inSubShapeID2, [Const] RVec3 inContactPosition, [Const] Vec3 inContactNormal, [Ref] CharacterContactSettings ioSettings);
+-	void OnCharacterContactPersisted([Const] CharacterVirtual inCharacter, [Const] CharacterVirtual inOtherCharacter, [Const, Ref] SubShapeID inSubShapeID2, [Const] RVec3 inContactPosition, [Const] Vec3 inContactNormal, [Ref] CharacterContactSettings ioSettings);
+-	void OnCharacterContactRemoved([Const] CharacterVirtual inCharacter, [Const, Ref] CharacterID inOtherCharacter, [Const, Ref] SubShapeID inSubShapeID2);
+-	void OnContactSolve([Const] CharacterVirtual inCharacter, [Const, Ref] BodyID inBodyID2, [Const, Ref] SubShapeID inSubShapeID2, [Const] RVec3 inContactPosition, [Const] Vec3 inContactNormal, [Const] Vec3 inContactVelocity, [Const] PhysicsMaterial inContactMaterial, [Const] Vec3 inCharacterVelocity, [Ref] Vec3 ioNewCharacterVelocity);
+-	void OnCharacterContactSolve([Const] CharacterVirtual inCharacter, [Const] CharacterVirtual inOtherCharacter, [Const, Ref] SubShapeID inSubShapeID2, [Const] RVec3 inContactPosition, [Const] Vec3 inContactNormal, [Const] Vec3 inContactVelocity, [Const] PhysicsMaterial inContactMaterial, [Const] Vec3 inCharacterVelocity, [Ref] Vec3 ioNewCharacterVelocity);
+-};
+ 
+ interface CharacterVsCharacterCollision {
+ };
+ 
+-interface CharacterVsCharacterCollisionSimple {
+-	void CharacterVsCharacterCollisionSimple();
+-	void Add(CharacterVirtual inCharacter);
+-	void Remove(CharacterVirtual inCharacter);
+-};
+-
+-CharacterVsCharacterCollisionSimple implements CharacterVsCharacterCollision;
+ 
+ [Prefix="CharacterVirtual::"]
+ interface ExtendedUpdateSettings {
+@@ -3190,153 +1733,67 @@ interface ExtendedUpdateSettings {
+ 	[Value] attribute Vec3 mWalkStairsStepDownExtra;
+ };
+ 
+-interface CharacterVirtualContact {
+-	[Const] boolean IsSameBody([Const, Ref] CharacterVirtualContact inOther);
+-
+-	[Value] attribute RVec3 mPosition;
+-	[Value] attribute Vec3 mLinearVelocity;
+-	[Value] attribute Vec3 mContactNormal;
+-	[Value] attribute Vec3 mSurfaceNormal;
+-	attribute float mDistance;
+-	attribute float mFraction;
+-	[Value] attribute BodyID mBodyB;
+-	[Value] attribute CharacterID mCharacterIDB;
+-	[Value] attribute SubShapeID mSubShapeIDB;
+-	attribute EMotionType mMotionTypeB;
+-	attribute boolean mIsSensorB;
+-	[Const] attribute CharacterVirtual mCharacterB;
+-	attribute unsigned long mUserData;
+-	[Const] attribute PhysicsMaterial mMaterial;
+-	attribute boolean mHadCollision;
+-	attribute boolean mWasDiscarded;
+-	attribute boolean mCanPushCharacter;
+-};
+ 
+ interface ArrayCharacterVirtualContact {
+ 	void ArrayCharacterVirtualContact();
+ 	boolean empty();
+ 	long size();
+-	[Const, Ref] CharacterVirtualContact at(long inIndex);
+ };
+ 
++
+ interface TempAllocator {
+ };
+ 
++
+ interface BroadPhaseLayerFilter {
+ 	void BroadPhaseLayerFilter();
+ };
+ 
++
+ interface ObjectVsBroadPhaseLayerFilter {
+ 	void ObjectVsBroadPhaseLayerFilter();
+ };
+ 
+-interface ObjectVsBroadPhaseLayerFilterEm {
+-};
+-
+-ObjectVsBroadPhaseLayerFilterEm implements ObjectVsBroadPhaseLayerFilter;
+-
+-[JSImplementation="ObjectVsBroadPhaseLayerFilterEm"]
+-interface ObjectVsBroadPhaseLayerFilterJS {
+-	void ObjectVsBroadPhaseLayerFilterJS();
+-	[Const] boolean ShouldCollide(unsigned long inLayer1, BroadPhaseLayer inLayer2);
+-};
+ 
+ interface DefaultBroadPhaseLayerFilter {
+ 	void DefaultBroadPhaseLayerFilter([Const, Ref] ObjectVsBroadPhaseLayerFilter inFilter, unsigned long inObjectLayer);
+ };
+ 
++
+ DefaultBroadPhaseLayerFilter implements BroadPhaseLayerFilter;
+ 
+ interface ObjectLayerFilter {
+ 	void ObjectLayerFilter();
+ };
+ 
+-interface SpecifiedBroadPhaseLayerFilter {
+-	void SpecifiedBroadPhaseLayerFilter([Const, Ref] BroadPhaseLayer inBroadPhaseLayer);
+-};
+-
+-SpecifiedBroadPhaseLayerFilter implements BroadPhaseLayerFilter;
+-
+-[JSImplementation="ObjectLayerFilter"]
+-interface ObjectLayerFilterJS {
+-	void ObjectLayerFilterJS();
+-	[Const] boolean ShouldCollide(unsigned long inLayer);
+-};
+ 
+ interface ObjectLayerPairFilter {
+ 	void ObjectLayerPairFilter();
+ 	boolean ShouldCollide(unsigned long inLayer1, unsigned long inLayer2);
+ };
+ 
+-[JSImplementation="ObjectLayerPairFilter"]
+-interface ObjectLayerPairFilterJS {
+-	void ObjectLayerPairFilterJS();
+-	[Const] boolean ShouldCollide(unsigned long inLayer1, unsigned long inLayer2);
+-};
+ 
+ interface DefaultObjectLayerFilter {
+ 	void DefaultObjectLayerFilter([Const, Ref] ObjectLayerPairFilter inFilter, unsigned long inObjectLayer);
+ };
+ 
+-DefaultObjectLayerFilter implements ObjectLayerFilter;
+-
+-interface SpecifiedObjectLayerFilter {
+-	void SpecifiedObjectLayerFilter(unsigned long inObjectLayer);
+-};
+ 
+-SpecifiedObjectLayerFilter implements ObjectLayerFilter;
++DefaultObjectLayerFilter implements ObjectLayerFilter;
+ 
+ interface BodyFilter {
+ 	void BodyFilter();
+ };
+ 
+-[JSImplementation="BodyFilter"]
+-interface BodyFilterJS {
+-	void BodyFilterJS();
+-	[Const] boolean ShouldCollide([Const, Ref] BodyID inBodyID);
+-	[Const] boolean ShouldCollideLocked([Const, Ref] Body inBody);
+-};
+-
+-interface IgnoreSingleBodyFilter {
+-	void IgnoreSingleBodyFilter([Const, Ref] BodyID inBodyID);
+-};
+-
+-IgnoreSingleBodyFilter implements BodyFilter;
+-
+-interface IgnoreMultipleBodiesFilter {
+-	void IgnoreMultipleBodiesFilter();
+-	void Clear();
+-	void Reserve(unsigned long inSize);
+-	void IgnoreBody([Const, Ref] BodyID inBodyID);
+-};
+-
+-IgnoreMultipleBodiesFilter implements BodyFilter;
+ 
+ interface ShapeFilter {
+ 	void ShapeFilter();
+ };
+ 
+-[JSImplementation="ShapeFilter"]
+-interface ShapeFilterJS {
+-	void ShapeFilterJS();
+-	[Const] boolean ShouldCollide([Const] Shape inShape2, [Const, Ref] SubShapeID inSubShapeIDOfShape2);
+-};
+-
+-[JSImplementation="ShapeFilter"]
+-interface ShapeFilterJS2 {
+-	void ShapeFilterJS2();
+-	[Const] boolean ShouldCollide([Const] Shape inShape1, [Const, Ref] SubShapeID inSubShapeIDOfShape1, [Const] Shape inShape2, [Const, Ref] SubShapeID inSubShapeIDOfShape2);
+-};
+ 
+ interface SimShapeFilter {
+ 	void SimShapeFilter();
+ };
+ 
+-[JSImplementation="SimShapeFilter"]
+-interface SimShapeFilterJS {
+-	void SimShapeFilterJS();
+-	[Const] boolean ShouldCollide([Const, Ref] Body inBody1, [Const] Shape inShape1, [Const, Ref] SubShapeID inSubShapeIDOfShape1, [Const, Ref] Body inBody2, [Const] Shape inShape2, [Const, Ref] SubShapeID inSubShapeIDOfShape2);
+-};
+ 
+ interface CharacterBase {
+ 	unsigned long GetRefCount();
+@@ -3361,6 +1818,7 @@ interface CharacterBase {
+ 	void RestoreState([Ref] StateRecorder inStream);
+ };
+ 
++
+ interface CharacterVirtual {
+ 	void CharacterVirtual([Const] CharacterVirtualSettings inSettings, [Ref] RVec3 inPosition, [Ref] Quat inRotation, PhysicsSystem inSystem);
+ 	[Const, Ref] CharacterID GetID();
+@@ -3412,6 +1870,7 @@ interface CharacterVirtual {
+ 	[Value] ArrayCharacterVirtualContact GetActiveContacts();
+ };
+ 
++
+ CharacterVirtual implements CharacterBase;
+ 
+ interface LinearCurve {
+@@ -3425,6 +1884,7 @@ interface LinearCurve {
+ 	float GetValue(float inX);
+ };
+ 
++
+ interface ArrayFloat {
+ 	void ArrayFloat();
+ 	boolean empty();
+@@ -3437,17 +1897,6 @@ interface ArrayFloat {
+ 	FloatMemRef data();
+ };
+ 
+-interface ArrayUint {
+-	void ArrayUint();
+-	boolean empty();
+-	long size();
+-	unsigned long at(long inIndex);
+-	void push_back(unsigned long inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-	UintMemRef data();
+-};
+ 
+ interface ArrayUint8 {
+ 	void ArrayUint8();
+@@ -3458,19 +1907,18 @@ interface ArrayUint8 {
+ 	void reserve(unsigned long inSize);
+ 	void resize(unsigned long inSize);
+ 	void clear();
+-	Uint8MemRef data();
+ };
+ 
++
+ interface ArrayVehicleAntiRollBar {
+ 	void ArrayVehicleAntiRollBar();
+ 	boolean empty();
+ 	long size();
+-	[Ref] VehicleAntiRollBar at(long inIndex);
+-	void push_back([Ref] VehicleAntiRollBar inValue);
+ 	void resize(unsigned long inSize);
+ 	void clear();
+ };
+ 
++
+ interface ArrayWheelSettings {
+ 	void ArrayWheelSettings();
+ 	boolean empty();
+@@ -3481,6 +1929,7 @@ interface ArrayWheelSettings {
+ 	void clear();
+ };
+ 
++
+ interface ArrayVehicleDifferentialSettings {
+ 	void ArrayVehicleDifferentialSettings();
+ 	boolean empty();
+@@ -3491,29 +1940,20 @@ interface ArrayVehicleDifferentialSettings {
+ 	void clear();
+ };
+ 
++
+ interface VehicleCollisionTester {
+ 	unsigned long GetRefCount();
+ 	void AddRef();
+ 	void Release();
+ };
+ 
++
+ interface VehicleCollisionTesterRay {
+ 	void VehicleCollisionTesterRay(unsigned long inObjectLayer, [Ref] optional Vec3 inUp, optional float inMaxSlopeAngle);
+ };
+ 
+-VehicleCollisionTesterRay implements VehicleCollisionTester;
+-
+-interface VehicleCollisionTesterCastSphere {
+-	void VehicleCollisionTesterCastSphere(unsigned long inObjectLayer, float inRadius, [Ref] optional Vec3 inUp, optional float inMaxSlopeAngle);
+-};
+-
+-VehicleCollisionTesterCastSphere implements VehicleCollisionTester;
+-
+-interface VehicleCollisionTesterCastCylinder {
+-	void VehicleCollisionTesterCastCylinder(unsigned long inObjectLayer, optional float inConvexRadiusFraction);
+-};
+ 
+-VehicleCollisionTesterCastCylinder implements VehicleCollisionTester;
++VehicleCollisionTesterRay implements VehicleCollisionTester;
+ 
+ interface VehicleConstraintSettings {
+ 	void VehicleConstraintSettings();
+@@ -3526,6 +1966,7 @@ interface VehicleConstraintSettings {
+ 	attribute VehicleControllerSettings mController;
+ };
+ 
++
+ VehicleConstraintSettings implements ConstraintSettings;
+ 
+ interface VehicleConstraint {
+@@ -3553,41 +1994,15 @@ interface VehicleConstraint {
+ 	[Const] unsigned long GetNumStepsBetweenCollisionTestInactive();
+ };
+ 
++
+ VehicleConstraint implements Constraint;
+ 
+ interface VehicleConstraintStepListener {
+ 	void VehicleConstraintStepListener(VehicleConstraint inConstraint);
+ };
+ 
+-VehicleConstraintStepListener implements PhysicsStepListener;
+-
+-interface VehicleConstraintCallbacksEm {
+-	void SetVehicleConstraint([Ref] VehicleConstraint inConstraint);
+-};
+-
+-[JSImplementation="VehicleConstraintCallbacksEm"]
+-interface VehicleConstraintCallbacksJS {
+-	void VehicleConstraintCallbacksJS();
+-	float GetCombinedFriction(unsigned long inWheelIndex, ETireFrictionDirection inTireFrictionDirection, float inTireFriction, [Const, Ref] Body inBody2, [Const, Ref] SubShapeID inSubShapeID2);
+-	void OnPreStepCallback([Ref] VehicleConstraint inVehicle, [Const, Ref] PhysicsStepListenerContext inContext);
+-	void OnPostCollideCallback([Ref] VehicleConstraint inVehicle, [Const, Ref] PhysicsStepListenerContext inContext);
+-	void OnPostStepCallback([Ref] VehicleConstraint inVehicle, [Const, Ref] PhysicsStepListenerContext inContext);
+-};
+-
+-interface TireMaxImpulseCallbackResult {
+-	attribute float mLongitudinalImpulse;
+-	attribute float mLateralImpulse;
+-};
+-
+-interface WheeledVehicleControllerCallbacksEm {
+-	void SetWheeledVehicleController([Ref] WheeledVehicleController inController);
+-};
+ 
+-[JSImplementation="WheeledVehicleControllerCallbacksEm"]
+-interface WheeledVehicleControllerCallbacksJS {
+-	void WheeledVehicleControllerCallbacksJS();
+-	void OnTireMaxImpulseCallback(unsigned long inWheelIndex, TireMaxImpulseCallbackResult outResult, float inSuspensionImpulse, float inLongitudinalFriction, float inLateralFriction, float inLongitudinalSlip, float inLateralSlip, float inDeltaTime);
+-};
++VehicleConstraintStepListener implements PhysicsStepListener;
+ 
+ interface WheelSettings {
+ 	void WheelSettings();
+@@ -3610,13 +2025,6 @@ interface WheelSettings {
+ 	attribute boolean mEnableSuspensionForcePoint;
+ };
+ 
+-interface VehicleAntiRollBar {
+-	void VehicleAntiRollBar();
+-
+-	attribute long mLeftWheel;
+-	attribute long mRightWheel;
+-	attribute float mStiffness;
+-};
+ 
+ interface Wheel {
+ 	void Wheel([Const, Ref] WheelSettings inSettings);
+@@ -3641,6 +2049,7 @@ interface Wheel {
+ 	float GetLateralLambda();
+ };
+ 
++
+ interface WheelSettingsWV {
+ 	void WheelSettingsWV();
+ 
+@@ -3653,56 +2062,8 @@ interface WheelSettingsWV {
+ 	attribute float mMaxHandBrakeTorque;
+ };
+ 
+-WheelSettingsWV implements WheelSettings;
+-
+-interface WheelWV {
+-	void WheelWV([Const, Ref] WheelSettingsWV inWheel);
+-	[Const] WheelSettingsWV GetSettings();
+-
+-	attribute float mLongitudinalSlip;
+-	attribute float mLateralSlip;
+-	attribute float mCombinedLongitudinalFriction;
+-	attribute float mCombinedLateralFriction;
+-	attribute float mBrakeImpulse;
+-};
+-
+-WheelWV implements Wheel;
+-
+-interface WheelSettingsTV {
+-	void WheelSettingsTV();
+-
+-	attribute float mLongitudinalFriction;
+-	attribute float mLateralFriction;
+-};
+-
+-WheelSettingsTV implements WheelSettings;
+ 
+-interface WheelTV {
+-	void WheelTV([Const, Ref] WheelSettingsTV inWheel);
+-	[Const] WheelSettingsTV GetSettings();
+-
+-	attribute long mTrackIndex;
+-	attribute float mCombinedLongitudinalFriction;
+-	attribute float mCombinedLateralFriction;
+-	attribute float mBrakeImpulse;
+-};
+-
+-WheelTV implements Wheel;
+-
+-interface VehicleTrackSettings {
+-	attribute long mDrivenWheel;
+-	[Value] attribute ArrayUint mWheels;
+-	attribute float mInertia;
+-	attribute float mAngularDamping;
+-	attribute float mMaxBrakeTorque;
+-	attribute float mDifferentialRatio;
+-};
+-
+-interface VehicleTrack {
+-	attribute float mAngularVelocity;
+-};
+-
+-VehicleTrack implements VehicleTrackSettings;
++WheelSettingsWV implements WheelSettings;
+ 
+ interface WheeledVehicleControllerSettings {
+ 	void WheeledVehicleControllerSettings();
+@@ -3713,35 +2074,8 @@ interface WheeledVehicleControllerSettings {
+ 	attribute float mDifferentialLimitedSlipRatio;
+ };
+ 
+-WheeledVehicleControllerSettings implements VehicleControllerSettings;
+-
+-interface TrackedVehicleControllerSettings {
+-	void TrackedVehicleControllerSettings();
+-
+-	[Value] attribute VehicleEngineSettings	mEngine;
+-	[Value] attribute VehicleTransmissionSettings mTransmission;
+-	[Value] attribute VehicleTrackSettings[] mTracks;
+-};
+-
+-TrackedVehicleControllerSettings implements VehicleControllerSettings;
+-
+-interface TrackedVehicleController {
+-	void TrackedVehicleController([Const, Ref] TrackedVehicleControllerSettings inSettings, [Ref] VehicleConstraint inConstraint);
+-	void SetDriverInput(float inForward, float inLeftRatio, float inRightRatio, float inBrake);
+-	void SetForwardInput(float inForward);
+-	float GetForwardInput();
+-	void SetLeftRatio(float inLeftRatio);
+-	float GetLeftRatio();
+-	void SetRightRatio(float inRightRatio);
+-	float GetRightRatio();
+-	void SetBrakeInput(float inBrake);
+-	float GetBrakeInput();
+-	[Ref] VehicleEngine GetEngine();
+-	[Ref] VehicleTransmission GetTransmission();
+-	VehicleTrack[] GetTracks();
+-};
+ 
+-TrackedVehicleController implements VehicleController;
++WheeledVehicleControllerSettings implements VehicleControllerSettings;
+ 
+ interface VehicleEngineSettings {
+ 	attribute float mMaxTorque;
+@@ -3752,6 +2086,7 @@ interface VehicleEngineSettings {
+ 	attribute float mAngularDamping;
+ };
+ 
++
+ interface VehicleEngine {
+ 	void ClampRPM();
+ 	float GetCurrentRPM();
+@@ -3760,6 +2095,7 @@ interface VehicleEngine {
+ 	float GetTorque(float inAcceleration);
+ };
+ 
++
+ VehicleEngine implements VehicleEngineSettings;
+ 
+ interface VehicleTransmissionSettings {
+@@ -3774,6 +2110,7 @@ interface VehicleTransmissionSettings {
+ 	attribute float mClutchStrength;
+ };
+ 
++
+ interface VehicleTransmission {
+ 	void Set(long inCurrentGear, float inClutchFriction);
+ 	long GetCurrentGear();
+@@ -3782,6 +2119,7 @@ interface VehicleTransmission {
+ 	float GetCurrentRatio();
+ };
+ 
++
+ VehicleTransmission implements VehicleTransmissionSettings;
+ 
+ interface VehicleDifferentialSettings {
+@@ -3795,13 +2133,16 @@ interface VehicleDifferentialSettings {
+ 	attribute float mEngineTorqueRatio;
+ };
+ 
++
+ interface VehicleControllerSettings {
+ };
+ 
++
+ interface VehicleController {
+ 	[Ref] VehicleConstraint GetConstraint();
+ };
+ 
++
+ interface WheeledVehicleController {
+ 	void WheeledVehicleController([Const, Ref] WheeledVehicleControllerSettings inSettings, [Ref] VehicleConstraint inConstraint);
+ 	void SetDriverInput(float inForward, float inRight, float inBrake, float inHandBrake);
+@@ -3821,29 +2162,8 @@ interface WheeledVehicleController {
+ 	float GetWheelSpeedAtClutch();
+ };
+ 
+-WheeledVehicleController implements VehicleController;
+-
+-interface MotorcycleControllerSettings {
+-	void MotorcycleControllerSettings();
+-
+-	attribute float mMaxLeanAngle;
+-	attribute float mLeanSpringConstant;
+-	attribute float mLeanSpringDamping;
+-	attribute float mLeanSpringIntegrationCoefficient;
+-	attribute float mLeanSpringIntegrationCoefficientDecay;
+-	attribute float mLeanSmoothingFactor;
+-};
+-
+-MotorcycleControllerSettings implements WheeledVehicleControllerSettings;
+ 
+-interface MotorcycleController {
+-	void MotorcycleController([Const, Ref] MotorcycleControllerSettings inSettings, [Ref] VehicleConstraint inConstraint);
+-	float GetWheelBase();
+-	void EnableLeanController(boolean inEnable);
+-	boolean IsLeanControllerEnabled();
+-};
+-
+-MotorcycleController implements WheeledVehicleController;
++WheeledVehicleController implements VehicleController;
+ 
+ interface Skeleton {
+ 	void Skeleton();
+@@ -3853,79 +2173,12 @@ interface Skeleton {
+ 	void CalculateParentJointIndices();
+ };
+ 
+-interface SkeletalAnimationJointState {
+-	void FromMatrix([Const, Ref] Mat44 inMatrix);
+-	[Value] Mat44 ToMatrix();
+-
+-	[Value] attribute Vec3 mTranslation;
+-	[Value] attribute Quat mRotation;
+-};
+-
+-interface SkeletalAnimationKeyframe {
+-	void SkeletalAnimationKeyframe();
+-
+-	attribute float mTime;
+-};
+-
+-SkeletalAnimationKeyframe implements SkeletalAnimationJointState;
+-
+-interface ArraySkeletonKeyframe {
+-	void ArraySkeletonKeyframe();
+-	boolean empty();
+-	long size();
+-	[Ref] SkeletalAnimationKeyframe at(long inIndex);
+-	void push_back([Ref] SkeletalAnimationKeyframe inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface SkeletalAnimationAnimatedJoint {
+-	void SkeletalAnimationAnimatedJoint();
+-
+-	[Value] attribute JPHString mJointName;
+-	[Value] attribute ArraySkeletonKeyframe mKeyframes;
+-};
+-
+-interface ArraySkeletonAnimatedJoint {
+-	void ArraySkeletonAnimatedJoint();
+-	boolean empty();
+-	long size();
+-	[Ref] SkeletalAnimationAnimatedJoint at(long inIndex);
+-	void push_back([Ref] SkeletalAnimationAnimatedJoint inValue);
+-	void reserve(unsigned long inSize);
+-	void resize(unsigned long inSize);
+-	void clear();
+-};
+-
+-interface SkeletalAnimation {
+-	void SkeletalAnimation();
+-	void SetIsLooping(boolean inLooping);
+-	boolean IsLooping();
+-	float GetDuration();
+-	void ScaleJoints(float inScale);
+-	void Sample(float inTime, [Ref] SkeletonPose ioPose);
+-	[Ref] ArraySkeletonAnimatedJoint GetAnimatedJoints();
+-};
+-
+-interface SkeletonPose {
+-	void SkeletonPose();
+-	void SetSkeleton([Const] Skeleton inSkeleton);
+-	[Const] Skeleton GetSkeleton();
+-	void SetRootOffset([Ref] RVec3 inOffset);
+-	[Value] RVec3 GetRootOffset();
+-	long GetJointCount();
+-	[Ref] SkeletalAnimationJointState GetJoint(long inJoint);
+-	[Ref] ArrayMat44 GetJointMatrices();
+-	[Ref] Mat44 GetJointMatrix(long inJoint);
+-	void CalculateJointMatrices();
+-	void CalculateJointStates();
+-};
+ 
+ interface RagdollPart {
+ 	attribute TwoBodyConstraintSettings mToParent;
+ };
+ 
++
+ RagdollPart implements BodyCreationSettings;
+ 
+ interface ArrayRagdollPart {
+@@ -3939,22 +2192,17 @@ interface ArrayRagdollPart {
+ 	void clear();
+ };
+ 
+-interface RagdollAdditionalConstraint {
+-	attribute long[] mBodyIdx;
+-	attribute TwoBodyConstraintSettings mConstraint;
+-};
+ 
+ interface ArrayRagdollAdditionalConstraint {
+ 	void ArrayRagdollAdditionalConstraint();
+ 	boolean empty();
+ 	long size();
+-	[Ref] RagdollAdditionalConstraint at(long inIndex);
+-	void push_back([Ref] RagdollAdditionalConstraint inValue);
+ 	void reserve(unsigned long inSize);
+ 	void resize(unsigned long inSize);
+ 	void clear();
+ };
+ 
++
+ interface RagdollSettings {
+ 	void RagdollSettings();
+ 	boolean Stabilize();
+@@ -3970,6 +2218,7 @@ interface RagdollSettings {
+ 	[Value] attribute ArrayRagdollAdditionalConstraint mAdditionalConstraints;
+ };
+ 
++
+ interface Ragdoll {
+ 	void Ragdoll(PhysicsSystem inSystem);
+ 	void AddToPhysicsSystem(EActivation inActivationMode, optional boolean inLockBodies);
+@@ -3977,12 +2226,7 @@ interface Ragdoll {
+ 	void Activate(optional boolean inLockBodies);
+ 	boolean IsActive(optional boolean inLockBodies);
+ 	void SetGroupID(long inGroupID, optional boolean inLockBodies);
+-	void SetPose([Const, Ref] SkeletonPose inPose, optional boolean inLockBodies);
+-	void GetPose([Ref] SkeletonPose outPose, optional boolean inLockBodies);
+ 	void ResetWarmStart();
+-	void DriveToPoseUsingKinematics([Const, Ref] SkeletonPose inPose, float inDeltaTime, optional boolean inLockBodies);
+-	void DriveToPoseUsingMotors([Const, Ref] SkeletonPose inPose);
+-	void DriveToPoseUsingMotors([Const, Ref] SkeletonPose inPrevPose, [Const, Ref] SkeletonPose inPose, float inDeltaTime);
+ 	void SetLinearAndAngularVelocity([Const, Ref] Vec3 inLinearVelocity, [Const, Ref] Vec3 inAngularVelocity, optional boolean inLockBodies);
+ 	void SetLinearVelocity([Const, Ref] Vec3 inLinearVelocity, optional boolean inLockBodies);
+ 	void AddLinearVelocity([Const, Ref] Vec3 inLinearVelocity, optional boolean inLockBodies);
+@@ -3997,38 +2241,31 @@ interface Ragdoll {
+ 	[Const] RagdollSettings GetRagdollSettings();
+ };
+ 
++
+ interface BroadPhaseLayerInterface {
+ 	unsigned long GetNumBroadPhaseLayers();
+ };
+ 
++
+ interface BroadPhaseLayer {
+ 	void BroadPhaseLayer(unsigned short inLayer);
+ 	unsigned short GetValue();
+ };
+ 
+-interface BroadPhaseLayerInterfaceEm {
+-};
+-
+-BroadPhaseLayerInterfaceEm implements BroadPhaseLayerInterface;
+-
+-[JSImplementation="BroadPhaseLayerInterfaceEm"]
+-interface BroadPhaseLayerInterfaceJS {
+-	void BroadPhaseLayerInterfaceJS();
+-	[Const] unsigned long GetNumBroadPhaseLayers();
+-	[Const] unsigned short GetBPLayer(unsigned long inLayer); // Unfortunately the C++ version of GetBroadPhaseLayer is not compatible with JS so we have to use a different name and use an unsigned short instead of a BroadPhaseLayer
+-};
+ 
+ interface BroadPhaseLayerInterfaceTable {
+ 	void BroadPhaseLayerInterfaceTable(unsigned long inNumObjectLayers, unsigned long inNumBroadPhaseLayers);
+ 	void MapObjectToBroadPhaseLayer(unsigned long inObjectLayer, [Const, Ref] BroadPhaseLayer inBroadPhaseLayer);
+ };
+ 
++
+ BroadPhaseLayerInterfaceTable implements BroadPhaseLayerInterface;
+ 
+ interface ObjectVsBroadPhaseLayerFilterTable {
+ 	void ObjectVsBroadPhaseLayerFilterTable([Const, Ref] BroadPhaseLayerInterface inBroadPhaseLayerInterface, unsigned long inNumBroadPhaseLayers, [Const, Ref] ObjectLayerPairFilter inObjectLayerPairFilter, unsigned long inNumObjectLayers);
+ };
+ 
++
+ ObjectVsBroadPhaseLayerFilterTable implements ObjectVsBroadPhaseLayerFilter;
+ 
+ interface ObjectLayerPairFilterTable {
+@@ -4038,38 +2275,12 @@ interface ObjectLayerPairFilterTable {
+ 	void EnableCollision(unsigned long inLayer1, unsigned long inLayer2);
+ };
+ 
+-ObjectLayerPairFilterTable implements ObjectLayerPairFilter;
+-
+-interface BroadPhaseLayerInterfaceMask {
+-	void BroadPhaseLayerInterfaceMask(unsigned long inNumBroadPhaseLayers);
+-	void ConfigureLayer([Const, Ref] BroadPhaseLayer inBroadPhaseLayer, unsigned long inGroupsToInclude, unsigned long inGroupsToExclude);
+-};
+-
+-BroadPhaseLayerInterfaceMask implements BroadPhaseLayerInterface;
+ 
+-interface ObjectVsBroadPhaseLayerFilterMask {
+-	void ObjectVsBroadPhaseLayerFilterMask([Const, Ref] BroadPhaseLayerInterfaceMask inBroadPhaseLayerInterface);
+-};
+-
+-ObjectVsBroadPhaseLayerFilterMask implements ObjectVsBroadPhaseLayerFilter;
+-
+-interface ObjectLayerPairFilterMask {
+-	void ObjectLayerPairFilterMask();
+-	static unsigned long sGetObjectLayer(unsigned long inGroup, unsigned long inMask);
+-	static unsigned long sGetGroup(unsigned long inObjectLayer);
+-	static unsigned long sGetMask(unsigned long inObjectLayer);
+-};
+-
+-ObjectLayerPairFilterMask implements ObjectLayerPairFilter;
++ObjectLayerPairFilterTable implements ObjectLayerPairFilter;
+ 
+ interface AssertFailedHandler {
+ };
+ 
+-[JSImplementation="AssertFailedHandler"]
+-interface AssertFailedHandlerJS {
+-	void AssertFailedHandlerJS();
+-	void OnAssertFailed([Const] DOMString inExpression, [Const] DOMString inMessage, [Const] DOMString inFile, unsigned long inLine);
+-};
+ 
+ interface JoltSettings {
+ 	void JoltSettings();
+@@ -4085,6 +2296,7 @@ interface JoltSettings {
+ 	attribute AssertFailedHandler mAssertFailedHandler;
+ };
+ 
++
+ interface JoltInterface {
+ 	void JoltInterface([Const, Ref] JoltSettings inSettings);
+ 	void Step(float inDeltaTime, long inCollisionSteps);

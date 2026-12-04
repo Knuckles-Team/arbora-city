@@ -26,7 +26,7 @@ describe('package manifest', () => {
       packageManager: 'pnpm@10.29.3',
       bin: { 'arbora-city-kit': './dist/bin/fetch-kit.js' },
       peerDependencies: { three: '^0.186.1' },
-      dependencies: { zod: '4.6.7', 'jolt-physics': '1.1.2', 'recast-navigation': '0.44.0' },
+      dependencies: { zod: '4.6.7', 'jolt-physics': 'npm:@knuckles-team/arbora-city-jolt@1.0.0', 'recast-navigation': '0.44.0' },
     })
     expect(manifest.exports).toEqual({
       './engine': { types: './dist/engine/index.d.ts', default: './dist/engine/index.js' },

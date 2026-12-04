@@ -31,7 +31,7 @@ const fakePackage = (key: string, name: string, version: string, files: string[]
   return dir
 }
 
-const oneModule = { jolt: { id: 'jolt', npm: 'jolt-physics', version: '1.1.2', entry: 'jolt-physics/wasm' } }
+const oneModule = { jolt: { id: 'jolt', npm: 'jolt-physics', version: '1.0.0', entry: 'jolt-physics/wasm' } }
 
 describe('the upstream table', () => {
   // spec: CITY-ARCH-R020.1
@@ -40,9 +40,9 @@ describe('the upstream table', () => {
     expect(Object.keys(UPSTREAM_MODULES)).toEqual(['jolt', 'recast'])
     expect(Object.isFrozen(UPSTREAM_MODULES)).toBe(true)
     for (const module of Object.values(UPSTREAM_MODULES)) {
-      expect(module.version, module.id).toBe(pkg.dependencies[module.npm])
+      expect(pkg.dependencies[module.npm], module.id).toMatch(new RegExp(`^(npm:@knuckles-team/arbora-city-jolt@)?${module.version.replace(/[.]/g, '\\.')}$`))
     }
-    expect(UPSTREAM_MODULES.jolt).toMatchObject({ npm: 'jolt-physics', version: '1.1.2', entry: 'jolt-physics/wasm', licence: 'MIT' })
+    expect(UPSTREAM_MODULES.jolt).toMatchObject({ npm: 'jolt-physics', version: '1.0.0', entry: 'jolt-physics/wasm', licence: 'MIT' })
     expect(UPSTREAM_MODULES.recast).toMatchObject({
       npm: 'recast-navigation',
       version: '0.44.0',
@@ -53,25 +53,64 @@ describe('the upstream table', () => {
     // The script reads the same table and copies the one non-multithread file of each installed package.
     const out = join(fixture, 'dist-upstream')
     const lock = copyUpstream({ outDir: out }) as UpstreamLockEntry[]
-    expect(lock.map((e) => e.id)).toEqual(['jolt', 'recast'])
+    // `jolt` lists its single-thread file and its threaded file (CITY-ARCH-R020.9); `recast` lists one.
+    expect(lock.map((e) => `${e.id}/${e.variant ?? 'single'}`)).toEqual(['jolt/single', 'jolt/threaded', 'recast/single'])
     for (const entry of lock) {
       const copied = readFileSync(join(out, entry.id, entry.file))
       expect(entry.sha256).toBe(createHash('sha256').update(copied).digest('hex'))
       expect(entry.bytes).toBe(copied.length)
       expect(entry.version).toBe(UPSTREAM_MODULES[entry.id].version)
-      expect(entry.file).not.toContain('multithread')
+      expect(entry.file.includes('multithread')).toBe(entry.variant === 'threaded')
       expect(Number.isFinite(entry.brotliBytes) && entry.brotliBytes > 0 && entry.brotliBytes < entry.bytes).toBe(true)
     }
     expect(JSON.parse(readFileSync(join(out, 'upstream.lock.json'), 'utf8'))).toEqual(lock)
 
+    // The jolt bytes are the pinned SIMD build: the lock entry equals the record of the committed `packages/jolt-wasm/build.lock.json`.
+    const source = join(REPO_ROOT, 'packages/jolt-wasm')
+    const record = JSON.parse(readFileSync(join(source, 'build.lock.json'), 'utf8')) as {
+      version: string
+      licence: string
+      source: { commit: string; joltPhysicsCommit: string }
+      features: string[]
+      command: string
+      toolchain: { emsdk: string }
+      patches: Array<{ file: string; sha256: string }>
+      files: Record<string, string>
+    }
+    for (const joltEntry of lock.filter((e) => e.id === 'jolt')) expect(record.files[joltEntry.file], joltEntry.file).toBe(joltEntry.sha256)
+    expect(record).toMatchObject({ version: UPSTREAM_MODULES.jolt.version, licence: UPSTREAM_MODULES.jolt.licence, features: ['wasm-simd128'] })
+    expect(record.command).toContain('-DENABLE_SIMD=ON')
+    expect(record.toolchain.emsdk).toMatch(/^\d+\.\d+\.\d+$/)
+    expect(record.source.commit).toMatch(/^[0-9a-f]{40}$/)
+    expect(record.source.joltPhysicsCommit).toMatch(/^[0-9a-f]{40}$/)
+    // Every patch of the series is on disk with the recorded digest, so the build input is the committed text.
+    for (const patch of record.patches) {
+      const text = readFileSync(join(source, 'patches', patch.file))
+      expect(createHash('sha256').update(text).digest('hex'), patch.file).toBe(patch.sha256)
+    }
+
+    // An installed package with one byte changed refuses.
+    const root = join(fixture, 'built-root')
+    const installed = join(root, 'node_modules/jolt-physics')
+    mkdirSync(join(installed, 'dist'), { recursive: true })
+    mkdirSync(join(root, 'packages/jolt-wasm'), { recursive: true })
+    writeFileSync(join(root, 'packages/jolt-wasm/build.lock.json'), readFileSync(join(source, 'build.lock.json')))
+    writeFileSync(join(installed, 'package.json'), readFileSync(join(source, 'package.json')))
+    for (const file of Object.keys(record.files)) {
+      const bytes = readFileSync(join(REPO_ROOT, 'node_modules/jolt-physics/dist', file))
+      if (file.endsWith('.wasm')) bytes[bytes.length >> 1] ^= 0xff
+      writeFileSync(join(installed, 'dist', file), bytes)
+    }
+    expect(() => copyUpstream({ projectRoot: root, outDir: join(fixture, 'o4'), table: oneModule })).toThrow(/UPSTREAM_VENDOR_DRIFT/)
+
     // A package with two candidate files refuses.
-    const two = fakePackage('two', 'jolt-physics', '1.1.2', ['a.wasm', 'b.wasm', 'c.multithread.wasm'])
+    const two = fakePackage('two', 'jolt-physics', '1.0.0', ['a.wasm', 'b.wasm', 'c.multithread.wasm'])
     expect(() => copyUpstream({ outDir: join(fixture, 'o1'), table: oneModule, locate: () => two })).toThrow(/UPSTREAM_WASM_AMBIGUOUS/)
-    const none = fakePackage('none', 'jolt-physics', '1.1.2', ['c.multithread.wasm'])
+    const none = fakePackage('none', 'jolt-physics', '1.0.0', ['c.multithread.wasm'])
     expect(() => copyUpstream({ outDir: join(fixture, 'o2'), table: oneModule, locate: () => none })).toThrow(/UPSTREAM_WASM_AMBIGUOUS/)
 
     // A drifted version refuses.
-    const drift = fakePackage('drift', 'jolt-physics', '1.1.3', ['a.wasm'])
+    const drift = fakePackage('drift', 'jolt-physics', '1.0.1', ['a.wasm'])
     expect(() => copyUpstream({ outDir: join(fixture, 'o3'), table: oneModule, locate: () => drift })).toThrow(/UPSTREAM_VERSION_DRIFT/)
   }, 60_000) // brotli at the default quality is slow for 2 MB
 })

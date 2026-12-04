@@ -1,0 +1,17 @@
+{
+  "name": "@knuckles-team/arbora-city-jolt",
+  "version": "1.0.0",
+  "description": "Jolt Physics for the Arbora City game: the pinned JoltPhysics.js 1.1.2 source built with WebAssembly SIMD. The recipe is scripts/build-jolt-wasm.sh and the record is build.lock.json.",
+  "license": "MIT",
+  "type": "module",
+  "files": ["dist", "build.lock.json", "LICENSE"],
+  "exports": {
+    "./wasm": { "types": "./dist/jolt-physics.wasm.d.ts", "default": "./dist/jolt-physics.wasm.js" },
+    "./wasm-multithread": { "types": "./dist/jolt-physics.multithread.wasm.d.ts", "default": "./dist/jolt-physics.multithread.wasm.js" },
+    "./jolt-physics.wasm.wasm": "./dist/jolt-physics.wasm.wasm",
+    "./jolt-physics.multithread.wasm.wasm": "./dist/jolt-physics.multithread.wasm.wasm",
+    "./package.json": "./package.json"
+  },
+  "repository": { "type": "git", "url": "git+https://github.com/Knuckles-Team/arbora-city.git", "directory": "packages/jolt-wasm" },
+  "publishConfig": { "access": "public", "provenance": true }
+}

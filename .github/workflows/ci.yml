@@ -75,12 +75,26 @@ jobs:
       - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm exec playwright test --project=${{ matrix.browser }} e2e/upstream.browser.ts
 
+  # The pinned Jolt build is reproducible: a clean build from build.lock gives the committed digests
+  # (CITY-ARCH-R020.1). The package itself is published by jolt-release.yml.
+  jolt-wasm:
+    name: jolt-wasm
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash scripts/build-jolt-wasm.sh "$RUNNER_TEMP/jolt-build"
+      - name: The build equals the committed lock
+        run: git diff --exit-code -- packages/jolt-wasm/build.lock.json
+
   # The one required status check of the main ruleset (the fleet merge standard):
   # it fails when any job above failed or was cancelled; a skipped job is fine.
   ci-required:
     name: CI required
     if: always()
-    needs: [npm, planet-engine, kit-artifacts-untracked, upstream-browsers]
+    needs: [npm, planet-engine, kit-artifacts-untracked, upstream-browsers, jolt-wasm]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

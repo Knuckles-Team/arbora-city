@@ -173,7 +173,7 @@ export interface NavConfig {
 // spec: CITY-TRAFFIC-R008.7
 export const NAV_CONFIG: NavConfig = deepFreeze({
   tile: {
-    cellSize: 0.32,
+    cellSize: 0.4,
     cellHeight: 0.05,
     tileSizeM: 256,
     walkableSlopeDeg: 40,
@@ -182,7 +182,7 @@ export const NAV_CONFIG: NavConfig = deepFreeze({
     walkableRadiusM: 0.3,
     borderCells: 4,
     maxEdgeLenM: 12,
-    simplificationErrorCells: 1.3,
+    simplificationErrorCells: 1.0,
     minRegionAreaCells: 8,
     mergeRegionAreaCells: 20,
     vertsPerPoly: 6,
@@ -212,10 +212,10 @@ export interface NavLimits {
 }
 
 /** The `laptop` numbers of CITY-PERF-R014.1, used until the profile table is wired in. */
-export const NAV_LIMITS_LAPTOP: NavLimits = Object.freeze({ crowdAgents: 2000, navTileBuildMs: 250 })
+export const NAV_LIMITS_LAPTOP: NavLimits = Object.freeze({ crowdAgents: 1400, navTileBuildMs: 250 })
 
 /** The build algorithm revision: bump it when the tile build code changes the output for one input. */
-export const NAV_BUILD_REVISION = 1
+export const NAV_BUILD_REVISION = 3
 
 /**
  * The recipe version of a configuration: a hash of its numbers plus the build revision. A change to

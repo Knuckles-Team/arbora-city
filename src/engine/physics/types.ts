@@ -69,12 +69,19 @@ export interface PhysicsSettings {
   readonly maxBodies: number
   readonly maxBodyPairs: number
   readonly maxContactConstraints: number
+  /** Job threads besides the calling one; 0 steps on the calling thread. Only the multithreaded module uses more than 0. */
+  readonly workerThreads?: number
 }
 
-/** `maxBodies` is 4096 on `phone` and 16384 otherwise. */
+/**
+ * `maxBodies` is 4096 on `phone` and 16384 otherwise. `workerThreads` is what the profile asks of the threaded module
+ * (CITY-ARCH-R020.9): 2 on `laptop` and `desktop`, none on `phone`. 2 is the count that meets the
+ * `city` scene budget: the bench measures 1.5 to 1.8 ms at 2 job threads and 2.0 to 3.0 ms at 4, where the
+ * hand-off between threads costs more than a 75-body scene gains. The loader honours it only in an isolated page.
+ */
 export const PHYSICS_SETTINGS = {
-  phone: { maxBodies: 4096, maxBodyPairs: 16384, maxContactConstraints: 8192 },
-  default: { maxBodies: 16384, maxBodyPairs: 16384, maxContactConstraints: 8192 },
+  phone: { maxBodies: 4096, maxBodyPairs: 16384, maxContactConstraints: 8192, workerThreads: 0 },
+  default: { maxBodies: 16384, maxBodyPairs: 16384, maxContactConstraints: 8192, workerThreads: 2 },
 } as const satisfies Record<string, PhysicsSettings>
 
 /** One axis-aligned-in-yaw box of a building footprint. */

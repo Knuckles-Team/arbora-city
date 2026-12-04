@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config'
 
+// The glue of the pinned Jolt build is a prebuilt 1 MB bundle: load it as Node would load a package, not through the transform.
 const common = { globals: true, maxWorkers: 1, exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'], benchmark: { include: [] as string[] } }
 
 export default defineConfig({

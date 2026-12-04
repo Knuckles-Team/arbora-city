@@ -8,7 +8,7 @@
 import { dcos, dsin } from '../../arch/detmath'
 import type { UpstreamInstance } from '../../arch/wasm'
 import { toPhysicsGrid } from '../terrain'
-import { ContactBuffer, DEFAULT_MASKS, IgnoreTable, LAYERS, layersCollide } from '../layers'
+import { ContactBuffer, DEFAULT_MASKS, LAYERS } from '../layers'
 import type {
   Aabb,
   BodyDesc,
@@ -41,15 +41,19 @@ export const MAX_FRAMES = 4
 
 type Jolt = JoltModule
 let jolt: Jolt | undefined
+/** Job threads the bound module can use: 0 for the single-thread module (CITY-ARCH-R020.9). */
+let joltThreads = 0
 
 /** Bind the started engine. The simulation worker calls this after `loadUpstream('jolt')` resolves. */
 export const bindJolt = (instance: UpstreamInstance): void => {
   jolt = instance.handle as Jolt
+  joltThreads = instance.threads
 }
 
 /** Forget the engine and every world (tests and a refused restart). */
 export const unbindJolt = (): void => {
   jolt = undefined
+  joltThreads = 0
   for (const world of [...worlds.values()]) world.dispose()
 }
 
@@ -78,7 +82,6 @@ export interface WorldInternals {
   readonly bodies: InstanceType<Jolt['BodyInterface']>
   readonly records: Map<ShapeId, BodyRecord>
   readonly contacts: ContactBuffer
-  readonly ignore: IgnoreTable
   readonly filters: WorldFilters
   /** Sensor contacts in arrival order: `[sensorId, otherId, entered]`. */
   readonly sensorEvents: Array<[ShapeId, ShapeId, boolean]>
@@ -98,7 +101,8 @@ export interface WorldInternals {
     extra?: { restitution?: number; velocity?: Vec3; mask?: number },
   ): BodyRecord
   registerBody(record: BodyRecord, index: number): void
-  idOfBody(bodyPtr: number): ShapeId | undefined
+  /** Drop the lookups of one body that leaves the world (its record stays the caller's to delete). */
+  unregisterBody(record: BodyRecord): void
 }
 
 /** Filters that let a query act as one of our layers. */
@@ -120,6 +124,9 @@ export const internals = (world: PhysicsWorld): WorldInternals => {
   return found
 }
 
+/** The engine's temp allocator for one world (CITY-AVATAR-R009.1). */
+const TEMP_ALLOCATOR_BYTES = 8 * 1024 * 1024
+
 const v3 = (j: Jolt, v: Vec3) => new j.Vec3(v[0], v[1], v[2])
 
 class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
@@ -131,12 +138,12 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
   readonly records = new Map<ShapeId, BodyRecord>()
   readonly contacts = new ContactBuffer()
   collisionSteps = 1
-  readonly ignore = new IgnoreTable()
   readonly filters: WorldFilters
   readonly sensorEvents: Array<[ShapeId, ShapeId, boolean]> = []
   private readonly byIndex = new Map<number, ShapeId>()
   private readonly chunks = new Map<number, ShapeId[]>()
-  private readonly listener: InstanceType<Jolt['ContactListenerJS']>
+  /** Filters pairs and records contacts inside the engine; `drainContacts` reads its buffer once per step. */
+  private readonly listener: InstanceType<Jolt['NativeContactListener']>
   private readonly settings: InstanceType<Jolt['JoltSettings']>
   private readonly tmpRay: InstanceType<Jolt['RRayCast']>
   private readonly raySettings: InstanceType<Jolt['RayCastSettings']>
@@ -151,8 +158,9 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
     this.settings.mMaxBodies = settings.maxBodies
     this.settings.mMaxBodyPairs = settings.maxBodyPairs
     this.settings.mMaxContactConstraints = settings.maxContactConstraints
-    // No job threads: the step runs on the calling thread.
-    this.settings.mMaxWorkerThreads = 0
+    // The temp allocator is 8 MiB (CITY-AVATAR-R009.1); no job threads unless the settings ask for them.
+    this.settings.mTempAllocatorSize = TEMP_ALLOCATOR_BYTES
+    this.settings.mMaxWorkerThreads = Math.min(settings.workerThreads ?? 0, joltThreads)
     this.settings.mObjectLayerPairFilter = tables.pairs
     this.settings.mBroadPhaseLayerInterface = tables.broad
     this.settings.mObjectVsBroadPhaseLayerFilter = tables.vsBroad
@@ -170,82 +178,52 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
     this.raySettings = new j.RayCastSettings()
     this.rayCollector = new j.CastRayClosestHitCollisionCollector()
 
-    this.listener = new j.ContactListenerJS()
-    this.listener.OnContactValidate = (b1: number, b2: number) => {
-      const a = this.recordOf(b1)
-      const b = this.recordOf(b2)
-      if (a && b && !a.sensor && !b.sensor) {
-        if (!layersCollide(a.layer, a.mask, b.layer, b.mask) || this.ignore.has(a.id, b.id)) {
-          return j.ValidateResult_RejectAllContactsForThisBodyPair
-        }
-      }
-      return j.ValidateResult_AcceptAllContactsForThisBodyPair
-    }
-    this.listener.OnContactAdded = (b1: number, b2: number, manifold: number) => this.onAdded(b1, b2, manifold)
-    this.listener.OnContactPersisted = () => {}
-    this.listener.OnContactRemoved = (pair: number) => this.onRemoved(pair)
+    this.listener = new j.NativeContactListener()
     this.system.SetContactListener(this.listener)
     this.system.SetGravity(new j.Vec3(0, -9.81, 0))
   }
 
-  // -- engine callbacks: they only record; handlers run after the step (CITY-AVATAR-R022) --
+  // -- contacts: the engine filters and records them natively; handlers run after the step (CITY-AVATAR-R022) --
 
-  private recordOf(bodyPtr: number): BodyRecord | undefined {
-    const body = this.jolt.wrapPointer(bodyPtr, this.jolt.Body)
-    const id = this.byIndex.get(body.GetID().GetIndexAndSequenceNumber())
-    return id === undefined ? undefined : this.records.get(id)
-  }
-
-  idOfBody(bodyPtr: number): ShapeId | undefined {
-    return this.recordOf(bodyPtr)?.id
-  }
-
-  private onAdded(b1: number, b2: number, manifoldPtr: number): void {
-    const a = this.recordOf(b1)
-    const b = this.recordOf(b2)
-    if (!a || !b) return
-    if (a.sensor || b.sensor) {
-      const [sensor, other] = a.sensor ? [a, b] : [b, a]
-      this.sensorEvents.push([sensor.id, other.id, true])
-      return
-    }
+  /**
+   * Read the events the engine recorded during the step, in the order it recorded them, and clear its buffer.
+   * Contacts are ours to sort and cap (CITY-AVATAR-R022); sensor crossings keep their arrival order.
+   * Each event is ten doubles: kind (0 contact, 1 sensor entered, 2 sensor left), the ids of both bodies, the
+   * contact point, the normal and the impulse estimate.
+   */
+  private drainContacts(): void {
+    const count = this.listener.GetEventCount()
+    if (count === 0) return
     const j = this.jolt
-    const m = j.wrapPointer(manifoldPtr, j.ContactManifold)
-    const n = m.mWorldSpaceNormal
-    const p = m.GetWorldSpaceContactPointOn1(0)
-    const va = a.body.GetLinearVelocity()
-    const vb = b.body.GetLinearVelocity()
-    const closing = (va.GetX() - vb.GetX()) * n.GetX() + (va.GetY() - vb.GetY()) * n.GetY() + (va.GetZ() - vb.GetZ()) * n.GetZ()
-    const ma = a.body.GetMotionType() === j.EMotionType_Dynamic ? 1 / a.body.GetMotionProperties().GetInverseMass() : Infinity
-    const mb = b.body.GetMotionType() === j.EMotionType_Dynamic ? 1 / b.body.GetMotionProperties().GetInverseMass() : Infinity
-    const reduced = ma === Infinity ? mb : mb === Infinity ? ma : (ma * mb) / (ma + mb)
-    const [lo, hi] = a.id < b.id ? [a, b] : [b, a]
-    const ev: ContactEvent = {
-      a: lo.id,
-      b: hi.id,
-      point: [p.GetX(), p.GetY(), p.GetZ()],
-      normal: [n.GetX(), n.GetY(), n.GetZ()],
-      impulse: Number.isFinite(reduced) ? Math.abs(closing) * reduced : 0,
+    const at = this.listener.GetEvents() / 8
+    const e = j.HEAPF64.subarray(at, at + count * 10)
+    for (let i = 0; i < count; i++) {
+      const o = i * 10
+      const a = e[o + 1] as number
+      const b = e[o + 2] as number
+      const kind = e[o] as number
+      if (kind === 0) {
+        const [lo, hi] = a < b ? [a, b] : [b, a]
+        this.contacts.add({
+          a: lo,
+          b: hi,
+          point: [e[o + 3] as number, e[o + 4] as number, e[o + 5] as number],
+          normal: [e[o + 6] as number, e[o + 7] as number, e[o + 8] as number],
+          impulse: e[o + 9] as number,
+        })
+      } else this.sensorEvents.push([a, b, kind === 1])
     }
-    this.contacts.add(ev)
-  }
-
-  private onRemoved(pairPtr: number): void {
-    const j = this.jolt
-    const pair = j.wrapPointer(pairPtr, j.SubShapeIDPair)
-    const a = this.byIndex.get(pair.GetBody1ID().GetIndexAndSequenceNumber())
-    const b = this.byIndex.get(pair.GetBody2ID().GetIndexAndSequenceNumber())
-    if (a === undefined || b === undefined) return
-    const ra = this.records.get(a)
-    const rb = this.records.get(b)
-    if (!ra || !rb) return
-    if (ra.sensor) this.sensorEvents.push([a, b, false])
-    else if (rb.sensor) this.sensorEvents.push([b, a, false])
+    this.listener.ClearEvents()
   }
 
   registerBody(record: BodyRecord, index: number): void {
     this.records.set(record.id, record)
     this.byIndex.set(index, record.id)
+    this.listener.SetBody(record.body.GetID(), record.id, record.layer, record.mask, record.sensor)
+  }
+
+  unregisterBody(record: BodyRecord): void {
+    this.listener.ClearBody(record.body.GetID())
   }
 
   // -- CollisionWorld --
@@ -469,6 +447,7 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
     const rec = this.records.get(id)
     if (!rec) return
     const bid = rec.body.GetID()
+    this.unregisterBody(rec)
     this.byIndex.delete(bid.GetIndexAndSequenceNumber())
     this.records.delete(id)
     this.bodies.RemoveBody(bid)
@@ -485,7 +464,7 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
   }
 
   ignorePair(a: ShapeId, b: ShapeId): void {
-    this.ignore.add(a, b)
+    this.listener.IgnorePair(a, b)
   }
 
   moveKinematic(id: ShapeId, pose: Pose, dt: number): void {
@@ -533,6 +512,7 @@ class PhysicsWorldImpl implements PhysicsWorld, WorldInternals {
 
   step(dt: number): void {
     this.ji.Step(dt, this.collisionSteps)
+    this.drainContacts()
   }
 
   dispose(): void {

@@ -9,7 +9,7 @@ Pure modules for ids, frames, rebasing, attachment, handoff, streaming and aggre
 ## Technical Context
 
 - **Language/Version**: TypeScript 6.0 (strict) on Node 22
-- **Primary Dependencies**: `three` 0.186 (peer), `zod` 4.6, `jolt-physics` 1.1.2, `recast-navigation` 0.44.0; dev: `vite` 8, `vitest` 5, `@playwright/test` 1.64
+- **Primary Dependencies**: `three` 0.186 (peer), `zod` 4.6, `jolt-physics` 1.0.0 (our build), `recast-navigation` 0.44.0; dev: `vite` 8, `vitest` 5, `@playwright/test` 1.64
 - **Storage**: none: the engine keeps no durable state; saves are owned by `CITY-RUNTIME`
 - **Testing**: Vitest suites under `tests/engine/arch/`; Playwright suites under `e2e/`
 - **Target Platform**: Evergreen browsers with WebGL 2 and module workers

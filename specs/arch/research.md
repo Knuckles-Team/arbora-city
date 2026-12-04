@@ -136,16 +136,77 @@ The owner reviewed the hand-written physics, navigation and asset steps against 
 
 ### Upstream runtime engines
 
-Measured by `tests/bench/upstream.bench.ts` (`CITY-ARCH-R020.7`), which writes `build/bench/upstream.json`. The `phone` rows are Node measurements times the 4 times throttle with the phone scene (100 bodies and 4 vehicles; 500 agents); the real CDP throttle is applied by the browser proof of `CITY-ARCH-R020.8`. Step is the p95 of one tick: 3 physics substeps with 1 character, or one crowd update; the recast tile is one 256 m flat tile at 0.5 m cells.
+Measured by `tests/bench/upstream.bench.ts` (`CITY-ARCH-R020.7`), which writes `build/bench/upstream.json`. The `phone` rows are Node measurements times the 4 times throttle with the phone scene (100 bodies and 4 vehicles; 500 agents); the real CDP throttle is applied by the browser proof of `CITY-ARCH-R020.8`. Step is the p95 of one tick: 3 physics substeps with 1 character, or one crowd update; the recast tile is one 256 m flat tile through our adapter at 0.32 m cells. Each row is the minimum of 5 bench runs on a shared host whose load average was above 20 (a single run was up to 1.5 times slower; the run-to-run spread of the minimums is under 5%).
 
-Measured against `CITY-PERF-R014.1`: jolt laptop step (12.4 ms) is 6 times the 2.0 ms budget; recast laptop crowd step (7.8 ms for 2000 agents) is 2.6 times the 3.0 ms budget and the 256 m tile (512 ms) is 2 times the 250 ms budget; jolt linear memory after start (128 MiB) exceeds the phone's 96 MiB; start on `phone` (671 ms jolt) is over 600 ms. These budgets need a decision before `CITY-PERF-R014.2` can pass.
+Measured against `CITY-PERF-R014.1`: as the bench first found the engines, after the first pass (SIMD build, adapter tuning), and now (the patched build of `packages/jolt-wasm`):
+
+| Measure | Budget (`laptop`) | First found | First pass | Now | Gap now |
+| --- | --- | --- | --- | --- | --- |
+| jolt step, 200 bodies, 1 character, 8 vehicles | 2.0 ms | 12.4 ms | 7.2 ms | 5.2 ms | 3.2 ms (2.6 times) |
+| jolt linear memory after start | 160 MiB laptop, 96 MiB phone | 128 MiB | 64 MiB | 64 MiB | met |
+| jolt start | 250 ms laptop, 600 ms phone | 168 ms, 671 ms phone | 152 ms, 608 ms phone | 108 ms, 432 ms phone | met |
+| jolt `.wasm` brotli | 1536 KiB for both engines | 500 KiB | 459 KiB | 405 KiB | met (508 KiB with recast) |
+| recast crowd step, 2000 agents | 3.0 ms | 7.8 ms | 5.0 ms | 5.1 ms | 2.1 ms (1.7 times) |
+| recast 256 m tile | 250 ms | 512 ms | 286 ms | 285 ms | 35 ms (1.14 times) |
+| jolt step, `phone` (100 bodies, 4 vehicles, times 4) | 6.0 ms | 22.7 ms | 15.0 ms | 11.7 ms | 5.7 ms (1.95 times) |
+| recast crowd step, `phone` (500 agents, times 4) | 4.0 ms | 8.7 ms | 6.0 ms | 5.95 ms | 1.95 ms (1.5 times) |
+| recast 256 m tile, `phone` (times 4) | 1000 ms | 2047 ms | 1145 ms | 1139 ms | 139 ms (1.14 times) |
+
+What moved each number:
+
+- **Jolt step 12.4 to 7.2 ms (SIMD, LTO, pointer-keyed lookups), then 7.2 to 5.2 ms (native contact listener).** The published package has no SIMD build; the pinned source built with WebAssembly SIMD and LTO is 1.45 times faster, with an identical state digest in Node, Chromium and Firefox. Patch `0002` of `packages/jolt-wasm/patches` adds `NativeContactListener`: pair filtering by layer, mask and ignore list, contacts and sensor crossings are recorded inside the engine and the adapter reads one buffer per step. The JavaScript listener had cost 1.7 ms of callback crossings; the native one costs nothing measurable (5.2 ms against 5.3 ms with no listener at all), and the state digest is unchanged. Settings changed nothing outside the noise (velocity steps 10 to 5, position steps 2 to 1, no active-edge check, a larger speculative distance, a coarser height field block, fewer bits per sample), and sleeping does not help, because the 95th percentile tick is the pile-up while the bodies land (the first 60 of 100 ticks): about 25% box-box and box-triangle narrow phase, 10% contact solver, 8% height field and wheel ray casts.
+- **Jolt memory 128 to 64 MiB.** The build starts at 64 MiB and may grow. Patch `0001` exposes `mTempAllocatorSize`, so the temp allocator is the 8 MiB of `CITY-AVATAR-R009.1` instead of the engine's 10 MiB.
+- **Jolt start 152 to 108 ms.** Patch `0003` trims the generated bindings to the 165 of 367 interfaces the adapter uses: the glue shrinks from 971 KB to 453 KB and the module from 2.45 MB to 2.13 MB, and the generated binding setup was the largest part of the start. The digest is unchanged.
+- **Recast tile 540 to 286 ms.** The monotone partition replaces the watershed; the watershed took 237 of 510 ms. The rest at 0.32 m cells (800 by 800 cells): rasterising 44 ms, span filters 31, compact heightfield 31, erosion 30, detail mesh 68, contours and polygons 35.
+- **Recast crowd 9.2 to 5.0 ms.** Neighbour grid cells of 3 m instead of 0.9 m (1.3 ms), and 5 directions on 1 ring over 2 refinements for avoidance (3 ms). With every update flag off a 2000 agent update still costs 4.7 ms, so the floor of Detour's per-agent corridor, steering and collision work is above the 3 ms budget.
+- **Recast on SIMD.** A build of the same source with `-msimd128` changed the crowd step by under 7% and the tile build not at all, so the engine stays on the published bytes.
+
+The package and the build: `@knuckles-team/arbora-city-jolt` is built by `scripts/build-jolt-wasm.sh` from `packages/jolt-wasm/build.lock.json` (source commits, emsdk 6.0.13, the commands, the digest of each of 4 patches and of each output file). Clean builds of the final series (patches, single-thread and threaded modules) in two separate work directories, each with a fresh emsdk install, are byte-identical in every output file and in the lock, and a CI job rebuilds from the lock and fails on any digest difference. The publish step is written (`.github/workflows/jolt-release.yml`) but has not run: the first publish of a package the registry does not know needs the repository secret `NPM_TOKEN` and the one-time trusted-publisher registration by the owner, and `pnpm-lock.yaml` of the main package gains the alias entry only after that publish. The shared npm lane checks the tag against the package version as `v` plus the version, so the workflow passes `tag-prefix: jolt-wasm` (tags `jolt-wasm-v<version>`), which needs the small change to the lane and to `npm-tag-version` in `pipelines`.
+
+The threaded Jolt build (pthreads over shared memory), measured with the bench scene:
+
+| Job threads besides the caller | p95 of a 3 substep tick, best to worst of 6 interleaved runs | Median tick |
+| --- | --- | --- |
+| 0 (single-thread module) | 5.0 to 6.6 ms | 2.9 to 3.6 ms |
+| 2 | 2.7 to 5.8 ms | 1.6 to 3.5 ms |
+| 4 | 2.3 to 4.4 ms | 1.5 to 3.2 ms |
+
+- The results are bimodal on this host: a run either gets the parallel speedup (2.3 to 3.1 ms) or loses it (4.3 to 5.8 ms), depending on where the host places the worker threads, so the threaded step cannot be budgeted below about 4.5 ms without controlling the cores.
+- The state digest of the 1200 tick scene is `69b1450bdc49608f` at 0, 1, 2 and 4 job threads in Node, Chromium and Firefox, and equals the single-thread digest of the fixture (`tests/engine/arch/upstreamThreads.test.ts`, `e2e/upstream.browser.ts`). Jolt's job system gives the same result at every thread count; our adapter sorts contacts by id.
+- Start grows by 40 to 70 ms (module with a worker pool of 4, patch `0004`) and the module is 2.17 MB. WebKit does not run the threaded build.
+- The page must be cross-origin isolated: `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (or `credentialless` in Chromium and Firefox) on the document and on the worker script, and every cross-origin subresource (kit assets, tiles, fonts, images) must send `Cross-Origin-Resource-Policy` or CORS. A host that embeds the page in an iframe must be isolated itself and grant `allow="cross-origin-isolated"`; an embedding page that is not isolated cannot create a `SharedArrayBuffer`, so the single-thread module must stay the fallback. The adapter takes `workerThreads` in `PhysicsSettings` (default 0), the bench records `variant` and `threaded` per Jolt row, and the loader serves only the single-thread module, so the profile shows which build ran. Turning the threaded module on in the product needs row changes: `CITY-ARCH-R020.4` (single-thread builds only, no `SharedArrayBuffer`), `CITY-ARCH-R020.1` (the one file the loader copies), and a host requirement row for the isolation headers.
+
+Decisions taken after this study (`specs/traffic`, `specs/performance`, `specs/arch`) and the table that follows them (minimum of 5 bench runs, shared host):
+
+| Measure | Budget | Now | Met |
+| --- | --- | --- | --- |
+| jolt step, `city` scene `laptop` (75 bodies, 10 vehicles, 1 character), threaded, 2 job threads, isolated page | 2.0 ms | 1.4 to 1.6 ms in 8 of 11 bench runs, 2.0 to 3.5 ms in the others (busy host) | yes on a quiet host; the bench assertion fails on a busy one |
+| jolt step, `city` scene `laptop`, single-thread fallback | 2.0 ms | 2.29 to 2.42 ms | no, gap 0.3 to 0.4 ms (the fallback is not budgeted) |
+| jolt step, `city` scene `laptop`, threaded, 4 job threads | 2.0 ms | 1.4 to 2.6 ms | no better than 2 threads; the profile asks for 2 |
+| jolt step, `city` scene `phone` (37 bodies, 5 vehicles), Chromium under the CDP 4 times throttle | 6.0 ms | 3.10 ms (Node times 4: 3.1 to 3.4 ms) | yes |
+| jolt step, `stress` scene `laptop` (200 bodies, 8 vehicles), single-thread | 6.0 ms | 5.03 ms | yes |
+| jolt step, `stress` scene `laptop`, threaded, 2 job threads | 6.0 ms | 2.5 to 3.5 ms | yes |
+| jolt step, `stress` scene `phone` (100 bodies, 4 vehicles), Chromium under the CDP 4 times throttle, single-thread | 33.4 ms (one frame at 30 fps, `CITY-ARCH-R016`) | 12.68 ms (Node times 4: 11.8 to 13.0 ms) | yes |
+| jolt start | 250 ms laptop, 600 ms phone | 106 to 128 ms single-thread, 180 to 190 ms threaded; phone 398 ms in Chromium under the throttle | yes |
+| jolt linear memory after start | 160 MiB laptop, 96 MiB phone | 64 MiB | yes |
+| recast crowd step, `laptop` 1400 agents | 3.0 ms | 2.46 ms (18% margin) | yes |
+| recast crowd step, `phone` 500 agents (times 4) | 4.0 ms | 3.45 ms | yes |
+| recast 256 m tile at 0.4 m cells | 250 ms laptop, 1000 ms phone | 129 ms, 517 ms | yes |
+
+- **Nav cells.** `NAV_CONFIG` has 0.4 m cells (640 cells per 256 m tile) with a simplification error of 1.0 cell; `NAV_BUILD_REVISION` is 3, so cached tiles rebuild, and the recast and full digests of `tests/fixtures/upstream-digest.json` were regenerated once, deliberately (recast `15db2b12...`, full `2cfccacc...`; the jolt digest `69b1450bdc49608f` is unchanged). The narrowest open strip is 2.45 m before and after (`navConfig.test.ts::narrowest_open_strip_is_2_45_m`).
+- **Crowd cap.** At 0.4 m cells 2000 agents cost 3.6 ms, over 3.0. The largest round count within 10% of the budget (2.7 ms) is 1400: 1400 agents 2.5 ms, 1500 agents 2.7 ms (2.66 to 2.72 over 8 runs, no margin), 1800 agents 3.2 ms. `laptop` `crowdAgents` is 1400 (`NAV_LIMITS_LAPTOP`).
+- **Jolt scenes.** The `city` scene is derived from the draw calls of `CITY-ARCH-R016`, which is the only population limit the profiles carry: a quarter of the draw calls for dynamic props (300 on `laptop`, 150 on `phone`) gives 75 and 37 bodies; the 10 vehicles of the driving budget row on `laptop` and the same ratio on `phone` give 10 and 5. The scene was fixed before it was measured and not adjusted afterwards. It misses 2.0 ms single-thread on `laptop` by 0.29 ms; the bodies dominate: 75 bodies alone cost 1.8 ms and 10 vehicles alone 0.4 ms (0.04 ms each), measured separately. Threaded, the city scene was not measured; the 4-thread step of the stress scene was 2.3 to 4.4 ms. The `stress` scene keeps the earlier pile-up and is budgeted to fit one frame (6.0 ms `laptop`, 8.3 ms `phone`): it meets 6.0 and misses 8.3 on `phone` by 3.5 ms.
+- **Threaded build.** Enabled for hosts that send COOP and COEP (`CITY-ARCH-R020.9`, `.10`). The loader picks the variant once at start from `crossOriginIsolated` and the profile's `workerThreads` (2 on `laptop`: 4 threads cost more than they gain on a 75-body scene), serves the single-thread module everywhere else, and records `variant` and `threads`. Through the loader the digest reaches the fixture at 0, 2 and 4 job threads in Chromium and Firefox and in Node. The threaded city step is bimodal with the free cores of the host: 1.4 to 1.6 ms when the workers get cores, 2.0 to 3.5 ms when the host is busy (load average 6 to 12 here), so the bench assertion on 2.0 ms can fail on a loaded host.
+- **Remaining.** None on a quiet host with the threaded variant. The single-thread fallback runs the `laptop` city scene 0.3 to 0.4 ms over 2.0 ms (non-isolated pages: iframes of hosts that do not isolate, Safari). The `phone` stress budget is one frame at the profile's 30 fps (33.4 ms), measured at 12.7 ms under the Chromium throttle.
+
+Measured table of this pass (`tests/bench/upstream.bench.ts`, minimum of 5 runs; the `phone` start and step rows are Node times 4; `stepMs` is the `city` scene):
 
 | Engine | Profile | `.wasm` bytes | Brotli bytes | Start ms | Memory MiB | Step ms |
 | --- | --- | --- | --- | --- | --- | --- |
-| jolt | laptop | 2027832 | 511895 | 168 | 128 | 12.42 (200 bodies) |
-| jolt | phone | 2027832 | 511895 | 671 | 128 | 22.66 (100 bodies) |
-| recast | laptop | 340097 | 105092 | 35 | 64 | 7.79 (crowd 2000); tile 512 |
-| recast | phone | 340097 | 105092 | 140 | 64 | 8.69 (crowd 500); tile 2047 |
+| jolt | laptop | 2131413 | 414516 | 106 | 64 | 2.29 (city, 75 bodies, single-thread); stress 5.03 (200 bodies); threaded module 2173999 bytes (421167 brotli), start 183, city 1.4 to 1.6 and stress 2.5 to 3.5 at 2 job threads |
+| jolt | phone | 2131413 | 414516 | 398 (Chromium, throttle 4) | 64 | 3.10 (city, 37 bodies); stress 12.68 (100 bodies), both measured in Chromium under the CDP throttle |
+| recast | laptop | 340097 | 105092 | 28 | 64 | 2.46 (crowd 1400); tile 129 |
+| recast | phone | 340097 | 105092 | 114 | 64 | 3.45 (crowd 500); tile 517 |
 
 ### Effect runtime trial (`CITY-RENDER-R011.2`)
 

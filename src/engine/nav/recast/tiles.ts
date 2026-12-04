@@ -8,15 +8,43 @@
  * at a fixed grid position, so this uses the low-level per-tile build, `generateTileNavMeshData`.
  */
 import {
+  ChunkIdsArray,
+  NavMeshCreateParams,
+  Recast,
+  RecastBuildContext,
+  RecastChunkyTriMesh,
+  TriangleAreasArray,
+  TrianglesArray,
+  VerticesArray,
+  allocCompactHeightfield,
+  allocContourSet,
+  allocHeightfield,
+  allocPolyMesh,
+  allocPolyMeshDetail,
+  buildCompactHeightfield,
+  buildContours,
+  buildPolyMesh,
+  buildPolyMeshDetail,
+  buildRegionsMonotone,
+  createHeightfield,
+  createNavMeshData,
+  erodeWalkableArea,
+  filterLedgeSpans,
+  filterLowHangingWalkableObstacles,
+  filterWalkableLowHeightSpans,
+  freeCompactHeightfield,
+  freeContourSet,
+  freeHeightfield,
+  freePolyMesh,
+  freePolyMeshDetail,
+  markWalkableTriangles,
+  rasterizeTriangles,
   type FloatArray,
   type IntArray,
   type RawModule,
-  RecastChunkyTriMesh,
-  TrianglesArray,
-  VerticesArray,
   type Vector3Tuple,
 } from 'recast-navigation'
-import { buildTiledNavMeshRcConfig, generateTileNavMeshData } from 'recast-navigation/generators'
+import { buildTiledNavMeshRcConfig } from 'recast-navigation/generators'
 import { sha256Hex } from '../sha256'
 import { NAV_CONFIG, NavTileFailedError, navRecipeVersion, type NavBox, type NavConfig, type NavTile, type NavTileInput } from '../types'
 
@@ -78,6 +106,106 @@ const recastConfigOf = (config: NavConfig) => {
     maxVertsPerPoly: t.vertsPerPoly,
     detailSampleDist: t.detailSampleDistCells,
     detailSampleMaxError: t.detailErrorCells,
+  }
+}
+
+/** The outcome of `generateTile`: the Detour tile bytes, or the step that failed. */
+type TileResult = { success: true; data?: ReturnType<typeof createNavMeshData>['navMeshData'] } | { success: false; error: string }
+
+/**
+ * Build the Detour data of one tile from its rasterised input. This is the tiled generator of
+ * `recast-navigation/generators` with one change: it partitions the walkable surface with the monotone
+ * partition instead of the watershed. The watershed distance field and its region growing took half of a
+ * 256 m tile build; the monotone partition makes the same polygons without them (CITY-PERF-R014.1).
+ */
+const generateTile = (
+  positions: FloatArray,
+  indices: IntArray,
+  rc: RawModule.rcConfig,
+  chunky: RecastChunkyTriMesh,
+  tile: { x: number; y: number; bmin: Vector3Tuple; bmax: Vector3Tuple },
+  offMeshConnections: ReadonlyArray<{ startPosition: { x: number; y: number; z: number }; endPosition: { x: number; y: number; z: number }; radius: number; bidirectional: boolean; userId: number }>,
+): TileResult => {
+  const context = new RecastBuildContext()
+  const heightfield = allocHeightfield()
+  const compact = allocCompactHeightfield()
+  const contours = allocContourSet()
+  const polyMesh = allocPolyMesh()
+  const detail = allocPolyMeshDetail()
+  let heightfieldFreed = false
+  try {
+    // The tile plus its border: the geometry needed so neighbouring tiles join and obstacles near the border erode.
+    const pad = rc.borderSize * rc.cs
+    const lo: Vector3Tuple = [tile.bmin[0] - pad, tile.bmin[1], tile.bmin[2] - pad]
+    const hi: Vector3Tuple = [tile.bmax[0] + pad, tile.bmax[1], tile.bmax[2] + pad]
+    rc.set_bmin(0, lo[0])
+    rc.set_bmin(1, lo[1])
+    rc.set_bmin(2, lo[2])
+    rc.set_bmax(0, hi[0])
+    rc.set_bmax(1, hi[1])
+    rc.set_bmax(2, hi[2])
+    if (!createHeightfield(context, heightfield, rc.width, rc.height, lo, hi, rc.cs, rc.ch)) return { success: false, error: 'Could not create heightfield' }
+    const maxChunks = 512
+    const chunkIds = new ChunkIdsArray()
+    chunkIds.resize(maxChunks)
+    const overlapping = chunky.getChunksOverlappingRect([lo[0], lo[2]], [hi[0], hi[2]], chunkIds, maxChunks)
+    if (overlapping === 0) {
+      chunkIds.destroy()
+      return { success: true }
+    }
+    let rasterised = true
+    for (let i = 0; i < overlapping && rasterised; i++) {
+      const nodeId = chunkIds.get(i)
+      const count = chunky.nodes(nodeId).n
+      const nodeTriangles = chunky.getNodeTris(nodeId)
+      const areas = new TriangleAreasArray()
+      areas.resize(count)
+      markWalkableTriangles(context, rc.walkableSlopeAngle, positions, indices.size, nodeTriangles, count, areas)
+      rasterised = rasterizeTriangles(context, positions, indices.size, nodeTriangles, areas, count, heightfield, rc.walkableClimb)
+      nodeTriangles.destroy()
+      areas.destroy()
+    }
+    chunkIds.destroy()
+    if (!rasterised) return { success: false, error: 'Could not rasterize triangles' }
+    filterLowHangingWalkableObstacles(context, rc.walkableClimb, heightfield)
+    filterLedgeSpans(context, rc.walkableHeight, rc.walkableClimb, heightfield)
+    filterWalkableLowHeightSpans(context, rc.walkableHeight, heightfield)
+    if (!buildCompactHeightfield(context, rc.walkableHeight, rc.walkableClimb, heightfield, compact)) return { success: false, error: 'Could not build compact heightfield' }
+    freeHeightfield(heightfield)
+    heightfieldFreed = true
+    if (!erodeWalkableArea(context, rc.walkableRadius, compact)) return { success: false, error: 'Could not erode walkable area' }
+    if (!buildRegionsMonotone(context, compact, rc.borderSize, rc.minRegionArea, rc.mergeRegionArea)) return { success: false, error: 'Failed to build regions' }
+    if (!buildContours(context, compact, rc.maxSimplificationError, rc.maxEdgeLen, contours, Recast.RC_CONTOUR_TESS_WALL_EDGES)) return { success: false, error: 'Failed to create contours' }
+    if (!buildPolyMesh(context, contours, rc.maxVertsPerPoly, polyMesh)) return { success: false, error: 'Failed to triangulate contours' }
+    if (!buildPolyMeshDetail(context, polyMesh, compact, rc.detailSampleDist, rc.detailSampleMaxError, detail)) return { success: false, error: 'Failed to build detail mesh' }
+    // Ground becomes the `walk` area (0) and walkable polygons get the walk flag.
+    for (let i = 0; i < polyMesh.npolys(); i++) {
+      if (polyMesh.areas(i) === Recast.RC_WALKABLE_AREA) polyMesh.setAreas(i, 0)
+      if (polyMesh.areas(i) === 0) polyMesh.setFlags(i, 1)
+    }
+    const params = new NavMeshCreateParams()
+    params.setPolyMeshCreateParams(polyMesh)
+    params.setPolyMeshDetailCreateParams(detail)
+    params.setWalkableHeight(rc.walkableHeight * rc.ch)
+    params.setWalkableRadius(rc.walkableRadius * rc.cs)
+    params.setWalkableClimb(rc.walkableClimb * rc.ch)
+    params.setCellSize(rc.cs)
+    params.setCellHeight(rc.ch)
+    params.setBuildBvTree(true)
+    if (offMeshConnections.length > 0) params.setOffMeshConnections(offMeshConnections as never)
+    params.setTileX(tile.x)
+    params.setTileY(tile.y)
+    const created = createNavMeshData(params)
+    params.destroy()
+    if (!created.success) return { success: false, error: 'Failed to create Detour navmesh data' }
+    return { success: true, data: created.navMeshData }
+  } finally {
+    if (!heightfieldFreed) freeHeightfield(heightfield)
+    freeCompactHeightfield(compact)
+    freeContourSet(contours)
+    freePolyMesh(polyMesh)
+    freePolyMeshDetail(detail)
+    context.destroy()
   }
 }
 
@@ -168,14 +296,7 @@ export function buildNavTile(input: NavTileInput, config: NavConfig = NAV_CONFIG
       bidirectional: true,
       userId: door.id,
     }))
-    const result = generateTileNavMeshData(
-      vertices as FloatArray,
-      tris as IntArray,
-      rcConfig as RawModule.rcConfig,
-      chunky,
-      { x: input.tx, y: input.tz, bmin, bmax },
-      { offMeshConnections: offMesh, buildBvTree: true },
-    )
+    const result = generateTile(vertices as FloatArray, tris as IntArray, rcConfig as RawModule.rcConfig, chunky, { x: input.tx, y: input.tz, bmin, bmax }, offMesh)
     if (!result.success) throw new NavTileFailedError(reasonOfGeneratorError(result.error), result.error)
     if (!result.data) throw new NavTileFailedError('build', 'tile has no walkable surface')
     const data = result.data.toTypedArray()

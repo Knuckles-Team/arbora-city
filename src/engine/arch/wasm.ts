@@ -12,7 +12,7 @@
  */
 import { init as initRecast } from 'recast-navigation'
 import createRecastModule from '@recast-navigation/wasm/wasm'
-import { UPSTREAM_MODULES, type UpstreamId, type UpstreamLockEntry } from './upstream'
+import { JOLT_POOL_THREADS, UPSTREAM_MODULES, type UpstreamId, type UpstreamLockEntry, type UpstreamVariant } from './upstream'
 
 /** Why a module could not start. */
 export type KernelRefusalReason = 'fetch' | 'digest' | 'instantiate' | 'memory'
@@ -38,6 +38,10 @@ export interface WasmConfig {
   wasmMemoryMiB: number
   /** The fetch to use in the browser; a test passes a spy. */
   fetchImpl?: typeof fetch
+  /** Job threads the profile asks of Jolt (CITY-ARCH-R020.9); 0 asks for none, so the single-thread module runs. */
+  jobThreads?: number
+  /** Whether the page may create shared memory; defaults to `crossOriginIsolated`. A test overrides it. */
+  isolated?: boolean
 }
 
 const MIB = 1024 * 1024
@@ -56,6 +60,10 @@ export interface UpstreamInstance {
   readonly handle: unknown
   /** Linear memory in bytes right after start. */
   readonly memoryBytes: number
+  /** Which module ran: the single-thread module everywhere by default, the threaded one in an isolated page (CITY-ARCH-R020.9). */
+  readonly variant: UpstreamVariant
+  /** Job threads the started module can use; 0 for the single-thread module. */
+  readonly threads: number
 }
 
 const kernels = new Map<string, Promise<KernelInstance>>()
@@ -149,7 +157,7 @@ export const callKernel = (kernel: KernelInstance, fn: string, input: Float32Arr
 /** What an adapter registers so the loader can start its engine from checked bytes. */
 export interface UpstreamStarter {
   /** Start the engine through its own factory, handing it `instantiateWasm` over the checked bytes. */
-  start(bytes: Uint8Array, hooks: { onMemory(memory: WebAssembly.Memory): void }): Promise<unknown>
+  start(bytes: Uint8Array, hooks: { onMemory(memory: WebAssembly.Memory): void }, variant: UpstreamVariant): Promise<unknown>
 }
 const starters = new Map<UpstreamId, UpstreamStarter>()
 
@@ -193,27 +201,41 @@ export const loadUpstream = (id: UpstreamId): Promise<UpstreamInstance> => {
   let started = upstreams.get(id)
   if (!started) {
     started = (async (): Promise<UpstreamInstance> => {
+      // The adapter module loads while the bytes are fetched and hashed, so the start does not wait for it twice.
+      const adapter = id === 'jolt' && !starters.has('jolt') ? import('../physics/jolt/factory') : undefined
+      adapter?.catch(() => undefined)
       const entries = await readLock().catch(() => {
         throw new KernelUnavailableError({ id, reason: 'fetch' })
       })
-      const entry = entries.find((e) => e.id === id && e.version === UPSTREAM_MODULES[id].version)
-      if (!entry) throw new KernelUnavailableError({ id, reason: 'fetch' })
-      const bytes = await readBytes(`upstream/${id}/${entry.file}`, id)
-      if ((await sha256Hex(bytes)) !== entry.sha256) throw new KernelUnavailableError({ id, reason: 'digest' })
-      if (id === 'jolt' && !starters.has('jolt')) await import('../physics/jolt/factory')
+      const entryOf = (variant: UpstreamVariant): UpstreamLockEntry | undefined =>
+        entries.find((e) => e.id === id && e.version === UPSTREAM_MODULES[id].version && (e.variant ?? 'single') === variant)
+      if (!entryOf('single')) throw new KernelUnavailableError({ id, reason: 'fetch' })
+      if (adapter) await adapter
       const starter = starters.get(id)
       if (!starter) throw new KernelUnavailableError({ id, reason: 'instantiate' })
-      let memory: WebAssembly.Memory | undefined
-      let handle: unknown
-      try {
-        handle = await starter.start(bytes, { onMemory: (m) => (memory = m) })
-      } catch (error) {
-        if (typeof process !== 'undefined' && process.env?.CITY_DEBUG_WASM) console.error(error)
-        throw new KernelUnavailableError({ id, reason: 'instantiate' })
+      // The variant is chosen once, here: the threaded module only when the page is isolated, the profile asks for
+      // job threads and the lock lists it; the single-thread module otherwise, and after a threaded start fails.
+      const wantThreads = id === 'jolt' && (config.jobThreads ?? 0) > 0 && (config.isolated ?? globalThis.crossOriginIsolated === true) && !!entryOf('threaded')
+      const attempts: UpstreamVariant[] = wantThreads ? ['threaded', 'single'] : ['single']
+      let last: KernelUnavailableError | undefined
+      for (const variant of attempts) {
+        const entry = entryOf(variant) as UpstreamLockEntry
+        const bytes = await readBytes(`upstream/${id}/${entry.file}`, id)
+        if ((await sha256Hex(bytes)) !== entry.sha256) throw new KernelUnavailableError({ id, reason: 'digest' })
+        let memory: WebAssembly.Memory | undefined
+        let handle: unknown
+        try {
+          handle = await starter.start(bytes, { onMemory: (m) => (memory = m) }, variant)
+        } catch (error) {
+          if (typeof process !== 'undefined' && process.env?.CITY_DEBUG_WASM) console.error(error)
+          last = new KernelUnavailableError({ id, reason: 'instantiate' })
+          continue
+        }
+        const memoryBytes = memory?.buffer.byteLength ?? 0
+        if (memoryBytes > config.wasmMemoryMiB * MIB) throw new KernelUnavailableError({ id, reason: 'memory' })
+        return { id, handle, memoryBytes, variant, threads: variant === 'threaded' ? JOLT_POOL_THREADS : 0 }
       }
-      const memoryBytes = memory?.buffer.byteLength ?? 0
-      if (memoryBytes > config.wasmMemoryMiB * MIB) throw new KernelUnavailableError({ id, reason: 'memory' })
-      return { id, handle, memoryBytes }
+      throw last as KernelUnavailableError
     })().catch((error: unknown) => {
       if (error instanceof KernelUnavailableError) refusals.set(id, error)
       throw error

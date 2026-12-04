@@ -17,6 +17,13 @@ const FLAG_SEPARATION = 4
 const FLAG_OPTIMIZE_VIS = 8
 const FLAG_OPTIMIZE_TOPO = 16
 
+/**
+ * How finely Detour samples velocities for obstacle avoidance. The horizon is `NAV_CONFIG` (`R008.7`); these
+ * counts are ours: 5 directions on 1 ring over 2 refinements instead of Detour's 7 on 2 over 5. Avoidance was
+ * about half of a 2000 agent update at the defaults; this costs a third less and keeps the pair distances of `R008.3`.
+ */
+export const AVOIDANCE_SAMPLING = Object.freeze({ adaptiveDivs: 5, adaptiveRings: 1, adaptiveDepth: 2 })
+
 /** How far Detour may move an agent to the new tile after a chunk's mesh changes (CITY-NPC-R015). */
 export const RELOCATE_RADIUS_M = 1
 
@@ -66,9 +73,14 @@ const vec = (p: NavVec3) => ({ x: p[0], y: p[1], z: p[2] })
 export function createNavCrowd(world: NavWorld, maxAgents: number = world.limits.crowdAgents): NavCrowd {
   const { navMesh, query } = worldInternals(world)
   const cfg = world.config.crowd
-  const crowd = new Crowd(navMesh, { maxAgents, maxAgentRadius: cfg.radiusM })
+  // Detour sizes its neighbour grid at 3 times this radius. Cells as wide as the query range keep the search to 9
+  // cells per agent where 0.9 m cells made it 49, and it finds the same neighbours up to ties.
+  const crowd = new Crowd(navMesh, { maxAgents, maxAgentRadius: cfg.collisionQueryRangeM / 3 })
   const avoidance = crowd.raw.getObstacleAvoidanceParams(0)
   avoidance.horizTime = cfg.avoidanceHorizonS
+  avoidance.adaptiveDivs = AVOIDANCE_SAMPLING.adaptiveDivs
+  avoidance.adaptiveRings = AVOIDANCE_SAMPLING.adaptiveRings
+  avoidance.adaptiveDepth = AVOIDANCE_SAMPLING.adaptiveDepth
   crowd.raw.setObstacleAvoidanceParams(0, avoidance)
   const flags = toFlags(world)
   const agents = new Map<NavId, CrowdAgent>()

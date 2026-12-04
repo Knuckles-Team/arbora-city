@@ -177,4 +177,4 @@ Governing spec: [spec.md](spec.md).
 
 ## Quality and release proof
 
-`pnpm test -- tests/engine/npc` covers every row. The implemented rows keep their proof under `tests/game/`. `pnpm run test:e2e -- npc` runs the browser proofs. The 10-minute soak of `CITY-PERF-R008` runs with 2000 crowd agents and 400 active citizens and must hold the budgets.
+`pnpm test -- tests/engine/npc` covers every row. The implemented rows keep their proof under `tests/game/`. `pnpm run test:e2e -- npc` runs the browser proofs. The 10-minute soak of `CITY-PERF-R008` runs with the `crowdAgents` of the profile (1400 on `laptop`) and 400 active citizens and must hold the budgets.

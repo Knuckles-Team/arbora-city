@@ -2,7 +2,7 @@
   "allowedSpdx": ["MIT", "Zlib", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause"],
   "osiSpdx": ["MIT", "Zlib", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MPL-2.0", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later", "GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later", "AGPL-3.0-only", "AGPL-3.0-or-later"],
   "projects": [
-    { "id": "jolt-physics", "name": "Jolt Physics through JoltPhysics.js", "url": "https://github.com/jrouwe/JoltPhysics.js", "tier": "runtime", "kind": "runtime", "spdx": "MIT", "pin": "1.1.2", "notice": "Jolt Physics and JoltPhysics.js" },
+    { "id": "jolt-physics", "name": "Jolt Physics through JoltPhysics.js", "url": "https://github.com/jrouwe/JoltPhysics.js", "tier": "runtime", "kind": "runtime", "spdx": "MIT", "pin": "npm:@knuckles-team/arbora-city-jolt@1.0.0", "notice": "Jolt Physics and JoltPhysics.js" },
     { "id": "recast-navigation", "name": "Recast/Detour through recast-navigation-js", "url": "https://github.com/isaac-mason/recast-navigation-js", "tier": "runtime", "kind": "runtime", "spdx": "MIT AND Zlib", "pin": "0.44.0", "notice": "Recast Navigation and recast-navigation-js" },
     { "id": "meshoptimizer", "name": "meshoptimizer", "url": "https://github.com/zeux/meshoptimizer", "tier": "pipeline", "kind": "tool", "spdx": "MIT", "pin": "1.3.0", "notice": null },
     { "id": "blender", "name": "Blender", "url": "https://www.blender.org", "tier": "tool", "kind": "tool", "spdx": "GPL-3.0-or-later", "pin": "kit/blender.lock.json", "notice": null },

@@ -73,7 +73,7 @@ kit authors its own graphs.
 
 ## Jolt Physics and JoltPhysics.js
 
-The `jolt-physics` runtime (npm `jolt-physics`, WebAssembly) ships in the package and is loaded through `loadUpstream`. It holds the code of both projects below.
+The `jolt-physics` runtime (our WebAssembly build of JoltPhysics.js 1.1.2, npm `@knuckles-team/arbora-city-jolt`) ships in the package and is loaded through `loadUpstream`. It holds the code of both projects below.
 
 Jolt Physics, <https://github.com/jrouwe/JoltPhysics>:
 

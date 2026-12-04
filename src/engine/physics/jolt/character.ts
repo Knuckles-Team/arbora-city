@@ -115,6 +115,8 @@ export const moveCharacter = (world: PhysicsWorld, character: CharacterHandle, v
 /** Remove a walker and free its engine objects. */
 export const destroyCharacter = (world: PhysicsWorld, character: CharacterHandle): void => {
   const { w, walker } = walkerOf(world, character)
+  const record = w.records.get(character.id)
+  if (record) w.unregisterBody(record)
   w.records.delete(character.id)
   w.jolt.destroy(walker.character)
   walkers.get(w)?.delete(character.id)

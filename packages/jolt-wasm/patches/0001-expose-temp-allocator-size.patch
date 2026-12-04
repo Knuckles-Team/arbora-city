@@ -1,0 +1,12 @@
+diff --git a/JoltJS.idl b/JoltJS.idl
+index 449268b..d78db40 100644
+--- a/JoltJS.idl
++++ b/JoltJS.idl
+@@ -4064,6 +4064,7 @@ interface JoltSettings {
+ 	attribute unsigned long mMaxBodies;
+ 	attribute unsigned long mMaxBodyPairs;
+ 	attribute unsigned long mMaxContactConstraints;
++	attribute unsigned long mTempAllocatorSize;
+ 	attribute unsigned long mMaxWorkerThreads;
+ 	attribute BroadPhaseLayerInterface mBroadPhaseLayerInterface;
+ 	attribute ObjectVsBroadPhaseLayerFilter mObjectVsBroadPhaseLayerFilter;
