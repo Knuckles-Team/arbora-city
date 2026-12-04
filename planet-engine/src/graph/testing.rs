@@ -30,7 +30,7 @@ struct Stream {
 impl Stream {
     fn flush(&mut self) {
         if self.ends > 0 {
-            let tag = (4 | ((self.ends - 1) << 3)) as u8;
+            let tag = 4 | ((self.ends - 1) << 3);
             self.ends = 0;
             self.bytes.push(tag);
         }
@@ -141,7 +141,7 @@ pub fn with_nodes(count: usize) -> Tree {
     if count == 1 {
         return constant(0.5);
     }
-    if count % 2 == 0 {
+    if count.is_multiple_of(2) {
         return Tree::Node {
             id: 25,
             vars: Vec::new(),
@@ -149,7 +149,7 @@ pub fn with_nodes(count: usize) -> Tree {
             hybrids: Vec::new(),
         };
     }
-    let left = (count - 1) / 2 | 1;
+    let left = ((count - 1) / 2) | 1;
     Tree::Node {
         id: 21,
         vars: Vec::new(),

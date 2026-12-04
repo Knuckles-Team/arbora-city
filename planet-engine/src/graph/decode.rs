@@ -64,7 +64,7 @@ fn base64(input: &str) -> Result<Vec<u8>, GraphError> {
             raw += 1;
         }
     }
-    if expanded.is_empty() || expanded.len() % 4 != 0 {
+    if expanded.is_empty() || !expanded.len().is_multiple_of(4) {
         return Err(malformed(
             "the text is empty or not a whole number of base64 groups",
         ));

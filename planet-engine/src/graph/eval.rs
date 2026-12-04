@@ -55,7 +55,7 @@ fn fs_exp(a: f32) -> f32 {
         8.333_452e-3,
         4.166_579_6e-2,
         1.666_666_5e-1,
-        5.000_000_1e-1,
+        5e-1,
     ] {
         y *= value;
         y += coefficient;
@@ -88,7 +88,7 @@ fn fs_log(a: f32) -> f32 {
         -1.666_805_8e-1,
         2.000_071_5e-1,
         -2.499_999_4e-1,
-        3.333_333_1e-1,
+        3.333_333e-1,
     ] {
         y *= value;
         y += coefficient;
@@ -452,7 +452,7 @@ impl Context<'_> {
             // Euclidean without the square root, and the squared distance.
             _ => {
                 let mut squared = x * x;
-                squared = y * y + squared;
+                squared += y * y;
                 z * z + squared
             }
         }
@@ -683,7 +683,7 @@ fn perlin(params: &Params, seed: i32, p: Point) -> f32 {
         )
     };
     let value = lerp(layer(z0, zf0), layer(z1, zf1), zs);
-    let bounding = 1.0363423824310302734375_f32;
+    let bounding = 1.036_342_4_f32;
     scale_output(params, value, -bounding, bounding)
 }
 
@@ -803,7 +803,7 @@ fn simplex(params: &Params, seed: i32, p: Point) -> f32 {
     );
     let value = gradient3 * falloff3
         + (gradient2 * falloff2 + (gradient1 * falloff1 + gradient0 * falloff0));
-    let bounding = 0.030586399137973785400390625_f32;
+    let bounding = 0.030_586_4_f32;
     scale_output(params, value, -bounding, bounding)
 }
 
@@ -911,7 +911,7 @@ fn super_simplex(params: &Params, seed: i32, p: Point) -> f32 {
             dz - offset,
         );
         let base = max(offset * coordinate_sum + stem_a, 0.0);
-        value = fourth(base) * gradient + value;
+        value += fourth(base) * gradient;
     }
     // Vertex <1, 1, 0> or <-1, -1, 0>.
     {
@@ -936,7 +936,7 @@ fn super_simplex(params: &Params, seed: i32, p: Point) -> f32 {
             dz - offset,
         );
         let base = min(flip(dz, negative) - stem_b, 0.0);
-        value = fourth(base) * gradient + value;
+        value += fourth(base) * gradient;
     }
     // Vertex <1, 0, 1> or <-1, 0, -1>.
     {
@@ -961,7 +961,7 @@ fn super_simplex(params: &Params, seed: i32, p: Point) -> f32 {
             dz,
         );
         let base = min(flip(dy, negative) - stem_b, 0.0);
-        value = fourth(base) * gradient + value;
+        value += fourth(base) * gradient;
     }
     // Vertex <0, 1, 1> or <0, -1, -1>.
     {
@@ -986,7 +986,7 @@ fn super_simplex(params: &Params, seed: i32, p: Point) -> f32 {
             dz,
         );
         let base = min(flip(dx, negative) - stem_b, 0.0);
-        value = fourth(base) * gradient + value;
+        value += fourth(base) * gradient;
     }
     // Vertex <1, 0, 0> or <-1, 0, 0>.
     {
@@ -1004,7 +1004,7 @@ fn super_simplex(params: &Params, seed: i32, p: Point) -> f32 {
             dz - offset,
         );
         let base = max(offset * coordinate_sum + stem_a + flip(dx, negative), 0.0);
-        value = fourth(base) * gradient + value;
+        value += fourth(base) * gradient;
     }
     // Vertex <0, 1, 0> or <0, -1, 0>.
     {
@@ -1022,7 +1022,7 @@ fn super_simplex(params: &Params, seed: i32, p: Point) -> f32 {
             dz - offset,
         );
         let base = max(offset * coordinate_sum + stem_a + flip(dy, negative), 0.0);
-        value = fourth(base) * gradient + value;
+        value += fourth(base) * gradient;
     }
     // Vertex <0, 0, 1> or <0, 0, -1>.
     {
@@ -1040,9 +1040,9 @@ fn super_simplex(params: &Params, seed: i32, p: Point) -> f32 {
             dz + offset,
         );
         let base = max(offset * coordinate_sum + stem_a + flip(dz, negative), 0.0);
-        value = fourth(base) * gradient + value;
+        value += fourth(base) * gradient;
     }
-    let bounding = 0.0069091119803488254547119140625_f32;
+    let bounding = 0.006_909_112_f32;
     scale_output(params, value, -bounding, bounding)
 }
 
@@ -1066,9 +1066,9 @@ fn warp_gradient(params: &Params, seed: i32, amplitude: f32, point: Point, out: 
     let zs0 = 1.0 - zs1;
     let normalise = 1.0 / (1023.0f32 / 2.0);
     let corner = |hash: i32, contribution: f32, warp: &mut [f32; 3]| {
-        warp[0] = contribution * (hash & 0x3ff) as f32 + warp[0];
-        warp[1] = contribution * ((hash >> 11) & 0x3ff) as f32 + warp[1];
-        warp[2] = contribution * ((hash as u32) >> 22) as f32 + warp[2];
+        warp[0] += contribution * (hash & 0x3ff) as f32;
+        warp[1] += contribution * ((hash >> 11) & 0x3ff) as f32;
+        warp[2] += contribution * ((hash as u32) >> 22) as f32;
     };
     let hash000 = hash_hb(seed, x0, y0, z0);
     let contribution000 = xs0 * ys0 * zs0;
@@ -1086,7 +1086,7 @@ fn warp_gradient(params: &Params, seed: i32, amplitude: f32, point: Point, out: 
     corner(hash_hb(seed, x1, y1, z1), xs1 * ys1 * zs1, &mut warp);
     for (axis, slot) in warp.iter_mut().enumerate() {
         *slot = *slot * normalise - 1.0;
-        out[axis] = *slot * (amplitude * params.float(2 + axis)) + out[axis];
+        out[axis] += *slot * (amplitude * params.float(2 + axis));
     }
     warp[0] * warp[0] + (warp[1] * warp[1] + warp[2] * warp[2])
 }
