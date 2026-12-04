@@ -117,11 +117,11 @@ describe('messages', () => {
     const result = handleSimMessage(state, { type: 'returnBuffer', buffer: new ArrayBuffer(8) })
     expect(result.disposed).toBe(false)
 
-    const before = state.disposed
+    const before = state.machine.state()
     const last = handleSimMessage(state, { type: 'dispose' })
     expect(last.disposed).toBe(true)
-    expect(state.disposed).toBe(true)
-    expect(before).toBe(false)
+    expect(state.machine.state()).toBe('Disposed')
+    expect(before).toBe('Running')
   })
 })
 

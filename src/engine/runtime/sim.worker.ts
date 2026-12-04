@@ -17,6 +17,7 @@ import type { SimCommand } from './messages'
 import { step, type StepInput } from './step'
 import { bootWorld } from './replay'
 import { initSystems, SYSTEMS } from './systems'
+import { createWorkerMachine, type WorkerMachineHandle } from './workerMachine'
 
 /** The worker's whole state — nothing else follows it. */
 export interface SimWorkerState {
@@ -36,8 +37,8 @@ export interface SimWorkerState {
   queue: StepInput[]
   /** The speed the run is at (1 = 1×). */
   speed: number
-  /** True after `dispose`: the accumulator is inert. */
-  disposed: boolean
+  /** The explicit lifecycle machine of the worker (Running -> Disposed). */
+  machine: WorkerMachineHandle
 }
 
 /** A fresh accumulator. The world boots through `bootWorld` (CITY-RUNTIME-R002.2). */
@@ -55,7 +56,7 @@ export function createSimWorkerState(seed: number, nowMs: number, speed = 1): Si
     overrunTicks: 0,
     queue: [],
     speed,
-    disposed: false,
+    machine: createWorkerMachine(),
   }
 }
 
@@ -76,7 +77,7 @@ export function wakeSimWorker(
   nowMs: number,
   opts: { stepFn?: typeof step } = {},
 ): WakeResult {
-  if (state.disposed) return { stepsRun: 0, overrunDropped: 0 }
+  if (state.machine.state() === 'Disposed') return { stepsRun: 0, overrunDropped: 0 }
   const elapsed = state.lastNow === null ? 0 : Math.max(0, nowMs - state.lastNow)
   state.lastNow = nowMs
   state.accumulatorMs += elapsed
@@ -113,7 +114,7 @@ export function wakeSimWorker(
 
 /** Handle one message from the main thread. Returns `true` when the worker is disposed. */
 export function handleSimMessage(state: SimWorkerState, message: SimCommand): { disposed: boolean } {
-  if (state.disposed) return { disposed: true }
+  if (state.machine.state() === 'Disposed') return { disposed: true }
   switch (message.type) {
     case 'init':
       // The real wiring answers init by creating a fresh state; the unit
@@ -135,7 +136,8 @@ export function handleSimMessage(state: SimWorkerState, message: SimCommand): { 
       // lands it); the buffer is handed back and honestly ignored.
       return { disposed: false }
     case 'dispose':
-      state.disposed = true
+      // Running -> Disposed; an illegal second dispose is an error, not a no-op.
+      state.machine.dispose()
       return { disposed: true }
   }
 }
@@ -149,7 +151,7 @@ if (typeof self !== 'undefined' && typeof (self as { window?: unknown }).window 
   let state: SimWorkerState | null = null
 
   const tick = (): void => {
-    if (!state || state.disposed || state.speed === 0) return
+    if (!state || state.machine.state() === 'Disposed' || state.speed === 0) return
     wakeSimWorker(state, performance.now())
   }
 

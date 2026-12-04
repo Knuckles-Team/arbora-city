@@ -1,7 +1,7 @@
 // spec: CITY-ONLINE-R004.2
 
-import { LobbyState as LobbyStateEnum } from '../../types/join.js';
 import { getLobby, lobbies } from './create.js';
+import { transitionLobby } from './lifecycle.js';
 
 /**
  * Leave a lobby.
@@ -30,7 +30,7 @@ export function leaveLobby(lobbyId: string, playerId: string): boolean {
     // No members remain — destroy the lobby
     lobby.currentPlayers = 0;
     lobby.updatedAt = Date.now();
-    lobby.state = LobbyStateEnum.Closed;
+    lobby.state = transitionLobby(lobby.state, 'Close');
     lobbies.delete(lobbyId);
     return true;
   }

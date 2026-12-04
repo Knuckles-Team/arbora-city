@@ -14,6 +14,7 @@ import { setCatalog } from './catalog'
 import { FLEET_SNAPSHOT } from './ecosystem'
 import { applyEvent, burningBuildingIds, type SourceEvent } from './effects'
 import { bus, makeEvent, setMode, setTimeSource } from './events'
+import { transitionBoot, type BootState, type BootEvent } from './bootStatusMachine'
 import { loadMods, type ModLoadResult, type ModDirectoryReader } from '../mods/load'
 import type { RowsReader } from '../mods/tables'
 import { installCityFidelity, type CityFidelityHandle } from './fidelity'
@@ -289,7 +290,13 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
 
   let disposed = false
   let modsResult: ModLoadResult | null = null
-  let status: CitySnapshot['status'] = 'booting'
+  // The boot status machine (Booting -> Ready | Error): every status change
+  // goes through the table; the snapshot reads the machine's current state.
+  let bootState: BootState = 'Booting'
+  const statusOf = (): CitySnapshot['status'] => (bootState === 'Ready' ? 'ready' : bootState === 'Error' ? 'error' : 'booting')
+  const setStatus = (event: BootEvent): void => {
+    bootState = transitionBoot(bootState, event)
+  }
   let errorText: string | undefined
   let raf = 0
   let renderer: CityRenderer | null = null
@@ -372,7 +379,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   })
 
   const snapshot = (): CitySnapshot => ({
-    status,
+    status: statusOf(),
     error: errorText,
     source: source.kind,
     view,
@@ -759,7 +766,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       layoutDoc = await source.layout()
     } catch (err) {
       if (disposed) return
-      status = 'error'
+      setStatus('Fail')
       errorText = err instanceof Error ? err.message : String(err)
       shell.booting.textContent = `The city cannot read its source: ${errorText}`
       emitState()
@@ -781,7 +788,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         )
       } catch (err) {
         if (disposed) return
-        status = 'error'
+        setStatus('Fail')
         errorText = err instanceof Error ? err.message : String(err)
         shell.booting.textContent = `The city cannot load its mods: ${errorText}`
         emitState()
@@ -821,7 +828,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     }
     shell.booting.remove()
     shell.root.dataset.renderer = view
-    status = 'ready'
+    setStatus('Ready')
 
     if (import.meta.env.DEV) {
       fidelity = installCityFidelity({

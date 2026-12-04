@@ -1,7 +1,7 @@
 // spec: CITY-ONLINE-R004.2
 
-import { LobbyState as LobbyStateEnum } from '../../types/join.js';
 import { getLobby } from './create.js';
+import { transitionLobby } from './lifecycle.js';
 import { lobbies } from './create.js';
 import { deleteLobbyPassword } from './password-store.js';
 
@@ -15,12 +15,16 @@ export function destroyLobby(lobbyId: string): boolean {
   if (!lobby) {
     return false;
   }
+  if (lobby.state === 'closed') {
+    // A closed lobby cannot be destroyed again — the machine refuses the edge.
+    return false;
+  }
 
   // Mark all players as kicked (in production, notify each player)
   lobby.members = [];
   deleteLobbyPassword(lobbyId);
   lobby.currentPlayers = 0;
-  lobby.state = LobbyStateEnum.Closed;
+  lobby.state = transitionLobby(lobby.state, 'Close');
   lobby.updatedAt = Date.now();
 
   // Remove from the store

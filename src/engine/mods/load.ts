@@ -19,6 +19,7 @@
 import { validateMod, type ModFileFact, type ModManifest, type ModValidation } from './validate'
 import { mergeTables, type RowsReader, type TableConflict, type TableEvent, type TableMergeInput, type TableRow } from './tables'
 import type { ModTableName } from './validate'
+import { transitionModStatus, type ModStatusState } from './statusMachine'
 
 /** The status machine of one mod. Every discovered mod appears exactly once. */
 export type ModStatus =
@@ -246,17 +247,23 @@ export function loadMods(
   const validated: ModEntry[] = []
   const manifestById = new Map<string, ModManifest>()
 
+  // Every discovered mod moves through the explicit status machine (Found ->
+  // Validated -> Loaded | Failed): no status assignment bypasses the table.
   for (const record of records) {
     const id = (record.manifest as { id?: string } | null)?.id ?? basename(record.path)
+    const state: ModStatusState = 'Found'
     statuses[id] = { kind: 'Found' }
 
     const { manifest, refusal } = validateDiscovered(record, reader, options.packageVersion)
     if (!manifest || refusal) {
+      // Illegal transitions raise IllegalModStatusTransition, by design.
+      transitionModStatus(state, 'Reject')
       const code = refusal ? refusal.refusal : 'MOD_BAD_FORMAT'
       const message = refusal ? refusal.message : 'MOD_BAD_FORMAT: manifest could not be validated'
       statuses[id] = { kind: 'Failed', code, message }
       continue
     }
+    transitionModStatus(state, 'Validate')
     statuses[id] = { kind: 'Validated' }
     validated.push({ path: record.path, manifest })
     manifestById.set(id, manifest)
@@ -264,11 +271,13 @@ export function loadMods(
 
   const { order, refusals } = orderMods(validated)
   for (const refusal of refusals) {
+    transitionModStatus('Validated', 'Fail')
     statuses[refusal.id] = { kind: 'Failed', code: refusal.code, message: refusal.message }
   }
 
   const loaded: Array<{ id: string; path: string; manifest: ModManifest }> = []
   for (const mod of order) {
+    transitionModStatus('Validated', 'Load')
     statuses[mod.manifest.id] = { kind: 'Loaded' }
     loaded.push({ id: mod.manifest.id, path: mod.path, manifest: mod.manifest })
   }
