@@ -11,6 +11,7 @@
 import { z } from 'zod'
 import { getAvatarState, getInputState, getMode, setMode, tick as tickAvatar } from '../avatar'
 import { rejection, type Rejection } from './playerCommands'
+import { transitionInputOwner, type InputOwnerEvent } from './inputOwnerMachine'
 import type { Observation } from './observe'
 
 export const MAX_BATCH_SAMPLES = 20
@@ -216,7 +217,11 @@ export function createInputDriver(deps: InputDriverDeps): InputDriver {
   let owner: InputOwner = 'none'
   let agentWanted = false
 
-  const setOwner = (next: InputOwner): void => {
+  // One explicit machine drives every owner change (CITY-CONTROL-R004.3):
+  // no call site sets the owner directly — it applies one event, and the
+  // table decides the next state (or raises on an illegal pair).
+  const setOwner = (event: InputOwnerEvent): void => {
+    const next = transitionInputOwner(owner, event)
     if (next === owner) return
     owner = next
     deps.onOwnerChange?.(owner)
@@ -248,7 +253,7 @@ export function createInputDriver(deps: InputDriverDeps): InputDriver {
   const takeover = (): void => {
     endBatches('INPUT_OWNED')
     clearHeld(agent)
-    setOwner('human')
+    setOwner('Takeover')
   }
 
   const readHuman = (): void => {
@@ -266,7 +271,7 @@ export function createInputDriver(deps: InputDriverDeps): InputDriver {
       if (!parsed.success) return Promise.resolve({ accepted: 0, poses: [], rejection: rejection('BAD_ARGUMENT') })
       if (owner === 'human') return Promise.resolve({ accepted: 0, poses: [], rejection: rejection('INPUT_OWNED') })
       agentWanted = true
-      setOwner('agent')
+      setOwner('Acquire')
       return new Promise((resolve) => {
         // The poses are allocated with the batch, never per tick.
         const poses = parsed.data.map((): Pose => ({ tick: 0, x: 0, z: 0, heading: 0, velocity: 0 }))
@@ -314,7 +319,7 @@ export function createInputDriver(deps: InputDriverDeps): InputDriver {
     acquireInput() {
       if (owner === 'human') return rejection('INPUT_OWNED')
       agentWanted = true
-      setOwner('agent')
+      setOwner('Acquire')
       return null
     },
     releaseInput() {
@@ -322,7 +327,7 @@ export function createInputDriver(deps: InputDriverDeps): InputDriver {
       endBatches()
       agentWanted = false
       release()
-      setOwner('none')
+      setOwner('Release')
     },
     owner: () => owner,
     held: () => applied,
@@ -336,7 +341,7 @@ export function createInputDriver(deps: InputDriverDeps): InputDriver {
     toggleControl() {
       if (owner === 'human') {
         release()
-        setOwner(agentWanted ? 'agent' : 'none')
+        setOwner(agentWanted ? 'Resume' : 'Abandon')
       } else {
         takeover()
       }
@@ -354,7 +359,7 @@ export function createInputDriver(deps: InputDriverDeps): InputDriver {
       endBatches()
       agentWanted = false
       release()
-      setOwner('none')
+      setOwner('Disconnect')
     },
   }
 }

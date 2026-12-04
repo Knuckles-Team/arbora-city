@@ -4,6 +4,7 @@
 // CITY-RENDER-R005.2 — Stars at night
 // CITY-RENDER-R004.2 — Clouds in the sky
 
+import { dcos, dsin } from '../../../engine/arch/detmath'
 /** Sky rendering data. */
 export interface SkyData {
   /** Skybox color (top). */
@@ -95,8 +96,8 @@ export class SkyManager {
         ? (timeOfDay - sunrise) / (0.5 - sunrise)
         : (sunset - timeOfDay) / (sunset - 0.5);
       data.sunAngle = sunProgress * 180;
-      data.sunX = 256 + Math.cos((data.sunAngle - 90) * Math.PI / 180) * 200;
-      data.sunY = 128 - Math.sin((data.sunAngle - 90) * Math.PI / 180) * 100;
+      data.sunX = 256 + dcos((data.sunAngle - 90) * Math.PI / 180) * 200;
+      data.sunY = 128 - dsin((data.sunAngle - 90) * Math.PI / 180) * 100;
 
       data.starOpacity = 0;
     } else {
@@ -112,7 +113,7 @@ export class SkyManager {
     data.moonAngle = moonTime * 360;
 
     // Cloud coverage based on weather
-    data.cloudCoverage = 0.2 + Math.sin(timeOfDay * Math.PI) * 0.3;
+    data.cloudCoverage = 0.2 + dsin(timeOfDay * Math.PI) * 0.3;
     data.cloudOffset = Date.now() * 0.001;
 
     return data;
@@ -133,7 +134,7 @@ export class SkyManager {
       x: star.x * 10,
       y: star.y * 5,
       size: star.size,
-      opacity: baseOpacity * (0.5 + 0.5 * Math.sin(twinkle * star.twinkleSpeed + star.twinkleOffset)),
+      opacity: baseOpacity * (0.5 + 0.5 * dsin((twinkle * star.twinkleSpeed + star.twinkleOffset) % (Math.PI * 2))),
     }));
   }
 

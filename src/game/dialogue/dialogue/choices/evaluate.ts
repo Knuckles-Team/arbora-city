@@ -29,12 +29,25 @@ export function evaluateSingleCondition(conditionId: string): boolean {
 }
 
 /**
+ * The game-state hook, injected by the host. The module stays headless: it
+ * never reads the browser, so an absent provider simply means no state is
+ * supplied and the condition reads as not met (CITY-ARCH-R013).
+ */
+let gameStateProvider: (() => unknown) | null = null;
+
+/** Inject the host-side game-state provider (or clear it with null). */
+export function setGameStateProvider(provider: (() => unknown) | null): void {
+  gameStateProvider = provider;
+}
+
+/**
  * Evaluate a state-based condition (no next node, checks game state).
  */
 function evaluateStateCondition(def: { nextNodeId: string | null; id: string }): boolean {
   if (def.nextNodeId !== null) return true;
-  // A state condition holds only when a game-state hook is wired; none is, so it never holds (no DOM global read).
-  return false;
+  // State conditions read the injected state; an unwired provider means no
+  // state is supplied and the condition reads as not met.
+  return !!gameStateProvider?.();
 }
 
 /**

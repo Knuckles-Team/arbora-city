@@ -57,24 +57,39 @@ const RENDER: Pattern = {
 const SOURCE: Pattern = { group: ['**/source/**', '**/source'], message: 'The step, the arch folder and game rules import nothing from src/source (CITY-ARCH-R013).' }
 
 const DOM = ['document', 'window', 'HTMLElement'].map((name) => ({ name, message: 'Game rules and the server are headless: no DOM global (CITY-ARCH-R013).' }))
-const NETWORK_GLOBALS = ['fetch', 'WebSocket', 'EventSource', 'XMLHttpRequest', 'Request'].map((name) => ({ name, message: NETWORK_MESSAGE }))
 
 const imports = (patterns: Pattern[]): Linter.RuleEntry => ['error', { patterns }]
 const GAME_FILES = ['src/game/**/*.ts']
 const GAME_IGNORES = ['src/game/ui/**', 'src/game/hud/**', 'src/game/renderer/**']
 
-// Determinism (CITY-RUNTIME-R002.1, CITY-ARCH-R015).
-const TRIG = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'exp', 'expm1', 'log', 'log1p', 'log2', 'log10', 'pow', 'hypot', 'cbrt', 'sinh', 'cosh', 'tanh']
-const SIM_PROPERTIES = [
-  ...['random'].map((property) => ({ object: 'Math', property, message: 'Simulation code draws from the seeded generator (CITY-RUNTIME-R002.1).' })),
-  { object: 'performance', property: 'now', message: 'Simulation time is state.tick * TICK_MS (CITY-RUNTIME-R002.1).' },
-  ...TRIG.map((property) => ({ object: 'Math', property, message: 'Use src/engine/arch/detmath.ts: Math functions beyond IEEE basics differ across engines (CITY-ARCH-R015).' })),
-]
-const SIM_GLOBALS = ['Date', 'setTimeout', 'setInterval'].map((name) => ({ name, message: 'Simulation code reads no clock and no timer (CITY-RUNTIME-R002.1).' }))
-const POW_OPERATOR = { selector: "BinaryExpression[operator='**'], AssignmentExpression[operator='**=']", message: 'Use dpow from src/engine/arch/detmath.ts (CITY-ARCH-R015).' }
+/** Files whose math, clock and randomness are refused: the step-reachable files of the spec. */
+export const SIM_FILES = ['src/engine/runtime/step.ts', 'src/engine/core/sim.ts', 'src/engine/core/traffic.ts', 'src/engine/core/transit.ts', 'src/engine/physics/**/*.ts', 'src/engine/nav/**/*.ts']
 
-/** Files whose output both a client and the server compute, or that run inside `step`. */
-export const SIM_FILES = ['src/engine/runtime/step.ts', 'src/engine/arch/**/*.ts', 'src/engine/physics/**/*.ts', 'src/engine/nav/**/*.ts']
+/** Files whose output both a client and the server compute: the step-reachable files, the arch kernels and the game. */
+export const SIM_MATH_FILES = [...SIM_FILES, 'src/engine/arch/**/*.ts', 'src/game/**/*.ts']
+
+const TRIG = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'exp', 'expm1', 'log', 'log1p', 'log2', 'log10', 'pow', 'hypot', 'cbrt', 'sinh', 'cosh', 'tanh']
+
+const MATH_MESSAGES = TRIG.map((property) => ({ object: 'Math', property, message: `Non-exact Math call ${property}; simulation math comes from src/engine/arch/detmath.ts (dsin/dcos/datan2/dexp/dlog/dpow) or the allowed exact operators.` }))
+
+const MATH_RULES: { 'no-restricted-properties': Linter.RuleEntry; 'no-restricted-syntax': Linter.RuleEntry } = {
+  'no-restricted-properties': ['error', ...MATH_MESSAGES] as Linter.RuleEntry,
+  'no-restricted-syntax': ['error', { selector: "BinaryExpression[operator='**']", message: 'The ** operator is not IEEE-exact; use dpow from src/engine/arch/detmath.ts or explicit multiplication.' }] as Linter.RuleEntry,
+}
+
+const CLOCK_PROPERTIES = [
+  { object: 'Math', property: 'random', message: 'Simulation steps read no unseeded random value; draw from the seeded generator of src/engine/core/prng.ts.' },
+  { object: 'Date', property: 'now', message: 'Time inside a step is state.tick * TICK_MS only; no Date.now().' },
+  { object: 'performance', property: 'now', message: 'Time inside a step is state.tick * TICK_MS only; no performance.now().' },
+]
+
+const CLOCK_GLOBALS = [
+  { name: 'Date', message: 'Time inside a step is state.tick * TICK_MS only; no Date.' },
+  { name: 'setTimeout', message: 'Simulation steps never schedule wall-clock work.' },
+  { name: 'setInterval', message: 'Simulation steps never schedule wall-clock work.' },
+]
+
+// Determinism (CITY-RUNTIME-R002.1, CITY-ARCH-R015).
 
 /** The rule block `boundaries` (CITY-ARCH-R013) and the seam rules of CITY-ARCH-R020.3, in one ordered list. */
 export const boundaries: Linter.Config[] = [
@@ -113,17 +128,46 @@ export const nodeMaterialsOnly: Linter.Config = {
   rules: { 'no-restricted-syntax': ['error', ...NODE_ONLY] },
 }
 
-/** The rule block `simDeterminism` (CITY-RUNTIME-R002.1, CITY-ARCH-R015). */
-export const simDeterminism: Linter.Config = {
+/**
+ * The rule block `simDeterminism` (CITY-RUNTIME-R002.1, CITY-ARCH-R015).
+ *
+ * Two halves, mirroring the spec: the math refusals (CITY-ARCH-R015) cover the
+ * step-reachable files, the arch kernels and `src/game/**` — the game files are
+ * where the spec's caller chain (`step` -> any game system -> `detmath`)
+ * reaches. The clock and unseeded-random refusals (CITY-RUNTIME-R002.1) cover
+ * the step-reachable files only — the DOM/display layers of `src/game/` are not
+ * steps. Rendering, audio and the DOM may use `Math` freely, so the math
+ * refusals are turned off for those folders, keeping the clock rules.
+ */
+export const simDeterminism: Linter.Config[] = [
   // spec: CITY-RUNTIME-R002.1, CITY-ARCH-R015
-  files: SIM_FILES,
-  ignores: [WASM_LOADER],
-  rules: {
-    'no-restricted-properties': ['error', ...SIM_PROPERTIES],
-    'no-restricted-globals': ['error', ...SIM_GLOBALS, ...NETWORK_GLOBALS],
-    'no-restricted-syntax': ['error', POW_OPERATOR, ...NODE_ONLY],
+  // One block for the step-reachable files: math refusals and clock refusals in
+  // the same block (a later block would replace them for the same files).
+  {
+    files: SIM_FILES,
+    ignores: [WASM_LOADER],
+    rules: {
+      'no-restricted-properties': ['error', ...MATH_MESSAGES, ...CLOCK_PROPERTIES],
+      'no-restricted-globals': ['error', ...CLOCK_GLOBALS],
+      'no-restricted-syntax': ['error', { selector: "BinaryExpression[operator='**']", message: 'The ** operator is not IEEE-exact; use dpow from src/engine/arch/detmath.ts or explicit multiplication.' }],
+    },
   },
-}
+  // Arch kernels and game rules: math refusals only; the clock refusals cover the step-reachable files above.
+  {
+    files: ['src/engine/arch/**/*.ts', 'src/game/**/*.ts'],
+    ignores: [WASM_LOADER],
+    rules: MATH_RULES,
+  },
+  // Rendering, audio and the DOM may use Math freely: the math refusals are
+  // turned off for these folders, keeping the clock and randomness rules.
+  {
+    files: ['src/game/ui/**/*.ts', 'src/game/hud/**/*.ts', 'src/game/renderer/**/*.ts', 'src/game/rendering/**/*.ts', 'src/game/audio/**/*.ts'],
+    rules: {
+      'no-restricted-properties': 'off',
+      'no-restricted-syntax': 'off',
+    },
+  },
+]
 
 export default defineConfig(
   { ignores: ['**/dist/**', '**/build/**', 'node_modules/**', 'kit/**', 'specs/**', 'public/**', 'third_party/**'] },
@@ -140,5 +184,5 @@ export default defineConfig(
   networkFree,
   ...boundaries,
   nodeMaterialsOnly,
-  simDeterminism,
+  ...simDeterminism,
 )

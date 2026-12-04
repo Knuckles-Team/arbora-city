@@ -1,0 +1,24 @@
+{
+  "tools": [
+    {
+      "name": "list-issues",
+      "description": "List open issues",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "limit": { "type": "number" } }
+      },
+      "schemaFingerprint": "sha256:list-issues-v1",
+      "server": "nextcloud-mcp"
+    },
+    {
+      "name": "create-issue",
+      "description": "Create one issue",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "title": { "type": "string" } }
+      },
+      "schemaFingerprint": "sha256:create-issue-v1",
+      "server": "nextcloud-mcp"
+    }
+  ]
+}

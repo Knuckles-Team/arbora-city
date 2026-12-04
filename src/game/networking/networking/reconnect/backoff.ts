@@ -5,6 +5,6 @@ export class ExponentialBackoff {
   private readonly baseMs: number;
   private readonly maxMs: number;
   constructor(baseMs = 500, maxMs = 30000) { this.baseMs = baseMs; this.maxMs = maxMs; }
-  next(): number { const d = Math.min(this.maxMs, this.baseMs * 2 ** this.attempt); this.attempt += 1; return d; }
+  next(): number { let factor = 1; for (let i = 0; i < this.attempt; i++) factor *= 2; const d = Math.min(this.maxMs, this.baseMs * factor); this.attempt += 1; return d; }
   reset(): void { this.attempt = 0; }
 }

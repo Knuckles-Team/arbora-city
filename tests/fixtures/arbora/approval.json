@@ -1,0 +1,11 @@
+{
+  "id": "appr-1",
+  "op": "fleet.call",
+  "planDigest": "sha256:appr-1-v1",
+  "proposer": "agent-1",
+  "gateClass": "write",
+  "state": "pending",
+  "expiresAt": 1785000000000,
+  "preview": "calls list-issues",
+  "params": { "server": "nextcloud-mcp" }
+}

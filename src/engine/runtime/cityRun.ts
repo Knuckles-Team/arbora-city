@@ -13,7 +13,6 @@
 import { FLEET_SNAPSHOT, fleetToConnectors, type FleetServer } from '../core/ecosystem'
 import { advanceEffects, resetEffects, sceneEffects } from '../core/effects'
 import type { LayoutOverride } from '../core/layoutEdit'
-import { mulberry32 } from '../core/prng'
 import {
   applyLayoutEdit,
   dispatchTask,
@@ -22,7 +21,6 @@ import {
   resetSim,
   setActivity,
   setSimRandom,
-  setTrafficSeed,
   SIM_SUBSTEP_GAME_S,
   tickSim,
   world,
@@ -49,8 +47,8 @@ export const stepCity = tickSim
 export function bootCity(seed: number, layout: LayoutOverride | null, boot: CityBoot): void {
   resetSim()
   resetEffects()
-  setSimRandom(mulberry32(seed))
-  setTrafficSeed(seed)
+  // spec: CITY-RUNTIME-R002.1 — the carried state rides the step; the generator is seeded here.
+  setSimRandom(seed)
   initSim(fleetToConnectors(boot.fleet ?? FLEET_SNAPSHOT))
   world.clock = boot.timeOfDayS
   if (layout) applyLayoutEdit(layout)

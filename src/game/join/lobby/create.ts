@@ -8,6 +8,7 @@
 
 import type { Lobby, LobbyCreateParams } from '../../types/join.js';
 import { LobbyState as LobbyStateEnum } from '../../types/join.js';
+import { storeLobbyPassword } from './password-store.js';
 
 /** In-memory lobby store. */
 export const lobbies: Map<string, Lobby> = new Map();
@@ -30,11 +31,12 @@ export function createLobby(
   const lobbyId = `lobby-${lobbyIdCounter}`;
 
   const now = Date.now();
+  const code = generateLobbyCode();
 
   const lobby: Lobby = {
     lobbyId,
-    code: generateLobbyCode(),
-    link: generateLobbyLink(lobbyId),
+    code,
+    link: `game://join/${lobbyId}?code=${code}`,
     name: params.name || `Lobby ${lobbyIdCounter}`,
     maxPlayers: params.maxPlayers || 32,
     currentPlayers: 1,
@@ -45,7 +47,14 @@ export function createLobby(
     createdAt: now,
     updatedAt: now,
     state: LobbyStateEnum.Open,
+    members: [
+      { playerId: hostPlayerId, playerName: hostPlayerName, role: 'host', joinedAt: now },
+    ],
   };
+
+  if (params.password) {
+    storeLobbyPassword(lobbyId, params.password);
+  }
 
   lobbies.set(lobbyId, lobby);
   return lobby;
@@ -89,13 +98,3 @@ function generateLobbyCode(): string {
   return `CODE-${Date.now().toString(36)}`;
 }
 
-/**
- * Generate a shareable lobby join link.
- * @param lobbyId - The lobby identifier.
- * @returns The lobby link string.
- */
-function generateLobbyLink(lobbyId: string): string {
-  const lobby = lobbies.get(lobbyId);
-  if (!lobby) return '';
-  return `game://join/${lobbyId}?code=${lobby.code}`;
-}

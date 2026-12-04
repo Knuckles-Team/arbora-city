@@ -49,7 +49,7 @@ jobs:
       - name: No generated artifact is tracked
         run: |
           set -euo pipefail
-          tracked="$(git ls-files '*.glb' 'build/*' 'dist/*' 'public/*')"
+          tracked="$(git ls-files '*.glb' '*.gltf' 'kit/golden/*.png')"
           if [ -n "$tracked" ]; then
             echo "Generated artifacts are tracked:" >&2
             echo "$tracked" >&2

@@ -1,8 +1,21 @@
+// spec: CITY-RENDER-R008.1
 // GAME-RENDERING-LOD test — LOD definition
 // Test for CITY-RENDER-R008.1
 
-import { describe, it, expect } from 'vitest';
-import { defineStandardLOD, defineLODLevels, getLODDefinition, getLODLevel, getAllLODDefinitions, type LODLevel } from '../../../src/game/rendering/lod/define.js';
+import { describe, it, expect, beforeEach } from 'vitest';
+import {
+  defineStandardLOD,
+  defineLODLevels,
+  getLODDefinition,
+  getLODLevel,
+  getAllLODDefinitions,
+  getLodClass,
+  lodLevels,
+  registerLodClass,
+  resetLodClasses,
+  type LODLevel,
+  type LodLevelDef,
+} from '../../../src/game/rendering/lod/define.js';
 
 describe('CITY-RENDER-R008.1 — LOD definition', () => {
   it('should define a standard LOD set', () => {
@@ -51,3 +64,51 @@ describe('CITY-RENDER-R008.1 — LOD definition', () => {
     expect(level?.complexity).toBe(1.0);
   });
 });
+
+// --- CITY-RENDER-R008.1: the class-based levels ─────────────────────────────────
+
+describe('class-based LOD levels', () => {
+  beforeEach(() => resetLodClasses())
+
+  it('defines the four default levels for an unknown class', () => {
+    const levels = lodLevels('unknown-class')
+    expect(levels).toEqual([
+      { index: 0, mesh: 'full' },
+      { index: 1, mesh: 'reduced' },
+      { index: 2, mesh: 'simple' },
+      { index: 3, mesh: 'billboard' },
+    ])
+  })
+
+  it('registers a class with its own custom levels', () => {
+    registerLodClass('kiosk', [
+      { index: 0, mesh: 'bar' },
+      { index: 1, mesh: 'kiosk-reduced' },
+      { index: 2, mesh: 'kiosk-simple' },
+      { index: 3, mesh: 'kiosk-billboard' },
+    ])
+    const def = getLodClass('kiosk')
+    expect(def?.name).toBe('kiosk')
+    expect(lodLevels('kiosk').map((l) => l.mesh)).toEqual(['bar', 'kiosk-reduced', 'kiosk-simple', 'kiosk-billboard'])
+  })
+
+  it('refuses a class that is not exactly four levels', () => {
+    const three: LodLevelDef[] = [
+      { index: 0, mesh: 'a' },
+      { index: 1, mesh: 'b' },
+      { index: 2, mesh: 'c' },
+    ]
+    expect(() => registerLodClass('bad', three)).toThrow('LOD_CLASS_BAD_LEVELS')
+  })
+
+  it('refuses a re-registration of a class', () => {
+    registerLodClass('kiosk-again', [
+      { index: 0, mesh: 'a' }, { index: 1, mesh: 'b' }, { index: 2, mesh: 'c' }, { index: 3, mesh: 'd' },
+    ])
+    expect(() =>
+      registerLodClass('kiosk-again', [
+        { index: 0, mesh: 'x' }, { index: 1, mesh: 'y' }, { index: 2, mesh: 'z' }, { index: 3, mesh: 'w' },
+      ]),
+    ).toThrow('LOD_CLASS_DUPLICATE')
+  })
+})

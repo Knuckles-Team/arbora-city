@@ -1,9 +1,7 @@
 // spec: CITY-ONLINE-R004.2
 
 import { getLobby } from './create.js';
-
-/** In-memory password store for lobbies. */
-const lobbyPasswords: Map<string, string> = new Map();
+import { storeLobbyPassword, getLobbyPassword, deleteLobbyPassword } from './password-store.js';
 
 /**
  * Set a password for a lobby.
@@ -11,7 +9,7 @@ const lobbyPasswords: Map<string, string> = new Map();
  * @param password - The password to set.
  */
 export function setLobbyPassword(lobbyId: string, password: string): void {
-  lobbyPasswords.set(lobbyId, password);
+  storeLobbyPassword(lobbyId, password);
   const lobby = getLobby(lobbyId);
   if (lobby) {
     lobby.passwordRequired = true;
@@ -26,8 +24,7 @@ export function setLobbyPassword(lobbyId: string, password: string): void {
  * @returns true if the password is correct.
  */
 export function verifyLobbyPassword(lobbyId: string, password: string): boolean {
-  const stored = lobbyPasswords.get(lobbyId);
-  return stored === password;
+  return getLobbyPassword(lobbyId) === password;
 }
 
 /**
@@ -35,7 +32,7 @@ export function verifyLobbyPassword(lobbyId: string, password: string): boolean 
  * @param lobbyId - The lobby to unprotect.
  */
 export function removeLobbyPassword(lobbyId: string): void {
-  lobbyPasswords.delete(lobbyId);
+  deleteLobbyPassword(lobbyId);
   const lobby = getLobby(lobbyId);
   if (lobby) {
     lobby.passwordRequired = false;

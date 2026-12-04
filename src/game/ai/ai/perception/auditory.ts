@@ -3,6 +3,7 @@
 
 import type { Vec3 } from '../types.js';
 
+import { dexp, dlog } from '../../../../engine/arch/detmath'
 export interface SoundEvent {
   id: string;
   position: Vec3;
@@ -20,7 +21,7 @@ export function detectPlayerAuditorily(
   const dx = sound.position.x - npcPos.x;
   const dz = sound.position.z - npcPos.z;
   const dist = Math.sqrt(dx * dx + dz * dz);
-  const effectiveVolume = sound.volume * Math.pow(attenuation, dist);
+  const effectiveVolume = sound.volume * (attenuation > 0 ? dexp(dist * dlog(attenuation)) : 0);
   return effectiveVolume > 0.1 && dist <= hearingRadius;
 }
 

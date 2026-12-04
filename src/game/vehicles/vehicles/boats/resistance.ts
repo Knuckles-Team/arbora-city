@@ -3,6 +3,7 @@
 
 import type { BoatState } from '../types.js';
 
+import { dexp, dlog } from '../../../../engine/arch/detmath'
 /** Water resistance system. */
 export class WaterResistanceSystem {
   /** Default water resistance factor at rest. */
@@ -26,7 +27,7 @@ export class WaterResistanceSystem {
     }
 
     // Reduce steering angle over time (return to straight).
-    boatState.steeringAngle *= Math.pow(0.9, deltaTime * 60);
+    boatState.steeringAngle *= dexp((deltaTime * 60) * dlog(0.9));
 
     // Reduce throttle level when not actively throttling.
     if (boatState.throttleInput === 0) {

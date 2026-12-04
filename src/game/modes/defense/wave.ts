@@ -3,6 +3,7 @@
 import { type WorldPosition } from '../../types/mode';
 import { getDefenseState } from './start';
 
+import { dcos, dsin } from '../../../engine/arch/detmath'
 export interface EnemySpawn {
   id: string;
   position: WorldPosition;
@@ -30,8 +31,8 @@ export function spawnWave(waveNumber: number, enemyCount: number): EnemyWave {
     const distance = 200 + Math.random() * 100;
     enemies.push({
       id: `enemy-w${waveNumber}-e${i}`,
-      position: { x: Math.cos(angle) * distance, y: 0, z: Math.sin(angle) * distance },
-      direction: { x: -Math.cos(angle), z: -Math.sin(angle) },
+      position: { x: dcos(angle) * distance, y: 0, z: dsin(angle) * distance },
+      direction: { x: -dcos(angle), z: -dsin(angle) },
       target: 'base',
     });
   }

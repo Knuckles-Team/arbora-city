@@ -3,6 +3,7 @@
 import { type DebrisInstance } from '../types';
 import { getDebrisPlacer } from './place';
 
+import { dsin } from '../../../engine/arch/detmath'
 /**
  * Update the animation state for all debris instances.
  * Debris that is wind-affected and animated will flutter.
@@ -24,7 +25,7 @@ export function updateDebrisAnimation(
   }
 
   // Rotate slightly based on animation phase (flutter effect)
-  debris.rotationY += Math.sin(debris.phaseOffset) * deltaTime * windStrength;
+  debris.rotationY += dsin(debris.phaseOffset) * deltaTime * windStrength;
 
   return debris;
 }
@@ -59,8 +60,8 @@ export function getDebrisVisualOffset(debris: DebrisInstance): { offsetX: number
   }
 
   // Flutter: small sinusoidal offset
-  const flutterX = Math.sin(debris.phaseOffset) * 0.05 * debris.scale;
-  const flutterY = Math.sin(debris.phaseOffset * 1.5) * 0.03 * debris.scale;
+  const flutterX = dsin(debris.phaseOffset) * 0.05 * debris.scale;
+  const flutterY = dsin((debris.phaseOffset * 1.5) % (Math.PI * 2)) * 0.03 * debris.scale;
 
   return { offsetX: flutterX, offsetY: flutterY };
 }

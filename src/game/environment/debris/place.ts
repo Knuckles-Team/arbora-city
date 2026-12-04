@@ -4,6 +4,7 @@ import { type DebrisType, type DebrisInstance } from '../types';
 import type { Position3 } from '../types';
 import { getDebrisTypeRegistry } from './define';
 
+import { dcos, dsin } from '../../../engine/arch/detmath'
 /**
  * Debris placement manager.
  */
@@ -58,9 +59,9 @@ export class DebrisPlacer {
       const angle = Math.random() * Math.PI * 2;
       const dist = Math.random() * radius;
       const position: Position3 = {
-        x: center.x + Math.cos(angle) * dist,
+        x: center.x + dcos(angle) * dist,
         y: center.y, // Ground level
-        z: center.z + Math.sin(angle) * dist,
+        z: center.z + dsin(angle) * dist,
       };
       const instance = this.place(type, position);
       if (instance) placed.push(instance);

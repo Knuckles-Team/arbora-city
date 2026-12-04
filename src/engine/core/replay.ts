@@ -18,7 +18,7 @@
  */
 import { FLEET_SNAPSHOT, fleetToConnectors, type FleetServer } from './ecosystem'
 import { bus, setReplaying, setTimeSource, type CityEvent } from './events'
-import { DEFAULT_SEED, mulberry32 } from './prng'
+import { DEFAULT_SEED } from './prng'
 import type { LayoutOverride } from './layoutEdit'
 import {
   applyLayoutEdit,
@@ -27,7 +27,6 @@ import {
   onboardConnector,
   resetSim,
   setSimRandom,
-  setTrafficSeed,
   tickSim,
   world,
   type RecordedAction,
@@ -83,8 +82,7 @@ export function replayRun(actions: RecordedAction[], opts: ReplayOptions = {}): 
   // (and its subscribers) is deliberately left in place: the replayed
   // events stream into the live feed while the world state is replaced.
   resetSim()
-  setSimRandom(mulberry32(seed))
-  setTrafficSeed(seed)
+  setSimRandom(seed)
   setTimeSource(() => world.clock)
 
   const events: CityEvent[] = []

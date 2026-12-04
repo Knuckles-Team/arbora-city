@@ -3,6 +3,7 @@
 
 import type { Vec3 } from '../types.js';
 
+import { datan2 } from '../../../../engine/arch/detmath'
 export interface DetectableEntity {
   id: string;
   position: Vec3;
@@ -20,7 +21,7 @@ export function detectPlayerVisually(
   const dz = playerPos.z - npcPos.z;
   const dist = Math.sqrt(dx * dx + dz * dz);
   if (dist > maxRange) return false;
-  const angle = Math.atan2(dx, dz) * (180 / Math.PI);
+  const angle = datan2(dx / dist, dz / dist) * (180 / Math.PI);
   const relativeAngle = ((angle % 360) + 360) % 360;
   return relativeAngle <= fov;
 }

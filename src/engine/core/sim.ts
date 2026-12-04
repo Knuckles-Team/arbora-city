@@ -54,7 +54,8 @@ import {
 } from './worldgen'
 import { applyDocument, derivedRoadGraph, type LayoutOverride } from './layoutEdit'
 import { bus, makeEvent, type CityEvent } from './events'
-import { DEFAULT_SEED, defaultPrng, mulberry32, type Prng } from './prng'
+import { dsin, dcos, datan2 } from '../arch/detmath'
+import { DEFAULT_SEED, createGenerator, defaultPrng, type Generator, type Prng } from './prng'
 import * as Economy from './economy'
 
 // ---- Agent state machine (R006) --------------------------------------------
@@ -155,7 +156,7 @@ export interface Building {
   footTraffic?: number
 }
 
-class Character {
+export class Character {
   id: string
   kind: 'ai' | 'npc'
   name: string
@@ -257,7 +258,7 @@ class Character {
     const target = this.path[this.pathPos]
     const dx = target[0] - this.pos.x
     const dz = target[1] - this.pos.z
-    const dist = Math.hypot(dx, dz)
+    const dist = Math.sqrt(dx * dx + dz * dz)
     // R110: economic mood affects walk speed (0.7-1.2x)
     const moodSpeedFactor = 0.7 + (this.economicMood + 1) * 0.25
     const step = WALK * dtReal * moodSpeedFactor
@@ -273,7 +274,7 @@ class Character {
       }
     } else {
       this.pos = { x: this.pos.x + (dx / dist) * step, z: this.pos.z + (dz / dist) * step }
-      this.facing = Math.atan2(dx, dz)
+      this.facing = datan2(dx, dz)
       this.walkPhase += step * 4.2
     }
     return false
@@ -499,28 +500,26 @@ export function advanceSubSteps(
 // ---- The seeded PRNG (R014) -------------------------------------------------
 // The only randomness the simulation uses. Tests and the replay driver
 // replace it with an identically-seeded instance for exact sequences.
-let rng: Prng = defaultPrng()
+let rng: Generator = createGenerator(DEFAULT_SEED)
 
-/** Inject a PRNG (tests, replay). */
-export function setSimRandom(p: Prng): void {
-  rng = p
+/** Inject a seeded generator (tests, replay). */
+export function setSimRandom(seed: number): void {
+  rng = createGenerator(seed)
+}
+
+/** Restore the seeded generator to a carried raw state (step of CITY-RUNTIME-R002.1). */
+export function restoreSimRandom(value: number): void {
+  rng = createGenerator(value)
 }
 
 /** One deterministic draw in [0, 1). */
 export function simRandom(): number {
-  return rng()
+  return rng.draw()
 }
 
-// ---- The traffic stream (R037, R104) ----------------------------------------
-// Traffic draws from its own seeded stream, and only on the fixed economy
-// tick, so the number of frames a run takes never changes what any other
-// system draws.
-const TRAFFIC_SEED_SALT = 0x7472666b
-let trafficRng: Prng = mulberry32(DEFAULT_SEED ^ TRAFFIC_SEED_SALT)
-
-/** Seed the traffic stream (replay, tests). */
-export function setTrafficSeed(seed: number): void {
-  trafficRng = mulberry32(seed ^ TRAFFIC_SEED_SALT)
+/** The raw generator state the caller can carry through its state (CITY-RUNTIME-R002.1). */
+export function simRandomState(): number {
+  return rng.state()
 }
 
 /** The fleet over a road graph; a leg the lane graph cannot drive leaves the fleet empty and says why. */
@@ -539,7 +538,7 @@ function buildTrafficFleet(graph: RoadGraph): TrafficFleet {
 /** Assign economy vehicles to the fleet; runs on the fixed economy tick and moves no car. */
 function assignEconomyVehicles(): void {
   if (!world.traffic) return
-  const vehicles = vehiclesFromEconomy(trafficRng, world.buildings, world.plots)
+  const vehicles = vehiclesFromEconomy(() => simRandom(), world.buildings, world.plots)
   mergeEconomyVehiclesIntoFleet(world.traffic, vehicles)
 }
 
@@ -844,8 +843,8 @@ export function initSim(connectors: ConnectorDef[]): void {
     ...world.homes.map((home) => ({ ...home, w: 4, d: 4 })),
     ...world.regionalMassing.map((building) => ({
       ...building,
-      w: Math.hypot(building.w, building.d),
-      d: Math.hypot(building.w, building.d),
+      w: Math.sqrt(building.w * building.w + building.d * building.d),
+      d: Math.sqrt(building.w * building.w + building.d * building.d),
     })),
   ]
   const plantPaths = [
@@ -864,7 +863,7 @@ export function initSim(connectors: ConnectorDef[]): void {
     const ch = new Character(r, i)
     const a = (i / ROSTER.length) * Math.PI * 2
     if ('seed:0' in world.roadGraph!.nodes) ch.setPos(ch.homeDoor.x, ch.homeDoor.z)
-    else ch.setPos(Math.cos(a) * 4.5, Math.sin(a) * 4.5)
+    else ch.setPos(dcos(a) * 4.5, dsin(a) * 4.5)
     world.characters.push(ch)
     // Spawn events live in the sim, not the renderer, so both views emit
     // the identical vocabulary (constitution P2).
@@ -1403,7 +1402,7 @@ function tickHumans(ch: Character, _dtReal: number): void {
     // Stroll the plaza — labelled demo behaviour only (R026).
     if (world.activity === 'demo' && ch.state === 'idle' && !ch.moving() && ch.wanderTimer <= 0) {
       const a = simRandom() * Math.PI * 2
-      ch.go(Math.cos(a) * 5, Math.sin(a) * 5, null, 'supervising')
+      ch.go(dcos(a) * 5, dsin(a) * 5, null, 'supervising')
       ch.wanderTimer = 8 + simRandom() * 10
     }
   } else if (ch.id === 'operator-02') {
@@ -1597,7 +1596,7 @@ export function tickSim(dtGame: number, dtReal: number, dtWall = dtReal): void {
       Economy.tickEconomy()
       assignEconomyVehicles()
       // Character scaling runs alongside the economy tick (R092, R107).
-      adjustCharacterCount(rng)
+      adjustCharacterCount(() => rng.draw())
       world.needsCharacterAdjustment = false
     }
   }
@@ -1696,7 +1695,7 @@ export function tickSim(dtGame: number, dtReal: number, dtWall = dtReal): void {
   // Population scaling (R092): adjust the character roster to match the
   // economy-derived population after the population tick has run.
   if (world.needsCharacterAdjustment) {
-    adjustCharacterCount(rng)
+    adjustCharacterCount(() => rng.draw())
     world.needsCharacterAdjustment = false
   }
 
@@ -1752,6 +1751,27 @@ export function getBuilding(id: string): Building | undefined {
   return world.buildings[id]
 }
 
+/**
+ * Test seam (CITY-ARCH-R017): push one moving simulated character into the
+ * world by id — the >256-entity tick scenario the hot-path bound test runs
+ * (1000 entities through every registered system). The character is a real
+ * `Character` walked by the same `tickSim` as every other; it starts with a
+ * long, far-away path so the walk stays live for the whole scenario.
+ *
+ * @param id - The id it carries (must be unique; not checked).
+ * @param role - The simulated role; the kind is always 'npc'.
+ * @param x - The x position it is placed at.
+ * @param z - The z position it is placed at.
+ */
+export function spawnTestCharacter(id: string, role: RoleId, x: number, z: number): Character {
+  const ch = new Character({ kind: 'npc', id, role }, world.characters.length)
+  ch.setPos(x, z)
+  // A long, far-away waypoint: the walk stays live for the whole scenario.
+  ch.path = [[x + 10_000, z + 10_000]]
+  world.characters.push(ch)
+  return ch
+}
+
 // Test seam: reset the world between cases.
 export function resetSim(): void {
   world.day = 1
@@ -1779,7 +1799,6 @@ export function resetSim(): void {
   world.overflow = []
   world.roadGraph = null
   world.traffic = null
-  setTrafficSeed(DEFAULT_SEED)
   world.waterFleet = []
   world.districtStyles = {}
   world.layoutDoc = null

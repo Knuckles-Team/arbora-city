@@ -108,9 +108,10 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<CityHandl
     seed: query.seed,
     quality: query.quality,
     startTime: demo ? timeOfDaySeconds(query.time) : undefined,
-    // spec: CITY-RUNTIME-R002.7, CITY-PERF-R011.6, CITY-PERF-R007
+    // spec: CITY-RUNTIME-R002.7, CITY-PERF-R011.6
     record: query.passthrough.record === '1',
     debugView: query.passthrough.hud === 'debug',
+    // spec: CITY-PERF-R007 -- F3 or `hud=perf` shows the performance HUD.
     perfView: query.passthrough.hud === 'perf',
   })
   if (demo && query.speed > 0) handle.dispatch({ type: 'setClock', action: 'speed', speed: query.speed })

@@ -12,7 +12,9 @@ export function worldToMapCoords(
   zoomLevel: number,
   mapAreaSize: number,
 ): { x: number; y: number } {
-  const scale = mapAreaSize / (4 ** zoomLevel); // Each zoom level doubles the visible area
+  let divisor = 1;
+  for (let i = 0; i < zoomLevel; i++) divisor *= 4; // Each zoom level doubles the visible area
+  const scale = mapAreaSize / divisor;
   return {
     x: worldPos.x * scale + mapAreaSize / 2,
     y: worldPos.y * scale + mapAreaSize / 2,

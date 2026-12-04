@@ -23,6 +23,7 @@
 import { bus, makeEvent } from './events'
 import { world } from './sim'
 import { DEFAULT_SEED, mulberry32, type Prng } from './prng'
+import { createPresenceMachine, type PresenceMachineHandle } from './presenceMachine'
 import type {
   AvatarHeartbeat,
   AvatarPresenceManager,
@@ -162,7 +163,7 @@ interface PresenceState {
   subscriptions: ((updates: PresenceUpdate[]) => void)[]
   myAvatar: AvatarState | null
   remoteAvatars: Map<string, AvatarState>
-  disposed: boolean
+  machine: PresenceMachineHandle
   pollTimer: ReturnType<typeof setInterval> | null
   now: () => number
   port: PresencePort
@@ -179,13 +180,15 @@ function makePresenceState(options: PresenceOptions): PresenceState {
     subscriptions: [],
     myAvatar: null,
     remoteAvatars: new Map(),
-    disposed: false,
+    machine: createPresenceMachine(),
     pollTimer: null,
   }
 }
 
+const isDisposed = (state: PresenceState): boolean => state.machine.state() === 'Disposed'
+
 function emitUpdates(state: PresenceState, updates: PresenceUpdate[]): void {
-  if (state.disposed || updates.length === 0) return
+  if (isDisposed(state) || updates.length === 0) return
   for (const sub of state.subscriptions) {
     try {
       sub(updates)
@@ -234,7 +237,7 @@ function normaliseHeading(heading: number): number {
 }
 
 function publishHeartbeatFn(state: PresenceState, data: AvatarHeartbeat): Promise<void> {
-  if (state.disposed) return Promise.resolve()
+  if (isDisposed(state)) return Promise.resolve()
 
   state.myAvatar = {
     avatarId: data.avatarId,
@@ -274,7 +277,7 @@ function publishHeartbeatFn(state: PresenceState, data: AvatarHeartbeat): Promis
 
 function startHeartbeat(state: PresenceState): void {
   state.heartbeatTimer = setInterval(() => {
-    if (state.disposed || !state.myAvatar) return
+    if (isDisposed(state) || !state.myAvatar) return
     publishHeartbeatFn(state, {
       avatarId: state.myAvatar.avatarId,
       position: state.myAvatar.position,
@@ -292,7 +295,7 @@ function startHeartbeat(state: PresenceState): void {
 async function pollSnapshot(state: PresenceState): Promise<void> {
   try {
     const body = await state.port.presence()
-    if (state.disposed) return
+    if (isDisposed(state)) return
     if (typeof body.revision === 'number') state.revision = body.revision
     if (!body.live || !Array.isArray(body.entities)) return
     const now = state.now()
@@ -338,7 +341,7 @@ export function createAvatarPresenceManager(options: PresenceOptions = {}): Avat
 
     let tick = 0
     setInterval(() => {
-      if (state.disposed) return
+      if (isDisposed(state)) return
       tick++
       const other = state.remoteAvatars.get(otherId)
       if (other) {
@@ -349,7 +352,7 @@ export function createAvatarPresenceManager(options: PresenceOptions = {}): Avat
       }
     }, HEARTBEAT_INTERVAL_MS)
     setInterval(() => {
-      if (!state.disposed) tickTimeouts(state)
+      if (!isDisposed(state)) tickTimeouts(state)
     }, HEARTBEAT_INTERVAL_MS)
   } else {
     const myId = getAvatarId()
@@ -386,11 +389,15 @@ export function createAvatarPresenceManager(options: PresenceOptions = {}): Avat
     }
   }
 
+  // Boot complete: the manager is Connected (Booting -> Connected), so a
+  // second boot or a dispose after it is the machine's, not ours.
+  state.machine.start()
+
   // Public interface — all methods access the shared closure state.
   return {
     publishHeartbeat: (data: AvatarHeartbeat): Promise<void> => publishHeartbeatFn(state, data),
     subscribeToPresence: (callback: (updates: PresenceUpdate[]) => void): PresenceSubscription => {
-      if (state.disposed)
+      if (isDisposed(state))
         return () => {
           /* disposed: subscription no-op */
         }
@@ -442,8 +449,8 @@ export function createAvatarPresenceManager(options: PresenceOptions = {}): Avat
       return result
     },
     disconnect: (): void => {
-      if (state.disposed) return
-      state.disposed = true
+      if (isDisposed(state)) return
+      state.machine.dispose()
       if (state.heartbeatTimer !== null) clearInterval(state.heartbeatTimer)
       state.subscriptions.length = 0
       state.remoteAvatars.clear()

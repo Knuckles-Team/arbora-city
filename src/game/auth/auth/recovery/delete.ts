@@ -1,10 +1,11 @@
 
 import type { PlayerId, AuthError } from '../types.js';
+import { transitionAccountDeletion, type AccountDeletionState } from './deletionMachine.js';
 
 interface DeletionRequest {
   playerId: PlayerId;
   requestedAt: number;
-  status: 'pending' | 'processing' | 'completed';
+  status: AccountDeletionState;
   waitingPeriodMs: number;
 }
 
@@ -37,7 +38,7 @@ export function requestAccountDeletion(
   const request: DeletionRequest = {
     playerId,
     requestedAt: Date.now(),
-    status: 'pending',
+    status: 'Pending',
     waitingPeriodMs: DEFAULT_WAITING_PERIOD_MS,
   };
 
@@ -58,7 +59,8 @@ export function getDeletionStatus(playerId: PlayerId): { status: string; remaini
 
   const remainingMs = request.requestedAt + request.waitingPeriodMs - Date.now();
   return {
-    status: request.status,
+    // Public shape: lowercase status strings ('pending' | 'processing' | 'completed').
+    status: request.status.toLowerCase(),
     remainingMs: Math.max(0, remainingMs),
   };
 }
@@ -80,10 +82,9 @@ export function cancelDeletionRequest(playerId: PlayerId): boolean {
   if (!deletionStore.has(playerId)) return false;
 
   const request = deletionStore.get(playerId)!;
-  if (request.status !== 'pending') return false;
+  if (request.status !== 'Pending') return false;
 
-  request.status = 'completed';
-  request.status = 'completed';
+  request.status = transitionAccountDeletion(request.status, 'Cancel');
   deletionStore.set(playerId, request);
 
   return true;
@@ -96,7 +97,7 @@ export function finalizeDeletion(playerId: PlayerId): boolean {
   const request = deletionStore.get(playerId);
   if (!request || !waitingPeriodElapsed(playerId)) return false;
 
-  request.status = 'completed';
+  request.status = transitionAccountDeletion(request.status, 'Finalize');
   deletionStore.set(playerId, request);
   return true;
 }

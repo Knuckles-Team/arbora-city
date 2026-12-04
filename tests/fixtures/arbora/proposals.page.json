@@ -1,0 +1,6 @@
+{
+  "proposals": [
+    { "id": "prop-1", "state": "proposed", "digest": "sha256:prop-1-v1" },
+    { "id": "prop-2", "state": "approved", "digest": "sha256:prop-2-v1" }
+  ]
+}

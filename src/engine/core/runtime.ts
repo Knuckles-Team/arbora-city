@@ -46,11 +46,26 @@ import { CONTROL_TICK_S, type InputBatchResult, type InputOwner } from '../contr
 import type { Observation } from '../control/observe'
 import type { PlayerCommandResult, Rejection } from '../control/playerCommands'
 import { createPlayerSurface, type LogEntry } from '../control/playerSurface'
+import { loadMods, type ModLoadResult, type ModDirectoryReader } from '../mods/load'
+import type { RowsReader } from '../mods/tables'
+import { transitionBoot, type BootState, type BootEvent } from './bootStatusMachine'
 
 /** The simulation speeds the UI offers. */
 export const SPEEDS = [0, 0.5, 1, 1.25, 1.5, 2, 4, 8, 20] as const
 
 export type CityQuality = 'low' | 'medium' | 'high' | 'auto'
+
+/** The host's mod-loading option: where the mods live and how they are read (CITY-PACKAGE-R007.4). */
+export interface CityModsOption {
+  /** The directory the host serves the mods from. */
+  dir: string
+  /** The running package version; the validator checks the engine range against it. */
+  packageVersion: string
+  /** The reader the host injects (the engine never reads a file). */
+  reader: ModDirectoryReader
+  /** The rows reader the host injects; omitted means no mod contributes rows. */
+  rows?: RowsReader
+}
 
 export interface MountOptions {
   /** Where every city read and write goes. The host injects it. */
@@ -74,6 +89,8 @@ export interface MountOptions {
   perfView?: boolean
   /** The device profile; absent means the device picks one (CITY-ARCH-R016). */
   profile?: ProfileName
+  /** The mods the host serves, loaded before the first frame (CITY-PACKAGE-R007.4). Absent means no mod loads. */
+  mods?: CityModsOption
 }
 
 /** What the host can read about the city at any time. */
@@ -151,6 +168,8 @@ export interface CityHandle {
   getPerf(): PerfSample
   /** What the Debug section shows (CITY-PERF-R011.6). */
   getDebug(): DebugSample
+  /** The mods the mount loaded, or null when none were served (CITY-PACKAGE-R007.4). */
+  getMods(): ModLoadResult | null
   on<E extends keyof HandleEvents>(event: E, listener: (payload: HandleEvents[E]) => void): () => void
   dispose(): void
 }
@@ -172,6 +191,7 @@ export const HANDLE_METHODS = [
   'query',
   'getPerf',
   'getDebug',
+  'getMods',
   'on',
   'dispose',
 ] as const satisfies readonly (keyof CityHandle)[]
@@ -281,8 +301,15 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   }
 
   let disposed = false
-  let status: CitySnapshot['status'] = 'booting'
+  // The boot status machine (Booting -> Ready | Error): every status change goes
+  // through the table; the snapshot reads the machine's current state.
+  let bootState: BootState = 'Booting'
+  const statusOf = (): CitySnapshot['status'] => (bootState === 'Ready' ? 'ready' : bootState === 'Error' ? 'error' : 'booting')
+  const setStatus = (event: BootEvent): void => {
+    bootState = transitionBoot(bootState, event)
+  }
   let errorText: string | undefined
+  let modsResult: ModLoadResult | null = null
   let raf = 0
   let renderer: CityRenderer | null = null
   let kept3d: CityRenderer | null = null
@@ -376,7 +403,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   })
 
   const snapshot = (): CitySnapshot => ({
-    status,
+    status: statusOf(),
     error: errorText,
     source: source.kind,
     view,
@@ -784,7 +811,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       layoutDoc = await source.layout()
     } catch (err) {
       if (disposed) return
-      status = 'error'
+      setStatus('Fail')
       errorText = err instanceof Error ? err.message : String(err)
       shell.booting.textContent = `The city cannot read its source: ${errorText}`
       emitState()
@@ -796,6 +823,24 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     labelSource(shell, source.kind)
     await verifyAssets()
     if (disposed) return
+    // spec: CITY-PACKAGE-R007.4 -- the mount loads mods after the kit catalog loads and before the first frame.
+    if (options.mods) {
+      try {
+        modsResult = loadMods(
+          options.mods.reader,
+          { dir: options.mods.dir, packageVersion: options.mods.packageVersion },
+          { rows: options.mods.rows },
+        )
+      } catch (err) {
+        if (disposed) return
+        setStatus('Fail')
+        errorText = err instanceof Error ? err.message : String(err)
+        shell.booting.textContent = `The city cannot load its mods: ${errorText}`
+        emitState()
+        return
+      }
+      if (disposed) return
+    }
     // spec: CITY-RUNTIME-R002.2 -- the worker boots the run from the seed, the fleet, the start time and the
     // layout, the same way `replay` boots; the start time of day is set before the first tick (CITY-PACKAGE-R004.3).
     const timeOfDayS = options.startTime ?? 9 * 3600
@@ -810,7 +855,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     }
     if (disposed) return
     if (typeof Worker === 'undefined') {
-      status = 'error'
+      setStatus('Fail')
       errorText = 'The city simulation runs in a worker and this page has none.'
       shell.booting.textContent = errorText
       emitState()
@@ -857,7 +902,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     }
     shell.booting.remove()
     shell.root.dataset.renderer = view
-    status = 'ready'
+    setStatus('Ready')
 
     if (import.meta.env.DEV) {
       fidelity = installCityFidelity({
@@ -991,6 +1036,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     query: (q: CityQuery) => answerQuery(dialogue() as QueryManager | null, q),
     getPerf: perfSample,
     getDebug: debugSample,
+    getMods: () => modsResult,
     on(event, listener) {
       const set = listeners[event] as Set<typeof listener>
       set.add(listener)

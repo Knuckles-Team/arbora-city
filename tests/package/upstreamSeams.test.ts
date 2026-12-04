@@ -17,7 +17,7 @@ const config: Linter.Config[] = [
   { files: ['src/**/*.ts'], languageOptions: { parser: tseslint.parser as Linter.Parser, sourceType: 'module' } },
   networkFree,
   ...boundaries,
-  simDeterminism,
+  ...simDeterminism,
 ]
 
 const messages = (source: string, filename: string): string[] =>

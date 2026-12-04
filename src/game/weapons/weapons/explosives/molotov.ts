@@ -30,7 +30,7 @@ export function getFireDamageAt(
   position: { x: number; y: number; z: number },
 ): number {
   const distance = Math.sqrt(
-    position.x ** 2 + position.y ** 2 + position.z ** 2,
+    position.x * position.x + position.y * position.y + position.z * position.z,
   );
 
   if (distance > explosion.blastRadius) return 0;

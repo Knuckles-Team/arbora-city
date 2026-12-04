@@ -1,10 +1,13 @@
 // spec: CITY-ONLINE-R004.2
 
-import { getLobby } from './create.js';
+import { getLobby, lobbies } from './create.js';
+import { transitionLobby } from './lifecycle.js';
 
 /**
  * Leave a lobby.
- * The player is removed and the lobby counter is decremented.
+ * The player is removed from the lobby members list. If the host leaves and
+ * members remain, the earliest-joined member is promoted to host. If no
+ * members remain, the lobby is destroyed.
  * @param lobbyId - The lobby to leave.
  * @param playerId - The player leaving.
  * @returns true if the player was in the lobby.
@@ -15,14 +18,35 @@ export function leaveLobby(lobbyId: string, playerId: string): boolean {
     return false;
   }
 
-  // TODO: Remove player from the members list
-  lobby.currentPlayers = Math.max(0, lobby.currentPlayers - 1);
-  lobby.updatedAt = Date.now();
-
-  // If host leaves and there are still players, transfer host
-  if (lobby.hostPlayerId === playerId && lobby.currentPlayers > 0) {
-    // In production, promote the next player in the list
+  const index = lobby.members.findIndex((member) => member.playerId === playerId);
+  if (index === -1) {
+    return false;
   }
+
+  const [left] = lobby.members.splice(index, 1);
+  const wasHost = left?.role === 'host' || lobby.hostPlayerId === playerId;
+
+  if (lobby.members.length === 0) {
+    // No members remain — destroy the lobby
+    lobby.currentPlayers = 0;
+    lobby.updatedAt = Date.now();
+    lobby.state = transitionLobby(lobby.state, 'Close');
+    lobbies.delete(lobbyId);
+    return true;
+  }
+
+  if (wasHost) {
+    // Promote the earliest-joined remaining member to host
+    const next = lobby.members.reduce((best, member) =>
+      member.joinedAt < best.joinedAt ? member : best,
+    );
+    next.role = 'host';
+    lobby.hostPlayerId = next.playerId;
+    lobby.hostPlayerName = next.playerName;
+  }
+
+  lobby.currentPlayers = lobby.members.length;
+  lobby.updatedAt = Date.now();
 
   return true;
 }

@@ -16,9 +16,9 @@ export function scoreFlagReturn(playerId: string, currentPos: { x: number; y: nu
   // Check if the player reached their own base
   const targetBase = player.team === 'red' ? state.blueBase : state.redBase;
   const distance = Math.sqrt(
-    (currentPos.x - targetBase.position.x) ** 2 +
-    (currentPos.y - targetBase.position.y) ** 2 +
-    (currentPos.z - targetBase.position.z) ** 2
+    (currentPos.x - targetBase.position.x) * (currentPos.x - targetBase.position.x) +
+    (currentPos.y - targetBase.position.y) * (currentPos.y - targetBase.position.y) +
+    (currentPos.z - targetBase.position.z) * (currentPos.z - targetBase.position.z)
   );
 
   // Within base capture radius (e.g., 5 units)

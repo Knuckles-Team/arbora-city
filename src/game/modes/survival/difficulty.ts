@@ -15,7 +15,10 @@ let difficultyState: DifficultyState = { currentDifficulty: 1, baseDifficulty: 1
  * CITY-ONLINE-R007.8
  */
 export function increaseDifficulty(): number {
-  difficultyState.currentDifficulty = Math.pow(difficultyState.scale, getSurvivalState().currentWave - 1);
+  const exponent = getSurvivalState().currentWave - 1;
+  let difficulty = 1;
+  for (let i = 0; i < exponent; i++) difficulty *= difficultyState.scale;
+  difficultyState.currentDifficulty = difficulty;
   return difficultyState.currentDifficulty;
 }
 

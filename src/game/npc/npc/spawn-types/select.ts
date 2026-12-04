@@ -32,9 +32,9 @@ export class SpawnPointSelector {
 
       if (context.radius > 0) {
         const dist = Math.sqrt(
-          (p.position.x - context.origin.x) ** 2 +
-            (p.position.y - context.origin.y) ** 2 +
-            (p.position.z - context.origin.z) ** 2
+          (p.position.x - context.origin.x) * (p.position.x - context.origin.x) +
+            (p.position.y - context.origin.y) * (p.position.y - context.origin.y) +
+            (p.position.z - context.origin.z) * (p.position.z - context.origin.z)
         );
         if (dist > context.radius) return false;
       }
@@ -60,7 +60,7 @@ export class SpawnPointSelector {
 
   private distance(a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }): number {
     return Math.sqrt(
-      (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2
+      (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z)
     );
   }
 

@@ -10,7 +10,7 @@ export class AimCorrection {
     const p = this.rewinder.positionAt(targetId, clientTime);
     if (!p) return null;
     const dx = p.x - origin.x; const dy = p.y - origin.y; const dz = p.z - origin.z;
-    const len = Math.hypot(dx, dy, dz);
+    const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
     return len === 0 ? { x: 0, y: 0, z: 0 } : { x: dx / len, y: dy / len, z: dz / len };
   }
 }

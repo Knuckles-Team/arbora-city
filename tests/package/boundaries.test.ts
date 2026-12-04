@@ -13,7 +13,7 @@ const config: Linter.Config[] = [
   { files: ['src/**/*.ts'], languageOptions: { parser: tseslint.parser as Linter.Parser, sourceType: 'module' } },
   networkFree,
   ...boundaries,
-  simDeterminism,
+  ...simDeterminism,
 ]
 const errors = (source: string, filename: string): number =>
   linter.verify(source, config, { filename }).filter((m) => m.severity === 2).length

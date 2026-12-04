@@ -2,14 +2,32 @@
  * @file arbora.ts
  * @description The Arbora source over an injected transport (CITY-SOURCE-R002).
  * Every call goes through `transport.invoke`, is bounded by a timeout, and its
- * result is parsed with a schema before it leaves; the source adds no fact.
+ * result is parsed with a schema (CITY-SOURCE-R001.2) before it leaves; the
+ * source adds no fact. Parse failures refuse with `SourceError`
+ * `{ code: 'SCHEMA_MISMATCH', op, issues }`.
  */
-import { z } from 'zod'
+import type { CitySource, WriteOutcome, ToolList, ToolItem, ApprovalList, ApprovalItem, ApprovalFilter, ApprovalDecision, ProposalList, ProposalItem, ProposalDecision } from './citySource'
+import {
+  parseResult,
+  fleetSnapshotSchema,
+  cityLayoutReadSchema,
+  layoutOverrideSchema,
+  writeOutcomeWireSchema,
+  writeOutcomeSchema,
+  toolPageWireSchema,
+  toolListSchema,
+  approvalListWireSchema,
+  approvalListSchema,
+  approvalItemWireSchema,
+  approvalItemSchema,
+  proposalListWireSchema,
+  proposalListSchema,
+} from './schemas'
 import type { FleetServer } from '../engine/core/ecosystem'
 import type { LayoutOverride } from '../engine/core/layoutEdit'
-import type { CitySource, WriteOutcome } from './citySource'
-import { fleetServerSchema, layoutDocSchema } from './schemas'
 import { TransportError, type ArboraTransport } from './transport'
+import { SourceError } from './errors'
+import { z } from 'zod'
 
 /** What `createArboraSource` accepts besides the transport. */
 export interface ArboraSourceOptions {
@@ -17,21 +35,28 @@ export interface ArboraSourceOptions {
   timeoutMs?: number
   /** The most catalog pages one read follows (default 10). */
   pageCap?: number
+  /**
+   * The host's declaration that a signed-in user is present. When true the
+   * source reports `capabilities.control: true` (CITY-SOURCE-R010.1) — the
+   * control rows of R010 land the signed-in-user plumbing; until then every
+   * control method refuses with `SourceError`.
+   */
+  signedInUser?: boolean
 }
 
 const PAGE_LIMIT = 100
 
-const catalogPageSchema = z.object({
-  servers: z.array(fleetServerSchema),
+const fleetPageSchema = z.object({
+  servers: z.array(z.object({
+    server: z.string().min(1).max(200),
+    toolCount: z.number().int().nonnegative(),
+    tools: z.array(z.string().min(1).max(200)).max(12),
+    packStatus: z.enum(['served', 'registered_unpublished']),
+  })),
   next_cursor: z.string().min(1).nullish(),
 })
 
-const layoutReadSchema = z.object({ doc: layoutDocSchema.nullable() }).nullable()
-
-const writeSchema = z.union([
-  z.object({ status: z.literal('preview'), plan_ref: z.string().min(1), summary: z.string() }),
-  z.object({ status: z.literal('done'), value: z.unknown() }),
-])
+const layoutEnvelopeSchema = z.object({ doc: z.unknown() }).nullable()
 
 /** Create the source that reads and writes the city through `transport`. */
 export function createArboraSource(transport: ArboraTransport, options: ArboraSourceOptions = {}): CitySource {
@@ -56,31 +81,53 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
   }
 
   const outcome = (raw: unknown, op: string, params: Record<string, unknown>): WriteOutcome => {
-    const parsed = writeSchema.parse(raw)
-    if (parsed.status === 'done') return { status: 'done', value: parsed.value }
-    pending.set(parsed.plan_ref, { op, params })
-    return { status: 'preview', planRef: parsed.plan_ref, summary: parsed.summary }
+    const wire = parseResult(writeOutcomeWireSchema, raw, op)
+    if (wire.status === 'done') return { status: 'done', value: wire.value }
+    pending.set(wire.plan_ref, { op, params })
+    const mapped: WriteOutcome = { status: 'preview', planRef: wire.plan_ref, summary: wire.summary }
+    // The mapped outcome is the method's result: it parses with its own schema before it leaves.
+    return parseResult(writeOutcomeSchema, mapped, op) as WriteOutcome
+  }
+
+  /**
+   * Map one wire approval onto the engine shape. The engine item carries
+   * `server` only for the `fleet.call` op — the source takes it from the
+   * item's `params.server` and never from the wire (CITY-SOURCE-R010.2).
+   */
+  const mapApprovalItem = (item: z.infer<typeof approvalItemWireSchema>): ApprovalItem => {
+    const { params, ...rest } = item
+    const mapped: ApprovalItem = { ...rest }
+    const server = item.op === 'fleet.call' ? (params?.server ?? undefined) : undefined
+    if (server !== undefined) mapped.server = server
+    return mapped
   }
 
   return {
     kind: 'arbora',
-    capabilities: { heartbeat: false, edits: true, dispatch: false },
+    capabilities: { heartbeat: false, edits: true, dispatch: false, control: options.signedInUser ?? false },
     async fleet(): Promise<FleetServer[]> {
       const servers: FleetServer[] = []
       let cursor: string | undefined
       for (let page = 0; page < pageCap; page++) {
-        const result = catalogPageSchema.parse(await call('fleet.catalog.list', { limit: PAGE_LIMIT, ...(cursor ? { cursor } : {}) }))
-        servers.push(...result.servers)
-        if (!result.next_cursor) break
-        cursor = result.next_cursor
+        const op = 'fleet.catalog.list'
+        const raw = await call(op, { limit: PAGE_LIMIT, ...(cursor ? { cursor } : {}) })
+        const page2 = parseResult(fleetPageSchema, raw, op)
+        const servers2 = parseResult(fleetSnapshotSchema, page2.servers, op)
+        servers.push(...servers2)
+        if (!page2.next_cursor) break
+        cursor = page2.next_cursor
       }
       return servers
     },
     async layout(): Promise<LayoutOverride | null> {
-      return layoutReadSchema.parse(await call('fleet.city.edit_layer.get', {}))?.doc ?? null
+      const op = 'fleet.city.edit_layer.get'
+      const raw = await call(op, {})
+      const envelope = parseResult(layoutEnvelopeSchema, raw, op)
+      if (envelope === null) return null
+      return parseResult(cityLayoutReadSchema, envelope.doc, op) ?? null
     },
     async saveEdits(doc: LayoutOverride): Promise<WriteOutcome> {
-      const params = { doc: layoutDocSchema.parse(doc) }
+      const params = { doc: parseResult(layoutOverrideSchema, doc, 'fleet.city.edit_layer.put') }
       return outcome(await call('fleet.city.edit_layer.put', params), 'fleet.city.edit_layer.put', params)
     },
     async confirm(planRef: string): Promise<WriteOutcome> {
@@ -91,6 +138,74 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     },
     close(): void {
       pending.clear()
+    },
+    // The rows that own these reads — the closed operation list (R001.3),
+    // presence (R007), events (R004), the run loop (R009) and the
+    // machine/work reads — refuse honestly today.
+    classes: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no classes read yet', 'classes')),
+    chunk: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no chunk read yet', 'chunk')),
+    machines: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no machine read yet', 'machines')),
+    work: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no work read yet', 'work')),
+    run: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no run read yet', 'run')),
+    events: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no event stream yet', 'events')),
+    presence: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no presence read yet', 'presence')),
+    heartbeat: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source publishes no heartbeat yet', 'heartbeat')),
+    planRun: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no planRun yet', 'planRun')),
+    ask: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source answers no question yet', 'ask')),
+    // The control rows of CITY-SOURCE-R010.2: each method maps to one listed
+    // operation and parses every result with its schema before it leaves.
+    async tools(server: string): Promise<ToolList> {
+      const items: ToolItem[] = []
+      let cursor: string | undefined
+      for (let page = 0; page < pageCap; page++) {
+        const op = 'fleet.catalog.list'
+        const raw = await call(op, { servers: [server], kinds: ['tool'], limit: PAGE_LIMIT, ...(cursor ? { cursor } : {}) })
+        const pageData = parseResult(toolPageWireSchema, raw, op)
+        const items2 = parseResult(toolListSchema, pageData.tools, op)
+        items.push(...items2)
+        if (!pageData.next_cursor) break
+        cursor = pageData.next_cursor
+      }
+      return items
+    },
+    async callTool(server: string, tool: string, args: Record<string, unknown>): Promise<WriteOutcome> {
+      const params = { server, tool, arguments: args }
+      return outcome(await call('fleet.call', params), 'fleet.call', params)
+    },
+    async approvals(filter?: ApprovalFilter): Promise<ApprovalList> {
+      const op = 'approvals.list'
+      const params: Record<string, unknown> = filter?.state ? { state: filter.state } : {}
+      const raw = await call(op, params)
+      const items = parseResult(approvalListWireSchema, raw, op).approvals.map(mapApprovalItem)
+      return parseResult(approvalListSchema, items, op)
+    },
+    async approval(id: string): Promise<ApprovalItem> {
+      const op = 'approvals.get'
+      const raw = await call(op, { id })
+      const item = parseResult(approvalItemWireSchema, raw, op)
+      return parseResult(approvalItemSchema, mapApprovalItem(item), op)
+    },
+    async decideApproval(id: string, decision: ApprovalDecision): Promise<WriteOutcome> {
+      const params = { id, decision: decision.decision, plan_digest: decision.planDigest, reason: decision.reason }
+      return outcome(await call('approvals.decide', params), 'approvals.decide', params)
+    },
+    async proposals(): Promise<ProposalList> {
+      const items: ProposalItem[] = []
+      let cursor: string | undefined
+      for (let page = 0; page < pageCap; page++) {
+        const op = 'evolution.proposals.list'
+        const raw = await call(op, { limit: PAGE_LIMIT, ...(cursor ? { cursor } : {}) })
+        const pageData = parseResult(proposalListWireSchema, raw, op)
+        const items2 = parseResult(proposalListSchema, pageData.proposals, op)
+        items.push(...items2)
+        if (!pageData.next_cursor) break
+        cursor = pageData.next_cursor
+      }
+      return items
+    },
+    async decideProposal(id: string, decision: ProposalDecision): Promise<WriteOutcome> {
+      const params = { proposal_id: id, decision: decision.decision, proposal_digest: decision.proposalDigest, reason: decision.reason }
+      return outcome(await call('evolution.proposals.decide', params), 'evolution.proposals.decide', params)
     },
   }
 }

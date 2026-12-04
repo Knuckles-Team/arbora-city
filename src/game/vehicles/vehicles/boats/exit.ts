@@ -3,6 +3,7 @@
 
 import type { BoatState, InteractionResult, Vec3 } from '../types.js';
 
+import { dcos, dsin } from '../../../../engine/arch/detmath'
 /** Boat exit system. */
 export class BoatExitSystem {
   /** Exit a boat (R003). The game allows the player to exit a boat vehicle. */
@@ -14,8 +15,8 @@ export class BoatExitSystem {
     // Place player next to the boat.
     const exitAngle = boatState.rotation.yaw + Math.PI / 2;
     const exitOffset = 2;
-    playerPosition.x = boatState.position.x + Math.cos(exitAngle) * exitOffset;
-    playerPosition.y = boatState.position.y + Math.sin(exitAngle) * exitOffset;
+    playerPosition.x = boatState.position.x + dcos(exitAngle) * exitOffset;
+    playerPosition.y = boatState.position.y + dsin(exitAngle) * exitOffset;
     playerPosition.z = boatState.position.z; // Same water level.
 
     // Decrement passenger count.

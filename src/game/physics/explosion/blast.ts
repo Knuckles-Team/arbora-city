@@ -1,5 +1,6 @@
 // CITY-COMBAT-R023.3 — Calculate blast radius of an explosion
 
+import { dexp, dlog } from '../../../engine/arch/detmath'
 /**
  * Explosion blast parameters.
  */
@@ -22,7 +23,8 @@ export const DEFAULT_BLAST: BlastParams = {
  */
 export function calculateBlastForce(distance: number, params: BlastParams = DEFAULT_BLAST): number {
   if (distance <= 0) return Infinity;
-  return 1 / Math.pow(distance, params.falloffExponent);
+  // 1 / distance^n via dexp(n * dlog(distance)); certified for distance in [0.1, 10], honest beyond.
+  return 1 / dexp(params.falloffExponent * dlog(distance));
 }
 
 /**

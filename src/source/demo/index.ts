@@ -1,11 +1,24 @@
+// spec: CITY-SOURCE-R001.1, CITY-SOURCE-R011.2
 /**
  * @file index.ts
  * @description The demo source: the bundled fleet snapshot, labelled `demo`.
- * It holds no network code and accepts no write.
+ * It holds no network code and accepts no write. The rows that own a chunk, a
+ * machine, a work read, a run view, an event stream, a presence snapshot or a
+ * heartbeat are not landed yet — those methods refuse `SourceError`, never a
+ * silently invented answer.
  */
 import { FLEET_SNAPSHOT } from '../../engine/core/ecosystem'
-import type { CitySource } from '../citySource'
+import type {
+  ApprovalDecision,
+  ApprovalFilter,
+  ApprovalList,
+  CitySource,
+  ProposalDecision,
+  ProposalList,
+  ToolList,
+} from '../citySource'
 import type { Scenario } from '../scenario'
+import { SourceError } from '../errors'
 import { DEMO_FLEET_CLASSES } from './fleetClasses'
 import { resolveScenarioRoles } from '../scenarioRoles'
 
@@ -15,6 +28,10 @@ export type ScenarioDocument = Scenario
 export interface DemoSourceOptions {
   /** The parsed scenario the page loaded, or none. */
   scenario?: ScenarioDocument | null
+}
+
+function refuse(code: string, message: string, op: string): Promise<never> {
+  return Promise.reject(new SourceError(code, message, op))
 }
 
 /**
@@ -34,12 +51,32 @@ export function createDemoSource(
     seed,
     // spec: CITY-PACKAGE-R004.3
     scenario,
-    capabilities: { heartbeat: false, edits: false, dispatch: false },
+    capabilities: { heartbeat: false, edits: false, dispatch: false, control: false },
     classes: () => Promise.resolve(DEMO_FLEET_CLASSES),
     fleet: () => Promise.resolve(FLEET_SNAPSHOT),
     layout: () => Promise.resolve(null),
-    saveEdits: () => Promise.reject(new Error('the demo source accepts no write')),
-    confirm: () => Promise.reject(new Error('the demo source accepts no write')),
+    chunk: () => refuse('UNSUPPORTED', 'the demo source has no chunk system yet', 'chunk'),
+    machines: () => refuse('UNSUPPORTED', 'the demo source has no machines yet', 'machines'),
+    work: () => refuse('UNSUPPORTED', 'the demo source has no work read yet', 'work'),
+    run: () => refuse('UNSUPPORTED', 'the demo source has no runs yet', 'run'),
+    events: () => refuse('UNSUPPORTED', 'the worker plays the scenario; the source serves no event stream', 'events'),
+    presence: () => refuse('UNSUPPORTED', 'the demo source has no presence yet', 'presence'),
+    heartbeat: () => refuse('UNSUPPORTED', 'the demo source publishes no heartbeat', 'heartbeat'),
+    saveEdits: () => refuse('UNSUPPORTED', 'the demo source accepts no write', 'saveEdits'),
+    planRun: () => refuse('UNSUPPORTED', 'the demo source plans no run', 'planRun'),
+    confirm: () => refuse('UNSUPPORTED', 'the demo source accepts no write', 'confirm'),
+    ask: () => refuse('UNSUPPORTED', 'the demo source answers no question', 'ask'),
+    // Control: the demo source has no signed-in user; every read is empty
+    // and every write refuses DEMO_NO_ACTIONS (CITY-SOURCE-R010.4).
+    tools: () => Promise.resolve([] as ToolList),
+    callTool: () => refuse('DEMO_NO_ACTIONS', 'the demo source takes no tool call', 'callTool'),
+    approvals: (_filter?: ApprovalFilter) => Promise.resolve([] as ApprovalList),
+    approval: () => refuse('DEMO_NO_ACTIONS', 'the demo source has no approvals', 'approval'),
+    decideApproval: (_id: string, _decision: ApprovalDecision) =>
+      refuse('DEMO_NO_ACTIONS', 'the demo source takes no approval decision', 'decideApproval'),
+    proposals: () => Promise.resolve([] as ProposalList),
+    decideProposal: (_id: string, _decision: ProposalDecision) =>
+      refuse('DEMO_NO_ACTIONS', 'the demo source takes no proposal decision', 'decideProposal'),
     close: () => undefined,
   }
 }
