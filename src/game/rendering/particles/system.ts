@@ -26,6 +26,11 @@ export interface ParticleCollision { typeId: string; position: Vec3 }
 export interface TypeStore {
   def: ParticleTypeDef;
   count: number;
+  /**
+   * The oldest `head` entries were dropped for room and are marked dead; the next compaction removes them. The live
+   * particles are `[head, count)`, so dropping the oldest costs the dropped count, not the particles held.
+   */
+  head: number;
   pos: Float32Array; // xyz
   vel: Float32Array; // xyz
   age: Float32Array;
@@ -53,6 +58,7 @@ function makeStore(def: ParticleTypeDef, capacity: number): TypeStore {
   return {
     def,
     count: 0,
+    head: 0,
     pos: new Float32Array(capacity * 3),
     vel: new Float32Array(capacity * 3),
     age: new Float32Array(capacity),
@@ -67,6 +73,7 @@ function grow(store: TypeStore, needed: number): TypeStore {
   const capacity = Math.max(needed, store.age.length + GROW);
   const next = makeStore(store.def, capacity);
   next.count = store.count;
+  next.head = store.head;
   next.pos.set(store.pos.subarray(0, store.count * 3));
   next.vel.set(store.vel.subarray(0, store.count * 3));
   next.age.set(store.age.subarray(0, store.count));
@@ -76,18 +83,12 @@ function grow(store: TypeStore, needed: number): TypeStore {
   return next;
 }
 
-/** Remove the `n` oldest particles of a store, keeping the order of the rest. */
+/** Drop the `n` oldest live particles of a store: mark them dead, which the next compaction removes. */
 function dropOldest(store: TypeStore, n: number): void {
-  const k = Math.min(n, store.count);
-  if (k === 0) return;
-  const rest = store.count - k;
-  store.pos.copyWithin(0, k * 3, store.count * 3);
-  store.vel.copyWithin(0, k * 3, store.count * 3);
-  store.age.copyWithin(0, k, store.count);
-  store.size.copyWithin(0, k, store.count);
-  store.color.copyWithin(0, k * 4, store.count * 4);
-  store.dead.copyWithin(0, k, store.count);
-  store.count = rest;
+  const k = Math.min(n, store.count - store.head);
+  if (k <= 0) return;
+  store.dead.fill(1, store.head, store.head + k);
+  store.head += k;
 }
 
 export interface ParticleSystem {
@@ -121,7 +122,7 @@ export function createParticleSystem(tier: ParticleTier, seed = 1): ParticleSyst
 
   const live = (): number => {
     let n = 0;
-    for (const s of types.values()) n += s.count;
+    for (const s of types.values()) n += s.count - s.head;
     return n;
   };
 
@@ -250,40 +251,42 @@ export function createParticleSystem(tier: ParticleTier, seed = 1): ParticleSyst
       for (const s of types.values()) {
         const { pos, vel, age, size, color, dead } = s;
         const n = s.count;
-        let w = 0;
-        for (let r = 0; r < n; r++) {
-          if (dead[r]) {
+        s.head = 0;
+        let r = dead.subarray(0, n).indexOf(1);
+        if (r < 0) continue;
+        // move each run of live particles down over the dead ones before it, in bulk
+        let w = r;
+        while (r < n) {
+          while (r < n && dead[r]) {
             removed++;
-            continue;
+            r++;
           }
-          if (w !== r) {
-            const r3 = r * 3;
-            const w3 = w * 3;
-            const r4 = r * 4;
-            const w4 = w * 4;
-            pos[w3] = pos[r3];
-            pos[w3 + 1] = pos[r3 + 1];
-            pos[w3 + 2] = pos[r3 + 2];
-            vel[w3] = vel[r3];
-            vel[w3 + 1] = vel[r3 + 1];
-            vel[w3 + 2] = vel[r3 + 2];
-            age[w] = age[r];
-            size[w] = size[r];
-            color[w4] = color[r4];
-            color[w4 + 1] = color[r4 + 1];
-            color[w4 + 2] = color[r4 + 2];
-            color[w4 + 3] = color[r4 + 3];
+          let end = r;
+          while (end < n && !dead[end]) end++;
+          if (end > r) {
+            if (w !== r) {
+              pos.copyWithin(w * 3, r * 3, end * 3);
+              vel.copyWithin(w * 3, r * 3, end * 3);
+              age.copyWithin(w, r, end);
+              size.copyWithin(w, r, end);
+              color.copyWithin(w * 4, r * 4, end * 4);
+            }
+            w += end - r;
+            r = end;
           }
-          dead[w] = 0;
-          w++;
         }
+        dead.fill(0, 0, n);
         s.count = w;
       }
       return removed;
     },
 
     liveCount: live,
-    stores: () => [...types.values()].filter((s) => s.count > 0),
+    stores() {
+      // the renderer reads `[0, count)`: entries dropped for room leave first
+      for (const s of types.values()) if (s.head > 0) this.destroyDeadParticles();
+      return [...types.values()].filter((s) => s.count > 0);
+    },
     addCollider: (c) => void colliders.push(c),
     setGround: (h) => {
       ground = h;

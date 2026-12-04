@@ -21,6 +21,8 @@ export const SNOW_TYPE = 'snow';
 const SPREAD_M = 60;
 const HEIGHT_M = 25;
 const SPAWN_POINTS = 10;
+/** The tick the rain rate is stated for: 60 per second. */
+const REFERENCE_TICK_S = 1 / 60;
 
 /** Precipitation particle type. */
 export const PrecipitationType = {
@@ -100,7 +102,9 @@ export class PrecipitationManager {
   private nextId = 0;
   private maxParticles = 50000;
 
-  private rainRate = 50; // particles per tick
+  private rainRate = 50; // particles per reference tick (1/60 s)
+  /** The fraction of a particle owed to the next emit. */
+  private owed = 0;
   private sink: ParticleSink | null = null;
   private anchor: () => { x: number; y: number; z: number } = () => ({ x: 0, y: 0, z: 0 });
   private falling: PrecipitationType | null = null;
@@ -312,7 +316,7 @@ export class PrecipitationManager {
     defineParticleType({ id: SNOW_TYPE, lifetime: 8, startSize: 0.1, endSize: 0.1, gravity: 1.2, drag: 0.5, velocityRange: { min: 0, max: 0.6 }, startColor: { r: 1, g: 1, b: 1, a: 0.9 }, endColor: { r: 1, g: 1, b: 1, a: 0.6 }, onCollide: 'die' });
   }
 
-  /** Particles spawned per tick while it falls (the weather machine sets it from the tier, CITY-RENDER-R002.3). */
+  /** Particles spawned per reference tick (1/60 s) while it falls (the weather machine sets it from the tier, CITY-RENDER-R002.3). */
   setRainRate(perTick: number): void {
     this.rainRate = Math.max(0, perTick);
   }
@@ -327,14 +331,25 @@ export class PrecipitationManager {
     return this.spread / 4294967296;
   }
 
-  /** One tick of bound precipitation: `rainRate` particles in `SPAWN_POINTS` groups over the player. */
-  private emit(): number {
+  /**
+   * Bound precipitation over `dtSeconds`: `rainRate` particles per reference tick of 1/60 s, in `SPAWN_POINTS` groups
+   * over the player. The count follows time, not frames, so a faster display does not make heavier rain; the
+   * fraction left over carries to the next call.
+   */
+  private emit(dtSeconds: number): number {
     if (!this.sink || !this.falling) return 0;
+    this.owed += (this.rainRate * dtSeconds) / REFERENCE_TICK_S;
+    const total = Math.floor(this.owed);
+    if (total <= 0) return 0;
+    this.owed -= total;
     const at = this.anchor();
+    const base = Math.floor(total / SPAWN_POINTS);
+    const extra = total - base * SPAWN_POINTS;
     let made = 0;
-    const each = Math.max(1, Math.round(this.rainRate / SPAWN_POINTS));
     for (let i = 0; i < SPAWN_POINTS; i++) {
-      made += this.sink.spawnParticles(this.falling, { x: at.x + (this.random() - 0.5) * SPREAD_M, y: at.y + HEIGHT_M, z: at.z + (this.random() - 0.5) * SPREAD_M }, each);
+      const count = base + (i < extra ? 1 : 0);
+      if (count === 0) continue;
+      made += this.sink.spawnParticles(this.falling, { x: at.x + (this.random() - 0.5) * SPREAD_M, y: at.y + HEIGHT_M, z: at.z + (this.random() - 0.5) * SPREAD_M }, count);
     }
     return made;
   }
@@ -342,9 +357,9 @@ export class PrecipitationManager {
   /**
    * Tick the precipitation system. Bound to the one particle system it only spawns; otherwise it moves its own list.
    */
-  tick(): void {
+  tick(dtSeconds: number = REFERENCE_TICK_S): void {
     if (this.sink) {
-      this.emit();
+      this.emit(dtSeconds);
       return;
     }
     // Generate new particles based on rate

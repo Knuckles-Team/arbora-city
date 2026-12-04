@@ -50,7 +50,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T045 [US2] CITY-PERF-R014 Prove the rollup through its child rows: Upstream engines carry download, start, step and memory budgets per profile (rollup).
 - [ ] T044 [US2] CITY-PERF-R015 Implement and bind the test for Skinned characters animate with the three.js mixer until a measured trigger fires.
 - [ ] T046 [US2] CITY-PERF-R016.1 Implement and bind the test for Behavior: world matrices update once per frame, and a rig that is not drawn leaves the scene graph.
-- [ ] T047 [US2] CITY-PERF-R016.2 Implement and bind the test for Behavior: the particle system drops the oldest in constant time and emits in batches.
+- [ ] T047 [US2] CITY-PERF-R016.2 Implement and bind the test for Behavior: the particle system drops the oldest by the dropped count, compacts in bulk, and rain follows time.
 - [ ] T048 [US2] CITY-PERF-R016.3 Implement and bind the test for Behavior: static city geometry renders as a few draws per material, with per-building identity kept.
 - [ ] T049 [US2] CITY-PERF-R016.4 Implement and bind the test for Behavior: shadows draw only near casters, from a cached static map.
 - [ ] T050 [US2] CITY-PERF-R016 Prove the rollup through its child rows: The empty city holds 120 fps at the 95th percentile on the reference GPU (rollup).
