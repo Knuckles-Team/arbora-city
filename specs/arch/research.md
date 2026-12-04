@@ -177,31 +177,34 @@ The threaded Jolt build (pthreads over shared memory), measured with the bench s
 - Start grows by 40 to 70 ms (module with a worker pool of 4, patch `0004`) and the module is 2.17 MB. WebKit does not run the threaded build.
 - The page must be cross-origin isolated: `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (or `credentialless` in Chromium and Firefox) on the document and on the worker script, and every cross-origin subresource (kit assets, tiles, fonts, images) must send `Cross-Origin-Resource-Policy` or CORS. A host that embeds the page in an iframe must be isolated itself and grant `allow="cross-origin-isolated"`; an embedding page that is not isolated cannot create a `SharedArrayBuffer`, so the single-thread module must stay the fallback. The adapter takes `workerThreads` in `PhysicsSettings` (default 0), the bench records `variant` and `threaded` per Jolt row, and the loader serves only the single-thread module, so the profile shows which build ran. Turning the threaded module on in the product needs row changes: `CITY-ARCH-R020.4` (single-thread builds only, no `SharedArrayBuffer`), `CITY-ARCH-R020.1` (the one file the loader copies), and a host requirement row for the isolation headers.
 
-Remaining gaps and the spec options that close them (none is in place; the rows and budgets are the owner's):
+Decisions taken after this study (`specs/traffic`, `specs/performance`, `specs/arch`) and the table that follows them (minimum of 5 bench runs, shared host):
 
-- **Jolt laptop step, 5.2 against 2.0 ms (gap 3.2 ms).**
-  - Threaded build with 4 job threads: 2.3 ms at best (gap 0.3 ms), 4.4 ms when the host places the threads badly. Cost: the isolation headers and the row changes above; no gain on WebKit and iOS; 4 more workers; start 40 to 70 ms later. It does not meet 2.0 ms by itself.
-  - A settled-scene budget: the median tick of this scene is 2.9 to 3.1 ms single-thread (1.5 to 2.0 ms with job threads), because the 8 driven vehicles never sleep. A budget on the median of the settled scene with job threads would hold; a budget on the single-thread median would not.
-  - A smaller scene: the step is linear in the load, 5.3 ms at 200 bodies and 8 vehicles and 2.9 ms at 100 bodies and 4 vehicles, so 2.0 ms single-thread is about 60 colliding bodies and 2 vehicles. Cost: the rows that name 200 bodies and 8 vehicles (`CITY-ARCH-R020.7`, `CITY-PERF-R014.1`).
-- **Jolt phone step, 11.7 against 6.0 ms (gap 5.7 ms).** The phone scene needs 1.5 ms on the laptop: about 40 bodies and 1 to 2 vehicles single-thread. Job threads do not help on iPhone (no threaded WebKit build) and Android phones are not modelled by the throttle.
-- **Recast crowd, 5.1 against 3.0 ms (gap 2.1 ms).** One crowd update costs about 1.2 ms plus 1.8 ms per 1000 agents (measured: 500 agents 1.5 ms, 1000 agents 2.6, 1200 agents 3.0, 1500 agents 3.7, 2000 agents 4.8).
-  - `crowdAgents` 1200 on `laptop` meets 3.0 ms with no margin; 1000 gives 2.6 ms. Cost: 40 to 50% fewer simulated pedestrians on a laptop; the phone profile already runs 500.
-  - Staggering (half the agents per tick, 1000 per update at 2.6 ms): each agent steers at 10 Hz instead of 20 Hz, and two half crowds stop avoiding each other, so one crowd with two priority groups needs a fork of Detour or a row change to `CITY-TRAFFIC-R008.3`.
-  - 0.4 m cells with a simplification error of 1.0 cell (below) also lower the crowd step to 3.6 ms (0.6 ms above budget) because the mesh has fewer polygons.
-- **Recast tile, 285 against 250 ms (gap 35 ms), phone 1139 against 1000 ms.** Every stage is linear in the 640 000 cells, so 0.4 m cells (640 by 640 cells, a 256 m tile is still exact, so neighbouring tiles abut) meet both profiles. Measured on the bench tile: 0.4 m cells alone 186 ms (phone 744 ms); 0.4 m cells with a simplification error of 1.0 cell 131 ms (phone 526 ms), crowd 3.6 ms (phone 3.4 ms). What they lose:
-  - The erosion radius is `ceil((0.3 m + simplification error times cell) / cell)` cells, the slack that keeps simplified polygons 0.3 m clear of boxes. Today (0.32 m, error 1.3 cells) that is 3 cells, 0.96 m per side, and the narrowest walkable strip a 12 m passage keeps open is 2.45 m wide (measured with a strip between two plazas at 0.05 m steps). A walkable strip, alley or pier deck narrower than 2.45 m is already closed today; the 0.3 m agent radius alone would allow 0.6 m.
-  - 0.4 m cells with the error left at 1.3 cells: 3 cells are 1.2 m per side and the narrowest open strip becomes 3.25 m, so every walkable strip between 2.45 and 3.25 m wide closes. That includes the sidewalks, alleys between buildings and pier decks of that width.
-  - 0.4 m cells with the error at 1.0 cell: the erosion is 2 cells, 0.8 m per side, and the narrowest open strip stays 2.45 m, so no passage is lost. The polygon edges snap to a 0.4 m grid instead of 0.32 m (0.08 m coarser) and the simplification is 1.0 cell (0.4 m) instead of 1.3 cells (0.42 m). With these two numbers in `NAV_CONFIG` all of `tests/engine/traffic`, `tests/engine/nav` and `tests/game` pass except `tests/engine/traffic/navConfig.test.ts`, which pins the numbers of `CITY-TRAFFIC-R008.7`; the recipe version changes, so cached tiles rebuild, and the recast digest of `tests/fixtures/upstream-digest.json` is regenerated.
-  - Dropping the three span filters (31 ms) would meet 250 ms at 0.32 m cells but changes which pier edges are walkable.
+| Measure | Budget | Now | Met |
+| --- | --- | --- | --- |
+| jolt step, `city` scene `laptop` (75 bodies, 10 vehicles, 1 character) | 2.0 ms | 2.29 ms | no, gap 0.29 ms (1.15 times) |
+| jolt step, `city` scene `phone` (37 bodies, 5 vehicles, times 4) | 6.0 ms | 3.16 ms | yes |
+| jolt step, `stress` scene `laptop` (200 bodies, 8 vehicles), single-thread | 6.0 ms | 5.03 ms | yes |
+| jolt step, `stress` scene `phone` (100 bodies, 4 vehicles, times 4), single-thread | 8.3 ms | 11.82 ms | no, gap 3.5 ms (1.4 times) |
+| jolt start | 250 ms laptop, 600 ms phone | 106 ms, 424 ms | yes |
+| jolt linear memory after start | 160 MiB laptop, 96 MiB phone | 64 MiB | yes |
+| recast crowd step, `laptop` 1400 agents | 3.0 ms | 2.46 ms (18% margin) | yes |
+| recast crowd step, `phone` 500 agents (times 4) | 4.0 ms | 3.45 ms | yes |
+| recast 256 m tile at 0.4 m cells | 250 ms laptop, 1000 ms phone | 129 ms, 517 ms | yes |
 
-Measured table of this pass (`tests/bench/upstream.bench.ts`, minimum of 5 runs; the `phone` start and step rows are Node times 4):
+- **Nav cells.** `NAV_CONFIG` has 0.4 m cells (640 cells per 256 m tile) with a simplification error of 1.0 cell; `NAV_BUILD_REVISION` is 3, so cached tiles rebuild, and the recast and full digests of `tests/fixtures/upstream-digest.json` were regenerated once, deliberately (recast `15db2b12...`, full `2cfccacc...`; the jolt digest `69b1450bdc49608f` is unchanged). The narrowest open strip is 2.45 m before and after (`navConfig.test.ts::narrowest_open_strip_is_2_45_m`).
+- **Crowd cap.** At 0.4 m cells 2000 agents cost 3.6 ms, over 3.0. The largest round count within 10% of the budget (2.7 ms) is 1400: 1400 agents 2.5 ms, 1500 agents 2.7 ms (2.66 to 2.72 over 8 runs, no margin), 1800 agents 3.2 ms. `laptop` `crowdAgents` is 1400 (`NAV_LIMITS_LAPTOP`).
+- **Jolt scenes.** The `city` scene is derived from the draw calls of `CITY-ARCH-R016`, which is the only population limit the profiles carry: a quarter of the draw calls for dynamic props (300 on `laptop`, 150 on `phone`) gives 75 and 37 bodies; the 10 vehicles of the driving budget row on `laptop` and the same ratio on `phone` give 10 and 5. The scene was fixed before it was measured and not adjusted afterwards. It misses 2.0 ms single-thread on `laptop` by 0.29 ms; the bodies dominate: 75 bodies alone cost 1.8 ms and 10 vehicles alone 0.4 ms (0.04 ms each), measured separately. Threaded, the city scene was not measured; the 4-thread step of the stress scene was 2.3 to 4.4 ms. The `stress` scene keeps the earlier pile-up and is budgeted to fit one frame (6.0 ms `laptop`, 8.3 ms `phone`): it meets 6.0 and misses 8.3 on `phone` by 3.5 ms.
+- **Threaded build.** Stays unloaded. `CITY-ARCH-R020.9` and `.10` are Planned rows: the loader change to `.1` and `.4`, and the host requirement (COOP and COEP, CORP on subresources, iframe `allow`).
+- **Remaining.** The `city` scene on `laptop` (0.29 ms) and the `stress` scene on `phone` (3.5 ms) are the two budgets still missed. Options for them: the threaded build (`.9`), fewer bodies in the city scene (about 0.024 ms each while they land, so 0.29 ms is about 12 bodies), or a `phone` stress budget of 12 ms.
+
+Measured table of this pass (`tests/bench/upstream.bench.ts`, minimum of 5 runs; the `phone` start and step rows are Node times 4; `stepMs` is the `city` scene):
 
 | Engine | Profile | `.wasm` bytes | Brotli bytes | Start ms | Memory MiB | Step ms |
 | --- | --- | --- | --- | --- | --- | --- |
-| jolt | laptop | 2131413 | 414516 | 108 | 64 | 5.16 (200 bodies); threaded 2.3 to 5.2 (2 and 4 job threads) |
-| jolt | phone | 2131413 | 414516 | 432 | 64 | 11.71 (100 bodies) |
-| recast | laptop | 340097 | 105092 | 28 | 64 | 5.09 (crowd 2000); tile 285 |
-| recast | phone | 340097 | 105092 | 113 | 64 | 5.95 (crowd 500); tile 1139 |
+| jolt | laptop | 2131413 | 414516 | 106 | 64 | 2.29 (city, 75 bodies); stress 5.03 (200 bodies) |
+| jolt | phone | 2131413 | 414516 | 424 | 64 | 3.16 (city, 37 bodies); stress 11.82 (100 bodies) |
+| recast | laptop | 340097 | 105092 | 28 | 64 | 2.46 (crowd 1400); tile 129 |
+| recast | phone | 340097 | 105092 | 114 | 64 | 3.45 (crowd 500); tile 517 |
 
 ### What the reference projects lend
 

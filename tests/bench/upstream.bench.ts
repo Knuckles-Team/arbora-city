@@ -27,7 +27,7 @@ import { installTile } from '../../src/engine/core/navmesh'
 import { createNavCrowd } from '../../src/engine/nav/recast/crowd'
 import { createNavWorld } from '../../src/engine/nav/recast/navWorld'
 import { buildNavTile } from '../../src/engine/nav/recast/tiles'
-import { NAV_CONFIG } from '../../src/engine/nav/types'
+import { NAV_CONFIG, NAV_LIMITS_LAPTOP } from '../../src/engine/nav/types'
 import { chunk } from '../support/navFixtures'
 import { createCharacter } from '../../src/engine/physics/jolt/character'
 import { createWheeled } from '../../src/engine/physics/jolt/wheeled'
@@ -38,6 +38,15 @@ import type { UpstreamId, UpstreamLockEntry } from '../../src/engine/arch/upstre
 import { PHYSICS_SETTINGS } from '../../src/engine/physics/types'
 import { vehicleTuning } from '../../src/game/vehicles/vehicles/tuning'
 import { REPO_ROOT } from '../support/kit'
+
+/**
+ * The city scene of each profile: the dynamic bodies and vehicles a frame holds near the player. A frame spends at
+ * most a quarter of the draw calls of `CITY-ARCH-R016` on dynamic props (laptop 300, phone 150) and holds the 10
+ * vehicles of `CITY-DRIVING`'s budget row on `laptop`, scaled by the same draw-call ratio on `phone`.
+ */
+export const CITY_SCENE = { laptop: { bodies: 75, vehicles: 10 }, phone: { bodies: 37, vehicles: 5 } } as const
+/** The stress scene: the 200-body pile-up of the first bench (100 bodies and 4 vehicles on `phone`). */
+export const STRESS_SCENE = { laptop: { bodies: 200, vehicles: 8 }, phone: { bodies: 100, vehicles: 4 } } as const
 
 /** The CPU throttle of the `phone` profile. */
 export const PHONE_THROTTLE = 4
@@ -51,8 +60,10 @@ export interface UpstreamRecord {
   memoryMiB: number
   /** p95 of one tick: 3 physics substeps for jolt, one crowd update for recast. */
   stepMs: number
-  /** Bodies for jolt, agents for recast. */
+  /** Bodies of the city scene for jolt, agents for recast. */
   load: number
+  /** The 200-body stress scene (100 bodies and 4 vehicles on `phone`), jolt only; `stepMs` is the city scene. */
+  stressStepMs?: number
   /** One 256 m tile build through `buildNavTile` (recast only). */
   tileBuildMs?: number
   /** Which Jolt build ran the rows above: the single-thread module the loader serves (jolt only). */
@@ -158,8 +169,8 @@ const measureThreaded = async (): Promise<Array<{ workers: number; startMs: numb
   const handle = await start()
   const startMs = now() - t0
   bindJolt({ id: 'jolt', handle, memoryBytes: 0 })
-  measureJolt(200, 8) // tier-up of the module, so the first row is not slower than the rest
-  return [2, 4].map((workers) => ({ workers, startMs, stepMs: measureJolt(200, 8, workers) }))
+  measureJolt(STRESS_SCENE.laptop.bodies, STRESS_SCENE.laptop.vehicles) // tier-up of the module, so the first row is not slower than the rest
+  return [2, 4].map((workers) => ({ workers, startMs, stepMs: measureJolt(STRESS_SCENE.laptop.bodies, STRESS_SCENE.laptop.vehicles, workers) }))
 }
 
 /** Run every measurement once and return the records for both engines and both profiles. */
@@ -179,18 +190,23 @@ export const measureUpstream = async (): Promise<UpstreamRecord[]> => {
       if (id === 'jolt') bindJolt(instance)
     }
     const entry = (id: UpstreamId): UpstreamLockEntry => lock.find((e) => e.id === id) as UpstreamLockEntry
-    const jolt = { laptop: measureJolt(200, 8), phone: measureJolt(100, 4) }
+    const scene = (set: typeof CITY_SCENE | typeof STRESS_SCENE): Record<'laptop' | 'phone', number> => ({
+      laptop: measureJolt(set.laptop.bodies, set.laptop.vehicles),
+      phone: measureJolt(set.phone.bodies, set.phone.vehicles),
+    })
+    const jolt = scene(CITY_SCENE)
+    const stress = scene(STRESS_SCENE)
     const library = measureLibraryTile()
-    const libraryCrowd = { laptop: measureLibraryCrowd(library.navMesh, 2000), phone: measureLibraryCrowd(library.navMesh, 500) }
+    const libraryCrowd = { laptop: measureLibraryCrowd(library.navMesh, NAV_LIMITS_LAPTOP.crowdAgents), phone: measureLibraryCrowd(library.navMesh, 500) }
     const tile = measureTile()
-    const crowd = { laptop: measureCrowd(tile.world, 2000), phone: measureCrowd(tile.world, 500) }
+    const crowd = { laptop: measureCrowd(tile.world, NAV_LIMITS_LAPTOP.crowdAgents), phone: measureCrowd(tile.world, 500) }
     tile.world.dispose()
     const threaded = await measureThreaded()
     for (const profile of ['laptop', 'phone'] as const) {
       const k = profile === 'phone' ? PHONE_THROTTLE : 1
       const base = { profile, throttle: k }
-      records.push({ ...base, engine: 'jolt', wasmBytes: entry('jolt').bytes, brotliBytes: entry('jolt').brotliBytes, startMs: starts.jolt.ms * k, memoryMiB: starts.jolt.memoryMiB, stepMs: jolt[profile] * k, load: profile === 'phone' ? 100 : 200, variant: 'single', ...(profile === 'laptop' ? { threaded } : {}) })
-      records.push({ ...base, engine: 'recast', wasmBytes: entry('recast').bytes, brotliBytes: entry('recast').brotliBytes, startMs: starts.recast.ms * k, memoryMiB: starts.recast.memoryMiB, stepMs: crowd[profile] * k, load: profile === 'phone' ? 500 : 2000, tileBuildMs: tile.ms * k, libraryStepMs: libraryCrowd[profile] * k, libraryTileBuildMs: library.ms * k })
+      records.push({ ...base, engine: 'jolt', wasmBytes: entry('jolt').bytes, brotliBytes: entry('jolt').brotliBytes, startMs: starts.jolt.ms * k, memoryMiB: starts.jolt.memoryMiB, stepMs: jolt[profile] * k, stressStepMs: stress[profile] * k, load: CITY_SCENE[profile].bodies, variant: 'single', ...(profile === 'laptop' ? { threaded } : {}) })
+      records.push({ ...base, engine: 'recast', wasmBytes: entry('recast').bytes, brotliBytes: entry('recast').brotliBytes, startMs: starts.recast.ms * k, memoryMiB: starts.recast.memoryMiB, stepMs: crowd[profile] * k, load: profile === 'phone' ? 500 : NAV_LIMITS_LAPTOP.crowdAgents, tileBuildMs: tile.ms * k, libraryStepMs: libraryCrowd[profile] * k, libraryTileBuildMs: library.ms * k })
     }
     return records
   } finally {
@@ -216,6 +232,7 @@ describe('the upstream benchmark', () => {
       }
       if (r.engine === 'jolt') {
         expect(r.variant, `${r.engine}/${r.profile}.variant`).toBe('single')
+        expect(Number.isFinite(r.stressStepMs) && (r.stressStepMs ?? 0) > 0, `${r.profile}.stressStepMs`).toBe(true)
         for (const t of r.threaded ?? []) for (const field of ['workers', 'startMs', 'stepMs'] as const) expect(t[field] > 0 && Number.isFinite(t[field]), `${r.profile}.threaded.${field}`).toBe(true)
         if (r.profile === 'laptop') expect((r.threaded ?? []).map((t) => t.workers)).toEqual([2, 4])
       }

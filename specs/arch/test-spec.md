@@ -32,6 +32,8 @@ Governing spec: [spec.md](spec.md).
 | T-026 | `CITY-ARCH-R020.6` | Unit | A simulation worker, a pool worker and the server boot. | `tests/engine/arch/upstreamWiring.test.ts::sim_worker_loads_both_before_ready`: `ready` follows both loads; one `recast` load per pool worker. |  |
 | T-027 | `CITY-ARCH-R020.7` | Unit | The benchmark at two profiles. | `tests/bench/upstream.bench.ts::records_size_start_step_and_memory`: every field is a finite number for both engines and profiles. |  |
 | T-028 | `CITY-ARCH-R020.8` | Browser | Seed 42 in Chromium, Firefox and WebKit. | `e2e/upstream.browser.ts::walk_drive_and_crowd_on_upstream_engines`: the wall stops the walker; the digest at tick 1200 equals the Node fixture in every browser; the budgets hold. |  |
+| T-029 | `CITY-ARCH-R020.9` | Unit | The threaded module at 0, 2 and 4 job threads. | `tests/engine/arch/upstreamThreads.test.ts::reaches_the_single_thread_digest_at_every_thread_count`; planned: `tests/engine/arch/wasm.test.ts::threaded_variant_falls_back_when_not_isolated`. |
+| T-030 | `CITY-ARCH-R020.10` | Browser | An isolated page and a page without the headers. | `e2e/upstream.browser.ts::threaded_jolt_reaches_the_digest_in_an_isolated_page`; planned: `e2e/embed.browser.ts::embed_without_isolation_runs_single_thread`. |
 
 ## Negative and boundary cases
 
