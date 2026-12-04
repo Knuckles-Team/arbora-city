@@ -4,6 +4,23 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
+build = "build.rs"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
+
+[features]
+# The registry reader, for tools that check graphs outside the build script.
+registry = ["dep:serde_json", "dep:sha2"]
+
+[dependencies]
+serde_json = { version = "1", optional = true }
+sha2 = { version = "0.10", optional = true }
+
+[dev-dependencies]
+serde_json = "1"
+sha2 = "0.10"
+
+[build-dependencies]
+serde_json = "1"
+sha2 = "0.10"

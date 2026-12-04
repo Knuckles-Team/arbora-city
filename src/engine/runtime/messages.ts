@@ -1,76 +1,77 @@
 /**
  * @file messages.ts
- * @description The messages the sim worker receives (CITY-RUNTIME-R001.1),
- * typed in one module so the client (simClient.ts) and the worker
- * (sim.worker.ts) speak one language. The worker never sends a message back
- * in this row; the port talks in one direction.
- *
- * Messages: `init` boots the world, `input` hands one logged input to the
- * next step, `events` hands one event batch to the step that applies it,
- * `clock` changes the speed the accumulator runs at, `returnBuffer` hands a
- * snapshot buffer back to the worker after a transfer, and `dispose` shuts
- * the worker down.
+ * @description The typed messages between the main thread and the simulation
+ * worker (CITY-RUNTIME-R001.1). The main thread sends `SimCommand`; the worker
+ * answers with `SimMessage`.
  */
-// spec: CITY-RUNTIME-R001.1
+import type { EngineRefusal } from '../arch/engines'
 import type { SourceEvent } from '../core/effects'
 import type { FleetServer } from '../core/ecosystem'
 import type { LayoutOverride } from '../core/layoutEdit'
-import type { SimInput } from './inputLog'
+import type { RecordedAction } from '../core/sim'
+import type { EngineNumbers } from '../core/types'
+import type { ConnectorClassEntry } from '../mapping/roles'
+import type { Scenario } from '../../source/scenario'
+import type { ScheduleEvent } from '../core/citizenSchedule'
+import type { NavTile, NavTileFailure, NavVec3 } from '../nav/types'
+import type { ClockEvent } from './clock'
+import type { ControlInput, InputLogEntry, InputLogHeader, SimInput } from './inputLog'
+import type { WorldDelta } from './worldSync'
 
-/** Boot the simulation: seed, the start time of day and the speed. */
-export interface SimInitCommand {
-  type: 'init'
-  /** The seed the world boots from. */
-  seed: number
-  /** The in-game time of day the run starts at, in seconds since midnight. */
-  timeOfDayS?: number
-  /** The speed the run starts at (1 = 1×). */
-  speed?: number
-  /** The layout document applied over the derived placement. */
-  layout?: LayoutOverride | null
-  /** The fleet the run boots from; the bundled demo fleet when absent. */
-  fleet?: FleetServer[]
-}
-
-/** One logged input, applied at the next step that sees it. */
-export interface SimInputCommand {
-  type: 'input'
-  /** The action stamped with the substep it applies before. */
-  payload: { substep: number; action: SimInput }
-}
-
-/** One batch of source events, applied at the next step that sees it. */
-export interface SimEventsCommand {
-  type: 'events'
-  batch: {
-    events: readonly SourceEvent[]
-    activity?: string | null
-  }
-}
-
-/** Change the speed the accumulator runs at (speed 0 pauses the sim). */
-export interface SimClockCommand {
-  type: 'clock'
-  action: 'pause' | 'resume' | 'speed'
-  speed?: number
-}
-
-/** Hand a snapshot buffer back to the worker after the renderer read it. */
-export interface SimReturnBufferCommand {
-  type: 'returnBuffer'
-  buffer: ArrayBuffer
-}
-
-/** Shut the worker down: the accumulator stops and the port settles. */
-export interface SimDisposeCommand {
-  type: 'dispose'
-}
-
-/** The commands the sim worker understands. */
+/** What the main thread sends the worker. */
 export type SimCommand =
-  | SimInitCommand
-  | SimInputCommand
-  | SimEventsCommand
-  | SimClockCommand
-  | SimReturnBufferCommand
-  | SimDisposeCommand
+  | {
+      type: 'init'
+      seed: number
+      mode: 'demo' | 'live'
+      startTimeS: number
+      speed: number
+      record?: boolean
+      phone?: boolean
+      kitBaseUrl?: string
+      wasmMemoryMiB?: number
+      crowdAgents?: number
+      navTileBuildMs?: number
+      /** The fleet the city boots from; the bundled demo fleet when absent (CITY-RUNTIME-R002.2). */
+      fleet?: FleetServer[]
+      /** The stored layout document applied at boot. */
+      layout?: LayoutOverride | null
+      /** The scenario the worker plays on the simulation tick (CITY-SOURCE-R011.2), with the classes its roles resolve over. */
+      scenario?: Scenario | null
+      classes?: readonly ConnectorClassEntry[]
+      /** What the session fixed at its start, for the input log header (CITY-PERF-R014.3). */
+      header?: InputLogHeader
+    }
+  | { type: 'input'; input: SimInput | ControlInput }
+  | { type: 'events'; events: SourceEvent[] }
+  | { type: 'clock'; event: ClockEvent }
+  /** The speed of the city: 0 pauses it; any value of the speed buttons runs it (CITY-RUNTIME-R002.3). */
+  | { type: 'speed'; value: number }
+  /** Run one worker tick now, paused or not (the sandbox `stepPaused`). */
+  | { type: 'step' }
+  /** Replace the world with the replayed window of the recorded actions (R029). */
+  | { type: 'scrub'; actions: RecordedAction[]; durationGameS: number }
+  /** Ask for the input log of the run, for the bug report. */
+  | { type: 'exportLog' }
+  /** Replay a recorded run inside the worker and post the digest at each of `ticks`. */
+  | { type: 'replay'; seed: number; layout: LayoutOverride | null; log: InputLogEntry[]; boot: { timeOfDayS: number; speed: number }; ticks: number[] }
+  /** A built nav tile from the generation pool (CITY-TRAFFIC-R008). */
+  | { type: 'tile'; result: NavTile | NavTileFailure }
+  /** One citizen schedule event at simulation time `at` seconds (CITY-TRAFFIC-R008.5). */
+  | { type: 'schedule'; citizenId: number; event: ScheduleEvent; at: number; target?: NavVec3 }
+  | { type: 'returnBuffer'; buffer: ArrayBuffer }
+  | { type: 'dispose' }
+
+export type { EngineRefusal }
+
+/** What the worker sends back. */
+export type SimMessage =
+  | { type: 'ready'; refusals: EngineRefusal[] }
+  | { type: 'snapshot'; tick: number; buffer: ArrayBuffer; engine: EngineNumbers }
+  /** The city world after one tick: a delta keyed by entity id (CITY-RUNTIME-R001.1). */
+  | WorldDelta
+  | { type: 'digest'; tick: number; digest: string }
+  | { type: 'log'; entries: readonly InputLogEntry[]; header: InputLogHeader | undefined; dropped: number }
+  | { type: 'replayDigest'; tick: number; digest: string | null }
+  | { type: 'replayDone' }
+  | { type: 'error'; code: string; message: string }

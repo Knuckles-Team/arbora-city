@@ -24,7 +24,6 @@ import {
 } from './inputBatch'
 import { ENTITY_KINDS, observe, snapshotId, type EntityKind, type Observation, type ObservationView } from './observe'
 import { createPlayerCommands, type PlayerCommandResult, type Rejection } from './playerCommands'
-import { COMMAND_ROUTER } from '../runtime/systems'
 
 export type ApplicableAction = Exclude<CityAction, { type: 'confirm' | 'setClock' | 'exportBugReport' }>
 
@@ -132,7 +131,7 @@ export function createPlayerSurface(actions: CityActions, deps: PlayerSurfaceDep
     inputOwnedByHuman: () => driver.owner() === 'human',
     canEnter: deps.canEnter,
     onApplied: record,
-  }, { router: COMMAND_ROUTER })
+  })
 
   const verbs = (): { name: string; family: string; constraints: string }[] =>
     describeActions().map(({ name, family, constraints }) => ({ name, family, constraints }))

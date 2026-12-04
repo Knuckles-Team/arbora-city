@@ -1,0 +1,71 @@
+{
+  "host": {
+    "name": "SL5",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1265U",
+    "cores": 12,
+    "renderer": "software GL (SwiftShader)"
+  },
+  "scene": {
+    "frames": 600,
+    "soakMs": 600000,
+    "soakFrames": 36736,
+    "heapStartMiB": 18.691919326782227,
+    "heapEndMiB": 18.61759090423584
+  },
+  "laptop": {
+    "effects": {
+      "frameP50": 32.29999999701977,
+      "frameP95": 37.19999998807907,
+      "passP95": 3.8999999910593033,
+      "drawCalls": 111,
+      "peakLive": 4000
+    },
+    "particles": {
+      "frameP50": 0.9000000059604645,
+      "frameP95": 1.6000000089406967,
+      "passP95": 1.0999999940395355,
+      "drawCalls": 3,
+      "peakLive": 4320
+    }
+  },
+  "phone": {
+    "effects": {
+      "frameP50": 28.399999991059303,
+      "frameP95": 32.79999999701977,
+      "passP95": 13.599999994039536,
+      "drawCalls": 111,
+      "peakLive": 4000
+    },
+    "particles": {
+      "frameP50": 1.5999999940395355,
+      "frameP95": 2.5,
+      "passP95": 1.0999999940395355,
+      "drawCalls": 3,
+      "peakLive": 2000
+    }
+  },
+  "brotliKiB": 294.7,
+  "soakHeapGrowthMiB": -0.07,
+  "webgpu": {
+    "effectsSupported": false,
+    "refusal": "VFX_BACKEND_UNSUPPORTED: the effect runtime draws on WebGL2 only",
+    "particles": {
+      "frameP50": 53,
+      "frameP95": 59.5,
+      "passP95": 0.9000000059604645,
+      "drawCalls": 3,
+      "peakLive": 4320
+    }
+  },
+  "verdict": "reject",
+  "checks": {
+    "laptopFrameP50At8_3ms": false,
+    "phoneFrameP95At33_4ms": true,
+    "laptopPassP95At0_8ms": false,
+    "laptopFrameP50Within0_5msOfParticles": false,
+    "drawCallsAtParticlesPlus4": false,
+    "filesAt600KiBBrotli": true,
+    "heapGrowthAt4MiB": true,
+    "webgpuMeetsFirstThree": false
+  }
+}

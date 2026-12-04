@@ -141,7 +141,7 @@ Governing spec: [spec.md](spec.md).
 | T-135 | `CITY-NPC-R013.11` | Unit | 2000 citizens over 1200 ticks. (planned test) | `tests/engine/npc/dayPlan.test.ts::two_thousand_citizens_in_one_millisecond`: the mean `planStep` time is under 1 ms per tick. |  |
 | T-136 | `CITY-NPC-R013.12` | Browser | The demo at seed 42; one worker; one game day at speed 8. (planned test) | `e2e/npc.browser.ts::a_citizen_lives_a_full_day`: the citizen sleeps, works, shops and returns home, and the trade panel completes one trade. |  |
 | T-137 | `CITY-NPC-R014` | Unit | A walker with a parked cart placed across its path for 1 s, then 2 s, then permanently. (planned test) | `tests/engine/npc/replan.test.ts::block_for_one_and_a_half_seconds_replans_then_abandons`: no re-plan at 1 s; one re-plan at 2 s that routes around; after 3 failed re-plans the trip is abandoned and `blocked` is recorded. |  |
-| T-138 | `CITY-NPC-R015` | Unit | Three walkers crossing a chunk and one outside it; a wall built across the chunk. (planned test) | `tests/engine/npc/replan.test.ts::navmesh_edit_replans_crossing_paths_within_one_second`: the three re-plan within 1 s; the outside walker keeps its path; a walker with no way round gets `NO_ROUTE`. |  |
+| T-138 | `CITY-NPC-R015` | Unit | Three walkers crossing a chunk and one outside it; a wall built across the chunk. (planned test) | `tests/engine/npc/replan.test.ts::navmesh_edit_replans_crossing_paths_within_one_second` (Unit): the three re-plan within 1 s; the outside walker keeps its path; a walker with no way round gets `NO_ROUTE`. |  |
 | T-139 | `CITY-NPC-R016` | Unit | The fixture named by the test. | `e2e/npc.browser.ts::spawn_and_visibility_hold_the_budget`: the rollup holds when every child row holds. |  |
 | T-140 | `CITY-NPC-R016.1` | Integration | The fixture named by the test. | `tests/game/npc/test-spawn-types.test.ts::GAME-NPC-SPAWN-TYPES — Spawn point definition (R001) should define a spawn definition and return it`: the existing case passes against the file named in the row. |  |
 | T-141 | `CITY-NPC-R016.2` | Integration | The fixture named by the test. | `tests/game/npc/test-spawn-types.test.ts::Spawn type assignment should assign a spawn type to a point`: the existing case passes against the file named in the row. |  |
@@ -177,5 +177,4 @@ Governing spec: [spec.md](spec.md).
 
 ## Quality and release proof
 
-`pnpm test -- tests/engine/npc` covers every row. The implemented rows keep their proof under `tests/game/`. `pnpm run test:e2e -- npc` runs the browser proofs. The 10-minute soak of `CITY-PERF-R008` runs with 2000 crowd agents and 400 active citizens and must hold the budgets.
-
+`pnpm test -- tests/engine/npc` covers every row. The implemented rows keep their proof under `tests/game/`. `pnpm run test:e2e -- npc` runs the browser proofs. The 10-minute soak of `CITY-PERF-R008` runs with the `crowdAgents` of the profile (1400 on `laptop`) and 400 active citizens and must hold the budgets.

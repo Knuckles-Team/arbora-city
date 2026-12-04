@@ -881,6 +881,8 @@ export function init2D(
           avgFps: 0,
           floorFps: 0,
           slowFrames: 0,
+          animationMs: 0,
+          skinnedVisible: 0,
         }
       const span = clock2d - frames2d[0].t
       const slowFrames = frames2d.filter((f) => f.ms > TARGET_FRAME_MS).length
@@ -902,6 +904,8 @@ export function init2D(
         avgFps,
         floorFps,
         slowFrames: slowFrames_,
+        animationMs: 0,
+        skinnedVisible: 0,
       }
     },
     say: () => undefined,

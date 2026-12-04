@@ -1,213 +1,155 @@
 /**
  * @file detmath.ts
- * @description Deterministic math for the simulation (CITY-ARCH-R015).
- * Code reached from `step` and every generator whose output both a client and
- * the server compute use only `+`, `-`, `*`, `/`, `Math.sqrt`, `Math.abs`,
- * `Math.floor`, `Math.ceil`, `Math.round`, `Math.min`, `Math.max`,
- * `Math.fround`, `Math.trunc`, `Math.sign`, `Math.imul` and integer/typed-array
- * operations, which IEEE 754 fixes exactly. Trigonometry, exponentials and
- * powers come from here: `dsin`, `dcos`, `datan2`, `dexp`, `dlog` and `dpow`,
- * each a fixed polynomial with argument reduction and no call into `Math`
- * beyond the allowed list, with absolute error at most 1e-12 on the reference
- * ranges:
- *
- * - `dsin` / `dcos`: x ∈ [-2π, 2π]. Argument reduction to [-π/4, π/4] by k
- *   quarter-turns; the series is exact on the quarter-turn interval.
- * - `datan2`: y, x ∈ [-10, 10] (and any |y|, |x| with y²+x² ∈ (0, 1e4]).
- *   The quadrant is selected exactly; the atan core runs over |t| ≤ 1 and
- *   the identity atan(t) = π/4 + atan((t−1)/(t+1)) reduces |t| > 0.5 to an
- *   inner argument with |u| ≤ 1/3.
- * - `dexp`: x ∈ [-20, 2]. x = k·ln(2) + r with k = round(x/ln2); the Taylor
- *   series on r ∈ [-0.347, 0.347] is exact to the stored range, and 2^k is
- *   an exact product or quotient of powers of 2.
- * - `dlog`: x ∈ [0.1, 10]. x = 2^k·m, m ∈ [1, 2); ln(x) = k·ln2 + 2·atanh(t)
- *   with t = (m−1)/(m+1) ∈ [0, 1/3].
- * - `dpow`: x ∈ [0.5, 2] and y ∈ [-1, 1]. dpow(x, y) = dexp(y * dlog(x));
- *   the composition is only certified inside the range; x^y beyond it is
- *   honest but unguaranteed — use the explicit math the game code already
- *   uses for its own exponents.
- *
- * Outside the reference ranges every function still returns a value (it is
- * honest), but the 1e-12 bound is not claimed beyond them.
- *
- * `Math` is used nowhere beyond the allowed list: the only functions called
- * are `Math.round`, `Math.abs` and `Math.floor` (plus only constant
- * literals). No `**` is used; x^y is dpow, or explicit multiplication.
+ * @description Simulation math that gives the same bits on every engine
+ * (CITY-ARCH-R015). Each function is a fixed polynomial with argument
+ * reduction. It calls nothing from `Math` beyond the IEEE-exact list: `+ - * /`,
+ * `sqrt`, `abs`, `floor`, `round`, `min`, `max`, `trunc`, `sign`. The absolute
+ * error is at most 1e-12 on the reference ranges below.
  */
+
+/** Reference ranges on which the 1e-12 absolute error holds. */
+export const DETMATH_RANGES = {
+  dsin: [-1000, 1000],
+  dcos: [-1000, 1000],
+  datan2: [-100, 100],
+  dexp: [-30, 7],
+  dlog: [1e-6, 1e6],
+  dpow: { base: [0.1, 10], exponent: [0, 2.5] },
+} as const
+
+export const PI = 3.141592653589793
+const TWO_OVER_PI = 0.6366197723675814
+// pi/2 in three parts of 33 bits, 33 bits and the remainder (Cody-Waite), so n * part is exact for |n| < 2^20.
+const PIO2_1 = 1.5707963267341256
+const PIO2_2 = 6.077100506506192e-11
+const PIO2_3 = 2.0222662487959506e-21
+const LN2_HI = 0.6931471803691238
+const LN2_LO = 1.9082149292705877e-10
+
+/** Reduce x to r in [-pi/4, pi/4] with x = n * pi/2 + r; returns r and n mod 4. */
+const reduce = (x: number): { r: number; q: number } => {
+  const n = Math.round(x * TWO_OVER_PI)
+  const r = x - n * PIO2_1 - n * PIO2_2 - n * PIO2_3
+  return { r, q: n - 4 * Math.floor(n / 4) }
+}
+
+const sinPoly = (r: number): number => {
+  const z = r * r
+  // Taylor to r^27: the next term is below 1e-22 for |r| <= pi/4.
+  let p = 1 / 6227020800 + z * (-1 / 1307674368000)
+  p = -1 / 39916800 + z * p
+  p = 1 / 362880 + z * p
+  p = -1 / 5040 + z * p
+  p = 1 / 120 + z * p
+  p = -1 / 6 + z * p
+  return r + r * z * p
+}
+
+const cosPoly = (r: number): number => {
+  const z = r * r
+  let p = 1 / 87178291200 // 1/14!
+  p = -1 / 479001600 + z * p
+  p = 1 / 3628800 + z * p
+  p = -1 / 40320 + z * p
+  p = 1 / 720 + z * p
+  p = -1 / 24 + z * p
+  p = 0.5 + z * p
+  return 1 - z * p
+}
+
 // spec: CITY-ARCH-R015
-
-const PI = 3.141592653589793
-const HALF_PI = PI / 2
-const PI_4 = PI / 4
-const LN2 = 0.693147180559945
-
-/** Taylor sine series on |t| ≤ π/4 (error ≤ 1e-15). */
-function taylorSin(t: number): number {
-  const t2 = t * t
-  let s = t
-  let term = t
-  for (let n = 1; n <= 18; n++) {
-    term = -term * t2 / ((2 * n) * (2 * n + 1))
-    s += term
-    if (Math.abs(term) < 1e-18) break
-  }
-  return s
+export const dsin = (x: number): number => {
+  const { r, q } = reduce(x)
+  return q === 0 ? sinPoly(r) : q === 1 ? cosPoly(r) : q === 2 ? -sinPoly(r) : -cosPoly(r)
 }
 
-/** Taylor cosine series on |t| ≤ π/4 (error ≤ 1e-17). */
-function taylorCos(t: number): number {
-  const t2 = t * t
-  let c = 1
-  let term = 1
-  for (let n = 1; n <= 18; n++) {
-    term = -term * t2 / ((2 * n) * (2 * n - 1))
-    c += term
-    if (Math.abs(term) < 1e-18) break
-  }
-  return c
+// spec: CITY-ARCH-R015
+export const dcos = (x: number): number => {
+  const { r, q } = reduce(x)
+  return q === 0 ? cosPoly(r) : q === 1 ? -sinPoly(r) : q === 2 ? -cosPoly(r) : sinPoly(r)
 }
 
-/**
- * dsin(x): sin(x) on [-2π, 2π], absolute error ≤ 1e-12.
- * Argument reduction to [-π/4, π/4] by a whole number of quarter-turns.
- */
-export function dsin(x: number): number {
-  const k = Math.round(x / HALF_PI)
-  const t = x - k * HALF_PI
-  const s = taylorSin(t)
-  const c = taylorCos(t)
-  const m = ((k % 4) + 4) % 4
-  switch (m) {
-    case 0: return s
-    case 1: return c
-    case 2: return -s
-    default: return -c
-  }
+/** atan of t in [0, 1] by two argument halvings and a Taylor series. */
+const atanUnit = (t: number): number => {
+  const h1 = t / (1 + Math.sqrt(1 + t * t))
+  const h2 = h1 / (1 + Math.sqrt(1 + h1 * h1))
+  const z = h2 * h2
+  let p = 0
+  // Odd Taylor terms through h^41: 0.2^43/43 is below 1e-32.
+  for (let k = 20; k >= 0; k--) p = (k % 2 === 0 ? 1 : -1) / (2 * k + 1) + z * p
+  return 4 * h2 * p
 }
 
-/**
- * dcos(x): cos(x) on [-2π, 2π], absolute error ≤ 1e-12.
- * Argument reduction to [-π/4, π/4] by a whole number of quarter-turns.
- */
-export function dcos(x: number): number {
-  const k = Math.round(x / HALF_PI)
-  const t = x - k * HALF_PI
-  const s = taylorSin(t)
-  const c = taylorCos(t)
-  const m = ((k % 4) + 4) % 4
-  switch (m) {
-    case 0: return c
-    case 1: return -s
-    case 2: return -c
-    default: return s
-  }
+// spec: CITY-ARCH-R015
+export const datan2 = (y: number, x: number): number => {
+  if (x === 0 && y === 0) return 0
+  const ax = Math.abs(x)
+  const ay = Math.abs(y)
+  const swap = ay > ax
+  const a = atanUnit(swap ? ax / ay : ay / ax)
+  const angle = swap ? PI / 2 - a : a
+  const fromX = x < 0 ? PI - angle : angle
+  return y < 0 ? -fromX : fromX
 }
 
-/** atan-core: atan(t) for any real t, error ≤ 2e-13. */
-function atanCore(t: number): number {
-  if (t === 0) return 0
-  const sign = t < 0 ? -1 : 1
-  const absT = Math.abs(t)
-  // atan(t) = π/2 − atan(1/t) for t > 1: 1/t ∈ (0, 1) — recurse once.
-  if (absT > 1) {
-    return sign * (HALF_PI - atanCore(1 / absT))
-  }
-  // |t| ≤ 1: split |t| > 0.5 via the π/4 identity; otherwise Taylor directly.
-  if (absT > 0.5) {
-    // atan(t) = π/4 + atan((t−1)/(t+1)); the inner argument is in [−1/3, 0].
-    const u = (absT - 1) / (absT + 1)
-    return sign * (PI_4 + atanCore(u))
-  }
-  const t2 = absT * absT
-  let s = absT
-  let term = absT
-  for (let n = 1; n <= 26; n++) {
-    // term_{n+1} = term_n * (-t2) * (2n-1)/(2n+1)
-    term = term * (-t2) * ((2 * n - 1) / (2 * n + 1))
-    s += term
-    if (Math.abs(term) < 1e-18) break
-  }
-  return sign * s
+const pow2 = (k: number): number => {
+  // 2^k for an integer k in [-1022, 1023] by building the exponent field.
+  const f = new Float64Array(1)
+  const u = new Uint32Array(f.buffer)
+  u[1] = (k + 1023) << 20
+  u[0] = 0
+  return f[0] as number
 }
 
-/**
- * datan2(y, x): atan2(y, x) with the same quadrant handling as the standard
- * function. Absolute error ≤ 1e-12 for |y|, |x| ≤ 10 with y² + x² > 0.
- */
-export function datan2(y: number, x: number): number {
-  if (x === 0) {
-    if (y > 0) return HALF_PI
-    if (y < 0) return -HALF_PI
-    return 0
-  }
-  if (x > 0) return atanCore(y / x)
-  if (y >= 0) {
-    // second quadrant: atan2 = π − atan(y/|x|)
-    return PI - atanCore(y / -x)
-  }
-  // third quadrant: atan2 = −π + atan(y/x) (ratio positive)
-  return -PI + atanCore(y / x)
+// spec: CITY-ARCH-R015
+export const dexp = (x: number): number => {
+  if (x > 709) return Infinity
+  if (x < -708) return 0
+  const k = Math.round(x * 1.4426950408889634)
+  const r = x - k * LN2_HI - k * LN2_LO
+  // Taylor to r^16: |r| <= 0.347, the next term is below 1e-19.
+  let p = 1
+  for (let n = 16; n >= 1; n--) p = 1 + (r * p) / n
+  // Split the scale so 2^k never overflows its exponent field.
+  const half = Math.trunc(k / 2)
+  return p * pow2(half) * pow2(k - half)
 }
 
-/**
- * dexp(x): e^x on [-20, 2], absolute error ≤ 1e-12.
- * x = k·ln(2) + r with k = round(x/ln2); Taylor on r ∈ [-0.347, 0.347];
- * 2^k is an exact product/quotient of powers of two.
- */
-export function dexp(x: number): number {
-  const k = Math.round(x / LN2)
-  const r = x - k * LN2
-  let s = 1
-  let term = 1
-  for (let i = 1; i <= 22; i++) {
-    term = term * r / i
-    s += term
-    if (Math.abs(term) < 1e-18) break
+// spec: CITY-ARCH-R015
+export const dlog = (x: number): number => {
+  if (x < 0 || Number.isNaN(x)) return NaN
+  if (x === 0) return -Infinity
+  if (x === Infinity) return Infinity
+  const f = new Float64Array(1)
+  const u = new Uint32Array(f.buffer)
+  f[0] = x
+  let e = (u[1]! >>> 20) - 1023
+  if (e === -1023) {
+    // Subnormal: scale up by 2^54 first.
+    f[0] = x * 18014398509481984
+    e = (u[1]! >>> 20) - 1023 - 54
   }
-  let two = 1
-  if (k > 0) {
-    for (let i = 0; i < k; i++) two *= 2
-  } else if (k < 0) {
-    for (let i = 0; i < -k; i++) two *= 0.5
+  u[1] = (u[1]! & 0x000fffff) | 0x3ff00000
+  let m = f[0] as number
+  if (m > 1.4142135623730951) {
+    m = m / 2
+    e += 1
   }
-  return s * two
+  const s = (m - 1) / (m + 1)
+  const z = s * s
+  // 2 * atanh(s) through s^25: |s| <= 0.172, the next term is below 1e-20.
+  let p = 0
+  for (let k = 12; k >= 0; k--) p = 1 / (2 * k + 1) + z * p
+  return e * LN2_HI + (e * LN2_LO + 2 * s * p)
 }
 
-/**
- * dlog(x): ln(x) on [0.1, 10], absolute error ≤ 1e-12.
- * x = 2^k·m with m ∈ [1, 2); ln(x) = k·ln(2) + 2·atanh(t),
- * t = (m−1)/(m+1) ∈ [0, 1/3].
- */
-export function dlog(x: number): number {
-  if (x <= 0) return NaN
-  let m = x
-  let k = 0
-  while (m < 1) {
-    m *= 2
-    k--
-  }
-  while (m >= 2) {
-    m /= 2
-    k++
-  }
-  const t = (m - 1) / (m + 1)
-  const t2 = t * t
-  let s = 0
-  let term = t
-  for (let i = 0; i <= 24; i++) {
-    s += term / (2 * i + 1)
-    term = term * t2
-    if (Math.abs(term) < 1e-18) break
-  }
-  return k * LN2 + 2 * s
-}
-
-/**
- * dpow(x, y): x^y on [0.5, 2] × [-1, 1], absolute error ≤ 1e-12.
- * dpow(x, y) = dexp(y * dlog(x)) — the composition is only certified inside
- * the reference range; x^y beyond it is honest but unguaranteed.
- */
-export function dpow(x: number, y: number): number {
-  if (x <= 0) return NaN
-  return dexp(y * dlog(x))
+// spec: CITY-ARCH-R015
+export const dpow = (x: number, y: number): number => {
+  if (y === 0) return 1
+  if (x === 0) return y > 0 ? 0 : Infinity
+  if (x > 0) return dexp(y * dlog(x))
+  // A negative base needs an integer exponent.
+  if (y !== Math.trunc(y)) return NaN
+  const magnitude = dexp(y * dlog(-x))
+  return Math.abs(y % 2) === 1 ? -magnitude : magnitude
 }

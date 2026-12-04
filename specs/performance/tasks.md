@@ -42,3 +42,10 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T036 [US3] CITY-PERF-R013.5 Implement and bind the test for Wiring: the frame loop, the timer and the session end feed telemetry.
 - [ ] T037 [US3] CITY-PERF-R013.6 Implement and bind the test for Hot-path proof: the exported report matches the run.
 - [ ] T038 [US3] CITY-PERF-R013 Prove the rollup through its child rows: Telemetry measures frames, memory, latency and activity (rollup).
+- [ ] T039 [US2] CITY-PERF-R014.1 Implement and bind the test for Model: each device profile holds the upstream budget numbers.
+- [ ] T040 [US2] CITY-PERF-R014.2 Implement and bind the test for Behavior: CI fails when a measured engine number exceeds its budget.
+- [ ] T041 [US2] CITY-PERF-R014.3 Implement and bind the test for Behavior: the crowd cap is fixed per session, never adapted by timing.
+- [ ] T042 [US2] CITY-PERF-R014.4 Implement and bind the test for Wiring: the performance HUD shows the engine numbers.
+- [ ] T043 [US2] CITY-PERF-R014.5 Implement and bind the test for Hot-path proof: the reference route holds the upstream budgets on two profiles.
+- [ ] T045 [US2] CITY-PERF-R014 Prove the rollup through its child rows: Upstream engines carry download, start, step and memory budgets per profile (rollup).
+- [ ] T044 [US2] CITY-PERF-R015 Implement and bind the test for Skinned characters animate with the three.js mixer until a measured trigger fires.

@@ -23,6 +23,8 @@ import { sidewalkTexture, trimSheetTexture, zebraTexture } from './trimSheet'
 export interface RoadsApi {
   /** Redraw the layer for a new road graph (the layout edit's swap). */
   rebuild(graph: RoadGraph): void
+  /** Wet roads in the rain (CITY-RENDER-R002.3): the road roughness and the factor that darkens its colour. */
+  setWet(roughness: number, darkening: number): void
   /** Remove the layer from the scene and free its materials. */
   dispose(): void
 }
@@ -384,6 +386,10 @@ export function createRoads(scene: THREE.Scene, graph: RoadGraph): RoadsApi {
 
   return {
     rebuild,
+    setWet(roughness, darkening): void {
+      roadMat.roughness = roughness
+      roadMat.color.setScalar(darkening)
+    },
     dispose(): void {
       if (road) scene.remove(road)
       if (sidewalks) scene.remove(sidewalks)

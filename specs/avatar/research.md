@@ -2,16 +2,16 @@
 
 Findings that support the decisions in [plan.md](plan.md), stated in this platform's terms.
 
-## Physics: a bounded kinematic solver of our own
+## Physics: the Jolt engine behind our adapter
 
-Decision: a small kinematic layer in `src/engine/physics/` instead of a general rigid-body engine compiled to WebAssembly.
+Decision: Jolt Physics, through the pinned single-thread WebAssembly build of `jolt-physics`, behind `src/engine/physics/jolt/`. It replaces the bounded kinematic solver and the hand-written module under `src/game/physics/collisions/`.
 
-- The city needs few contact kinds: a capsule against boxes, ribbons, cylinders and a heightfield; wheels and hulls against the same; aircraft in open air.
-- No stacking, joints or ragdolls are needed, because the city has no combat and no destructible scenery.
-- A pure TypeScript solver runs inside the deterministic `step`, so replay covers physics with no foreign memory or async load.
-- A general engine adds roughly 1 to 2 MB of WebAssembly, an async start and float behaviour we do not control across builds, which risks replay digests.
-- The solver is bounded: four shape kinds, three vehicle models and a fixed iteration cap of 4 per substep.
-- Revisit when a row needs joints, stacking or more than 2000 dynamic bodies; then a compiled engine behind the same `CollisionWorld` interface replaces it.
+- The earlier decision held while the city had no stacking, joints or ragdolls. Combat, ragdolls, destruction and explosions now exist, so its own revisit trigger fired.
+- The engine gives a virtual character with stairs, slopes and moving ground, a wheeled vehicle controller with engine, gearbox and tyre curves, sensors, ragdolls and swing-twist joints.
+- The cost the earlier decision named is real: a download of about 1 to 2 MB and an asynchronous start. `CITY-ARCH-R020.7` measures both, and `CITY-PERF-R014.1` sets the budget per profile.
+- The float risk is handled by one pinned WebAssembly binary and a cross-engine digest fixture (`CITY-ARCH-R020.4`). A save holds our records, never an engine state blob.
+- Our types (`CollisionWorld`, `Hit`, `CharacterState`, `VehicleState`) stay the interface, so game rules never see an engine type (constitution R-XIII).
+- Each active frame owns one engine world, so a moving vessel's interior is a static world for the walker inside it (`CITY-ARCH-R003`).
 
 ## Cameras
 

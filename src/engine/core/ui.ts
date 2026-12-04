@@ -20,8 +20,7 @@ import * as Economy from './economy'
 import type { TaxConfig } from './economy'
 import { isNight } from './sim'
 import type { world as simWorld } from './sim'
-import type { CityActions, CityRenderer, CityUiElements, DebugSample, SelectionHit } from './types'
-import { perfLines, type PerfSample } from './perf'
+import type { CityActions, CityRenderer, CityUiElements, DebugSample, PerfSample, SelectionHit } from './types'
 import { DISTRICT_DOMAINS } from './layout'
 import { ARCHETYPES, REFUSAL_TEXT, ROTATIONS, type LayoutEdit, type Rotation } from './layoutEdit'
 import type { DistrictArchetype } from '../scene3d/generators'
@@ -67,33 +66,6 @@ function escapeHtml(s: unknown): string {
   )
 }
 
-/** The performance HUD for one sample: a section with one <pre> of lines. */
-function createPerfHud(parent: HTMLElement): {
-  update(sample: PerfSample): void
-  setOpen(open: boolean): void
-  dispose(): void
-} {
-  const section = document.createElement('section')
-  section.className = 'city-perf'
-  section.dataset.hudSection = 'perf'
-  section.setAttribute('aria-label', 'Performance')
-  section.hidden = true
-  const pre = document.createElement('pre')
-  section.append(pre)
-  parent.append(section)
-  return {
-    update(sample) {
-      pre.textContent = perfLines(sample).join('\n')
-    },
-    setOpen(open) {
-      section.hidden = !open
-    },
-    dispose() {
-      section.remove()
-    },
-  }
-}
-
 function fmtClock(ts: number): string {
   const s = Math.floor(ts % 86400)
   const h = Math.floor(s / 3600)
@@ -123,7 +95,7 @@ export interface CityUiOptions {
   perf?: () => PerfSample
   /** Open the performance HUD at mount (`hud=perf`). */
   perfOpen?: boolean
-  /** Where the HUD sections mount. */
+  /** Where the Debug section mounts. */
   hudRoot?: HTMLElement
 }
 
@@ -1167,6 +1139,28 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
 
   let acc = 0
 
+  // spec: CITY-PERF-R007 -- F3 or `hud=perf` toggles the performance HUD; its module loads on first open.
+  let perfOpen = false
+  let perfSection: { update(sample: PerfSample): void; setOpen(open: boolean): void; dispose(): void } | null = null
+  async function togglePerf(): Promise<void> {
+    if (!options.perf) return
+    perfOpen = !perfOpen
+    if (!perfSection) {
+      const { createPerfSection } = await import('./perfHud')
+      if (debugDisposed) return
+      perfSection = createPerfSection(options.hudRoot ?? document.body)
+    }
+    perfSection.setOpen(perfOpen)
+    if (perfOpen) perfSection.update(options.perf())
+  }
+  const onPerfKey = (e: KeyboardEvent): void => {
+    if (e.code !== 'F3' || e.repeat) return
+    e.preventDefault()
+    void togglePerf()
+  }
+  document.addEventListener('keydown', onPerfKey)
+  if (options.perfOpen) void togglePerf()
+
   // spec: CITY-PERF-R011.6 -- F4 or `hud=debug` toggles the Debug section; its module loads on first open.
   let debugOpen = false
   let debugSection: { update(sample: DebugSample): void; setOpen(open: boolean): void; dispose(): void } | null = null
@@ -1189,26 +1183,6 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
   }
   document.addEventListener('keydown', onDebugKey)
   if (options.debugOpen) void toggleDebug()
-
-  // spec: CITY-PERF-R007 -- F3 or `hud=perf` toggles the performance HUD.
-  let perfOpen = false
-  let perfSection: { update(sample: PerfSample): void; setOpen(open: boolean): void; dispose(): void } | null = null
-  function togglePerf(): void {
-    if (!options.perf) return
-    perfOpen = !perfOpen
-    if (!perfSection) {
-      perfSection = createPerfHud(options.hudRoot ?? document.body)
-    }
-    perfSection.setOpen(perfOpen)
-    if (perfOpen) perfSection.update(options.perf())
-  }
-  const onPerfKey = (e: KeyboardEvent): void => {
-    if (e.code !== 'F3' || e.repeat) return
-    e.preventDefault()
-    togglePerf()
-  }
-  document.addEventListener('keydown', onPerfKey)
-  if (options.perfOpen) togglePerf()
 
   // Replay events that fired before the UI mounted (asset verification,
   // mode selection, character spawns) — they are in the bus's recent ring,

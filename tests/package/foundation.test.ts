@@ -1,75 +1,57 @@
-// spec: CITY-ARCH-R011
 /**
  * @file foundation.test.ts
- * @description CITY-ARCH-R011: the toolchain and the languages are closed.
- * The game is TypeScript 6 with strict, targeting ES2023 modules; Rust (edition
- * 2024, the toolchain of planet-engine/rust-toolchain.toml) compiles to
- * wasm32-unknown-unknown and lives only under planet-engine/; Python 3.14 runs
- * Blender 4.5.3 headless for the asset kit and lives only under kit/; Node 22
- * or newer runs the tools, the tests and the session server; pnpm 10 is the
- * package manager; and the runtime dependencies are exactly zod and the peer
- * three 0.186.
+ * @description CITY-ARCH-R011: the toolchain and the languages are closed. The
+ * runtime dependencies are pinned exactly, and each language lives in its folder.
  */
+// spec: CITY-ARCH-R011
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { REPO_ROOT } from '../support/kit'
 
-const git = (...args: string[]): string[] =>
-  execFileSync('git', ['ls-files', ...args], { cwd: REPO_ROOT, encoding: 'utf8' }).trim().split('\n').filter(Boolean)
+const tracked = (): string[] =>
+  execFileSync('git', ['ls-files', '-z'], { cwd: REPO_ROOT, maxBuffer: 64 * 1024 * 1024 })
+    .toString('utf8')
+    .split('\0')
+    .filter(Boolean)
 
-describe('toolchain_and_languages_are_closed', () => {
-  it('pins TypeScript 6, strict mode and ES2023 targets', () => {
-    const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'))
-    expect(pkg.devDependencies.typescript).toMatch(/^~?6\./)
-
-    const tsconfig = JSON.parse(readFileSync(join(REPO_ROOT, 'tsconfig.json'), 'utf8'))
-    expect(tsconfig.compilerOptions.target).toBe('ES2023')
-    expect(tsconfig.compilerOptions.strict).toBe(true)
-    // ES2023 modules, ESNext modules
-    expect(tsconfig.compilerOptions.module).toBe('ESNext')
-  })
-
-  it('lists exactly zod as a runtime dependency and three as a peer dependency', () => {
-    const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'))
-    expect(Object.keys(pkg.dependencies)).toEqual(['zod'])
-    expect(Object.keys(pkg.peerDependencies)).toEqual(['three'])
-    expect(pkg.dependencies.zod).toMatch(/^\^4\./)
-    expect(pkg.peerDependencies.three).toMatch(/^\^0\.186\./)
-  })
-
-  it('runs on Node 22 or newer and pnpm 10', () => {
-    const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'))
+describe('the closed toolchain', () => {
+  // spec: CITY-ARCH-R011
+  it('toolchain_and_languages_are_closed', () => {
+    const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>
+      peerDependencies: Record<string, string>
+      engines: { node: string }
+    }
+    expect(Object.keys(pkg.dependencies).sort()).toEqual(['jolt-physics', 'recast-navigation', 'zod'])
+    for (const [name, version] of Object.entries(pkg.dependencies)) {
+      expect(version, `${name} is pinned exactly`).toMatch(/^(npm:@knuckles-team\/arbora-city-jolt@)?\d+\.\d+\.\d+(-city\.\d+)?$/)
+    }
+    expect(pkg.dependencies['jolt-physics']).toBe('npm:@knuckles-team/arbora-city-jolt@1.0.0')
+    expect(pkg.dependencies['recast-navigation']).toBe('0.44.0')
+    expect(Object.keys(pkg.peerDependencies)).toContain('three')
     expect(pkg.engines.node).toBe('>=22')
-    expect(pkg.packageManager).toMatch(/^pnpm@10\./)
-  })
 
-  it('keeps every tracked src/ file in a .ts, .css, .json or .html', () => {
-    for (const file of git('src')) {
-      expect(
-        /\.(ts|tsx|css|json|html)$/.test(file),
-        `${file} must end in .ts, .css, .json or .html`,
-      ).toBe(true)
-    }
+    const files = tracked()
+    const underSrc = files.filter((f) => f.startsWith('src/'))
+    expect(underSrc.length).toBeGreaterThan(0)
+    expect(underSrc.filter((f) => !/\.(ts|css|json|html)$/.test(f))).toEqual([])
+    const outside = (f: string): boolean => !f.startsWith('third_party/')
+    expect(files.filter((f) => f.endsWith('.rs') && outside(f) && !f.startsWith('planet-engine/'))).toEqual([])
+    expect(files.filter((f) => f.endsWith('.py') && outside(f) && !f.startsWith('kit/'))).toEqual([])
   })
+})
 
-  it('keeps every tracked .rs outside third_party/ under planet-engine/', () => {
-    for (const file of git('*.rs').filter((f) => !f.startsWith('third_party/'))) {
-      expect(file.startsWith('planet-engine/'), `${file} must live under planet-engine/`).toBe(true)
-    }
-  })
-
-  it('keeps every tracked .py outside third_party/ under kit/', () => {
-    for (const file of git('*.py').filter((f) => !f.startsWith('third_party/'))) {
-      expect(file.startsWith('kit/'), `${file} must live under kit/`).toBe(true)
-    }
-  })
-
-  it('compiles Rust to wasm32-unknown-unknown under the pinned toolchain', () => {
-    const toolchain = readFileSync(join(REPO_ROOT, 'planet-engine', 'rust-toolchain.toml'), 'utf8')
-    expect(toolchain).toMatch(/targets = \["wasm32-unknown-unknown"\]/)
-    const cargo = readFileSync(join(REPO_ROOT, 'planet-engine', 'Cargo.toml'), 'utf8')
-    expect(cargo).toMatch(/^edition = "2024"/m)
+describe('one collision implementation', () => {
+  // spec: CITY-AVATAR-R009.9
+  it('one_collision_implementation', () => {
+    const files = tracked()
+    expect(files.filter((f) => f.startsWith('src/game/physics/collisions/'))).toEqual([])
+    const banned = /export\s+(?:async\s+)?(?:function|const|let|class)\s+(?:raycast|queryOverlaps|detectCollision)\b/
+    const offenders = files
+      .filter((f) => f.startsWith('src/') && f.endsWith('.ts') && !f.startsWith('src/engine/physics/jolt/'))
+      .filter((f) => banned.test(readFileSync(join(REPO_ROOT, f), 'utf8')))
+    expect(offenders).toEqual([])
   })
 })

@@ -1,67 +1,92 @@
 /**
  * @file simClient.ts
- * @description The main-thread side of the simulation worker (CITY-RUNTIME-R001.1):
- * `startSim` creates the module worker and posts the init command; the caller
- * keeps the client and forwards the commands through `send`. The main thread
- * never calls `step` — every command rides the port.
- *
- * The worker is created with `new Worker(new URL('./sim.worker.ts',
- * import.meta.url), { type: 'module' })` — the module-worker pattern of
- * CITY-PERF-R005. All I/O is injected (the worker factory) so tests and
- * headless callers can drive it without a real worker.
+ * @description `startSim`: the main thread's handle on the simulation worker
+ * (CITY-RUNTIME-R001.1). The main thread never calls `step`; it sends
+ * `SimCommand` messages and reads `SimMessage` answers.
  */
-// spec: CITY-RUNTIME-R001.1
-import type { SimCommand } from './messages'
+import { pageSearch } from '../core/sandbox'
+import type { EngineRefusal, SimCommand, SimMessage } from './messages'
 
-/** The minimal worker shape this client needs — any compatible worker fits. */
+/** The part of a `Worker` the client uses; tests supply a stub. */
 export interface SimWorkerLike {
-  onmessage: ((event: MessageEvent<unknown>) => void) | null
-  onerror: ((event: unknown) => void) | null
-  postMessage(message: SimCommand): void
+  postMessage(message: SimCommand, transfer?: Transferable[]): void
+  addEventListener(type: 'message', listener: (event: { data: SimMessage }) => void): void
   terminate(): void
 }
 
-export interface StartSimOptions {
-  /** The seed the world boots from. */
-  seed: number
-  /** The in-game time of day the run starts at, in seconds since midnight. */
-  timeOfDayS?: number
-  /** The speed the run starts at (1 = 1×). */
-  speed?: number
-  /** The layout document applied over the derived placement. */
-  layout?: import('../core/layoutEdit').LayoutOverride | null
-  /** The fleet the run boots from. */
-  fleet?: import('../core/ecosystem').FleetServer[]
-  /** Override the real worker (tests, headless). Defaults to the module worker. */
-  createWorker?: () => SimWorkerLike
-}
-
+/** The handle on one running simulation. */
 export interface SimClient {
-  /** Send one command to the worker. */
+  /** Resolves when the worker has loaded both engines; carries the refusals of any it could not. */
+  readonly ready: Promise<EngineRefusal[]>
   send(command: SimCommand): void
-  /** Terminate the worker. */
+  /** Listen to every message the worker posts; returns the unsubscribe function. */
+  onMessage(listener: (message: SimMessage) => void): () => void
+  /** Hand a snapshot buffer back so the worker can reuse it. */
+  returnBuffer(buffer: ArrayBuffer): void
   dispose(): void
 }
 
-const defaultFactory = (): SimWorkerLike =>
-  new Worker(new URL('./sim.worker.ts', import.meta.url), { type: 'module' }) as SimWorkerLike
+export type SimInit = Extract<SimCommand, { type: 'init' }>
 
-/**
- * Start the simulation worker. The caller never touches the world in the main
- * thread — the whole command chain rides the port.
- */
-export function startSim(options: StartSimOptions): SimClient {
-  const worker = (options.createWorker ?? defaultFactory)()
-  worker.postMessage({
-    type: 'init',
-    seed: options.seed,
-    timeOfDayS: options.timeOfDayS,
-    speed: options.speed,
-    layout: options.layout,
-    fleet: options.fleet,
+// spec: CITY-RUNTIME-R001.1
+/** Start the worker, send `init` and return the client. `make` lets a test stand in for the `Worker`. */
+export const startSim = (init: Omit<SimInit, 'type'>, make?: () => SimWorkerLike): SimClient => {
+  const worker: SimWorkerLike = make
+    ? make()
+    : (new Worker(new URL('./sim.worker.ts', import.meta.url), { type: 'module', name: pageSearch() }) as unknown as SimWorkerLike)
+  const listeners = new Set<(message: SimMessage) => void>()
+  let resolveReady: (refusals: EngineRefusal[]) => void = () => {}
+  const ready = new Promise<EngineRefusal[]>((resolve) => {
+    resolveReady = resolve
   })
+  worker.addEventListener('message', (event) => {
+    if (event.data.type === 'ready') resolveReady(event.data.refusals)
+    for (const listener of listeners) listener(event.data)
+  })
+  worker.postMessage({ type: 'init', ...init })
   return {
-    send: (command) => worker.postMessage(command),
-    dispose: () => worker.terminate(),
+    ready,
+    send: (command) => worker.postMessage(command, command.type === 'returnBuffer' ? [command.buffer] : []),
+    onMessage(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    returnBuffer(buffer) {
+      worker.postMessage({ type: 'returnBuffer', buffer }, [buffer])
+    },
+    dispose() {
+      worker.postMessage({ type: 'dispose' })
+      worker.terminate()
+      listeners.clear()
+    },
   }
+}
+
+/** What a replay needs of a bug report bundle. */
+export type ReplayRequest = Omit<Extract<SimCommand, { type: 'replay' }>, 'type'>
+
+// spec: CITY-RUNTIME-R002.7
+/**
+ * Replay a recorded run inside a simulation worker and report the digest at each requested tick, so the replay page
+ * runs the same code the live worker runs and the main thread steps nothing. `make` lets a test stand in for the `Worker`.
+ */
+export const replayInWorker = (request: ReplayRequest, onDigest: (tick: number, digest: string | null) => boolean | void, make?: () => SimWorkerLike): Promise<void> => {
+  const worker: SimWorkerLike = make
+    ? make()
+    : (new Worker(new URL('./sim.worker.ts', import.meta.url), { type: 'module', name: pageSearch() }) as unknown as SimWorkerLike)
+  return new Promise<void>((resolve) => {
+    worker.addEventListener('message', (event) => {
+      if (event.data.type === 'replayDigest') {
+        // The listener returns true to stop at the first divergent digest.
+        if (onDigest(event.data.tick, event.data.digest) === true) {
+          worker.terminate()
+          resolve()
+        }
+      } else if (event.data.type === 'replayDone') {
+        worker.terminate()
+        resolve()
+      }
+    })
+    worker.postMessage({ type: 'replay', ...request })
+  })
 }

@@ -19,7 +19,6 @@ export type {
   HeartbeatReceipt,
   EditLayerPut,
   AskAnswer,
-  SourceScenarioPlayer,
 } from './citySource'
 export type { AvatarHeartbeat } from './citySource'
 export { createDemoSource, type DemoSourceOptions, type ScenarioDocument } from './demo/index'

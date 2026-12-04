@@ -66,6 +66,7 @@ A maintainer asks for the report of a play session and reads frame, memory, late
 - **FR-007**: The city is an 8 km island of seeded terrain, streamed through a worker queue with far impostors. Rows: `CITY-PERF-R012.1`, `CITY-PERF-R012.2`, `CITY-PERF-R012.3`, `CITY-PERF-R012.4`, `CITY-PERF-R012.5`, `CITY-PERF-R012.6`.
 - **FR-008**: The Debug section shows tick rate, worker lag, the event tail and the selected entity's mapping. Rows: `CITY-PERF-R011.6`, `CITY-PERF-R011.7`.
 - **FR-009**: Telemetry samples frame, memory, latency and activity, and exports one local report; sending needs a host sink and the player's consent. Rows: `CITY-PERF-R013.1`, `CITY-PERF-R013.2`, `CITY-PERF-R013.3`, `CITY-PERF-R013.4`, `CITY-PERF-R013.5`, `CITY-PERF-R013.6`.
+- **FR-010**: The upstream engines carry per-profile budgets that CI gates, and a measured trigger governs the deferred animation runtime. Rows: `CITY-PERF-R014`, `CITY-PERF-R015`.
 
 ## Success Criteria
 

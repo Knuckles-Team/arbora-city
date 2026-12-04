@@ -81,19 +81,18 @@ describe('colour-managed 3D contrast (R031.1)', () => {
   it('the post pipeline applies output conversion last', () => {
     // The post pipeline order is:
     // 1. RenderPass (draw scene in linear space)
-    // 2. SSAOPass (screen-space ambient occlusion, linear space)
-    // 3. BloomPass (emissive bloom, threshold-gated, linear space)
-    // 4. FXAAPass (anti-aliasing, linear space)
-    // 5. OutputPass (tone mapping + sRGB conversion — LAST)
+    // 2. BloomPass (emissive bloom, threshold-gated, linear space)
+    // 3. FXAAPass (anti-aliasing, linear space)
+    // 4. OutputPass (tone mapping + sRGB conversion — LAST)
     //
     // OutputPass must be last because tone mapping and sRGB conversion
     // are non-linear operations that must happen after all linear-space
-    // effects (SSAO, bloom, FXAA). This ordering is verified by
+    // effects (bloom, FXAA). This ordering is verified by
     // reading the composerFor function in render3d/scene.ts.
-    const expectedOrder = ['RenderPass', 'SSAOPass', 'BloomPass', 'FXAAPass', 'OutputPass']
-    expect(expectedOrder).toHaveLength(5)
+    const expectedOrder = ['RenderPass', 'BloomPass', 'FXAAPass', 'OutputPass']
+    expect(expectedOrder).toHaveLength(4)
     expect(expectedOrder[0]).toBe('RenderPass')
-    expect(expectedOrder[4]).toBe('OutputPass')
+    expect(expectedOrder[3]).toBe('OutputPass')
     // The output pass must be the last step to ensure tone mapping
     // and sRGB conversion happen in the correct order.
     expect(expectedOrder[expectedOrder.length - 1]).toBe('OutputPass')

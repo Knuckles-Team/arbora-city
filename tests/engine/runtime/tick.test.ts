@@ -1,179 +1,99 @@
-// spec: CITY-RUNTIME-R001.1
 /**
  * @file tick.test.ts
- * @description The fixed-step accumulator of the simulation worker
- * (CITY-RUNTIME-R001.1): 1000 ms of fake time runs exactly 20 steps, a 400 ms
- * stall runs 5 steps and counts 3 overrun ticks, the whole queue applies once
- * per wake, and the main thread never calls `step`. The accumulator is
- * driven with fake time and an injected step so the numbers are exact.
+ * @description CITY-RUNTIME-R001.1: the worker steps on a fixed 20 Hz tick.
  */
+// spec: CITY-RUNTIME-R001.1
 import { describe, expect, it, vi } from 'vitest'
-import { TICK_MS, MAX_CATCHUP_TICKS, MAX_ENTITIES, SIM_TICK_HZ, PHYSICS_SUBSTEPS } from '../../../src/engine/runtime/constants'
-import { createSimWorkerState, wakeSimWorker, handleSimMessage } from '../../../src/engine/runtime/sim.worker'
+
+const mainThreadSteps = vi.hoisted(() => ({ calls: 0, tickSim: 0 }))
+vi.mock('../../../src/engine/core/sim', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../../../src/engine/core/sim')>()
+  return {
+    ...original,
+    tickSim: (...args: Parameters<typeof original.tickSim>) => {
+      mainThreadSteps.tickSim++
+      return original.tickSim(...args)
+    },
+  }
+})
+vi.mock('../../../src/engine/runtime/step', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../../../src/engine/runtime/step')>()
+  return {
+    ...original,
+    step: (...args: Parameters<typeof original.step>) => {
+      mainThreadSteps.calls++
+      return original.step(...args)
+    },
+  }
+})
+
+import { MAX_CATCHUP_TICKS, MAX_ENTITIES, PHYSICS_SUBSTEPS, SIM_TICK_HZ, TICK_MS } from '../../../src/engine/runtime/constants'
+import type { SimMessage } from '../../../src/engine/runtime/messages'
+import { createSimHost } from '../../../src/engine/runtime/sim.worker'
 import { startSim, type SimWorkerLike } from '../../../src/engine/runtime/simClient'
-import { resetSim } from '../../../src/engine/core/sim'
-import { mountCity } from '../../../src/engine/index'
-import { createDemoSource } from '../../../src/source/index'
+import type { step as StepFn } from '../../../src/engine/runtime/step'
+import * as runtimeModule from '../../../src/engine/core/runtime'
 
-const { stepSpy } = vi.hoisted(() => ({
-  stepSpy: vi.fn((state: { tick: number; timeMs: number }) => ({ tick: state.tick + 1, timeMs: state.timeMs + TICK_MS })),
-}))
-vi.mock('../../../src/engine/runtime/step', () => ({ step: stepSpy }))
+const noEngines = { loadEngines: async () => [{ id: 'jolt' as const, reason: 'fetch' as const }, { id: 'recast' as const, reason: 'fetch' as const }] }
 
-describe('constants', () => {
-  it('exports the fixed tick constants of the spec', () => {
-    expect(SIM_TICK_HZ).toBe(20)
-    expect(TICK_MS).toBe(50)
-    expect(PHYSICS_SUBSTEPS).toBe(3)
-    expect(MAX_CATCHUP_TICKS).toBe(5)
-    expect(MAX_ENTITIES).toBe(16384)
-  })
-})
+/** A host whose step is a spy; `calls` counts what the worker loop ran. */
+const makeHost = async () => {
+  const calls: number[] = []
+  const spy: typeof StepFn = (state) => {
+    calls.push(state.tick)
+    return { ...state, tick: state.tick + 1 }
+  }
+  const posted: SimMessage[] = []
+  // The physics world needs the engine; this test runs with the refused-physics path, which leaves no host.
+  const host = createSimHost((m) => posted.push(m), { step: spy, makeHost: () => ({ actors: [], worlds: [] }), ...noEngines })
+  await host.handle({ type: 'init', seed: 42, mode: 'demo', startTimeS: 8 * 3600, speed: 1 })
+  return { host, calls, posted }
+}
 
-describe('accumulator', () => {
+describe('the fixed tick', () => {
   // spec: CITY-RUNTIME-R001.1
-  it('1000 ms of fake time runs exactly 20 steps', () => {
-    const state = createSimWorkerState(42, 0, 1)
-    const steps = vi.fn((_n: number) => 0)
-    const fakeStep = () => ({ tick: state.tick + 1, timeMs: state.timeMs + TICK_MS, rng: state.rng })
-    let now = 0
-    for (let i = 0; i < 20; i++) {
-      now += 50
-      const result = wakeSimWorker(state, now, { stepFn: fakeStep })
-      steps(result.stepsRun)
-    }
-    expect(state.steps).toBe(20)
-    expect(state.tick).toBe(20)
-    expect(state.overrunTicks).toBe(0)
-    expect(steps.mock.calls.map(([n]) => n)).toEqual(Array(20).fill(1))
-  })
+  it('fixed_tick_catchup_cap_and_no_main_thread_step', async () => {
+    expect([SIM_TICK_HZ, TICK_MS, PHYSICS_SUBSTEPS, MAX_CATCHUP_TICKS, MAX_ENTITIES]).toEqual([20, 50, 3, 5, 16384])
 
-  it('a 400 ms stall runs 5 steps and counts 3 overrun ticks', () => {
-    const state = createSimWorkerState(42, 0, 1)
-    const fakeStep = () => ({ tick: state.tick + 1, timeMs: state.timeMs + TICK_MS, rng: state.rng })
-    const result = wakeSimWorker(state, 400, { stepFn: fakeStep })
-    expect(result.stepsRun).toBe(5)
-    expect(result.overrunDropped).toBe(3)
-    expect(state.steps).toBe(5)
-    expect(state.overrunTicks).toBe(3)
-  })
-
-  it('a wake past the cap drops the remainder and keeps counting it', () => {
-    const state = createSimWorkerState(42, 0, 1)
-    const fakeStep = () => ({ tick: state.tick + 1, timeMs: state.timeMs + TICK_MS, rng: state.rng })
-    // Two consecutive stalls of 400 ms each.
-    wakeSimWorker(state, 400, { stepFn: fakeStep })
-    const second = wakeSimWorker(state, 800, { stepFn: fakeStep })
-    expect(second.stepsRun).toBe(5)
-    expect(second.overrunDropped).toBe(3)
-    expect(state.overrunTicks).toBe(6)
-    expect(state.accumulatorMs).toBe(0)
-  })
-
-  it('the queue applies once per wake, to the first step of the wake', () => {
-    const state = createSimWorkerState(42, 0, 1)
-    const seen: string[] = []
-    const fakeStep = vi.fn((_state: { tick: number; timeMs: number; rng: number }, inputs: ReadonlyArray<{ kind: string }>) => {
-      for (const input of inputs) seen.push(input.kind)
-      return { tick: 1, timeMs: 1, rng: 0 }
-    })
-    const event = { seq: 1, at: 1, tick: 1, stream: 'events', kind: 'alert', state: 'firing', subject: { role: 'r', server: 's' }, attrs: {}, provenance: 'demo' } as const
-    state.queue.push({ kind: 'events', payload: { substep: 0, events: [event] } })
-    wakeSimWorker(state, 50, { stepFn: fakeStep })
-    expect(seen).toEqual(['events'])
-    expect(state.queue).toHaveLength(0)
-  })
-
-  it('the queued interval of wakes never applies the same queue twice', () => {
-    const state = createSimWorkerState(42, 0, 1)
-    const fakeStep = () => ({ tick: state.tick + 1, timeMs: state.timeMs + TICK_MS, rng: state.rng })
-    state.queue.push({ kind: 'events', payload: { substep: 0, events: [] } })
-    wakeSimWorker(state, 50, { stepFn: fakeStep })
-    wakeSimWorker(state, 100, { stepFn: fakeStep })
-    expect(state.queue).toHaveLength(0)
-    expect(state.steps).toBe(2)
-  })
-})
-
-describe('messages', () => {
-  // spec: CITY-RUNTIME-R001.1
-  it('handles input, events, clock, returnBuffer and dispose', () => {
-    const state = createSimWorkerState(42, 1000, 1)
-    handleSimMessage(state, { type: 'input', payload: { substep: 0, action: { type: 'setActivity', mode: 'demo' } } })
-    expect(state.queue).toHaveLength(1)
-    expect(state.queue[0].kind).toBe('input')
-
-    handleSimMessage(state, { type: 'events', batch: { events: [] } })
-    expect(state.queue).toHaveLength(2)
-
-    handleSimMessage(state, { type: 'clock', action: 'speed', speed: 4 })
-    expect(state.speed).toBe(4)
-    handleSimMessage(state, { type: 'clock', action: 'pause' })
-    expect(state.speed).toBe(0)
-    handleSimMessage(state, { type: 'clock', action: 'resume' })
-    expect(state.speed).toBe(1)
-
-    // returnBuffer is honestly a no-op until the pool lands (R001.3).
-    const result = handleSimMessage(state, { type: 'returnBuffer', buffer: new ArrayBuffer(8) })
-    expect(result.disposed).toBe(false)
-
-    const before = state.machine.state()
-    const last = handleSimMessage(state, { type: 'dispose' })
-    expect(last.disposed).toBe(true)
-    expect(state.machine.state()).toBe('Disposed')
-    expect(before).toBe('Running')
-  })
-})
-
-describe('simClient', () => {
-  it('startSim posts the init command and forwards send and dispose', () => {
-    const posted: unknown[] = []
-    const worker: SimWorkerLike = {
-      onmessage: null,
-      onerror: null,
-      postMessage: (message) => posted.push(message),
-      terminate: () => posted.push({ terminated: true }),
-    }
-    const client = startSim({ seed: 42, timeOfDayS: 32400, speed: 2, createWorker: () => worker })
-    expect(posted).toEqual([
-      { type: 'init', seed: 42, timeOfDayS: 32400, speed: 2, layout: undefined, fleet: undefined },
-    ])
-    client.send({ type: 'clock', action: 'speed', speed: 4 })
-    expect(posted[1]).toEqual({ type: 'clock', action: 'speed', speed: 4 })
+    // The main module graph never calls `step`: starting the worker through the client and the runtime's
+    // module in the graph leaves the spy at zero.
+    expect(typeof runtimeModule.createCityRuntime).toBe('function')
+    const sent: unknown[] = []
+    const stub: SimWorkerLike = { postMessage: (m) => sent.push(m), addEventListener: () => {}, terminate: () => {} }
+    const client = startSim({ seed: 42, mode: 'demo', startTimeS: 0, speed: 1 }, () => stub)
+    client.send({ type: 'input', input: { type: 'dispatch' } })
     client.dispose()
-    expect(posted[2]).toEqual({ terminated: true })
-  })
-})
+    expect(sent.length).toBe(3)
+    expect(mainThreadSteps.calls).toBe(0)
+    expect(mainThreadSteps.tickSim).toBe(0)
 
-describe('main thread never steps', () => {
-  // spec: CITY-RUNTIME-R001.1
-  it('a spy on step in the main module graph records 0 calls', async () => {
-    const container = document.createElement('div')
-    document.body.append(container)
-    const pending = new Set<number>()
-    let next = 1
-    vi.stubGlobal('requestAnimationFrame', (_cb: FrameRequestCallback) => {
-      const id = next++
-      pending.add(id)
-      return id
-    })
-    vi.stubGlobal('cancelAnimationFrame', (id: number) => pending.delete(id))
-    const originalGetContext = HTMLCanvasElement.prototype.getContext
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, contextId: string, ...rest: unknown[]) {
-      if (contextId !== '2d') return null
-      return (originalGetContext as (id: string, ...a: unknown[]) => RenderingContext | null).call(this, contextId, ...rest)
-    } as typeof HTMLCanvasElement.prototype.getContext
+    // 1000 ms of fake time, woken every 10 ms, runs exactly 20 steps.
+    const steady = await makeHost()
+    for (let t = 0; t <= 1000; t += 10) steady.host.wake(t)
+    expect(steady.calls.length).toBe(20)
+    expect(steady.host.overrunTicks).toBe(0)
 
-    const handle = mountCity(container, { source: createDemoSource(7), kitBaseUrl: '/k', seed: 7 })
-    await vi.waitFor(() => {
-      expect(handle.getState().status).toBe('ready')
-    })
-    expect(stepSpy).not.toHaveBeenCalled()
+    // A 400 ms stall runs 5 steps and counts the 3 overrun ticks it dropped.
+    const stalled = await makeHost()
+    stalled.host.wake(0)
+    expect(stalled.host.wake(400)).toBe(5)
+    expect(stalled.calls.length).toBe(5)
+    expect(stalled.host.overrunTicks).toBe(3)
+    // The remainder was dropped, not carried: the next 50 ms runs one step.
+    expect(stalled.host.wake(450)).toBe(1)
 
-    handle.dispose()
-    HTMLCanvasElement.prototype.getContext = originalGetContext
-    vi.unstubAllGlobals()
-    container.remove()
-    resetSim()
+    // A stall of the display frames leaves the worker's tick count unchanged: the worker is woken by its own timer, so
+    // 2 s with no frame at all still runs 40 ticks, and the city clock moved with them.
+    const display = await makeHost()
+    for (let t = 0; t <= 2000; t += 50) display.host.wake(t)
+    expect(display.calls.length).toBe(40)
+    expect(display.host.cityTick).toBe(40)
+
+    // At speed 4 the same 1000 ms reaches city tick 80.
+    const fast = await makeHost()
+    await fast.host.handle({ type: 'speed', value: 4 })
+    for (let t = 0; t <= 1000; t += 50) fast.host.wake(t)
+    expect(fast.host.cityTick).toBe(80)
+
   })
 })

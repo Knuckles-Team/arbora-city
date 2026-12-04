@@ -7,7 +7,7 @@
  */
 // spec: CITY-RUNTIME-R002.7
 import { bootOf, BugReportError, majorOf, parseBugReport, type BugReport } from '../engine/runtime/bugReport'
-import { createReplay } from '../engine/runtime/replay'
+import { replayInWorker } from '../engine/runtime/simClient'
 import { PACKAGE_VERSION } from '../engine/runtime/version'
 
 export const REPLAY_RUN_STATES = ['Loading', 'Playing', 'Matched', 'Diverged', 'Refused'] as const
@@ -58,8 +58,8 @@ export function admitBundle(bundle: BugReport, version: string = PACKAGE_VERSION
 export interface StartReplayDeps {
   fetchImpl?: typeof fetch
   base?: string
-  /** Let the page breathe between digests; a test passes an immediate one. */
-  yieldFn?: () => Promise<void>
+  /** Replaces the worker replay; a test passes its own. */
+  replayImpl?: typeof replayInWorker
   onChange?: (view: ReplayView) => void
 }
 
@@ -108,7 +108,6 @@ export async function startReplay(path: string, container: HTMLElement, deps: St
     step('Refuse')
     return view
   }
-  const yieldFn = deps.yieldFn ?? (() => new Promise<void>((resolve) => setTimeout(resolve, 0)))
   show()
 
   let bundle: BugReport
@@ -126,17 +125,20 @@ export async function startReplay(path: string, container: HTMLElement, deps: St
   if (refusal) return refuse(refusal, refusal === 'REPLAY_NEEDS_DEMO' ? 'a live bundle cannot replay' : `bundle ${bundle.packageVersion}, page ${PACKAGE_VERSION}`)
 
   step('Loaded')
-  const run = createReplay(bundle.seed, bundle.start.layout, bundle.inputLog, bootOf(bundle))
-  for (const expected of bundle.digests) {
-    await yieldFn()
-    const got = run.advance(expected.tick).find((d) => d.tick === expected.tick)
-    if (!got || got.digest !== expected.digest) {
-      view.divergedAt = expected.tick
-      step('DigestBad')
-      return view
-    }
-    step('DigestOk')
-  }
-  step('Finished')
+  // The replay runs inside a simulation worker, the code the live city runs; the page only compares digests.
+  const expectedByTick = new Map(bundle.digests.map((d) => [d.tick, d.digest]))
+  await (deps.replayImpl ?? replayInWorker)(
+    { seed: bundle.seed, layout: bundle.start.layout, log: bundle.inputLog, boot: bootOf(bundle), ticks: bundle.digests.map((d) => d.tick) },
+    (tick, digest) => {
+      if (digest !== expectedByTick.get(tick)) {
+        view.divergedAt = tick
+        step('DigestBad')
+        return true
+      }
+      step('DigestOk')
+      return false
+    },
+  )
+  if (view.state === 'Playing') step('Finished')
   return view
 }

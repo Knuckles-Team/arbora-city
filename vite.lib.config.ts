@@ -16,6 +16,8 @@ function packageFiles(): Plugin {
 
 export default defineConfig({
   publicDir: false,
+  // The threaded Jolt glue starts its own pool workers and uses top-level await, which only the module worker format allows.
+  worker: { format: 'es', rollupOptions: { output: { codeSplitting: false } } },
   plugins: [packageFiles()],
   build: {
     outDir: 'dist',

@@ -13,7 +13,8 @@
  */
 // spec: CITY-RENDER-R002.2, CITY-WORLD-R011, CITY-WORLD-R015, CITY-SOURCE-R007, CITY-WORLD-R025, CITY-ACCESS-R001.5, CITY-RUNTIME-R002.2, CITY-WORLD-R031, CITY-WORLD-R033
 import * as THREE from 'three'
-import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { createKitLoader } from '../kit/load'
 import { zoomBandFor } from '../scene3d/labels'
 import type { RoadGraph } from '../scene3d/roads'
 import { ensurePinned } from './assets'
@@ -48,7 +49,7 @@ export async function init3D(
   },
 ): Promise<CityRenderer> {
   const { onSelect, onContextLost, onContextRestored } = opts
-  const loader = new GLTFLoader()
+  const loader = createKitLoader() // meshopt-capable (CITY-KIT-R010)
 
   // Pinned GLBs are served only from the startup-verified byte cache, so
   // each pinned file is fetched exactly once and its bytes are the verified
@@ -87,7 +88,7 @@ export async function init3D(
   // the day/night ambience; on WebGL context loss it notifies the page so
   // the 2D schematic of the same city graph takes over, and on context
   // restore the page resumes this renderer (R015).
-  const sceneCore = createCityScene(container, world, {
+  const sceneCore = await createCityScene(container, world, {
     onContextLost: onContextLost ?? noopContextLost,
     onContextRestored,
   })
@@ -328,12 +329,13 @@ export async function init3D(
         triangles: renderer.info.render.triangles,
         geometries: renderer.info.memory.geometries,
         textures: renderer.info.memory.textures,
-        programs: renderer.info.programs?.length ?? 0,
+        programs: (renderer.info as { programs?: unknown[] }).programs?.length ?? 0,
         // The debug view reports the monitor's measured figures (R028.1/R065):
         // average, floor and slow frames over the trailing window.
         avgFps: report.avgFps,
         floorFps: report.floorFps,
         slowFrames: report.slowFrames,
+        ...characters.current.animationStats(),
       }
     },
     say: (charId: string, text: string) => {
@@ -368,6 +370,9 @@ export async function init3D(
       }
     },
     resync,
+    setWeather: (view) => {
+      if (!disposed) sceneCore.setWeather(view)
+    },
     setRoads: (graph: RoadGraph) => {
       if (disposed) return
       sceneCore.roads.rebuild(graph)
@@ -391,13 +396,14 @@ export async function init3D(
         return {
           tier: pipeline.tier,
           drawCalls: renderer.info.render.calls,
-          triangles: renderer.info.memory.geometries,
+          triangles: renderer.info.render.triangles,
           geometries: renderer.info.memory.geometries,
           textures: renderer.info.memory.textures,
           programs: 0,
           avgFps: report.avgFps,
           floorFps: report.floorFps,
           slowFrames: report.slowFrames,
+          ...characters.current.animationStats(),
         }
       },
     },

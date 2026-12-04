@@ -164,7 +164,7 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 ## Review fixes
 
 - [x] T181 [US5] CITY-WORLD-R026.1 First visit and connector join only for connectors; growth skips reserved plots. Bound: `tests/engine/sim.test.ts::boots quiet: no auto-task, no wander, no patrol without an operator action`.
-- [x] T182 [US5] CITY-WORLD-R053.1 Per-instance brake lights, scratch matrices, hidden rain skip. Bound: `tests/engine/sceneInstances.test.ts::lights the brakes of the car at a stop line and no other`.
+- [x] T182 [US5] CITY-WORLD-R053.1 Per-instance brake lights, scratch matrices, rain through the one particle system. Bound: `tests/engine/sceneInstances.test.ts::lights the brakes of the car at a stop line and no other`.
 - [x] T183 [US5] CITY-WORLD-R102.1 Tint once per change; remove the per-frame grey overwrite. Bound: `tests/engine/buildingHealth.test.ts::tints once as a multiplier on the archetype colour and never overwrites per frame`.
 - [x] T184 [US5] CITY-WORLD-R101.1 Clear the markers at the start of each economy tick; delete the dead ghost layer. Bound: `tests/engine/buildingHealth.test.ts::are rebuilt each economy tick, never accumulated`.
 - [x] T185 [US5] CITY-WORLD-R047.1 Contract-exact heartbeat, simulated_at snapshot, 503, polling client. Bound: `agent/overstory/__tests__/test_city_presence.py::test_the_heartbeat_sends_exactly_arboras_params`.

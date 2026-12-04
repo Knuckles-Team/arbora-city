@@ -11,12 +11,14 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T005 [US2] CITY-TRAFFIC-R005 Implement and bind the test for Junction control follows the road classes.
 - [ ] T006 [US2] CITY-TRAFFIC-R006 Implement and bind the test for Vehicles follow lanes and congestion is real.
 - [ ] T007 [US3] CITY-TRAFFIC-R007 Implement and bind the test for People route over walking, buses, trains and planes.
-- [ ] T008 [US3] CITY-TRAFFIC-R008.1 Implement and bind the test for A pedestrian navmesh per chunk.
-- [ ] T009 [US3] CITY-TRAFFIC-R008.2 Implement and bind the test for Hierarchical routing across walking and transit.
-- [ ] T010 [US3] CITY-TRAFFIC-R008.3 Implement and bind the test for Crowds avoid each other by reciprocal velocity obstacles.
+- [ ] T018 [US3] CITY-TRAFFIC-R008.7 Implement and bind the test for Model: one navigation configuration holds every Recast and Detour knob.
+- [ ] T008 [US3] CITY-TRAFFIC-R008.1 Implement and bind the test for A Recast navmesh tile per chunk.
+- [ ] T009 [US3] CITY-TRAFFIC-R008.2 Implement and bind the test for Hierarchical routing across walking and transit, refined by Detour.
+- [ ] T010 [US3] CITY-TRAFFIC-R008.3 Implement and bind the test for Crowds avoid each other through the Detour crowd.
 - [ ] T011 [US3] CITY-TRAFFIC-R008.4 Implement and bind the test for Citizen schedules are an explicit machine driven by events.
 - [ ] T012 [US3] CITY-TRAFFIC-R008.5 Implement and bind the test for Wiring: schedules plan trips and crowds walk them.
 - [ ] T013 [US3] CITY-TRAFFIC-R008.6 Implement and bind the test for Hot-path proof: citizens commute and avoid each other.
+- [ ] T019 [US3] CITY-TRAFFIC-R008.8 Implement and bind the test for Refusal: a failed tile leaves its chunk unwalkable and routes refuse.
 - [ ] T014 [US1] CITY-TRAFFIC-R008 Prove the rollup through its child rows: Pedestrians walk a navmesh, avoid each other and keep schedules (rollup).
 - [ ] T015 [US1] CITY-TRAFFIC-R003.1 Implement and bind the test for Junction surfaces close against each arm's real end edge.
 - [ ] T016 [US4] CITY-TRAFFIC-R009 Implement and bind the test for Traffic generation is seeded and capped.

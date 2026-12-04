@@ -49,7 +49,23 @@ export interface ParticleTypeDef {
   gravityInfluence: number;
   /** Whether the particle rotates. */
   rotates: boolean;
+  /** Size at birth and at death, in world units; the size runs linearly between them (R009.2). */
+  startSize: number;
+  endSize: number;
+  /** Colour at birth and at death, each channel 0 to 1 (R009.2). */
+  startColor: { r: number; g: number; b: number; a: number };
+  endColor: { r: number; g: number; b: number; a: number };
+  /** Downward acceleration in m/s^2 and the per-second velocity loss fraction (R009.1). */
+  gravity: number;
+  drag: number;
+  /** Blending of the type's batch (R009.3). */
+  blending: 'alpha' | 'additive';
+  /** What a collision does (R009.4). */
+  onCollide: 'die' | 'bounce' | 'slide';
 }
+
+/** An 0-255 colour as 0-1 channels. */
+const unit = (c: { r: number; g: number; b: number; a: number }) => ({ r: c.r / 255, g: c.g / 255, b: c.b / 255, a: c.a / 255 });
 
 const _definitions: Map<string, ParticleTypeDef> = new Map();
 let _nextId = 0;
@@ -70,6 +86,14 @@ export function defineParticleType(options: {
   velocityRange?: { min: number; max: number };
   gravityInfluence?: number;
   rotates?: boolean;
+  startSize?: number;
+  endSize?: number;
+  startColor?: { r: number; g: number; b: number; a: number };
+  endColor?: { r: number; g: number; b: number; a: number };
+  gravity?: number;
+  drag?: number;
+  blending?: 'alpha' | 'additive';
+  onCollide?: 'die' | 'bounce' | 'slide';
 }): ParticleTypeDef {
   const id = options.id ?? `particle_${++_nextId}`;
 
@@ -84,6 +108,14 @@ export function defineParticleType(options: {
     velocityRange: options.velocityRange ?? { min: 0.1, max: 1.0 },
     gravityInfluence: options.gravityInfluence ?? 0.5,
     rotates: options.rotates ?? false,
+    startSize: options.startSize ?? options.baseSize ?? 0.1,
+    endSize: options.endSize ?? options.baseSize ?? 0.1,
+    startColor: options.startColor ?? unit(options.color ?? { r: 255, g: 255, b: 255, a: 255 }),
+    endColor: options.endColor ?? options.startColor ?? unit(options.color ?? { r: 255, g: 255, b: 255, a: 255 }),
+    gravity: options.gravity ?? 9.81 * (options.gravityInfluence ?? 0.5),
+    drag: options.drag ?? 0,
+    blending: options.blending ?? 'alpha',
+    onCollide: options.onCollide ?? 'die',
   };
 
   _definitions.set(id, def);

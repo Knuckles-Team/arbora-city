@@ -1,0 +1,5 @@
+{
+  "materials": [
+    { "id": "masonry-brick-floor", "ptex": "masonry-brick-floor.ptex", "materialClass": "masonry", "sizePx": 1024, "maps": ["albedo", "normal", "orm"] }
+  ]
+}

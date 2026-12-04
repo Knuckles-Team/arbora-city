@@ -191,6 +191,23 @@ export const assetsLockSchema = z.object({
   license_allowlist: z.array(z.string().min(1)).min(1),
 })
 
+/**
+ * The lock the kit build writes (CITY-KIT-R016): one entry per kit file. An imported source also carries its `licence`
+ * and `source` id (CITY-KIT-R018); a file the build made itself carries neither.
+ */
+export const kitLockSchema = z.array(
+  z.object({
+    file: z.string().min(1),
+    sha256: z.string().length(64),
+    bytes: z.number().int().positive(),
+    licence: z.string().min(1).optional(),
+    source: z.string().min(1).optional(),
+  }),
+)
+
+/** The licences an imported source may carry into the kit. */
+export const KIT_LICENCE_ALLOWLIST = ['CC0-1.0'] as const
+
 /** One kit family in the versioned catalog (catalog.json, R048.1/R063). */
 export const catalogEntrySchema = z.object({
   file: z.string().min(1),

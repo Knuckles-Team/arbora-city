@@ -14,8 +14,7 @@ def streetlamp(K):
 
 
 def traffic_signal(K):
-    o = [K.box("base", 0.4, 0.4, 0.1, mat=K.get_mat("metal_dark"))]
-    o.append(K.cyl("pole", 0.05, 3.2, verts=8, z=0.1, mat=K.get_mat_metal("metal_dark")))
+    o = [K.cyl("pole", 0.05, 3.3, verts=6, mat=K.get_mat_metal("metal_dark"))]
     o.append(K.box("arm", 0.9, 0.07, 0.07, x=0.45, z=3.2, mat=K.get_mat_metal("metal_dark")))
     o.append(K.box("head", 0.16, 0.46, 0.08, x=0.85, z=3.15, mat=K.get_mat("charcoal")))
     o.append(K.cyl("lens-r", 0.055, 0.05, verts=8, x=0.85, y=-0.14, z=3.15, rot=(math.radians(90), 0, 0),
@@ -71,15 +70,12 @@ def bin(K):
 
 
 def hydrant(K):
-    o = [K.cyl("base", 0.16, 0.1, verts=8, mat=K.get_mat("red_paint"))]
-    o.append(K.cyl("body", 0.14, 0.5, verts=8, z=0.1, mat=K.get_mat("red_paint")))
+    o = [K.cyl("body", 0.15, 0.6, verts=8, r2=0.14, mat=K.get_mat("red_paint"))]
     o.append(K.ico("cap", 0.12, z=0.68, mat=K.get_mat("red_paint"), detail=0))
     for a in (0, math.pi / 2, math.pi, 3 * math.pi / 2):
-        o.append(K.cyl("nozzle", 0.05, 0.12, verts=6,
+        o.append(K.cyl("nozzle", 0.05, 0.12, verts=4,
                        x=math.cos(a) * 0.17, y=math.sin(a) * 0.17, z=0.35,
                        rot=(0, math.radians(90), a), mat=K.get_mat("red_paint")))
-    o.append(K.cyl("cap-n", 0.035, 0.05, verts=6, x=0.2, z=0.35, rot=(0, math.radians(90), 0),
-                   mat=K.get_mat("metal")))
     return o
 
 
@@ -141,10 +137,7 @@ def fountain(K):
 
 def planter(K):
     o = [K.box("box", 1.2, 0.6, 0.45, mat=K.get_mat("timber"))]
-    o.append(K.box("soil", 1.1, 0.5, 0.06, z=0.45, mat=K.get_mat("leaf_dark")))
-    o.append(K.ico("bush-a", 0.35, x=-0.3, z=0.75, mat=K.get_mat("leaf")))
-    o.append(K.ico("bush-b", 0.28, x=0.25, z=0.72, mat=K.get_mat("leaf_dark")))
-    o.append(K.ico("flower", 0.1, x=0.0, z=0.95, mat=K.get_mat("coral"), detail=0))
+    o.append(K.ico("bush-a", 0.42, x=0.0, z=0.72, mat=K.get_mat("leaf"), detail=0))
     return o
 
 
@@ -166,13 +159,9 @@ def recreation(K):
 
 def construction_zone(K):
     cones = [K.box("cone-base", 0.4, 0.4, 0.03, mat=K.get_mat("mango"))]
-    for i, (r, z) in enumerate([(0.16, 0.03), (0.12, 0.16), (0.08, 0.3), (0.04, 0.44)]):
-        cones.append(K.cone(f"cone-t{i}", r, 0.13, verts=8, z=z, mat=K.get_mat("mango")))
-    cones.append(K.box("cone-stripe", 0.2, 0.2, 0.04, x=0, z=0.24, mat=K.get_mat("white")))
+    cones.append(K.cone("cone-t", 0.15, 0.45, verts=8, z=0.03, mat=K.get_mat("mango")))
     # barrier
     cones.append(K.box("barrier-panel", 1.8, 0.06, 0.5, x=1.6, z=0.75, mat=K.get_mat("white")))
-    cones.append(K.box("barrier-stripe", 0.3, 0.065, 0.5, x=1.0, z=0.75, mat=K.get_mat("mango")))
-    cones.append(K.box("barrier-stripe2", 0.3, 0.065, 0.5, x=1.9, z=0.75, mat=K.get_mat("mango")))
     for x in (0.85, 2.35):
         cones.append(K.box("barrier-leg", 0.08, 0.5, 0.5, x=x, mat=K.get_mat("metal_dark")))
     return cones
@@ -207,12 +196,8 @@ SPECS = [
 ]
 
 
-def build(lib):
-    reports = []
-    for i, (fid, fn, cat) in enumerate(SPECS):
-        rep, obj = lib.family(fid, fn, cat, lib)
-        reports.append(rep)
-        lib.shelf_add(obj, i + 20)
-    lib.clear_stage()
-    lib._REPORTS.extend(reports)
-    return reports
+def build(family_ids, style):
+    """Build the named families (`"all"` for every one) and return their reports."""
+    import kitlib
+
+    return kitlib.build_specs(SPECS, family_ids, style)

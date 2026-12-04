@@ -34,6 +34,7 @@ import type { SourceEvent } from '../engine/core/effects'
 import type { LayoutOverride } from '../engine/core/layoutEdit'
 import type { ConnectorClassEntry } from '../engine/mapping/roles'
 import type { AvatarHeartbeat } from '../engine/core/types'
+import type { Scenario } from './scenario'
 
 /** What the host's source can do beyond reading. */
 export interface SourceCapabilities {
@@ -214,14 +215,6 @@ export interface ProposalDecision {
   reason: string
 }
 
-/** What the runtime drives of a scenario player: the tick in, the fired entries out. */
-export interface SourceScenarioPlayer {
-  state(): string
-  pause(): void
-  resume(): void
-  advance(tick: number): SourceEvent[]
-}
-
 /**
  * The city data seam (CITY-SOURCE-R001.1). The engine reads the city only
  * through a source; a source is `arbora` when an Arbora read produced its
@@ -230,10 +223,8 @@ export interface SourceScenarioPlayer {
 export interface CitySource {
   readonly kind: 'arbora' | 'demo'
   readonly capabilities: SourceCapabilities
-  /** The scenario a demo source plays, when it plays one (CITY-PACKAGE-R004.3). */
-  readonly scenario?: { readonly id: string; readonly title: string } | null
-  /** The scenario player a demo source drives on the simulation tick (CITY-SOURCE-R011.2); a transport source has none. */
-  readonly player?: SourceScenarioPlayer | null
+  /** The scenario a demo source plays, when it plays one (CITY-SOURCE-R011.2); the simulation worker plays it. A transport source has none. */
+  readonly scenario?: Scenario | null
   /** The fleet snapshot the source reports. */
   fleet(): Promise<FleetSnapshot>
   /** The connector class set the roles derive from. */

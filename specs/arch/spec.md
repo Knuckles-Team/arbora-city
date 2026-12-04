@@ -54,6 +54,7 @@ A developer picking up any row finds the language, the place the code runs, the 
 - A newer travel request supersedes a queued older one by request id.
 - A graphics context loss rebuilds from the authoritative frame.
 - A dismount without clearance data is refused and the player stays seated.
+- An upstream module whose digest differs refuses `KERNEL_UNAVAILABLE`, and the modes that need it refuse.
 
 ## Requirements
 
@@ -69,6 +70,7 @@ A developer picking up any row finds the language, the place the code runs, the 
 - **FR-010**: Simulation math is bit-identical across engines, and hot paths allocate nothing. Rows: `CITY-ARCH-R015`, `CITY-ARCH-R017`.
 - **FR-011**: Three device profiles carry every budget. Rows: `CITY-ARCH-R016`.
 - **FR-012**: Numeric kernels run as WebAssembly behind one loader, and the session server is one Node process. Rows: `CITY-ARCH-R018`, `CITY-ARCH-R019`.
+- **FR-013**: Upstream physics and navigation engines load as pinned WebAssembly behind one seam and step deterministically. Rows: `CITY-ARCH-R020`.
 
 ## Success Criteria
 
@@ -79,6 +81,7 @@ A developer picking up any row finds the language, the place the code runs, the 
 - **SC-005**: The server tick and the worker tick give equal state digests over 100 ticks. Rows: `CITY-ARCH-R014`.
 - **SC-006**: 1200 ticks with 1000 moving entities grow the heap by at most 1 MiB. Rows: `CITY-ARCH-R017`.
 - **SC-007**: Each deterministic math function matches its reference within 1e-12. Rows: `CITY-ARCH-R015`.
+- **SC-008**: Node, Chromium, Firefox and WebKit reach one state digest at tick 1200 on the upstream engines. Rows: `CITY-ARCH-R020`.
 
 ## Assumptions
 
@@ -108,12 +111,16 @@ This section is the single answer to "which language, where does it run, what ma
 | Renderer, scene graph, picking, interpolation | Render worker on an offscreen canvas, or the main thread when unsupported | TypeScript, three.js node materials | `CITY-RUNTIME-R001.4`, `CITY-RUNTIME-R001.5`, `CITY-RENDER` |
 | `step`, every game system, save state | Simulation worker at 20 Hz | TypeScript | `CITY-RUNTIME-R001.1`, `CITY-ARCH-R014` |
 | Terrain, city layout, mesh building | Generation pool of 1 to 4 workers | TypeScript plus WebAssembly kernels | `CITY-ARCH-R005`, `CITY-ARCH-R012`, `CITY-ARCH-R018` |
-| Height field, noise, erosion | WebAssembly kernel `terrain-v1` | Rust | `CITY-PLANET`, `CITY-ARCH-R018` |
+| Height field, noise, erosion | WebAssembly kernel `terrain-v1`, evaluating committed noise graphs | Rust | `CITY-PLANET`, `CITY-PLANET-R015`, `CITY-ARCH-R018` |
+| Rigid bodies, characters, vehicles, moving frames | Simulation worker, inside `step` | Jolt Physics WebAssembly behind `src/engine/physics/jolt/` | `CITY-AVATAR-R009`, `CITY-ARCH-R020` |
+| Navmesh tiles | Generation pool | Recast WebAssembly behind `src/engine/nav/recast/` | `CITY-TRAFFIC-R008.1`, `CITY-ARCH-R020` |
+| Paths and crowd steering | Simulation worker, inside `step` | Detour WebAssembly behind `src/engine/nav/recast/` | `CITY-TRAFFIC-R008.2`, `CITY-TRAFFIC-R008.3` |
 | Audio graph | Main thread Web Audio context | TypeScript | `CITY-AUDIO` |
 | Saves | IndexedDB in the browser | TypeScript | `CITY-RUNTIME-R003`, `CITY-RUNTIME-R004` |
 | Multiplayer authority, replication, AI players | One Node 22 session server process | TypeScript | `CITY-ONLINE`, `CITY-ARCH-R019` |
 | Arbora facts, writes and authorization | The host, through `CitySource` | (host) | `CITY-SOURCE`, `CITY-CONTROL` |
-| Asset kit | Blender 4.5.3 headless at build time | Python | `CITY-KIT` |
+| Asset kit | Blender 4.5.3 headless at build time; Node for the meshopt, material, effect and noise-graph steps | Python, TypeScript | `CITY-KIT` |
+| Authoring tools (materials, noise graphs) | A person's machine; the output is a committed source file | (tool) | `CITY-KIT-R023`, `CITY-PLANET-R015` |
 
 ### Authority
 
@@ -135,6 +142,9 @@ Single player: the simulation worker is authoritative; nothing leaves the device
 | Server budget | 4 GiB machine, 3072 MiB process, 4 human and 4 AI players, 20 Hz | `CITY-ONLINE-R001.1` |
 | Save format | zod-validated versioned JSON with a digest and a migration chain | `CITY-RUNTIME-R003.1`, `CITY-RUNTIME-R004.2` |
 | Assets | GLB with meshopt and LODs from the kit, fetched by digest | `CITY-KIT` |
+| Physics engine | Jolt Physics, single-thread WebAssembly, one physics system per active frame | `CITY-AVATAR-R009.1`, `CITY-ARCH-R020` |
+| Navigation | Recast tiles of 256 m, one per chunk; Detour paths and crowd | `CITY-TRAFFIC-R008.1`, `CITY-ARCH-R020` |
+| Upstream projects | One tier each in `.config/upstream.json`; adapters only (constitution R-XIII) | `CITY-PACKAGE-R013`, `CITY-ARCH-R020.3` |
 
 ### Efficiency rules
 
@@ -144,6 +154,7 @@ Single player: the simulation worker is authoritative; nothing leaves the device
 4. Work that is not visible or not near a player is demoted to summaries and scheduled events (`R006`).
 5. A numeric kernel moves to WebAssembly only after a recorded benchmark shows a 2 times gain (`R018`).
 6. Every budget is a test that fails the build (`CITY-PERF-R008`); a budget number names its profile (`R016`).
+7. An upstream engine replaces hand-written code only through its tier and one adapter folder (constitution R-XIII, `R020`). Rule 5 applies to our own kernels, not to an adopted engine.
 
 ## State contracts
 

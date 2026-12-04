@@ -1,0 +1,42 @@
+name: Perf
+
+# The timing budgets of CITY-PERF-R014.1 are enforced here, on a GitHub-hosted runner, never in the per-commit unit
+# suite (CITY-PERF-R014.2): ci.yml calls this workflow as a required job on main and on pull requests, and a
+# nightly run catches drift between commits.
+on:
+  workflow_call:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  perf:
+    name: perf
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/copy-upstream.mjs
+      # The browser measure writes build/bench/particles.json; the perf project compares it with its budget.
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --project=chromium e2e/render.browser.ts
+      # The bench writes build/bench/upstream.json, then the perf project compares it with the budgets.
+      - run: pnpm run perf
+      # The measured numbers, in the log and as an artifact, so the crowd and particle caps can be read off a hosted run.
+      - name: Print the measured numbers
+        if: always()
+        run: |
+          node -e "const fs=require('fs');const f='build/bench/upstream.json';if(fs.existsSync(f))for(const r of JSON.parse(fs.readFileSync(f,'utf8')))if(r.engine==='recast')console.log('crowd '+r.profile+' agents='+r.load+' p50='+(r.stepMsP50??NaN).toFixed(3)+' ms p95='+r.stepMs.toFixed(3)+' ms');const p='build/bench/particles.json';if(fs.existsSync(p)){const j=JSON.parse(fs.readFileSync(p,'utf8'));for(const t of ['low','mid','high'])console.log('particles '+t+' pass p95='+j[t].passMsP95+' ms max='+j[t].passMsMax+' ms')}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: perf-bench
+          path: build/bench/*.json
+          if-no-files-found: warn

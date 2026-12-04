@@ -25,8 +25,7 @@ import { createPool } from '../../../src/engine/arch/pool'
 import { FLEET_SNAPSHOT, fleetToConnectors } from '../../../src/engine/core/ecosystem'
 import { init2D } from '../../../src/engine/core/render2d'
 import { initSim, resetSim, spawnTestCharacter, world } from '../../../src/engine/core/sim'
-import { step } from '../../../src/engine/runtime/step'
-import { TICK_MS } from '../../../src/engine/runtime/constants'
+import { createCityRun } from '../../../src/engine/runtime/cityRun'
 
 const ENTITY_COUNT = 1000
 const WARM_UP_TICKS = 100
@@ -90,15 +89,17 @@ describe('CITY-ARCH-R017 — hot paths allocate nothing per tick or per frame', 
       const angle = (i / ENTITY_COUNT) * Math.PI * 2
       spawnTestCharacter(`test-${i}`, 'core', Math.cos(angle) * 40, Math.sin(angle) * 40)
     }
-    let state = { tick: 0, timeMs: 0, rng: 0 }
-    for (let i = 0; i < WARM_UP_TICKS; i++) state = step(state, [], TICK_MS)
+    // The worker drives the city through `createCityRun`; the test drives the
+    // same path, one feed per tick.
+    const run = createCityRun(() => undefined)
+    for (let i = 0; i < WARM_UP_TICKS; i++) run.feed(1)
     expect(world.characters).toHaveLength(17 + ENTITY_COUNT)
     forceGC()
     const before = heapUsed()
-    for (let i = 0; i < TIME_TICKS; i++) state = step(state, [], TICK_MS)
+    for (let i = 0; i < TIME_TICKS; i++) run.feed(1)
     forceGC()
     const after = heapUsed()
-    expect(state.tick).toBe(WARM_UP_TICKS + TIME_TICKS)
+    expect(run.tick).toBe(WARM_UP_TICKS + TIME_TICKS)
     // The moving test characters travelled (they did not get dropped).
     expect(world.characters.filter((c) => c.id.startsWith('test-')).every((c) => Number.isFinite(c.pos.x))).toBe(true)
     const growth = after - before

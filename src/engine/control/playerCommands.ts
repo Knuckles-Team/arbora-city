@@ -9,9 +9,7 @@
 // spec: CITY-CONTROL-R004.2
 import { z } from 'zod'
 import { applyAction, type CityAction } from '../core/actions'
-import { simRandomState } from '../core/sim'
 import type { CityActions } from '../core/types'
-import type { CommandRouter } from '../runtime/systems'
 import refusals from './refusals.json' with { type: 'json' }
 
 /** Strings are bounded to 256 characters (CITY-CONTROL-R004.5). */
@@ -152,19 +150,8 @@ interface Remembered {
   atMs: number
 }
 
-/** The command handler of one runtime, with the registry router optional. */
-export interface PlayerCommandOptions {
-  /**
-   * The command router of the game-system registry (CITY-ARCH-R014). When a
-   * system registered the command's family, the command routes to that
-   * system's handler; otherwise the built-in verb table applies (the
-   * CITY-CONTROL-R004.2 behavior). A double registration of one family fails
-   * at module load with SYSTEM_FAMILY_CONFLICT — it never reaches this path.
-   */
-  router?: CommandRouter
-}
-
-export function createPlayerCommands(context: PlayerCommandContext, opts: PlayerCommandOptions = {}): {
+/** The command handler of one runtime. */
+export function createPlayerCommands(context: PlayerCommandContext): {
   applyPlayerCommand(cmd: unknown): PlayerCommandResult
 } {
   const seen = new Map<string, Remembered>()
@@ -186,16 +173,6 @@ export function createPlayerCommands(context: PlayerCommandContext, opts: Player
     const args = schema.safeParse(cmd.args ?? {})
     if (!args.success) return { requestId, appliedTick: tick, rejection: rejection('BAD_ARGUMENT') }
     if (context.inputOwnedByHuman()) return { requestId, appliedTick: tick, rejection: rejection('INPUT_OWNED') }
-    // CITY-ARCH-R014: a family a game system registers routes to that system's handler.
-    const system = opts.router?.resolve(family)
-    if (system) {
-      const handler = system.commands?.[family as CommandFamily]
-      if (handler) {
-        // The surface owns the control tick; forward it as the state it can honestly name.
-        handler({ tick, timeMs: 0, rng: simRandomState() }, requestId, verb, args.data as Record<string, unknown>)
-        return { requestId, appliedTick: tick }
-      }
-    }
     const typed = { requestId, family, verb, args: args.data } as PlayerCommand
     const mapped = toAction(typed)
     if (!mapped) return { requestId, appliedTick: tick, rejection: rejection('PREREQUISITE_UNMET') }

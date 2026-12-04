@@ -39,6 +39,23 @@ The Arbora City game, embeddable engine and asset kit. The local campaign uses i
 5. Every lifecycle is an explicit state machine: named states, events, one transition function and a test for every edge.
 6. Budgets are gates. A change that breaks a draw-call, triangle, memory or frame-time budget fails CI.
 7. Breaking changes are hard cutovers. No aliases, shims or fallbacks.
+8. Upstream engines and tools sit behind our seams. Only the adapter folder named below imports an upstream package, and no upstream type reaches `src/game/`, `SimState` or a save (constitution R-XIII).
+
+## Upstream engines and tools
+
+Each project has one tier in `.config/upstream.json` (`CITY-PACKAGE-R013`). Reach for the project in the first column only for the job in the third.
+
+| Project | Tier | Reach for it when | Where it lives | Rows |
+|---|---|---|---|---|
+| Jolt Physics (`jolt-physics`) | Runtime, WebAssembly | Bodies, the character controller, vehicles, ragdolls, sensors, moving-frame interiors | `src/engine/physics/jolt/` only | `CITY-AVATAR-R009`, `CITY-ARCH-R003`, `CITY-ARCH-R020` |
+| Recast/Detour (`recast-navigation`) | Runtime, WebAssembly | Navmesh tiles per chunk, walking paths, crowd avoidance | `src/engine/nav/recast/` only; `buildNavmesh`, `hierRoute.find` and `stepCrowd` stay the public functions | `CITY-TRAFFIC-R008`, `CITY-NPC-R015` |
+| meshoptimizer (`meshoptimizer`) | Pipeline | Compression, LOD chains, meshlets in the kit build | `kit/compress.mjs`, `kit/lod.mjs`, `kit/meshlets.mjs` | `CITY-KIT-R010`, `CITY-KIT-R022` |
+| Material Maker | Authoring tool | A procedural PBR material baked to maps | `kit/materials/*.ptex` | `CITY-KIT-R023` |
+| FastNoise2 node editor | Authoring tool | A terrain noise graph; `planet-engine` evaluates it in scalar Rust | `planet-engine/graphs/*.fn2` | `CITY-PLANET-R015` |
+| ozz-animation | Deferred | Never, until the trigger of `CITY-PERF-R015` fires; use the three.js mixer | none | `CITY-PERF-R015` |
+| Terrain3D, godot_voxel, The Forge | Reference | Never as code; read the lessons in `specs/arch/research.md` | none | none |
+
+The step-by-step recipes for the authoring tools are in [the kit skill](skills/arbora-city-kit/references/recipes.md).
 
 ## Implementing a row
 
@@ -68,7 +85,8 @@ Every decision a row needs is already in the specs: the language, the thread, th
 | `pnpm run build` | Builds `dist/engine`, `dist/source` and `dist/embed` |
 | `pnpm run planet:build` | Builds the Rust terrain WebAssembly module for the planet sandbox |
 | `pnpm run kit:build` | Builds the kit headless with the pinned Blender |
-| `pnpm run kit:validate` | glTF validation, budgets and golden-render comparison |
+| `pnpm run kit:validate` | glTF validation, budgets, LOD and meshlet, material, effect and noise-graph verifiers (planned, `CITY-KIT-R025`), golden renders |
+| `pnpm run planet:graphs:verify` | Compares each committed noise graph with the reference library (planned, `CITY-PLANET-R015.6`) |
 
 ## Commits
 

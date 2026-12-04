@@ -102,6 +102,157 @@ How to read the confidence: **run** means the code executed and the value came o
 - Add a text-to-speech option, a reduced-complexity mode and a single-switch input to the accessibility set. No row yet (`CITY-ACCESS-R001` covers motion, colour, captions, screen readers, keyboard and persistence).
 - Use WebSocket for transport, with the server as authority and the client predicting its own movement. Supports `CITY-ONLINE-R002.1`, `CITY-ONLINE-R003.1`.
 
+## Upstream engines and tools
+
+The owner reviewed the hand-written physics, navigation and asset steps against permissive upstream projects. Each project now has one tier (constitution R-XIII, `CITY-PACKAGE-R013`). This section records why, what each replaces and what a reference project lends.
+
+### Tiers and licences
+
+| Project | Tier | Licence (verified from the upstream licence file) | Used for | Owner rows |
+| --- | --- | --- | --- | --- |
+| [Jolt Physics](https://github.com/jrouwe/JoltPhysics) through [JoltPhysics.js](https://github.com/jrouwe/JoltPhysics.js) (npm `jolt-physics` 1.1.2) | Runtime | MIT (Jorrit Rouwe) | Rigid bodies, the character controller, vehicles, moving-frame interiors | `CITY-AVATAR-R009`, `CITY-ARCH-R003`, `CITY-ARCH-R020` |
+| [Recast/Detour](https://github.com/recastnavigation/recastnavigation) through [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) (npm `recast-navigation` 0.44.0) | Runtime | Zlib (Mikko Mononen) and MIT (Isaac Mason) | Navmesh tiles per chunk, Detour paths, crowd avoidance | `CITY-TRAFFIC-R008`, `CITY-NPC-R015`, `CITY-ARCH-R020` |
+| [meshoptimizer](https://github.com/zeux/meshoptimizer) (npm `meshoptimizer` 1.3.0) | Pipeline | MIT (Arseny Kapoulkine) | Compression (already), simplification for LOD chains, meshlets | `CITY-KIT-R010`, `CITY-KIT-R005`, `CITY-KIT-R022`, `CITY-RENDER-R012` |
+| [Material Maker](https://github.com/RodZill4/material-maker) 1.8 | Authoring tool | MIT (Rodolphe Suescun and contributors); no clause restricts exported maps | Procedural PBR materials baked to texture maps | `CITY-KIT-R023` |
+| [FastNoise2](https://github.com/Auburn/FastNoise2) 1.1.1 and its node editor | Authoring tool | MIT (Jordan Peck) | Terrain noise node graphs, evaluated by our own Rust in `planet-engine` | `CITY-PLANET-R015` |
+| [EffekseerForWebGL](https://github.com/effekseer/EffekseerForWebGL) 1.80.8 | Reference | MIT (Effekseer Project) | Effect playback; trialled and rejected, so effects are particle presets | `CITY-RENDER-R009`, `CITY-KIT-R025` |
+| [ozz-animation](https://github.com/guillaumeblanc/ozz-animation) | Deferred | MIT | Skeletal animation for large skinned crowds | `CITY-PERF-R015` |
+| [Terrain3D](https://github.com/TokisanGames/Terrain3D) | Reference | MIT | Clipmap terrain design | none; see below |
+| [godot_voxel](https://github.com/Zylann/godot_voxel) | Reference | MIT | Chunked voxel streaming and destruction design | none; see below |
+| [The Forge](https://github.com/ConfettiFX/The-Forge) | Reference | Apache-2.0 | Renderer architecture; it has no web target | none; see below |
+
+### Why the hand-written physics and navigation give way
+
+- The avatar research chose a small kinematic solver while the city had no combat, joints or destruction. Combat, ragdolls, destruction and explosions now exist under `src/game/physics/`, so the revisit trigger of that decision fired.
+- A compiled engine gives stacking, joints, a character controller with stairs and slopes, and a wheeled vehicle controller. Writing these by hand repeats solved work.
+- Recast builds a walkable mesh from real geometry with agent radius, climb and slope. Detour gives tiled path queries and a crowd with local avoidance. The hand-written `buildNavmesh`, `hierRoute.find` and `stepCrowd` rows keep their public functions as adapters.
+
+### Determinism findings
+
+- The published `jolt-physics` packages do not set `CROSS_PLATFORM_DETERMINISTIC`. That flag guards native compilers against fused multiply-add and x87 differences. One WebAssembly binary without relaxed SIMD gives the same float results in every engine, so the pinned single-thread `.wasm` is expected to be deterministic across Node and browsers. `CITY-ARCH-R020.4` proves it with a digest fixture; it does not assume it.
+- The multithread builds use a job system with nondeterministic order. They are excluded.
+- A save holds our fixed-point records, not an upstream state blob. Loading rebuilds the engines in id order. A loaded run therefore matches another load of the same save, not the uninterrupted run, because warm-started contact caches are not saved.
+- The `wasm-compat` variants embed the binary as base64 in JavaScript. They bypass the digest check of the loader, so they are excluded.
+
+### Upstream runtime engines
+
+Measured by `tests/bench/upstream.bench.ts` (`CITY-ARCH-R020.7`), which writes `build/bench/upstream.json`. The `phone` rows are Node measurements times the 4 times throttle with the phone scene (100 bodies and 4 vehicles; 500 agents); the real CDP throttle is applied by the browser proof of `CITY-ARCH-R020.8`. Step is the p95 of one tick: 3 physics substeps with 1 character, or one crowd update; the recast tile is one 256 m flat tile through our adapter at 0.32 m cells. Each row is the minimum of 5 bench runs on a shared host whose load average was above 20 (a single run was up to 1.5 times slower; the run-to-run spread of the minimums is under 5%).
+
+Measured against `CITY-PERF-R014.1`: as the bench first found the engines, after the first pass (SIMD build, adapter tuning), and now (the patched build of `packages/jolt-wasm`):
+
+| Measure | Budget (`laptop`) | First found | First pass | Now | Gap now |
+| --- | --- | --- | --- | --- | --- |
+| jolt step, 200 bodies, 1 character, 8 vehicles | 2.0 ms | 12.4 ms | 7.2 ms | 5.2 ms | 3.2 ms (2.6 times) |
+| jolt linear memory after start | 160 MiB laptop, 96 MiB phone | 128 MiB | 64 MiB | 64 MiB | met |
+| jolt start | 250 ms laptop, 600 ms phone | 168 ms, 671 ms phone | 152 ms, 608 ms phone | 108 ms, 432 ms phone | met |
+| jolt `.wasm` brotli | 1536 KiB for both engines | 500 KiB | 459 KiB | 405 KiB | met (508 KiB with recast) |
+| recast crowd step, 2000 agents | 3.0 ms | 7.8 ms | 5.0 ms | 5.1 ms | 2.1 ms (1.7 times) |
+| recast 256 m tile | 250 ms | 512 ms | 286 ms | 285 ms | 35 ms (1.14 times) |
+| jolt step, `phone` (100 bodies, 4 vehicles, times 4) | 6.0 ms | 22.7 ms | 15.0 ms | 11.7 ms | 5.7 ms (1.95 times) |
+| recast crowd step, `phone` (500 agents, times 4) | 4.0 ms | 8.7 ms | 6.0 ms | 5.95 ms | 1.95 ms (1.5 times) |
+| recast 256 m tile, `phone` (times 4) | 1000 ms | 2047 ms | 1145 ms | 1139 ms | 139 ms (1.14 times) |
+
+What moved each number:
+
+- **Jolt step 12.4 to 7.2 ms (SIMD, LTO, pointer-keyed lookups), then 7.2 to 5.2 ms (native contact listener).** The published package has no SIMD build; the pinned source built with WebAssembly SIMD and LTO is 1.45 times faster, with an identical state digest in Node, Chromium and Firefox. Patch `0002` of `packages/jolt-wasm/patches` adds `NativeContactListener`: pair filtering by layer, mask and ignore list, contacts and sensor crossings are recorded inside the engine and the adapter reads one buffer per step. The JavaScript listener had cost 1.7 ms of callback crossings; the native one costs nothing measurable (5.2 ms against 5.3 ms with no listener at all), and the state digest is unchanged. Settings changed nothing outside the noise (velocity steps 10 to 5, position steps 2 to 1, no active-edge check, a larger speculative distance, a coarser height field block, fewer bits per sample), and sleeping does not help, because the 95th percentile tick is the pile-up while the bodies land (the first 60 of 100 ticks): about 25% box-box and box-triangle narrow phase, 10% contact solver, 8% height field and wheel ray casts.
+- **Jolt memory 128 to 64 MiB.** The build starts at 64 MiB and may grow. Patch `0001` exposes `mTempAllocatorSize`, so the temp allocator is the 8 MiB of `CITY-AVATAR-R009.1` instead of the engine's 10 MiB.
+- **Jolt start 152 to 108 ms.** Patch `0003` trims the generated bindings to the 165 of 367 interfaces the adapter uses: the glue shrinks from 971 KB to 453 KB and the module from 2.45 MB to 2.13 MB, and the generated binding setup was the largest part of the start. The digest is unchanged.
+- **Recast tile 540 to 286 ms.** The monotone partition replaces the watershed; the watershed took 237 of 510 ms. The rest at 0.32 m cells (800 by 800 cells): rasterising 44 ms, span filters 31, compact heightfield 31, erosion 30, detail mesh 68, contours and polygons 35.
+- **Recast crowd 9.2 to 5.0 ms.** Neighbour grid cells of 3 m instead of 0.9 m (1.3 ms), and 5 directions on 1 ring over 2 refinements for avoidance (3 ms). With every update flag off a 2000 agent update still costs 4.7 ms, so the floor of Detour's per-agent corridor, steering and collision work is above the 3 ms budget.
+- **Recast on SIMD.** A build of the same source with `-msimd128` changed the crowd step by under 7% and the tile build not at all, so the engine stays on the published bytes.
+
+The package and the build: `@knuckles-team/arbora-city-jolt` is built by `scripts/build-jolt-wasm.sh` from `packages/jolt-wasm/build.lock.json` (source commits, emsdk 6.0.13, the commands, the digest of each of 4 patches and of each output file). Clean builds of the final series (patches, single-thread and threaded modules) in two separate work directories, each with a fresh emsdk install, are byte-identical in every output file and in the lock, and a CI job rebuilds from the lock and fails on any digest difference. The publish step is written (`.github/workflows/jolt-release.yml`) but has not run: the first publish of a package the registry does not know needs the repository secret `NPM_TOKEN` and the one-time trusted-publisher registration by the owner, and `pnpm-lock.yaml` of the main package gains the alias entry only after that publish. The shared npm lane checks the tag against the package version as `v` plus the version, so the workflow passes `tag-prefix: jolt-wasm` (tags `jolt-wasm-v<version>`), which needs the small change to the lane and to `npm-tag-version` in `pipelines`.
+
+The threaded Jolt build (pthreads over shared memory), measured with the bench scene:
+
+| Job threads besides the caller | p95 of a 3 substep tick, best to worst of 6 interleaved runs | Median tick |
+| --- | --- | --- |
+| 0 (single-thread module) | 5.0 to 6.6 ms | 2.9 to 3.6 ms |
+| 2 | 2.7 to 5.8 ms | 1.6 to 3.5 ms |
+| 4 | 2.3 to 4.4 ms | 1.5 to 3.2 ms |
+
+- The results are bimodal on this host: a run either gets the parallel speedup (2.3 to 3.1 ms) or loses it (4.3 to 5.8 ms), depending on where the host places the worker threads, so the threaded step cannot be budgeted below about 4.5 ms without controlling the cores.
+- The state digest of the 1200 tick scene is `3c53e40a1000eaf0` at 0, 1, 2 and 4 job threads in Node, Chromium and Firefox, and equals the single-thread digest of the fixture (`tests/engine/arch/upstreamThreads.test.ts`, `e2e/upstream.browser.ts`). Jolt's job system gives the same result at every thread count; our adapter sorts contacts by id.
+- Start grows by 40 to 70 ms (module with a worker pool of 4, patch `0004`) and the module is 2.17 MB. WebKit does not run the threaded build.
+- The page must be cross-origin isolated: `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (or `credentialless` in Chromium and Firefox) on the document and on the worker script, and every cross-origin subresource (kit assets, tiles, fonts, images) must send `Cross-Origin-Resource-Policy` or CORS. A host that embeds the page in an iframe must be isolated itself and grant `allow="cross-origin-isolated"`; an embedding page that is not isolated cannot create a `SharedArrayBuffer`, so the single-thread module must stay the fallback. The adapter takes `workerThreads` in `PhysicsSettings` (default 0), the bench records `variant` and `threaded` per Jolt row, and the loader serves only the single-thread module, so the profile shows which build ran. Turning the threaded module on in the product needs row changes: `CITY-ARCH-R020.4` (single-thread builds only, no `SharedArrayBuffer`), `CITY-ARCH-R020.1` (the one file the loader copies), and a host requirement row for the isolation headers.
+
+Decisions taken after this study (`specs/traffic`, `specs/performance`, `specs/arch`) and the table that follows them (minimum of 5 bench runs, shared host):
+
+| Measure | Budget | Now | Met |
+| --- | --- | --- | --- |
+| jolt step, `city` scene `laptop` (75 bodies, 10 vehicles, 1 character), threaded, 2 job threads, isolated page | 2.0 ms | 1.4 to 1.6 ms in 8 of 11 bench runs, 2.0 to 3.5 ms in the others (busy host) | yes on a quiet host; the bench assertion fails on a busy one |
+| jolt step, `city` scene `laptop`, single-thread fallback | 2.5 ms (own budget, owner-allowed raise) | 2.29 to 2.42 ms | yes |
+| jolt step, `city` scene `laptop`, threaded, 4 job threads | 2.0 ms | 1.4 to 2.6 ms | no better than 2 threads; the profile asks for 2 |
+| jolt step, `city` scene `phone` (37 bodies, 5 vehicles), Chromium under the CDP 4 times throttle | 6.0 ms | 3.10 ms (Node times 4: 3.1 to 3.4 ms) | yes |
+| jolt step, `stress` scene `laptop` (200 bodies, 8 vehicles), single-thread | 6.0 ms | 5.03 ms | yes |
+| jolt step, `stress` scene `laptop`, threaded, 2 job threads | 6.0 ms | 2.5 to 3.5 ms | yes |
+| jolt step, `stress` scene `phone` (100 bodies, 4 vehicles), Chromium under the CDP 4 times throttle, single-thread | 33.4 ms (one frame at 30 fps, `CITY-ARCH-R016`) | 12.68 ms (Node times 4: 11.8 to 13.0 ms) | yes |
+| jolt start | 250 ms laptop, 600 ms phone | 106 to 128 ms single-thread, 180 to 190 ms threaded; phone 398 ms in Chromium under the throttle | yes |
+| jolt linear memory after start | 160 MiB laptop, 96 MiB phone | 64 MiB | yes |
+| recast crowd step, `laptop` 1400 agents | 3.0 ms | 2.46 ms (18% margin) | yes |
+| recast crowd step, `phone` 500 agents (times 4) | 4.0 ms | 3.45 ms | yes |
+| recast 256 m tile at 0.4 m cells | 250 ms laptop, 1000 ms phone | 129 ms, 517 ms | yes |
+
+- **Nav cells.** `NAV_CONFIG` has 0.4 m cells (640 cells per 256 m tile) with a simplification error of 1.0 cell; `NAV_BUILD_REVISION` is 3, so cached tiles rebuild, and the recast and full digests of `tests/fixtures/upstream-digest.json` were regenerated once, deliberately (recast `15db2b12...`, full `2cfccacc...`; the jolt digest `3c53e40a1000eaf0` is unchanged). The narrowest open strip is 2.45 m before and after (`navConfig.test.ts::narrowest_open_strip_is_2_45_m`).
+- **Crowd cap.** At 0.4 m cells 2000 agents cost 3.6 ms, over 3.0. The largest round count within 10% of the budget (2.7 ms) is 1400: 1400 agents 2.5 ms, 1500 agents 2.7 ms (2.66 to 2.72 over 8 runs, no margin), 1800 agents 3.2 ms. `laptop` `crowdAgents` is 1400 (`NAV_LIMITS_LAPTOP`).
+- **Jolt scenes.** The `city` scene is derived from the draw calls of `CITY-ARCH-R016`, which is the only population limit the profiles carry: a quarter of the draw calls for dynamic props (300 on `laptop`, 150 on `phone`) gives 75 and 37 bodies; the 10 vehicles of the driving budget row on `laptop` and the same ratio on `phone` give 10 and 5. The scene was fixed before it was measured and not adjusted afterwards. It misses 2.0 ms single-thread on `laptop` by 0.29 ms; the bodies dominate: 75 bodies alone cost 1.8 ms and 10 vehicles alone 0.4 ms (0.04 ms each), measured separately. Threaded, the city scene was not measured; the 4-thread step of the stress scene was 2.3 to 4.4 ms. The `stress` scene keeps the earlier pile-up and is budgeted to fit one frame (6.0 ms `laptop`, 8.3 ms `phone`): it meets 6.0 and misses 8.3 on `phone` by 3.5 ms.
+- **Threaded build.** Enabled for hosts that send COOP and COEP (`CITY-ARCH-R020.9`, `.10`). The loader picks the variant once at start from `crossOriginIsolated` and the profile's `workerThreads` (2 on `laptop`: 4 threads cost more than they gain on a 75-body scene), serves the single-thread module everywhere else, and records `variant` and `threads`. Through the loader the digest reaches the fixture at 0, 2 and 4 job threads in Chromium and Firefox and in Node. The threaded city step is bimodal with the free cores of the host: 1.4 to 1.6 ms when the workers get cores, 2.0 to 3.5 ms when the host is busy (load average 6 to 12 here), so the 2.0 ms budget is enforced by the perf job on a GitHub-hosted runner, not by the unit suite.
+- **Remaining.** None on a quiet host with the threaded variant. The single-thread fallback (non-isolated pages: iframes of hosts that do not isolate, Safari) has its own `laptop` city budget of 2.5 ms, measured 2.3 to 2.4 ms. The `phone` stress budget is one frame at the profile's 30 fps (33.4 ms), measured at 12.7 ms under the Chromium throttle.
+
+Measured table of this pass (`tests/bench/upstream.bench.ts`, minimum of 5 runs; the `phone` start and step rows are Node times 4; `stepMs` is the `city` scene):
+
+| Engine | Profile | `.wasm` bytes | Brotli bytes | Start ms | Memory MiB | Step ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| jolt | laptop | 2131413 | 414516 | 106 | 64 | 2.29 (city, 75 bodies, single-thread); stress 5.03 (200 bodies); threaded module 2173999 bytes (421167 brotli), start 183, city 1.4 to 1.6 and stress 2.5 to 3.5 at 2 job threads |
+| jolt | phone | 2131413 | 414516 | 398 (Chromium, throttle 4) | 64 | 3.10 (city, 37 bodies); stress 12.68 (100 bodies), both measured in Chromium under the CDP throttle |
+| recast | laptop | 340097 | 105092 | 28 | 64 | 2.46 (crowd 1400); tile 129 |
+| recast | phone | 340097 | 105092 | 114 | 64 | 3.45 (crowd 500); tile 517 |
+
+### Effect runtime trial (`CITY-RENDER-R011.2`)
+
+The trial suite ran one scene twice: heavy rain, 30 spark bursts and 4 smoke columns, first through the particle system of `CITY-RENDER-R009`, then through `vfx.rain-splash`, `vfx.spark-burst` and `vfx.smoke-column` played by EffekseerForWebGL 1.80.8. The host was a 12-core laptop CPU with software GL (SwiftShader), so the absolute frame times are those of software rendering; the numbers that decided the verdict do not depend on the GPU. `phone` ran at the 4 times CPU throttle. The numbers are kept in `specs/arch/evidence/vfx-trial.json`. The trial suite, the runtime adapter and the effect rows were removed with the verdict.
+
+| Measure | Rule | Effects | Particles | Holds |
+|---|---|---|---|---|
+| Frame time p50, `laptop` | at most 8.3 ms | 32.3 ms | 0.9 ms | no |
+| Frame time p95, `phone` | at most 33.4 ms | 32.8 ms | 2.5 ms | yes |
+| Runtime update and draw p95, `laptop` | at most 0.8 ms | 3.9 ms | 1.1 ms | no |
+| Frame p50 within 0.5 ms of the particle run | 0.5 ms | 31.4 ms apart | | no |
+| Draw calls | particle run plus 4 | 111 | 3 | no |
+| Runtime files, brotli | at most 600 KiB | 294.7 KiB | | yes |
+| Heap growth over a 10 minute soak | at most 4 MiB | -0.07 MiB over 36736 frames | | yes |
+| WebGPU playback meets the first three | yes | refused: `VFX_BACKEND_UNSUPPORTED` | 53 ms p50 | no |
+
+Verdict: **reject**. The runtime draws each live effect instance on its own: 111 draw calls against 3 for the batched particle system, so the draw-call rule fails by a wide margin on any GPU. The web runtime is WebGL only (its release notes and files hold no WebGPU path), so the WebGPU rule cannot hold. The tier of EffekseerForWebGL becomes reference; effects stay on `CITY-RENDER-R009`, and the three catalog effects are particle presets (`src/game/rendering/particles/presets.ts`, `CITY-KIT-R025`). The editor is no longer an authoring tool of the kit.
+
+### Meshlet cluster culling trial (`CITY-RENDER-R012`)
+
+The route was 10 distances from 1500 m to 15 m and 4 azimuths round `building.skyscraper-setback`, on WebGPU through the software Vulkan device of the lane host, 9 frames per stop, 3 alternating rounds with and without the pass. Two kit builds were measured: the first clustered the exported vertices as they were (89 meshlets, 2792 triangles on the route's family); the second welds vertices at one position before clustering (116 meshlets, `CITY-KIT-R022.3`).
+
+| Measure | Rule | Unwelded | Welded | Holds |
+|---|---|---|---|---|
+| Triangles drawn on the LOD0 stops, with the pass over without it | at most 70% | 89.6% (70050 of 78176) | 87.1% (68077 of 78176) | no |
+| Frame time p50 | no worse than without | 4.8 ms with, 5.2 ms without | 50.4 ms with, 6.2 ms without (one run; the software device is noisy) | no (welded run) |
+| Meshlets with a usable cone | | 1 of 89 | 28 of 116 (the other two tall families: 30 of 136, 22 of 97) | |
+| Pass matches its CPU twin | exact | exact | exact at every LOD0 stop | yes |
+
+Welding made clusters follow surfaces (a flat-faced box now has a cone on over 90% of its clusters, `tests/kit/meshlets.test.ts`), but the facade of this family is dense with small windows and trim at many orientations, so only about a quarter of its clusters had a cone. Two levers were tried on the route:
+
+| Lever | Meshlets with a usable cone (setback, tapered, twin) | Route triangles with the pass over without it | Frame time p50 with, without |
+|---|---|---|---|
+| `coneWeight` 0.5 and 1.0 (instead of 0.25) | 26 of 114, the same at both values | not run: the cone count did not move | |
+| Clustering by face direction (six signed axes, each clustered on its own) | 114 of 114, 129 of 129, 92 of 92 | 57.9% (45296 of 78176) | 15.3 and 4.5 ms; 17.8 and 4.6 ms; 14.3 and 4.8 ms on three runs of the lane host's software device |
+
+Face-direction clustering is kept: the triangle rule holds (at most 70%). The frame time rule does not hold on this host: the two compute dispatches of the pass add about 10 ms to a frame on a software Vulkan device, whatever the triangle count (spreading a meshlet's triangles over one thread each did not change it). The row asks for both, so `clustersOnByDefault` stays false and the pass runs only with `?clusters=1`. A measurement on a hardware GPU is what would settle the frame time rule.
+
+### What the reference projects lend
+
+- **Terrain3D (clipmap terrain).** Borrow nested clipmap rings around the camera with a fixed vertex count per ring, and geomorphing between rings so a level change never pops. Borrow the split of one height source into collision regions near the player and render-only rings further out. Do not borrow its region texture layout: our planet uses cube-sphere tiles and the shared height field of `CITY-PLANET-R002.5`. Candidate rows: `CITY-PLANET-R002.2` and `CITY-ARCH-R005`.
+- **godot_voxel (voxel streaming and destruction).** Borrow chunked storage with a fixed block edge (16 voxels), a load radius with hysteresis, and a priority queue that loads the blocks under the player first. Borrow edits stored as sparse deltas over the generator output, so a dig saves only what changed. Borrow mesh rebuilds of the touched block and its neighbours only. Candidate rows: the mining and digging rows of `CITY-EXPLORE`, and the save delta rule of `CITY-RUNTIME-R003.1`.
+- **The Forge (renderer architecture).** It has no web target, so nothing ships from it. Borrow the frame graph discipline of declared pass inputs and outputs, the triple-buffered per-frame resources, and the visibility buffer idea for many small meshes. Candidate rows: `CITY-RENDER-R007` and `CITY-RENDER-R012`.
+- **ozz-animation (deferred).** Borrow nothing until `CITY-PERF-R015` fires. Its sampling and blending jobs on structure-of-arrays data are the reason it is the candidate.
+  Measured on the lane host with the shared rig in the kit (`e2e/perf.browser.ts`, camera closed in so the rigs are drawn): 17 skinned characters on screen; mixer time p95 0.17 ms on `laptop` and 1.2 ms on `phone` at 4 times CPU throttle. Neither trigger of the row fires, so ozz-animation stays deferred.
+
 ## Rejected
 
 - A blended coordinate remap between scales: it produced out-of-range values and is replaced by addresses and local frames.
@@ -112,6 +263,7 @@ How to read the confidence: **run** means the code executed and the value came o
 - An audio engine budget of 50 to 150 MB: unmeasured, and the pool is capped at 6 MB on a phone (`CITY-AUDIO-R002`).
 - A 32-core shard with 64 GB, a message bus and auto-scaling per planet: it contradicts the 4 GiB target and is out of scope (`CITY-ONLINE` Assumptions).
 - A server memory plan of 400 MB for 50 players and 10 colonies: the per-colony figures disagree by 10x inside the same study.
+- The multithread and base64-embedded builds of the upstream engines: they break replay or bypass the digest check (`CITY-ARCH-R020.4`).
 - A schema-less binary map format for the wire: the typed codec of `CITY-ONLINE-R002.1` is smaller and checked.
 - Shared memory between server colonies: the server is one process, so there is no boundary to cross.
 - Online reinforcement learning with a shared critic per settlement in the browser: see the governance findings; it breaks replay and the save cap.

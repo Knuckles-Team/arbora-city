@@ -116,8 +116,8 @@ describe('the bundled scenarios', () => {
       const doc = parseScenario(JSON.parse(readFileSync(join(DIR, f), 'utf8')))
       expect(doc.id).toBe(f.replace(/\.json$/, ''))
       expect(doc.title).toMatch(/CITY-MAPPING-R\d{3}/)
-      // Every role subject resolves in the demo fleet, so the player starts.
-      expect(createDemoSource(42, { scenario: doc }).player?.state()).toBe('Playing')
+      // Every role subject resolves in the demo fleet, so the source accepts the scenario.
+      expect(createDemoSource(42, { scenario: doc }).scenario?.id).toBe(doc.id)
       return doc
     })
     const steps = scenarios.flatMap((s) => s.steps)

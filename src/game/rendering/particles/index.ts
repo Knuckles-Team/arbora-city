@@ -70,3 +70,17 @@ export {
   setParticleSizeConfig,
   getParticleSizeConfig,
 } from './size.js';
+
+export {
+  TIER_CAPS,
+  COLLISION_RANGE_M,
+  RESTITUTION,
+  createParticleSystem,
+  type ParticleSystem,
+  type ParticleTier,
+  type ParticleCollider,
+  type ParticleCollision,
+  type TypeStore,
+} from './system.js';
+
+export { EFFECT_PRESETS, type EffectPreset, defineEffectPresets, effectPreset, emissionAt, playEffect } from './presets.js';
