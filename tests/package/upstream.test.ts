@@ -5,23 +5,32 @@
  * on four fixtures that each break one rule.
  */
 // spec: CITY-PACKAGE-R013
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { ensureBuilt, walk } from '../support/build'
 import { REPO_ROOT } from '../support/kit'
 
 type Tier = 'runtime' | 'pipeline' | 'tool' | 'trial' | 'deferred' | 'reference'
+type Kind = 'runtime' | 'tool'
 interface Project {
   id: string
   name: string
   url: string
   tier: Tier
+  /** `runtime` ships in the bundle, under a permissive licence; `tool` runs at build time only and never reaches `dist/`. */
+  kind: Kind
   spdx: string
   pin: string
   notice: string | null
 }
 interface Registry {
+  /** The permissive licences a `runtime` entry may carry. */
   allowedSpdx: string[]
+  /** The OSI-approved licences a `tool` entry may carry. */
+  osiSpdx: string[]
   projects: Project[]
 }
 interface Inputs {
@@ -35,7 +44,7 @@ interface Inputs {
   cargoManifests: string[]
   notices: string
 }
-type Refusal = 'UPSTREAM_UNREGISTERED' | 'UPSTREAM_LICENCE_REFUSED' | 'UPSTREAM_NOTICE_MISSING' | 'UPSTREAM_TIER_VIOLATION'
+type Refusal = 'UPSTREAM_TOOL_BUNDLED' | 'UPSTREAM_UNREGISTERED' | 'UPSTREAM_LICENCE_REFUSED' | 'UPSTREAM_NOTICE_MISSING' | 'UPSTREAM_TIER_VIOLATION'
 interface Finding {
   code: Refusal
   id: string
@@ -43,6 +52,8 @@ interface Finding {
 
 const TIERS: readonly Tier[] = ['runtime', 'pipeline', 'tool', 'trial', 'deferred', 'reference']
 const SHIPPED: readonly Tier[] = ['runtime', 'trial']
+/** The kind each tier may take: shipped tiers are `runtime`, build-time tiers are `tool`; a candidate may be either. */
+const KIND_OF_TIER: Partial<Record<Tier, Kind>> = { runtime: 'runtime', trial: 'runtime', pipeline: 'tool', tool: 'tool' }
 const NOT_INSTALLED: readonly Tier[] = ['deferred', 'reference']
 /** The licence text each SPDX term must carry in its notice section. */
 const LICENCE_TEXT: Record<string, string> = {
@@ -65,11 +76,15 @@ const check = (input: Inputs): Finding[] => {
   const { registry, notices } = input
   const byId = new Map(registry.projects.map((p) => [p.id, p]))
   const allowed = new Set(registry.allowedSpdx)
+  const osi = new Set(registry.osiSpdx)
 
   for (const project of registry.projects) {
     if (!TIERS.includes(project.tier)) findings.push({ code: 'UPSTREAM_TIER_VIOLATION', id: project.id })
     const terms = project.spdx.split(/\s+(?:AND|OR)\s+/)
-    if (terms.some((term) => !allowed.has(term))) findings.push({ code: 'UPSTREAM_LICENCE_REFUSED', id: project.id })
+    if (project.kind !== 'runtime' && project.kind !== 'tool') findings.push({ code: 'UPSTREAM_TIER_VIOLATION', id: project.id })
+    else if (KIND_OF_TIER[project.tier] !== undefined && KIND_OF_TIER[project.tier] !== project.kind) findings.push({ code: 'UPSTREAM_TIER_VIOLATION', id: project.id })
+    const licences = project.kind === 'tool' ? osi : allowed
+    if (terms.some((term) => !licences.has(term))) findings.push({ code: 'UPSTREAM_LICENCE_REFUSED', id: project.id })
     if (SHIPPED.includes(project.tier)) {
       const text = project.notice === null ? undefined : section(notices, project.notice)
       const holders = HOLDERS[project.id] ?? []
@@ -109,6 +124,34 @@ const check = (input: Inputs): Finding[] => {
   return findings
 }
 
+/** The file names a tool's archive or binary goes by: the archive of its lock file, and the tool's own id. */
+const toolNames = (projects: Project[], locks: Record<string, { url?: string; sha256?: string }>): { names: RegExp[]; digests: Set<string> } => {
+  const names: RegExp[] = []
+  const digests = new Set<string>()
+  for (const project of projects.filter((p) => p.kind === 'tool' && /^kit\/.*\.lock\.json$/.test(p.pin))) {
+    names.push(new RegExp(`^${project.id.replace(/[-_]/g, '[-_]?')}(?![a-z0-9])`, 'i'))
+    const lock = locks[project.pin]
+    if (lock?.url) names.push(new RegExp(`^${(lock.url.split('/').pop() ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`))
+    if (lock?.sha256) digests.add(lock.sha256)
+  }
+  return { names, digests }
+}
+
+/** Every `tool` file in a built tree: a file named for a tool or its archive, or equal to the archive's digest. */
+const toolBytesIn = (dir: string, projects: Project[], locks: Record<string, { url?: string; sha256?: string }>): Finding[] => {
+  const { names, digests } = toolNames(projects, locks)
+  const findings: Finding[] = []
+  for (const file of walk(dir)) {
+    const base = file.split('/').pop() ?? file
+    const hit = names.some((n) => n.test(base)) || digests.has(createHash('sha256').update(readFileSync(join(dir, file))).digest('hex'))
+    if (hit) findings.push({ code: 'UPSTREAM_TOOL_BUNDLED', id: file })
+  }
+  return findings
+}
+
+const readLocks = (files: string[]): Record<string, { url?: string; sha256?: string }> =>
+  Object.fromEntries(files.map((f) => [f, JSON.parse(readFileSync(join(REPO_ROOT, f), 'utf8')) as { url?: string; sha256?: string }]))
+
 const walkFiles = (dir: string, match: RegExp): string[] => {
   if (!existsSync(dir)) return []
   const out: string[] = []
@@ -147,6 +190,7 @@ describe('the upstream registry', () => {
       'jolt-physics:runtime:MIT',
       'recast-navigation:runtime:MIT AND Zlib',
       'meshoptimizer:pipeline:MIT',
+      'blender:tool:GPL-3.0-or-later',
       'material-maker:tool:MIT',
       'fastnoise2:tool:MIT',
       'effekseer-webgl:reference:MIT',
@@ -177,9 +221,16 @@ describe('the upstream registry', () => {
       if (p.tier === 'deferred' || p.tier === 'reference') expect(p.pin, p.id).toMatch(/^[0-9a-f]{40}$/)
     }
 
+    // a shipped (runtime) entry stays permissive; a build-time tool may carry any OSI licence, and only an OSI one
     const gpl = clone(real)
-    gpl.registry.projects.push({ id: 'gpl-thing', name: 'x', url: 'https://example.invalid', tier: 'tool', spdx: 'GPL-3.0', pin: 'kit/gpl.lock.json', notice: null })
-    expect(check(gpl)).toEqual([{ code: 'UPSTREAM_LICENCE_REFUSED', id: 'gpl-thing' }])
+    gpl.registry.projects.push({ id: 'gpl-runtime', name: 'x', url: 'https://example.invalid', tier: 'runtime', kind: 'runtime', spdx: 'GPL-3.0-or-later', pin: '1.0.0', notice: null })
+    expect(check(gpl).filter((f) => f.id === 'gpl-runtime')).toContainEqual({ code: 'UPSTREAM_LICENCE_REFUSED', id: 'gpl-runtime' })
+    const proprietary = clone(real)
+    proprietary.registry.projects.push({ id: 'closed-tool', name: 'x', url: 'https://example.invalid', tier: 'tool', kind: 'tool', spdx: 'LicenseRef-Proprietary', pin: 'kit/closed.lock.json', notice: null })
+    expect(check(proprietary)).toEqual([{ code: 'UPSTREAM_LICENCE_REFUSED', id: 'closed-tool' }])
+    const wrongKind = clone(real)
+    wrongKind.registry.projects.find((p) => p.id === 'blender')!.kind = 'runtime'
+    expect(check(wrongKind)).toContainEqual({ code: 'UPSTREAM_TIER_VIOLATION', id: 'blender' })
 
     const noNotice = clone(real)
     noNotice.notices = noNotice.notices.replace(/^## Recast Navigation and recast-navigation-js[\s\S]*?(?=^## )/m, '').replace(/^## Recast Navigation and recast-navigation-js[\s\S]*$/m, '')
@@ -196,4 +247,23 @@ describe('the upstream registry', () => {
     unlisted.dependencies['left-pad'] = '1.3.0'
     expect(check(unlisted)).toEqual([{ code: 'UPSTREAM_UNREGISTERED', id: 'left-pad' }])
   })
+
+  // spec: CITY-PACKAGE-R013
+  it('no_tool_bytes_reach_dist', () => {
+    const real = load()
+    const locks = readLocks(real.lockFiles)
+    const tools = real.registry.projects.filter((p) => p.kind === 'tool')
+    expect(tools.map((p) => p.id)).toEqual(expect.arrayContaining(['blender', 'material-maker', 'fastnoise2', 'ktx-software']))
+    // the built package holds no tool, its archive or its binary
+    expect(toolBytesIn(ensureBuilt(), real.registry.projects, locks)).toEqual([])
+
+    // the scan sees a tool: a tree holding Blender's archive under its release name, and one holding its digest under another name
+    const fixture = mkdtempSync(join(tmpdir(), 'dist-'))
+    mkdirSync(join(fixture, 'assets'))
+    writeFileSync(join(fixture, 'assets', 'blender-4.5.3-linux-x64.tar.xz'), 'x')
+    const renamed = Buffer.from('a tool archive')
+    writeFileSync(join(fixture, 'assets', 'data.bin'), renamed)
+    const withDigest = { ...locks, 'kit/material-maker.lock.json': { ...locks['kit/material-maker.lock.json'], sha256: createHash('sha256').update(renamed).digest('hex') } }
+    expect(toolBytesIn(fixture, real.registry.projects, withDigest).map((f) => f.id).sort()).toEqual(['assets/blender-4.5.3-linux-x64.tar.xz', 'assets/data.bin'])
+  }, 600_000)
 })
