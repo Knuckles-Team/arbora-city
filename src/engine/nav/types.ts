@@ -215,7 +215,7 @@ export interface NavLimits {
 export const NAV_LIMITS_LAPTOP: NavLimits = Object.freeze({ crowdAgents: 2000, navTileBuildMs: 250 })
 
 /** The build algorithm revision: bump it when the tile build code changes the output for one input. */
-export const NAV_BUILD_REVISION = 1
+export const NAV_BUILD_REVISION = 2
 
 /**
  * The recipe version of a configuration: a hash of its numbers plus the build revision. A change to
