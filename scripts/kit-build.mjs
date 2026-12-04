@@ -6,7 +6,7 @@
  *
  * Per family the steps run in a fixed order and each reads only the previous
  * step's output in `build/kit/` (CITY-KIT-R022.4): export, lod, meshlets,
- * compress, catalog. `KitBuildMachine` records the run in `build-report.json`.
+ * compress, then the effects (CITY-KIT-R024.5), then catalog. `KitBuildMachine` records the run in `build-report.json`.
  */
 // spec: CITY-KIT-R008
 import { spawnSync } from 'node:child_process'
@@ -22,6 +22,7 @@ import { compressGlb } from '../kit/compress.mjs'
 import { buildLods, lod0Info } from '../kit/lod.mjs'
 import { encodeMaterials, readMaps, toktxBinary } from '../kit/materials.mjs'
 import { buildMeshlets } from '../kit/meshlets.mjs'
+import { loadEffects, packEffects } from '../kit/vfx.mjs'
 import { bakeMaterials } from './kit-materials.mjs'
 
 export { ROOT, cacheDir, sha256Of, fetchPinned }
@@ -111,6 +112,10 @@ export async function runKitBuild({ out, families = 'all', blender, style = JSON
       writeFileSync(path, await compressGlb(readFileSync(path), { keepVertexOrder: report.families[f.id].meshlets !== null, maps }))
       report.families[f.id].steps.push('compress')
     }
+    report.steps.push('vfx')
+    const effects = loadEffects(ROOT)
+    const vfxLock = packEffects(ROOT, out, machine, effects)
+    report.effects = effects.map((e) => ({ ...e, files: vfxLock.filter((l) => l.id === e.id) }))
     report.steps.push('catalog')
     save()
     const cat = spawnSync('python3', ['-I', join(ROOT, 'kit', 'catalog.py'), out], { encoding: 'utf8' })

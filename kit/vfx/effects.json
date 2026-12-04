@@ -1,4 +1,8 @@
 {
   "caps": { "maxParticles": 2000, "maxDrawCalls": 4, "texturePx": 512, "totalBytes": 2097152 },
-  "effects": []
+  "effects": [
+    { "id": "vfx.rain-splash", "file": "vfx.rain-splash.efkefc", "textures": ["drop.png"], "maxParticles": 300, "maxDrawCalls": 1, "durationFrames": 60, "loop": false },
+    { "id": "vfx.smoke-column", "file": "vfx.smoke-column.efkefc", "textures": ["puff.png"], "maxParticles": 120, "maxDrawCalls": 1, "durationFrames": 180, "loop": false },
+    { "id": "vfx.spark-burst", "file": "vfx.spark-burst.efkefc", "textures": ["spark.png"], "maxParticles": 400, "maxDrawCalls": 1, "durationFrames": 60, "loop": false }
+  ]
 }

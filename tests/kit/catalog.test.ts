@@ -4,12 +4,23 @@
  */
 // spec: CITY-KIT-R016
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { glbFiles } from '../../scripts/kit-build.mjs'
 import { builtKit, kitAvailable } from '../support/builtKit'
 
+
+const REPORTS = new Set(['build-report.json', 'catalog.json', 'assets.lock.json', 'validation.json'])
+
+/** Every kit file under `dir` (relative, sorted), without the build's own reports and the raw bakes. */
+function kitFiles(dir: string, base = dir): string[] {
+  return readdirSync(dir).sort().flatMap((n) => {
+    const p = join(dir, n)
+    const rel = p.slice(base.length + 1)
+    if (statSync(p).isDirectory()) return rel === 'materials/raw' ? [] : kitFiles(p, base)
+    return REPORTS.has(rel) ? [] : [rel]
+  })
+}
 
 describe.skipIf(!kitAvailable)('CITY-KIT-R016 catalog', () => {
   it('catalog_and_lock_agree_with_the_files', async () => {
@@ -35,7 +46,6 @@ describe.skipIf(!kitAvailable)('CITY-KIT-R016 catalog', () => {
       expect(bytes.length).toBe(l.bytes)
     }
 
-    const onDisk = glbFiles(dir)
-    expect(lock.map((l) => l.file).sort()).toEqual([...onDisk].sort())
+    expect(lock.map((l) => l.file).sort()).toEqual(kitFiles(dir))
   }, 300_000)
 })
