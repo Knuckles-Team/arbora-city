@@ -1,7 +1,7 @@
 import * as THREE from 'three'
-import { terrainHeight, terrainHeightGlsl } from './starter-world.js'
-import { surfaceNoiseGlsl } from './surface-noise.js'
-import { surfaceWaterGlsl } from './surface-water.js'
+import type { MeshStandardNodeMaterial } from 'three/webgpu'
+import { terrainHeight } from './starter-world.js'
+import { createTerrainMaterial } from './terrain-material.js'
 
 const segments = 12
 const stride = segments + 1
@@ -42,84 +42,11 @@ export function createSphericalTerrain(
   nativeTerrain = false,
 ) {
   const group = new THREE.Group()
-  const lightDirection = new THREE.Vector3(0, 1, 0)
-  const settlementDirection = new THREE.Vector3(0, 1, 0)
-  const settlementLight = { value: 0 }
-  const lightTransition = { value: 0 }
-  const orbitClouds = { value: 0 }
-  const material = new THREE.MeshStandardMaterial({ roughness: 0.85 })
-  const waterTime = { value: 0 }
-  const waterDetail = { value: 0 }
+  const { material, uniforms } = createTerrainMaterial(phase, nativeTerrain)
+  const { lightDirection, settlementDirection, settlementLight, lightTransition, orbitClouds, waterTime, waterDetail } = uniforms
   material.customProgramCacheKey = () => nativeTerrain ? 'planet-rust-v1' : 'planet-starter-v1'
-  material.onBeforeCompile = shader => {
-    shader.uniforms.terrainPhase = { value: phase }
-    shader.uniforms.terrainLightDirection = { value: lightDirection }
-    shader.uniforms.settlementDirection = { value: settlementDirection }
-    shader.uniforms.settlementLight = settlementLight
-    shader.uniforms.lightTransition = lightTransition
-    shader.uniforms.orbitClouds = orbitClouds
-    shader.uniforms.waterTime = waterTime
-    shader.uniforms.waterDetail = waterDetail
-    const elevationVarying = nativeTerrain ? 'varying float signedElevation;\n' : ''
-    const elevationAttribute = nativeTerrain ? 'attribute float terrainElevation;\n' : ''
-    shader.vertexShader = elevationAttribute + elevationVarying + 'varying vec3 bodyDirection;\n' + shader.vertexShader.replace(
-      '#include <beginnormal_vertex>',
-      '#include <beginnormal_vertex>\nbodyDirection = normal;\n' + (nativeTerrain ? 'signedElevation = terrainElevation;' : ''),
-    )
-    shader.fragmentShader = `
-      uniform float terrainPhase;
-      uniform vec3 terrainLightDirection;
-      uniform vec3 settlementDirection;
-      uniform float settlementLight;
-      uniform float lightTransition;
-      uniform float orbitClouds;
-      varying vec3 bodyDirection;
-
-    ` + elevationVarying + (nativeTerrain ? surfaceWaterGlsl : terrainHeightGlsl) + surfaceNoiseGlsl + shader.fragmentShader.replace('#include <color_fragment>', `
-      #include <color_fragment>
-      vec3 p = normalize(bodyDirection);
-      float elevation = ${nativeTerrain ? 'signedElevation' : 'sampleTerrain(p, terrainPhase)'};
-      float coast = max(.3, fwidth(elevation));
-      float land = smoothstep(-coast, coast, elevation);
-      vec3 sea = ${nativeTerrain
-        ? 'shadeOcean(p, elevation, transpose(mat3(viewMatrix)) * normalize(vViewPosition), terrainLightDirection)'
-        : 'mix(vec3(.045, .23, .24), vec3(.008, .048, .128), clamp(-elevation / 450., 0., 1.))'};
-      vec3 grass = mix(vec3(.065, .15, .068), vec3(.17, .23, .10), surfaceNoise(p * 171.));
-      vec3 rock = vec3(.29, .24, .17);
-      vec3 ground = mix(grass, rock, smoothstep(220., 920., elevation));
-      ground = mix(ground, vec3(.37, .29, .17), (1. - smoothstep(0., 18., abs(elevation))) * .82);
-      float footprint = length(fwidth(p));
-      float detail = 1. - smoothstep(.2, 1.2, footprint * 450000.);
-      float regionalDetail = 1. - smoothstep(.15, .8, footprint * 3200.);
-      ground *= .94 + regionalDetail * (.33 * surfaceNoise(p * 3200.) - .12);
-      ground *= .96 + detail * (.24 * surfaceNoise(p * 450000.) - .11);
-      float daySide = smoothstep(-.15, .23, dot(p, terrainLightDirection));
-      float weathering = surfaceNoise(p * 43. + vec3(8., 5., -4.));
-      ground *= .84 + weathering * .34;
-      float ice = smoothstep(.80, .98, abs(p.y) + (weathering - .5) * .105);
-      float snow = smoothstep(825., 1240., elevation) * .65;
-      vec3 surface = mix(sea, ground, land);
-      surface = mix(surface, vec3(.59, .74, .78), max(ice * .86, snow * land));
-      float clouds = surfaceNoise(p * 12. + vec3(11., -2., 9.)) +
-        surfaceNoise(p * 58. + vec3(2., 3., -4.)) * .28;
-      float cloudCover = smoothstep(.66, .92, clouds) * orbitClouds;
-      surface = mix(surface, vec3(.69, .78, .84), cloudCover);
-      diffuseColor.rgb *= surface * (.17 + daySide * .83);
-    `).replace('#include <emissivemap_fragment>', `
-      #include <emissivemap_fragment>
-      float groundNight = 1. - smoothstep(-.26, .05, dot(p, terrainLightDirection));
-      float centreDistance = length(p - settlementDirection);
-      float width = max(.00000001, max(settlementLight, length(fwidth(p)) * .86));
-      float core = 1. - smoothstep(width * .18, width, centreDistance);
-      float halo = 1. - smoothstep(width * .3, width * 2.6, centreDistance);
-      // Exposure keeps unresolved lights visible without enlarging the saved footprint.
-      float energy = sqrt(min(1., settlementLight / width)) * lightTransition;
-      totalEmissiveRadiance += vec3(1., .49, .17) * groundNight * energy *
-        (core * core * .78 + halo * .15);
-    `)
-  }
   const updatePoint = new THREE.Vector3()
-  const cache = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>()
+  const cache = new Map<string, THREE.Mesh<THREE.BufferGeometry, MeshStandardNodeMaterial>>()
 
   function height(normal: THREE.Vector3) {
     return elevationAt([normal.x, normal.y, normal.z])

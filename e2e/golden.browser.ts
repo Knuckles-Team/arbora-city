@@ -57,17 +57,19 @@ const call = <T>(page: Page, method: string, ...args: unknown[]): Promise<T> =>
 
 const png = (b64: string): Buffer => Buffer.from(b64, 'base64')
 
-function loadReference(): { index: Record<string, string>; read(key: string): Buffer | undefined } | undefined {
+function loadReference(folder = 'golden'): { index: Record<string, string>; read(key: string): Buffer | undefined } | undefined {
   if (!REFERENCE) return undefined
-  const index = JSON.parse(readFileSync(join(REFERENCE, 'index.json'), 'utf8')) as Record<string, string>
-  return { index, read: (key) => (existsSync(join(REFERENCE, `${key}.png`)) ? readFileSync(join(REFERENCE, `${key}.png`)) : undefined) }
+  const base = folder === 'golden' ? REFERENCE : join(REFERENCE, folder)
+  if (!existsSync(join(base, 'index.json'))) return undefined
+  const index = JSON.parse(readFileSync(join(base, 'index.json'), 'utf8')) as Record<string, string>
+  return { index, read: (key) => (existsSync(join(base, `${key}.png`)) ? readFileSync(join(base, `${key}.png`)) : undefined) }
 }
 
 /** Judge a set of renders against the previous release and write them as this build's reference. */
-function judgeAll(renders: Map<string, { family: string; camera: string; png: Buffer }>): Judged[] {
-  const ref = loadReference()
+function judgeAll(renders: Map<string, { family: string; camera: string; png: Buffer }>, folder = 'golden'): Judged[] {
+  const ref = loadReference(folder)
   const judged: Judged[] = []
-  const dir = join(OUT, 'golden')
+  const dir = join(OUT, folder)
   mkdirSync(dir, { recursive: true })
   const index: Record<string, string> = {}
   for (const [key, r] of renders) {
@@ -89,7 +91,7 @@ function judgeAll(renders: Map<string, { family: string; camera: string; png: Bu
   return judged
 }
 
-const results: { renders?: Judged[]; materials?: Judged[]; textured?: unknown; lod?: unknown } = {}
+const results: { renders?: Judged[]; materials?: Judged[]; textured?: unknown; lod?: unknown; planet?: unknown } = {}
 const writeResults = (): void => {
   const failed = [...(results.renders ?? []), ...(results.materials ?? [])].filter((j) => j.status === 'changed')
   writeFileSync(
@@ -195,6 +197,52 @@ test('textured_family_on_both_backends', async ({ browser }) => {
     expect(distinct.size, `${backend} colours`).toBeGreaterThan(8)
   }
   results.textured = { family: fam.id, camera: 'street-level', differingFraction: fraction, backends: ['webgl2', 'webgpu'] }
+  writeResults()
+})
+
+// spec: CITY-RENDER-R001.2
+test('planet_terrain_node_material_on_both_backends', async ({ browser }) => {
+  test.setTimeout(600_000)
+  const views = JSON.parse(await (async () => {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    await page.goto('/city-kit/catalog.json')
+    const out = (await page.evaluate(`import('/@fs${ROOT}/e2e/support/planetPage.ts').then((m) => JSON.stringify(m.PLANET_VIEWS))`)) as string
+    await context.close()
+    return out
+  })()) as { id: string }[]
+  const renders = new Map<string, { family: string; camera: string; png: Buffer }>()
+  const byBackend: Record<string, Record<string, Buffer>> = {}
+  for (const backend of ['webgl2', 'webgpu'] as const) {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    await page.goto('/city-kit/catalog.json')
+    const out = (await page.evaluate(`(async () => {
+      const mod = await import('/@fs${ROOT}/e2e/support/planetPage.ts')
+      const p = await mod.createPlanetPage('${backend}')
+      const r = { actual: p.actualBackend, images: {} }
+      for (const v of mod.PLANET_VIEWS) r.images[v.id] = await p.render(v)
+      return r
+    })()`)) as { actual: string; images: Record<string, string> }
+    expect(out.actual, `${backend} really runs`).toBe(backend)
+    byBackend[backend] = Object.fromEntries(Object.entries(out.images).map(([id, b64]) => [id, png(b64)]))
+    await context.close()
+  }
+  const compared: { view: string; differingFraction: number }[] = []
+  for (const v of views) {
+    const fraction = differingFraction(byBackend.webgl2[v.id], byBackend.webgpu[v.id], cameras.compare.pixelThreshold)
+    expect(fraction, `${v.id}: webgl2 against webgpu`).toBeLessThanOrEqual(cameras.backendCompare.maxDifferingFraction)
+    compared.push({ view: v.id, differingFraction: fraction })
+    // the planet fills the frame: more than a few colours, no blank render
+    const img = PNG.sync.read(byBackend.webgl2[v.id])
+    const colours = new Set<number>()
+    for (let i = 0; i < img.data.length; i += 4) colours.add((img.data[i] << 16) | (img.data[i + 1] << 8) | img.data[i + 2])
+    expect(colours.size, `${v.id} colours`).toBeGreaterThan(50)
+    renders.set(`planet.terrain.${v.id}`, { family: 'planet.terrain', camera: v.id, png: byBackend.webgl2[v.id] })
+  }
+  const judged = judgeAll(renders, 'golden-planet')
+  expect(judged.filter((j) => j.status === 'changed').map(changedMessage)).toEqual([])
+  results.planet = { views: compared, renders: judged }
   writeResults()
 })
 

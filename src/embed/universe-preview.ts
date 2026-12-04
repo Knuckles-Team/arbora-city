@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { WebGPURenderer } from 'three/webgpu'
 import { createSettlement, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
 import { tickSettlementEconomy } from '../engine/planet/settlement-economy.js'
 import { createWorldNavigation } from '../engine/planet/navigation.js'
@@ -116,8 +117,12 @@ function label(distanceM: number) {
   return `${distanceM.toFixed(1)} m`
 }
 
-function run() {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true })
+async function run() {
+  // WebGPU where the browser has it, WebGL2 through the same node materials where it does not. The 4x multisample
+  // target tripled the software-GL frame time of the survey approach (5.7 s against 1.8 s), so the preview draws without it.
+  const renderer = new WebGPURenderer({ canvas, antialias: false, logarithmicDepthBuffer: true })
+  await renderer.init()
+  canvas.dataset.backend = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'webgpu' : 'webgl2'
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
   renderer.setClearColor(0x09141f)
@@ -529,10 +534,8 @@ function run() {
   resize()
 }
 
-try {
-  run()
-} catch (error) {
+run().catch((error: unknown) => {
   console.error(error)
   status.textContent = 'The world preview requires WebGL2.'
   zoomControl.disabled = true
-}
+})
