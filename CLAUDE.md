@@ -18,3 +18,7 @@ Load the entry skill first; it says which other skill fits the row you build.
 | [city-performance](skills/city-performance/SKILL.md) | Device profiles, budgets as tests, measuring, and fixing a regression. |
 | [arbora-city-kit](skills/arbora-city-kit/SKILL.md) | The Blender asset kit, its gates, review through Arbora, and craft-suite assets. |
 | [city-playtest-debug](skills/city-playtest-debug/SKILL.md) | Running and driving the game, debug views, replays and bug reports. |
+| [city-game-audit](skills/city-game-audit/SKILL.md) | The 308-term craft audit, gap triage into specs, and the improvement plan. |
+| [city-evidence](skills/city-evidence/SKILL.md) | Before/after screenshot proof that a visible change did what it says. |
+| [city-pr-evidence](skills/city-pr-evidence/SKILL.md) | Screenshots or measurement charts as an Evidence section on a pull request. |
+| [city-ui-demo](skills/city-ui-demo/SKILL.md) | Design options mocked up side by side before any product code is written. |
