@@ -841,3 +841,60 @@
 .dialogue-input::placeholder {
   color: var(--city-text-dim);
 }
+
+/* ---- Confirm dialog (CITY-CONTROL-R001.2) ---------------------------------- */
+.city-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.city-confirm-panel {
+  width: 380px;
+  background: var(--city-panel);
+  border: 1px solid var(--city-accent);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+.city-confirm-op {
+  color: var(--city-accent);
+  font-size: 12px;
+  font-family: monospace;
+}
+
+.city-confirm-target {
+  color: var(--city-text);
+  font-size: 13px;
+}
+
+.city-confirm-summary {
+  color: var(--city-text);
+  font-size: 12.5px;
+}
+
+.city-confirm-effect {
+  color: var(--city-text-dim);
+  font-size: 11.5px;
+}
+
+.city-confirm-countdown {
+  color: var(--city-text-dim);
+  font-size: 11.5px;
+}
+
+.city-confirm-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
