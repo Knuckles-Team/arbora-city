@@ -85,6 +85,7 @@ jobs:
             tests/engine/audio.test.ts \
             tests/engine/budgets.test.ts \
             tests/engine/catalog.test.ts \
+            tests/engine/civilianPack.test.ts \
             tests/engine/ecosystem.test.ts \
             tests/engine/faunaAssets.test.ts \
             tests/engine/identity.test.ts \

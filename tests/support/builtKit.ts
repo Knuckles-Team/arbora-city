@@ -13,7 +13,7 @@ export const kitAvailable = kitRequired || process.env.KIT_BLENDER !== undefined
 /** The whole kit: every family meets its R004 budgets and R022 error bound. */
 export const FAMILIES = 'all'
 
-/** The kit paths of imported sources (CITY-KIT-R018): files of the kit, but not families. */
+/** The kit paths of imported sources (CITY-KIT-R018) and of the generated civilian pack (CITY-WORLD-R049): files of the kit, but not families. */
 const SOURCED = new Set(
   (JSON.parse(readFileSync(join(__dirname, '..', '..', 'kit', 'sources.json'), 'utf8')) as { sources: { kit?: string }[] }).sources.flatMap((s) => (s.kit ? [s.kit] : [])),
 )
@@ -24,7 +24,8 @@ export function builtKit() {
   built ??= (async () => {
     const dir = mkdtempSync(join(tmpdir(), 'kit-built-'))
     const report = await runKitBuild({ out: dir, families: FAMILIES, blender: process.env.KIT_BLENDER })
-    return { dir, files: glbFiles(dir).filter((f) => !SOURCED.has(f)), report }
+    const generated = new Set(((report as { generated?: { file: string }[] }).generated ?? []).map((g) => g.file))
+    return { dir, files: glbFiles(dir).filter((f) => !SOURCED.has(f) && !generated.has(f)), report }
   })()
   return built
 }

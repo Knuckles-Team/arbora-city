@@ -62,8 +62,9 @@ describe.skipIf(!kitBuilt)('asset QA budgets (R013/R028)', () => {
   // The imported sources are held to the generic QA budgets; the built families are held to their category budgets by
   // tests/kit/budgets.test.ts (CITY-KIT-R004), so the generic limits apply to the files the build did not make.
   it('every imported GLB clears the triangle, material and texture budgets', () => {
-    const imported = readKitLock().filter((e) => e.source !== undefined)
+    const imported = readKitLock().filter((e) => e.source !== undefined && e.file.endsWith('.glb'))
     expect(imported.map((e) => e.file)).toContain('characters/robot-expressive.glb')
+    expect(imported.filter((e) => e.source === 'civilian-pack')).toHaveLength(12) // the civilian pack is held to the same budgets (CITY-WORLD-R049)
     for (const { file } of imported) {
       const g = parseGlb(readFileSync(join(KIT_DIR, file)))
       expect(trianglesOf(g), `${file} triangle budget`).toBeLessThanOrEqual(BUDGETS.assetTriangles)

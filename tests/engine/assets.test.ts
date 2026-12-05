@@ -29,8 +29,8 @@ afterAll(() => {
 })
 
 describe.skipIf(!kitBuilt)('lockfile (R013)', () => {
-  it('lists the shared rig as the one imported source; every other file is the kit\'s own', () => {
-    const imported = lock.filter((f) => f.source !== undefined)
+  it('lists the shared rig as the one imported source; every other file is the kit\'s own or the civilian pack', () => {
+    const imported = lock.filter((f) => f.source !== undefined && f.source !== 'civilian-pack')
     expect(imported.map((f) => f.file)).toEqual(['characters/robot-expressive.glb'])
     expect(lock.length).toBeGreaterThan(215) // one file per family plus the rig, material maps and meshlets
   })

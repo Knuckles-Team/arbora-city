@@ -62,7 +62,10 @@ def write_catalog(out_dir, style=None):
     with open(os.path.join(out_dir, "catalog.json"), "w", encoding="utf-8") as fh:
         json.dump(catalog, fh, indent=2, sort_keys=True)
         fh.write("\n")
-    imported = {src["kit"]: src for src in load_sources() if src.get("kit")}
+    imported = {src["kit"]: {"licence": src["licence"], "id": src["id"]} for src in load_sources() if src.get("kit")}
+    # files the build made that are no family (the civilian pack, CITY-WORLD-R049) are recorded the same way
+    for gen in report.get("generated", []):
+        imported[gen["file"]] = {"licence": gen["licence"], "id": gen["source"]}
     lock = []
     for rel in kit_files(out_dir):
         sha, size = _digest(os.path.join(out_dir, rel))
