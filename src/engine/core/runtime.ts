@@ -40,6 +40,8 @@ import type { EngineRefusal, SimMessage } from '../runtime/messages'
 import { startSim, type SimClient } from '../runtime/simClient'
 import { selectTransport, type SnapshotTransportKind } from '../runtime/transport'
 import { createWorldMirror, type WorldApplied } from '../runtime/worldSync'
+import { TICK_MS } from '../runtime/constants'
+import { capturePlayerAction } from '../perf/activity'
 import { assetsLockSchema, catalogSchema, KIT_LICENCE_ALLOWLIST, kitLockSchema } from '../../source/schemas'
 import type { DebugResult } from '../control/debugCommands'
 import type { ActionDescriptor } from '../control/descriptors'
@@ -988,6 +990,9 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   return {
     dispatch(action) {
       if (disposed) return
+      // spec: CITY-PERF-R013.3 — one activity event per player action; the
+      // capture reads the action's type only, never its payload fields.
+      capturePlayerAction(action, surface.tick() * TICK_MS)
       if (action.type === 'confirm') {
         void source.confirm(action.planRef).then(
           (outcome) => {
