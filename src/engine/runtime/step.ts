@@ -313,3 +313,14 @@ export const loadActor = (save: ActorSave): ActorRecord => {
     velocity: [save.v[0] / 256, save.v[1] / 256, save.v[2] / 256],
   }
 }
+
+// spec: CITY-RUNTIME-R003.1
+/**
+ * The JSON of the whole simulation state: every field of `SimState` is
+ * JSON-safe, so a save stores the state exactly as it is, and the round-trip
+ * is exact.
+ */
+export const serializeSimState = (state: SimState): string => JSON.stringify(state)
+
+/** The state a serialized JSON stands for (CITY-RUNTIME-R003.1). */
+export const deserializeSimState = (json: string): SimState => JSON.parse(json) as SimState
