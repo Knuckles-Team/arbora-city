@@ -27,7 +27,31 @@ import type { FleetServer } from '../engine/core/ecosystem'
 import type { LayoutOverride } from '../engine/core/layoutEdit'
 import { TransportError, type ArboraTransport } from './transport'
 import { SourceError } from './errors'
+import operations from './operations.json'
 import { z } from 'zod'
+
+// spec: CITY-SOURCE-R001.3
+/** The closed operation list: every op the source may call, and its verb. */
+export const OPERATIONS = operations
+
+/** The allowlist of op ids, exactly the list in `operations.json`. */
+const ALLOWED_OPS: ReadonlySet<string> = new Set(operations.map((entry) => entry.op))
+
+/** Refuse an op absent from the closed list, before the transport. */
+function assertListed(op: string): void {
+  if (!ALLOWED_OPS.has(op)) {
+    throw new SourceError('OP_NOT_LISTED', `the op ${op} is absent from the closed operation list`, op)
+  }
+}
+
+/**
+ * The one gate between the source and the transport: a listed op is invoked,
+ * an absent one raises `SourceError` `OP_NOT_LISTED` before the transport.
+ */
+export function invokeListed(op: string, params: Record<string, unknown>, transport: ArboraTransport): Promise<unknown> {
+  assertListed(op)
+  return transport.invoke(op, params)
+}
 
 /** What `createArboraSource` accepts besides the transport. */
 export interface ArboraSourceOptions {
@@ -66,6 +90,9 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
   const pending = new Map<string, { op: string; params: Record<string, unknown> }>()
 
   const call = async (op: string, params: Record<string, unknown>): Promise<unknown> => {
+    // spec: CITY-SOURCE-R001.3 -- the closed list refuses an absent op before
+    // the transport is reached.
+    assertListed(op)
     let timer: ReturnType<typeof setTimeout> | undefined
     const deadline = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new TransportError('TIMEOUT', `${op} did not answer in ${timeoutMs} ms`)), timeoutMs)
