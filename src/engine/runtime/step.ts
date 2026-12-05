@@ -32,6 +32,7 @@ import type {
   WheeledHandle,
 } from '../physics/types'
 import type { ControlInput, SimInput } from './inputLog'
+import { advanceTimeEvents } from './timeEvents'
 
 /** What an actor is, for its controller and its snapshot kind. */
 export type ActorKind = 'walker' | 'wheeled' | 'boat' | 'plane' | 'heli' | 'body'
@@ -239,6 +240,9 @@ export const step = (state: SimState, inputs: readonly StepInput[], tickMs: numb
   }
   next.controls.sort(byId)
   next.clockS = (next.clockS + (tickMs / 1000) * next.speed) % 86400
+  // spec: CITY-RUNTIME-R005.4 — time events fire at game-minute boundaries;
+  // the events are part of the replayed state, not wall-clock events.
+  advanceTimeEvents(state.clockS, next.clockS)
 
   host?.traffic?.(next, tickMs, ctx)
   host?.citizens?.(next, tickMs, ctx)
