@@ -20,8 +20,15 @@ const BUDGET_MS = 2
 const PASSES = 5
 const MAX_CALLS = 4 * CHUNK_COUNT * CHUNK_COUNT
 
+function forceGC(): void {
+  const gc = (globalThis as { gc?: () => void }).gc
+  if (typeof gc !== 'function') throw new Error('terrainRingsBuild needs --expose-gc (NODE_OPTIONS=--expose-gc)')
+  gc()
+}
+
 /** Build the island from a fresh layer; returns the p95 and the slowest of the `update` call times. */
 function buildIsland(): { p95: number; slowest: number; calls: number } {
+  forceGC() // the previous pass's layer is garbage; it is not this pass's allocation
   const rings = createTerrainRings({ scene: new THREE.Scene(), seed: 42, loadRadius: 1 })
   const times: number[] = []
   while (rings.rings.size < CHUNK_COUNT * CHUNK_COUNT && times.length < MAX_CALLS) {
@@ -37,7 +44,7 @@ function buildIsland(): { p95: number; slowest: number; calls: number } {
 
 describe('the far terrain ring build budget', () => {
   it('ring_update_within_frame_share', () => {
-    const passes = Array.from({ length: PASSES }, buildIsland)
+    const passes = Array.from({ length: PASSES }, () => buildIsland())
     const bySlowest = [...passes].sort((a, b) => a.slowest - b.slowest)
     const byP95 = [...passes].sort((a, b) => a.p95 - b.p95)
     const slowest = bySlowest[0].slowest

@@ -14,8 +14,10 @@
  * full chunk's — the two views can never disagree.
  *
  * Deterministic and cheap: builds only on transitions (request, or a chunk
- * crossing the radius), reuses geometries across frames, never reads the
- * clock and never allocates per call.
+ * crossing the radius), reuses geometries across frames and never reads the
+ * clock. Creation is world load: it allocates one mesh and one geometry per chunk
+ * from a single position buffer, so `update` allocates nothing, building a ring
+ * only fills its heights (CITY-PERF-R012.7).
  */
 // spec: CITY-PERF-R012.4, CITY-PERF-R012.7
 import * as THREE from 'three'
@@ -61,13 +63,13 @@ const WARM_UP_CHUNKS: readonly (readonly [number, number])[] = [
   [15, 15], [16, 16], [17, 14], [22, 1], [18, 15], [5, 16], [27, 16], [16, 4], [16, 28], [0, 0], [31, 31], [8, 8], [24, 24], [10, 22],
 ]
 
-/** Rings built and dropped at creation to warm the noise code, off the frame loop (CITY-PERF-R012.7). */
+/** Rings filled at creation to warm the noise code, off the frame loop (CITY-PERF-R012.7). */
 export const WARM_UP_RINGS = 56
 
 /** The most rings one `update` call builds, so ring work never stalls a frame (CITY-PERF-R012.7). */
 export const RINGS_PER_UPDATE = 1
 
-/** One index buffer: every ring has the same 16 by 16 quad topology, so the rings share it and allocate none. */
+/** One index buffer: every ring has the same 16 by 16 quad topology, so the rings share it. */
 const SHARED_INDEX = (() => {
   const index = new Uint16Array((RING_SAMPLES - 1) * (RING_SAMPLES - 1) * 6)
   let at = 0
@@ -88,33 +90,11 @@ const SHARED_INDEX = (() => {
   return new THREE.BufferAttribute(index, 1)
 })()
 
-/** The height scratch the ring build fills, so a build allocates only its position buffer. */
+/** The height scratch a ring fill reads from. */
 const heightScratch = new Float32Array(RING_VERTICES)
 
-/**
- * Every ring's positions live in one buffer allocated at creation (one slot per chunk), so building a ring allocates no
- * array and a collection never copies the positions of the rings already built (CITY-PERF-R012.7).
- */
+/** The floats of one ring's positions: one slot per chunk in one buffer. */
 const SLOT_FLOATS = RING_VERTICES * 3
-
-/** Build one ring mesh for one chunk, from the heightfield at the ring samples only. */
-function buildRingMesh(seed: number, cx: number, cz: number, slots: Float32Array | null): { geometry: THREE.BufferGeometry } {
-  const heights = generateTerrainRingHeights(seed, cx, cz, heightScratch)
-  const positions = slots ? slots.subarray((cz * CHUNK_COUNT + cx) * SLOT_FLOATS, (cz * CHUNK_COUNT + cx + 1) * SLOT_FLOATS) : new Float32Array(SLOT_FLOATS)
-  for (let j = 0; j < RING_SAMPLES; j++) {
-    for (let i = 0; i < RING_SAMPLES; i++) {
-      const vertex = (j * RING_SAMPLES + i) * 3
-      positions[vertex] = cx * CHUNK_SIZE + i * RING_SPACING
-      positions[vertex + 1] = heights[j * RING_SAMPLES + i]
-      positions[vertex + 2] = cz * CHUNK_SIZE + j * RING_SPACING
-    }
-  }
-  const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-  geometry.setIndex(SHARED_INDEX)
-  geometry.computeBoundingSphere()
-  return { geometry }
-}
 
 /** Create the ring layer for one scene. */
 export function createTerrainRings(options: TerrainRingsOptions): TerrainRings {
@@ -123,19 +103,58 @@ export function createTerrainRings(options: TerrainRingsOptions): TerrainRings {
     throw new TypeError(`terrainRings: loadRadius must be a positive number, got ${options.loadRadius}`)
   }
   const { scene, seed, loadRadius } = options
+  const total = CHUNK_COUNT * CHUNK_COUNT
   const rings = new Map<string, THREE.Mesh>()
-  const slots = new Float32Array(CHUNK_COUNT * CHUNK_COUNT * SLOT_FLOATS) // one slot per chunk, one allocation
   const sharedMaterial = new THREE.MeshLambertMaterial({ color: 0x496047, side: THREE.DoubleSide })
+  const keys: string[] = Array.from({ length: total }, (_, i) => `${i % CHUNK_COUNT},${Math.floor(i / CHUNK_COUNT)}`)
 
-  // World load pays the first-run cost of the noise and mesh code, so no frame does: build and drop a few rings now.
+  // World load: one mesh and one geometry per chunk, every position slot in one buffer with its x and z already set.
+  const slots = new Float32Array(total * SLOT_FLOATS)
+  const pool: THREE.Mesh[] = []
+  for (let index = 0; index < total; index++) {
+    const cx = index % CHUNK_COUNT
+    const cz = Math.floor(index / CHUNK_COUNT)
+    const positions = slots.subarray(index * SLOT_FLOATS, (index + 1) * SLOT_FLOATS)
+    for (let j = 0; j < RING_SAMPLES; j++) {
+      for (let i = 0; i < RING_SAMPLES; i++) {
+        positions[(j * RING_SAMPLES + i) * 3] = cx * CHUNK_SIZE + i * RING_SPACING
+        positions[(j * RING_SAMPLES + i) * 3 + 2] = cz * CHUNK_SIZE + j * RING_SPACING
+      }
+    }
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+    geometry.setIndex(SHARED_INDEX)
+    geometry.computeBoundingSphere() // allocates the sphere once; a fill recomputes it in place
+    const mesh = new THREE.Mesh(geometry, sharedMaterial)
+    mesh.name = `terrain-ring:${keys[index]}`
+    mesh.frustumCulled = true
+    pool.push(mesh)
+  }
+
+  /** Fill one pooled ring with the heights at its ring samples; allocates nothing. */
+  const fillRing = (index: number): void => {
+    const mesh = pool[index]
+    const geometry = mesh.geometry
+    const heights = generateTerrainRingHeights(seed, index % CHUNK_COUNT, Math.floor(index / CHUNK_COUNT), heightScratch)
+    const position = geometry.getAttribute('position') as THREE.BufferAttribute
+    const positions = position.array as Float32Array
+    for (let v = 0; v < RING_VERTICES; v++) positions[v * 3 + 1] = heights[v]
+    position.needsUpdate = true
+    geometry.computeBoundingSphere()
+  }
+
+  // World load also pays the first-run cost of the noise and fill code, so no frame does.
   warmPlotMeans(seed)
   for (let n = 0; n < WARM_UP_RINGS; n++) {
     const [wx, wz] = WARM_UP_CHUNKS[n % WARM_UP_CHUNKS.length]
-    buildRingMesh(seed, wx, wz, null).geometry.dispose()
+    fillRing(wz * CHUNK_COUNT + wx)
   }
 
-  // The per-call scan allocates nothing: a flag per chunk, the centres inline and squared distances (CITY-PERF-R012.7).
-  const built = new Uint8Array(CHUNK_COUNT * CHUNK_COUNT)
+  // The per-call work allocates nothing: a flag per chunk, the centres inline and squared distances (CITY-PERF-R012.7).
+  const built = new Uint8Array(total)
+  // The indexes of the built rings, so the drop pass walks a typed array and never iterates the Map.
+  const builtList = new Int32Array(total)
+  let builtCount = 0
   const radiusSq = loadRadius * loadRadius
   const nextIndex = new Int32Array(RINGS_PER_UPDATE)
   const nextDist = new Float64Array(RINGS_PER_UPDATE)
@@ -150,11 +169,9 @@ export function createTerrainRings(options: TerrainRingsOptions): TerrainRings {
     return dx * dx + dz * dz
   }
 
-  const disposeRing = (key: string, index: number): void => {
-    const mesh = rings.get(key)
-    if (!mesh) return
-    scene.remove(mesh)
-    mesh.geometry.dispose()
+  const disposeRing = (index: number): void => {
+    const key = keys[index]
+    scene.remove(pool[index])
     rings.delete(key)
     built[index] = 0
   }
@@ -183,30 +200,29 @@ export function createTerrainRings(options: TerrainRingsOptions): TerrainRings {
   for (let n = 0; n < WARM_UP_RINGS; n++) scanNearestMissing({ x: 0, z: 0 }) // warm the scan too; it builds nothing
 
   const update = (camera: { x: number; z: number }): void => {
-    // An existing ring whose chunk just went near: drop it.
-    for (const [key, mesh] of rings) {
-      const index = mesh.userData.index as number
-      if (distanceSq(index % CHUNK_COUNT, Math.floor(index / CHUNK_COUNT), camera) <= radiusSq) disposeRing(key, index)
+    // An existing ring whose chunk just went near: drop it. Walks the typed list; swap-removes without allocating.
+    for (let n = 0; n < builtCount; ) {
+      const index = builtList[n]
+      if (distanceSq(index % CHUNK_COUNT, Math.floor(index / CHUNK_COUNT), camera) <= radiusSq) {
+        disposeRing(index)
+        builtList[n] = builtList[--builtCount]
+      } else n++
     }
     const count = scanNearestMissing(camera)
     for (let n = 0; n < count; n++) {
       const index = nextIndex[n]
-      const cx = index % CHUNK_COUNT
-      const cz = Math.floor(index / CHUNK_COUNT)
-      const key = `${cx},${cz}`
-      const { geometry } = buildRingMesh(seed, cx, cz, slots)
-      const mesh = new THREE.Mesh(geometry, sharedMaterial)
-      mesh.name = `terrain-ring:${key}`
-      mesh.userData.index = index
-      mesh.frustumCulled = true
-      scene.add(mesh)
-      rings.set(key, mesh)
+      fillRing(index)
+      scene.add(pool[index])
+      rings.set(keys[index], pool[index])
       built[index] = 1
+      builtList[builtCount++] = index
     }
   }
 
   const dispose = (): void => {
-    for (const [key, mesh] of [...rings]) disposeRing(key, mesh.userData.index as number)
+    for (let n = 0; n < builtCount; n++) disposeRing(builtList[n])
+    builtCount = 0
+    for (const mesh of pool) mesh.geometry.dispose()
     sharedMaterial.dispose()
   }
 
