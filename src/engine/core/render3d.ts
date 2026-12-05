@@ -342,7 +342,8 @@ export async function init3D(
         triangles: renderer.info.render.triangles,
         geometries: renderer.info.memory.geometries,
         textures: renderer.info.memory.textures,
-        programs: (renderer.info as { programs?: unknown[] }).programs?.length ?? 0,
+        // spec: CITY-RENDER-R001.5 -- the live program counter; the retired info.programs array always read 0 here.
+        programs: renderer.info.memory.programs,
         // The debug view reports the monitor's measured figures (R028.1/R065):
         // average, floor and slow frames over the trailing window.
         avgFps: report.avgFps,
