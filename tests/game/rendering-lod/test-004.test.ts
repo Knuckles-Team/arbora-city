@@ -1,73 +1,80 @@
-// GAME-RENDERING-LOD test — LOD fading
-// Test for CITY-RENDER-R008.3
-
-import { describe, it, expect } from 'vitest';
+/**
+ * @file test-004.test.ts
+ * @description CITY-RENDER-R008.3: LOD transitions fade.
+ */
+// spec: CITY-RENDER-R008.3
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  startLODFade,
-  updateLODFades,
-  getLODFadeOpacity,
-  getFadeState,
-  isFading,
+  DEFAULT_FADE_MS,
+  FADE_MAX_MS,
+  REDUCED_MOTION_MIN_MS,
   clearFades,
-} from '../../../src/game/rendering/lod/fade.js';
+  fadeLod,
+  getFadeState,
+  getLODFadeOpacity,
+  isFading,
+  setReducedMotion,
+  updateLODFades,
+} from '../../../src/game/rendering/lod/fade.js'
 
 describe('CITY-RENDER-R008.3 — LOD fading', () => {
-  it('should set fade duration', () => {
-    startLODFade('fade_test', 0, 1, 0.5);
-    const state = getFadeState('fade_test');
-    expect(state).toBeDefined();
-    expect(state?.duration).toBe(0.5);
-  });
+  beforeEach(() => {
+    clearFades()
+    setReducedMotion(false)
+  })
 
-  it('should default to 0.25s fade duration', () => {
-    startLODFade('default_test', 0, 1);
-    const state = getFadeState('default_test');
-    expect(state?.duration).toBe(0.25);
-  });
+  // spec: CITY-RENDER-R008.3
+  it('LOD fading should set fade duration', () => {
+    // A level change cross-fades over 250 ms by default.
+    fadeLod('tower-a')
+    expect(getFadeState('tower-a')?.duration).toBe(DEFAULT_FADE_MS)
+    expect(DEFAULT_FADE_MS).toBe(250)
 
-  it('should track fade state', () => {
-    startLODFade('state_test', 0, 1, 1.0);
-    const fading = isFading('state_test');
-    expect(fading).toBe(true);
-  });
+    // An explicit duration is set.
+    fadeLod('tower-b', 500)
+    expect(getFadeState('tower-b')?.duration).toBe(500)
 
-  it('should return fade progress via opacity', () => {
-    startLODFade('opacity_test', 0, 1, 1.0);
-    updateLODFades(0); // No time elapsed
-    const opacity = getLODFadeOpacity('opacity_test');
-    expect(opacity).toBe(1); // Not started yet
-  });
+    // The duration runs from 0 to 1000 ms: above the range clamps to 1000.
+    fadeLod('tower-c', 1500)
+    expect(getFadeState('tower-c')?.duration).toBe(FADE_MAX_MS)
+    expect(FADE_MAX_MS).toBe(1000)
+    // Below the range clamps to 0.
+    fadeLod('tower-d', -5)
+    expect(getFadeState('tower-d')?.duration).toBe(0)
 
-  it('should update fade progress over time', () => {
-    startLODFade('progress_test', 0, 1, 1.0);
-    updateLODFades(0.5); // Half way
-    const opacity = getLODFadeOpacity('progress_test');
-    expect(opacity).toBeLessThan(1);
-    expect(opacity).toBeGreaterThan(0);
-  });
+    // Reduced-motion settings keep the fade and never shorten it below 100 ms.
+    setReducedMotion(true)
+    fadeLod('tower-e', 50)
+    expect(getFadeState('tower-e')?.duration).toBe(REDUCED_MOTION_MIN_MS)
+    expect(REDUCED_MOTION_MIN_MS).toBe(100)
+    // A duration at or above the floor is untouched by the setting.
+    fadeLod('tower-f', 300)
+    expect(getFadeState('tower-f')?.duration).toBe(300)
+    setReducedMotion(false)
 
-  it('should complete fade at full duration', () => {
-    startLODFade('complete_test', 0, 1, 0.1);
-    updateLODFades(0.5);
-    const state = getFadeState('complete_test');
-    expect(state?.progress).toBeGreaterThanOrEqual(1);
-  });
+    // Both meshes draw only while the fade runs.
+    expect(isFading('tower-a')).toBe(true)
+    updateLODFades(DEFAULT_FADE_MS)
+    expect(isFading('tower-a')).toBe(false)
+    expect(getLODFadeOpacity('tower-a')).toBe(0)
+    // Once the fade ran, the mesh no longer cross-fades.
+    expect(getLODFadeOpacity('not-fading')).toBe(1)
+  })
 
-  it('should clear all fades', () => {
-    startLODFade('clear_1', 0, 1);
-    startLODFade('clear_2', 0, 1);
-    clearFades();
-    expect(isFading('clear_1')).toBe(false);
-    expect(isFading('clear_2')).toBe(false);
-  });
+  // spec: CITY-RENDER-R008.3
+  it('the cross-fade progress runs over the duration', () => {
+    fadeLod('tower-g', 1000)
+    updateLODFades(500)
+    const opacity = getLODFadeOpacity('tower-g')
+    expect(opacity).toBeGreaterThan(0)
+    expect(opacity).toBeLessThan(1)
+    updateLODFades(500)
+    expect(isFading('tower-g')).toBe(false)
+    expect(getFadeState('tower-g')?.progress).toBe(1)
 
-  it('should return false for non-fading object', () => {
-    expect(isFading('not_fading')).toBe(false);
-  });
-
-  it('should handle zero duration', () => {
-    startLODFade('zero_dur', 0, 1, 0);
-    const state = getFadeState('zero_dur');
-    expect(state?.duration).toBeGreaterThan(0); // Should clamp to 0.01
-  });
-});
+    // A zero duration completes at once.
+    fadeLod('tower-h', 0)
+    updateLODFades(0)
+    expect(isFading('tower-h')).toBe(false)
+  })
+})
