@@ -6,12 +6,13 @@
  * source adds no fact. Parse failures refuse with `SourceError`
  * `{ code: 'SCHEMA_MISMATCH', op, issues }`.
  */
-import type { CitySource, WriteOutcome, ToolList, ToolItem, ApprovalList, ApprovalItem, ApprovalFilter, ApprovalDecision, ProposalList, ProposalItem, ProposalDecision } from './citySource'
+import type { CitySource, WriteOutcome, HeartbeatReceipt, ToolList, ToolItem, ApprovalList, ApprovalItem, ApprovalFilter, ApprovalDecision, ProposalList, ProposalItem, ProposalDecision } from './citySource'
 import {
   parseResult,
   fleetSnapshotSchema,
   cityLayoutReadSchema,
   layoutOverrideSchema,
+  heartbeatReceiptSchema,
   writeOutcomeWireSchema,
   writeOutcomeSchema,
   toolPageWireSchema,
@@ -25,6 +26,7 @@ import {
 } from './schemas'
 import type { FleetServer } from '../engine/core/ecosystem'
 import type { LayoutOverride } from '../engine/core/layoutEdit'
+import type { AvatarHeartbeat } from '../engine/core/types'
 import { TransportError, type ArboraTransport } from './transport'
 import { SourceError } from './errors'
 import operations from './operations.json'
@@ -51,6 +53,29 @@ function assertListed(op: string): void {
 export function invokeListed(op: string, params: Record<string, unknown>, transport: ArboraTransport): Promise<unknown> {
   assertListed(op)
   return transport.invoke(op, params)
+}
+
+// spec: CITY-SOURCE-R008
+/**
+ * The platform's two plan refusals. A write that meets one rejects with a
+ * `SourceError` of the same code; the refusal label arrives as the
+ * transport's `refusal`, or as its code when no label is set.
+ */
+const PLAN_REFUSAL_CODES: readonly string[] = ['PLAN_EXPIRED', 'PLAN_CONSUMED']
+
+/**
+ * Map one write refusal onto the row's typed refusal: a `PLAN_EXPIRED` or
+ * `PLAN_CONSUMED` refusal rejects with a `SourceError` of the same code.
+ * Every other error passes through untouched.
+ */
+function asPlanRefusal(err: unknown, op: string): unknown {
+  if (err instanceof SourceError) {
+    const label = err instanceof TransportError ? (err.refusal ?? err.code) : err.code
+    if (typeof label === 'string' && PLAN_REFUSAL_CODES.includes(label)) {
+      return new SourceError(label, err.message, op)
+    }
+  }
+  return err
 }
 
 /** What `createArboraSource` accepts besides the transport. */
@@ -116,6 +141,29 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     return parseResult(writeOutcomeSchema, mapped, op) as WriteOutcome
   }
 
+  // spec: CITY-SOURCE-R008
+  /**
+   * One write call: the plan refusals surface as a `SourceError` of their
+   * own code; every other error passes through `call`'s mapping.
+   */
+  const writeCall = async (op: string, params: Record<string, unknown>): Promise<unknown> => {
+    try {
+      return await call(op, params)
+    } catch (err) {
+      throw asPlanRefusal(err, op)
+    }
+  }
+
+  // spec: CITY-SOURCE-R008
+  /**
+   * The two-step write flow `saveEdits`, `planRun` and `heartbeat` share:
+   * the operation is invoked without `execute`; a result holding `plan_ref`
+   * becomes a preview that waits for `confirm`, which invokes the same
+   * operation with `{ plan_ref, execute: true }`.
+   */
+  const write = async (op: string, params: Record<string, unknown>): Promise<WriteOutcome> =>
+    outcome(await writeCall(op, params), op, params)
+
   /**
    * Map one wire approval onto the engine shape. The engine item carries
    * `server` only for the `fleet.call` op — the source takes it from the
@@ -155,13 +203,21 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     },
     async saveEdits(doc: LayoutOverride): Promise<WriteOutcome> {
       const params = { doc: parseResult(layoutOverrideSchema, doc, 'fleet.city.edit_layer.put') }
-      return outcome(await call('fleet.city.edit_layer.put', params), 'fleet.city.edit_layer.put', params)
+      // spec: CITY-SOURCE-R008
+      return write('fleet.city.edit_layer.put', params)
+    },
+    async planRun(goal: string): Promise<WriteOutcome> {
+      // spec: CITY-SOURCE-R008
+      return write('agents.plan_run', { goal })
     },
     async confirm(planRef: string): Promise<WriteOutcome> {
       const held = pending.get(planRef)
       if (!held) throw new TransportError('REFUSED', `no preview is waiting for ${planRef}`, 'UNKNOWN_PLAN')
       pending.delete(planRef)
-      return outcome(await call(held.op, { ...held.params, plan_ref: planRef, execute: true }), held.op, held.params)
+      // spec: CITY-SOURCE-R008 -- the confirm carries the plan reference and
+      // `execute: true`; the plan refusals surface with their own code.
+      const raw = await writeCall(held.op, { ...held.params, plan_ref: planRef, execute: true })
+      return outcome(raw, held.op, held.params)
     },
     close(): void {
       pending.clear()
@@ -176,8 +232,14 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     run: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no run read yet', 'run')),
     events: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no event stream yet', 'events')),
     presence: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no presence read yet', 'presence')),
-    heartbeat: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source publishes no heartbeat yet', 'heartbeat')),
-    planRun: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source has no planRun yet', 'planRun')),
+    // spec: CITY-SOURCE-R008 -- the presence write admits no plan: the
+    // heartbeat passes `execute: true` on its first call. The flat wire
+    // parameters of CITY-SOURCE-R007.1 land with that row.
+    async heartbeat(h: AvatarHeartbeat): Promise<HeartbeatReceipt> {
+      const op = 'fleet.city.presence.heartbeat'
+      const raw = await writeCall(op, { ...h, execute: true })
+      return parseResult(heartbeatReceiptSchema, raw, op)
+    },
     ask: () => Promise.reject(new SourceError('UNSUPPORTED', 'the Arbora source answers no question yet', 'ask')),
     // The control rows of CITY-SOURCE-R010.2: each method maps to one listed
     // operation and parses every result with its schema before it leaves.
