@@ -4,13 +4,12 @@
  * @description CITY-ARCH-R017 — hot paths allocate nothing per tick or per
  * frame.
  *
- * Three halves, all against the real code:
- * 1. step: 1000 moving entities and every game system registered (via the
- *    real `step` and the SYSTEMS registry), 100 warm-up ticks, then 1200
- *    ticks — the forced-GC heap must grow by at most 1 MiB.
- * 2. frame: 1200 frame calls on a headless scene (the 2D renderer, a real
+ * Two halves live here, against the real code (the step half lives in
+ * `tests/perf/hotpathStep.test.ts`: 1300 simulation ticks take over the unit
+ * suite's default test timeout, so it runs in the `perf` project):
+ * 1. frame: 1200 frame calls on a headless scene (the 2D renderer, a real
  *    frame call per frame) — at most 1 MiB of forced-GC heap.
- * 3. pool: a pool of 32 recycles its oldest live item on the 33rd acquire
+ * 2. pool: a pool of 32 recycles its oldest live item on the 33rd acquire
  *    and counts 1 in `poolRecycled`.
  *
  * The forced-GC heap is `process.memoryUsage().heapUsed`, measured after a
@@ -24,12 +23,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { createPool } from '../../../src/engine/arch/pool'
 import { FLEET_SNAPSHOT, fleetToConnectors } from '../../../src/engine/core/ecosystem'
 import { init2D } from '../../../src/engine/core/render2d'
-import { initSim, resetSim, spawnTestCharacter, world } from '../../../src/engine/core/sim'
-import { createCityRun } from '../../../src/engine/runtime/cityRun'
+import { initSim, resetSim, world } from '../../../src/engine/core/sim'
 
-const ENTITY_COUNT = 1000
-const WARM_UP_TICKS = 100
-const TIME_TICKS = 1200
 const FRAME_CALLS = 1200
 const FRAME_DELTA_S = 0.016
 const MAX_GROWTH_BYTES = 1024 * 1024
@@ -81,33 +76,8 @@ describe('CITY-ARCH-R017 — hot paths allocate nothing per tick or per frame', 
     resetSim()
   })
 
-  // Heavy: 1300 ticks plus 1200 frame calls on a headless scene; CI runners need the headroom.
-  it('step_and_frame_allocate_nothing', async () => {
-    // 1. The step half: 1000 moving entities, every system registered.
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
-    for (let i = 0; i < ENTITY_COUNT; i++) {
-      // A spread of positions across the map, guaranteed to outlast the scenario.
-      const angle = (i / ENTITY_COUNT) * Math.PI * 2
-      spawnTestCharacter(`test-${i}`, 'core', Math.cos(angle) * 40, Math.sin(angle) * 40)
-    }
-    // The worker drives the city through `createCityRun`; the test drives the
-    // same path, one feed per tick.
-    const run = createCityRun(() => undefined)
-    for (let i = 0; i < WARM_UP_TICKS; i++) run.feed(1)
-    expect(world.characters).toHaveLength(17 + ENTITY_COUNT)
-    forceGC()
-    const before = heapUsed()
-    for (let i = 0; i < TIME_TICKS; i++) run.feed(1)
-    forceGC()
-    const after = heapUsed()
-    expect(run.tick).toBe(WARM_UP_TICKS + TIME_TICKS)
-    // The moving test characters travelled (they did not get dropped).
-    expect(world.characters.filter((c) => c.id.startsWith('test-')).every((c) => Number.isFinite(c.pos.x))).toBe(true)
-    const growth = after - before
-    expect(growth).toBeLessThanOrEqual(MAX_GROWTH_BYTES)
-
+  it('frame_allocates_nothing', async () => {
     // 2. The frame half: 1200 frame calls on a headless scene.
-    resetSim()
     initSim(fleetToConnectors(FLEET_SNAPSHOT))
     const restoreStub = recordingStub2D()
     const container = document.createElement('div')
@@ -128,7 +98,7 @@ describe('CITY-ARCH-R017 — hot paths allocate nothing per tick or per frame', 
       container.remove()
       restoreStub()
     }
-  }, 120_000)
+  })
 
   it('an empty pool reuses its oldest live item and counts one in poolRecycled', () => {
     const resetCounts = new Map<object, number>()

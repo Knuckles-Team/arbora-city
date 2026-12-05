@@ -86,8 +86,9 @@ memory; snapshots and player records go through `RecordStore`, which writes to o
 hosted mode or to files in self-host and dev modes. A restarted process loads the newest snapshot
 (constitution R-XII). Capacity numbers live in [CITY-ONLINE-R001.1](../../specs/online/requirements.md).
 
-The server runs the same `SYSTEMS` as the browser worker, so a rule written once works on both
-([CITY-ARCH-R014](../../specs/arch/requirements.md)).
+Game rules are headless modules joined through `GAME_SYSTEMS`, so the browser worker steps them
+([CITY-ARCH-R014](../../specs/arch/requirements.md)); where the server steps the world is the
+session rows' business.
 
 ### The Arbora boundary
 

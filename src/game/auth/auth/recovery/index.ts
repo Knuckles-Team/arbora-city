@@ -3,8 +3,7 @@
  * Account recovery module — public API.
  *
  * Exports password reset, email verification, recovery emails,
- * security alerts, login history, full session revocation,
- * and account deletion.
+ * security alerts, login history and full session revocation.
  *
  * Entry: Called from login and account settings.
  */
@@ -57,16 +56,6 @@ export {
   getActiveSessionCount,
   getAllActiveSessions,
 } from './revoke.js';
-
-export {
-  requestAccountDeletion,
-  getDeletionStatus,
-  waitingPeriodElapsed,
-  cancelDeletionRequest,
-  finalizeDeletion,
-  registerDeletion,
-  clearAllDeletionRequests,
-} from './delete.js';
 
 export type {
   ResetTokenEntry,

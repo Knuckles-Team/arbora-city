@@ -44,7 +44,7 @@ A developer picking up any row finds the language, the place the code runs, the 
 
 **Acceptance Scenarios**:
 
-1. **Given** a row under `src/game/`, **When** the developer wires it, **Then** its system joins `SYSTEMS` and its commands route through `applyPlayerCommand` with no new entry point.
+1. **Given** a row under `src/game/`, **When** the developer wires it, **Then** its system joins `StepHost.systems` through `GAME_SYSTEMS` and its commands route through `applyPlayerCommand` and a `command` input with no new entry point.
 2. **Given** a `three` import added to a game rule, **When** lint runs, **Then** it fails with the boundary rule.
 3. **Given** a phone, **When** the city mounts, **Then** the `phone` profile sets the backend, the tier and every budget.
 
@@ -66,7 +66,7 @@ A developer picking up any row finds the language, the place the code runs, the 
 - **FR-006**: Simulation runs at fixed rates and demotes remote areas to summaries. Rows: `CITY-ARCH-R006`, `CITY-ARCH-R007`.
 - **FR-007**: Six acceptance scenarios prove the continuous path, frames under stress and scale. Rows: `CITY-ARCH-R008`, `CITY-ARCH-R009`, `CITY-ARCH-R010`.
 - **FR-008**: The toolchain and languages are closed, and every kind of work has one place to run. Rows: `CITY-ARCH-R011`, `CITY-ARCH-R012`.
-- **FR-009**: Module boundaries are lint errors, and game systems join one step and one command union. Rows: `CITY-ARCH-R013`, `CITY-ARCH-R014`.
+- **FR-009**: Module boundaries are lint errors, and game systems join the worker's fixed tick and the player command union through the step host. Rows: `CITY-ARCH-R013`, `CITY-ARCH-R014`.
 - **FR-010**: Simulation math is bit-identical across engines, and hot paths allocate nothing. Rows: `CITY-ARCH-R015`, `CITY-ARCH-R017`.
 - **FR-011**: Three device profiles carry every budget. Rows: `CITY-ARCH-R016`.
 - **FR-012**: Numeric kernels run as WebAssembly behind one loader, and the session server is one Node process. Rows: `CITY-ARCH-R018`, `CITY-ARCH-R019`.
@@ -78,7 +78,7 @@ A developer picking up any row finds the language, the place the code runs, the 
 - **SC-002**: A rebase changes no id and moves no world position by more than 1 mm. Rows: `CITY-ARCH-R003`.
 - **SC-003**: The handoff switches actor ownership exactly once. Rows: `CITY-ARCH-R004`.
 - **SC-004**: One day with a colony active and demoted gives equal ledger totals. Rows: `CITY-ARCH-R006`, `CITY-ARCH-R010`.
-- **SC-005**: The server tick and the worker tick give equal state digests over 100 ticks. Rows: `CITY-ARCH-R014`.
+- **SC-005**: Two runs of `step` over one seed and one input log give equal state digests over 100 ticks. Rows: `CITY-ARCH-R014`.
 - **SC-006**: 1200 ticks with 1000 moving entities grow the heap by at most 1 MiB. Rows: `CITY-ARCH-R017`.
 - **SC-007**: Each deterministic math function matches its reference within 1e-12. Rows: `CITY-ARCH-R015`.
 - **SC-008**: Node, Chromium, Firefox and WebKit reach one state digest at tick 1200 on the upstream engines. Rows: `CITY-ARCH-R020`.
