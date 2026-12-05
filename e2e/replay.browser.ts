@@ -1,10 +1,12 @@
 /**
  * @file replay.browser.ts
- * @description CITY-RUNTIME-R002.7: the page records a run with `record=1` and
- * replays a bundle with `replay=<path>`.
+ * @description CITY-RUNTIME-R002.6: a browser run replays to the same digests
+ * in Node, in every engine. CITY-RUNTIME-R002.7: the page records a run with
+ * `record=1` and replays a bundle with `replay=<path>`.
  */
 // spec: CITY-RUNTIME-R002.7
-import { readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
@@ -52,4 +54,55 @@ test('replay_param_replays_a_bundle_and_flags_a_divergent_one', async ({ page })
   } finally {
     for (const name of names) rmSync(join(ROOT, 'scenarios', name), { force: true })
   }
+})
+
+// spec: CITY-RUNTIME-R002.6
+/** The 60 s scripted input of test-spec T-015: one action at each simulation second mark. */
+interface ReplayScript {
+  /** Simulation ticks per second; a city tick is 50 ms of simulation time. */
+  tickHz: number
+  durationS: number
+  inputs: { atS: number; action: { type: 'dispatch' } | { type: 'setActivity'; mode: 'quiet' | 'demo' } }[]
+}
+
+// spec: CITY-RUNTIME-R002.6
+test('browser_run_replays_in_node', async ({ page }) => {
+  test.setTimeout(600_000)
+  const script = JSON.parse(readFileSync(join(ROOT, 'e2e', 'fixtures', 'replay-input.json'), 'utf8')) as ReplayScript
+  const handle = await openCity(page, { seed: 42, speed: 4, quality: 'low', extra: { record: '1' } })
+  const tick = async (): Promise<number> => (await handle.getState()).tick
+  const tickAt = (seconds: number): number => seconds * script.tickHz
+  // Drive 60 s of scripted input: each action applies at its simulation second.
+  for (const input of script.inputs) {
+    await expect.poll(tick, { timeout: 120_000 }).toBeGreaterThanOrEqual(tickAt(input.atS))
+    await handle.dispatch(input.action)
+  }
+  await expect.poll(tick, { timeout: 120_000 }).toBeGreaterThanOrEqual(tickAt(script.durationS))
+  // Pause, then speed 4: the two clock entries the replay places exactly.
+  await handle.dispatch({ type: 'setClock', action: 'pause' })
+  await handle.dispatch({ type: 'setClock', action: 'speed', speed: 4 })
+  const [download] = await Promise.all([page.waitForEvent('download'), handle.dispatch({ type: 'exportBugReport' })])
+  const bundlePath = await download.path()
+  const bundle = JSON.parse(readFileSync(bundlePath, 'utf8'))
+  // The page posted one digest every 100 ticks across the run, from the boot tick on.
+  expect(bundle.seed).toBe(42)
+  expect(bundle.mode).toBe('demo')
+  expect(bundle.digests.length).toBeGreaterThanOrEqual(tickAt(script.durationS) / 100)
+  const digestTicks = bundle.digests.map((d: { tick: number }) => d.tick)
+  expect(digestTicks).toEqual([...digestTicks].sort((a: number, b: number) => a - b))
+  for (const tickOfDigest of digestTicks) expect(tickOfDigest % 100).toBe(0)
+  // The scripted inputs are in the log, and so are the pause and the resume.
+  const loggedInputs = bundle.inputLog.filter((e: { kind: string }) => e.kind === 'input').map((e: { payload: { action: { type: string } } }) => e.payload.action.type)
+  for (const input of script.inputs) expect(loggedInputs).toContain(input.action.type)
+  const clockSpeeds = bundle.inputLog.filter((e: { kind: string }) => e.kind === 'clock').map((e: { payload: { speed: number } }) => e.payload.speed)
+  expect(clockSpeeds).toContain(0)
+  expect(clockSpeeds[clockSpeeds.length - 1]).toBe(4)
+  // `scripts/replay.mjs` replays the bundle in Node and exits 0 when every digest matches.
+  if (!existsSync(join(ROOT, 'dist', 'engine', 'runtime', 'replay.js'))) {
+    const built = spawnSync('pnpm', ['run', 'build'], { cwd: ROOT, stdio: 'inherit', timeout: 480_000 })
+    expect(built.status, 'the engine build failed').toBe(0)
+  }
+  const result = spawnSync('node', [join(ROOT, 'scripts', 'replay.mjs'), bundlePath], { encoding: 'utf8', timeout: 480_000 })
+  expect(result.status, result.stderr || undefined).toBe(0)
+  expect(result.stdout.trim()).toBe(`MATCHED ${bundle.digests.length} digests`)
 })

@@ -124,8 +124,12 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: node scripts/copy-upstream.mjs
+      # The hot-path proof replays a browser run with `scripts/replay.mjs`, which imports the built engine.
+      - run: pnpm run build
       - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm exec playwright test --project=${{ matrix.browser }} e2e/upstream.browser.ts
+      # A browser run replays to the same digests in Node, in every engine (CITY-RUNTIME-R002.6).
+      - run: pnpm exec playwright test --project=${{ matrix.browser }} e2e/replay.browser.ts --grep browser_run_replays_in_node
 
   # The pinned Jolt build is reproducible: a clean build from build.lock gives the committed digests
   # (CITY-ARCH-R020.1). The package itself is published by jolt-release.yml.

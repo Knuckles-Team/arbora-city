@@ -33,12 +33,12 @@ export default defineConfig({
   workers: 1,
   timeout: 120_000,
   use: { baseURL },
-  // Firefox and WebKit run only the cross-engine proofs (CITY-ARCH-R020.8); they cannot run on every host,
-  // so CI runs them (the `upstream-browsers` job).
+  // Firefox and WebKit run only the cross-engine proofs (CITY-ARCH-R020.8, CITY-RUNTIME-R002.6); they cannot run on
+  // every host, so CI runs them (the `upstream-browsers` job).
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },
-    { name: 'firefox', use: { browserName: 'firefox' }, testMatch: ['upstream.browser.ts', 'embed.browser.ts'] },
-    { name: 'webkit', use: { browserName: 'webkit' }, testMatch: ['upstream.browser.ts', 'embed.browser.ts'] },
+    { name: 'firefox', use: { browserName: 'firefox' }, testMatch: ['upstream.browser.ts', 'embed.browser.ts', 'replay.browser.ts'] },
+    { name: 'webkit', use: { browserName: 'webkit' }, testMatch: ['upstream.browser.ts', 'embed.browser.ts', 'replay.browser.ts'] },
   ],
   webServer: {
     command: `pnpm dev --port ${port}`,
