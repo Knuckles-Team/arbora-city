@@ -38,6 +38,7 @@ import { selectProfile, type ProfileName } from '../arch/profiles'
 import type { DigestRecord } from '../runtime/replay'
 import type { EngineRefusal, SimMessage } from '../runtime/messages'
 import { startSim, type SimClient } from '../runtime/simClient'
+import { selectTransport, type SnapshotTransportKind } from '../runtime/transport'
 import { createWorldMirror, type WorldApplied } from '../runtime/worldSync'
 import { assetsLockSchema, catalogSchema, KIT_LICENCE_ALLOWLIST, kitLockSchema } from '../../source/schemas'
 import type { DebugResult } from '../control/debugCommands'
@@ -79,6 +80,8 @@ export interface MountOptions {
   startTime?: number
   /** The starting speed, one of `SPEEDS`; 0 starts paused. */
   speed?: number
+  /** Forces the snapshot transport; `auto` (the default) selects `shared` on an isolated page (CITY-RUNTIME-R001.3). */
+  snapshotTransport?: 'auto' | 'transfer'
   /** The local sandbox: enables the sandbox-only debug commands (CITY-CONTROL-R004.4). */
   sandbox?: boolean
   /** `record=1`: keep the whole run in the input log for the bug report (CITY-RUNTIME-R002.7). */
@@ -350,6 +353,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   let engineRefusals: EngineRefusal[] = []
   // spec: CITY-PERF-R014.4 -- the engine numbers of the last snapshot the worker posted
   let engineNumbers: EngineNumbers = { physicsTickMs: 0, crowdTickMs: 0, crowdAgents: 0, wasmMemoryMiB: 0 }
+  // spec: CITY-RUNTIME-R001.3 -- the snapshot transport in use, reported in PerfSample
+  let snapshotTransportKind: SnapshotTransportKind = options.snapshotTransport === 'transfer' ? 'transfer' : selectTransport()
   const mirror = createWorldMirror()
   let lastWorldMs = 0
   let firstWorld: (() => void) | null = null
@@ -383,7 +388,9 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       if (!record && simDigests.length > 60) simDigests.shift()
     } else if (message.type === 'snapshot') {
       engineNumbers = message.engine
-      sim?.returnBuffer(message.buffer)
+      snapshotTransportKind = message.slot === undefined ? 'transfer' : 'shared'
+      // spec: CITY-RUNTIME-R001.3 -- only the transfer transport hands the buffer back; the shared slots stay.
+      if (message.slot === undefined) sim?.returnBuffer(message.buffer as ArrayBuffer)
     } else if (message.type === 'ready') engineRefusals = message.refusals
     else if (message.type === 'log') {
       logWaiter?.(message)
@@ -728,6 +735,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       })),
       buildings: Object.values(world.buildings),
       engine: engineNumbers,
+      snapshotTransport: snapshotTransportKind,
     })
   }
   function debugSample(): DebugSample {
@@ -879,6 +887,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       scenario: source.scenario ?? null,
       classes: entries,
       header,
+      snapshotTransport: options.snapshotTransport,
     })
     sim.onMessage(onSimMessage)
     // The renderers draw the mirror, so they wait for the worker's first whole world.

@@ -41,6 +41,8 @@ export type SimCommand =
       classes?: readonly ConnectorClassEntry[]
       /** What the session fixed at its start, for the input log header (CITY-PERF-R014.3). */
       header?: InputLogHeader
+      /** The snapshot transport the host forces; `auto` (the default) selects by page isolation (CITY-RUNTIME-R001.3). */
+      snapshotTransport?: 'auto' | 'transfer'
     }
   | { type: 'input'; input: SimInput | ControlInput }
   | { type: 'events'; events: SourceEvent[] }
@@ -67,7 +69,8 @@ export type { EngineRefusal }
 /** What the worker sends back. */
 export type SimMessage =
   | { type: 'ready'; refusals: EngineRefusal[] }
-  | { type: 'snapshot'; tick: number; buffer: ArrayBuffer; engine: EngineNumbers }
+  /** `slot` is present only in the shared transport, where the buffer holds the control pair and 3 slots (CITY-RUNTIME-R001.3). */
+  | { type: 'snapshot'; tick: number; buffer: ArrayBuffer | SharedArrayBuffer; slot?: number; engine: EngineNumbers }
   /** The city world after one tick: a delta keyed by entity id (CITY-RUNTIME-R001.1). */
   | WorldDelta
   | { type: 'digest'; tick: number; digest: string }

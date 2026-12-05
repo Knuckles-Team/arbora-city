@@ -35,13 +35,12 @@ import { InputLog, INPUT_LOG_RECORD_ENTRIES, type ControlInput, type SimInput } 
 import type { EngineRefusal, SimCommand, SimMessage } from './messages'
 import { createReplay } from './replay'
 import { createWorldSender, type WorldSender } from './worldSync'
-import { createSnapshotBuffer, readSnapshot, writeSnapshot, type SnapshotEntity } from './snapshot'
+import { createSnapshotBuffer, readSnapshot, writeSnapshot } from './snapshot'
+import { createSharedSnapshotTransport, selectTransport, SNAPSHOT_POOL, type SharedSnapshotTransport } from './transport'
 import { createSimState, step as realStep, type PhysicsActor, type SimState, type StepHost, type StepInput } from './step'
 
 /** A digest is posted every this many city ticks. */
 export const DIGEST_EVERY = DIGEST_EVERY_TICKS
-/** Snapshot buffers in flight between the worker and the renderer. */
-const SNAPSHOT_POOL = 3
 
 const KIND_CODE = { walker: 0, wheeled: 1, boat: 2, plane: 3, heli: 4, body: 5 } as const
 
@@ -65,6 +64,8 @@ export interface SimWorkerHost {
   readonly log: InputLog
   readonly state: SimState | undefined
   readonly overrunTicks: number
+  /** Posts the worker skipped because every buffer of the transfer pool was held (CITY-RUNTIME-R001.3). */
+  readonly snapshotsDropped: number
   readonly ticksRun: number
   /** City ticks completed: 50 ms of simulation time each at speed 1. */
   readonly cityTick: number
@@ -105,6 +106,11 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
   const free: ArrayBuffer[] = []
   let issued = 0
   let disposed = false
+  // spec: CITY-RUNTIME-R001.3
+  /** The shared-memory transport when the page is isolated; undefined in transfer mode. */
+  let transport: SharedSnapshotTransport | undefined
+  /** Posts the worker skipped because every buffer of the pool was held (CITY-RUNTIME-R001.3). */
+  let snapshotsDropped = 0
   // spec: CITY-PERF-R014.4 -- measured around the engine steps, never read by the simulation
   const engine = { physicsTickMs: 0, crowdTickMs: 0, crowdAgents: 0, wasmMemoryMiB: 0 }
   let physicsAcc = 0
@@ -165,26 +171,47 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
   }
 
   const postSnapshot = (next: SimState): void => {
+    const source = {
+      tick: next.tick,
+      simTimeMs: next.tick * TICK_MS,
+      focus: { x: 0, y: 0, z: 0 },
+      entities: next.actors.map((a) => ({
+        id: a.id,
+        x: a.position[0],
+        y: a.position[1],
+        z: a.position[2],
+        qx: a.rotation[0],
+        qy: a.rotation[1],
+        qz: a.rotation[2],
+        qw: a.rotation[3],
+        kind: KIND_CODE[a.kind],
+        state: 0,
+        flags: 0,
+      })),
+      entitiesCulled: 0,
+    }
+    if (transport) {
+      // spec: CITY-RUNTIME-R001.3 -- shared mode: write a slot that is
+      // neither latestSlot nor readingSlot, then publish it with Atomics.
+      const slot = transport.pickSlot()
+      writeSnapshot(source, transport.slotView(slot))
+      engine.crowdAgents = pedestrians?.agents.count ?? 0
+      transport.publish(slot)
+      post({ type: 'snapshot', tick: next.tick, buffer: transport.buffer, slot, engine: { ...engine } })
+      return
+    }
     let buffer = free.pop()
     if (!buffer && issued < SNAPSHOT_POOL) {
       buffer = createSnapshotBuffer()
       issued++
     }
-    if (!buffer) return
-    const entities: SnapshotEntity[] = next.actors.map((a) => ({
-      id: a.id,
-      x: a.position[0],
-      y: a.position[1],
-      z: a.position[2],
-      qx: a.rotation[0],
-      qy: a.rotation[1],
-      qz: a.rotation[2],
-      qw: a.rotation[3],
-      kind: KIND_CODE[a.kind],
-      state: 0,
-      flags: 0,
-    }))
-    writeSnapshot({ tick: next.tick, simTimeMs: next.tick * TICK_MS, focus: { x: 0, y: 0, z: 0 }, entities, entitiesCulled: 0 }, readSnapshot(buffer))
+    if (!buffer) {
+      // spec: CITY-RUNTIME-R001.3 -- with no free buffer the worker skips
+      // that post and adds 1 to snapshotsDropped.
+      snapshotsDropped++
+      return
+    }
+    writeSnapshot(source, readSnapshot(buffer))
     engine.crowdAgents = pedestrians?.agents.count ?? 0
     post({ type: 'snapshot', tick: next.tick, buffer, engine: { ...engine } }, [buffer])
   }
@@ -216,6 +243,8 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
           clock = new CityClockMachine(command.mode)
           citySpeed = command.speed > 0 ? command.speed : 1
           if (command.speed === 0) clock.transition({ type: 'Pause' })
+          // spec: CITY-RUNTIME-R001.3 -- the snapshot transport of this run; the host can force `transfer`.
+          transport = command.snapshotTransport === 'transfer' ? undefined : selectTransport() === 'shared' ? createSharedSnapshotTransport() : undefined
           const logOptions = command.header ? { header: command.header } : {}
           log = command.record ? new InputLog({ maxEntries: INPUT_LOG_RECORD_ENTRIES, maxTicks: Infinity, ...logOptions }) : new InputLog(logOptions)
           const physicsSettings = command.phone ? PHYSICS_SETTINGS.phone : PHYSICS_SETTINGS.default
@@ -344,7 +373,8 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
           return
         }
         case 'returnBuffer': {
-          free.push(command.buffer)
+          // In the shared transport no buffer is transferred, so there is nothing to hand back.
+          if (!transport) free.push(command.buffer)
           return
         }
         case 'dispose': {
@@ -396,6 +426,9 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
     },
     get overrunTicks() {
       return overrunTicks
+    },
+    get snapshotsDropped() {
+      return snapshotsDropped
     },
     get ticksRun() {
       return ticksRun

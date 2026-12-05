@@ -50,14 +50,14 @@ describe('the performance HUD', () => {
   it('samples fps as p50 and p1 over 120 frames', () => {
     // 118 frames at 10 ms and two at 100 ms: the median is 100 fps and the slowest 1% is 10 fps
     const frames = [...Array.from({ length: 118 }, () => 10), 100, 100]
-    const sample = samplePerf({ diagnostics, frameMs: frames, view: '3d', engineRefusals: [], buildings: [] })
+    const sample = samplePerf({ diagnostics, frameMs: frames, view: '3d', engineRefusals: [], buildings: [], snapshotTransport: 'transfer' })
     expect(sample.fpsP50).toBeCloseTo(100)
     expect(sample.fpsP1).toBeCloseTo(10)
     expect(sample.frameMs).toBe(100)
     // frames older than 120 do not count
-    const old = samplePerf({ diagnostics, frameMs: [1000, ...frames], view: '3d', engineRefusals: [], buildings: [] })
+    const old = samplePerf({ diagnostics, frameMs: [1000, ...frames], view: '3d', engineRefusals: [], buildings: [], snapshotTransport: 'transfer' })
     expect(old.fpsP1).toBeCloseTo(10)
-    expect(samplePerf({ diagnostics, frameMs: [], view: '3d', engineRefusals: [], buildings: [] })).toMatchObject({ fpsP50: 0, fpsP1: 0, frameMs: 0 })
+    expect(samplePerf({ diagnostics, frameMs: [], view: '3d', engineRefusals: [], buildings: [], snapshotTransport: 'transfer' })).toMatchObject({ fpsP50: 0, fpsP1: 0, frameMs: 0 })
   })
 
   it('counts the chunks that hold buildings', () => {
@@ -115,7 +115,7 @@ describe('the performance HUD', () => {
     expect(snapshot.engine).toMatchObject({ physicsTickMs: 6, crowdTickMs: 2, crowdAgents: 0 })
     expect(snapshot.engine.wasmMemoryMiB).toBe(0)
     // the five fields reach the sample, and the HUD shows them
-    const sample = samplePerf({ diagnostics, frameMs: [10], view: '3d', engineRefusals: [], buildings: [], engine: { ...snapshot.engine, wasmMemoryMiB: 192.5 } })
+    const sample = samplePerf({ diagnostics, frameMs: [10], view: '3d', engineRefusals: [], buildings: [], engine: { ...snapshot.engine, wasmMemoryMiB: 192.5 }, snapshotTransport: 'transfer' })
     expect(sample).toMatchObject({ physicsTickMs: 6, crowdTickMs: 2, crowdAgents: 0, wasmMemoryMiB: 192.5, engineRefusals: [] })
     const text = perfLines(sample).join('\n')
     expect(text).toContain('Physics tick: 6.00 ms')
@@ -123,7 +123,7 @@ describe('the performance HUD', () => {
     expect(text).toContain('Wasm memory: 192.5 MiB')
     expect(text).toContain('Engines: ok')
     // a refused engine shows its code
-    const refused = samplePerf({ diagnostics, frameMs: [10], view: '3d', engineRefusals: [{ id: 'jolt', reason: 'memory', refuses: ['EnterVehicle'] }], buildings: [] })
+    const refused = samplePerf({ diagnostics, frameMs: [10], view: '3d', engineRefusals: [{ id: 'jolt', reason: 'memory', refuses: ['EnterVehicle'] }], buildings: [], snapshotTransport: 'transfer' })
     expect(perfLines(refused).join('\n')).toContain('Engines: jolt memory')
   })
 })

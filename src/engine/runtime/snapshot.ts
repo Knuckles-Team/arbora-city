@@ -15,7 +15,8 @@ export const ENTITY_TELEPORT = 1
 /** Entity flag bit 1: the entity is not drawn. */
 export const ENTITY_HIDDEN = 2
 
-const HEADER_INTS = 8
+/** The header of one snapshot: 8 ints. */
+export const HEADER_INTS = 8
 
 /** Byte offsets of each array in the buffer of `32 + 35 * MAX_ENTITIES` bytes. */
 export const SnapshotLayout = {
@@ -82,20 +83,20 @@ export function createSnapshotBuffer(): ArrayBuffer {
   return new ArrayBuffer(SnapshotLayout.bytes)
 }
 
-/** Typed views over `buffer`; nothing is copied. */
-export function readSnapshot(buffer: ArrayBufferLike): SnapshotView {
-  if (buffer.byteLength !== SnapshotLayout.bytes) {
-    throw new RangeError(`snapshot buffer must be ${SnapshotLayout.bytes} bytes, got ${buffer.byteLength}`)
+/** Typed views over `buffer` from `offset`; nothing is copied. */
+export function readSnapshot(buffer: ArrayBufferLike, offset = 0): SnapshotView {
+  if (buffer.byteLength - offset < SnapshotLayout.bytes) {
+    throw new RangeError(`snapshot region at ${offset} needs ${SnapshotLayout.bytes} bytes, buffer holds ${buffer.byteLength}`)
   }
   return {
     buffer,
-    header: new Int32Array(buffer, SnapshotLayout.header, HEADER_INTS),
-    pos: new Float32Array(buffer, SnapshotLayout.pos, 3 * MAX_ENTITIES),
-    rot: new Float32Array(buffer, SnapshotLayout.rot, 4 * MAX_ENTITIES),
-    ids: new Uint32Array(buffer, SnapshotLayout.ids, MAX_ENTITIES),
-    kind: new Uint8Array(buffer, SnapshotLayout.kind, MAX_ENTITIES),
-    state: new Uint8Array(buffer, SnapshotLayout.state, MAX_ENTITIES),
-    flags: new Uint8Array(buffer, SnapshotLayout.flags, MAX_ENTITIES),
+    header: new Int32Array(buffer, offset + SnapshotLayout.header, HEADER_INTS),
+    pos: new Float32Array(buffer, offset + SnapshotLayout.pos, 3 * MAX_ENTITIES),
+    rot: new Float32Array(buffer, offset + SnapshotLayout.rot, 4 * MAX_ENTITIES),
+    ids: new Uint32Array(buffer, offset + SnapshotLayout.ids, MAX_ENTITIES),
+    kind: new Uint8Array(buffer, offset + SnapshotLayout.kind, MAX_ENTITIES),
+    state: new Uint8Array(buffer, offset + SnapshotLayout.state, MAX_ENTITIES),
+    flags: new Uint8Array(buffer, offset + SnapshotLayout.flags, MAX_ENTITIES),
   }
 }
 
