@@ -2,14 +2,30 @@
  * @file operations.test.ts
  * @description CITY-SOURCE-R001.3: the closed operation list. The source may
  * call only the ops `operations.json` lists; an absent op is refused before
- * the transport.
+ * the transport. CITY-SOURCE-R010.5: the host gateway allowlist carries the
+ * control operations.
  */
-// spec: CITY-SOURCE-R001.3
+// spec: CITY-SOURCE-R001.3, CITY-SOURCE-R010.5
 import { describe, expect, it } from 'vitest'
 import operations from '../../src/source/operations.json'
 import { createArboraSource, invokeListed, SourceError, type ArboraTransport } from '../../src/source'
 
 const LISTED: string[] = operations.map((entry) => entry.op)
+
+describe('the control operations', () => {
+  // spec: CITY-SOURCE-R010.5
+  it('control_ops_are_listed', () => {
+    const verbOf = (op: string): string | undefined => operations.find((entry) => entry.op === op)?.verb
+    // The reads are `ask`; the writes are `write`.
+    expect(verbOf('approvals.list')).toBe('ask')
+    expect(verbOf('approvals.get')).toBe('ask')
+    expect(verbOf('fleet.call')).toBe('write')
+    expect(verbOf('approvals.decide')).toBe('write')
+    expect(verbOf('evolution.proposals.decide')).toBe('write')
+    // No op is listed twice.
+    expect(new Set(LISTED).size).toBe(LISTED.length)
+  })
+})
 
 describe('the closed operation list', () => {
   // spec: CITY-SOURCE-R001.3

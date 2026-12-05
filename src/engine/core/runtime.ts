@@ -45,6 +45,7 @@ import { createWorldMirror, type WorldApplied } from '../runtime/worldSync'
 import { TICK_MS } from '../runtime/constants'
 import { capturePlayerAction } from '../perf/activity'
 import { assetsLockSchema, catalogSchema, KIT_LICENCE_ALLOWLIST, kitLockSchema } from '../../source/schemas'
+import { createController, type CityController } from '../control/controller'
 import type { DebugResult } from '../control/debugCommands'
 import type { ActionDescriptor } from '../control/descriptors'
 import { CONTROL_TICK_S, type InputBatchResult, type InputOwner } from '../control/inputBatch'
@@ -177,6 +178,8 @@ export interface CityHandle {
   getDebug(): DebugSample
   /** The mods the mount loaded, or null when none were served (CITY-PACKAGE-R007.4). */
   getMods(): ModLoadResult | null
+  /** The one control controller over the source; the control panels and the host act through it (CITY-SOURCE-R010.5). */
+  control(): CityController
   on<E extends keyof HandleEvents>(event: E, listener: (payload: HandleEvents[E]) => void): () => void
   dispose(): void
 }
@@ -199,6 +202,7 @@ export const HANDLE_METHODS = [
   'getPerf',
   'getDebug',
   'getMods',
+  'control',
   'on',
   'dispose',
 ] as const satisfies readonly (keyof CityHandle)[]
@@ -1057,7 +1061,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   }
   void boot()
 
-  return {
+  const handle: CityHandle = {
     dispatch(action) {
       if (disposed) return
       // spec: CITY-PERF-R013.3 — one activity event per player action; the
@@ -1171,6 +1175,11 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     getPerf: perfSample,
     getDebug: debugSample,
     getMods: () => modsResult,
+    // spec: CITY-SOURCE-R010.5 -- the runtime exposes the control capability
+    // to the controller: the handle carries the one controller.
+    control() {
+      return controller
+    },
     on(event, listener) {
       const set = listeners[event] as Set<typeof listener>
       set.add(listener)
@@ -1204,4 +1213,10 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       bus.reset()
     },
   }
+
+  // spec: CITY-SOURCE-R010.5 -- the runtime exposes the control capability to
+  // the controller: one controller is built over the source and the handle,
+  // and the host's control capability decides whether control is on.
+  const controller = createController(source, { control: source.capabilities.control, handle })
+  return handle
 }
