@@ -52,4 +52,34 @@ describe('the demo source', () => {
     shell.dispose()
     container.remove()
   })
+
+  // spec: CITY-SOURCE-R010.4
+  it('demo_refuses_control_writes', async () => {
+    const source = createDemoSource(42)
+    expect(source.kind).toBe('demo')
+
+    // Each control write rejects DEMO_NO_ACTIONS with no side effect.
+    const writes: Array<[string, Promise<unknown>]> = [
+      ['callTool', source.callTool('srv', 'tool', {})],
+      ['decideApproval', source.decideApproval('a1', { decision: 'granted', planDigest: 'd', reason: 'r' })],
+      ['decideProposal', source.decideProposal('p1', { decision: 'approve', proposalDigest: 'd', reason: 'r' })],
+    ]
+    for (const [name, promise] of writes) {
+      await expect(promise, name).rejects.toMatchObject({ name: 'SourceError', code: 'DEMO_NO_ACTIONS' })
+    }
+
+    // Each list read returns an empty list.
+    expect(await source.tools('srv')).toEqual([])
+    expect(await source.approvals()).toEqual([])
+    expect(await source.approvals({ state: 'pending' })).toEqual([])
+    expect(await source.proposals()).toEqual([])
+
+    // The single-item read has nothing to answer: the demo holds no approvals,
+    // so it refuses rather than inventing an item (the source adds no fact).
+    await expect(source.approval('a1')).rejects.toMatchObject({ name: 'SourceError', code: 'DEMO_NO_ACTIONS' })
+
+    // A refusal repeats with no side effect.
+    await expect(source.callTool('srv', 'tool', {})).rejects.toMatchObject({ code: 'DEMO_NO_ACTIONS' })
+    expect(source.capabilities.control).toBe(false)
+  })
 })

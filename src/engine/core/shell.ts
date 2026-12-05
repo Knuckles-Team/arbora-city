@@ -42,7 +42,8 @@ export interface CityShell {
 }
 
 export function createShell(container: HTMLElement, options: { debugFps?: boolean } = {}): CityShell {
-  const mode = el('span', { class: 'badge sim' }, 'SIMULATED')
+  // spec: CITY-PACKAGE-R001.5 -- the embed proof reads the mode badge by test id.
+  const mode = el('span', { class: 'badge sim', 'data-testid': 'mode-badge', 'aria-label': 'Source mode' }, 'SIMULATED')
   // spec: CITY-SOURCE-R006 -- shown only while the source is the demo source.
   const demoBadge = el('span', { class: 'badge demo hidden', 'data-testid': 'demo-badge', 'aria-label': 'Demo city' }, 'DEMO')
   const activityBadge = el('span', { class: 'badge quiet' }, 'QUIET ACTIVITY')

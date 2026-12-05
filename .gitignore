@@ -14,3 +14,7 @@ playwright-report/
 
 __pycache__/
 *.pyc
+
+# Evidence and UI demo folders stay out of git (city-evidence, city-ui-demo).
+.evidence/
+docs/demos/

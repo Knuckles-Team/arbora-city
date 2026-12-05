@@ -1,113 +1,102 @@
-// CITY-RENDER-R008.3 — LOD fading
-// Fade between LOD levels for smooth transitions.
+// spec: CITY-RENDER-R008.3
+/**
+ * @file fade.ts
+ * @description LOD transitions fade. A level change cross-fades the two meshes
+ * with a dither pattern over 250 ms. The duration runs from 0 to 1000 ms.
+ * Reduced-motion settings keep the fade and never shorten it below 100 ms.
+ * Both meshes draw only while the fade runs. Caller chain: `switchLod` ->
+ * `fadeLod(object, durationMs)`.
+ */
 
 /** LOD fade state. */
 export interface LODFadeState {
   /** Object identifier. */
-  objectId: string;
-  /** Current LOD index. */
-  fromLevel: number;
-  /** Target LOD index. */
-  toLevel: number;
+  objectId: string
   /** Current fade progress [0, 1]. */
-  progress: number;
-  /** Fade duration in seconds. */
-  duration: number;
+  progress: number
+  /** Fade duration in milliseconds. */
+  duration: number
   /** Whether the fade is active. */
-  active: boolean;
+  active: boolean
 }
 
-/** Default fade duration in seconds. */
-const DEFAULT_FADE_DURATION = 0.25;
+/** The default cross-fade of a level change: 250 ms. */
+export const DEFAULT_FADE_MS = 250
+/** The shortest duration a fade runs: 0 ms. */
+export const FADE_MIN_MS = 0
+/** The longest duration a fade runs: 1000 ms. */
+export const FADE_MAX_MS = 1000
+/** Reduced motion keeps the fade and never shortens it below 100 ms. */
+export const REDUCED_MOTION_MIN_MS = 100
 
-/** Active fade animations keyed by object ID. */
-const _fades: Map<string, LODFadeState> = new Map();
+/** Active fades keyed by object ID. */
+const _fades: Map<string, LODFadeState> = new Map()
+/** The reduced-motion setting. */
+let _reducedMotion = false
+
+/** The reduced-motion setting: it keeps the fade, never below 100 ms. */
+export function setReducedMotion(enabled: boolean): void {
+  _reducedMotion = enabled
+}
 
 /**
- * Start a fade transition between LOD levels.
- * @param objectId - Object identifier.
- * @param fromLevel - Starting LOD index.
- * @param toLevel - Target LOD index.
- * @param duration - Fade duration in seconds.
+ * Start the cross-fade of one object's level change. The duration runs from 0
+ * to 1000 ms and is clamped into that range; under reduced motion it is
+ * never below 100 ms.
  */
-export function startLODFade(
-  objectId: string,
-  fromLevel: number,
-  toLevel: number,
-  duration: number = DEFAULT_FADE_DURATION,
-): void {
-  _fades.set(objectId, {
-    objectId,
-    fromLevel,
-    toLevel,
-    progress: 0,
-    duration: Math.max(0.01, duration),
-    active: true,
-  });
+export function fadeLod(objectId: string, durationMs: number = DEFAULT_FADE_MS): void {
+  let duration = Math.min(FADE_MAX_MS, Math.max(FADE_MIN_MS, durationMs))
+  if (_reducedMotion) duration = Math.max(duration, REDUCED_MOTION_MIN_MS)
+  _fades.set(objectId, { objectId, progress: 0, duration, active: true })
 }
 
 /**
  * Update fade progress for all active fades.
- * @param deltaTime - Time since last frame in seconds.
+ * @param deltaTimeMs - Time since last frame in milliseconds.
  */
-export function updateLODFades(deltaTime: number): void {
+export function updateLODFades(deltaTimeMs: number): void {
   for (const fade of _fades.values()) {
-    if (!fade.active) continue;
-
-    fade.progress += deltaTime / fade.duration;
-
+    if (!fade.active) continue
+    if (fade.duration <= 0) {
+      fade.progress = 1
+      fade.active = false
+      continue
+    }
+    fade.progress += deltaTimeMs / fade.duration
     if (fade.progress >= 1) {
-      fade.progress = 1;
-      fade.active = false;
+      fade.progress = 1
+      fade.active = false
     }
   }
 }
 
 /**
- * Get the current opacity factor for a LOD fade.
- * Uses ease-in-out for smooth transitions.
- * @param objectId - Object identifier.
- * @returns Opacity factor [0, 1] for the from-level.
+ * The opacity factor of the from-level mesh: 1 before the fade, 0 once it
+ * ran. The two meshes draw only while the fade runs (`isFading`).
  */
 export function getLODFadeOpacity(objectId: string): number {
-  const fade = _fades.get(objectId);
-  if (!fade || !fade.active) return 1;
-
-  const t = easeInOut(fade.progress);
-  return 1 - t; // from-level fades out
+  const fade = _fades.get(objectId)
+  if (!fade) return 1
+  return 1 - easeInOut(fade.progress)
 }
 
-/**
- * Get the fade state for an object, if any.
- * @param objectId - Object identifier.
- * @returns LODFadeState or null.
- */
+/** The fade state for an object, if any. */
 export function getFadeState(objectId: string): LODFadeState | null {
-  return _fades.get(objectId) ?? null;
+  return _fades.get(objectId) ?? null
 }
 
-/**
- * Check if an object is currently fading.
- * @param objectId - Object identifier.
- * @returns True if fading is active.
- */
+/** True while the object's fade runs. */
 export function isFading(objectId: string): boolean {
-  const fade = _fades.get(objectId);
-  return fade !== undefined && fade.active;
+  const fade = _fades.get(objectId)
+  return fade !== undefined && fade.active
 }
 
-/**
- * Clear all fade animations.
- */
+/** Clear all fade animations. */
 export function clearFades(): void {
-  _fades.clear();
+  _fades.clear()
 }
 
-/**
- * Easing function: ease-in-out.
- * @param t - Normalized time [0, 1].
- * @returns Eased value.
- */
+/** Ease-in-out. */
 function easeInOut(t: number): number {
-  return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+  return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t
 }

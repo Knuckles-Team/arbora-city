@@ -34,6 +34,13 @@ export type CityAction =
   | { type: 'setClock'; action: 'pause' | 'resume' | 'speed'; speed?: number }
   // spec: CITY-RUNTIME-R002.4
   | { type: 'exportBugReport' }
+  // spec: CITY-RUNTIME-R003.2
+  | { type: 'save' }
+  | { type: 'load' }
+  | { type: 'exportSave' }
+  | { type: 'importSave'; json: string }
+  // spec: CITY-SOURCE-R009
+  | { type: 'dispatchTask'; goal: string }
 
 // spec: CITY-CONTROL-R006
 /** Every `CityAction` type, checked exhaustive by the type checker. */
@@ -59,14 +66,19 @@ export const CITY_ACTION_TYPES = [
   'confirm',
   'setClock',
   'exportBugReport',
+  'save',
+  'load',
+  'exportSave',
+  'importSave',
+  'dispatchTask',
 ] as const satisfies readonly CityAction['type'][]
 
 type MissingActionType = Exclude<CityAction['type'], (typeof CITY_ACTION_TYPES)[number]>
 /** Fails to compile when a `CityAction` type is missing from `CITY_ACTION_TYPES`. */
 export const CITY_ACTION_TYPES_EXHAUSTIVE: MissingActionType extends never ? true : never = true
 
-/** Apply one action through the seam. `confirm`, `setClock` and `exportBugReport` are handled by the runtime, not the seam. */
-export function applyAction(actions: CityActions, action: Exclude<CityAction, { type: 'confirm' | 'setClock' | 'exportBugReport' }>): void {
+/** Apply one action through the seam. `confirm`, `setClock`, `exportBugReport`, the save actions and `dispatchTask` are handled by the runtime, not the seam. */
+export function applyAction(actions: CityActions, action: Exclude<CityAction, { type: 'confirm' | 'setClock' | 'exportBugReport' | 'save' | 'load' | 'exportSave' | 'importSave' | 'dispatchTask' }>): void {
   switch (action.type) {
     case 'dispatch':
       return actions.dispatch()

@@ -57,7 +57,7 @@ describe('the main module graph', () => {
     const main = new Set<string>()
     for (const entry of entries) for (const file of graph(entry)) main.add(file)
     // The worker's modules are never loaded by the main thread.
-    const workerOnly = ['engine/runtime/sim.worker.ts', 'engine/runtime/cityRun.ts', 'engine/runtime/step.ts', 'engine/core/replay.ts', 'source/demo/scenarioPlayer.ts']
+    const workerOnly = ['engine/runtime/sim.worker.ts', 'engine/runtime/cityRun.ts', 'engine/runtime/step.ts', 'engine/core/replay.ts', 'source/demo/scenarioPlayer.ts', 'engine/runtime/render.worker.ts']
     for (const file of workerOnly) expect(rel(main), `${file} is in the main graph`).not.toContain(relative(ROOT, join(SRC, file)))
     // The only modules that call `tickSim` or `step` are the worker's own.
     const callers = rel(main).filter((file) => /\b(tickSim|stepCity)\(/.test(readFileSync(join(ROOT, file), 'utf8')) && file !== 'src/engine/core/sim.ts')

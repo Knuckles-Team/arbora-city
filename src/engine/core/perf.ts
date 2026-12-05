@@ -107,6 +107,8 @@ export interface PerfInput {
   readonly buildings: readonly { x: number; z: number }[]
   /** The numbers of the last snapshot the simulation worker posted (CITY-PERF-R014.4). */
   readonly engine?: EngineNumbers
+  /** The snapshot transport in use (CITY-RUNTIME-R001.3). */
+  readonly snapshotTransport: PerfSample['snapshotTransport']
 }
 
 /** The one sample both the HUD and `getPerf()` show: fps as p50 and p1 over 120 frames, the last frame time, and the counters. */
@@ -127,6 +129,7 @@ export function samplePerf(input: PerfInput): PerfSample {
     crowdAgents: input.engine?.crowdAgents ?? 0,
     wasmMemoryMiB: input.engine?.wasmMemoryMiB ?? 0,
     engineRefusals: input.engineRefusals,
+    snapshotTransport: input.snapshotTransport,
   }
 }
 
