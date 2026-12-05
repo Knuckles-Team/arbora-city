@@ -1,0 +1,248 @@
+# Arbora City improvement plan
+
+Draft, 2026-12-05. Built from [GAME-AUDIT.md](GAME-AUDIT.md), which grades all 308 terms of
+the game-dev vocabulary against the code at commit `74de098d`: 50 HAVE, 161 PARTIAL,
+78 MISSING, 19 N/A. Every PARTIAL and MISSING term that fits the game is a work item below;
+the rest are listed under "Left out on purpose". Related documents: `specs/*/plan.md` (the
+row plans), `docs/concepts.md` (the concept mapping), `specs/VISION.md` (the design baseline).
+Where this plan and a spec row disagree, the row wins and this plan is amended.
+
+## What the audit says, in five lines
+
+1. Strongest area: the simulation spine — determinism, the 20 Hz fixed-step worker, replay
+   digests, physics feel primitives, closed-loop economy. Weakest: the motivation layer
+   (progression is a types file) and accessibility (rich spec, one orphan helper).
+2. Most surprising: chunk streaming is built and unit-tested but has zero runtime callers —
+   `src/engine/core/chunks.ts` does not exist, which also blocks the LOD wiring row
+   (`CITY-RENDER-R008.4`) and the batching rows (`src/engine/core/render3d.ts:341` area).
+3. Real drift: `CITY-RUNTIME-R001.4` names `src/engine/runtime/interpolate.ts` but
+   interpolation lives inline in `worldSync.ts:498` with no test; `CITY-RUNTIME-R002.6`'s
+   acceptance test does not exist; the constitution cites `tests/server/wsServer.test.ts`
+   which does not exist; `profiles.ts` declares `renderScale: 0.75` that nothing reads;
+   `src/game/renderer/create.ts` claims "60 fps pacing" but is an untested mock.
+4. Largest quality gaps: the tested-but-un-wired feel primitives (`src/engine/core/feel.ts`),
+   the second unwired post/audio stacks, the spec-only sky/water/online domains, and the
+   gradient-dome sky against VISION's promised hurricanes.
+5. Safety-net gaps: no fuzzing or property-based testing, no allocation lint (tests only),
+   visual regression machinery not wired to CI, and no GPU timers — image work would start
+   without measurements.
+
+## Rules every item follows
+
+- Frame budget: the three device profiles carry every budget (`CITY-PERF-R014.1`,
+  `src/engine/arch/profiles.ts`); draw calls 150/300/500 per district (`src/engine/core/budgets.ts`);
+  the frame ladder targets 120, floors at 60 (`src/engine/core/frameBudget.ts`). A change that
+  breaks a budget fails CI (constitution R-V).
+- Kill switch per feature: a quality profile, `?quality=`, a mod, or "opt-in until reviewed"
+  (the `?clusters=1` pattern). Off equals the previous output.
+- Cost per bench path for every runtime item: the `perf.yml` lanes and the perf-project tests.
+- No visual claim from functional checks: look items close with matched before/after captures
+  (`city-evidence`), feel items with frame-step captures or numbers.
+- Spec-first: every behaviour item opens as rows in its owning `specs/<domain>/`
+  (requirements.md, plan.md, test-spec.md, tasks.md) before code, per AGENTS.md.
+- One row per commit; Conventional Commits; `Spec:` trailer; acceptance test at the exact
+  `path::name`; a row is VERIFIED only when its acceptance test ran.
+
+## Left out on purpose
+
+| term | why |
+|---|---|
+| Multi-bounce GI, path tracing, ReSTIR, next-event estimation, Russian roulette, radiance cache, DDGI, surfels, voxel GI | Path-tracing/probe family; no RT pipeline in the WebGPU/WebGL2 stack (N/A) |
+| Ray tracing (queries, shadows, reflections), BVH/BLAS/TLAS | three.js raster stack exposes no ray-query pipeline (N/A) |
+| Ray-traced/hybrid reflections, screen-space + planar reflections | `specs/render/plan.md:18` fixes env-probe-only reflection as the designed choice |
+| Mesh shaders, order-independent transparency, hair/fur strands, cloth simulation | No mesh-shader stage on either backend; low-overlap transparency; stylized low-poly city (N/A) |
+| Scanned / photogrammetry materials | Kit is hand-authored Blender + Material Maker; constitution R-VII bans external files (N/A) |
+| Camera lead / look-ahead, air control, apex hang, fast fall, corner correction | Grounded first-person city sim; jump is a fixed hop; no platformer mechanics |
+| Squash and stretch, motion matching | 2D technique / kit clips + crossfade blender suffice |
+| Adaptive triggers | Browser Gamepad API does not expose them |
+| Rubber-banding (difficulty) | Single-player city sim; difficulty options are the specced mechanism |
+| Hick's law | Notification queue cap (`CITY-HUD-R016`) covers the need |
+| Localization | English-only campaign; reopen only if a host needs it (owner decision 2) |
+| State changes, HZB, VRS, register pressure / occupancy | Abstracted by three.js/WebGPU or no seam exists; batching reduces state implicitly |
+| Global illumination, SSGI, importance sampling | Baked AO + IBL + hemisphere light cover the ambient need within budget |
+| Volumetric fog, god rays, participating media | Analytic fog fits the phone budgets; the bloom/tone-map chain covers shafts |
+| Area lights, photometric lights / IES | Stylized palette lighting; point registry + emissive heads own street light |
+| Multi-scatter, clear coat, sheen, anisotropy, thin-film, POM, triplanar, virtual texturing, material layering | three's GGX approximation fits the stylized look; none has a demand row |
+| Contact shadows, shadow bias, specular occlusion, bent normals, capsule shadows, virtual shadow maps | Grounding reads via shadow maps + baked AO; 2048 px map fits the ≤400 m range |
+| TAA, TAAU, ghosting, denoising, specular aliasing | No temporal passes exist; MSAA/FXAA cover AA; revisit if a temporal pass is specced |
+| Lens flare, film grain, lens distortion, halation | Style choices with no demand row; white balance may reframe under R007.4 |
+| Tree growth models (L-systems), grass blades | No flora simulation anywhere in specs; kit tufts are the style (blades could reopen as a kit row) |
+| FFT ocean | The spec deliberately chose Gerstner sums (`CITY-RENDER-R002.4`, `CITY-WATER-R001.1`) |
+| Alpha to coverage | Sorted blending + no cutout foliage today |
+| Blind review | Single-team repo; golden approvals are the review gate |
+| Livelock, starvation, diegetic UI, progressive enhancement, gestalt, Fitts's law, HLOD, shader precompilation, overdraw, SSS, texel density, A/B captures, animation principles, telegraphing, white balance | Reframed into landed mechanisms — see the item tables (standards, concepts, kit, spec rows) |
+
+## Lanes
+
+- **Lane feel** (`specs/avatar`, `specs/driving`, `specs/control`, `specs/combat`): movement,
+  camera and input feel — wire the tested primitives, land the game-level layer above physics.
+- **Lane play + interface** (`specs/hud`, `specs/accessibility`, `specs/progression`,
+  `specs/empire`, `specs/explore`, `specs/discovery`, `specs/render` photo rows): the world
+  that is fun to explore, easy to navigate and playable by everyone.
+- **Lane systems + performance** (`specs/runtime`, `specs/arch`, `specs/performance`):
+  streaming, pacing, measurement and the safety nets.
+- **Lane image** (`specs/render`, `specs/kit`, `specs/water`): light, shadow, materials and
+  the look, gated on the Phase 0 measurements.
+- **Lane audio** (`specs/audio`): the engine audio layer the rows already name.
+- **Lane online** (`specs/online`, `src/server`, `src/net`): held until owner decision 1.
+- **Lane world + planet** (`specs/planet`, `specs/world`): biomes, flora, hydrology, POIs.
+- **Lane production** (`specs/package`, `specs/capture`, `specs/performance`): gates,
+  telemetry, kill switches and bisecting.
+
+Lanes touch different files and run in parallel. Phase 0 runs first in every lane.
+
+## Phase 0 — fix and measure (about 1 week)
+
+| id | terms | work | lands in | switch | check | size |
+|---|---|---|---|---|---|---|
+| P0.1 | entity interpolation, bisecting regressions | Reconcile drifted rows: `CITY-RUNTIME-R001.4` (interpolate.ts vs inline untested `worldSync.ts:498`) and `CITY-RUNTIME-R002.6` acceptance test; fix the constitution's `tests/server/wsServer.test.ts` citation | spec:runtime + constitution | — | rows match the tree; suite green | S |
+| P0.2 | frame pacing | Remove or implement the "60 fps pacing" mock `src/game/renderer/create.ts` | spec:runtime | — | no mock claims left | S |
+| P0.3 | dynamic resolution | `profiles.ts` `renderScale: 0.75` is never read: read it or drop the field | spec:arch | — | profile test asserts the used value | S |
+| P0.4 | shader permutations | Guard compiled program count (`render3d.ts:345` unguarded): a budget row | spec:render | — | budget test fails on growth | S |
+| P0.5 | visual regression testing | Wire the golden machinery to CI: `test:golden` script + golden job + complete the capture harness (`e2e/capture/`) | spec:capture | — | CI job runs the goldens | M |
+| P0.6 | profiling / GPU timers | Land `gpuTimer.ts`/`passTimer.ts` (CITY-PERF-R010.1/.3) so image work has measurements | spec:performance | debug only | measured GPU ms per pass | M |
+| P0.7 | bandwidth-bound / fill-rate-bound | Measurement note: fill-rate at the overview scale, feeding the dynamic-resolution decision | research (specs/performance/research.md) | — | note cites numbers | S |
+
+## Phase 1 — wire what is already tested (lanes feel + play, 2–4 weeks)
+
+| id | terms | work | lands in | switch | check | size |
+|---|---|---|---|---|---|---|
+| F1 | coyote time, jump buffering, hitstop, impact frame, juice | Owning rows that wire `src/engine/core/feel.ts` into the tick; jump-buffer row beside CoyoteWindow | spec:avatar, spec:combat | opt-in until reviewed | tests at exact path::name; frame-step capture | M |
+| F2 | variable jump height, input buffering | Land `CITY-AVATAR-R003` walk/sprint/stamina/jump and `R019` tap buffer (`inputSystem.ts`) | spec:avatar | quality | tests; walk capture | M |
+| F3 | acceleration curves, deceleration / friction curves, weight / heft, momentum preservation | `drive.ts`: throttle ramp, braking, surface scaling above the tested tuning; a heft row | spec:driving | quality | tests extend `tuning.test.ts`; drive capture | M |
+| F4 | screen shake / trauma, camera damping / smoothing, turn rate / sensitivity curves, input dead zones / response curves, image stability | Trauma model + reduced-motion gate (`CITY-ACCESS-R001.1`); test `smooth.ts`; dead-zone test; look curve `R017` | spec:avatar | reduced-motion gate | tests; shake capture gate on/off | M |
+| F5 | haptics / rumble | Row-shaped `rumble(kind, scale)` + touch `navigator.vibrate` + tests + a caller | spec:avatar | gamepad only | unit tests | S |
+| F6 | animation cancelling, easing curves, inverse kinematics (IK) / foot planting, root motion | Cancel-window rules; camera tween easing; an explicit IK decision (skip row or wire) | spec:avatar | — | tests | S |
+| F7 | feedback layering (sound + visual + haptic) | One event fan-out row across the three layers | spec:audio | — | tests | M |
+| F8 | animation principles (anticipation, follow-through, overshoot) | Kit clip-authoring guidance in the kit skill | standards | — | skill doc review | S |
+| F9 | readability / telegraphing | Tell rows in `specs/combat` (VISION names the goal at `specs/VISION.md:31`) | spec:combat | — | tests | S |
+| PL1 | minimap / compass, waypoints / markers, wayfinding, breadcrumbing | Wiring rows `CITY-HUD-R015.5/.6`: mount the tested HUD modules into the live page + e2e | spec:hud | quality | e2e browser proof | M |
+| PL2 | contextual prompts, affordance, signifiers | Implement `promptFor` (`CITY-HUD-R011`) + reticle tests | spec:hud | — | tests + e2e | S |
+| PL3 | onboarding / FTUE, progressive disclosure, mental model | Tests for `renderTour` + a tutorial wiring decision (untested today) | spec:hud | first-visit flag | tests | M |
+| PL4 | skeleton screens / placeholders, loading masking, instant feedback | Test `CITY-HUD-R029` overlay; test the feedback widgets; a travel-fade decision (`CITY-MULTISCALE-R004`, `CITY-AVATAR-R002`) | spec:hud | — | tests | S |
+| PL5 | optimistic UI, debounce / throttle | Wire `src/engine/core/optimistic.ts` or keep verbs refusing, as a row decides | spec:control | — | tests | S |
+| PL6 | photo mode | `photoMode` action wiring + `e2e/photo.browser.ts` (`CITY-RENDER-R003.3/.4`) | spec:render | — | e2e | S |
+
+## Phase 2 — stream and scale (lane systems + performance, 2–3 weeks)
+
+| id | terms | work | lands in | switch | check | size |
+|---|---|---|---|---|---|---|
+| S1 | streaming, LOD (wiring) | `src/engine/core/chunks.ts` (`CITY-PERF-R003/R012.5`), `updateChunks` + runtime callers; unblocks `CITY-RENDER-R008.4` and the batching rows | spec:performance, spec:render | quality | streaming tests + frame budget | L |
+| S2 | entity interpolation | `src/engine/runtime/interpolate.ts` + the `R001.4` test (P0.1) | spec:runtime | — | tests | S |
+| S3 | profiling / GPU timers | Pass-breakdown HUD (`CITY-PERF-R011.1`) on the P0.6 timers | spec:performance | debug only | HUD shows per-pass ms | M |
+| S4 | memory pools / allocation-free frames | An allocation lint beside the heap-growth tests | standards + spec:arch | — | lint gate | S |
+| S5 | dynamic resolution / upscaling | Research note from P0.7: adaptation as a budget lever, or an explicit skip | research (specs/performance/research.md) | — | note + owner decision | S |
+| S6 | job system / multithreading | `genPool.ts` (`CITY-ARCH-R012`) | spec:arch | — | tests | M |
+| S7 | frame pacing | Render-side pacing cap (with P0.2) | spec:runtime | — | tests | S |
+| S8 | hitches / stutter | Spike-detector row: a worst-frame-window budget gate | spec:performance | quality | budget test | M |
+| S9 | fuzzing, property-based testing | Rows under spec:runtime: fuzz input-log commands through the replay harness; property laws for seed, quantisation and digests | spec:runtime (+ research note) | — | CI job | M |
+| S10 | livelock, starvation, linearizability, vacuously true | Formal-properties pass in `docs/concepts.md`: define each for this repo's queues and tier controller | standards | — | doc review | S |
+| S11 | race conditions | Concurrency stress suite across the worker boundary | spec:runtime | — | tests | M |
+| S12 | input-to-photon latency | A local measurement row (the online-gated `CITY-ONLINE-R003.5` proof stays for the online lane) | spec:performance | debug only | numbers per profile | M |
+
+## Phase 3 — the look (lane image, 3–5 weeks, starts after P0.6)
+
+| id | terms | work | lands in | switch | check | size |
+|---|---|---|---|---|---|---|
+| I1 | physically based sky / atmospheric scattering, physically based sun and sky intensity | Reconcile `CITY-RENDER-R002.1`: adopt the three addons `SkyMesh` the row names (decision 6) or re-spec the dome honestly | spec:render | quality | tier tests + golden render | M |
+| I2 | light clustering / tiled lighting | Wire `nightLights.ts`: register lamps, tiled node on WebGPU, nearest-8 on WebGL2 | spec:render | quality | tests + e2e night capture | M |
+| I3 | light probes / reflection probes, glossy reflections | `src/engine/render/probe.ts` bake + rebake rules (`CITY-RENDER-R005.4/.7`); box-projection decision | spec:render | quality | tests + capture | M |
+| I4 | cascaded shadow maps, PCF / PCSS soft shadows | Land or re-spec the cascade row `CITY-RENDER-R006.1`; add `e2e/shadows_follow_the_sun_per_tier` | spec:render | quality | e2e shadows | M |
+| I5 | exposure / eye adaptation, physical camera (aperture, shutter, ISO) | Adaptation loop (`CITY-RENDER-R007.3`); apply photo EV at capture; physical-camera scope (decision 7) | spec:render | — | tests + capture | M |
+| I6 | colour grading / LUT, depth of field / bokeh, motion blur, chromatic aberration, vignetting, motion vectors, blue noise / dithering | One decision: adopt `src/game/rendering/*` into the live pipeline or remove the second stack (decision 3); the R008.3 dither pattern belongs to whichever survives | spec:render | quality | tier tests + capture | L |
+| I7 | foam / whitecaps, shoreline wetness, refraction (city-scale), Fresnel | Start `CITY-WATER-R001` wind waves — the boat `waveHeight` seam already consumes it | spec:water | quality | CPU tests + e2e water | M |
+| I8 | leaf litter | Wire the debris registry to a renderer + test (`CITY-RENDER-R005.6`) | spec:render | quality | tests | S |
+| I9 | wind animation (trunk, branch, leaf) | `windVisuals.ts` GPU sway (`CITY-RENDER-R010.1`) | spec:render | quality | tests + capture | M |
+| I10 | height fog, aerial perspective | `src/engine/render/fog.ts` height type (`CITY-RENDER-R005.3`); an aerial-perspective row | spec:render | quality | tests | S |
+| I11 | snow / dust accumulation, wetness / puddles | Accumulation masks (`CITY-RENDER-R010.2`), rendered puddles (`CITY-WORLD-R053`), wet sand (`CITY-WATER-R004.1`) | spec:render, spec:world, spec:water | quality | e2e captures | M |
+| I12 | bevelled edges / edge wear, texel density, foliage translucency | Bevel per material class (`CITY-KIT-R003`); px-per-metre gate in kit budgets; a foliage material class | spec:kit | — | kit:validate sections | M |
+| I13 | skinning / blend shapes | Morph targets: a row or an explicit skip (`CITY-CHARACTER-R001.4` head morphs) | spec:character-creation | — | decision or row | S |
+| I14 | mip mapping, anisotropic filtering | City-view mip QA gate; an anisotropy policy in the standards docs | spec:kit + standards | — | gate | S |
+| I15 | alpha testing vs alpha blending | A governing cutout row or an explicit skip | spec:render | — | decision | S |
+
+## Phase 4 — the world that plays (lane play + interface + world, 4–8 weeks)
+
+| id | terms | work | lands in | switch | check | size |
+|---|---|---|---|---|---|---|
+| PL7 | meta loop, mastery curve, intrinsic vs extrinsic motivation, collections / completionism, golden path, teach by doing, core loop | Implement `CITY-PROGRESSION-R001…R004` above the types file; test and wire the tutorial; an end-to-end loop proof | spec:progression | new-game flag | tests + loop e2e | L |
+| PL8 | meaningful choice, emergence, risk vs reward | Policy preview (`CITY-EMPIRE-R003.2`), colony evolution (`R005`), trader risk (`R007`) | spec:empire | — | tests | L |
+| PL9 | discoverability / secrets, variable reward | Anomaly outcomes (`CITY-EXPLORE-R004`) + fog-of-discovery (`CITY-DISCOVERY-R001.1`) | spec:explore, spec:discovery | — | tests | M |
+| PL10 | accessibility (remapping, subtitles, colour-blind modes, motion comfort), focus states / controller navigation | Implement `CITY-ACCESS-R001.1–.8`: motion comfort, colour+glyph, captions, aria, keyboard, settings, wiring, e2e; a gamepad-UI-navigation row | spec:accessibility | settings | e2e proofs | L |
+| PL11 | visual hierarchy, Fitts's law, safe area / overscan | HUD layout row `CITY-HUD-R032`: regions, touch targets, safe-area insets, `viewport-fit` | spec:hud | — | tests + e2e | M |
+| PL12 | diegetic UI | Concepts note: dashboards/tool boards are the in-world candidates | standards | — | doc | S |
+| PL13 | points of interest density, weenies / landmarks (navigation magnets) | Civic anchors (`CITY-WORLD-R051`) + fauna (`R054`) + a landmark-magnet role row | spec:world, spec:mapping | quality | placement tests | M |
+| PL14 | physically based sky (planet side): volumetric clouds, height fog | The planetary atmosphere/cloud chain (`CITY-RENDER-R004.1–.4`) that VISION's hurricane needs | spec:render, spec:planet | quality | e2e planet capture | L |
+| PL15 | biome / ecotope rules, procedural scattering | Planet biome map + flora scattering (`CITY-PLANET-R011.1–.4`) | spec:planet | — | tests | M |
+| PL16 | erosion / hydrology, terrain blending | Planet drainage/rivers (`CITY-PLANET-R002.5`, `CITY-WATER-R003`) from plan stage; a terrain-blending row | spec:planet, spec:world, spec:water | — | research note + rows | M |
+
+## Phase 5 — sound and sense (lane audio, 2–3 weeks)
+
+| id | terms | work | lands in | switch | check | size |
+|---|---|---|---|---|---|---|
+| A1 | spatial audio / HRTF, sound priority / voice limiting | `src/engine/audio/spatial.ts` + listener-follows-camera + the 24-voice cap (`CITY-AUDIO-R001.2`, `R009`) — or re-spec the legacy modules (decision 8) | spec:audio | — | tests + e2e audio | M |
+| A2 | ambience beds | Time-of-day periods + `beds.json` (`CITY-AUDIO-R001.3`) | spec:audio | — | tests | M |
+| A3 | doppler effect | The ±8% clamp (`CITY-AUDIO-R001.5`) + `dopplerRatio` (`R013`) + tests | spec:audio | — | tests | S |
+| A4 | reverb zones / convolution reverb | Reconcile `CITY-AUDIO-R010`'s six zones with the built-ins | spec:audio | — | tests | S |
+| A5 | occlusion / obstruction | Jolt collision raycast per `CITY-AUDIO-R012`, or re-spec the grid mechanism | spec:audio | — | decision + row | S |
+| A6 | randomized variation (pitch, volume), audio LOD | Bed variation + the `R001.2` range rules | spec:audio | — | tests | S |
+| A7 | adaptive / dynamic music | `CITY-AUDIO-R018`: build or explicitly defer | spec:audio | — | decision | S |
+
+## Phase 6 — ship it (lane production, 1–2 weeks)
+
+| id | terms | work | lands in | switch | check | size |
+|---|---|---|---|---|---|---|
+| Q1 | telemetry / heatmaps | `R013.4` export: test + row (capture untested today) | spec:performance | — | tests | S |
+| Q2 | kill switches / feature flags | A feature-flag row: every new feature off equals the previous output | spec:package | — | tests | M |
+| Q3 | bisecting regressions | Per-commit replay-digest automation (replay already exits 5 at the divergent tick) | spec:runtime | — | tests | M |
+| Q4 | A/B captures | Concepts note: `CITY-WORLD-R048.6` before/after views + golden compare are the variant proof | standards | — | doc | S |
+| Q5 | reference matching (photo targets) | Keep golden renders as the targets; no imported photos (kit recipes forbid them) | none | — | note | S |
+
+## Lane online (held — owner decision 1)
+
+If the online lane is in scope, these land after Phase 0; if it is scoped out, the rows stay
+SPECIFIED and the ~60 orphan modules under `src/game/networking/` and `src/game/anticheat/`
+are either deleted or left explicitly unowned.
+
+| id | terms | work | lands in | switch | check | size |
+|---|---|---|---|---|---|---|
+| N1 | authoritative server, tick rate (server), extrapolation / dead reckoning, interest management / relevancy, jitter buffer, clock synchronization, bandwidth budget | `src/server/wsServer.ts` + `src/net/` + `replicate.ts` + `budget.ts` per `CITY-ONLINE-R001/.2` | spec:online | — | `tests/server/` | L |
+| N2 | client-side prediction, server reconciliation, lag compensation / rewind, rollback netcode | Wire the orphan primitives or delete them; rollback gets a row or dies (spec chose predict+reconcile+rewind) | spec:online | — | tests | L |
+| N3 | cheat resistance | The `CITY-ONLINE-R006.1–.6` server ladder above the proven preview→confirm boundary | spec:online | — | tests | M |
+| N4 | rubber-banding (network) | Left out: blend/snap reconciliation is the chosen mechanism | none | — | note | S |
+
+## Lane world + planet extras
+
+| id | terms | work | lands in | switch | check | size |
+|---|---|---|---|---|---|---|
+| T1 | tree growth models | Left out: no flora simulation anywhere in specs; reopen only with a design | none | — | note | S |
+| T2 | grass blades | Kit tufts are the style; a blade row would be a new kit row | spec:kit | — | decision | S |
+| T3 | FFT ocean | Left out: Gerstner sums are the spec's chosen approach | none | — | note | S |
+
+## Order and timing (estimate, confidence: medium — sized from the wave that just landed)
+
+| weeks | Lane feel + play | Lane systems | Lane image | Lane audio | Lane production |
+|---|---|---|---|---|---|
+| 1 | Phase 0 | Phase 0 | Phase 0 | — | — |
+| 2–4 | Phase 1 (F1–F9, PL1–PL6) | Phase 2 (S1–S12) | — | — | — |
+| 3–8 | Phase 4 (PL7–PL16) | — | Phase 3 (I1–I15, after P0.6) | Phase 5 (A1–A7) | Phase 6 (Q1–Q5) |
+| held | — | Lane online if decision 1 says in | — | — | — |
+
+Performance headroom before density: Phase 2 (streaming, GPU timers) precedes Phase 3 and
+Phase 4's density items (PL13, PL15).
+
+## Decisions for the owner
+
+1. **Online scope**: build the session server and netcode lane, or scope multiplayer out of
+   this milestone (and delete or explicitly park the ~60 orphan modules)?
+2. **Localization**: stay English-only (skip), or open a row in an owning domain?
+3. **Post stack**: adopt `src/game/rendering/*` into the live pipeline, or remove the second
+   unwired stack? (I6 depends on this.)
+4. **Dynamic resolution**: keep the static 0.75 render scale, or make it a runtime budget
+   lever after the P0.7 measurement?
+5. **Clusters default flip**: when does `?clusters=1` become default? The e2e already asserts
+   ≥30% triangle cuts with no p50 cost.
+6. **Physical sky**: adopt the three addons `SkyMesh` that `CITY-RENDER-R002.1` names, or
+   re-spec the gradient dome honestly?
+7. **Photo mode**: extend `CITY-RENDER-R003.1` with aperture/shutter/ISO/DOF, or keep FOV+EV?
+8. **Audio engine layer**: build `src/engine/audio/*` as the rows name, or re-spec the rows
+   onto the tested legacy `src/game/audio/*` modules? (A1 depends on this.)
