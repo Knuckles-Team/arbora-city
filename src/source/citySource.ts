@@ -47,7 +47,7 @@ export interface SourceCapabilities {
 
 /** The outcome of one write: a preview that awaits a confirm, or the stored value. */
 export type WriteOutcome =
-  | { status: 'preview'; planRef: string; summary: string }
+  | { status: 'preview'; planRef: string; summary: string; expiresAt?: number }
   | { status: 'done'; value: unknown }
 
 /** The fleet snapshot the source reports: the servers it knows. */

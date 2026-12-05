@@ -136,7 +136,12 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     const wire = parseResult(writeOutcomeWireSchema, raw, op)
     if (wire.status === 'done') return { status: 'done', value: wire.value }
     pending.set(wire.plan_ref, { op, params })
-    const mapped: WriteOutcome = { status: 'preview', planRef: wire.plan_ref, summary: wire.summary }
+    // spec: CITY-SOURCE-R010.3 — the plan's expiry becomes `expiresAt`; a wire
+    // without one maps to a preview without it.
+    const mapped: WriteOutcome =
+      wire.expires_at === null || wire.expires_at === undefined
+        ? { status: 'preview', planRef: wire.plan_ref, summary: wire.summary }
+        : { status: 'preview', planRef: wire.plan_ref, summary: wire.summary, expiresAt: wire.expires_at }
     // The mapped outcome is the method's result: it parses with its own schema before it leaves.
     return parseResult(writeOutcomeSchema, mapped, op) as WriteOutcome
   }
@@ -160,9 +165,25 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
    * the operation is invoked without `execute`; a result holding `plan_ref`
    * becomes a preview that waits for `confirm`, which invokes the same
    * operation with `{ plan_ref, execute: true }`.
+   *
+   * spec: CITY-SOURCE-R010.3 — with `requirePlan` the call carries the
+   * request control `require_plan: true` and no `execute`, so Arbora previews
+   * even an operation that would run without a plan; a reply with no
+   * `plan_ref` raises `PLAN_MISSING`, so no control write completes in one
+   * call. The held parameters stay the original ones: the confirm resends the
+   * same operation and parameters with `{ plan_ref, execute: true }`.
    */
-  const write = async (op: string, params: Record<string, unknown>): Promise<WriteOutcome> =>
-    outcome(await writeCall(op, params), op, params)
+  const write = async (op: string, params: Record<string, unknown>, options: { requirePlan?: boolean } = {}): Promise<WriteOutcome> => {
+    const wireParams = options.requirePlan ? { ...params, require_plan: true } : params
+    const raw = await writeCall(op, wireParams)
+    if (options.requirePlan) {
+      const wire = parseResult(writeOutcomeWireSchema, raw, op)
+      if (wire.status !== 'preview') {
+        throw new SourceError('PLAN_MISSING', `the control write ${op} returned no plan_ref`, op)
+      }
+    }
+    return outcome(raw, op, params)
+  }
 
   /**
    * Map one wire approval onto the engine shape. The engine item carries
@@ -259,7 +280,8 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     },
     async callTool(server: string, tool: string, args: Record<string, unknown>): Promise<WriteOutcome> {
       const params = { server, tool, arguments: args }
-      return outcome(await call('fleet.call', params), 'fleet.call', params)
+      // spec: CITY-SOURCE-R010.3 — every control write asks Arbora for a plan.
+      return write('fleet.call', params, { requirePlan: true })
     },
     async approvals(filter?: ApprovalFilter): Promise<ApprovalList> {
       const op = 'approvals.list'
@@ -276,7 +298,8 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     },
     async decideApproval(id: string, decision: ApprovalDecision): Promise<WriteOutcome> {
       const params = { id, decision: decision.decision, plan_digest: decision.planDigest, reason: decision.reason }
-      return outcome(await call('approvals.decide', params), 'approvals.decide', params)
+      // spec: CITY-SOURCE-R010.3 — every control write asks Arbora for a plan.
+      return write('approvals.decide', params, { requirePlan: true })
     },
     async proposals(): Promise<ProposalList> {
       const items: ProposalItem[] = []
@@ -294,7 +317,8 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     },
     async decideProposal(id: string, decision: ProposalDecision): Promise<WriteOutcome> {
       const params = { proposal_id: id, decision: decision.decision, proposal_digest: decision.proposalDigest, reason: decision.reason }
-      return outcome(await call('evolution.proposals.decide', params), 'evolution.proposals.decide', params)
+      // spec: CITY-SOURCE-R010.3 — every control write asks Arbora for a plan.
+      return write('evolution.proposals.decide', params, { requirePlan: true })
     },
   }
 }

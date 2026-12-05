@@ -409,13 +409,13 @@ export const askAnswerSchema = z.object({
 
 /** The write outcome: a preview awaiting a confirm, or the stored value. */
 export const writeOutcomeSchema = z.union([
-  z.object({ status: z.literal('preview'), planRef: z.string().min(1), summary: z.string() }),
+  z.object({ status: z.literal('preview'), planRef: z.string().min(1), summary: z.string(), expiresAt: z.number().optional() }),
   z.object({ status: z.literal('done'), value: z.unknown() }),
 ])
 
 /** The wire shape of one write, as the transport returns it (snake_case). */
 export const writeOutcomeWireSchema = z.union([
-  z.object({ status: z.literal('preview'), plan_ref: z.string().min(1), summary: z.string() }),
+  z.object({ status: z.literal('preview'), plan_ref: z.string().min(1), summary: z.string(), expires_at: z.number().nullish() }),
   z.object({ status: z.literal('done'), value: z.unknown() }),
 ])
 
