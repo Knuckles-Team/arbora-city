@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyAction } from '../../../src/engine/core/actions'
 import { setPinFetcher } from '../../../src/engine/core/assets'
 import { mountCity } from '../../../src/engine/index'
-import { createDemoSource } from '../../../src/source/index'
+import { createArboraSource, createDemoSource, type ArboraTransport } from '../../../src/source/index'
 
 vi.mock('../../../src/engine/core/actions', async (importOriginal) => {
   const mod = await importOriginal<typeof import('../../../src/engine/core/actions')>()
@@ -107,5 +107,72 @@ describe('one player surface', () => {
 
     handle.dispose()
     expect(container.querySelector('.city-control-toggle')).toBeNull()
+  })
+
+  // spec: CITY-CONTROL-R001.4
+  it('one_controller_carries_every_write', async () => {
+    const calls: { op: string; params: Record<string, unknown> }[] = []
+    const transport: ArboraTransport = {
+      invoke: async (op, params) => {
+        calls.push({ op, params: { ...params } })
+        // The boot reads: an empty fleet and no stored layout document.
+        if (op === 'fleet.catalog.list') return { servers: [], next_cursor: null }
+        if (op === 'fleet.city.edit_layer.get') return null
+        // Every write previews; every confirm completes.
+        return params['execute'] === true
+          ? { status: 'done', value: { ran: true } }
+          : { status: 'preview', plan_ref: `plan-${calls.length}`, summary: 'the preview' }
+      },
+    }
+    const handle = mountCity(container, {
+      source: createArboraSource(transport, { signedInUser: true }),
+      kitBaseUrl: '/kit',
+      seed: 7,
+      sandbox: true,
+      speed: 0,
+    })
+    await ready(handle)
+
+    // One controller exists per mount.
+    const control = handle.control()
+    expect(control.controlEnabled).toBe(true)
+    expect(control.machine.state).toBe('Idle')
+
+    // dispatchTask passes through the machine: the preview reaches the
+    // transport without execute, and the confirm dispatch runs it with
+    // execute: true and the plan reference.
+    handle.dispatch({ type: 'dispatchTask', goal: 'survey the shoreline' })
+    await vi.waitFor(() => expect(control.machine.state).toBe('AwaitingConfirm'))
+    const previews = calls.filter((c) => c.op === 'agents.plan_run')
+    expect(previews).toHaveLength(1)
+    expect(previews[0].params['execute']).toBeUndefined()
+    const held = control.machine.current
+    expect(held?.kind).toBe('dispatch')
+    expect(held?.planRef).toBeDefined()
+    handle.dispatch({ type: 'confirm', planRef: held!.planRef! })
+    await vi.waitFor(() => expect(control.machine.state).toBe('Done'))
+    const executed = calls.filter((c) => c.op === 'agents.plan_run' && c.params['execute'] === true)
+    expect(executed).toHaveLength(1)
+    expect(executed[0].params['plan_ref']).toBe(held!.planRef)
+
+    // saveEdits passes through the machine too: the layout write previews
+    // its document and the confirm dispatch runs it once.
+    control.reset()
+    const layoutBefore = calls.length
+    handle.dispatch({ type: 'layoutEdit', edit: { kind: 'reset' } })
+    await vi.waitFor(() => expect(control.machine.state).toBe('AwaitingConfirm'))
+    const layoutPreview = calls.slice(layoutBefore).find((c) => c.op === 'fleet.city.edit_layer.put')
+    expect(layoutPreview).toBeDefined()
+    expect(layoutPreview!.params['execute']).toBeUndefined()
+    const layoutHeld = control.machine.current
+    expect(layoutHeld?.kind).toBe('edits')
+    expect(layoutHeld?.planRef).toBeDefined()
+    handle.dispatch({ type: 'confirm', planRef: layoutHeld!.planRef! })
+    await vi.waitFor(() => expect(control.machine.state).toBe('Done'))
+    const layoutExecuted = calls.filter((c) => c.op === 'fleet.city.edit_layer.put' && c.params['execute'] === true)
+    expect(layoutExecuted).toHaveLength(1)
+    expect(layoutExecuted[0].params['plan_ref']).toBe(layoutHeld!.planRef)
+
+    handle.dispose()
   })
 })

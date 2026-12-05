@@ -6,7 +6,7 @@
  * mounts the 3D or 2D renderer, binds the UI, runs the frame loop and frees
  * every resource on `dispose`. It holds no network code and no UI framework.
  */
-import type { CitySource, WriteOutcome } from '../../source/citySource'
+import type { CitySource } from '../../source/citySource'
 import type { CityAction } from './actions'
 import { pinsInFlight, readAssetJson, registerLazyPin, setAssetsBase, verifyPin } from './assets'
 import { AUDIO_OVERVIEW_HEIGHT, createAudioEngine } from './audio'
@@ -45,7 +45,7 @@ import { createWorldMirror, type WorldApplied } from '../runtime/worldSync'
 import { TICK_MS } from '../runtime/constants'
 import { capturePlayerAction } from '../perf/activity'
 import { assetsLockSchema, catalogSchema, KIT_LICENCE_ALLOWLIST, kitLockSchema } from '../../source/schemas'
-import { createController, type CityController } from '../control/controller'
+import { createController, refusalText, type CityController } from '../control/controller'
 import type { DebugResult } from '../control/debugCommands'
 import type { ActionDescriptor } from '../control/descriptors'
 import { CONTROL_TICK_S, type InputBatchResult, type InputOwner } from '../control/inputBatch'
@@ -610,21 +610,9 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   // stored document.
   const runPlans = new Map<string, { goal: string }>()
 
-  /** The outcome of a layout write: apply a stored document, or ask the host to confirm. */
-  function settleWrite(outcome: WriteOutcome, edit: { kind: string; buildingId?: string }, fallback: LayoutOverride) {
-    if (outcome.status === 'preview') {
-      emit('confirm', { planRef: outcome.planRef, summary: outcome.summary })
-      return { ok: true as const }
-    }
-    const stored = (outcome.value as LayoutOverride | null) ?? fallback
-    // The worker applies the saved document; the mirror and the roads follow in the world message that carries it.
-    const applied = nextWorld()
-    sim?.send({ type: 'input', input: { type: 'layout', doc: stored } })
-    return applied.then(() => {
-      bus.emit(makeEvent('layout.edited', edit.buildingId ? { building: edit.buildingId } : {}, `Layout edit saved: ${edit.kind}`))
-      return { ok: true as const }
-    })
-  }
+  // spec: CITY-CONTROL-R001.4 -- the documents the layout writes preview:
+  // the confirm applies the document the confirmed write carried.
+  const layoutDocs = new Map<string, LayoutOverride>()
 
   // spec: CITY-PACKAGE-R012
   // One dialogue manager per mounted renderer serves the seam and `query`.
@@ -705,9 +693,16 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       if (!source.capabilities.edits) return { ok: false, reason: 'unavailable' }
       try {
         const doc = nextDocument(world.layoutDoc, edit, world)
-        const outcome = await source.saveEdits(doc)
+        // spec: CITY-CONTROL-R001.4 -- the layout write shares the one
+        // machine: the controller previews it and the confirm dispatch
+        // applies the stored document it carried.
+        const request = await controller.request('edits', {}, { doc })
         if (disposed) return { ok: true }
-        return settleWrite(outcome, { kind: edit.kind, buildingId: 'buildingId' in edit ? edit.buildingId : undefined }, doc)
+        if (request.refusal !== undefined) return { ok: false, reason: refusalText(request.refusal) }
+        if (request.planRef === undefined) return { ok: false, reason: 'unavailable' }
+        layoutDocs.set(request.planRef, doc)
+        emit('confirm', { planRef: request.planRef, summary: request.summary ?? '' })
+        return { ok: true }
       } catch {
         return { ok: false, reason: 'unavailable' }
       }
@@ -1068,23 +1063,28 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       // capture reads the action's type only, never its payload fields.
       capturePlayerAction(action, surface.tick() * TICK_MS)
       if (action.type === 'confirm') {
-        // spec: CITY-SOURCE-R009 -- a confirmed run executes in the platform
-        // run loop; the city shows it only when its first event arrives, so
-        // no stored document applies.
-        if (runPlans.has(action.planRef)) {
+        // spec: CITY-CONTROL-R001.4 -- the confirm dispatch shares the one
+        // machine: it confirms the held request by its plan reference. A
+        // confirmed run executes in the platform run loop and the city shows
+        // it only when its first event arrives, so no stored document
+        // applies; a confirmed layout write applies the document it carried.
+        const held = controller.machine.current
+        if (held !== null && held.planRef === action.planRef && controller.machine.state === 'AwaitingConfirm') {
+          const isRun = runPlans.has(action.planRef)
+          const doc = layoutDocs.get(action.planRef)
           runPlans.delete(action.planRef)
-          void source.confirm(action.planRef).then(() => undefined, () => undefined)
-          return
+          layoutDocs.delete(action.planRef)
+          void controller
+            .confirm(held.id)
+            .then(
+              () => {
+                if (disposed || isRun || doc === undefined) return
+                sim?.send({ type: 'input', input: { type: 'layout', doc } })
+                ui?.refresh()
+              },
+              () => undefined,
+            )
         }
-        void source.confirm(action.planRef).then(
-          (outcome) => {
-            if (!disposed && outcome.status === 'done' && outcome.value) {
-              sim?.send({ type: 'input', input: { type: 'layout', doc: outcome.value as LayoutOverride } })
-              ui?.refresh()
-            }
-          },
-          () => undefined,
-        )
         return
       }
       // spec: CITY-RUNTIME-R002.4
@@ -1131,17 +1131,19 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       // spec: CITY-SOURCE-R009 -- dispatch starts a real run: the source
       // plans it and the runtime confirms it. In demo the action runs the
       // demo work generator, whose work the demo source labels `demo`.
+      // spec: CITY-CONTROL-R001.4 -- dispatch shares the one machine: the
+      // controller previews the run and the confirm dispatch runs it.
       if (action.type === 'dispatchTask') {
         if (source.kind === 'demo') {
           sim?.send({ type: 'input', input: { type: 'dispatch' } })
           return
         }
-        void source.planRun(action.goal).then(
-          (outcome) => {
+        void controller.request('dispatch', { goal: action.goal }).then(
+          (request) => {
             if (disposed) return
-            if (outcome.status === 'preview') {
-              runPlans.set(outcome.planRef, { goal: action.goal })
-              emit('confirm', { planRef: outcome.planRef, summary: outcome.summary })
+            if (request.planRef !== undefined) {
+              runPlans.set(request.planRef, { goal: action.goal })
+              emit('confirm', { planRef: request.planRef, summary: request.summary ?? '' })
             }
           },
           () => undefined,
