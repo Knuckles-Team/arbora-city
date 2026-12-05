@@ -113,6 +113,7 @@ Lanes touch different files and run in parallel. Phase 0 runs first in every lan
 | P0.5 | visual regression testing | Wire the golden machinery to CI: `test:golden` script + golden job + complete the capture harness (`e2e/capture/`) | spec:capture | — | CI job runs the goldens | M |
 | P0.6 | profiling / GPU timers | Land `gpuTimer.ts`/`passTimer.ts` (CITY-PERF-R010.1/.3) so image work has measurements | spec:performance | debug only | measured GPU ms per pass | M |
 | P0.7 | bandwidth-bound / fill-rate-bound | Measurement note: fill-rate at the overview scale, feeding the dynamic-resolution decision | research (specs/performance/research.md) | — | note cites numbers | S |
+| P0.8 | test robustness (found during PR verification) | `pipelines-hook spec-standard` caches its pass verdicts, and a warm hit prints `REUSED …` instead of the `clean` verdict: `tests/package/specs.test.ts::passes_the_spec_standard_gate` fails on warm local re-runs (CI is unaffected — ci mode never reads the local store). Make the gate test cache-tolerant — accept the verdict or `REUSED`, which only replays trusted green results — or force a fresh computation. | spec:package | — | the test passes on warm and cold caches | S |
 
 ## Phase 1 — wire what is already tested (lanes feel + play, 2–4 weeks)
 
