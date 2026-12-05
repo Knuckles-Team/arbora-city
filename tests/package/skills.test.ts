@@ -20,6 +20,10 @@ const SKILLS = [
   'city-performance',
   'arbora-city-kit',
   'city-playtest-debug',
+  'city-game-audit',
+  'city-evidence',
+  'city-pr-evidence',
+  'city-ui-demo',
 ]
 const SKILLS_DIR = join(REPO_ROOT, 'skills')
 const MAX_DESCRIPTION = 1024
