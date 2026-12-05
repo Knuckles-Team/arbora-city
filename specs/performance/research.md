@@ -105,3 +105,18 @@ emissive texture that changes every frame, and each roof a per-building flash in
 meshes, about 0.25 ms, and batching them means an instance table in the picking path and per-frame instance matrices
 during layout edits and construction. With the frame target met with margin, that is not worth the risk, so `CITY-PERF-R016.3`
 covers the houses, the shelters and the markers.
+
+## The far terrain ring budget comes from the frame, not from a measurement
+
+Question: what time may the far terrain rings cost?
+
+Resolution: the specs state no figure for ring work, so it is derived from the product requirement. The city holds 120 fps
+(`CITY-PERF-R016`), a frame of 8.33 ms. Ring work runs on the main thread inside `updateChunks`, so any single
+`terrainRings.update` call that is longer than its share of the frame drops frames. `CITY-PERF-R014.1` gives dynamic props a
+quarter of the frame; ring work takes the same share, 2 ms per call. The budget is the slowest single call while the rings of
+the whole island build from a cold start, because a cold start and a camera jump are the cases that stall.
+
+Evidence and consequence: `update` builds every missing far ring in one call. A development host measured 2.4 to 3.1 s for
+the 1,024 chunks, about 2.4 ms a chunk, because each ring generates a full 65 by 65 chunk and keeps every fourth sample. That is
+about 300 frames in one call, so the perf test `ring_update_within_frame_share` is expected to fail until `CITY-PERF-R012.7`
+lands (a few rings per call, heights sampled at the ring samples only). The budget is not widened to fit the code.

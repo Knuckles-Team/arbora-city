@@ -3,7 +3,7 @@
  * @description CITY-PACKAGE-R001.2: one build produces the engine, the source
  * and the embed. The engine keeps `three` external; the embed bundles it.
  */
-// spec: CITY-PACKAGE-R001.2
+// spec: CITY-PACKAGE-R001.2, CITY-PACKAGE-R004.3
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -27,6 +27,8 @@ describe('the one build', () => {
     const embed = readFileSync(join(dist, 'embed', 'arbora-city.js'), 'utf8')
     expect(bare(embed, 'three')).toBe(false)
     expect(bare(embed, 'zod')).toBe(false)
+    // The handle is a development aid: the built embed holds no `arboraCityHandle` (CITY-PACKAGE-R004.3).
+    expect(embed).not.toContain('arboraCityHandle')
     const page = readFileSync(join(dist, 'embed', 'index.html'), 'utf8')
     expect(page).toContain('src="./arbora-city.js"')
     expect(page).toContain('href="./arbora-city.css"')
