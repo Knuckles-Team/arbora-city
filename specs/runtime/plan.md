@@ -43,7 +43,7 @@ src/engine/runtime/simClient.ts    (new)
 src/engine/runtime/step.ts         (new)
 src/engine/runtime/snapshot.ts     (new)
 src/engine/runtime/transport.ts    (new)
-src/engine/runtime/interpolate.ts  (new)
+src/engine/runtime/worldSync.ts   (R002.5)
 src/engine/runtime/renderHost.ts   (new)
 src/engine/runtime/render.worker.ts (new)
 src/engine/runtime/inputLog.ts     (new)
@@ -96,7 +96,7 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 
 ## Production caller chain
 
-`mountCity` (`src/engine/index.ts`) -> `createCityRuntime` (`src/engine/core/runtime.ts`) -> `startSim` (`src/engine/runtime/simClient.ts`) -> `sim.worker.ts` -> `step` (`src/engine/runtime/step.ts`) -> `writeSnapshot` -> transfer or shared slot -> `render.worker.ts` or `render3d.ts` -> `interpolateInto`. `pollEvents` -> the `events` command -> `InputLog.append`. `CityHandle.dispatch` -> `src/engine/core/actions.ts` -> `clock`, `saveCity`, `loadCity` or `exportBugReport`. Obsolete path deleted: the `tickSim` call in the `render3d.ts` frame loop.
+`mountCity` (`src/engine/index.ts`) -> `createCityRuntime` (`src/engine/core/runtime.ts`) -> `startSim` (`src/engine/runtime/simClient.ts`) -> `sim.worker.ts` -> `step` (`src/engine/runtime/step.ts`) -> `writeSnapshot` -> transfer or shared slot -> `render.worker.ts` or `render3d.ts`; the `createCityRuntime` frame loop -> `WorldMirror.interpolate` (`src/engine/runtime/worldSync.ts`). `pollEvents` -> the `events` command -> `InputLog.append`. `CityHandle.dispatch` -> `src/engine/core/actions.ts` -> `clock`, `saveCity`, `loadCity` or `exportBugReport`. Obsolete path deleted: the `tickSim` call in the `render3d.ts` frame loop.
 
 ## Cross-repo seams
 
