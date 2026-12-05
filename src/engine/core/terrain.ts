@@ -139,11 +139,16 @@ const ISLAND_PLOTS: readonly IslandPlot[] = PLOTS.map((p) => ({
  * spacing. Pure in the seed and the plot, identical for every chunk.
  * Pure, so the memo only ever reuses an identical value.
  */
-const meanCache = new Map<string, number>()
-function meanPlotHeight(seed: number, plot: IslandPlot): number {
-  const key = `${seed}|${plot.x}|${plot.z}`
-  const cached = meanCache.get(key)
-  if (cached !== undefined) return cached
+const meanBySeed = new Map<number, Float64Array>()
+function meanPlotHeight(seed: number, plot: IslandPlot, slot: number): number {
+  // One slot per plot and seed, found by index: a per-sample string key made plot chunks ten times slower (CITY-PERF-R012.7).
+  let means = meanBySeed.get(seed)
+  if (means === undefined) {
+    means = new Float64Array(ISLAND_PLOTS.length).fill(Number.NaN)
+    meanBySeed.set(seed, means)
+  }
+  const cached = means[slot]
+  if (!Number.isNaN(cached)) return cached
   let sum = 0
   let count = 0
   for (let dz = -plot.half; dz <= plot.half; dz += PLOT_MEAN_SPACING) {
@@ -153,8 +158,13 @@ function meanPlotHeight(seed: number, plot: IslandPlot): number {
     }
   }
   const mean = sum / count
-  meanCache.set(key, mean)
+  means[slot] = mean
   return mean
+}
+
+/** Compute the mean height of every district plot now, so no later `heightAt` pays for the first one (CITY-PERF-R012.7). */
+export function warmPlotMeans(seed: number): void {
+  ISLAND_PLOTS.forEach((plot, slot) => meanPlotHeight(seed, plot, slot))
 }
 
 /** The weight of a plot's flattening at a world point (1 inside the footprint, blending out over 12 m). */
@@ -171,12 +181,13 @@ export function heightAt(seed: number, x: number, z: number): number {
   const raw = rawHeight(seed, x, z)
   let bestW = 0
   let bestH = 0
-  for (const plot of ISLAND_PLOTS) {
+  for (let k = 0; k < ISLAND_PLOTS.length; k++) {
+    const plot = ISLAND_PLOTS[k]
     if (Math.abs(plot.x - x) > plot.half + PLOT_BLEND_M || Math.abs(plot.z - z) > plot.half + PLOT_BLEND_M) continue
     const w = plotWeight(plot, x, z)
     if (w > bestW) {
       bestW = w
-      bestH = meanPlotHeight(seed, plot)
+      bestH = meanPlotHeight(seed, plot, k)
     }
   }
   if (bestW <= 0) return raw
@@ -188,14 +199,14 @@ export const RING_STEP = 4
 
 /**
  * The heights of one chunk at the ring samples only (CITY-PERF-R012.7): 17 by 17 values, equal to every fourth sample of
- * `generateTerrainChunk` in both axes, computed without the other 3936 samples.
+ * `generateTerrainChunk` in both axes, computed without the other 3936 samples. `into` is an optional 289-value buffer to fill.
  */
-export function generateTerrainRingHeights(seed: number, cx: number, cz: number): Float32Array {
+export function generateTerrainRingHeights(seed: number, cx: number, cz: number, into?: Float32Array): Float32Array {
   if (!Number.isInteger(cx) || !Number.isInteger(cz) || cx < 0 || cx >= CHUNK_COUNT || cz < 0 || cz >= CHUNK_COUNT) {
     throw new RangeError(`chunk index out of range: (${cx}, ${cz})`)
   }
   const edge = Math.floor((SAMPLES_PER_EDGE - 1) / RING_STEP) + 1
-  const out = new Float32Array(edge * edge)
+  const out = into ?? new Float32Array(edge * edge)
   for (let j = 0; j < edge; j++) {
     const z = cz * CHUNK_SIZE + j * RING_STEP * SAMPLE_SPACING
     for (let i = 0; i < edge; i++) {

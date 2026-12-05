@@ -116,10 +116,15 @@ Resolution: the specs state no figure for ring work, so it is derived from the p
 quarter of the frame; ring work takes the same share, 2 ms per call. The budget is the slowest single call while the rings of
 the whole island build from a cold start, because a cold start and a camera jump are the cases that stall.
 
-The percentile follows the target: the 120 fps rows state p95 (`CITY-PERF-R016`), so the ring budget is the p95 of the call
-times during a cold build. The slowest call is printed. It is the first, which pays the engine's warm-up of the noise code.
+The percentile follows the target: the 120 fps rows state p95 (`CITY-PERF-R016`), so the p95 of the call times is held to the
+budget. A first call that took 8.7 ms was a visible hitch, so world load now does the warm-up (plot means, 56 rings over the
+branches of the height function, the scan), and the test also holds the slowest in-game call to 2 ms. The slowest call is the
+best of five cold builds: a collector or scheduler pause lands in one build, a real regression in all five.
 
 Evidence and consequence: `update` once built every missing far ring in one call. A development host measured 2.4 to 3.1 s for
 the 1,024 chunks, about 2.4 ms a chunk, because each ring generated a full 65 by 65 chunk and kept every fourth sample. That was
-about 300 frames in one call. `CITY-PERF-R012.7` builds at most 2 rings per call from the 17 by 17 ring samples only, and a
-scan that allocates nothing. The budget was not widened to fit the code.
+about 300 frames in one call. `CITY-PERF-R012.7` builds one ring per call from the 17 by 17 ring samples only, with a scan
+that allocates nothing, one shared index buffer and one preallocated position buffer. The plot-mean lookup used a string key per
+height sample, which made chunks under a district plot ten times slower (2.5 to 3.7 ms for one ring); it is now one array slot per
+plot. After these changes the p95 is about 0.4 ms and the best pass's slowest call is 1.7 to 2.0 ms on a loaded development host.
+The budget was not widened to fit the code.
