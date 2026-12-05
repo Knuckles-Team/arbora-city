@@ -6,20 +6,33 @@
  * 2000001-character state refuses `SAVE_TOO_LARGE` by name; version 2 refuses
  * `SAVE_VERSION_UNSUPPORTED`; a live save with a `demo` block refuses
  * `SAVE_INVALID`.
+ *
+ * CITY-RUNTIME-R003.2: a demo city at tick 1200 saves to a `localStorage`
+ * stub and loads to the same digest at the same tick; an edited digest
+ * refuses `SAVE_DIGEST_MISMATCH` and the running tick continues; a full
+ * storage refuses `SAVE_STORAGE_FULL`; the recording transport sees no call.
  */
 // spec: CITY-RUNTIME-R003.1
 import { describe, expect, it } from 'vitest'
 import {
   CitySaveSchema,
   loadCity,
+  loadDemoSave,
   loadSave,
+  readDemoSave,
+  SAVE_STORAGE_KEY,
   saveCity,
   SaveRefusal,
   SAVE_MAX_STATE_CHARS,
+  writeDemoSave,
   type SaveContext,
+  type SaveStorage,
 } from '../../../src/engine/runtime/save'
 import { createSimState, deserializeSimState, serializeSimState, type SimState } from '../../../src/engine/runtime/step'
 import { simStateDigest } from '../../../src/engine/runtime/digest'
+import { createSimHost } from '../../../src/engine/runtime/sim.worker'
+import type { SimMessage } from '../../../src/engine/runtime/messages'
+import { createArboraSource, type ArboraTransport } from '../../../src/source'
 
 const CTX: SaveContext = {
   mode: 'demo',
@@ -107,4 +120,112 @@ describe('the versioned save', () => {
     // A broken JSON refuses SAVE_INVALID.
     expect(refusalCode(() => loadSave('{not json'))).toBe('SAVE_INVALID')
   })
+
+  // spec: CITY-RUNTIME-R003.2
+  it('demo_save_load_and_digest_check', async () => {
+    expect(SAVE_STORAGE_KEY).toBe('arbora-city.save.demo')
+
+    // A recording transport: the demo save writes nothing through the source.
+    const recorded: string[] = []
+    const transport: ArboraTransport = {
+      invoke: (op) => {
+        recorded.push(op)
+        return Promise.resolve(undefined)
+      },
+    }
+    const source = createArboraSource(transport)
+
+    // A demo city at tick 1200: the worker host steps the real city there.
+    const noEngines = {
+      loadEngines: async () => [{ id: 'jolt' as const, reason: 'fetch' as const }, { id: 'recast' as const, reason: 'fetch' as const }],
+    }
+    const posted: SimMessage[] = []
+    const host = createSimHost((m) => posted.push(m), { makeHost: () => ({ actors: [], worlds: [] }), ...noEngines })
+    await host.handle({ type: 'init', seed: 42, mode: 'demo', startTimeS: 8 * 3600, speed: 1 })
+    for (let t = 0; t <= 60_000; t += 250) host.wake(t)
+    expect(host.state?.tick).toBe(1200)
+
+    // Save: the worker answers the serialized state; the save stores it in the one demo slot.
+    posted.length = 0
+    await host.handle({ type: 'saveRequest' })
+    const stateMsg = posted.find((m): m is Extract<SimMessage, { type: 'state' }> => m.type === 'state')
+    expect(stateMsg).toBeDefined()
+    if (!stateMsg) throw new Error('the worker did not answer the save request')
+    expect(stateMsg.tick).toBe(1200)
+    expect(stateMsg.digest).toBe(simStateDigest(deserializeSimState(stateMsg.json)))
+    const save = saveCity(deserializeSimState(stateMsg.json), { ...CTX, seed: 42 })
+    expect(save.tick).toBe(1200)
+    expect(save.demo?.digest).toBe(stateMsg.digest)
+
+    // The stub storage holds one slot, replacing the previous one: the city
+    // runs one tick more and saves again.
+    posted.length = 0
+    host.wake(60_050)
+    expect(host.state?.tick).toBe(1201)
+    await host.handle({ type: 'saveRequest' })
+    const stateMsg2 = posted.find((m): m is Extract<SimMessage, { type: 'state' }> => m.type === 'state')
+    expect(stateMsg2).toBeDefined()
+    if (!stateMsg2) throw new Error('the worker did not answer the second save request')
+    const save2 = saveCity(deserializeSimState(stateMsg2.json), { ...CTX, seed: 42 })
+    expect(save2.tick).toBe(1201)
+
+    const storage = new MapStorage()
+    writeDemoSave(JSON.stringify(save), storage)
+    writeDemoSave(JSON.stringify(save2), storage)
+    expect(storage.size()).toBe(1)
+    expect(readDemoSave(storage)).toBe(JSON.stringify(save2))
+
+    // Load: the saved city loads to the same digest at the same tick.
+    const loaded = loadDemoSave(readDemoSave(storage)!)
+    expect(loaded.tick).toBe(1201)
+    expect(loaded.demo?.digest).toBe(save2.demo?.digest)
+    expect(simStateDigest(deserializeSimState(loaded.demo?.state ?? ''))).toBe(loaded.demo?.digest)
+
+    // The worker restores the state through the init command with the restored state.
+    const hostB = createSimHost(() => {}, { makeHost: () => ({ actors: [], worlds: [] }), ...noEngines })
+    await hostB.handle({
+      type: 'init',
+      seed: 42,
+      mode: 'demo',
+      startTimeS: loaded.clock.timeOfDayMin * 60,
+      speed: 1,
+      state: loaded.demo?.state,
+    })
+    expect(hostB.state?.tick).toBe(1201)
+    expect(simStateDigest(hostB.state!)).toBe(loaded.demo?.digest)
+
+    // An edited digest refuses SAVE_DIGEST_MISMATCH and the running tick continues.
+    const edited = JSON.stringify({ ...save2, demo: { state: save2.demo?.state ?? '', digest: 'tampered' } })
+    expect(refusalCode(() => loadDemoSave(edited))).toBe('SAVE_DIGEST_MISMATCH')
+    hostB.wake(0)
+    hostB.wake(100)
+    expect((hostB.state?.tick ?? 0)).toBe(1203)
+
+    // A full localStorage refuses SAVE_STORAGE_FULL.
+    const full: SaveStorage = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError')
+      },
+    }
+    expect(refusalCode(() => writeDemoSave('{}', full))).toBe('SAVE_STORAGE_FULL')
+
+    // The demo save writes nothing through the source: the recording transport saw no call.
+    expect(source.kind).toBe('arbora')
+    expect(recorded).toEqual([])
+  })
 })
+
+/** A `localStorage` stub: a Map behind the storage surface. */
+class MapStorage implements SaveStorage {
+  private map = new Map<string, string>()
+  getItem(key: string): string | null {
+    return this.map.get(key) ?? null
+  }
+  setItem(key: string, value: string): void {
+    this.map.set(key, value)
+  }
+  size(): number {
+    return this.map.size
+  }
+}

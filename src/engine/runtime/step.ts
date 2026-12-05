@@ -318,13 +318,6 @@ export const loadActor = (save: ActorSave): ActorRecord => {
   }
 }
 
-// spec: CITY-RUNTIME-R003.1
-/**
- * The JSON of the whole simulation state: every field of `SimState` is
- * JSON-safe, so a save stores the state exactly as it is, and the round-trip
- * is exact.
- */
-export const serializeSimState = (state: SimState): string => JSON.stringify(state)
-
-/** The state a serialized JSON stands for (CITY-RUNTIME-R003.1). */
-export const deserializeSimState = (json: string): SimState => JSON.parse(json) as SimState
+// spec: CITY-RUNTIME-R003.1 — the codec lives in `simStateJson.ts` so the main thread can
+// save and restore without loading this module; the names stay importable from here.
+export { deserializeSimState, serializeSimState } from './simStateJson'

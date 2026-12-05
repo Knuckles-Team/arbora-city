@@ -30,7 +30,7 @@ import { PHYSICS_SETTINGS, type PhysicsWorld } from '../physics/types'
 import { CityClockMachine, DEMO_SPEEDS } from './clock'
 import { applyCityInput, bootCity, createCityRun, DIGEST_EVERY_TICKS, weatherInput, type CityRun } from './cityRun'
 import { MAX_CATCHUP_TICKS, PHYSICS_SUBSTEPS, TICK_MS } from './constants'
-import { stateDigest } from './digest'
+import { simStateDigest, stateDigest } from './digest'
 import { InputLog, INPUT_LOG_RECORD_ENTRIES, type ControlInput, type SimInput } from './inputLog'
 import type { EngineRefusal, SimCommand, SimMessage } from './messages'
 import { createReplay } from './replay'
@@ -38,6 +38,7 @@ import { createWorldSender, type WorldSender } from './worldSync'
 import { createSnapshotBuffer, readSnapshot, writeSnapshot } from './snapshot'
 import { createSharedSnapshotTransport, selectTransport, SNAPSHOT_POOL, type SharedSnapshotTransport } from './transport'
 import { createSimState, step as realStep, type PhysicsActor, type SimState, type StepHost, type StepInput } from './step'
+import { deserializeSimState, serializeSimState } from './simStateJson'
 
 /** A digest is posted every this many city ticks. */
 export const DIGEST_EVERY = DIGEST_EVERY_TICKS
@@ -239,7 +240,8 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
       if (disposed) return
       switch (command.type) {
         case 'init': {
-          state = createSimState(command.seed, command.startTimeS, command.speed)
+          // spec: CITY-RUNTIME-R003.2 — a restored save boots from the stored state; absent boots a fresh one.
+          state = command.state !== undefined ? deserializeSimState(command.state) : createSimState(command.seed, command.startTimeS, command.speed)
           clock = new CityClockMachine(command.mode)
           citySpeed = command.speed > 0 ? command.speed : 1
           if (command.speed === 0) clock.transition({ type: 'Pause' })
@@ -340,6 +342,12 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
         }
         case 'step': {
           runTick(Math.max(citySpeed, 1))
+          return
+        }
+        // spec: CITY-RUNTIME-R003.2 -- the save request answers the serialized state with its digest.
+        case 'saveRequest': {
+          if (!state) return
+          post({ type: 'state', json: serializeSimState(state), tick: state.tick, digest: simStateDigest(state) })
           return
         }
         case 'scrub': {

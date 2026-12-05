@@ -43,6 +43,8 @@ export type SimCommand =
       header?: InputLogHeader
       /** The snapshot transport the host forces; `auto` (the default) selects by page isolation (CITY-RUNTIME-R001.3). */
       snapshotTransport?: 'auto' | 'transfer'
+      /** The restored demo state to boot from (CITY-RUNTIME-R003.2); absent boots a fresh state. */
+      state?: string
     }
   | { type: 'input'; input: SimInput | ControlInput }
   | { type: 'events'; events: SourceEvent[] }
@@ -62,6 +64,8 @@ export type SimCommand =
   /** One citizen schedule event at simulation time `at` seconds (CITY-TRAFFIC-R008.5). */
   | { type: 'schedule'; citizenId: number; event: ScheduleEvent; at: number; target?: NavVec3 }
   | { type: 'returnBuffer'; buffer: ArrayBuffer }
+  // spec: CITY-RUNTIME-R003.2 — the runtime asks the worker for the serialized state to save.
+  | { type: 'saveRequest' }
   | { type: 'dispose' }
 
 export type { EngineRefusal }
@@ -74,6 +78,8 @@ export type SimMessage =
   /** The city world after one tick: a delta keyed by entity id (CITY-RUNTIME-R001.1). */
   | WorldDelta
   | { type: 'digest'; tick: number; digest: string }
+  // spec: CITY-RUNTIME-R003.2 — the serialized state of the save request.
+  | { type: 'state'; json: string; tick: number; digest: string }
   | { type: 'log'; entries: readonly InputLogEntry[]; header: InputLogHeader | undefined; dropped: number }
   | { type: 'replayDigest'; tick: number; digest: string | null }
   | { type: 'replayDone' }

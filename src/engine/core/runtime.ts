@@ -37,7 +37,9 @@ import type { InputLogEntry, InputLogHeader } from '../runtime/inputLog'
 import { selectProfile, type ProfileName } from '../arch/profiles'
 import type { DigestRecord } from '../runtime/replay'
 import type { EngineRefusal, SimMessage } from '../runtime/messages'
-import { startSim, type SimClient } from '../runtime/simClient'
+import { startSim, type SimClient, type SimInit } from '../runtime/simClient'
+import { loadDemoSave, readDemoSave, saveCity, writeDemoSave, type CitySave, type SaveContext } from '../runtime/save'
+import { deserializeSimState } from '../runtime/simStateJson'
 import { selectTransport, type SnapshotTransportKind } from '../runtime/transport'
 import { createWorldMirror, type WorldApplied } from '../runtime/worldSync'
 import { TICK_MS } from '../runtime/constants'
@@ -351,6 +353,9 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   // Every state-changing call below is one command to it; the worker logs it at its own tick, posts a digest every
   // 100 ticks and posts the world after every tick, which the mirror patches into `world` in place.
   let sim: SimClient | null = null
+  // spec: CITY-RUNTIME-R003.2 -- the init options of this run, and the pending save export.
+  let bootInit: Omit<SimInit, 'type'> | null = null
+  let saveExportPending = false
   const simDigests: DigestRecord[] = []
   let engineRefusals: EngineRefusal[] = []
   // spec: CITY-PERF-R014.4 -- the engine numbers of the last snapshot the worker posted
@@ -383,11 +388,69 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     if (result.effects && !result.full) emitState()
     for (const waiter of worldWaiters.splice(0)) waiter(result)
   }
+  // spec: CITY-RUNTIME-R003.2 -- the save context of the running city; the
+  // demo save writes nothing through the source, so no source call happens
+  // beside the save and the load.
+  const saveContext = (): SaveContext => {
+    const avatar = world.avatars[0]
+    // The camera and its target ride the fidelity surface; the 2D schematic holds none.
+    const cam = renderer?.fidelity?.camera
+    const target = renderer?.fidelity?.controls.target
+    return {
+      mode: source.kind === 'arbora' ? 'live' : 'demo',
+      seed,
+      clockState: speed > 0 ? 'Running' : 'Paused',
+      // AvatarEntry carries no height, vehicle or interior; the save stores what the presence system holds.
+      avatar: avatar
+        ? { mode: avatar.activity || 'Street', position: [avatar.position.x, 0, avatar.position.z], heading: avatar.heading, vehicleKind: null, interiorId: null }
+        : { mode: 'Street', position: [0, 0, 0], heading: 0, vehicleKind: null, interiorId: null },
+      camera: cam
+        ? { mode: view, position: [cam.position.x, cam.position.y, cam.position.z], target: target ? [target.x, target.y, target.z] : [0, 0, 0] }
+        : { mode: view, position: [0, 0, 0], target: [0, 0, 0] },
+      mission: null,
+    }
+  }
+
+  // spec: CITY-RUNTIME-R003.2 -- rebuild the worker state with the restored save.
+  const restartWith = (save: CitySave): void => {
+    if (disposed || !bootInit || save.demo === null) return
+    sim?.send({ type: 'init', ...bootInit, startTimeS: save.clock.timeOfDayMin * 60, speed: save.clock.speed, state: save.demo.state })
+    emitState()
+  }
+
+  // spec: CITY-RUNTIME-R003.2 -- `Export save` downloads the demo save.
+  const downloadSave = (filename: string, json: string): void => {
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    link.style.display = 'none'
+    shell.root.append(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
+
   const onSimMessage = (message: SimMessage): void => {
     if (message.type === 'world') onWorld(message)
     else if (message.type === 'digest') {
       simDigests.push({ tick: message.tick, digest: message.digest })
       if (!record && simDigests.length > 60) simDigests.shift()
+    } else if (message.type === 'state') {
+      // spec: CITY-RUNTIME-R003.2 -- finish the save: build the CitySave and write the one demo slot.
+      if (disposed) return
+      try {
+        const save = saveCity(deserializeSimState(message.json), saveContext())
+        const json = JSON.stringify(save)
+        if (saveExportPending) {
+          saveExportPending = false
+          downloadSave(`arbora-city-save-${message.tick}.json`, json)
+        } else {
+          writeDemoSave(json)
+        }
+      } catch {
+        // A refused save (SAVE_TOO_LARGE, SAVE_STORAGE_FULL) leaves the running city unchanged.
+      }
     } else if (message.type === 'snapshot') {
       engineNumbers = message.engine
       snapshotTransportKind = message.slot === undefined ? 'transfer' : 'shared'
@@ -874,7 +937,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     const worldReady = new Promise<void>((resolve) => {
       firstWorld = resolve
     })
-    sim = startSim({
+    // spec: CITY-RUNTIME-R003.2 -- the init options of this run; a restored save re-sends them with the state.
+    bootInit = {
       seed,
       mode: source.kind === 'arbora' ? 'live' : 'demo',
       startTimeS: timeOfDayS,
@@ -890,7 +954,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       classes: entries,
       header,
       snapshotTransport: options.snapshotTransport,
-    })
+    }
+    sim = startSim(bootInit)
     sim.onMessage(onSimMessage)
     // The renderers draw the mirror, so they wait for the worker's first whole world.
     await worldReady
@@ -1022,6 +1087,28 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
           if (action.speed > 0) resumeSpeed = action.speed
         }
         emitState()
+        return
+      }
+      // spec: CITY-RUNTIME-R003.2 -- the demo save writes nothing through the source.
+      if (action.type === 'save') {
+        saveExportPending = false
+        sim?.send({ type: 'saveRequest' })
+        return
+      }
+      if (action.type === 'exportSave') {
+        saveExportPending = true
+        sim?.send({ type: 'saveRequest' })
+        return
+      }
+      if (action.type === 'load') {
+        const json = readDemoSave()
+        if (json === null) return
+        // A mismatched digest refuses SAVE_DIGEST_MISMATCH before the running city is touched.
+        restartWith(loadDemoSave(json))
+        return
+      }
+      if (action.type === 'importSave') {
+        restartWith(loadDemoSave(action.json))
         return
       }
       surface.dispatch(action)

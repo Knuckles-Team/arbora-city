@@ -12,13 +12,14 @@
  */
 import { z } from 'zod'
 import { simStateDigest } from './digest'
-import { serializeSimState, type SimState } from './step'
+import type { SimState } from './step'
+import { deserializeSimState, serializeSimState } from './simStateJson'
 
 /** The largest `demo.state` a save holds: 2000000 characters. */
 export const SAVE_MAX_STATE_CHARS = 2000000
 
 /** The refusals of the save, each by name. */
-export type SaveRefusalCode = 'SAVE_INVALID' | 'SAVE_VERSION_UNSUPPORTED' | 'SAVE_TOO_LARGE'
+export type SaveRefusalCode = 'SAVE_INVALID' | 'SAVE_VERSION_UNSUPPORTED' | 'SAVE_TOO_LARGE' | 'SAVE_STORAGE_FULL' | 'SAVE_DIGEST_MISMATCH'
 
 /** A refused save. */
 export class SaveRefusal extends Error {
@@ -162,4 +163,47 @@ export function loadSave(json: string): CitySave {
 /** Load one save JSON for the runtime (CITY-RUNTIME-R003.1). */
 export function loadCity(json: string): CitySave {
   return loadSave(json)
+}
+
+// spec: CITY-RUNTIME-R003.2
+/** The one demo slot's `localStorage` key. */
+export const SAVE_STORAGE_KEY = 'arbora-city.save.demo'
+
+/** The storage surface the demo slot writes through: `localStorage` or a stub. */
+export interface SaveStorage {
+  getItem(key: string): string | null
+  setItem(key: string, value: string): void
+}
+
+/**
+ * Write the demo save to the one slot, replacing the previous one
+ * (CITY-RUNTIME-R003.2). A full `localStorage` refuses `SAVE_STORAGE_FULL`.
+ */
+export function writeDemoSave(json: string, storage: SaveStorage = globalThis.localStorage): void {
+  try {
+    storage.setItem(SAVE_STORAGE_KEY, json)
+  } catch {
+    throw new SaveRefusal('SAVE_STORAGE_FULL', 'the storage is full')
+  }
+}
+
+/** Read the one demo slot; null when nothing is saved. */
+export function readDemoSave(storage: SaveStorage = globalThis.localStorage): string | null {
+  return storage.getItem(SAVE_STORAGE_KEY)
+}
+
+/**
+ * Load one demo save and check its digest (CITY-RUNTIME-R003.2): the state
+ * behind `demo.state` must digest to `demo.digest`, or the load refuses
+ * `SAVE_DIGEST_MISMATCH` and the caller keeps the running city unchanged.
+ */
+export function loadDemoSave(json: string): CitySave {
+  const save = loadCity(json)
+  if (save.demo !== null) {
+    const restored = deserializeSimState(save.demo.state)
+    if (simStateDigest(restored) !== save.demo.digest) {
+      throw new SaveRefusal('SAVE_DIGEST_MISMATCH', 'the demo state does not digest to the saved digest')
+    }
+  }
+  return save
 }

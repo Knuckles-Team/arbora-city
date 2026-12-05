@@ -25,7 +25,7 @@ import {
 import { ENTITY_KINDS, observe, snapshotId, type EntityKind, type Observation, type ObservationView } from './observe'
 import { createPlayerCommands, type PlayerCommandResult, type Rejection } from './playerCommands'
 
-export type ApplicableAction = Exclude<CityAction, { type: 'confirm' | 'setClock' | 'exportBugReport' }>
+export type ApplicableAction = Exclude<CityAction, { type: 'confirm' | 'setClock' | 'exportBugReport' | 'save' | 'load' | 'exportSave' | 'importSave' }>
 
 /** One tick-stamped entry of the surface's log. */
 export type LogEntry = { tick: number; kind: 'action'; payload: ApplicableAction } | { tick: number; kind: 'input'; payload: HeldInput }

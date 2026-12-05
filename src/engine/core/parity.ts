@@ -49,4 +49,9 @@ export const PARITY: readonly ParityEntry[] = [
   { action: 'close-dialogue', kind: 'view', handle: 'closeDialogue' },
   { action: 'set-clock', kind: 'view', handle: 'setClock' },
   { action: 'export-bug-report', kind: 'view', handle: 'exportBugReport' },
+  // spec: CITY-RUNTIME-R003.2 — the save actions run on the handle, like setClock and the bug report.
+  { action: 'save', kind: 'view', handle: 'save' },
+  { action: 'load', kind: 'view', handle: 'load' },
+  { action: 'export-save', kind: 'view', handle: 'exportSave' },
+  { action: 'import-save', kind: 'view', handle: 'importSave' },
 ]
