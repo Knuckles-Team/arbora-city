@@ -10,10 +10,13 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import { createTerrainRings, RING_SAMPLES, RING_VERTICES, RING_SPACING } from '../../../src/engine/core/render3d/terrainRings'
-import { generateTerrainChunk, SAMPLES_PER_EDGE, CHUNK_SIZE } from '../../../src/engine/core/terrain'
+import { generateTerrainChunk, SAMPLES_PER_EDGE, CHUNK_SIZE, CHUNK_COUNT } from '../../../src/engine/core/terrain'
 
 const SEED = 42
-const LOAD_RADIUS = 500 // metres — a near/far boundary well inside the island
+// A ring costs one full chunk of terrain noise, so the functional cases keep the far set small: the camera sits at the
+// island centre and the radius leaves only the corners far. Chunk (3,4) is the far probe, 4348 m from the centre.
+const CENTRE = { x: (CHUNK_COUNT * CHUNK_SIZE) / 2, z: (CHUNK_COUNT * CHUNK_SIZE) / 2 }
+const LOAD_RADIUS = 4300 // metres
 
 function chunkCentre(cx: number, cz: number): { x: number; z: number } {
   return { x: (cx + 0.5) * CHUNK_SIZE, z: (cz + 0.5) * CHUNK_SIZE }
@@ -23,7 +26,7 @@ describe('far_chunks_use_17_by_17', () => {
   it('a far chunk mesh has 289 vertices, at 17 by 17 samples', () => {
     const scene = new THREE.Scene()
     const rings = createTerrainRings({ scene, seed: SEED, loadRadius: LOAD_RADIUS })
-    rings.update({ x: 0, z: 0 }) // camera at the corner — every chunk is far
+    rings.update(CENTRE) // only the corners are far
 
     expect(RING_SAMPLES).toBe(17)
     expect(RING_VERTICES).toBe(289)
@@ -46,7 +49,7 @@ describe('far_chunks_use_17_by_17', () => {
   it("a far chunk's height at shared samples equals the full chunk", () => {
     const scene = new THREE.Scene()
     const rings = createTerrainRings({ scene, seed: SEED, loadRadius: LOAD_RADIUS })
-    rings.update({ x: 0, z: 0 })
+    rings.update(CENTRE)
 
     const full = generateTerrainChunk(SEED, 3, 4)
     const mesh = rings.rings.get('3,4')
@@ -69,17 +72,19 @@ describe('far_chunks_use_17_by_17', () => {
 
 describe('near_and_crossing_chunks', () => {
   it('near chunks get no ring; the ring drops when the chunk crosses back inside', () => {
-    const camera = { x: 0, z: 0 } // chunk (0,0) centre is ~181 m out — near
+    const camera = CENTRE // the middle chunk is near
     const scene = new THREE.Scene()
     const rings = createTerrainRings({ scene, seed: SEED, loadRadius: LOAD_RADIUS })
 
     rings.update(camera)
-    expect(rings.rings.has('0,0')).toBe(false)
-    // Chunk (3,4) centre is ~1481 m out — far, so it has a ring.
+    expect(rings.rings.has('16,16')).toBe(false)
+    // Chunk (3,4) centre is ~4348 m out — far, so it has a ring.
     expect(rings.rings.has('3,4')).toBe(true)
 
-    // Jump the camera onto the chunk — the ring is dropped.
-    rings.update(chunkCentre(3, 4))
+    // Move the camera 150 m towards the chunk — it is inside the radius now, so the ring is dropped.
+    const toward = chunkCentre(3, 4)
+    const len = Math.hypot(toward.x - CENTRE.x, toward.z - CENTRE.z)
+    rings.update({ x: CENTRE.x + ((toward.x - CENTRE.x) / len) * 150, z: CENTRE.z + ((toward.z - CENTRE.z) / len) * 150 })
     expect(rings.rings.has('3,4')).toBe(false)
 
     rings.dispose()
@@ -88,7 +93,7 @@ describe('near_and_crossing_chunks', () => {
   it('update is idempotent — a second call with the same camera changes nothing', () => {
     const scene = new THREE.Scene()
     const rings = createTerrainRings({ scene, seed: SEED, loadRadius: LOAD_RADIUS })
-    const camera = { x: 5000, z: 5000 }
+    const camera = CENTRE
 
     rings.update(camera)
     const keys = new Set(rings.rings.keys())
@@ -104,7 +109,7 @@ describe('near_and_crossing_chunks', () => {
   it('dispose removes every ring from the scene and frees the shared material', () => {
     const scene = new THREE.Scene()
     const rings = createTerrainRings({ scene, seed: SEED, loadRadius: LOAD_RADIUS })
-    rings.update({ x: 0, z: 0 })
+    rings.update(CENTRE)
     expect(rings.rings.size).toBeGreaterThan(0)
 
     rings.dispose()

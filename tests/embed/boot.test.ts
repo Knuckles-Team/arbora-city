@@ -68,8 +68,14 @@ describe('the embed boot', () => {
     expect(mounted?.quality).toBe('low')
     expect(mounted?.source.kind).toBe('demo')
     expect(mounted?.source.scenario?.id).toBe('outage')
-    await vi.waitFor(() => {
-      expect(handle.getState().status).toBe('ready')
+    // Ready follows the worker's first world and the renderer, so wait for the state event, not a clock.
+    await new Promise<void>((resolve) => {
+      if (handle.getState().status === 'ready') return resolve()
+      const off = handle.on('state', (state) => {
+        if (state.status !== 'ready') return
+        off()
+        resolve()
+      })
     })
     // The clock holds speed 4 at 22:00 before the first tick.
     expect(handle.getState()).toMatchObject({ seed: 7, quality: 'low', speed: 4, clock: 22 * 3600, scenario: { id: 'outage' } })
