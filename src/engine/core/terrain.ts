@@ -183,6 +183,28 @@ export function heightAt(seed: number, x: number, z: number): number {
   return bestW * bestH + (1 - bestW) * raw
 }
 
+/** The ring samples per edge and the sample step of a far ring: every fourth sample of the 65 by 65 chunk (CITY-PERF-R012.4). */
+export const RING_STEP = 4
+
+/**
+ * The heights of one chunk at the ring samples only (CITY-PERF-R012.7): 17 by 17 values, equal to every fourth sample of
+ * `generateTerrainChunk` in both axes, computed without the other 3936 samples.
+ */
+export function generateTerrainRingHeights(seed: number, cx: number, cz: number): Float32Array {
+  if (!Number.isInteger(cx) || !Number.isInteger(cz) || cx < 0 || cx >= CHUNK_COUNT || cz < 0 || cz >= CHUNK_COUNT) {
+    throw new RangeError(`chunk index out of range: (${cx}, ${cz})`)
+  }
+  const edge = Math.floor((SAMPLES_PER_EDGE - 1) / RING_STEP) + 1
+  const out = new Float32Array(edge * edge)
+  for (let j = 0; j < edge; j++) {
+    const z = cz * CHUNK_SIZE + j * RING_STEP * SAMPLE_SPACING
+    for (let i = 0; i < edge; i++) {
+      out[j * edge + i] = heightAt(seed, cx * CHUNK_SIZE + i * RING_STEP * SAMPLE_SPACING, z)
+    }
+  }
+  return out
+}
+
 /**
  * Generate one chunk of the island heightfield (CITY-PERF-R012.1).
  *
