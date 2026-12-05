@@ -425,6 +425,12 @@
 .city-banner.hidden {
   display: none;
 }
+/* spec: CITY-PACKAGE-R001.5 -- the generic toggle the shell badges, the
+   economy panel and the edit panel use to hide themselves; scoped to the
+   city surface so the rule never leaks into a host page. */
+.city-scope .hidden {
+  display: none !important;
+}
 
 /* ---- Feed ---------------------------------------------------------------------------- */
 .city-feed {
