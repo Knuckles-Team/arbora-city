@@ -27,7 +27,7 @@ import { batchLitPair, batchParts, type BatchPart } from './staticBatches'
 import { createParticleFrame } from '../../render/particleFrame'
 import { renderWeather, type WeatherView } from '../../render/weather'
 import { PrecipitationType } from '../../../game/weather/weather/precipitation/precipitation'
-import { detectSoftwareRenderer, selectProfile, type Profile } from '../../arch/profiles'
+import { applyRasterScale, detectSoftwareRenderer, selectProfile, type Profile } from '../../arch/profiles'
 import {
   createScenePipeline,
   type PipelineComposer,
@@ -1084,10 +1084,11 @@ export async function createCityScene(container: HTMLElement, world: World, opts
 function assembleCityScene(container: HTMLElement, world: World, opts: CitySceneOptions, renderer: WebGPURenderer, profile: Profile): CityScene {
   const { onContextLost, onContextRestored } = opts
   // The initial tier is intentionally `low`; match that declaration at the
-  // raster level as well. A 0.75 render scale cuts the overview's fill-rate
-  // almost in half on integrated GPUs while the retained tone mapping, IBL,
+  // raster level as well: the renderer runs at the profile's render scale —
+  // 0.75 on `phone`, which cuts the overview's fill-rate almost in half on
+  // integrated GPUs, 1 elsewhere — while the retained tone mapping, IBL,
   // textured geometry and CSS-sized label layer keep the scene legible.
-  renderer.setPixelRatio(0.75)
+  applyRasterScale(renderer, profile)
   renderer.domElement.style.display = 'block'
   container.appendChild(renderer.domElement)
   const pmrem = new PMREMGenerator(renderer)

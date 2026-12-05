@@ -5,7 +5,7 @@
 // spec: CITY-ARCH-R016
 // spec: CITY-PERF-R014.1
 import { describe, expect, it } from 'vitest'
-import { PROFILES, selectProfile, tierCeiling } from '../../../src/engine/arch/profiles'
+import { applyRasterScale, PROFILES, selectProfile, tierCeiling } from '../../../src/engine/arch/profiles'
 
 describe('CITY-ARCH-R016 profiles', () => {
   it('profile_selection_and_budget_table', () => {
@@ -25,6 +25,14 @@ describe('CITY-ARCH-R016 profiles', () => {
     expect(Object.values(PROFILES).filter((p) => !p.msaa).map((p) => p.name)).toEqual(['software'])
     expect(selectProfile({ ...env, softwareRenderer: true }).name).toBe('software')
     expect(selectProfile({ ...env, softwareRenderer: true, option: 'desktop' }).name).toBe('desktop')
+    // the scene reads the render scale: the renderer receives the profile's value for every profile
+    for (const profile of Object.values(PROFILES)) {
+      const used: number[] = []
+      applyRasterScale({ setPixelRatio: (ratio) => used.push(ratio) }, profile)
+      expect(used).toEqual([profile.renderScale])
+    }
+    expect(PROFILES.phone.renderScale).toBe(0.75)
+    expect(PROFILES.laptop.renderScale).toBe(1)
   })
   // spec: CITY-PERF-R014.1
   it('upstream_budget_table', () => {
