@@ -1,82 +1,57 @@
-// CITY-RUNTIME-R005.3 — Accelerated time mode
-
-import { getTimeSpeedController } from './speed';
-
+// spec: CITY-RUNTIME-R005.3
 /**
- * Accelerated time state.
+ * @file accelerate.ts
+ * @description Accelerated time is one switch on the speed controller:
+ * `enableAcceleratedTime` multiplies the speed by 10 until
+ * `disableAcceleratedTime`, and `toggleAcceleratedTime` flips it.
+ * Acceleration is refused in live mode with `LIVE_SPEED_FIXED`, as for
+ * `SetSpeed` (CITY-RUNTIME-R002.3). It reuses `getTimeSpeedController` of
+ * `speed.ts`.
  */
-export interface AcceleratedTimeState {
-  /** Whether accelerated time is active. */
-  enabled: boolean;
-  /** The current multiplier. */
-  multiplier: number;
-  /** Seconds elapsed in accelerated time. */
-  elapsedAccelerated: number;
+import { ClockRefusal } from '../../../engine/runtime/clock'
+import { getTimeSpeedController } from './speed'
+
+/** The clock mode acceleration is refused in; `live` fixes the speed. */
+export type TimeSpeedMode = 'demo' | 'live'
+
+/** The factor acceleration multiplies the speed by. */
+export const ACCELERATION_FACTOR = 10
+
+let mode: TimeSpeedMode = 'demo'
+let accelerated = false
+
+/** The runtime reports the clock mode here; the default is `demo`. */
+export function setTimeSpeedMode(next: TimeSpeedMode): void {
+  mode = next
 }
 
-const state: AcceleratedTimeState = {
-  enabled: false,
-  multiplier: 10.0,
-  elapsedAccelerated: 0,
-};
-
-/**
- * Enable accelerated time mode.
- */
-export function enableAcceleratedTime(multiplier?: number): void {
-  state.enabled = true;
-  if (multiplier !== undefined) {
-    state.multiplier = multiplier;
-  }
-}
-
-/**
- * Disable accelerated time mode.
- */
-export function disableAcceleratedTime(): void {
-  state.enabled = false;
-  state.elapsedAccelerated = 0;
-}
-
-/**
- * Toggle accelerated time mode.
- */
-export function toggleAcceleratedTime(): void {
-  state.enabled = !state.enabled;
-  if (!state.enabled) {
-    state.elapsedAccelerated = 0;
-  }
-}
-
-/**
- * Update accelerated time with real delta time.
- * Returns the accelerated game minutes elapsed.
- */
-export function updateAcceleratedTime(deltaTime: number): number {
-  if (!state.enabled) return 0;
-
-  state.elapsedAccelerated += deltaTime;
-  const controller = getTimeSpeedController();
-  const config = controller.getConfig();
-
-  // Calculate accelerated game time
-  const acceleratedMultiplier = config.accelerationMultiplier * state.multiplier;
-  const gameMinutesElapsed =
-    (deltaTime / config.secondsPerGameMinute) * acceleratedMultiplier;
-
-  return gameMinutesElapsed;
-}
-
-/**
- * Check if accelerated time is currently active.
- */
+/** Whether accelerated time is on. */
 export function isAccelerated(): boolean {
-  return state.enabled;
+  return accelerated
+}
+
+/** Multiply the speed by 10 until `disableAcceleratedTime`. */
+export function enableAcceleratedTime(): void {
+  if (mode === 'live') throw new ClockRefusal('LIVE_SPEED_FIXED')
+  accelerated = true
+}
+
+/** Restore the unaccelerated speed. */
+export function disableAcceleratedTime(): void {
+  accelerated = false
+}
+
+/** Flip the accelerated state. */
+export function toggleAcceleratedTime(): void {
+  if (accelerated) disableAcceleratedTime()
+  else enableAcceleratedTime()
 }
 
 /**
- * Get the current accelerated state.
+ * The effective game minutes per real second: the controller's rate, times
+ * `ACCELERATION_FACTOR` while accelerated.
  */
-export function getAcceleratedState(): AcceleratedTimeState {
-  return { ...state };
+export function getEffectiveGameMinutesPerRealSecond(): number {
+  const base = getTimeSpeedController().getGameMinutesPerRealSecond()
+  return accelerated ? base * ACCELERATION_FACTOR : base
 }
