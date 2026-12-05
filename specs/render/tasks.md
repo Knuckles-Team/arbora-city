@@ -73,3 +73,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T067 [US2] CITY-RENDER-R010.4 Implement and bind the test for Hot-path proof: a windy autumn day shows sway and falling colour.
 - [ ] T068 [US2] CITY-RENDER-R010 Prove the rollup through its child rows: Wind and seasonal visuals (rollup).
 - [ ] T073 [US2] CITY-RENDER-R012 Implement and bind the test for Meshlet cluster culling trims large static meshes on the WebGPU backend.
+- [ ] T074 [US1] CITY-RENDER-R001.5 Implement and bind the test for The compiled program count stays within budget.
