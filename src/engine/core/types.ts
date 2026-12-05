@@ -83,6 +83,8 @@ export interface PerfSample extends CityRenderDiagnostics {
   wasmMemoryMiB: number
   /** Each upstream engine the simulation worker could not start, with the code its modes refuse with (CITY-ARCH-R020.5). */
   engineRefusals: Array<{ id: string; reason: string; refuses: string[] }>
+  /** The snapshot transport in use: shared memory on an isolated page, else transfer (CITY-RUNTIME-R001.3). */
+  snapshotTransport: 'shared' | 'transfer'
 }
 
 /** One renderer (3D scene or 2D schematic) of the same city. */

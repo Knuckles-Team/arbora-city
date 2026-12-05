@@ -1,4 +1,12 @@
-// CITY-RUNTIME-R005.2 — Time progression speed
+// spec: CITY-RUNTIME-R005.2
+/**
+ * @file speed.ts
+ * @description The player sets the time speed: real seconds per game minute.
+ * `setSpeed` accepts a value above 0 and at most 60 and refuses any other by
+ * returning `false`, leaving the speed unchanged. The default is 1.0, which is
+ * 60 game minutes per real minute. The speed feeds `CityClockMachine` and is a
+ * deterministic input recorded in the input log (CITY-RUNTIME-R002.2).
+ */
 
 /**
  * Time speed configuration.

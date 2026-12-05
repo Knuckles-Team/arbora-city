@@ -1512,3 +1512,28 @@ export function getServiceNetworkData(): {
     funded: n.active,
   }))
 }
+
+// spec: CITY-RUNTIME-R001.5
+/**
+ * The render host badge: the HUD element that shows the render host's state
+ * name (`Probing`, `WorkerRender`, `MainRender`, `Schematic`, `Disposed`).
+ * The runtime updates it as the machine transitions (CITY-RUNTIME-R001.6
+ * wires the host to it).
+ */
+export function createRenderHostBadge(parent: HTMLElement): { element: HTMLElement; setState(state: string): void; dispose(): void } {
+  const element = document.createElement('span')
+  element.className = 'badge render-host'
+  element.dataset.renderHost = 'Probing'
+  element.textContent = 'Probing'
+  parent.append(element)
+  return {
+    element,
+    setState(state: string): void {
+      element.dataset.renderHost = state
+      element.textContent = state
+    },
+    dispose(): void {
+      element.remove()
+    },
+  }
+}

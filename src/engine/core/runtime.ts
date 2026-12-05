@@ -6,7 +6,7 @@
  * mounts the 3D or 2D renderer, binds the UI, runs the frame loop and frees
  * every resource on `dispose`. It holds no network code and no UI framework.
  */
-import type { CitySource, WriteOutcome } from '../../source/citySource'
+import type { CitySource } from '../../source/citySource'
 import type { CityAction } from './actions'
 import { pinsInFlight, readAssetJson, registerLazyPin, setAssetsBase, verifyPin } from './assets'
 import { AUDIO_OVERVIEW_HEIGHT, createAudioEngine } from './audio'
@@ -37,9 +37,15 @@ import type { InputLogEntry, InputLogHeader } from '../runtime/inputLog'
 import { selectProfile, type ProfileName } from '../arch/profiles'
 import type { DigestRecord } from '../runtime/replay'
 import type { EngineRefusal, SimMessage } from '../runtime/messages'
-import { startSim, type SimClient } from '../runtime/simClient'
+import { startSim, type SimClient, type SimInit } from '../runtime/simClient'
+import { loadDemoSave, readDemoSave, saveCity, writeDemoSave, type CitySave, type SaveContext } from '../runtime/save'
+import { deserializeSimState } from '../runtime/simStateJson'
+import { selectTransport, type SnapshotTransportKind } from '../runtime/transport'
 import { createWorldMirror, type WorldApplied } from '../runtime/worldSync'
+import { TICK_MS } from '../runtime/constants'
+import { capturePlayerAction } from '../perf/activity'
 import { assetsLockSchema, catalogSchema, KIT_LICENCE_ALLOWLIST, kitLockSchema } from '../../source/schemas'
+import { createController, refusalText, type CityController } from '../control/controller'
 import type { DebugResult } from '../control/debugCommands'
 import type { ActionDescriptor } from '../control/descriptors'
 import { CONTROL_TICK_S, type InputBatchResult, type InputOwner } from '../control/inputBatch'
@@ -79,6 +85,8 @@ export interface MountOptions {
   startTime?: number
   /** The starting speed, one of `SPEEDS`; 0 starts paused. */
   speed?: number
+  /** Forces the snapshot transport; `auto` (the default) selects `shared` on an isolated page (CITY-RUNTIME-R001.3). */
+  snapshotTransport?: 'auto' | 'transfer'
   /** The local sandbox: enables the sandbox-only debug commands (CITY-CONTROL-R004.4). */
   sandbox?: boolean
   /** `record=1`: keep the whole run in the input log for the bug report (CITY-RUNTIME-R002.7). */
@@ -170,6 +178,8 @@ export interface CityHandle {
   getDebug(): DebugSample
   /** The mods the mount loaded, or null when none were served (CITY-PACKAGE-R007.4). */
   getMods(): ModLoadResult | null
+  /** The one control controller over the source; the control panels and the host act through it (CITY-SOURCE-R010.5). */
+  control(): CityController
   on<E extends keyof HandleEvents>(event: E, listener: (payload: HandleEvents[E]) => void): () => void
   dispose(): void
 }
@@ -192,6 +202,7 @@ export const HANDLE_METHODS = [
   'getPerf',
   'getDebug',
   'getMods',
+  'control',
   'on',
   'dispose',
 ] as const satisfies readonly (keyof CityHandle)[]
@@ -346,10 +357,15 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   // Every state-changing call below is one command to it; the worker logs it at its own tick, posts a digest every
   // 100 ticks and posts the world after every tick, which the mirror patches into `world` in place.
   let sim: SimClient | null = null
+  // spec: CITY-RUNTIME-R003.2 -- the init options of this run, and the pending save export.
+  let bootInit: Omit<SimInit, 'type'> | null = null
+  let saveExportPending = false
   const simDigests: DigestRecord[] = []
   let engineRefusals: EngineRefusal[] = []
   // spec: CITY-PERF-R014.4 -- the engine numbers of the last snapshot the worker posted
   let engineNumbers: EngineNumbers = { physicsTickMs: 0, crowdTickMs: 0, crowdAgents: 0, wasmMemoryMiB: 0 }
+  // spec: CITY-RUNTIME-R001.3 -- the snapshot transport in use, reported in PerfSample
+  let snapshotTransportKind: SnapshotTransportKind = options.snapshotTransport === 'transfer' ? 'transfer' : selectTransport()
   const mirror = createWorldMirror()
   let lastWorldMs = 0
   let firstWorld: (() => void) | null = null
@@ -376,14 +392,74 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     if (result.effects && !result.full) emitState()
     for (const waiter of worldWaiters.splice(0)) waiter(result)
   }
+  // spec: CITY-RUNTIME-R003.2 -- the save context of the running city; the
+  // demo save writes nothing through the source, so no source call happens
+  // beside the save and the load.
+  const saveContext = (): SaveContext => {
+    const avatar = world.avatars[0]
+    // The camera and its target ride the fidelity surface; the 2D schematic holds none.
+    const cam = renderer?.fidelity?.camera
+    const target = renderer?.fidelity?.controls.target
+    return {
+      mode: source.kind === 'arbora' ? 'live' : 'demo',
+      seed,
+      clockState: speed > 0 ? 'Running' : 'Paused',
+      // AvatarEntry carries no height, vehicle or interior; the save stores what the presence system holds.
+      avatar: avatar
+        ? { mode: avatar.activity || 'Street', position: [avatar.position.x, 0, avatar.position.z], heading: avatar.heading, vehicleKind: null, interiorId: null }
+        : { mode: 'Street', position: [0, 0, 0], heading: 0, vehicleKind: null, interiorId: null },
+      camera: cam
+        ? { mode: view, position: [cam.position.x, cam.position.y, cam.position.z], target: target ? [target.x, target.y, target.z] : [0, 0, 0] }
+        : { mode: view, position: [0, 0, 0], target: [0, 0, 0] },
+      mission: null,
+    }
+  }
+
+  // spec: CITY-RUNTIME-R003.2 -- rebuild the worker state with the restored save.
+  const restartWith = (save: CitySave): void => {
+    if (disposed || !bootInit || save.demo === null) return
+    sim?.send({ type: 'init', ...bootInit, startTimeS: save.clock.timeOfDayMin * 60, speed: save.clock.speed, state: save.demo.state })
+    emitState()
+  }
+
+  // spec: CITY-RUNTIME-R003.2 -- `Export save` downloads the demo save.
+  const downloadSave = (filename: string, json: string): void => {
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    link.style.display = 'none'
+    shell.root.append(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
+
   const onSimMessage = (message: SimMessage): void => {
     if (message.type === 'world') onWorld(message)
     else if (message.type === 'digest') {
       simDigests.push({ tick: message.tick, digest: message.digest })
       if (!record && simDigests.length > 60) simDigests.shift()
+    } else if (message.type === 'state') {
+      // spec: CITY-RUNTIME-R003.2 -- finish the save: build the CitySave and write the one demo slot.
+      if (disposed) return
+      try {
+        const save = saveCity(deserializeSimState(message.json), saveContext())
+        const json = JSON.stringify(save)
+        if (saveExportPending) {
+          saveExportPending = false
+          downloadSave(`arbora-city-save-${message.tick}.json`, json)
+        } else {
+          writeDemoSave(json)
+        }
+      } catch {
+        // A refused save (SAVE_TOO_LARGE, SAVE_STORAGE_FULL) leaves the running city unchanged.
+      }
     } else if (message.type === 'snapshot') {
       engineNumbers = message.engine
-      sim?.returnBuffer(message.buffer)
+      snapshotTransportKind = message.slot === undefined ? 'transfer' : 'shared'
+      // spec: CITY-RUNTIME-R001.3 -- only the transfer transport hands the buffer back; the shared slots stay.
+      if (message.slot === undefined) sim?.returnBuffer(message.buffer as ArrayBuffer)
     } else if (message.type === 'ready') engineRefusals = message.refusals
     else if (message.type === 'log') {
       logWaiter?.(message)
@@ -529,21 +605,14 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   }
   document.addEventListener('keydown', onEnterKey)
 
-  /** The outcome of a layout write: apply a stored document, or ask the host to confirm. */
-  function settleWrite(outcome: WriteOutcome, edit: { kind: string; buildingId?: string }, fallback: LayoutOverride) {
-    if (outcome.status === 'preview') {
-      emit('confirm', { planRef: outcome.planRef, summary: outcome.summary })
-      return { ok: true as const }
-    }
-    const stored = (outcome.value as LayoutOverride | null) ?? fallback
-    // The worker applies the saved document; the mirror and the roads follow in the world message that carries it.
-    const applied = nextWorld()
-    sim?.send({ type: 'input', input: { type: 'layout', doc: stored } })
-    return applied.then(() => {
-      bus.emit(makeEvent('layout.edited', edit.buildingId ? { building: edit.buildingId } : {}, `Layout edit saved: ${edit.kind}`))
-      return { ok: true as const }
-    })
-  }
+  // spec: CITY-SOURCE-R009 -- the plan refs of the dispatched runs: the
+  // confirm of a run executes it in the platform run loop, so it applies no
+  // stored document.
+  const runPlans = new Map<string, { goal: string }>()
+
+  // spec: CITY-CONTROL-R001.4 -- the documents the layout writes preview:
+  // the confirm applies the document the confirmed write carried.
+  const layoutDocs = new Map<string, LayoutOverride>()
 
   // spec: CITY-PACKAGE-R012
   // One dialogue manager per mounted renderer serves the seam and `query`.
@@ -624,9 +693,16 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       if (!source.capabilities.edits) return { ok: false, reason: 'unavailable' }
       try {
         const doc = nextDocument(world.layoutDoc, edit, world)
-        const outcome = await source.saveEdits(doc)
+        // spec: CITY-CONTROL-R001.4 -- the layout write shares the one
+        // machine: the controller previews it and the confirm dispatch
+        // applies the stored document it carried.
+        const request = await controller.request('edits', {}, { doc })
         if (disposed) return { ok: true }
-        return settleWrite(outcome, { kind: edit.kind, buildingId: 'buildingId' in edit ? edit.buildingId : undefined }, doc)
+        if (request.refusal !== undefined) return { ok: false, reason: refusalText(request.refusal) }
+        if (request.planRef === undefined) return { ok: false, reason: 'unavailable' }
+        layoutDocs.set(request.planRef, doc)
+        emit('confirm', { planRef: request.planRef, summary: request.summary ?? '' })
+        return { ok: true }
       } catch {
         return { ok: false, reason: 'unavailable' }
       }
@@ -728,6 +804,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       })),
       buildings: Object.values(world.buildings),
       engine: engineNumbers,
+      snapshotTransport: snapshotTransportKind,
     })
   }
   function debugSample(): DebugSample {
@@ -864,7 +941,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     const worldReady = new Promise<void>((resolve) => {
       firstWorld = resolve
     })
-    sim = startSim({
+    // spec: CITY-RUNTIME-R003.2 -- the init options of this run; a restored save re-sends them with the state.
+    bootInit = {
       seed,
       mode: source.kind === 'arbora' ? 'live' : 'demo',
       startTimeS: timeOfDayS,
@@ -879,7 +957,9 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       scenario: source.scenario ?? null,
       classes: entries,
       header,
-    })
+      snapshotTransport: options.snapshotTransport,
+    }
+    sim = startSim(bootInit)
     sim.onMessage(onSimMessage)
     // The renderers draw the mirror, so they wait for the worker's first whole world.
     await worldReady
@@ -976,19 +1056,35 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   }
   void boot()
 
-  return {
+  const handle: CityHandle = {
     dispatch(action) {
       if (disposed) return
+      // spec: CITY-PERF-R013.3 — one activity event per player action; the
+      // capture reads the action's type only, never its payload fields.
+      capturePlayerAction(action, surface.tick() * TICK_MS)
       if (action.type === 'confirm') {
-        void source.confirm(action.planRef).then(
-          (outcome) => {
-            if (!disposed && outcome.status === 'done' && outcome.value) {
-              sim?.send({ type: 'input', input: { type: 'layout', doc: outcome.value as LayoutOverride } })
-              ui?.refresh()
-            }
-          },
-          () => undefined,
-        )
+        // spec: CITY-CONTROL-R001.4 -- the confirm dispatch shares the one
+        // machine: it confirms the held request by its plan reference. A
+        // confirmed run executes in the platform run loop and the city shows
+        // it only when its first event arrives, so no stored document
+        // applies; a confirmed layout write applies the document it carried.
+        const held = controller.machine.current
+        if (held !== null && held.planRef === action.planRef && controller.machine.state === 'AwaitingConfirm') {
+          const isRun = runPlans.has(action.planRef)
+          const doc = layoutDocs.get(action.planRef)
+          runPlans.delete(action.planRef)
+          layoutDocs.delete(action.planRef)
+          void controller
+            .confirm(held.id)
+            .then(
+              () => {
+                if (disposed || isRun || doc === undefined) return
+                sim?.send({ type: 'input', input: { type: 'layout', doc } })
+                ui?.refresh()
+              },
+              () => undefined,
+            )
+        }
         return
       }
       // spec: CITY-RUNTIME-R002.4
@@ -1008,6 +1104,50 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
           if (action.speed > 0) resumeSpeed = action.speed
         }
         emitState()
+        return
+      }
+      // spec: CITY-RUNTIME-R003.2 -- the demo save writes nothing through the source.
+      if (action.type === 'save') {
+        saveExportPending = false
+        sim?.send({ type: 'saveRequest' })
+        return
+      }
+      if (action.type === 'exportSave') {
+        saveExportPending = true
+        sim?.send({ type: 'saveRequest' })
+        return
+      }
+      if (action.type === 'load') {
+        const json = readDemoSave()
+        if (json === null) return
+        // A mismatched digest refuses SAVE_DIGEST_MISMATCH before the running city is touched.
+        restartWith(loadDemoSave(json))
+        return
+      }
+      if (action.type === 'importSave') {
+        restartWith(loadDemoSave(action.json))
+        return
+      }
+      // spec: CITY-SOURCE-R009 -- dispatch starts a real run: the source
+      // plans it and the runtime confirms it. In demo the action runs the
+      // demo work generator, whose work the demo source labels `demo`.
+      // spec: CITY-CONTROL-R001.4 -- dispatch shares the one machine: the
+      // controller previews the run and the confirm dispatch runs it.
+      if (action.type === 'dispatchTask') {
+        if (source.kind === 'demo') {
+          sim?.send({ type: 'input', input: { type: 'dispatch' } })
+          return
+        }
+        void controller.request('dispatch', { goal: action.goal }).then(
+          (request) => {
+            if (disposed) return
+            if (request.planRef !== undefined) {
+              runPlans.set(request.planRef, { goal: action.goal })
+              emit('confirm', { planRef: request.planRef, summary: request.summary ?? '' })
+            }
+          },
+          () => undefined,
+        )
         return
       }
       surface.dispatch(action)
@@ -1037,6 +1177,11 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     getPerf: perfSample,
     getDebug: debugSample,
     getMods: () => modsResult,
+    // spec: CITY-SOURCE-R010.5 -- the runtime exposes the control capability
+    // to the controller: the handle carries the one controller.
+    control() {
+      return controller
+    },
     on(event, listener) {
       const set = listeners[event] as Set<typeof listener>
       set.add(listener)
@@ -1070,4 +1215,10 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       bus.reset()
     },
   }
+
+  // spec: CITY-SOURCE-R010.5 -- the runtime exposes the control capability to
+  // the controller: one controller is built over the source and the handle,
+  // and the host's control capability decides whether control is on.
+  const controller = createController(source, { control: source.capabilities.control, handle })
+  return handle
 }

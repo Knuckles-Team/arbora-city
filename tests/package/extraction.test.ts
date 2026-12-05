@@ -18,6 +18,22 @@ const BOUNDARY = '9695d54'
 const shallow = git('rev-parse', '--is-shallow-repository') === 'true'
 
 describe('the extraction from overstory', () => {
+  // spec: CITY-PACKAGE-R002.4
+  it('no_interactive_kit_driver_remains', () => {
+    for (const gone of [
+      'scripts/extract-from-overstory.sh',
+      'kit/blendermcp_startup.py',
+      'kit/run_batch.py',
+      'kit/run_stage18.py',
+    ]) {
+      expect(git('ls-files', gone), gone).toBe('')
+      expect(existsSync(join(REPO_ROOT, gone)), gone).toBe(false)
+    }
+    // The headless kit build of CITY-KIT-R008 replaces the drivers.
+    expect(git('ls-files', 'kit/build.py')).toBe('kit/build.py')
+    expect(existsSync(join(REPO_ROOT, 'kit/build.py'))).toBe(true)
+  })
+
   // spec: CITY-PACKAGE-R002.1
   it('moved_files_exist_and_no_glb_is_tracked', () => {
     for (const path of [
