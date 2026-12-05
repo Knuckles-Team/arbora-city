@@ -3,5 +3,19 @@
   "BAD_ARGUMENT": "The action's arguments are not valid.",
   "PREREQUISITE_UNMET": "The action is not available yet.",
   "INPUT_OWNED": "The person has taken control.",
-  "DUPLICATE_REQUEST": "This request id was already used for another action."
+  "DUPLICATE_REQUEST": "This request id was already used for another action.",
+  "SCOPE_REQUIRED": "The call lacks the scope it needs.",
+  "HUMAN_UNDELEGATED": "This action needs the person, not the agent.",
+  "CONFIRMATION_REQUIRED": "The person must confirm before this runs.",
+  "PLAN_EXPIRED": "The plan expired before it was confirmed.",
+  "PLAN_CONSUMED": "This plan was already used.",
+  "PLAN_MISMATCH": "The plan does not match this action.",
+  "SELF_APPROVAL": "The person cannot approve their own request.",
+  "ALREADY_DECIDED": "This request was already decided.",
+  "NOT_FOUND": "No such record was found.",
+  "RATE_LIMITED": "Too many requests; wait a moment.",
+  "UNAVAILABLE": "The control service is not available.",
+  "TRANSITION_REFUSED": "The state will not make this change.",
+  "CONTROL_BUSY": "One control action is already open.",
+  "DEMO_NO_ACTIONS": "Demo: actions are disabled"
 }

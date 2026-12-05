@@ -28,7 +28,7 @@ function stubTransport(calls: { op: string; params: Record<string, unknown> }[],
 
 function setup(withExpiry: boolean): { controller: CityController; calls: { op: string; params: Record<string, unknown> }[]; container: HTMLElement } {
   const calls: { op: string; params: Record<string, unknown> }[] = []
-  const controller = createController(createArboraSource(stubTransport(calls, withExpiry)))
+  const controller = createController(createArboraSource(stubTransport(calls, withExpiry), { signedInUser: true }))
   const container = document.createElement('div')
   document.body.append(container)
   return { controller, calls, container }

@@ -9,14 +9,19 @@
  * `source.confirm(planRef)` to run the confirmed write once. Nothing else
  * writes: the tool board, the approval placards and the proposal board all
  * enter here, and the dependency direction holds — panels depend on the
- * controller, the controller depends on `CitySource`. Caller chain: a control
- * panel -> `control.request(kind, target, args)` -> `transition` ->
- * `source.*`.
+ * controller, the controller depends on `CitySource`. CITY-CONTROL-R001.3:
+ * the guard refuses before the machine and before the source — demo refuses
+ * `DEMO_NO_ACTIONS` and a source without the control capability refuses
+ * `UNAVAILABLE`; `refusalText` shows a code's line or `Refused: <code>`.
+ * Caller chain: a control panel -> `control.request(kind, target, args)` ->
+ * guard -> `transition` -> `source.*`.
  */
 import type { ApprovalDecision, CitySource, EditLayerPut, ProposalDecision, WriteOutcome } from '../../source/citySource'
 import { SourceError } from '../../source/errors'
 import type { CityHandle } from '../core/runtime'
 import { ControlActionMachine, type ControlRequest, type ControlRequestKind, type ControlTarget } from './actionMachine'
+// spec: CITY-CONTROL-R001.3
+import refusals from './refusals.json' with { type: 'json' }
 
 /** What the controller is built with beyond the source. */
 export interface ControllerOptions {
@@ -52,6 +57,15 @@ function refusalCode(err: unknown): string {
 }
 
 /**
+ * The text one refusal code shows: its line from `refusals.json` (CITY-
+ * CONTROL-R001.3). An unknown code shows `Refused: <code>` -- never
+ * translated or invented.
+ */
+export function refusalText(code: string): string {
+  return Object.hasOwn(refusals, code) ? refusals[code as keyof typeof refusals] : `Refused: ${code}`
+}
+
+/**
  * Build the one controller over a source (CITY-CONTROL-R001.1). Each kind
  * calls its source write: `tool` -> `callTool`, `approval` ->
  * `decideApproval`, `proposal` -> `decideProposal`, `dispatch` -> `planRun`
@@ -63,6 +77,16 @@ export function createController(source: CitySource, options: ControllerOptions 
   let sequence = 0
 
   const nextId = (): string => `req-${++sequence}`
+
+  // spec: CITY-CONTROL-R001.3 -- the city decides nothing: the guard runs
+  // before the machine and before the source. Demo refuses `DEMO_NO_ACTIONS`
+  // with no source call; with the host's control capability off the write is
+  // unavailable. Only an authorized source opens the machine.
+  const guardRefusal = (): string | null => {
+    if (source.kind === 'demo') return 'DEMO_NO_ACTIONS'
+    if (!controlEnabled) return 'UNAVAILABLE'
+    return null
+  }
 
   const callSource = async (kind: ControlRequestKind, target: ControlTarget, args: Record<string, unknown>): Promise<WriteOutcome> => {
     switch (kind) {
@@ -91,6 +115,12 @@ export function createController(source: CitySource, options: ControllerOptions 
     machine,
     controlEnabled,
     async request(kind, target, args = {}): Promise<ControlRequest> {
+      // spec: CITY-CONTROL-R001.3 -- the guard refuses before the machine
+      // opens: demo and capability-off sources never reach the source.
+      const guard = guardRefusal()
+      if (guard !== null) {
+        return { id: nextId(), kind, target: { ...target }, refusal: guard }
+      }
       const request: ControlRequest = { id: nextId(), kind, target }
       // Outside Idle the machine refuses CONTROL_BUSY before any source call.
       machine.request(request)
