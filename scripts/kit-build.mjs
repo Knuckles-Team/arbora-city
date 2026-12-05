@@ -23,6 +23,7 @@ import { repairSource } from '../kit/repair.mjs'
 import { buildLods, lod0Info } from '../kit/lod.mjs'
 import { encodeMaterials, readMaps, toktxBinary } from '../kit/materials.mjs'
 import { buildMeshlets } from '../kit/meshlets.mjs'
+import { buildCivilians } from '../kit/civilians.mjs'
 import { fetchMaterialMaps } from './kit-materials.mjs'
 
 export { ROOT, cacheDir, sha256Of, fetchPinned }
@@ -132,6 +133,7 @@ export async function runKitBuild({ out, families = 'all', blender, style = JSON
       report.families[f.id].steps.push('compress')
     }
     report.sources = await placeSources(out)
+    if (families === 'all') report.generated = await buildCivilians(out) // CITY-WORLD-R049: the pack is a kit output, not a family
     report.steps.push('catalog')
     save()
     const cat = spawnSync('python3', ['-I', join(ROOT, 'kit', 'catalog.py'), out], { encoding: 'utf8' })

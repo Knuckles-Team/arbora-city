@@ -105,3 +105,32 @@ emissive texture that changes every frame, and each roof a per-building flash in
 meshes, about 0.25 ms, and batching them means an instance table in the picking path and per-frame instance matrices
 during layout edits and construction. With the frame target met with margin, that is not worth the risk, so `CITY-PERF-R016.3`
 covers the houses, the shelters and the markers.
+
+## The far terrain ring budget comes from the frame, not from a measurement
+
+Question: what time may the far terrain rings cost?
+
+Resolution: the specs state no figure for ring work, so it is derived from the product requirement. The city holds 120 fps
+(`CITY-PERF-R016`), a frame of 8.33 ms. Ring work runs on the main thread inside `updateChunks`, so any single
+`terrainRings.update` call that is longer than its share of the frame drops frames. `CITY-PERF-R014.1` gives dynamic props a
+quarter of the frame; ring work takes the same share, 2 ms per call. The budget is the slowest single call while the rings of
+the whole island build from a cold start, because a cold start and a camera jump are the cases that stall.
+
+The percentile follows the target: the 120 fps rows state p95 (`CITY-PERF-R016`), so the p95 of the call times is held to the
+budget. A first call that took 8.7 ms was a visible hitch, so world load now does the warm-up (plot means, 56 rings over the
+branches of the height function, the scan), and the test also holds the slowest in-game call to 2 ms. The slowest call is the
+best of five cold builds: a collector or scheduler pause lands in one build, a real regression in all five.
+
+Cause of the remaining spikes: a run with the performance observer on showed the calls over 1.5 ms were the calls that
+overlapped a collection (11 of 14, 1 of 1 and 2 of 2 in three passes). The pauses were 0.6 to 3 ms, 12 a pass. The drop pass
+iterated the ring map, which allocates an entry array per ring on every call (up to 1,024 a call), and every built ring
+allocated a mesh, a geometry, a position array and a bounding sphere. After the drop pass walks a typed list and the meshes,
+geometries and positions are allocated at creation, a pass has 3 scavenges of 0.4 to 0.6 ms and no call over 1.5 ms overlaps
+one; a clean pass's slowest call is 0.7 to 0.8 ms and the p95 is 0.3 to 0.4 ms. `steady_state_update_allocates_nothing`
+guards the cause.
+
+Evidence and consequence: `update` once built every missing far ring in one call. A development host measured 2.4 to 3.1 s for
+the 1,024 chunks, about 2.4 ms a chunk, because each ring generated a full 65 by 65 chunk and kept every fourth sample. That was
+about 300 frames in one call. `CITY-PERF-R012.7` builds one ring per call from the 17 by 17 ring samples only. The plot-mean
+lookup used a string key per height sample, which made chunks under a district plot ten times slower; it is now one array
+slot per plot. The budget was not widened to fit the code.

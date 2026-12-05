@@ -1,4 +1,4 @@
-// spec: CITY-PERF-R012.4
+// spec: CITY-PERF-R012.4, CITY-PERF-R012.7
 /**
  * @file terrainRings.test.ts
  * @description CITY-PERF-R012.4 — far terrain rings. One far chunk built
@@ -9,11 +9,25 @@
  */
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { createTerrainRings, RING_SAMPLES, RING_VERTICES, RING_SPACING } from '../../../src/engine/core/render3d/terrainRings'
-import { generateTerrainChunk, SAMPLES_PER_EDGE, CHUNK_SIZE } from '../../../src/engine/core/terrain'
+import { createTerrainRings, RING_SAMPLES, RING_VERTICES, RING_SPACING, RINGS_PER_UPDATE } from '../../../src/engine/core/render3d/terrainRings'
+import { generateTerrainChunk, SAMPLES_PER_EDGE, CHUNK_SIZE, CHUNK_COUNT } from '../../../src/engine/core/terrain'
 
 const SEED = 42
-const LOAD_RADIUS = 500 // metres — a near/far boundary well inside the island
+// A ring costs one full chunk of terrain noise, so the functional cases keep the far set small: the camera sits at the
+// island centre and the radius leaves only the corners far. Chunk (3,4) is the far probe, 4348 m from the centre.
+const CENTRE = { x: (CHUNK_COUNT * CHUNK_SIZE) / 2, z: (CHUNK_COUNT * CHUNK_SIZE) / 2 }
+const LOAD_RADIUS = 4300 // metres
+
+/** Call `update` until it builds no more rings; returns the number of calls that built at least one. */
+function settle(rings: ReturnType<typeof createTerrainRings>, camera: { x: number; z: number }): number {
+  let calls = 0
+  for (;;) {
+    const before = rings.rings.size
+    rings.update(camera)
+    if (rings.rings.size === before) return calls
+    calls++
+  }
+}
 
 function chunkCentre(cx: number, cz: number): { x: number; z: number } {
   return { x: (cx + 0.5) * CHUNK_SIZE, z: (cz + 0.5) * CHUNK_SIZE }
@@ -23,7 +37,7 @@ describe('far_chunks_use_17_by_17', () => {
   it('a far chunk mesh has 289 vertices, at 17 by 17 samples', () => {
     const scene = new THREE.Scene()
     const rings = createTerrainRings({ scene, seed: SEED, loadRadius: LOAD_RADIUS })
-    rings.update({ x: 0, z: 0 }) // camera at the corner — every chunk is far
+    settle(rings, CENTRE) // only the corners are far
 
     expect(RING_SAMPLES).toBe(17)
     expect(RING_VERTICES).toBe(289)
@@ -46,7 +60,7 @@ describe('far_chunks_use_17_by_17', () => {
   it("a far chunk's height at shared samples equals the full chunk", () => {
     const scene = new THREE.Scene()
     const rings = createTerrainRings({ scene, seed: SEED, loadRadius: LOAD_RADIUS })
-    rings.update({ x: 0, z: 0 })
+    settle(rings, CENTRE)
 
     const full = generateTerrainChunk(SEED, 3, 4)
     const mesh = rings.rings.get('3,4')
@@ -69,17 +83,19 @@ describe('far_chunks_use_17_by_17', () => {
 
 describe('near_and_crossing_chunks', () => {
   it('near chunks get no ring; the ring drops when the chunk crosses back inside', () => {
-    const camera = { x: 0, z: 0 } // chunk (0,0) centre is ~181 m out — near
+    const camera = CENTRE // the middle chunk is near
     const scene = new THREE.Scene()
     const rings = createTerrainRings({ scene, seed: SEED, loadRadius: LOAD_RADIUS })
 
-    rings.update(camera)
-    expect(rings.rings.has('0,0')).toBe(false)
-    // Chunk (3,4) centre is ~1481 m out — far, so it has a ring.
+    settle(rings, camera)
+    expect(rings.rings.has('16,16')).toBe(false)
+    // Chunk (3,4) centre is ~4348 m out — far, so it has a ring.
     expect(rings.rings.has('3,4')).toBe(true)
 
-    // Jump the camera onto the chunk — the ring is dropped.
-    rings.update(chunkCentre(3, 4))
+    // Move the camera 150 m towards the chunk — it is inside the radius now, so the ring is dropped.
+    const toward = chunkCentre(3, 4)
+    const len = Math.hypot(toward.x - CENTRE.x, toward.z - CENTRE.z)
+    settle(rings, { x: CENTRE.x + ((toward.x - CENTRE.x) / len) * 150, z: CENTRE.z + ((toward.z - CENTRE.z) / len) * 150 })
     expect(rings.rings.has('3,4')).toBe(false)
 
     rings.dispose()
@@ -88,9 +104,9 @@ describe('near_and_crossing_chunks', () => {
   it('update is idempotent — a second call with the same camera changes nothing', () => {
     const scene = new THREE.Scene()
     const rings = createTerrainRings({ scene, seed: SEED, loadRadius: LOAD_RADIUS })
-    const camera = { x: 5000, z: 5000 }
+    const camera = CENTRE
 
-    rings.update(camera)
+    settle(rings, camera)
     const keys = new Set(rings.rings.keys())
     const geometries = [...rings.rings.values()].map((m) => m.geometry)
 
@@ -104,12 +120,53 @@ describe('near_and_crossing_chunks', () => {
   it('dispose removes every ring from the scene and frees the shared material', () => {
     const scene = new THREE.Scene()
     const rings = createTerrainRings({ scene, seed: SEED, loadRadius: LOAD_RADIUS })
-    rings.update({ x: 0, z: 0 })
+    settle(rings, CENTRE)
     expect(rings.rings.size).toBeGreaterThan(0)
 
     rings.dispose()
     expect(rings.rings.size).toBe(0)
     const ringChildren = scene.children.filter((c) => String(c.name ?? '').startsWith('terrain-ring'))
     expect(ringChildren).toHaveLength(0)
+  })
+})
+
+describe('bounded_ring_work_per_update', () => {
+  const CORNER = { x: 0, z: 0 }
+  const ALL = CHUNK_COUNT * CHUNK_COUNT
+
+  it('one update call builds at most RINGS_PER_UPDATE rings, the nearest missing ones first', () => {
+    const rings = createTerrainRings({ scene: new THREE.Scene(), seed: SEED, loadRadius: 1 })
+    expect(RINGS_PER_UPDATE).toBeLessThanOrEqual(4)
+    rings.update(CORNER)
+    expect(rings.rings.size).toBe(RINGS_PER_UPDATE)
+    // The chunks whose centres are nearest the corner come first: (0,0), then (1,0) and (0,1) tie, then (1,1).
+    expect([...rings.rings.keys()]).toContain('0,0')
+    expect([...rings.rings.keys()].every((k) => ['0,0', '0,1', '1,0', '1,1'].includes(k))).toBe(true)
+    rings.update(CORNER)
+    expect(rings.rings.size).toBe(2 * RINGS_PER_UPDATE)
+    rings.dispose()
+  })
+
+  it('every chunk gets its ring within ceil(chunks / RINGS_PER_UPDATE) calls', () => {
+    const rings = createTerrainRings({ scene: new THREE.Scene(), seed: SEED, loadRadius: 1 })
+    const bound = Math.ceil(ALL / RINGS_PER_UPDATE)
+    for (let call = 0; call < bound; call++) rings.update(CORNER)
+    expect(rings.rings.size).toBe(ALL)
+    rings.update(CORNER)
+    expect(rings.rings.size, 'a further call builds nothing').toBe(ALL)
+    rings.dispose()
+  })
+
+  it('a ring built from the ring samples only equals the full chunk at the shared samples', () => {
+    const rings = createTerrainRings({ scene: new THREE.Scene(), seed: SEED, loadRadius: 1 })
+    settle(rings, CORNER)
+    for (const [cx, cz] of [[0, 0], [31, 31], [16, 7]]) {
+      const full = generateTerrainChunk(SEED, cx, cz)
+      const positions = rings.rings.get(`${cx},${cz}`)!.geometry.getAttribute('position')
+      for (let j = 0; j < RING_SAMPLES; j++) {
+        for (let i = 0; i < RING_SAMPLES; i++) expect(positions.getY(j * RING_SAMPLES + i)).toBe(full[j * 4 * SAMPLES_PER_EDGE + i * 4])
+      }
+    }
+    rings.dispose()
   })
 })

@@ -22,10 +22,25 @@ jobs:
       package-manager: pnpm
       typecheck: pnpm run typecheck
       lint: pnpm run lint
-      test: pnpm test
+      test: pnpm run test:core
       build: pnpm run build
       publish: false
     secrets: inherit
+
+  # The package suites build the package, start a dev server and run the data step, which is heavy on CPU. They run on
+  # their own runner, in parallel with the npm job, so they never starve the timing-sensitive unit suites
+  # (the `npm` job runs every project but `package`).
+  package-suites:
+    name: package-suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test:package
 
   planet-engine:
     runs-on: ubuntu-latest
@@ -85,6 +100,7 @@ jobs:
             tests/engine/audio.test.ts \
             tests/engine/budgets.test.ts \
             tests/engine/catalog.test.ts \
+            tests/engine/civilianPack.test.ts \
             tests/engine/ecosystem.test.ts \
             tests/engine/faunaAssets.test.ts \
             tests/engine/identity.test.ts \
@@ -134,7 +150,7 @@ jobs:
   ci-required:
     name: CI required
     if: always()
-    needs: [npm, planet-engine, kit-artifacts-untracked, kit-suites, upstream-browsers, jolt-wasm, perf]
+    needs: [npm, package-suites, planet-engine, kit-artifacts-untracked, kit-suites, upstream-browsers, jolt-wasm, perf]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

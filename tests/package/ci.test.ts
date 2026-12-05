@@ -1,4 +1,4 @@
-// spec: CITY-KIT-R009
+// spec: CITY-KIT-R009, CITY-PACKAGE-R001.6
 /**
  * @file ci.test.ts
  * @description CITY-KIT-R009: a generated kit file is never committed.
@@ -12,6 +12,20 @@ import { REPO_ROOT } from '../support/kit'
 
 const gitignore = readFileSync(join(REPO_ROOT, '.gitignore'), 'utf8')
 const ci = readFileSync(join(REPO_ROOT, '.github', 'workflows', 'ci.yml'), 'utf8')
+
+describe('the package project runs apart from the unit suites', () => {
+  it('splits the vitest projects across two parallel jobs that ci-required waits on', () => {
+    const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) as { scripts: Record<string, string> }
+    expect(pkg.scripts['test:core']).toContain("--project '!package'")
+    expect(pkg.scripts['test:package']).toContain('--project package')
+    expect(ci).toContain('test: pnpm run test:core')
+    const job = ci.match(/package-suites:[\s\S]*?(?=\n {2}planet-engine:)/)
+    expect(job, 'the package-suites job exists').not.toBeNull()
+    expect(job![0]).toContain('pnpm run test:package')
+    expect(job![0]).not.toContain('needs:')
+    expect(ci.match(/ci-required:[\s\S]*?needs: \[([^\]]*)\]/)![1]).toContain('package-suites')
+  })
+})
 
 describe('kit_artifacts_untracked_job_exists', () => {
   it('lists build/, dist/ and public/ in .gitignore', () => {
