@@ -601,6 +601,11 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   }
   document.addEventListener('keydown', onEnterKey)
 
+  // spec: CITY-SOURCE-R009 -- the plan refs of the dispatched runs: the
+  // confirm of a run executes it in the platform run loop, so it applies no
+  // stored document.
+  const runPlans = new Map<string, { goal: string }>()
+
   /** The outcome of a layout write: apply a stored document, or ask the host to confirm. */
   function settleWrite(outcome: WriteOutcome, edit: { kind: string; buildingId?: string }, fallback: LayoutOverride) {
     if (outcome.status === 'preview') {
@@ -1059,6 +1064,14 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       // capture reads the action's type only, never its payload fields.
       capturePlayerAction(action, surface.tick() * TICK_MS)
       if (action.type === 'confirm') {
+        // spec: CITY-SOURCE-R009 -- a confirmed run executes in the platform
+        // run loop; the city shows it only when its first event arrives, so
+        // no stored document applies.
+        if (runPlans.has(action.planRef)) {
+          runPlans.delete(action.planRef)
+          void source.confirm(action.planRef).then(() => undefined, () => undefined)
+          return
+        }
         void source.confirm(action.planRef).then(
           (outcome) => {
             if (!disposed && outcome.status === 'done' && outcome.value) {
@@ -1109,6 +1122,26 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       }
       if (action.type === 'importSave') {
         restartWith(loadDemoSave(action.json))
+        return
+      }
+      // spec: CITY-SOURCE-R009 -- dispatch starts a real run: the source
+      // plans it and the runtime confirms it. In demo the action runs the
+      // demo work generator, whose work the demo source labels `demo`.
+      if (action.type === 'dispatchTask') {
+        if (source.kind === 'demo') {
+          sim?.send({ type: 'input', input: { type: 'dispatch' } })
+          return
+        }
+        void source.planRun(action.goal).then(
+          (outcome) => {
+            if (disposed) return
+            if (outcome.status === 'preview') {
+              runPlans.set(outcome.planRef, { goal: action.goal })
+              emit('confirm', { planRef: outcome.planRef, summary: outcome.summary })
+            }
+          },
+          () => undefined,
+        )
         return
       }
       surface.dispatch(action)

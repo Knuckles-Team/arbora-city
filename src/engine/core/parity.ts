@@ -54,4 +54,6 @@ export const PARITY: readonly ParityEntry[] = [
   { action: 'load', kind: 'view', handle: 'load' },
   { action: 'export-save', kind: 'view', handle: 'exportSave' },
   { action: 'import-save', kind: 'view', handle: 'importSave' },
+  // spec: CITY-SOURCE-R009 — dispatchTask starts a real run; like dispatch it awaits the web UI twin.
+  { action: 'dispatch-task', kind: 'work', gap: 'CITY-WORLD-R022', handle: 'dispatchTask' },
 ]
