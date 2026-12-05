@@ -19,7 +19,7 @@ import { deserializeSimState, serializeSimState } from './simStateJson'
 export const SAVE_MAX_STATE_CHARS = 2000000
 
 /** The refusals of the save, each by name. */
-export type SaveRefusalCode = 'SAVE_INVALID' | 'SAVE_VERSION_UNSUPPORTED' | 'SAVE_TOO_LARGE' | 'SAVE_STORAGE_FULL' | 'SAVE_DIGEST_MISMATCH'
+export type SaveRefusalCode = 'SAVE_INVALID' | 'SAVE_VERSION_UNSUPPORTED' | 'SAVE_TOO_LARGE' | 'SAVE_STORAGE_FULL' | 'SAVE_DIGEST_MISMATCH' | 'SAVE_VERSION_NEWER' | 'SAVE_MIGRATION_FAILED'
 
 /** A refused save. */
 export class SaveRefusal extends Error {

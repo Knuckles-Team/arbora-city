@@ -13,6 +13,9 @@
  */
 // spec: CITY-RUNTIME-R004.1
 
+import { migrateSave, type MigrationStep } from './migrate'
+import type { CitySave } from './save'
+
 /** The IndexedDB database the slots live in. */
 export const SLOT_DATABASE = 'arbora-city'
 /** The object store the slot records live in. */
@@ -117,6 +120,8 @@ export interface SlotFactory {
 /** The injectable dependencies: a test injects a fake factory. */
 export interface SlotDeps {
   factory?: SlotFactory
+  /** The migration steps of CITY-RUNTIME-R004.2; the hand-written chain stands in. */
+  steps?: readonly MigrationStep[]
 }
 
 // spec: CITY-RUNTIME-R004.1 — the four entry points.
@@ -162,6 +167,39 @@ export function listSlots(deps: SlotDeps = {}): Promise<SlotRecord[]> {
     const order: Record<SlotKind, number> = { manual: 0, quick: 1, auto: 2 }
     return records.sort((a, b) => order[a.kind] - order[b.kind] || a.name.localeCompare(b.name))
   })
+}
+
+/** One loaded slot: the save at the running version and its recorded digest. */
+export interface LoadedSlot {
+  /** The save, validated and at the running version. */
+  save: CitySave
+  /** The digest recorded for the loaded state. */
+  digest: string
+  /** True when the migration chain ran. */
+  migrated: boolean
+  /** The original text when a migration ran; null otherwise. */
+  preMigrationCopy: string | null
+}
+
+/**
+ * Loads one slot (CITY-RUNTIME-R004.2): the save's version is read first —
+ * a newer version refuses `SAVE_VERSION_NEWER` — then the chain upgrades an
+ * older save and `validateSave` checks the stored digest and the schema,
+ * before any state is touched. The loaded state is validated again and its
+ * digest recorded.
+ */
+export async function loadSlot(id: string, deps: SlotDeps = {}): Promise<LoadedSlot> {
+  const record = await readSlot(id, deps)
+  if (record === undefined) {
+    throw new Error(`the slot ${id} does not exist`)
+  }
+  const migration = migrateSave(record.save, deps.steps ? { steps: deps.steps } : {})
+  return {
+    save: migration.save,
+    digest: migration.save.demo?.digest ?? '',
+    migrated: migration.migrated,
+    preMigrationCopy: migration.migrated ? migration.preMigrationCopy : null,
+  }
 }
 
 // spec: CITY-RUNTIME-R004.1 — the storage plumbing.
