@@ -29,3 +29,6 @@ export type {
 export function mountCity(container: HTMLElement, options: MountOptions): CityHandle {
   return createCityRuntime(container, options)
 }
+
+// spec: CITY-EARTH-R002
+export * from './earth'
