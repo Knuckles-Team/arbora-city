@@ -3,9 +3,12 @@
  * @description CITY-AVATAR-R010.4: the cinematic machine's three edges hold
  * and its three illegal pairs raise, a run plays through its keys at their
  * durations, any input mid-path stops it, reduced motion refuses Play, and a
- * path past the 16-key cap refuses.
+ * path past the 16-key cap refuses. CITY-AVATAR-R010.1: the planning
+ * camera's zoom, tilt and coast clamps hold and its pan runs at half the
+ * camera height per second.
  */
 // spec: CITY-AVATAR-R010.4
+// spec: CITY-AVATAR-R010.1
 import { expect, it } from 'vitest'
 import {
   CINEMATIC_PATH_TOO_LONG,
@@ -15,6 +18,9 @@ import {
   REDUCED_MOTION,
   type CinematicKey,
 } from '../../../src/engine/avatar/cameras/cinematic'
+// spec: CITY-AVATAR-R010.1
+import { PlanningCamera } from '../../../src/engine/avatar/cameras/planning'
+import { islandShoreDistance } from '../../../src/engine/core/worldgen'
 import type { CameraPose } from '../../../src/engine/avatar/cameraRig'
 
 const poseAt = (x: number): CameraPose => ({ position: [x, 0, 0], quaternion: [0, 0, 0, 1] })
@@ -86,4 +92,67 @@ it('cinematic_edges_and_reduced_motion', () => {
   expect(machine.transition('Play', tooLong)).toEqual({ ok: false, error: CINEMATIC_PATH_TOO_LONG })
   expect(machine.state).toBe('Off')
   expect(machine.transition('Play', [])).toEqual({ ok: false, error: CINEMATIC_PATH_TOO_LONG })
+})
+
+/** Rotates `v` by `q` (q * v * q inverse); the test reads the camera's forward off it. */
+function rotate(out: number[], q: readonly number[], v: readonly number[]): void {
+  const [qx, qy, qz, qw] = q
+  const [vx, vy, vz] = v
+  // t = 2 * cross(q.xyz, v)
+  const tx = 2 * (qy * vz - qz * vy)
+  const ty = 2 * (qz * vx - qx * vz)
+  const tz = 2 * (qx * vy - qy * vx)
+  out[0] = vx + qw * tx + (qy * tz - qz * ty)
+  out[1] = vy + qw * ty + (qz * tx - qx * tz)
+  out[2] = vz + qw * tz + (qx * ty - qy * tx)
+}
+
+it('planning_limits', () => {
+  // Zoom clamps at 40 and 2000 m.
+  const camera = new PlanningCamera()
+  expect(camera.distanceM).toBe(120)
+  camera.zoomBy(-10_000)
+  expect(camera.distanceM).toBe(40)
+  camera.zoomBy(100_000)
+  expect(camera.distanceM).toBe(2000)
+
+  // Tilt clamps at 30 and 80 degrees; the yaw wraps at 360.
+  camera.orbitBy(0, -10)
+  expect(camera.tiltDeg).toBeCloseTo(30, 10)
+  camera.orbitBy(0, 10)
+  expect(camera.tiltDeg).toBeCloseTo(80, 10)
+  camera.orbitBy(Math.PI * 2 + 0.25, 0)
+  expect(camera.yawRad).toBeCloseTo(0.25, 10)
+
+  // A one-second pan at the current height moves the target 0.5 times the
+  // height per second, per axis: 0.5 * 120 m * sin 45 at the start state.
+  const pan = new PlanningCamera()
+  pan.pan(1000, 1, 0)
+  expect(pan.targetX).toBeCloseTo(0.5 * 120 * Math.sin(Math.PI / 4), 10)
+  expect(pan.targetZ).toBe(0)
+
+  // The target clamps to the coast: panning far offshore stops at the coast,
+  // never past it — islandShoreDistance stays at or above 0.
+  const far = new PlanningCamera()
+  far.zoomBy(1880)
+  expect(far.distanceM).toBe(2000)
+  for (let i = 0; i < 20; i += 1) far.pan(1000, 1, 0)
+  expect(islandShoreDistance(far.targetX, far.targetZ)).toBeGreaterThanOrEqual(0)
+  expect(far.targetX).toBeGreaterThan(0)
+
+  // The pose: the target plus the distance along the yaw and tilt, and the
+  // orientation looking at the target. At the start state — 120 m, 45
+  // degrees, yaw 0 over (0, 0) — the camera sits at (d cos 45, d sin 45, 0).
+  const fresh = new PlanningCamera()
+  const pose = fresh.pose
+  expect(pose.position[0]).toBeCloseTo(120 * Math.cos(Math.PI / 4), 10)
+  expect(pose.position[1]).toBeCloseTo(120 * Math.sin(Math.PI / 4), 10)
+  expect(pose.position[2]).toBeCloseTo(0, 10)
+  // The forward — the camera's -Z — points from the eye at the target.
+  const forward = [0, 0, 0]
+  rotate(forward, pose.quaternion, [0, 0, -1])
+  const eyeLength = Math.hypot(pose.position[0], pose.position[1], pose.position[2])
+  expect(forward[0]).toBeCloseTo(-pose.position[0] / eyeLength, 10)
+  expect(forward[1]).toBeCloseTo(-pose.position[1] / eyeLength, 10)
+  expect(forward[2]).toBeCloseTo(-pose.position[2] / eyeLength, 10)
 })
