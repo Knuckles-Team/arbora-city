@@ -111,10 +111,30 @@ export interface CaptureResult {
 }
 
 /**
- * Capture one reference camera: place its pose through the fidelity seam and
- * read the canvas mid-frame with `toBlob`, where the drawing buffer is live.
- * The clock hold is the caller's (once per time of day); `ms` measures the
- * pose, the frame and the save — the capture (CITY-CAPTURE-R002.2).
+ * Wait until the rendered frame settles: the scene carries real-time
+ * transitions (the building reveal pop, the wall-boost decay, the
+ * construction slabs, the commit pulses) that the scrub hold re-triggers,
+ * and a capture taken mid-transition is not the settled frame. Two
+ * consecutive identical frame digests are the settle; the digest reads a
+ * fresh rendered frame every call.
+ */
+async function waitStable(page: Page, timeoutMs = 20_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs
+  let previous: string | null = null
+  while (Date.now() < deadline) {
+    const digest = (await page.evaluate('window.__cityFidelity.frameDigest()')) as string
+    if (digest === previous) return
+    previous = digest
+  }
+  throw new Error('the frame did not settle within 20 s')
+}
+
+/**
+ * Capture one reference camera: place its pose through the fidelity seam,
+ * wait for the settled frame, and read the canvas mid-frame with `toBlob`,
+ * where the drawing buffer is live. The clock hold is the caller's (once per
+ * time of day); `ms` measures the pose, the settle, the frame and the save —
+ * the capture (CITY-CAPTURE-R002.2).
  */
 export async function captureView(page: Page, camera: ReferenceCamera, time: CaptureTime): Promise<CaptureResult> {
   const started = Date.now()
@@ -124,6 +144,7 @@ export async function captureView(page: Page, camera: ReferenceCamera, time: Cap
     fov: camera.fov,
   }
   await page.evaluate(`window.__cityFidelity.placeCamera(${JSON.stringify(pose)})`)
+  await waitStable(page)
   const bytes = await page.evaluate(
     () =>
       new Promise<Uint8Array>((resolve, reject) => {
