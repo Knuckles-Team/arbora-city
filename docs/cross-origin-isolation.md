@@ -23,6 +23,12 @@ Every file the page loads from another origin (kit assets, tiles, fonts, images)
 `Cross-Origin-Resource-Policy: cross-origin` or the CORS headers for the page's origin. Files from the
 page's own origin need nothing more.
 
+## Revalidated responses
+
+Send the headers on every answer, including a `304 Not Modified` revalidation. WebKit refuses to load a
+module worker's script when its revalidation comes back without `Cross-Origin-Resource-Policy`, so a cache
+server that answers 304 with a bare response kills the worker and the engine never boots.
+
 ## Embedding in an iframe
 
 A host page that embeds the engine in an iframe must be isolated itself, with the two headers above, and must

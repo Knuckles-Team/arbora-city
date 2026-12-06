@@ -213,6 +213,7 @@ export const HANDLE_METHODS_EXHAUSTIVE: MissingHandleMethod extends never ? true
 
 const EMPTY_PERF: CityRenderDiagnostics = {
   tier: 'none',
+  backend: null,
   drawCalls: 0,
   triangles: 0,
   geometries: 0,

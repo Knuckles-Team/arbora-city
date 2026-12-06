@@ -147,10 +147,23 @@ export interface CityFidelityHandle {
    */
   capture(view: GoldenView): Promise<void>
   /**
+   * Place the camera at a declared pose — the reference cameras of
+   * `e2e/cameras.json` (CITY-RENDER-R001.4) — and settle one frame. Unlike
+   * `capture` it takes an arbitrary pose and holds no ambient time: the
+   * caller controls the clock through `holdAt`.
+   */
+  placeCamera(pose: { position: readonly [number, number, number]; target: readonly [number, number, number]; fov?: number }): Promise<void>
+  /**
    * Seek the recorded history to in-game seconds through the real scrub
    * seam (R029); resolves once the clock has settled at the target.
    */
   holdAt(clockS: number): Promise<void>
+  /**
+   * Scale the renderer's tone-mapping exposure by 2^EV — the dev-only seam
+   * the regression capture drives (CITY-CAPTURE-R003.6); 0 EV restores the
+   * pipeline's declared base.
+   */
+  setExposure(ev: number): void
   /** Switch to the 2D schematic through the real action seam (R027). */
   setSchematic(): Promise<void>
   /** The R012.2 / R012.3 / R012.7 audits over the live scene. */
@@ -354,6 +367,23 @@ export function installCityFidelity(deps: CityFidelityDeps): CityFidelityHandle 
     })
   }
 
+  async function placeCamera(pose: { position: readonly [number, number, number]; target: readonly [number, number, number]; fov?: number }): Promise<void> {
+    const core = deps.core()
+    if (!core) throw new Error('the 3D scene is not active')
+    core.camera.position.set(pose.position[0], pose.position[1], pose.position[2])
+    if (pose.fov !== undefined) {
+      core.camera.fov = pose.fov
+      core.camera.updateProjectionMatrix()
+    }
+    core.controls.target.set(pose.target[0], pose.target[1], pose.target[2])
+    core.controls.update()
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        resolve()
+      })
+    })
+  }
+
   async function setSchematic(): Promise<void> {
     if (deps.view() !== '2d') deps.actions().setView('2d')
     for (let i = 0; i < 200; i++) {
@@ -361,6 +391,12 @@ export function installCityFidelity(deps: CityFidelityDeps): CityFidelityHandle 
       await sleep(25)
     }
     throw new Error('the 2D view did not activate')
+  }
+
+  function setExposure(ev: number): void {
+    const core = deps.core()
+    if (!core?.setExposure) throw new Error('the 3D scene is not active')
+    core.setExposure(ev)
   }
 
   function audits(): CityFidelityAudits {
@@ -570,7 +606,9 @@ export function installCityFidelity(deps: CityFidelityDeps): CityFidelityHandle 
   const handle: CityFidelityHandle = {
     state,
     capture,
+    placeCamera,
     holdAt,
+    setExposure,
     setSchematic,
     audits,
     frameDigest,

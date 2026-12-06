@@ -873,6 +873,8 @@ export function init2D(
       if (frames2d.length === 0)
         return {
           tier: 'low' as const,
+          // The 2D schematic has no GPU backend (CITY-RENDER-R001.1 reports the 3D renderer's).
+          backend: null,
           drawCalls: 0,
           triangles: 0,
           geometries: 0,
@@ -896,6 +898,8 @@ export function init2D(
       if (!Number.isFinite(floorFps)) floorFps = frames2d.length / Math.max(span / 1000, 1000 / 120)
       return {
         tier: 'low' as const,
+        // The 2D schematic has no GPU backend (CITY-RENDER-R001.1 reports the 3D renderer's).
+        backend: null,
         drawCalls: 0,
         triangles: 0,
         geometries: 0,

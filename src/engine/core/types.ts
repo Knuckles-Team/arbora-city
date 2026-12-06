@@ -34,6 +34,8 @@ export interface CityViewport {
 /** Renderer counters are sampled on demand by the debug HUD. */
 export interface CityRenderDiagnostics {
   tier: string
+  /** The GPU backend the 3D renderer really runs on (CITY-RENDER-R001.1); null where no 3D renderer is mounted. */
+  backend: 'webgpu' | 'webgl2' | null
   drawCalls: number
   triangles: number
   geometries: number
@@ -150,6 +152,12 @@ export interface CityFidelityCore {
    * rendered frame is identical (the golden captures); null frees it.
    */
   holdAmbient(time: number | null): void
+  /**
+   * Scale the renderer's tone-mapping exposure by 2^EV (CITY-CAPTURE-R003.6):
+   * the regression capture raises the exposure through this seam and the
+   * compare must fail. Present on renderers with tone mapping.
+   */
+  setExposure?(ev: number): void
   /** The live frame-budget report (R065); null on stateless renderers. */
   budget?(): FrameBudgetView | null
   /** The live night-window resolution (R066); null on stateless renderers. */

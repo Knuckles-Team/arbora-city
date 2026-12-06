@@ -10,6 +10,9 @@
  */
 import { NETWORK_LEVELS, type NetworkEdge, type NetworkManifest } from './network'
 import { isDryFootprint, regionalTerrainHeight } from './worldgen'
+// `validateTrainRoute` is reached from `step` through the transit lines: the
+// route math is detmath-exact (CITY-ARCH-R015), lengths from `hypot2`.
+import { hypot2 } from '../nav/hypot'
 
 export type RouteRefusalReason =
   'unreachable' | 'blocked-lane' | 'no-station' | 'shallow-water' | 'no-airfield' | 'clearance-violation'
@@ -52,7 +55,7 @@ function nearestNode(network: NetworkManifest, level: number, x: number, z: numb
   let best: { id: string; d: number } | null = null
   for (const node of Object.values(network.nodes)) {
     if (node.level !== level) continue
-    const d = Math.hypot(node.x - x, node.z - z)
+    const d = hypot2(node.x - x, node.z - z)
     if (d <= snap && (!best || d < best.d)) best = { id: node.id, d }
   }
   return best ? best.id : null
@@ -200,7 +203,7 @@ export function validatePlaneRoute(
     }
   }
   const altitude = opts.altitudeM ?? DEFAULT_ALTITUDE_M
-  const steps = Math.max(2, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 8))
+  const steps = Math.max(2, Math.ceil(hypot2(to.x - from.x, to.z - from.z) / 8))
   for (let i = 0; i <= steps; i++) {
     const t = i / steps
     const x = from.x + (to.x - from.x) * t

@@ -141,6 +141,14 @@ export function tierCeiling(profile: Profile): QualityTier {
   return profile.name === 'phone' ? 'low' : ORDER[ORDER.length - 1]
 }
 
+/**
+ * The raster scale seam: the city scene runs the renderer at the profile's `renderScale`,
+ * so the budget table is read and the scale is never a hardcoded number (CITY-ARCH-R016).
+ */
+export function applyRasterScale(renderer: { setPixelRatio(ratio: number): void }, profile: Profile): void {
+  renderer.setPixelRatio(profile.renderScale)
+}
+
 /** True when the browser's WebGL2 renderer is a software rasteriser; reads a throwaway context. */
 export function detectSoftwareRenderer(): boolean {
   if (typeof document === 'undefined') return false

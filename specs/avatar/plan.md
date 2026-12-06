@@ -37,7 +37,7 @@ One controller owns the mode machine and hands frames to the walker or the activ
 
 ```text
 src/engine/avatar/mode.ts           (new)
-src/engine/avatar/controller.ts     (kept work in progress)
+src/engine/avatar/controller.ts     (new)
 src/engine/avatar/cameraRig.ts      (new)
 src/engine/avatar/walkController.ts (kept work in progress)
 src/engine/avatar/vehiclePhysics.ts (kept work in progress)

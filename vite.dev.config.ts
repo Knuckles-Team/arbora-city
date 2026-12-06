@@ -35,6 +35,26 @@ const TYPES: Record<string, string> = {
   '.wasm': 'application/wasm',
 }
 
+// spec: CITY-ARCH-R020.10
+/**
+ * The isolation headers must ride every answer, revalidations included: Vite answers a
+ * revalidated module with a bare 304, and WebKit refuses to load a module worker's
+ * script whose revalidation lacks `Cross-Origin-Resource-Policy` — the sim worker dies
+ * and the boot hangs. A `configureServer` middleware is installed before Vite's own
+ * middlewares, so the three headers are set on every response, 200 or 304.
+ */
+function isolationHeaders(): Plugin {
+  return {
+    name: 'arbora-city-isolation-headers',
+    configureServer(server) {
+      server.middlewares.use((_req, res, next) => {
+        for (const [name, value] of Object.entries(ISOLATION_HEADERS)) res.setHeader(name, value)
+        next()
+      })
+    },
+  }
+}
+
 /** Serve the files under `dir` at the URL prefix `prefix`, refusing any path outside `dir`. */
 function serveDir(prefix: string, dir: string): Plugin {
   return {
@@ -76,6 +96,7 @@ export default defineConfig({
   root: resolve(ROOT, 'src/embed'),
   publicDir: false,
   plugins: [
+    isolationHeaders(),
     // The built upstream engines and their lock, for the browser proofs of CITY-ARCH-R020.8 (`node scripts/copy-upstream.mjs`).
     serveDir('/city-kit/upstream', resolve(ROOT, 'dist/upstream')),
     serveDir('/city-kit', resolve(ROOT, process.env.CITY_KIT_OUT ?? 'build/kit')),

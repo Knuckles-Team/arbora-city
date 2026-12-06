@@ -134,3 +134,43 @@ the 1,024 chunks, about 2.4 ms a chunk, because each ring generated a full 65 by
 about 300 frames in one call. `CITY-PERF-R012.7` builds one ring per call from the 17 by 17 ring samples only. The plot-mean
 lookup used a string key per height sample, which made chunks under a district plot ten times slower; it is now one array
 slot per plot. The budget was not widened to fit the code.
+
+## Fill rate at the overview scale (measured)
+
+Question: is the overview frame fill-rate bound, and how does frame time scale with resolution? The
+measurement feeds the dynamic-resolution decision (the `CITY-ARCH-R016` profiles and `frameBudget.ts`):
+if the frame is fill bound, resolution scaling is the dominant lever, and the adaptive `renderScale`
+state machine reads it against the frame budget.
+
+Method: one page, demo source, seed 42, quality high, profile desktop, the software profile under
+swiftshader, the clock paused (a static scene), tier pinned low. One page with `setViewportSize`
+between samples — the page's ResizeObserver drives `renderer.onResize`, so the drawing buffer really
+rescales — 15 s to settle, then `requestAnimationFrame` frames counted over a 12 s wall-clock window.
+The engine's own `frameMs` cannot carry these numbers: `dt` is clamped at 100 ms, so every slow frame
+reads exactly 100.00. The round trip back to the first viewport is the drift control.
+
+| Viewport | Pixels | fps visit 1 | fps visit 2 |
+|---|---|---|---|
+| 640 × 360 | 230 k | 19.8 | 21.1 |
+| 1280 × 720 | 922 k | 3.2 | 1.8 |
+| 1920 × 1080 | 2 074 k | 1.2 | 1.4 |
+
+Findings: frame time grows superlinearly with pixel count — 9× the pixels cost about 15× the frame
+time (about 49 ms at 360p, 400 ms at 720p, 760 ms at 1080p), so the overview frame is fill bound
+under the software rasterizer: shading dominates and submission does not. Draw calls are not the
+driver: they stayed in the 1 k to 2 k range across the whole run while fps moved 15×, and the last
+360p sample (2 269 draw calls, the most of the run) still ran at 21 fps. The 360p and 1080p round
+trips agree within 7 to 15 percent; the 720p pair is the noisy one (3.2 against 1.8) and is recorded
+as measured.
+
+One caveat on the engine's own readout: `getPerf`'s `avgFps` stayed near 20 through the slow samples,
+because the budget monitor records only frames under 200 ms (`render3d.ts`) and a 1080p frame takes
+700 to 820 ms. The numbers above are wall-clock rAF counts, not the monitor's.
+
+Evidence and consequence: the absolute fps belong to the software profile — swiftshader rasterizes on
+the CPU. What the dynamic-resolution decision takes is the regime: the overview frame is fill bound,
+and resolution scaling moves frame time superlinearly, more than the pixel count alone predicts. One
+step from 1080p to 720p already halves frame time here (about 760 ms to about 400 ms), and the step
+from 720p to 360p is worth about 8×. The adaptive `renderScale` lever reads exactly this against the
+frame budget. The protocol — one page, resize between samples, frozen clock, round-trip control — is
+reusable for the resolution lever's budget tests.
