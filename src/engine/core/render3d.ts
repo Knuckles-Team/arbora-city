@@ -20,6 +20,7 @@ import type { RoadGraph } from '../scene3d/roads'
 import { ensurePinned } from './assets'
 import { allowedAssetPath, tagExempt } from './provenance'
 import { FrameBudgetMonitor, initialLadderState, stepQualityLadder, type FrameBudgetView } from './frameBudget'
+import { passTimer } from './passTimer'
 import type { TierName } from '../scene3d/tiers'
 import type { world as simWorld } from './sim'
 import { createCityScene } from './render3d/scene'
@@ -248,7 +249,10 @@ export async function init3D(
 
     picking.tick(dtReal)
     const sceneClock = heldAmbientTime ?? world.clock
+    // spec: CITY-PERF-R010.1 -- the environment section: sun, sky domes and fog crossfade.
+    passTimer.begin('skyFog')
     sceneCore.updateEnvironment(sceneClock, dtReal)
+    passTimer.end('skyFog')
     buildings.update(dtReal, sceneClock)
     characters.current.update(dtReal, sceneClock)
     // Avatar characters (R023): update position markers on top of the sim layer.
@@ -259,7 +263,10 @@ export async function init3D(
     labelElapsed += dtReal
     if (labelElapsed >= LABEL_REFRESH_S) {
       labelElapsed = 0
+      // spec: CITY-PERF-R010.1 -- the label refresh is the frame's ui pass.
+      passTimer.begin('ui')
       labelLayer.update(collectLabelCandidates(world, camera, viewport, labelBand), viewport, labelBand)
+      passTimer.end('ui')
     }
     // The shared pipeline owns the frame: the composer renders, and the
     // measured frame time drives the tier (p95 drop, R012.1).
