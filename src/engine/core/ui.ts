@@ -10,6 +10,7 @@
  * R111: Tax policy consequence timeline panel.
  * R112: Zoning tool with preview and undo.
  * R114: Treasury projection chart panel.
+ * R013 (CITY-AVATAR-R013): the bindings settings panel.
  *
  * spec: CITY-WORLD-R010, CITY-WORLD-R011, CITY-RUNTIME-R002.3, CITY-ACCESS-R001.5, CITY-WORLD-R097, CITY-WORLD-R111, CITY-WORLD-R112, CITY-WORLD-R114
  */
@@ -23,6 +24,7 @@ import type { world as simWorld } from './sim'
 import type { CityActions, CityRenderer, CityUiElements, DebugSample, PerfSample, SelectionHit } from './types'
 import { DISTRICT_DOMAINS } from './layout'
 import { ARCHETYPES, REFUSAL_TEXT, ROTATIONS, type LayoutEdit, type Rotation } from './layoutEdit'
+import { BIND_ACTIONS, describeBinding, mouseInputFor, rebind, resetBindings, type BindAction } from '../avatar/bindings'
 import type { DistrictArchetype } from '../scene3d/generators'
 
 type World = typeof simWorld
@@ -81,6 +83,8 @@ export interface CityUi {
   setRenderer(r: CityRenderer): void
   /** (Re)start the first-visit tour (R030). */
   startTour(): void
+  /** Open or close the bindings settings panel (CITY-AVATAR-R013). */
+  toggleBindings(): void
   /** Drop the event-bus subscription (page unmount safety). */
   dispose(): void
 }
@@ -95,6 +99,8 @@ export interface CityUiOptions {
   perf?: () => PerfSample
   /** Open the performance HUD at mount (`hud=perf`). */
   perfOpen?: boolean
+  /** Open the bindings settings panel at mount (CITY-AVATAR-R013). */
+  bindingsOpen?: boolean
   /** Where the Debug section mounts. */
   hudRoot?: HTMLElement
 }
@@ -1184,6 +1190,120 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
   document.addEventListener('keydown', onDebugKey)
   if (options.debugOpen) void toggleDebug()
 
+  // ---- Bindings settings panel (CITY-AVATAR-R013) --------------------------
+  // spec: CITY-AVATAR-R013 — the settings panel: every action with its
+  // inputs, a rebind that captures the next key or mouse button, and the
+  // reset. The rebind goes through bindings.ts, so the input system picks it
+  // up. The panel stays hidden until opened, so the page's pixels never move.
+  let bindingsPanel: HTMLElement | null = null
+  let bindingsShown = false
+  let rebindKeyHandler: ((event: KeyboardEvent) => void) | null = null
+  let rebindMouseHandler: ((event: MouseEvent) => void) | null = null
+
+  function bindingsStatus(text: string): void {
+    const el = bindingsPanel?.querySelector('#city-bindings-status')
+    if (el) el.textContent = text
+  }
+
+  function cancelRebind(): void {
+    if (rebindKeyHandler !== null) window.removeEventListener('keydown', rebindKeyHandler, true)
+    if (rebindMouseHandler !== null) window.removeEventListener('mousedown', rebindMouseHandler, true)
+    rebindKeyHandler = null
+    rebindMouseHandler = null
+  }
+
+  function renderBindings(): void {
+    if (bindingsPanel === null) return
+    let html =
+      '<style>#city-bindings-panel table{border-collapse:collapse}#city-bindings-panel td{padding:2px 10px 2px 0}</style>' +
+      '<div class="modal-head"><h3>Bindings</h3><button id="city-bindings-close" class="ghost">Close</button></div><table><tbody>'
+    for (const action of BIND_ACTIONS) {
+      html += `<tr><td>${escapeHtml(action)}</td><td>${escapeHtml(describeBinding(action))}</td><td><button class="ghost city-bindings-rebind">Rebind</button></td></tr>`
+    }
+    html += '</tbody></table><p id="city-bindings-status"></p><button id="city-bindings-reset" class="ghost">Reset</button>'
+    bindingsPanel.innerHTML = html
+    bindingsPanel.querySelector('#city-bindings-close')?.addEventListener('click', closeBindings)
+    bindingsPanel.querySelector('#city-bindings-reset')?.addEventListener('click', () => {
+      resetBindings()
+      renderBindings()
+      bindingsStatus('Defaults restored.')
+    })
+    const rebindButtons = bindingsPanel.querySelectorAll('.city-bindings-rebind')
+    rebindButtons.forEach((button, index) => {
+      const action = BIND_ACTIONS[index]
+      if (action !== undefined) {
+        button.addEventListener('click', () => {
+          startRebind(action)
+        })
+      }
+    })
+  }
+
+  function finishRebind(action: BindAction, input: string): void {
+    cancelRebind()
+    const result = rebind(action, input)
+    renderBindings()
+    if (result.ok) bindingsStatus(`${action} is now ${input}.`)
+    else if (result.error === 'BINDING_CONFLICT') bindingsStatus(`${input} is taken by ${result.holder}.`)
+    else bindingsStatus('That is not a key or button.')
+  }
+
+  function startRebind(action: BindAction): void {
+    cancelRebind()
+    bindingsStatus(`${action}: press a key or mouse button, Esc cancels.`)
+    const onKey = (event: KeyboardEvent): void => {
+      // The capture phase keeps the rebinding press away from the input system.
+      event.preventDefault()
+      event.stopPropagation()
+      if (event.key === 'Escape') {
+        cancelRebind()
+        renderBindings()
+        return
+      }
+      if (!event.repeat) finishRebind(action, event.code)
+    }
+    const onMouse = (event: MouseEvent): void => {
+      event.preventDefault()
+      event.stopPropagation()
+      finishRebind(action, mouseInputFor(event.button))
+    }
+    rebindKeyHandler = onKey
+    rebindMouseHandler = onMouse
+    window.addEventListener('keydown', onKey, true)
+    window.addEventListener('mousedown', onMouse, true)
+  }
+
+  function openBindings(): void {
+    if (bindingsPanel === null) {
+      const panel = document.createElement('section')
+      panel.id = 'city-bindings-panel'
+      panel.style.cssText =
+        'position:fixed;right:12px;bottom:12px;z-index:60;max-width:460px;max-height:72vh;overflow:auto;' +
+        'background:var(--city-panel, rgba(16, 21, 32, 0.92));color:var(--city-text, #dce4f0);' +
+        'border:1px solid var(--city-panel-border, rgba(90, 120, 160, 0.25));border-radius:10px;' +
+        'padding:12px;font:12px/1.5 system-ui, sans-serif'
+      ;(options.hudRoot ?? document.body).append(panel)
+      bindingsPanel = panel
+    }
+    bindingsPanel.style.display = 'block'
+    bindingsShown = true
+    renderBindings()
+  }
+
+  function closeBindings(): void {
+    if (bindingsPanel === null) return
+    cancelRebind()
+    bindingsPanel.style.display = 'none'
+    bindingsShown = false
+  }
+
+  function toggleBindings(): void {
+    if (bindingsShown) closeBindings()
+    else openBindings()
+  }
+
+  if (options.bindingsOpen) openBindings()
+
   // Replay events that fired before the UI mounted (asset verification,
   // mode selection, character spawns) — they are in the bus's recent ring,
   // so the feed starts populated instead of empty (CITY-WORLD-R010).
@@ -1212,6 +1332,7 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
       r.setSelected(selected)
     },
     startTour,
+    toggleBindings,
     dispose: () => {
       unsub()
       document.removeEventListener('keydown', onModalKey)
@@ -1220,6 +1341,9 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
       debugDisposed = true
       debugSection?.dispose()
       perfSection?.dispose()
+      cancelRebind()
+      bindingsPanel?.remove()
+      bindingsPanel = null
     },
   }
 }
