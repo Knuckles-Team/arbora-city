@@ -158,6 +158,12 @@ export interface CityFidelityHandle {
    * seam (R029); resolves once the clock has settled at the target.
    */
   holdAt(clockS: number): Promise<void>
+  /**
+   * Scale the renderer's tone-mapping exposure by 2^EV — the dev-only seam
+   * the regression capture drives (CITY-CAPTURE-R003.6); 0 EV restores the
+   * pipeline's declared base.
+   */
+  setExposure(ev: number): void
   /** Switch to the 2D schematic through the real action seam (R027). */
   setSchematic(): Promise<void>
   /** The R012.2 / R012.3 / R012.7 audits over the live scene. */
@@ -387,6 +393,12 @@ export function installCityFidelity(deps: CityFidelityDeps): CityFidelityHandle 
     throw new Error('the 2D view did not activate')
   }
 
+  function setExposure(ev: number): void {
+    const core = deps.core()
+    if (!core?.setExposure) throw new Error('the 3D scene is not active')
+    core.setExposure(ev)
+  }
+
   function audits(): CityFidelityAudits {
     const core = deps.core()
     if (!core) throw new Error('the 3D scene is not active')
@@ -596,6 +608,7 @@ export function installCityFidelity(deps: CityFidelityDeps): CityFidelityHandle 
     capture,
     placeCamera,
     holdAt,
+    setExposure,
     setSchematic,
     audits,
     frameDigest,

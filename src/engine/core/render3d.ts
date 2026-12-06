@@ -219,6 +219,10 @@ export async function init3D(
   function holdAmbient(time: number | null): void {
     heldAmbientTime = time
   }
+  // spec: CITY-CAPTURE-R003.6 -- the declared tone-mapping exposure the
+  // fidelity seam scales (the pipeline sets its 0.78 base at creation, and
+  // a tier rewrite lands only when the tier changes, so the base holds).
+  const toneExposureBase = renderer.toneMappingExposure
 
   function render(dtReal: number): void {
     if (disposed || sceneCore.isLost()) return
@@ -412,6 +416,12 @@ export async function init3D(
       controls,
       canvas: renderer.domElement,
       holdAmbient,
+      // spec: CITY-CAPTURE-R003.6 -- the dev-only exposure seam: 2^EV times
+      // the pipeline's declared base, so the regression capture proves the
+      // compare fails on a changed city.
+      setExposure: (ev: number): void => {
+        renderer.toneMappingExposure = toneExposureBase * 2 ** ev
+      },
       budget: budgetView,
       nightWindows: () => buildings.nightWindows(heldAmbientTime ?? world.clock),
       firstPersonCamera: (): import('./render3d/firstPerson').FirstPersonCamera | null => fpCamera,

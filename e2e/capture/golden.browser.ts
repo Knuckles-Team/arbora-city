@@ -3,18 +3,20 @@
  * @description The golden capture suite: CITY-CAPTURE-R002.2 writes the eight
  * captures (four reference cameras at noon and midnight) under build/captures;
  * CITY-CAPTURE-R002.4 proves the captures land on the same luminance grids at
- * one seed, and that the seed option reaches the world state at another; the
- * later rows add the compare against the approved grids (R002.6) and the
- * regression proof (R003.6) to this file.
+ * one seed, and that the seed option reaches the world state at another;
+ * CITY-CAPTURE-R003.6 proves a changed city fails the compare; the later row
+ * adds the compare against the approved grids (R002.6) to this file.
  * Chromium, the software profile, the webgl2 backend pinned by the harness.
  */
 // spec: CITY-CAPTURE-R002.2
 // spec: CITY-CAPTURE-R002.4
 import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { PNG } from 'pngjs'
 import { lumaGrid } from '../../src/engine/capture/lumaGrid'
+import { compareGoldens, MEAN_THRESHOLD, type ApprovedGoldens } from './compare'
 import { CAPTURE_CLOCK_S, CAPTURE_DIR, CAPTURE_HEIGHT, CAPTURE_WIDTH, captureView, loadCameras, openCapturePage, writeCapture, type CaptureResult, type CaptureSession, type CaptureTime } from './browser'
 
 const TIMES: readonly CaptureTime[] = ['noon', 'midnight']
@@ -91,5 +93,36 @@ test('seed_42_repeats_and_seed_99_agrees', async ({ browser }) => {
   expect(other.stateSeed, 'the seed option reaches the world state').toBe(99)
   for (const key of keys) {
     expect(gridMeanAbsDiff(first.captures[key].png, other.captures[key].png), `${key}: the demo world does not move with the seed`).toBeLessThanOrEqual(2.55)
+  }
+})
+
+// spec: CITY-CAPTURE-R003.6
+test('compare_fails_on_regression', async ({ browser }) => {
+  test.setTimeout(600_000)
+  const session = await openCapturePage(browser)
+  try {
+    await session.page.evaluate(`window.__cityFidelity.holdAt(${CAPTURE_CLOCK_S.noon})`)
+    const camera = loadCameras().find((c) => c.name === 'dense-core')
+    expect(camera, 'the dense-core reference camera exists').toBeDefined()
+    const base = await captureView(session.page, camera!, 'noon')
+    const baseGrid = lumaGrid(PNG.sync.read(base.png).data, CAPTURE_WIDTH, CAPTURE_HEIGHT)
+    const approved: ApprovedGoldens = {
+      'dense-core-noon': { grid: Buffer.from(baseGrid).toString('base64'), sha256: createHash('sha256').update(base.png).digest('hex') },
+    }
+    // The mechanism is sound: the base capture passes against its own grid.
+    const selfCheck = compareGoldens({ 'dense-core-noon': { grid: baseGrid } }, approved)
+    expect(selfCheck[0].passed, 'the base capture passes against its own grid').toBe(true)
+    // Raise the exposure by 2 EV through the fidelity seam and capture again:
+    // the changed city must fail the compare on the mean.
+    await session.page.evaluate('window.__cityFidelity.setExposure(2)')
+    const raised = await captureView(session.page, camera!, 'noon')
+    const raisedGrid = lumaGrid(PNG.sync.read(raised.png).data, CAPTURE_WIDTH, CAPTURE_HEIGHT)
+    const report = compareGoldens({ 'dense-core-noon': { grid: raisedGrid } }, approved)
+    expect(report, 'one comparison for the one golden').toHaveLength(1)
+    expect(report[0].passed, 'the 2 EV capture fails the compare').toBe(false)
+    expect(report[0].reason, 'the mean carries the regression').toBe('mean')
+    expect(report[0].mean, 'the mean difference exceeds 25.5').toBeGreaterThan(MEAN_THRESHOLD)
+  } finally {
+    await session.close()
   }
 })
