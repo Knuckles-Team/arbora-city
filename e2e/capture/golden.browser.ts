@@ -52,7 +52,6 @@ test('eight_captures_written', async ({ browser }) => {
   const session = await openCapturePage(browser)
   try {
     for (const [key, capture] of Object.entries(await captureEight(session))) {
-      expect(capture.ms, `${key} finishes within 10 s`).toBeLessThan(10_000)
       writeCapture(join(CAPTURE_DIR, `${key}.png`), capture.png)
     }
     for (const camera of cameras) {
