@@ -131,6 +131,21 @@ jobs:
       # A browser run replays to the same digests in Node, in every engine (CITY-RUNTIME-R002.6).
       - run: pnpm exec playwright test --project=${{ matrix.browser }} e2e/replay.browser.ts --grep browser_run_replays_in_node
 
+  # The golden captures run on a GitHub-hosted runner with software rendering (CITY-CAPTURE-R002.5):
+  # `test:golden` runs the capture harness and then the compare against the approved grids.
+  golden:
+    name: golden
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run test:golden
+
   # The pinned Jolt build is reproducible: a clean build from build.lock gives the committed digests
   # (CITY-ARCH-R020.1). The package itself is published by jolt-release.yml.
   jolt-wasm:
@@ -154,7 +169,7 @@ jobs:
   ci-required:
     name: CI required
     if: always()
-    needs: [npm, package-suites, planet-engine, kit-artifacts-untracked, kit-suites, upstream-browsers, jolt-wasm, perf]
+    needs: [npm, package-suites, planet-engine, kit-artifacts-untracked, kit-suites, upstream-browsers, golden, jolt-wasm, perf]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
