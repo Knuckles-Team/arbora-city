@@ -145,6 +145,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run test:golden
+      # The captures, as an artifact even when the compare fails, so the pictures of a regression are readable.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: golden-captures
+          path: build/captures/*.png
+          if-no-files-found: warn
 
   # The pinned Jolt build is reproducible: a clean build from build.lock gives the committed digests
   # (CITY-ARCH-R020.1). The package itself is published by jolt-release.yml.
