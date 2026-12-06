@@ -15,6 +15,8 @@ import { FLEET_SNAPSHOT } from './ecosystem'
 import { burningBuildingIds, sceneEffects, type SourceEvent } from './effects'
 import type { WeatherView } from '../render/weather'
 import type { SceneForms } from '../forms/sceneForms'
+// spec: CITY-AVATAR-R010.4
+import { CinematicMachine } from '../avatar/cameras/cinematic'
 import { bus, makeEvent, setMode, setTimeSource } from './events'
 import { installCityFidelity, type CityFidelityHandle } from './fidelity'
 import { derivedRoadGraph, nextDocument, validateEdit, type LayoutOverride } from './layoutEdit'
@@ -294,6 +296,9 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   const quality = options.quality ?? 'auto'
   const seed = options.seed ?? 42
   const reducedMotion = options.reducedMotion ?? false
+  // spec: CITY-AVATAR-R010.4 — the cinematic machine; the reduced-motion state
+  // comes from MountOptions until CITY-ACCESS-R001.1's motionPolicy lands.
+  const cinematic = new CinematicMachine({ reducedMotion })
   const sandbox = options.sandbox ?? false
   const shell: CityShell = createShell(container)
   const holder = shell.holder
@@ -1149,6 +1154,11 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
           },
           () => undefined,
         )
+        return
+      }
+      // spec: CITY-AVATAR-R010.4 — the cinematic dispatch routes to the machine.
+      if (action.type === 'playCinematic') {
+        cinematic.transition('Play', action.path)
         return
       }
       surface.dispatch(action)

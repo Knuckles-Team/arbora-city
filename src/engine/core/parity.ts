@@ -56,4 +56,6 @@ export const PARITY: readonly ParityEntry[] = [
   { action: 'import-save', kind: 'view', handle: 'importSave' },
   // spec: CITY-SOURCE-R009 — dispatchTask starts a real run; like dispatch it awaits the web UI twin.
   { action: 'dispatch-task', kind: 'work', gap: 'CITY-WORLD-R022', handle: 'dispatchTask' },
+  // spec: CITY-AVATAR-R010.4 — the cinematic dispatch plays the camera machine; it changes only how the city is seen.
+  { action: 'play-cinematic', kind: 'view', handle: 'playCinematic' },
 ]

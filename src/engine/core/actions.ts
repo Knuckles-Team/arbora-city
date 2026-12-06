@@ -9,6 +9,8 @@
 import type { ActivityMode } from './sim'
 import type { LayoutEdit } from './layoutEdit'
 import type { CityActions, SelectionHit } from './types'
+// spec: CITY-AVATAR-R010.4
+import type { CinematicPath } from '../avatar/cameras/cinematic'
 
 export type CityAction =
   | { type: 'dispatch' }
@@ -41,6 +43,8 @@ export type CityAction =
   | { type: 'importSave'; json: string }
   // spec: CITY-SOURCE-R009
   | { type: 'dispatchTask'; goal: string }
+  // spec: CITY-AVATAR-R010.4
+  | { type: 'playCinematic'; path: CinematicPath }
 
 // spec: CITY-CONTROL-R006
 /** Every `CityAction` type, checked exhaustive by the type checker. */
@@ -71,14 +75,15 @@ export const CITY_ACTION_TYPES = [
   'exportSave',
   'importSave',
   'dispatchTask',
+  'playCinematic',
 ] as const satisfies readonly CityAction['type'][]
 
 type MissingActionType = Exclude<CityAction['type'], (typeof CITY_ACTION_TYPES)[number]>
 /** Fails to compile when a `CityAction` type is missing from `CITY_ACTION_TYPES`. */
 export const CITY_ACTION_TYPES_EXHAUSTIVE: MissingActionType extends never ? true : never = true
 
-/** Apply one action through the seam. `confirm`, `setClock`, `exportBugReport`, the save actions and `dispatchTask` are handled by the runtime, not the seam. */
-export function applyAction(actions: CityActions, action: Exclude<CityAction, { type: 'confirm' | 'setClock' | 'exportBugReport' | 'save' | 'load' | 'exportSave' | 'importSave' | 'dispatchTask' }>): void {
+/** Apply one action through the seam. `confirm`, `setClock`, `exportBugReport`, the save actions, `dispatchTask` and `playCinematic` are handled by the runtime, not the seam. */
+export function applyAction(actions: CityActions, action: Exclude<CityAction, { type: 'confirm' | 'setClock' | 'exportBugReport' | 'save' | 'load' | 'exportSave' | 'importSave' | 'dispatchTask' | 'playCinematic' }>): void {
   switch (action.type) {
     case 'dispatch':
       return actions.dispatch()

@@ -116,7 +116,7 @@ export function verbNames(): string[] {
   return names
 }
 
-type Applicable = Exclude<CityAction, { type: 'confirm' | 'setClock' | 'exportBugReport' | 'save' | 'load' | 'exportSave' | 'importSave' | 'dispatchTask' }>
+type Applicable = Exclude<CityAction, { type: 'confirm' | 'setClock' | 'exportBugReport' | 'save' | 'load' | 'exportSave' | 'importSave' | 'dispatchTask' | 'playCinematic' }>
 
 /** The `CityAction` a verb applies, or null when its game system has not landed. */
 function toAction(cmd: PlayerCommand): { action: Applicable; entityId?: string } | null {
