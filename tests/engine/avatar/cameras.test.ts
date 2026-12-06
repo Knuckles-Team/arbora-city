@@ -5,10 +5,13 @@
  * durations, any input mid-path stops it, reduced motion refuses Play, and a
  * path past the 16-key cap refuses. CITY-AVATAR-R010.1: the planning
  * camera's zoom, tilt and coast clamps hold and its pan runs at half the
- * camera height per second.
+ * camera height per second. CITY-AVATAR-R010.2: the street camera's wall
+ * pulls the camera in and the clear cast eases it back, and FirstPerson
+ * puts the camera at the eye.
  */
 // spec: CITY-AVATAR-R010.4
 // spec: CITY-AVATAR-R010.1
+// spec: CITY-AVATAR-R010.2
 import { expect, it } from 'vitest'
 import {
   CINEMATIC_PATH_TOO_LONG,
@@ -20,6 +23,8 @@ import {
 } from '../../../src/engine/avatar/cameras/cinematic'
 // spec: CITY-AVATAR-R010.1
 import { PlanningCamera } from '../../../src/engine/avatar/cameras/planning'
+// spec: CITY-AVATAR-R010.2
+import { StreetCamera } from '../../../src/engine/avatar/cameras/street'
 import { islandShoreDistance } from '../../../src/engine/core/worldgen'
 import type { CameraPose } from '../../../src/engine/avatar/cameraRig'
 
@@ -155,4 +160,54 @@ it('planning_limits', () => {
   expect(forward[0]).toBeCloseTo(-pose.position[0] / eyeLength, 10)
   expect(forward[1]).toBeCloseTo(-pose.position[1] / eyeLength, 10)
   expect(forward[2]).toBeCloseTo(-pose.position[2] / eyeLength, 10)
+})
+
+it('street_pull_in', () => {
+  // A wall 2 m behind the avatar: the cast answers the sphere centre's
+  // travel before contact — the surface at 2 m minus the 0.2 m radius.
+  let wall = true
+  const cast = (_origin: readonly number[], _dir: readonly number[], radius: number): number | null =>
+    wall ? 2 - radius : null
+  const camera = new StreetCamera({ cast })
+  const avatar = { x: 0, z: 0, yawRad: 0 }
+
+  // The wall pulls the camera in to 1.8 m: behind the avatar at yaw 0,
+  // 1.6 m up, looking at the point 1.5 m above the feet.
+  camera.update(16, avatar, 'Street')
+  expect(camera.distanceM).toBe(1.8)
+  expect(camera.pose.position[0]).toBeCloseTo(-1.8, 10)
+  expect(camera.pose.position[1]).toBeCloseTo(1.6, 10)
+  expect(camera.pose.position[2]).toBeCloseTo(0, 10)
+  const forward = [0, 0, 0]
+  rotate(forward, camera.pose.quaternion, [0, 0, -1])
+  const look = [-camera.pose.position[0], 1.5 - camera.pose.position[1], -camera.pose.position[2]]
+  const lookLength = Math.hypot(look[0], look[1], look[2])
+  expect(forward[0]).toBeCloseTo(look[0] / lookLength, 10)
+  expect(forward[1]).toBeCloseTo(look[1] / lookLength, 10)
+  expect(forward[2]).toBeCloseTo(look[2] / lookLength, 10)
+
+  // Clearing the wall eases back to 4.5 m over 0.3 s ease-in-out: halfway
+  // at 150 ms, whole at 300 ms.
+  wall = false
+  camera.update(150, avatar, 'Street')
+  expect(camera.distanceM).toBeCloseTo(1.8 + (4.5 - 1.8) * 0.5, 10)
+  camera.update(150, avatar, 'Street')
+  expect(camera.distanceM).toBeCloseTo(4.5, 10)
+
+  // A hit overrides any ease at once: the wall back at 2 m pulls to 1.8 m
+  // in a single frame.
+  wall = true
+  camera.update(16, avatar, 'Street')
+  expect(camera.distanceM).toBe(1.8)
+
+  // FirstPerson puts the camera at the eye — 1.6 m above the feet —
+  // looking along the facing: yaw 0 looks down +x.
+  camera.update(16, avatar, 'FirstPerson')
+  expect(camera.pose.position[0]).toBeCloseTo(0, 10)
+  expect(camera.pose.position[1]).toBeCloseTo(1.6, 10)
+  expect(camera.pose.position[2]).toBeCloseTo(0, 10)
+  rotate(forward, camera.pose.quaternion, [0, 0, -1])
+  expect(forward[0]).toBeCloseTo(1, 10)
+  expect(forward[1]).toBeCloseTo(0, 10)
+  expect(forward[2]).toBeCloseTo(0, 10)
 })
