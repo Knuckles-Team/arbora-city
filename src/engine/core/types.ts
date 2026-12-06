@@ -8,6 +8,8 @@
  */
 // spec: CITY-WORLD-R011, CITY-WORLD-R015, CITY-KIT-R008, CITY-WORLD-R021
 import type { WeatherView } from '../render/weather'
+// spec: CITY-ACCESS-R001.1
+import type { MotionPolicy } from '../access/motion'
 import type * as THREE from 'three'
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { RoadGraph } from '../scene3d/roads'
@@ -122,8 +124,8 @@ export interface CityRenderer {
    * needs no call.
    */
   setRoads?(graph: RoadGraph): void
-  /** Draw the weather machine's view: rain through the one particle system and wet roads (CITY-RENDER-R002.3); 3D only. */
-  setWeather?(view: WeatherView): void
+  /** Draw the weather machine's view: rain through the one particle system and wet roads (CITY-RENDER-R002.3); the motion policy calms the rain under reduced motion (CITY-ACCESS-R001.1); 3D only. */
+  setWeather?(view: WeatherView, policy?: MotionPolicy): void
   /** Enter the selected building's generated 3D interior, when supported. */
   enterInterior?(buildingId: string): void
   /** Return from the generated interior to the exterior city view. */

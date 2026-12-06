@@ -26,6 +26,8 @@ import { backendOf, createRenderer, selectBackend } from '../../render/backend'
 import { batchLitPair, batchParts, type BatchPart } from './staticBatches'
 import { createParticleFrame } from '../../render/particleFrame'
 import { renderWeather, type WeatherView } from '../../render/weather'
+// spec: CITY-ACCESS-R001.1
+import type { MotionPolicy } from '../../access/motion'
 import { PrecipitationType } from '../../../game/weather/weather/precipitation/precipitation'
 import { applyRasterScale, detectSoftwareRenderer, selectProfile, type Profile } from '../../arch/profiles'
 import {
@@ -242,8 +244,8 @@ export interface CityScene {
   setLowTier(low: boolean): void
   /** Toggle rain visibility (R053). */
   setRainVisible(visible: boolean): void
-  /** Draw the weather machine's view: rain through the one particle system and wet roads (CITY-RENDER-R002.3). */
-  setWeather(view: WeatherView): void
+  /** Draw the weather machine's view: rain through the one particle system and wet roads (CITY-RENDER-R002.3); the motion policy calms the rain under reduced motion (CITY-ACCESS-R001.1). */
+  setWeather(view: WeatherView, policy?: MotionPolicy): void
 }
 
 /** The per-frame handles of the static city geometry (ambient animation). */
@@ -1494,12 +1496,12 @@ function assembleCityScene(container: HTMLElement, world: World, opts: CityScene
     setRainVisible(visible: boolean): void {
       particleFrame.setPrecipitation(visible ? PrecipitationType.Rain : null)
     },
-    setWeather(view: WeatherView): void {
+    setWeather(view: WeatherView, policy?: MotionPolicy): void {
       renderWeather(view, particleTier, {
         setRaining: (raining) => particleFrame.setPrecipitation(raining ? PrecipitationType.Rain : null),
         setRainRate: (perFrame) => particleFrame.setRainRate(perFrame),
         setRoadWet: (roughness, darkening) => core.roads.setWet(roughness, darkening),
-      })
+      }, policy)
     },
   }
 }

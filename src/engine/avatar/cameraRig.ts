@@ -8,6 +8,8 @@
  * loop reads it, nothing writes it but `update`.
  */
 // spec: CITY-AVATAR-R002
+// spec: CITY-ACCESS-R001.1
+import type { MotionPolicy } from '../access/motion'
 
 /** A camera pose: the position in metres and the orientation as a quaternion [x, y, z, w]. */
 export interface CameraPose {
@@ -121,8 +123,10 @@ function clonePose(pose: CameraPose): CameraPose {
   }
 }
 
-/** Creates a rig holding `initial`; `update` drives every tween of CITY-AVATAR-R002. */
-export function createCameraRig(initial: CameraPose): CameraRig {
+/** Creates a rig holding `initial`; `update` drives every tween of CITY-AVATAR-R002. Under a
+ * reduced-motion policy (CITY-ACCESS-R001.1) every positive-length request becomes the row's
+ * fade: `fadeMs` in total, half out and half in, the pose landing at the swap. */
+export function createCameraRig(initial: CameraPose, policy?: MotionPolicy): CameraRig {
   const current = clonePose(initial)
   current.quaternion = normalizeQuat(current.quaternion)
   let fade = 1
@@ -207,8 +211,10 @@ export function createCameraRig(initial: CameraPose): CameraRig {
       }
       const request: QueuedRequest = {
         to,
-        durationMs,
-        fade: options.fade === true,
+        // spec: CITY-ACCESS-R001.1 — under reduced motion the requested length
+        // gives way to the row's fade, half out and half in.
+        durationMs: policy !== undefined && policy.reducedMotion ? policy.fadeMs / 2 : durationMs,
+        fade: (policy !== undefined && policy.reducedMotion) || options.fade === true,
         onSwap: options.onSwap,
       }
       if (active) queue.push(request)

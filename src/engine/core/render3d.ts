@@ -398,8 +398,9 @@ export async function init3D(
       }
     },
     resync,
-    setWeather: (view) => {
-      if (!disposed) sceneCore.setWeather(view)
+    // spec: CITY-ACCESS-R001.1 — the runtime's motion policy rides the weather call.
+    setWeather: (view, policy) => {
+      if (!disposed) sceneCore.setWeather(view, policy)
     },
     setRoads: (graph: RoadGraph) => {
       if (disposed) return
