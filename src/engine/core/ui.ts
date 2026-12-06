@@ -852,6 +852,8 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
   }
 
   function openEdit(): void {
+    // spec: CITY-AVATAR-R012 — a panel opening releases the pointer lock.
+    document.dispatchEvent(new Event('city:panel-open'))
     editOpen = true
     els.btnEdit!.setAttribute('aria-expanded', 'true')
     els.editPanel!.classList.remove('hidden')
@@ -946,6 +948,8 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
   }
 
   function openModal(): void {
+    // spec: CITY-AVATAR-R012 — a panel opening releases the pointer lock.
+    document.dispatchEvent(new Event('city:panel-open'))
     let html = `<div class="modal-head"><h3>Onboard a connector</h3><button id="city-modal-close" class="ghost">Close</button></div>
       <p class="modal-sub">Every registered connector holds a named plot in the district. Construction starts on the plot and takes ~12 s.</p>
       <div class="catalog">`
@@ -1046,6 +1050,8 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
   }
 
   function startTour(): void {
+    // spec: CITY-AVATAR-R012 — a panel opening releases the pointer lock.
+    document.dispatchEvent(new Event('city:panel-open'))
     tourStep = 0
     tourAcc = 0
     renderTour()
@@ -1274,6 +1280,8 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
   }
 
   function openBindings(): void {
+    // spec: CITY-AVATAR-R012 — a panel opening releases the pointer lock.
+    document.dispatchEvent(new Event('city:panel-open'))
     if (bindingsPanel === null) {
       const panel = document.createElement('section')
       panel.id = 'city-bindings-panel'

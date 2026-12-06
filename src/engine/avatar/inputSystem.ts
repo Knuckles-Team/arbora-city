@@ -9,7 +9,9 @@
  * with edges and deltas is CITY-AVATAR-R019: DOM events write a pending
  * buffer that `poll()` swaps, so a key tapped and released between two frames
  * still reports its edges once, a repeat sends no second pressed, and blur
- * releases every held action.
+ * releases every held action. The pointer lock of CITY-AVATAR-R012 turns
+ * mouse movement under the lock into look, releases on Escape and on an
+ * opened panel, and falls back to a held left drag when the browser refuses.
  */
 // spec: CITY-AVATAR-R006, CITY-AVATAR-R019
 import { currentBindings, onBindingsChange, type ActionBinding, type BindingsTable } from './bindings'
@@ -85,11 +87,21 @@ export interface InputState {
 export interface InputSystemOptions {
   /** Called once per gamepad disconnect; CITY-HUD-R016 wires the toast. */
   notify?: (text: string) => void
+  // spec: CITY-AVATAR-R012
+  /** The canvas whose click requests the pointer lock; look stays off without it. */
+  canvas?: HTMLElement
+  /** The look sensitivity in radian per pixel; the default is LOOK_SENSITIVITY. */
+  lookSensitivity?: number
 }
 
 export interface InputSystem {
   /** This frame's input; the same object is written in place, so polling never allocates (CITY-ARCH-R017). */
   poll(): InputState
+  // spec: CITY-AVATAR-R012
+  /** Request the pointer lock on the canvas; a refusal turns on the drag fallback. */
+  requestLook(): void
+  /** Release the pointer lock; the `city:panel-open` event calls it when a panel opens. */
+  releaseLook(): void
   /** Detach every listener. */
   dispose(): void
 }
@@ -213,6 +225,10 @@ const overlayPads = (table: BindingsTable): readonly (readonly [number, InputAct
 /** The virtual stick reads a drag of this many pixels as full deflection; the row states no radius. */
 const STICK_RADIUS_PX = 60
 
+// spec: CITY-AVATAR-R012
+/** The look sensitivity the row states: 0.0022 radian per pixel of mouse movement. */
+export const LOOK_SENSITIVITY = 0.0022
+
 const clampUnit = (value: number): number => (value > 1 ? 1 : value < -1 ? -1 : value)
 
 /** The gamepad part R006 reads; CITY-AVATAR-R020 refines it with dead zones and settings. */
@@ -266,6 +282,45 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
     padButtons = overlayPads(table)
   }
   const offBindings = onBindingsChange(applyBindings)
+  // spec: CITY-AVATAR-R012 — the pointer lock: mouse movement under the lock
+  // turns the view, Escape and an opened panel release it, and a refused lock
+  // turns a held left drag into look.
+  const canvas = options.canvas
+  const sensitivity = options.lookSensitivity ?? LOOK_SENSITIVITY
+  let locked = false
+  let dragLook = false
+  let dragHeld = false
+  let lookX = 0
+  let lookY = 0
+
+  const requestLook = (): void => {
+    if (canvas === undefined) return
+    try {
+      const requested: unknown = canvas.requestPointerLock()
+      if (requested instanceof Promise) void requested.catch(() => { dragLook = true })
+    } catch {
+      dragLook = true
+    }
+  }
+  const releaseLook = (): void => {
+    locked = false
+    if (typeof document.exitPointerLock === 'function') document.exitPointerLock()
+  }
+  const onPointerLockChange = (): void => {
+    locked = canvas !== undefined && document.pointerLockElement === canvas
+  }
+  const onPointerLockError = (): void => {
+    dragLook = true
+  }
+  const onPanelOpen = (): void => {
+    releaseLook()
+  }
+  if (canvas !== undefined) {
+    canvas.addEventListener('click', requestLook)
+    canvas.addEventListener('pointerlockerror', onPointerLockError)
+  }
+  document.addEventListener('pointerlockchange', onPointerLockChange)
+  document.addEventListener('city:panel-open', onPanelOpen)
   const heldKeys = new Set<string>()
   const heldMouseButtons = new Set<number>()
   const touches = new Map<number, TouchPoint>()
@@ -319,6 +374,8 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
 
   const onKeyDown = (event: KeyboardEvent): void => {
     heldKeys.add(event.code)
+    // Escape releases the pointer lock (CITY-AVATAR-R012).
+    if (event.code === 'Escape' && locked) releaseLook()
     // A key repeat sends no second pressed (CITY-AVATAR-R019).
     if (event.repeat) return
     const bound = actionsByCode.get(event.code)
@@ -337,11 +394,14 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
     heldMouseButtons.add(event.button)
     const action = mouseByButton.get(event.button)
     if (action !== undefined) pendingPressed.add(action)
+    // spec: CITY-AVATAR-R012 — a refused lock turns the held left button into drag look.
+    if (dragLook && event.button === 0) dragHeld = true
   }
   const onMouseUp = (event: MouseEvent): void => {
     heldMouseButtons.delete(event.button)
     const action = mouseByButton.get(event.button)
     if (action !== undefined) pendingReleased.add(action)
+    if (event.button === 0) dragHeld = false
   }
   const onMouseMove = (event: MouseEvent): void => {
     if (pointerSeen) {
@@ -351,6 +411,12 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
     pointerX = event.clientX
     pointerY = event.clientY
     pointerSeen = true
+    // spec: CITY-AVATAR-R012 — under the lock, or in the drag fallback, the
+    // movement turns the view at the sensitivity.
+    if (locked || dragHeld) {
+      lookX += event.movementX * sensitivity
+      lookY += event.movementY * sensitivity
+    }
   }
   const onWheel = (event: WheelEvent): void => {
     wheelDelta += event.deltaY
@@ -501,10 +567,15 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
       } else {
         state.source = 'none'
       }
+      // spec: CITY-AVATAR-R012 — the locked mouse and the drag fallback turn the view.
+      camera.x += lookX
+      camera.y += lookY
     }
     // The drag delta is since the last poll, whoever won.
     dragX = 0
     dragY = 0
+    lookX = 0
+    lookY = 0
     return state
   }
 
@@ -521,11 +592,18 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
     window.removeEventListener('touchmove', onTouchMove)
     window.removeEventListener('touchend', onTouchEnd)
     window.removeEventListener('touchcancel', onTouchEnd)
+    // spec: CITY-AVATAR-R012
+    if (canvas !== undefined) {
+      canvas.removeEventListener('click', requestLook)
+      canvas.removeEventListener('pointerlockerror', onPointerLockError)
+    }
+    document.removeEventListener('pointerlockchange', onPointerLockChange)
+    document.removeEventListener('city:panel-open', onPanelOpen)
     heldKeys.clear()
     heldMouseButtons.clear()
     touches.clear()
     stickId = null
   }
 
-  return { poll, dispose }
+  return { poll, dispose, requestLook, releaseLook }
 }
