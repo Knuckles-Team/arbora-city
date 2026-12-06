@@ -8,6 +8,9 @@
 // geography carries meaning (CITY-WORLD-R002).
 import { CONNECTOR_DISTRICT } from './ecosystem'
 import { isRegionalWater } from './worldgen'
+// The walk fallback (`findPath`) is reached from `step` through the characters:
+// its math is detmath-exact (CITY-ARCH-R015), never `Math.hypot` or `**`.
+import { hypot2 } from '../nav/hypot'
 
 export const X_ROADS = [-80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30]
 export const Z_ROADS = [-60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70]
@@ -129,7 +132,7 @@ export function nearestNode(x: number, z: number) {
   let best: { xi: number; zi: number; x: number; z: number } | null = null
   let bd = Infinity
   for (const [, n] of NODES) {
-    const d = (n.x - x) ** 2 + (n.z - z) ** 2
+    const d = (n.x - x) * (n.x - x) + (n.z - z) * (n.z - z)
     if (d < bd) {
       bd = d
       best = n
@@ -165,7 +168,7 @@ export function findPath(fromX: number, fromZ: number, toX: number, toZ: number)
   for (const n of chain) {
     if (!n) continue
     const last = out.length ? out[out.length - 1] : null
-    if (!last || Math.hypot(last[0] - n.x, last[1] - n.z) > 0.5) out.push([n.x, n.z])
+    if (!last || hypot2(last[0] - n.x, last[1] - n.z) > 0.5) out.push([n.x, n.z])
   }
   return out
 }

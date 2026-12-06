@@ -8,7 +8,14 @@
  * before it is stored as a layout override. The pure graph, crosswalk
  * derivation and edit validation live here so the bar is testable without a
  * renderer; the city's scene module builds the geometry from this graph.
+ *
+ * The walk pathfinding (`sampleRoadCurve`, `pathOn`, `snapToNode`) is reached
+ * from `step` through the characters, so its math is detmath-exact
+ * (CITY-ARCH-R015): lengths come from `hypot2` (correctly rounded `Math.sqrt`),
+ * never from `Math.hypot`, and a snap or Dijkstra comparison of two near-equal
+ * costs picks the same edge in every engine.
  */
+import { hypot2 } from '../nav/hypot'
 
 /** One centreline sample shared by the road mesh and the traffic layer. */
 export interface RoadPathSample {
@@ -35,7 +42,7 @@ export function sampleRoadCurve(
 ): RoadPathSample[] {
   const dx = x2 - x1
   const dz = z2 - z1
-  const len = Math.hypot(dx, dz) || 1
+  const len = hypot2(dx, dz) || 1
   const ux = dx / len
   const uz = dz / len
   let hash = 2166136261
@@ -285,7 +292,7 @@ export function snapToNode(graph: RoadGraph, x: number, z: number): RoadNode | n
   let best: RoadNode | null = null
   let bd = Infinity
   for (const node of Object.values(graph.nodes)) {
-    const d = (node.x - x) ** 2 + (node.z - z) ** 2
+    const d = (node.x - x) * (node.x - x) + (node.z - z) * (node.z - z)
     if (d < bd) {
       bd = d
       best = node
@@ -320,7 +327,7 @@ export function pathOn(graph: RoadGraph, fromX: number, fromZ: number, toX: numb
     const points = sampleRoadCurve(a.x, a.z, b.x, b.z, segment.curve, segment.id, 1.8)
     const distances = [0]
     for (let i = 1; i < points.length; i++) {
-      distances.push(distances[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z))
+      distances.push(distances[i - 1] + hypot2(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z))
     }
     edges.push({ segment, points, distances, length: distances[distances.length - 1] })
   }
@@ -335,7 +342,7 @@ export function pathOn(graph: RoadGraph, fromX: number, fromZ: number, toX: numb
         const lengthSq = dx * dx + dz * dz
         const t = lengthSq ? Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / lengthSq)) : 0
         const point = { x: a.x + t * dx, z: a.z + t * dz }
-        const offset = Math.hypot(x - point.x, z - point.z)
+        const offset = hypot2(x - point.x, z - point.z)
         if (!best || offset < best.offset)
           best = { edge, point, offset, distance: edge.distances[i - 1] + t * Math.sqrt(lengthSq) }
       }
@@ -416,7 +423,7 @@ export function pathOn(graph: RoadGraph, fromX: number, fromZ: number, toX: numb
   const out: number[][] = []
   for (const point of [...bestPoints, { x: toX, z: toZ }]) {
     const last = out.length ? out[out.length - 1] : null
-    if (!last || Math.hypot(last[0] - point.x, last[1] - point.z) > 0.001) out.push([point.x, point.z])
+    if (!last || hypot2(last[0] - point.x, last[1] - point.z) > 0.001) out.push([point.x, point.z])
   }
   return out
 }
