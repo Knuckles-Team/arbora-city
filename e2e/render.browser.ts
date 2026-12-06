@@ -5,22 +5,28 @@
  * `build/bench/particles.json`. The timing budget is not asserted here: the perf job enforces it (CITY-PERF-R014.2).
  * CITY-RENDER-R001.5: the city scene's compiled program count on the software profile, measured for
  * `build/bench/programs.json`; the perf job judges it against the budget. Chromium, software GL, the node renderer on WebGL2.
+ * CITY-RENDER-R001.4: both backends render the reference cameras alike — the webgpu and webgl2 renders of the
+ * 4 cameras of `e2e/cameras.json` at seed 42, the world clock held at noon, differ in fewer than 2% of pixels
+ * at a per-pixel threshold of 0.1.
  */
 // spec: CITY-RENDER-R009.6
 // spec: CITY-RENDER-R001.5
+// spec: CITY-RENDER-R001.4
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 import { BUDGETS } from '../src/engine/core/budgets'
+import { differingFraction } from '../kit/golden/compare.mjs'
 import { openCity } from './support/openCity'
+import { loadCameras } from './capture/browser'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 /** The budget the perf job enforces on the file below: the particle pass at the 95th percentile on `laptop`, whose tier is `mid` (CITY-RENDER-R009.6). */
 const PASS_BUDGET_MS = 0.8
 const CAPS = { low: 2000, mid: 8000, high: 20000 } as const
 
-test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } })
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader'] } })
 
 // spec: CITY-RENDER-R009.6
 test('particle_cap_and_batches', async ({ page }) => {
@@ -48,7 +54,9 @@ test('particle_cap_and_batches', async ({ page }) => {
 // spec: CITY-RENDER-R001.5
 test('city_program_count_under_budget', async ({ page }) => {
   test.setTimeout(300_000)
-  const handle = await openCity(page, { seed: 42, source: 'demo', quality: 'high' })
+  // The row measures the node renderer on WebGL2; the file's WebGPU flags would otherwise let the
+  // default selection pick the WebGPU backend.
+  const handle = await openCity(page, { seed: 42, source: 'demo', quality: 'high', extra: { renderer: 'webgl2' } })
   // The first frames compile the programs the scene needs; poll until the count is live, then let the tier ladder settle.
   await expect.poll(async () => (await handle.getPerf()).programs, { timeout: 60_000 }).toBeGreaterThan(0)
   await page.waitForTimeout(5_000)
@@ -58,4 +66,56 @@ test('city_program_count_under_budget', async ({ page }) => {
   mkdirSync(join(ROOT, 'build/bench'), { recursive: true })
   writeFileSync(join(ROOT, 'build/bench/programs.json'), `${JSON.stringify({ budget: BUDGETS.programs, tier: perf.tier, programs: perf.programs }, null, 2)}\n`)
   // The budget is enforced in the perf job (tests/perf/programBudget.test.ts), which reads the file above.
+})
+
+// spec: CITY-RENDER-R001.4
+test.describe('both backends render the reference cameras', () => {
+  test('both_backends_render_the_reference_cameras', async ({ browser }) => {
+    test.setTimeout(900_000)
+    const cameras = loadCameras()
+    expect(cameras).toHaveLength(4)
+    const shots: Record<string, Record<string, Buffer>> = {}
+    for (const backend of ['webgpu', 'webgl2'] as const) {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 720 } })
+      const page = await context.newPage()
+      const handle = await openCity(page, { seed: 42, source: 'demo', quality: 'high', extra: { renderer: backend } })
+      // Each run reports its backend, and the scene builds before a single frame is judged.
+      await expect.poll(async () => (await handle.getPerf()).backend, { timeout: 60_000 }).toBe(backend)
+      await expect.poll(async () => (await handle.getPerf()).programs, { timeout: 60_000 }).toBeGreaterThan(0)
+      await page.waitForTimeout(3_000)
+      // The world clock holds at noon through the real replay seam, so both backends judge the same state.
+      await page.evaluate(`window.__cityFidelity.holdAt(${12 * 3600})`)
+      const perCamera: Record<string, Buffer> = {}
+      for (const cam of cameras) {
+        const pose = {
+          position: [cam.position.x, cam.position.y, cam.position.z],
+          target: [cam.target.x, cam.target.y, cam.target.z],
+          fov: cam.fov,
+        }
+        await page.evaluate(`window.__cityFidelity.placeCamera(${JSON.stringify(pose)})`)
+        // The canvas is read mid-frame, where the WebGL buffer is still live (the frameDigest pattern).
+        const dataUrl = await page.evaluate(
+          () =>
+            new Promise<string>((resolve, reject) => {
+              requestAnimationFrame(() => {
+                try {
+                  const canvas = document.querySelector('canvas[data-engine]')
+                  if (!canvas) throw new Error('the 3D canvas is not mounted')
+                  resolve(canvas.toDataURL('image/png'))
+                } catch (err) {
+                  reject(err instanceof Error ? err : new Error(String(err)))
+                }
+              })
+            }),
+        )
+        perCamera[cam.name] = Buffer.from(dataUrl.split(',')[1], 'base64')
+      }
+      shots[backend] = perCamera
+      await context.close()
+    }
+    for (const cam of cameras) {
+      const fraction = differingFraction(shots.webgl2[cam.name], shots.webgpu[cam.name], 0.1)
+      expect(fraction, `${cam.name}: webgl2 against webgpu`).toBeLessThan(0.02)
+    }
+  })
 })

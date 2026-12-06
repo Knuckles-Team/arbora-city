@@ -24,6 +24,7 @@ import { passTimer } from './passTimer'
 import type { TierName } from '../scene3d/tiers'
 import type { world as simWorld } from './sim'
 import { createCityScene } from './render3d/scene'
+import { backendOf } from '../render/backend'
 import { ownSceneMatrices, updateSceneMatrices } from './render3d/staticMatrices'
 import { createBuildings } from './render3d/buildings'
 import { SHADOW_CASTER_LAYER, SHADOW_PROXY_LAYER, syncCasterLayers } from './render3d/shadowProxy'
@@ -345,6 +346,8 @@ export async function init3D(
       const report = budgetMonitor.report()
       return {
         tier: pipeline.tier,
+        // spec: CITY-RENDER-R001.1 -- PerfSample.backend reports the backend the renderer really runs on.
+        backend: backendOf(renderer),
         drawCalls: renderer.info.render.calls,
         triangles: renderer.info.render.triangles,
         geometries: renderer.info.memory.geometries,
@@ -416,6 +419,8 @@ export async function init3D(
         const report = budgetMonitor.report()
         return {
           tier: pipeline.tier,
+          // spec: CITY-RENDER-R001.1 -- the fidelity view reports the same backend.
+          backend: backendOf(renderer),
           drawCalls: renderer.info.render.calls,
           triangles: renderer.info.render.triangles,
           geometries: renderer.info.memory.geometries,

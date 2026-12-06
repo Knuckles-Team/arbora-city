@@ -147,6 +147,13 @@ export interface CityFidelityHandle {
    */
   capture(view: GoldenView): Promise<void>
   /**
+   * Place the camera at a declared pose — the reference cameras of
+   * `e2e/cameras.json` (CITY-RENDER-R001.4) — and settle one frame. Unlike
+   * `capture` it takes an arbitrary pose and holds no ambient time: the
+   * caller controls the clock through `holdAt`.
+   */
+  placeCamera(pose: { position: readonly [number, number, number]; target: readonly [number, number, number]; fov?: number }): Promise<void>
+  /**
    * Seek the recorded history to in-game seconds through the real scrub
    * seam (R029); resolves once the clock has settled at the target.
    */
@@ -347,6 +354,23 @@ export function installCityFidelity(deps: CityFidelityDeps): CityFidelityHandle 
     // an unrelated historical-state exercise; `holdAt` remains the replay
     // seam when a test actually needs state at a past clock.
     core.holdAmbient(view === 'night' ? NIGHT_CLOCK_S : BOOT_CLOCK_S)
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        resolve()
+      })
+    })
+  }
+
+  async function placeCamera(pose: { position: readonly [number, number, number]; target: readonly [number, number, number]; fov?: number }): Promise<void> {
+    const core = deps.core()
+    if (!core) throw new Error('the 3D scene is not active')
+    core.camera.position.set(pose.position[0], pose.position[1], pose.position[2])
+    if (pose.fov !== undefined) {
+      core.camera.fov = pose.fov
+      core.camera.updateProjectionMatrix()
+    }
+    core.controls.target.set(pose.target[0], pose.target[1], pose.target[2])
+    core.controls.update()
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => {
         resolve()
@@ -570,6 +594,7 @@ export function installCityFidelity(deps: CityFidelityDeps): CityFidelityHandle 
   const handle: CityFidelityHandle = {
     state,
     capture,
+    placeCamera,
     holdAt,
     setSchematic,
     audits,

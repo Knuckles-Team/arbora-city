@@ -34,6 +34,8 @@ export interface CityViewport {
 /** Renderer counters are sampled on demand by the debug HUD. */
 export interface CityRenderDiagnostics {
   tier: string
+  /** The GPU backend the 3D renderer really runs on (CITY-RENDER-R001.1); null where no 3D renderer is mounted. */
+  backend: 'webgpu' | 'webgl2' | null
   drawCalls: number
   triangles: number
   geometries: number
