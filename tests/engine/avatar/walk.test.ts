@@ -81,8 +81,10 @@ it('speeds_stamina_jump_and_collision', () => {
   expect(peak - feet).toBeCloseTo(1.2, 1)
   expect(state.grounded).toBe(true)
 
-  open.dispose()
+  // The walker goes before its world: destroying the character against a
+  // disposed world is a use-after-free in the wasm memory.
   walker.dispose()
+  open.dispose()
 
   // The capsule stops the walker 0.3 m short of the wall: its face is at x = 10.
   const walled = world(12, { buildings: [{ id: 2, center: [10.5, 2, 0], halfExtents: [0.5, 2, 30] }] })
@@ -92,8 +94,8 @@ it('speeds_stamina_jump_and_collision', () => {
   for (let i = 0; i < 180; i++) stopped = wallWalker.step(WALKING, DT) // 3 s at 6 m/s
   expect(stopped.position[0]).toBeGreaterThan(9.5)
   expect(stopped.position[0]).toBeCloseTo(9.7, 1) // the face minus the 0.3 m radius
-  walled.dispose()
   wallWalker.dispose()
+  walled.dispose()
 
   // An action reads canSpend, and a spend above the current value refuses STAMINA_EMPTY.
   const apiWorld = world(13)
@@ -104,6 +106,6 @@ it('speeds_stamina_jump_and_collision', () => {
   expect(fresh.stamina.value).toBe(0)
   expect(fresh.stamina.canSpend(0.1)).toBe(false)
   expect(fresh.stamina.spend(0.1)).toBe(STAMINA_EMPTY)
-  apiWorld.dispose()
   fresh.dispose()
+  apiWorld.dispose()
 })
