@@ -10,12 +10,14 @@
  * puts the camera at the eye. CITY-AVATAR-R010.3: each vehicle class uses
  * its arm length, the camera input toggles the cockpit at the driver seat,
  * follow attaches to a data bus, and the anchor lags by the 0.25 s time
- * constant.
+ * constant. CITY-AVATAR-R010.5: the rig selects each mode's camera, tweens
+ * mode changes onto the live camera pose, and the cinematic pose overrides.
  */
 // spec: CITY-AVATAR-R010.4
 // spec: CITY-AVATAR-R010.1
 // spec: CITY-AVATAR-R010.2
 // spec: CITY-AVATAR-R010.3
+// spec: CITY-AVATAR-R010.5
 import { expect, it } from 'vitest'
 import {
   CINEMATIC_PATH_TOO_LONG,
@@ -35,8 +37,15 @@ import {
   type ChaseVehicle,
   type ChaseVehicleKind,
 } from '../../../src/engine/avatar/cameras/chase'
+// spec: CITY-AVATAR-R010.5
+import {
+  createCameraRig,
+  type CameraPose,
+  type CameraSource,
+  type ChaseTarget,
+} from '../../../src/engine/avatar/cameraRig'
+import type { AvatarMode } from '../../../src/engine/avatar/mode'
 import { islandShoreDistance } from '../../../src/engine/core/worldgen'
-import type { CameraPose } from '../../../src/engine/avatar/cameraRig'
 
 const poseAt = (x: number): CameraPose => ({ position: [x, 0, 0], quaternion: [0, 0, 0, 1] })
 
@@ -308,4 +317,101 @@ it('chase_arm_lengths_and_cockpit', () => {
   idle.follow('nope')
   idle.update(16)
   expect(idle.pose.position[0]).toBe(0)
+})
+
+it('rig_selects_by_mode', () => {
+  // The source: a small world the rig reads each frame.
+  let mode: AvatarMode = 'Overview'
+  const avatar = { x: 0, z: 0, yawRad: 0 }
+  let vehicleTarget: ChaseTarget | undefined = undefined
+  let cinematicPose: CameraPose | null = null
+  const source: CameraSource = {
+    mode: () => mode,
+    avatar: () => avatar,
+    vehicle: () => vehicleTarget,
+    cinematic: () => cinematicPose,
+  }
+  const rig = createCameraRig(poseAt(0), undefined, source)
+
+  // Overview selects the planning camera: its start state — 120 m, 45
+  // degrees, yaw 0 over (0, 0) — lands at once on the first update.
+  rig.update(16)
+  expect(rig.tweening).toBe(false)
+  expect(rig.pose.position[0]).toBeCloseTo(120 * Math.cos(Math.PI / 4), 10)
+  expect(rig.pose.position[1]).toBeCloseTo(120 * Math.sin(Math.PI / 4), 10)
+  expect(rig.pose.position[2]).toBeCloseTo(0, 10)
+
+  // Street tweens over 1.0 s and lands on the street camera: 4.5 m behind
+  // the avatar at yaw 0, 1.6 m up.
+  mode = 'Street'
+  rig.update(16)
+  expect(rig.tweening).toBe(true)
+  rig.update(492) // 508 ms in: mid-tween, between the two cameras
+  expect(rig.tweening).toBe(true)
+  expect(rig.pose.position[0]).toBeGreaterThan(-4.5)
+  expect(rig.pose.position[0]).toBeLessThan(120 * Math.cos(Math.PI / 4))
+  rig.update(500) // past 1000 ms in total
+  expect(rig.tweening).toBe(false)
+  expect(rig.pose.position[0]).toBeCloseTo(-4.5, 10)
+  expect(rig.pose.position[1]).toBeCloseTo(1.6, 10)
+  expect(rig.pose.position[2]).toBeCloseTo(0, 10)
+
+  // FirstPerson tweens over 0.5 s to the eye: 1.6 m up at the avatar.
+  mode = 'FirstPerson'
+  rig.update(16)
+  rig.update(500)
+  expect(rig.tweening).toBe(false)
+  expect(rig.pose.position[0]).toBeCloseTo(0, 10)
+  expect(rig.pose.position[1]).toBeCloseTo(1.6, 10)
+
+  // Vehicle tweens over 0.8 s to the chase camera: the car's 6 m arm, a
+  // quarter of the arm up, over the vehicle at (10, 0, 0).
+  vehicleTarget = { entityId: 'v1', pose: { x: 10, y: 0, z: 0, yawRad: 0, kind: 'car' } }
+  mode = 'Vehicle'
+  rig.update(16)
+  rig.update(800)
+  expect(rig.tweening).toBe(false)
+  expect(rig.pose.position[0]).toBeCloseTo(4, 10)
+  expect(rig.pose.position[1]).toBeCloseTo(1.5, 10)
+
+  // A cinematic pose overrides at once, and clearing it follows at once.
+  cinematicPose = { position: [50, 20, 50], quaternion: [0, 0, 0, 1] }
+  rig.update(16)
+  expect(rig.pose.position[0]).toBeCloseTo(50, 10)
+  expect(rig.pose.position[1]).toBeCloseTo(20, 10)
+  expect(rig.tweening).toBe(false)
+  cinematicPose = null
+  rig.update(16)
+  expect(rig.pose.position[0]).toBeCloseTo(4, 10)
+
+  // Interior fades: out over 0.3 s, the scene swaps under a dark screen,
+  // in over 0.3 s; the pose holds through Interior. Exiting fades back to
+  // the FirstPerson eye.
+  mode = 'Interior'
+  rig.update(16)
+  expect(rig.tweening).toBe(true)
+  rig.update(150)
+  expect(rig.fade).toBeGreaterThan(0)
+  expect(rig.fade).toBeLessThan(1)
+  rig.update(160) // 326 ms in: swapped, fading in
+  expect(rig.fade).toBeGreaterThan(0)
+  expect(rig.fade).toBeLessThan(1)
+  rig.update(300) // past 600 ms in total
+  expect(rig.fade).toBe(1)
+  expect(rig.tweening).toBe(false)
+  mode = 'FirstPerson'
+  rig.update(16)
+  rig.update(600)
+  expect(rig.tweening).toBe(false)
+  expect(rig.fade).toBe(1)
+  expect(rig.pose.position[1]).toBeCloseTo(1.6, 10)
+
+  // The tween's target re-reads the live camera: the avatar teleports
+  // mid-tween and the tween still lands on the camera — no pop at the end.
+  avatar.x = 100
+  mode = 'Street'
+  rig.update(16)
+  rig.update(500)
+  expect(rig.tweening).toBe(false)
+  expect(rig.pose.position[0]).toBeCloseTo(95.5, 10)
 })
