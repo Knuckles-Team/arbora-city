@@ -7,11 +7,15 @@
  * camera's zoom, tilt and coast clamps hold and its pan runs at half the
  * camera height per second. CITY-AVATAR-R010.2: the street camera's wall
  * pulls the camera in and the clear cast eases it back, and FirstPerson
- * puts the camera at the eye.
+ * puts the camera at the eye. CITY-AVATAR-R010.3: each vehicle class uses
+ * its arm length, the camera input toggles the cockpit at the driver seat,
+ * follow attaches to a data bus, and the anchor lags by the 0.25 s time
+ * constant.
  */
 // spec: CITY-AVATAR-R010.4
 // spec: CITY-AVATAR-R010.1
 // spec: CITY-AVATAR-R010.2
+// spec: CITY-AVATAR-R010.3
 import { expect, it } from 'vitest'
 import {
   CINEMATIC_PATH_TOO_LONG,
@@ -25,6 +29,12 @@ import {
 import { PlanningCamera } from '../../../src/engine/avatar/cameras/planning'
 // spec: CITY-AVATAR-R010.2
 import { StreetCamera } from '../../../src/engine/avatar/cameras/street'
+// spec: CITY-AVATAR-R010.3
+import {
+  ChaseCamera,
+  type ChaseVehicle,
+  type ChaseVehicleKind,
+} from '../../../src/engine/avatar/cameras/chase'
 import { islandShoreDistance } from '../../../src/engine/core/worldgen'
 import type { CameraPose } from '../../../src/engine/avatar/cameraRig'
 
@@ -210,4 +220,92 @@ it('street_pull_in', () => {
   expect(forward[0]).toBeCloseTo(1, 10)
   expect(forward[1]).toBeCloseTo(0, 10)
   expect(forward[2]).toBeCloseTo(0, 10)
+})
+
+it('chase_arm_lengths_and_cockpit', () => {
+  // The data bus: a map of entity id to vehicle record; the provider seam
+  // answers from it, so a data-driven vehicle attaches like any vehicle.
+  const vehicles = new Map<string, ChaseVehicle>()
+  const bus = (id: string): ChaseVehicle | undefined => vehicles.get(id)
+
+  // Each class uses its arm length, and the camera sits a quarter of the
+  // arm above the anchor: behind along the facing, yaw 0 looks down +x.
+  const arms: ReadonlyArray<readonly [ChaseVehicleKind, number]> = [
+    ['car', 6],
+    ['boat', 10],
+    ['plane', 18],
+    ['heli', 14],
+  ]
+  for (const [kind, arm] of arms) {
+    vehicles.set('v', { x: 10, y: 2, z: -4, yawRad: 0, kind })
+    const camera = new ChaseCamera({ bus })
+    camera.follow('v')
+    camera.update(16) // the first update snaps the anchor to the vehicle
+    expect(camera.distanceM).toBe(arm)
+    expect(camera.pose.position[0]).toBeCloseTo(10 - arm, 10)
+    expect(camera.pose.position[1]).toBeCloseTo(2 + arm / 4, 10)
+    expect(camera.pose.position[2]).toBeCloseTo(-4, 10)
+  }
+
+  // follow attaches to a data bus: 'bus-7' is a bus carried purely as
+  // data, a car-class vehicle the arm tracks.
+  vehicles.set('bus-7', { x: 0, y: 0, z: 0, yawRad: 0, kind: 'car' })
+  const chase = new ChaseCamera({ bus })
+  expect(chase.followedId).toBeNull()
+  chase.follow('bus-7')
+  expect(chase.followedId).toBe('bus-7')
+  chase.update(16)
+  expect(chase.pose.position[0]).toBeCloseTo(-6, 10)
+
+  // The anchor lags by the 0.25 s time constant: the vehicle teleports to
+  // x = 100 and one 250 ms update closes 1 - e^-1 of the gap, so the
+  // camera sits 6 m behind the lagged anchor.
+  vehicles.set('bus-7', { x: 100, y: 0, z: 0, yawRad: 0, kind: 'car' })
+  chase.update(250)
+  const lagged = 100 * (1 - Math.exp(-1))
+  expect(chase.pose.position[0]).toBeCloseTo(lagged - 6, 10)
+
+  // The camera input toggles the cockpit at the driver seat — 0.5 m
+  // forward, 0.35 m left (yaw 0: left is -z), 1.2 m up — looking along
+  // the facing, rigid; toggling back returns the arm at the lagged anchor.
+  chase.toggleCockpit()
+  expect(chase.cockpit).toBe(true)
+  expect(chase.pose.position[0]).toBeCloseTo(100.5, 10)
+  expect(chase.pose.position[1]).toBeCloseTo(1.2, 10)
+  expect(chase.pose.position[2]).toBeCloseTo(-0.35, 10)
+  const forward = [0, 0, 0]
+  rotate(forward, chase.pose.quaternion, [0, 0, -1])
+  expect(forward[0]).toBeCloseTo(1, 10)
+  expect(forward[1]).toBeCloseTo(0, 10)
+  expect(forward[2]).toBeCloseTo(0, 10)
+  chase.toggleCockpit()
+  expect(chase.cockpit).toBe(false)
+  expect(chase.pose.position[0]).toBeCloseTo(lagged - 6, 10)
+
+  // The sphere cast clamps the arm each frame: a wall 2 m behind pulls the
+  // car's 6 m arm to 1.8 m, and clearing it releases the arm.
+  vehicles.set('w', { x: 0, y: 0, z: 0, yawRad: 0, kind: 'car' })
+  let wall = false
+  const pulled = new ChaseCamera({
+    bus,
+    cast: (_origin, _dir, radius) => (wall ? 2 - radius : null),
+  })
+  pulled.follow('w')
+  wall = true
+  pulled.update(16)
+  expect(pulled.distanceM).toBe(1.8)
+  expect(pulled.pose.position[0]).toBeCloseTo(-1.8, 10)
+  wall = false
+  pulled.update(16)
+  expect(pulled.distanceM).toBe(6)
+
+  // Without a followed vehicle, or with one the bus does not answer,
+  // update moves nothing.
+  const idle = new ChaseCamera({ bus })
+  expect(idle.followedId).toBeNull()
+  idle.update(16)
+  expect(idle.pose.position[0]).toBe(0)
+  idle.follow('nope')
+  idle.update(16)
+  expect(idle.pose.position[0]).toBe(0)
 })

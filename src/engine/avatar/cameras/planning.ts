@@ -10,6 +10,7 @@
 // spec: CITY-AVATAR-R010.1
 import type { CameraPose } from '../cameraRig'
 import { islandShoreDistance } from '../../core/worldgen'
+import { writeLookQuaternion } from './lookAt'
 
 /** The zoom bounds in metres: the wheel or pinch cannot go past either. */
 const ZOOM_MIN_M = 40
@@ -38,74 +39,6 @@ function wrapPi(angle: number): number {
   if (wrapped > Math.PI) wrapped -= tau
   if (wrapped <= -Math.PI) wrapped += tau
   return wrapped
-}
-
-/** Writes the quaternion that looks from the eye at the target, the camera's -Z forward. */
-function writeLookQuaternion(
-  out: [number, number, number, number],
-  eyeX: number,
-  eyeY: number,
-  eyeZ: number,
-  targetX: number,
-  targetZ: number,
-): void {
-  // The camera's +Z points from the target to the eye; the target sits on the ground plane.
-  let zx = eyeX - targetX
-  let zy = eyeY
-  let zz = eyeZ - targetZ
-  const zLen = Math.hypot(zx, zy, zz) || 1
-  zx /= zLen
-  zy /= zLen
-  zz /= zLen
-  // The camera's +X: the cross of the world up (0, 1, 0) with +Z. The tilt
-  // clamp keeps a horizontal component, so this never degenerates.
-  let xx = zz
-  const xy = 0
-  let xz = -zx
-  const xLen = Math.hypot(xx, xy, xz) || 1
-  xx /= xLen
-  xz /= xLen
-  // The camera's +Y: the cross of +Z with +X.
-  const yx = zy * xz - zz * xy
-  const yy = zz * xx - zx * xz
-  const yz = zx * xy - zy * xx
-  // The rotation matrix's columns are +X, +Y and +Z; the trace formula gives
-  // the quaternion.
-  const m11 = xx
-  const m12 = yx
-  const m13 = zx
-  const m21 = xy
-  const m22 = yy
-  const m23 = zy
-  const m31 = xz
-  const m32 = yz
-  const m33 = zz
-  const trace = m11 + m22 + m33
-  if (trace > 0) {
-    const s = Math.sqrt(trace + 1) * 2
-    out[3] = 0.25 * s
-    out[0] = (m32 - m23) / s
-    out[1] = (m13 - m31) / s
-    out[2] = (m21 - m12) / s
-  } else if (m11 > m22 && m11 > m33) {
-    const s = Math.sqrt(1 + m11 - m22 - m33) * 2
-    out[3] = (m32 - m23) / s
-    out[0] = 0.25 * s
-    out[1] = (m12 + m21) / s
-    out[2] = (m13 + m31) / s
-  } else if (m22 > m33) {
-    const s = Math.sqrt(1 + m22 - m11 - m33) * 2
-    out[3] = (m13 - m31) / s
-    out[0] = (m12 + m21) / s
-    out[1] = 0.25 * s
-    out[2] = (m23 + m32) / s
-  } else {
-    const s = Math.sqrt(1 + m33 - m11 - m22) * 2
-    out[3] = (m21 - m12) / s
-    out[0] = (m13 + m31) / s
-    out[1] = (m23 + m32) / s
-    out[2] = 0.25 * s
-  }
 }
 
 /** The planning camera: one ground target, one orbit around it, clamped at every seam. */
@@ -148,7 +81,8 @@ export class PlanningCamera {
     this.poseOut.position[0] = eyeX
     this.poseOut.position[1] = eyeY
     this.poseOut.position[2] = eyeZ
-    writeLookQuaternion(this.poseOut.quaternion, eyeX, eyeY, eyeZ, this.targetXM, this.targetZM)
+    // The planning target sits on the ground plane, at y = 0.
+    writeLookQuaternion(this.poseOut.quaternion, eyeX, eyeY, eyeZ, this.targetXM, 0, this.targetZM)
     return this.poseOut
   }
 
