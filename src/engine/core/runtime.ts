@@ -15,6 +15,10 @@ import { FLEET_SNAPSHOT } from './ecosystem'
 import { burningBuildingIds, sceneEffects, type SourceEvent } from './effects'
 import type { WeatherView } from '../render/weather'
 import type { SceneForms } from '../forms/sceneForms'
+// spec: CITY-AVATAR-R010.4
+import { CinematicMachine } from '../avatar/cameras/cinematic'
+// spec: CITY-ACCESS-R001.1
+import { motionPolicy } from '../access/motion'
 import { bus, makeEvent, setMode, setTimeSource } from './events'
 import { installCityFidelity, type CityFidelityHandle } from './fidelity'
 import { derivedRoadGraph, nextDocument, validateEdit, type LayoutOverride } from './layoutEdit'
@@ -213,6 +217,7 @@ export const HANDLE_METHODS_EXHAUSTIVE: MissingHandleMethod extends never ? true
 
 const EMPTY_PERF: CityRenderDiagnostics = {
   tier: 'none',
+  backend: null,
   drawCalls: 0,
   triangles: 0,
   geometries: 0,
@@ -292,7 +297,14 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   const { source } = options
   const quality = options.quality ?? 'auto'
   const seed = options.seed ?? 42
-  const reducedMotion = options.reducedMotion ?? false
+  // spec: CITY-ACCESS-R001.1 — the one motion policy resolves once at mount:
+  // the query, the mount option and the R001.6 setting (until R001.7 wires it)
+  // all feed it, and every moving presentation reads it.
+  const motion = motionPolicy({ mountOption: options.reducedMotion ?? false })
+  const reducedMotion = motion.reducedMotion
+  // spec: CITY-AVATAR-R010.4 — the cinematic machine refuses Play while the
+  // policy says reduced motion.
+  const cinematic = new CinematicMachine({ reducedMotion })
   const sandbox = options.sandbox ?? false
   const shell: CityShell = createShell(container)
   const holder = shell.holder
@@ -1016,7 +1028,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       }
       // The render draws the mirror between the worker's last two worlds.
       mirror.interpolate(performance.now())
-      renderer?.setWeather?.(mirror.weather)
+      // spec: CITY-ACCESS-R001.1 — the motion policy rides the weather call.
+      renderer?.setWeather?.(mirror.weather, motion)
       renderer?.render(dt)
       frameRing.push(dt * 1000)
       if (lastWorldMs > 0) lagRing.push(performance.now() - lastWorldMs)
@@ -1148,6 +1161,11 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
           },
           () => undefined,
         )
+        return
+      }
+      // spec: CITY-AVATAR-R010.4 — the cinematic dispatch routes to the machine.
+      if (action.type === 'playCinematic') {
+        cinematic.transition('Play', action.path)
         return
       }
       surface.dispatch(action)

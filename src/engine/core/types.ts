@@ -8,6 +8,8 @@
  */
 // spec: CITY-WORLD-R011, CITY-WORLD-R015, CITY-KIT-R008, CITY-WORLD-R021
 import type { WeatherView } from '../render/weather'
+// spec: CITY-ACCESS-R001.1
+import type { MotionPolicy } from '../access/motion'
 import type * as THREE from 'three'
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { RoadGraph } from '../scene3d/roads'
@@ -34,6 +36,8 @@ export interface CityViewport {
 /** Renderer counters are sampled on demand by the debug HUD. */
 export interface CityRenderDiagnostics {
   tier: string
+  /** The GPU backend the 3D renderer really runs on (CITY-RENDER-R001.1); null where no 3D renderer is mounted. */
+  backend: 'webgpu' | 'webgl2' | null
   drawCalls: number
   triangles: number
   geometries: number
@@ -120,8 +124,8 @@ export interface CityRenderer {
    * needs no call.
    */
   setRoads?(graph: RoadGraph): void
-  /** Draw the weather machine's view: rain through the one particle system and wet roads (CITY-RENDER-R002.3); 3D only. */
-  setWeather?(view: WeatherView): void
+  /** Draw the weather machine's view: rain through the one particle system and wet roads (CITY-RENDER-R002.3); the motion policy calms the rain under reduced motion (CITY-ACCESS-R001.1); 3D only. */
+  setWeather?(view: WeatherView, policy?: MotionPolicy): void
   /** Enter the selected building's generated 3D interior, when supported. */
   enterInterior?(buildingId: string): void
   /** Return from the generated interior to the exterior city view. */
@@ -150,6 +154,12 @@ export interface CityFidelityCore {
    * rendered frame is identical (the golden captures); null frees it.
    */
   holdAmbient(time: number | null): void
+  /**
+   * Scale the renderer's tone-mapping exposure by 2^EV (CITY-CAPTURE-R003.6):
+   * the regression capture raises the exposure through this seam and the
+   * compare must fail. Present on renderers with tone mapping.
+   */
+  setExposure?(ev: number): void
   /** The live frame-budget report (R065); null on stateless renderers. */
   budget?(): FrameBudgetView | null
   /** The live night-window resolution (R066); null on stateless renderers. */

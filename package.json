@@ -52,6 +52,7 @@
     "test:core": "NODE_OPTIONS=--expose-gc vitest run --project '!package'",
     "test:package": "NODE_OPTIONS=--expose-gc vitest run --project package",
     "test:e2e": "playwright test",
+    "test:golden": "playwright test --project=chromium e2e/capture/golden.browser.ts",
     "planet:build": "node scripts/build-planet-engine.mjs",
     "planet:graphs:verify": "cargo run --release --locked --quiet --manifest-path planet-engine/tools/fn2-reference/Cargo.toml -- verify planet-engine/graphs/graphs.json",
     "kit:build": "node scripts/kit-build.mjs",

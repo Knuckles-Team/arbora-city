@@ -104,7 +104,7 @@ The simulation steps on a fixed tick from a seed and a recorded input log. It re
 
 Article XXXIV asks for stateless servers. A game world cannot be stateless: one session server owns the tick of one world. So a world scales out by adding worlds, never by adding instances to one world. The server keeps no durable state on its own disk in hosted mode: player records and world snapshots go to object storage through one interface. A failed server restarts from the newest snapshot. Every other Article XXXIV rule applies to the server unchanged: timeouts, typed refusals, bounded retries and a per-client rate limit.
 
-**Enforced by:** `tests/server/wsServer.test.ts::upgrade_binary_only_limits_and_idle_close` (`CITY-ARCH-R019`) and the bandwidth cap of `CITY-ONLINE-R002.3`.
+**Enforced by:** `tests/server/wsServer.test.ts::upgrade_binary_only_limits_and_idle_close` (planned, `CITY-ARCH-R019`) and the bandwidth cap of `CITY-ONLINE-R002.3`.
 
 **Plan check:** Does the change keep one authority per world, and does hosted state reach object storage?
 

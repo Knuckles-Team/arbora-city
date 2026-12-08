@@ -42,7 +42,10 @@ describe('the world spec move', () => {
 
   // spec: CITY-PACKAGE-R002.3
   it.skipIf(!hookAvailable)('passes the spec standard gate', () => {
-    expect(execFileSync('pipelines-hook', ['spec-standard', '--root', REPO_ROOT], { encoding: 'utf8' })).toContain('clean')
+    // The row asks for exit 0. The hook caches pass verdicts in the Git common
+    // dir: a cold run prints `clean`, a warm run replays `REUSED`, which only
+    // ever replays trusted green results. Both verdicts are a pass.
+    expect(execFileSync('pipelines-hook', ['spec-standard', '--root', REPO_ROOT], { encoding: 'utf8' })).toMatch(/clean|REUSED/)
   })
 
   // spec: CITY-PACKAGE-R002.3

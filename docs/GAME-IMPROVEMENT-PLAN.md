@@ -140,7 +140,7 @@ Lanes touch different files and run in parallel. Phase 0 runs first in every lan
 | id | terms | work | lands in | switch | check | size |
 |---|---|---|---|---|---|---|
 | S1 | streaming, LOD (level of detail) — wiring | `src/engine/core/chunks.ts` (`CITY-PERF-R003/R012.5`), `updateChunks` + runtime callers; unblocks `CITY-RENDER-R008.4` and the batching rows | spec:performance, spec:render | quality | streaming tests + frame budget | L |
-| S2 | entity interpolation | `src/engine/runtime/interpolate.ts` + the `R001.4` test (P0.1) | spec:runtime | — | tests | S |
+| S2 | entity interpolation | The reconciled `R001.4` acceptance test on the inline `WorldMirror.interpolate` (P0.1 reconciled the row onto the tree); the `src/engine/runtime/interpolate.ts` extraction waits for `CITY-PERF-R002` | spec:runtime | — | tests | S |
 | S3 | profiling / GPU timers, CPU-bound vs GPU-bound | Pass-breakdown HUD (`CITY-PERF-R011.1`) on the P0.6 timers + an automated bound classification | spec:performance | debug only | HUD shows per-pass ms | M |
 | S4 | memory pools / allocation-free frames, data-oriented design / cache locality | An allocation lint beside the heap-growth tests; a locality audit of the SoA layouts | standards + spec:arch | — | lint gate | S |
 | S5 | dynamic resolution / upscaling | Decision 4 builds the lever: an adaptive-resolution state machine reading `renderScale` against the frame budget (`CITY-ARCH-R016` profiles, `frameBudget.ts`); P0.7's fill-rate numbers feed its thresholds, they no longer gate the work | spec:arch, spec:performance | quality profile | budget tests + frame-step captures | M |
