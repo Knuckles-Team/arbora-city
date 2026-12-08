@@ -14,6 +14,7 @@
  */
 import * as THREE from 'three'
 import { TIERS, selectTier, type TierName } from './tiers'
+import { passTimer } from '../core/passTimer'
 
 /**
  * The renderer surface the pipeline touches (duck-typed). The real
@@ -308,8 +309,19 @@ export function createScenePipeline(container: HTMLElement, opts: ScenePipelineO
       // still allocates and blits full-screen targets, an especially costly
       // no-op on integrated GPUs. The renderer already owns tone mapping and
       // sRGB output, so direct render preserves the legible low-tier look.
-      if (tier === 'low') renderer.render(scene, camera)
-      else composer.render()
+      // spec: CITY-PERF-R010.1 -- the draw seam carries one tag today: the
+      // composer bundles the scene render with the post passes. The split
+      // into opaque, transparent and water passes lands with the per-pass
+      // wiring of CITY-PERF-R010.5.
+      if (tier === 'low') {
+        passTimer.begin('opaque')
+        renderer.render(scene, camera)
+        passTimer.end('opaque')
+      } else {
+        passTimer.begin('post')
+        composer.render()
+        passTimer.end('post')
+      }
     },
     onResize(width: number, height: number): void {
       camera.aspect = width / height

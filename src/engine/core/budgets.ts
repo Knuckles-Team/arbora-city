@@ -20,6 +20,22 @@ export const BUDGETS = {
   // Performance: the scene over the bundled snapshot.
   trianglesPerBuilding: 4000,
   drawCallsPerDistrict: 150,
+  // Compiled programs: the measured count is 59 on the software profile (chromium, seed 42, low
+  // tier); the headroom covers the effect chains of higher tiers and backend differences
+  // (CITY-RENDER-R001.5).
+  programs: 96,
+  // Per-pass millisecond budgets (CITY-PERF-R010.1): the integrated-graphics reference at
+  // 1920 by 1080, tier `medium`. The eight sum to 8.3 ms, the 120 fps frame target.
+  passBudgetsMs: {
+    shadow: 1.2,
+    opaque: 3.6,
+    water: 0.8,
+    skyFog: 0.3,
+    transparent: 0.6,
+    post: 0.5,
+    ui: 0.3,
+    headroom: 1.0,
+  },
   textureMemoryMB: 32,
   fpsIntegrated: 60,
   fpsMobile: 30,
@@ -59,4 +75,10 @@ export function chunkBreaches(cost: ChunkCost): string[] {
   if (cost.drawCalls > BUDGETS.chunkDrawCalls) out.push('chunkDrawCalls')
   if (cost.memoryMB > BUDGETS.chunkMemoryMB) out.push('chunkMemoryMB')
   return out
+}
+
+// spec: CITY-RENDER-R001.5
+/** The program gate: the broken budgets of the measured compiled-program count, empty when it passes. */
+export function programBreaches(count: number): string[] {
+  return count > BUDGETS.programs ? ['programs'] : []
 }

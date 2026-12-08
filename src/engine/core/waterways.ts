@@ -3,6 +3,10 @@
  * until bathymetry is authored, navigation conservatively uses that depth.
  */
 import { isRegionalWater, SEA_LEVEL_M } from './worldgen'
+// `tickWaterFleet` runs inside the step: its steering math is detmath-exact
+// (CITY-ARCH-R015) — trigonometry from detmath, lengths from `hypot2`.
+import { datan2, dcos, dsin } from '../arch/detmath'
+import { hypot2 } from '../nav/hypot'
 
 export interface WaterPoint {
   x: number
@@ -110,7 +114,7 @@ export function createWaterFleet(seed: number): WaterVessel[] {
       direction: 1,
       x: route[0].x,
       z: route[0].z,
-      heading: Math.atan2(-(route[1].z - route[0].z), route[1].x - route[0].x),
+      heading: datan2(-(route[1].z - route[0].z), route[1].x - route[0].x),
       speed: 0,
       maxSpeed: kinds[i] === 'kayak' ? 1.2 : 2.2,
     })
@@ -136,7 +140,7 @@ export function tickWaterFleet(fleet: WaterVessel[], dt: number): void {
       const target = vessel.route[nextLeg]
       const dx = target.x - vessel.x,
         dz = target.z - vessel.z
-      const distance = Math.hypot(dx, dz)
+      const distance = hypot2(dx, dz)
       if (distance < 0.001) {
         vessel.x = target.x
         vessel.z = target.z
@@ -144,8 +148,8 @@ export function tickWaterFleet(fleet: WaterVessel[], dt: number): void {
         if (vessel.speed === 0) vessel.leg += vessel.direction
         continue
       }
-      const desired = Math.atan2(-dz, dx)
-      const diff = Math.atan2(Math.sin(desired - vessel.heading), Math.cos(desired - vessel.heading))
+      const desired = datan2(-dz, dx)
+      const diff = datan2(dsin(desired - vessel.heading), dcos(desired - vessel.heading))
       const turn = Math.max(-0.65 * step, Math.min(0.65 * step, diff))
       vessel.heading += turn
       const acceleration = 0.55

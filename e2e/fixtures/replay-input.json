@@ -1,0 +1,13 @@
+{
+  "tickHz": 20,
+  "durationS": 60,
+  "inputs": [
+    { "atS": 4, "action": { "type": "setActivity", "mode": "demo" } },
+    { "atS": 12, "action": { "type": "dispatch" } },
+    { "atS": 20, "action": { "type": "setActivity", "mode": "quiet" } },
+    { "atS": 30, "action": { "type": "dispatch" } },
+    { "atS": 40, "action": { "type": "setActivity", "mode": "demo" } },
+    { "atS": 50, "action": { "type": "dispatch" } },
+    { "atS": 56, "action": { "type": "setActivity", "mode": "quiet" } }
+  ]
+}

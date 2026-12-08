@@ -1,6 +1,3 @@
-// spec: CITY-AVATAR-R003
-// spec: CITY-AVATAR-R003
-// spec: CITY-AVATAR-R003
 // spec: CITY-HUD-R012
 
 import { type StaminaState } from './types.js';

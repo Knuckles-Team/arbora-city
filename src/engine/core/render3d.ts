@@ -20,9 +20,11 @@ import type { RoadGraph } from '../scene3d/roads'
 import { ensurePinned } from './assets'
 import { allowedAssetPath, tagExempt } from './provenance'
 import { FrameBudgetMonitor, initialLadderState, stepQualityLadder, type FrameBudgetView } from './frameBudget'
+import { passTimer } from './passTimer'
 import type { TierName } from '../scene3d/tiers'
 import type { world as simWorld } from './sim'
 import { createCityScene } from './render3d/scene'
+import { backendOf } from '../render/backend'
 import { ownSceneMatrices, updateSceneMatrices } from './render3d/staticMatrices'
 import { createBuildings } from './render3d/buildings'
 import { SHADOW_CASTER_LAYER, SHADOW_PROXY_LAYER, syncCasterLayers } from './render3d/shadowProxy'
@@ -217,6 +219,10 @@ export async function init3D(
   function holdAmbient(time: number | null): void {
     heldAmbientTime = time
   }
+  // spec: CITY-CAPTURE-R003.6 -- the declared tone-mapping exposure the
+  // fidelity seam scales (the pipeline sets its 0.78 base at creation, and
+  // a tier rewrite lands only when the tier changes, so the base holds).
+  const toneExposureBase = renderer.toneMappingExposure
 
   function render(dtReal: number): void {
     if (disposed || sceneCore.isLost()) return
@@ -248,7 +254,10 @@ export async function init3D(
 
     picking.tick(dtReal)
     const sceneClock = heldAmbientTime ?? world.clock
+    // spec: CITY-PERF-R010.1 -- the environment section: sun, sky domes and fog crossfade.
+    passTimer.begin('skyFog')
     sceneCore.updateEnvironment(sceneClock, dtReal)
+    passTimer.end('skyFog')
     buildings.update(dtReal, sceneClock)
     characters.current.update(dtReal, sceneClock)
     // Avatar characters (R023): update position markers on top of the sim layer.
@@ -259,7 +268,10 @@ export async function init3D(
     labelElapsed += dtReal
     if (labelElapsed >= LABEL_REFRESH_S) {
       labelElapsed = 0
+      // spec: CITY-PERF-R010.1 -- the label refresh is the frame's ui pass.
+      passTimer.begin('ui')
       labelLayer.update(collectLabelCandidates(world, camera, viewport, labelBand), viewport, labelBand)
+      passTimer.end('ui')
     }
     // The shared pipeline owns the frame: the composer renders, and the
     // measured frame time drives the tier (p95 drop, R012.1).
@@ -338,11 +350,14 @@ export async function init3D(
       const report = budgetMonitor.report()
       return {
         tier: pipeline.tier,
+        // spec: CITY-RENDER-R001.1 -- PerfSample.backend reports the backend the renderer really runs on.
+        backend: backendOf(renderer),
         drawCalls: renderer.info.render.calls,
         triangles: renderer.info.render.triangles,
         geometries: renderer.info.memory.geometries,
         textures: renderer.info.memory.textures,
-        programs: (renderer.info as { programs?: unknown[] }).programs?.length ?? 0,
+        // spec: CITY-RENDER-R001.5 -- the live program counter; the retired info.programs array always read 0 here.
+        programs: renderer.info.memory.programs,
         // The debug view reports the monitor's measured figures (R028.1/R065):
         // average, floor and slow frames over the trailing window.
         avgFps: report.avgFps,
@@ -383,8 +398,9 @@ export async function init3D(
       }
     },
     resync,
-    setWeather: (view) => {
-      if (!disposed) sceneCore.setWeather(view)
+    // spec: CITY-ACCESS-R001.1 — the runtime's motion policy rides the weather call.
+    setWeather: (view, policy) => {
+      if (!disposed) sceneCore.setWeather(view, policy)
     },
     setRoads: (graph: RoadGraph) => {
       if (disposed) return
@@ -401,6 +417,12 @@ export async function init3D(
       controls,
       canvas: renderer.domElement,
       holdAmbient,
+      // spec: CITY-CAPTURE-R003.6 -- the dev-only exposure seam: 2^EV times
+      // the pipeline's declared base, so the regression capture proves the
+      // compare fails on a changed city.
+      setExposure: (ev: number): void => {
+        renderer.toneMappingExposure = toneExposureBase * 2 ** ev
+      },
       budget: budgetView,
       nightWindows: () => buildings.nightWindows(heldAmbientTime ?? world.clock),
       firstPersonCamera: (): import('./render3d/firstPerson').FirstPersonCamera | null => fpCamera,
@@ -408,6 +430,8 @@ export async function init3D(
         const report = budgetMonitor.report()
         return {
           tier: pipeline.tier,
+          // spec: CITY-RENDER-R001.1 -- the fidelity view reports the same backend.
+          backend: backendOf(renderer),
           drawCalls: renderer.info.render.calls,
           triangles: renderer.info.render.triangles,
           geometries: renderer.info.memory.geometries,

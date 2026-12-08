@@ -26,8 +26,10 @@ import { backendOf, createRenderer, selectBackend } from '../../render/backend'
 import { batchLitPair, batchParts, type BatchPart } from './staticBatches'
 import { createParticleFrame } from '../../render/particleFrame'
 import { renderWeather, type WeatherView } from '../../render/weather'
+// spec: CITY-ACCESS-R001.1
+import type { MotionPolicy } from '../../access/motion'
 import { PrecipitationType } from '../../../game/weather/weather/precipitation/precipitation'
-import { detectSoftwareRenderer, selectProfile, type Profile } from '../../arch/profiles'
+import { applyRasterScale, detectSoftwareRenderer, selectProfile, type Profile } from '../../arch/profiles'
 import {
   createScenePipeline,
   type PipelineComposer,
@@ -242,8 +244,8 @@ export interface CityScene {
   setLowTier(low: boolean): void
   /** Toggle rain visibility (R053). */
   setRainVisible(visible: boolean): void
-  /** Draw the weather machine's view: rain through the one particle system and wet roads (CITY-RENDER-R002.3). */
-  setWeather(view: WeatherView): void
+  /** Draw the weather machine's view: rain through the one particle system and wet roads (CITY-RENDER-R002.3); the motion policy calms the rain under reduced motion (CITY-ACCESS-R001.1). */
+  setWeather(view: WeatherView, policy?: MotionPolicy): void
 }
 
 /** The per-frame handles of the static city geometry (ambient animation). */
@@ -1084,10 +1086,11 @@ export async function createCityScene(container: HTMLElement, world: World, opts
 function assembleCityScene(container: HTMLElement, world: World, opts: CitySceneOptions, renderer: WebGPURenderer, profile: Profile): CityScene {
   const { onContextLost, onContextRestored } = opts
   // The initial tier is intentionally `low`; match that declaration at the
-  // raster level as well. A 0.75 render scale cuts the overview's fill-rate
-  // almost in half on integrated GPUs while the retained tone mapping, IBL,
+  // raster level as well: the renderer runs at the profile's render scale —
+  // 0.75 on `phone`, which cuts the overview's fill-rate almost in half on
+  // integrated GPUs, 1 elsewhere — while the retained tone mapping, IBL,
   // textured geometry and CSS-sized label layer keep the scene legible.
-  renderer.setPixelRatio(0.75)
+  applyRasterScale(renderer, profile)
   renderer.domElement.style.display = 'block'
   container.appendChild(renderer.domElement)
   const pmrem = new PMREMGenerator(renderer)
@@ -1493,12 +1496,12 @@ function assembleCityScene(container: HTMLElement, world: World, opts: CityScene
     setRainVisible(visible: boolean): void {
       particleFrame.setPrecipitation(visible ? PrecipitationType.Rain : null)
     },
-    setWeather(view: WeatherView): void {
+    setWeather(view: WeatherView, policy?: MotionPolicy): void {
       renderWeather(view, particleTier, {
         setRaining: (raining) => particleFrame.setPrecipitation(raining ? PrecipitationType.Rain : null),
         setRainRate: (perFrame) => particleFrame.setRainRate(perFrame),
         setRoadWet: (roughness, darkening) => core.roads.setWet(roughness, darkening),
-      })
+      }, policy)
     },
   }
 }

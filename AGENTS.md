@@ -40,6 +40,7 @@ The Arbora City game, embeddable engine and asset kit. The local campaign uses i
 6. Budgets are gates. A change that breaks a draw-call, triangle, memory or frame-time budget fails CI.
 7. Breaking changes are hard cutovers. No aliases, shims or fallbacks.
 8. Upstream engines and tools sit behind our seams. Only the adapter folder named below imports an upstream package, and no upstream type reaches `src/game/`, `SimState` or a save (constitution R-XIII).
+9. The checkout is always a working repository, never bare. `git rev-parse --is-bare-repository` must print `false` (`core.bare` unset or `false`). If it prints `true`, run `git config core.bare false` before any work: a bare checkout has no working tree, and no row can be built in it.
 
 ## Upstream engines and tools
 

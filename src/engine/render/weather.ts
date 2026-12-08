@@ -6,6 +6,8 @@
  * follows data.
  */
 // spec: CITY-RENDER-R002.3
+// spec: CITY-ACCESS-R001.1
+import { FULL_MOTION, type MotionPolicy } from '../access/motion'
 
 export const WEATHER_STATES = ['Clear', 'Overcast', 'Rain', 'Fog'] as const
 export type WeatherState = (typeof WEATHER_STATES)[number]
@@ -151,8 +153,9 @@ export function wetness(view: WeatherView): number {
   return of(view.from) + (of(view.state) - of(view.from)) * view.alpha
 }
 
-/** The live rain streaks the view asks for on a tier. */
-export const rainStreaks = (view: WeatherView, tier: WeatherTier): number => Math.round(RAIN_STREAKS[tier] * wetness(view))
+/** The live rain streaks the view asks for on a tier; the motion policy scales them under reduced motion (CITY-ACCESS-R001.1). */
+export const rainStreaks = (view: WeatherView, tier: WeatherTier, policy: MotionPolicy = FULL_MOTION): number =>
+  Math.round(RAIN_STREAKS[tier] * wetness(view) * policy.rainFraction)
 
 /** What the frame loop gives `renderWeather`: the one particle system's precipitation and the road material. */
 export interface WeatherSinks {
@@ -164,9 +167,9 @@ export interface WeatherSinks {
   setRoadWet(roughness: number, darkening: number): void
 }
 
-/** Apply a weather view to the scene: rain through the shared particle system, wet roads. Called once per frame. */
-export function renderWeather(view: WeatherView, tier: WeatherTier, sinks: WeatherSinks): void {
-  const streaks = rainStreaks(view, tier)
+/** Apply a weather view to the scene: rain through the shared particle system, wet roads. Called once per frame; the motion policy calms the rain under reduced motion (CITY-ACCESS-R001.1). */
+export function renderWeather(view: WeatherView, tier: WeatherTier, sinks: WeatherSinks, policy: MotionPolicy = FULL_MOTION): void {
+  const streaks = rainStreaks(view, tier, policy)
   sinks.setRaining(streaks > 0)
   sinks.setRainRate(Math.max(1, Math.round(streaks / (RAIN_LIFETIME_S * SPAWN_FPS))))
   const wet = wetness(view)

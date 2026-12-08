@@ -1,5 +1,6 @@
-// CITY-RUNTIME-R001.5 — Render target: creates canvas, camera, and lights
-// CITY-RUNTIME-R001.4 — Frame pacing with requestAnimationFrame at 60 fps
+// Game-shell render bootstrap: validates the canvas, asks the browser for a
+// WebGL context and samples frame deltas for getFps. This file owns no scene,
+// camera and no pacing policy; frame pacing is the engine's frame loop.
 
 /** Renderer configuration. */
 export interface RendererConfig {
@@ -19,9 +20,9 @@ interface RendererState {
 }
 
 /**
- * Create a WebGL renderer with the given canvas ID.
- * In production this would create a Three.js WebGLRenderer.
- * For testing, we return a mock renderer that still validates the canvas.
+ * Validate the canvas, create a WebGL context on it when the browser offers
+ * one and start the requestAnimationFrame loop that samples frame deltas.
+ * The loop measures; it neither draws nor caps frames.
  */
 export function createRenderer(canvasId: string, quality: string): { ready: boolean } {
   const canvas = document.getElementById(canvasId) as HTMLCanvasElement | null;
@@ -37,13 +38,13 @@ export function createRenderer(canvasId: string, quality: string): { ready: bool
     fpsSamples: [],
   };
 
-  // Configure renderer based on quality (R003)
+  // Context options follow the quality setting.
   const config = {
     antialias: quality !== 'low',
     powerPreference: quality === 'high' ? 'high-performance' : 'default',
   };
 
-  // Create a WebGL context (R003)
+  // Ask for a WebGL context: WebGL 2 preferred, WebGL 1 as the fallback.
   try {
     const gl = canvas.getContext('webgl2', config);
     if (!gl) {
@@ -54,20 +55,17 @@ export function createRenderer(canvasId: string, quality: string): { ready: bool
     // WebGL not available — renderer will be non-functional but no crash
   }
 
-  // Set up frame pacing with requestAnimationFrame (R003.1)
+  // Start the frame-delta sampling loop.
   function renderLoop(timestamp: number): void {
     if (!state.running) return;
 
-    // Cap at 60 fps: skip if less than ~16.67ms since last frame
+    // Sample the frame delta; the loop measures frames, it does not cap them.
     const delta = timestamp - state.lastFrameTime;
     state.fpsSamples.push(delta);
     if (state.fpsSamples.length > 60) state.fpsSamples.shift();
 
     state.frameCount++;
     state.lastFrameTime = timestamp;
-
-    // Render the scene (city, player, NPCs with directional lighting — R003)
-    // In production: renderer.render(scene, camera);
 
     requestAnimationFrame(renderLoop);
   }
