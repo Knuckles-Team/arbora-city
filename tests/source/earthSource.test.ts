@@ -163,7 +163,11 @@ describe('the_contract (R001)', () => {
     delete noEcho.bbox
     const missing = bboxEnvelopeSchema.safeParse(noEcho)
     expect(missing.success).toBe(false)
-    expect(missing.error.issues.map((issue) => issue.path[0])).toContain('bbox')
+    if (!missing.success) {
+      expect(missing.error.issues.map((issue) => issue.path[0])).toContain('bbox')
+    } else {
+      throw new Error('unreachable')
+    }
     // A non-string estimateKind refuses: honesty is not a number.
     const numeric = earthItemSchema.safeParse({
       id: 'fix:x',
@@ -182,7 +186,9 @@ describe('the_demo_source (R001.3)', () => {
     const second = JSON.stringify(await demo.bbox({ west: -180, south: -90, east: 180, north: 90 }))
     expect(first).toBe(second)
     const served = await demo.bbox({ west: -180, south: -90, east: 180, north: 90 })
-    if (served.status !== 'served') throw new Error('unreachable')
+    if (served.status !== 'served' || !('items' in served.envelope)) {
+      throw new Error('unreachable')
+    }
     for (const item of served.envelope.items) {
       expect(item.source).toBe(DEMO_SOURCE_LABEL)
     }

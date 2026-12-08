@@ -8,6 +8,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Earth mode data source and globe math
+Part: city.earth — Earth mode
 Depends-on: ARBORA-WORLD-R001, ARBORA-WORLD-R002, ARBORA-WORLD-R003, ARBORA-WORLD-R004, ARBORA-WORLD-R005, ARBORA-WORLD-R006, ARBORA-WORLD-R008
 
 ## Outcome
@@ -42,6 +43,15 @@ An operator asks for a box that crosses the antimeridian.
 
 1. **Given** a box whose west exceeds its east, **When** the globe math guards it, **Then** the refusal names the antimeridian limitation and no projection is computed.
 
+### Edge Cases
+
+- A box whose west exceeds its east refuses; the antimeridian limitation is named in the refusal and no projection runs.
+- An item without coordinates drops from the globe; it is never placed at a default position.
+- An empty envelope yields empty render data, never a placeholder.
+- A refused read renders the served refusal's own reason; invented data never swaps in.
+- A version-drifted, missing-echo or non-string `estimateKind` envelope refuses at the seam with a named path.
+- A demo host labels every element `demo-synthetic` and says the platform is not connected.
+
 ## Requirements
 
 - **FR-001**: The globe reads the planet only through the `EarthSource` contract, validated against the served envelopes, and holds no network code. Rows: `CITY-EARTH-R001`.
@@ -53,7 +63,7 @@ An operator asks for a box that crosses the antimeridian.
 ## Success Criteria
 
 - **SC-001**: Every row has a passing bound test at the merged head. Rows: `CITY-EARTH-R001`..`CITY-EARTH-R005`.
-- **SC-002**: The engine bundle holds no fetch, no socket and no Arbora URL: the earth module graph is pure plus the source seam.
+- **SC-002**: The engine bundle holds no fetch, no socket and no Arbora URL: the earth module graph is pure plus the source seam. Rows: `CITY-EARTH-R001`, `CITY-EARTH-R002`.
 
 ## Assumptions
 

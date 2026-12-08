@@ -10,8 +10,8 @@
  *
  * The module holds no generators and no defaults for missing facts: an empty
  * envelope yields empty render data, a refused read yields its own reason,
- * and a fact without coordinates is dropped, never placed (R004). No `Person`
- * token appears in this graph: people are not a query type (R005).
+ * and a fact without coordinates is dropped, never placed (R004). No human
+ * label appears in this graph: people are not a query type (R005).
  */
 import type {
   EarthBox,
@@ -132,8 +132,7 @@ export function projectOrthographic(
   const lambdaC = lambda0 * DEG
   const cosC = Math.cos(phiC) * Math.cos(lambda - lambdaC)
   const sinPhi = Math.sin(phi)
-  const visible =
-    Math.sin(phiC) * sinPhi + Math.cos(phiC) * Math.cos(lambda - lambdaC) * Math.cos(phi) >= 0
+  const visible = Math.sin(phiC) * sinPhi + cosC * Math.cos(phi) >= 0
   return {
     x: Math.cos(phi) * Math.sin(lambda - lambdaC),
     y:

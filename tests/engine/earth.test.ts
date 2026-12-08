@@ -7,6 +7,7 @@
  */
 // spec: CITY-EARTH-R002
 import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
@@ -15,6 +16,7 @@ import {
   GEOSPATIAL_CLASSES,
   servedRead,
   type EarthEnvelope,
+  type EarthRead,
 } from '../../src/source/earthSource'
 import {
   degrade,
@@ -28,6 +30,12 @@ import {
 } from '../../src/engine/earth'
 
 const BOX = { west: 13, south: 52, east: 14, north: 53 }
+
+/** The envelope of a served read; a refusal here would be a test bug. */
+const envelopeOf = (read: EarthRead): EarthEnvelope => {
+  if (read.status !== 'served') throw new Error('unreachable: servedRead validates')
+  return read.envelope
+}
 
 const BBOX_ENVELOPE = {
   version: 1 as const,
@@ -188,9 +196,10 @@ describe('the_globe_math (R002)', () => {
   })
 })
 
+// spec: CITY-EARTH-R003
 describe('the_render_data (R003)', () => {
   it('every_envelope_renders_as_globe_data', () => {
-    const box = globeView(servedRead(BBOX_ENVELOPE).envelope as EarthEnvelope)
+    const box = globeView(envelopeOf(servedRead(BBOX_ENVELOPE)))
     expect(box.kind).toBe('markers')
     if (box.kind !== 'markers') throw new Error('unreachable')
     // The coordinate-less item dropped; the honest fields carried through.
@@ -201,27 +210,27 @@ describe('the_render_data (R003)', () => {
       estimateKind: 'observed',
       source: 'opensky',
     })
-    const nearby = globeView(servedRead(NEARBY_ENVELOPE).envelope as EarthEnvelope)
+    const nearby = globeView(envelopeOf(servedRead(NEARBY_ENVELOPE)))
     expect(nearby.kind).toBe('markers')
     if (nearby.kind === 'markers') {
       expect(nearby.markers[0].distanceKm).toBe(4.1)
     }
-    const track = globeView(servedRead(TRACK_ENVELOPE).envelope as EarthEnvelope)
+    const track = globeView(envelopeOf(servedRead(TRACK_ENVELOPE)))
     expect(track.kind).toBe('track')
     if (track.kind !== 'track') throw new Error('unreachable')
     // The polyline orders by observed time, newest first.
     expect(track.polyline.map((point) => point.id)).toEqual(['fix:2', 'fix:1'])
     expect(track.firstSeen).toBe('2024-12-06T00:00:00+00:00')
     expect(track.count).toBe(2)
-    const timeline = globeView(servedRead(TIMELINE_ENVELOPE).envelope as EarthEnvelope)
+    const timeline = globeView(envelopeOf(servedRead(TIMELINE_ENVELOPE)))
     expect(timeline.kind).toBe('markers')
-    const legend = globeView(servedRead(ROLLUP_ENVELOPE).envelope as EarthEnvelope)
+    const legend = globeView(envelopeOf(servedRead(ROLLUP_ENVELOPE)))
     expect(legend.kind).toBe('legend')
     if (legend.kind !== 'legend') throw new Error('unreachable')
     expect(legend.layers).toHaveLength(20)
     expect(legend.layers.find((layer) => layer.class === 'EarthquakeEvent')?.count).toBe(1)
     expect(legend.classesTotal).toBe(20)
-    const focus = globeView(servedRead(RESOLVE_ENVELOPE).envelope as EarthEnvelope)
+    const focus = globeView(envelopeOf(servedRead(RESOLVE_ENVELOPE)))
     expect(focus.kind).toBe('focus')
     if (focus.kind === 'focus') {
       expect(focus.found).toBe(true)
@@ -230,7 +239,7 @@ describe('the_render_data (R003)', () => {
     }
     // An empty envelope yields empty render data, never a placeholder.
     const empty = globeView(
-      servedRead({ ...BBOX_ENVELOPE, items: [], total: 0 }).envelope as EarthEnvelope
+      envelopeOf(servedRead({ ...BBOX_ENVELOPE, items: [], total: 0 }))
     )
     expect(empty.kind).toBe('markers')
     if (empty.kind === 'markers') {
@@ -240,6 +249,7 @@ describe('the_render_data (R003)', () => {
   })
 })
 
+// spec: CITY-EARTH-R004
 describe('the_degradation (R004)', () => {
   it('a_refusal_renders_its_reason_and_stale_ages', () => {
     const reason = 'west exceeds east (antimeridian-crossing boxes are not served)'
@@ -261,9 +271,10 @@ describe('the_degradation (R004)', () => {
   })
 })
 
+// spec: CITY-EARTH-R005
 describe('the_ethics (R005)', () => {
   it('the_globe_holds_no_person_concept', () => {
-    const legend = globeView(servedRead(ROLLUP_ENVELOPE).envelope as EarthEnvelope)
+    const legend = globeView(envelopeOf(servedRead(ROLLUP_ENVELOPE)))
     if (legend.kind !== 'legend') throw new Error('unreachable')
     // The census is the twenty geospatial classes; none names a person.
     expect(legend.layers).toHaveLength(20)
@@ -273,11 +284,13 @@ describe('the_ethics (R005)', () => {
       expect(layer.class.toLowerCase()).not.toContain('human')
     }
     // The module graph holds no Person token: events, assets, infrastructure.
-    const here = fileURLToPath(new URL('.', import.meta.url))
+    // (dirname of the file URL: the jsdom global URL resolves relative refs
+    // against the document URL, never against import.meta.url.)
+    const here = dirname(fileURLToPath(import.meta.url))
     const sources = [
-      readFileSync(`${here}../../src/engine/earth/globe.ts`, 'utf8'),
-      readFileSync(`${here}../../src/engine/earth/index.ts`, 'utf8'),
-      readFileSync(`${here}../../src/source/earthSource.ts`, 'utf8'),
+      readFileSync(join(here, '..', '..', 'src/engine/earth/globe.ts'), 'utf8'),
+      readFileSync(join(here, '..', '..', 'src/engine/earth/index.ts'), 'utf8'),
+      readFileSync(join(here, '..', '..', 'src/source/earthSource.ts'), 'utf8'),
     ]
     for (const source of sources) {
       expect(source).not.toContain('Person')
