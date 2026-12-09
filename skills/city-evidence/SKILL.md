@@ -41,7 +41,7 @@ The page is the embed (`src/embed/index.html`, served by `pnpm dev`). It is a ca
 boot sequence: wait for a stable state before every capture, never at a fixed short delay.
 
 1. Check out the base into a second worktree so both sides run at once:
-   `git worktree add /tmp/opencode/city-evidence-base <base>`.
+   `git worktree add ../city-evidence-base <base>`.
 2. In each worktree, install once (`pnpm install`) and serve on its own port:
    `pnpm dev --port 5191` (base) and `pnpm dev --port 5192` (after). Wait for the boot overlay
    to clear — a stable anchor is the `mode-badge` testid plus a settle of a few animation frames
