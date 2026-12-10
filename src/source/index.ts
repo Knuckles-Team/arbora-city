@@ -23,7 +23,6 @@ export type {
 export type { AvatarHeartbeat } from './citySource'
 export { createDemoSource, type DemoSourceOptions, type ScenarioDocument } from './demo/index'
 export {
-  createDemoEarthSource,
   servedRead,
   refusedRead,
   earthEnvelopeSchema,
@@ -38,8 +37,6 @@ export {
   earthCenterSchema,
   earthWindowSchema,
   GEOSPATIAL_CLASSES,
-  DEMO_SOURCE_LABEL,
-  type EarthSource,
   type EarthRead,
   type EarthEnvelope,
   type EarthItem,

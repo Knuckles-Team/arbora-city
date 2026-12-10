@@ -68,7 +68,7 @@ Milestones 0 and 1 can proceed together. Every gameplay slice should carry the U
 | Directory | Spec ID | Owns |
 |---|---|---|
 | [source](source/spec.md) | `CITY-SOURCE` | The optional Arbora data and event boundary through the host-provided CitySource |
-| [earth](earth/spec.md) | `CITY-EARTH` | Earth mode: the planet through the served world model — the EarthSource contract, the globe math and the demo earth |
+| [earth](earth/spec.md) | `CITY-EARTH` | Earth mode: a renderer of the served world model — the world reads on the city source, the seam schemas and the globe math |
 | [mapping](mapping/spec.md) | `CITY-MAPPING` | Arbora projection by capability and provenance, including landmark and actor catalog links |
 | [universe](universe/spec.md) | `CITY-UNIVERSE` | Live host topology and tenant geography in the Arbora projection |
 | [voyage](voyage/spec.md) | `CITY-VOYAGE` | Live runs shown as traffic and budget use |
