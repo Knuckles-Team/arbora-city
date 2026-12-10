@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City voyage view
+Part: city.voyage — Voyages
 Depends-on: CITY-UNIVERSE-R003, CITY-MAPPING-R001, CITY-SOURCE-R004, ARBORA-OPS-R960
 
 ## Outcome

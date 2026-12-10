@@ -8,6 +8,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City galaxy and planetary engine
+Part: city.universe — Universe
 Depends-on: CITY-WORLD-R004, CITY-KIT-R001, CITY-RENDER-R002.1, CITY-AVATAR-R001, CITY-PERF-R001, CITY-RUNTIME-R003.1, CITY-CAPTURE-R001, CITY-PLANET-R001.5
 
 ## Outcome

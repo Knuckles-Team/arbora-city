@@ -8,6 +8,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City asset kit
+Part: city.assets — Asset kit
 Depends-on: CONN-BLENDER-CONNECTOR-CONTENT-R008
 
 ## Outcome

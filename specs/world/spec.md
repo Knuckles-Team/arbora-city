@@ -5,6 +5,7 @@ The city owns playable settlements, roads, parcels, zoning, services and account
 **Owner:** arbora-city. The host page that embeds the city stays in overstory. Cross-repo IDs: the provider-side fleet-catalog row is recorded in [contracts/arbora-fleet-catalog.md](contracts/arbora-fleet-catalog.md).
 
 Component: Arbora City engine
+Part: city.world — World and interiors
 Depends-on: none
 References: [ARBORA fleet catalog operations](https://github.com/Knuckles-Team/arbora) (`fleet.catalog.list`), [ecosystem boundaries](https://github.com/Knuckles-Team/pipelines/blob/main/reference/ecosystem-boundaries.md)
 Code: ../../src/engine/core/sim.ts ../../src/engine/index.ts

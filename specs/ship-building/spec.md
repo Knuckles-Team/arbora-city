@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Modular spaceship assembly for Arbora City
+Part: city.game — Open-ended game
 Depends-on: CITY-RENDER-R001, CITY-PERF-R001, CITY-KIT-R014, CITY-INTERIORS-R001, CITY-AUDIO-R001, CITY-RUNTIME-R003, CITY-AVATAR-R001
 
 ## Outcome

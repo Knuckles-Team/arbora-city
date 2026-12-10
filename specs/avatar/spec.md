@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City avatar
+Part: city.avatar — Avatars
 
 ## Outcome
 

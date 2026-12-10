@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Combat system for Arbora City
+Part: city.game — Open-ended game
 Depends-on: CITY-AVATAR-R001 (first-person camera), CITY-RENDER-R001 (shaders, particles), CITY-PERF-R001 (performance budgets), CITY-KIT-R001 (asset catalog), CITY-AUDIO-R001 (weapon sounds, spatial audio)
 
 ## Outcome

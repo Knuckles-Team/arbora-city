@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City capture
+Part: city.assets — Asset kit
 Depends-on: CITY-RENDER-R001, CITY-RENDER-R003.2, CITY-WORLD-R048.7, CITY-KIT-R001
 
 ## Outcome

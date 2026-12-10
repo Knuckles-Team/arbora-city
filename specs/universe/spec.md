@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City universe view
+Part: city.universe — Universe
 Depends-on: CITY-MAPPING-R001, CITY-SOURCE-R001, ARBORA-OPS-R961, ARBORA-OPS-R963, ARBORA-OPS-R964, ARBORA-OPS-R965
 
 ## Outcome

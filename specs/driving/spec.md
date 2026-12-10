@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Vehicle and driving system for Arbora City
+Part: city.game — Open-ended game
 Depends-on: CITY-AVATAR-R001 (player input, first-person and vehicle camera), CITY-RENDER-R001 (vehicle rendering), CITY-PERF-R001 (performance budgets), CITY-KIT-R001 (vehicle assets), CITY-TRAFFIC-R001 (road network), CITY-AUDIO-R001 (engine sounds, spatial audio)
 
 ## Outcome

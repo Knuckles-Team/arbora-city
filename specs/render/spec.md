@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City rendering
+Part: city.engine — City engine
 Depends-on: CITY-RUNTIME-R001.5, CITY-KIT-R001
 
 ## Outcome

@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City HUD
+Part: city.game.presentation — Presentation
 Depends-on: CITY-WORLD-R010, CITY-WORLD-R011, CITY-WORLD-R025, CITY-WORLD-R030, CITY-AUDIO-R001.5, CITY-ACCESS-R001.3, CITY-AVATAR-R013
 
 ## Outcome

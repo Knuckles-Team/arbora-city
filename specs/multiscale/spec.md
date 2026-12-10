@@ -8,6 +8,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City multi-scale universe
+Part: city.game — Open-ended game
 Depends-on: CITY-PLANET-R007, CITY-PLANET-R008, CITY-RENDER-R001, CITY-TRAFFIC-R001, CITY-AVATAR-R001, CITY-AVATAR-R009, CITY-KIT-R001, CITY-SHIPBUILD-R009, CITY-RUNTIME-R001
 
 ## Outcome

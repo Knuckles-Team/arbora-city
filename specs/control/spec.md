@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City control surface
+Part: city.control — Controls and access
 Depends-on: CITY-SOURCE-R010, CITY-AVATAR-R009.6
 
 ## Outcome
