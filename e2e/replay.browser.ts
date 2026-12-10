@@ -67,11 +67,12 @@ interface ReplayScript {
 
 // spec: CITY-RUNTIME-R002.6
 test('browser_run_replays_in_node', async ({ page }) => {
-  // A CI software renderer saturates the page's main thread and the wall
-  // clock measures the machine: a quarter-size viewport (the simulation is
-  // viewport-blind — the worker steps fixed ticks), 300 s poll budgets and
-  // a 25 min timeout keep the proof about the digests, not the runner.
-  test.setTimeout(1_500_000)
+  // A CI software renderer saturates the page's main thread with fill work,
+  // which slows every poll round-trip. The proof runs at a quarter-size
+  // viewport (the simulation is viewport-blind: the worker steps fixed
+  // ticks), which removes that load at its cause; the budgets stay those of
+  // the 60 s scripted run.
+  test.setTimeout(600_000)
   await page.setViewportSize({ width: 640, height: 360 })
   const script = JSON.parse(readFileSync(join(ROOT, 'e2e', 'fixtures', 'replay-input.json'), 'utf8')) as ReplayScript
   const handle = await openCity(page, { seed: 42, speed: 4, quality: 'low', extra: { record: '1' } })
@@ -79,10 +80,10 @@ test('browser_run_replays_in_node', async ({ page }) => {
   const tickAt = (seconds: number): number => seconds * script.tickHz
   // Drive 60 s of scripted input: each action applies at its simulation second.
   for (const input of script.inputs) {
-    await expect.poll(tick, { timeout: 300_000 }).toBeGreaterThanOrEqual(tickAt(input.atS))
+    await expect.poll(tick, { timeout: 120_000 }).toBeGreaterThanOrEqual(tickAt(input.atS))
     await handle.dispatch(input.action)
   }
-  await expect.poll(tick, { timeout: 300_000 }).toBeGreaterThanOrEqual(tickAt(script.durationS))
+  await expect.poll(tick, { timeout: 120_000 }).toBeGreaterThanOrEqual(tickAt(script.durationS))
   // Pause, then speed 4: the two clock entries the replay places exactly.
   await handle.dispatch({ type: 'setClock', action: 'pause' })
   await handle.dispatch({ type: 'setClock', action: 'speed', speed: 4 })
