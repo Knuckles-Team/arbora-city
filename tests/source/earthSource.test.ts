@@ -1,24 +1,17 @@
 /**
  * @file earthSource.test.ts
- * @description The EarthSource contract (CITY-EARTH-R001): one interface
- * both kinds satisfy, the served envelope shapes parse at the seam, and the
- * demo source is deterministic, labeled and honest about its census.
+ * @description The seam schemas (CITY-EARTH-R001.2): the served envelope
+ * shapes parse at the seam and drift refuses with a named path.
  */
-// spec: CITY-EARTH-R001
 import { describe, expect, it } from 'vitest'
 
 import {
-  DEMO_SOURCE_LABEL,
-  GEOSPATIAL_CLASSES,
   bboxEnvelopeSchema,
-  createDemoEarthSource,
   earthEnvelopeSchema,
   earthItemSchema,
-  refusedRead,
+  GEOSPATIAL_CLASSES,
   resolveEnvelopeSchema,
   rollupEnvelopeSchema,
-  servedRead,
-  type EarthSource,
 } from '../../src/source/earthSource'
 
 /** The six served shapes, field for field as arbora serves them. */
@@ -122,32 +115,8 @@ const RESOLVE = {
 
 const SERVED = [BBOX, NEARBY, TRACK, TIMELINE, ROLLUP, RESOLVE]
 
-describe('the_contract (R001)', () => {
-  it('arbora_and_demo_envelopes_satisfy_one_contract', async () => {
-    // The arbora kind: a stub that serves the six shapes and refuses honestly.
-    const arbora: EarthSource = {
-      kind: 'arbora',
-      bbox: async () => servedRead(BBOX),
-      nearby: async () => servedRead(NEARBY),
-      track: async () => servedRead(TRACK),
-      timeline: async () => servedRead(TIMELINE),
-      layers: async () => servedRead(ROLLUP),
-      resolve: async () => refusedRead('NOT_FOUND', 'unknown entity'),
-    }
-    const demo = createDemoEarthSource()
-    for (const source of [arbora, demo]) {
-      expect(source.kind).toMatch(/arbora|demo/)
-      expect((await source.bbox({ west: 13, south: 52, east: 14, north: 53 })).status).toBe('served')
-      expect((await source.nearby({ latitude: 52.5, longitude: 13.4 }, 50)).status).toBe('served')
-      expect((await source.track('D-ABCD')).status).toBe('served')
-      expect((await source.timeline(TIMELINE.window)).status).toBe('served')
-      expect((await source.layers()).status).toBe('served')
-    }
-    // A refusal carries the served reason through, unchanged.
-    const refusal = await arbora.resolve('ghost')
-    expect(refusal).toEqual({ status: 'refused', code: 'NOT_FOUND', reason: 'unknown entity' })
-  })
-
+// spec: CITY-EARTH-R001.2
+describe('the_seam_schemas (R001.2)', () => {
   it('the_schemas_accept_the_served_shapes_and_refuse_drift', () => {
     for (const envelope of SERVED) {
       expect(() => earthEnvelopeSchema.parse(envelope)).not.toThrow()
@@ -175,33 +144,5 @@ describe('the_contract (R001)', () => {
       estimateKind: 4.2,
     })
     expect(numeric.success).toBe(false)
-  })
-})
-
-describe('the_demo_source (R001.3)', () => {
-  it('the_demo_source_is_deterministic_and_labeled', async () => {
-    const demo = createDemoEarthSource()
-    expect(demo.kind).toBe('demo')
-    const first = JSON.stringify(await demo.bbox({ west: -180, south: -90, east: 180, north: 90 }))
-    const second = JSON.stringify(await demo.bbox({ west: -180, south: -90, east: 180, north: 90 }))
-    expect(first).toBe(second)
-    const served = await demo.bbox({ west: -180, south: -90, east: 180, north: 90 })
-    if (served.status !== 'served' || !('items' in served.envelope)) {
-      throw new Error('unreachable')
-    }
-    for (const item of served.envelope.items) {
-      expect(item.source).toBe(DEMO_SOURCE_LABEL)
-    }
-    // The census is the twenty geospatial-v1 classes, counted honestly.
-    const census = await demo.layers()
-    if (census.status !== 'served' || !('layers' in census.envelope)) {
-      throw new Error('unreachable')
-    }
-    expect(census.envelope.layers).toHaveLength(20)
-    expect(census.envelope.classes_total).toBe(20)
-    expect(census.envelope.layers.map((layer) => layer.class)).toEqual([...GEOSPATIAL_CLASSES])
-    // An unknown entity refuses with the served family's own reason.
-    const ghost = await demo.resolve('demo:nowhere')
-    expect(ghost).toEqual({ status: 'refused', code: 'NOT_FOUND', reason: 'unknown entity' })
   })
 })

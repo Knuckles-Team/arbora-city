@@ -17,4 +17,4 @@ None served: vocabulary drift is not a served refusal. A census that names a cla
 
 ## Test vectors
 
-`tests/engine/earth.test.ts::the_globe_holds_no_person_concept`; `tests/source/earthSource.test.ts::the_demo_source_is_deterministic_and_labeled`.
+`tests/engine/earth.test.ts::the_globe_holds_no_person_concept`.

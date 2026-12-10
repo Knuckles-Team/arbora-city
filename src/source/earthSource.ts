@@ -1,11 +1,9 @@
-// spec: CITY-EARTH-R001.1
+// spec: CITY-EARTH-R001.2
 /**
  * @file earthSource.ts
- * @description The data seam of earth mode (CITY-EARTH-R001). The globe reads
- * the planet only through an `EarthSource` that the host injects; the engine
- * holds no network code, exactly as in the city (CITY-SOURCE-R001.1). A
- * source is `arbora` when the served `world.*` envelopes produced its data
- * and `demo` when the deterministic synthetic table did.
+ * @description The seam types of earth mode (CITY-EARTH-R001). Earth mode is
+ * a renderer: the planet arrives through the host's `CitySource`
+ * (CITY-EARTH-R001.1) and this package holds no world data of its own.
  *
  * The envelopes are arbora's (ARBORA-WORLD-R001..R008, `arbora/api/ops/world.py`):
  * the schemas below mirror them field for field and validate at the seam. A
@@ -18,7 +16,6 @@
  *   timed when the source timed it, sourced when the source named one.
  * - `EarthRead` is one read's outcome: `served` with a validated envelope, or
  *   `refused` with the served code and reason.
- * - `EarthSource` is the interface: one method per served operation.
  */
 import { z } from 'zod'
 
@@ -150,17 +147,6 @@ export type EarthRead =
   | { status: 'served'; envelope: EarthEnvelope }
   | { status: 'refused'; code: string; reason: string }
 
-/** What the host's earth source can do: reads only, the planet is read-only here. */
-export interface EarthSource {
-  readonly kind: 'arbora' | 'demo'
-  bbox(box: EarthBox): Promise<EarthRead>
-  nearby(center: EarthCenter, radiusKm: number): Promise<EarthRead>
-  track(asset: string): Promise<EarthRead>
-  timeline(window: EarthWindow): Promise<EarthRead>
-  layers(): Promise<EarthRead>
-  resolve(entity: string): Promise<EarthRead>
-}
-
 /**
  * The twenty `geospatial-v1` classes the census counts (ARBORA-WORLD-R006,
  * `MEDULLA-GEOSPATIAL-R001`). Events, assets and infrastructure only: people
@@ -189,55 +175,6 @@ export const GEOSPATIAL_CLASSES: readonly string[] = [
   'CycloneAdvisoryEvent',
 ]
 
-/** The demo's provenance label: every synthetic element says so. */
-export const DEMO_SOURCE_LABEL = 'demo-synthetic'
-
-/** The demo's fixed epoch: 2024-12-06T00:00:00Z, no clock reads. */
-const DEMO_EPOCH = '2024-12-06T00:00:00+00:00'
-
-/** The demo fact table: three fixes, one event, two places. Deterministic. */
-const DEMO_ITEMS: readonly EarthItem[] = [
-  {
-    id: 'demo:fix:D-ABCD:1733443200',
-    class: 'Fix',
-    name: 'D-ABCD',
-    geoLatitude: 52.52,
-    geoLongitude: 13.405,
-    observedAt: DEMO_EPOCH,
-    estimateKind: 'observed',
-    source: DEMO_SOURCE_LABEL,
-  },
-  {
-    id: 'demo:fix:D-ABCD:1733443260',
-    class: 'Fix',
-    name: 'D-ABCD',
-    geoLatitude: 52.6,
-    geoLongitude: 13.5,
-    observedAt: '2024-12-06T00:01:00+00:00',
-    estimateKind: 'observed',
-    source: DEMO_SOURCE_LABEL,
-  },
-  {
-    id: 'demo:earthquake:one',
-    class: 'EarthquakeEvent',
-    name: 'Demo event M4.2',
-    geoLatitude: 35.68,
-    geoLongitude: 139.76,
-    observedAt: '2024-12-06T00:00:30+00:00',
-    estimateKind: 'unreported',
-    source: DEMO_SOURCE_LABEL,
-  },
-  {
-    id: 'demo:place:berlin',
-    class: 'Airport',
-    name: 'Berlin (demo)',
-    geoLatitude: 52.36,
-    geoLongitude: 13.5,
-    estimateKind: 'unreported',
-    source: DEMO_SOURCE_LABEL,
-  },
-]
-
 /** One served refusal as an `EarthRead`, reason passed through unchanged. */
 export function refusedRead(code: string, reason: string): EarthRead {
   return { status: 'refused', code, reason }
@@ -246,93 +183,4 @@ export function refusedRead(code: string, reason: string): EarthRead {
 /** One served envelope as an `EarthRead`, validated at the seam. */
 export function servedRead(envelope: unknown): EarthRead {
   return { status: 'served', envelope: earthEnvelopeSchema.parse(envelope) }
-}
-
-/**
- * The demo earth source: every read resolves a deterministic synthetic
- * envelope labeled `demo-synthetic`. No network, no clock, no randomness.
- */
-export function createDemoEarthSource(): EarthSource {
-  const fixes = DEMO_ITEMS.filter((item) => item.class === 'Fix')
-  return {
-    kind: 'demo',
-    async bbox(box) {
-      return servedRead({
-        version: 1,
-        bbox: box,
-        labels: ['Fix', 'Airport'],
-        items: DEMO_ITEMS.map((item) => ({ ...item })),
-        total: DEMO_ITEMS.length,
-        truncated: false,
-      })
-    },
-    async nearby(center, radiusKm) {
-      return servedRead({
-        version: 1,
-        center,
-        radius_km: radiusKm,
-        items: DEMO_ITEMS.map((item) => ({ ...item })),
-        total: DEMO_ITEMS.length,
-        truncated: false,
-      })
-    },
-    async track(asset) {
-      const trackFixes =
-        asset === 'D-ABCD' ? fixes.map((item) => ({ ...item })) : []
-      return servedRead({
-        version: 1,
-        asset,
-        fixes: trackFixes,
-        count: trackFixes.length,
-        first_seen: trackFixes.length ? DEMO_EPOCH : null,
-        last_seen: trackFixes.length ? '2024-12-06T00:01:00+00:00' : null,
-      })
-    },
-    async timeline(window) {
-      return servedRead({
-        version: 1,
-        window,
-        items: DEMO_ITEMS.map((item) => ({ ...item })),
-        total: DEMO_ITEMS.length,
-        truncated: false,
-      })
-    },
-    async layers() {
-      return servedRead({
-        version: 1,
-        layers: GEOSPATIAL_CLASSES.map((name) => ({
-          class: name,
-          count: DEMO_ITEMS.filter((item) => item.class === name).length,
-          estimate_kinds: {
-            observed: DEMO_ITEMS.filter(
-              (item) => item.class === name && item.estimateKind === 'observed'
-            ).length,
-            estimated: 0,
-            derived: 0,
-            unreported: DEMO_ITEMS.filter(
-              (item) => item.class === name && item.estimateKind === 'unreported'
-            ).length,
-          },
-          latest_observed_at: null,
-        })),
-        classes_total: GEOSPATIAL_CLASSES.length,
-        generated_at: DEMO_EPOCH,
-      })
-    },
-    async resolve(entity) {
-      const item = DEMO_ITEMS.find((candidate) => candidate.id === entity)
-      if (!item) return refusedRead('NOT_FOUND', 'unknown entity')
-      return servedRead({
-        version: 1,
-        entity,
-        found: true,
-        node: {
-          id: item.id,
-          class: item.class,
-          properties: { ...item },
-          provenance: { tenant: 'demo', node: item.id, source: DEMO_SOURCE_LABEL },
-        },
-      })
-    },
-  }
 }

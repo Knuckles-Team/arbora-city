@@ -4,9 +4,8 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 
 Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run producer first: a row's tasks follow the tasks of every row in its `Depends:` clause.
 
-- [ ] T001 [P] [US1] CITY-EARTH-R001.1 The EarthSource interface and the EarthRead union in src/source/earthSource.ts.
+- [ ] T001 [US1] CITY-EARTH-R001.1 The WorldReads methods on CitySource, the Arbora world reads through the transport, the six ids in operations.json and the demo refusals (waits on arbora #1239).
 - [ ] T002 [P] [US1] CITY-EARTH-R001.2 The zod envelope schemas for the six served kinds.
-- [ ] T003 [P] [US2] CITY-EARTH-R001.3 The demo earth source: deterministic, labeled, twenty-class census at zero.
 - [ ] T004 [P] [US1] CITY-EARTH-R001 Re-export the contract from src/source/index.ts.
 - [ ] T005 [P] [US1] CITY-EARTH-R002 The pure globe math: guardBox, projections, grouping, freshness order, normalization.
 - [ ] T006 [US2] CITY-EARTH-R003 globeView: markers, polyline, time order, legend, focused marker.
