@@ -8,6 +8,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City planetary engine
+Part: city.game.space — Space and planets
 Depends-on: CITY-WORLD-R004, CITY-WORLD-R039, CITY-KIT-R001, CITY-RUNTIME-R003.1, CITY-RENDER-R002.1, CITY-AVATAR-R001, CITY-MAPPING-R001, CITY-SOURCE-R004
 
 ## Outcome

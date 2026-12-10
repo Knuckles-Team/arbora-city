@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Interstellar travel and warp presentation for Arbora City
+Part: city.game — Open-ended game
 Depends-on: CITY-RENDER-R001, CITY-PERF-R006, CITY-COSMOS-R013, CITY-AUDIO-R001, CITY-MULTISCALE-R003, CITY-SHIPBUILD-R009, CITY-EXPLORE-R002
 
 ## Outcome

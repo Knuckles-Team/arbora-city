@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City inhabitants
+Part: city.agents — Inhabitants
 Depends-on: CITY-MAPPING-R002.24, CITY-SOURCE-R004, CITY-WORLD-R006, CITY-TRAFFIC-R008.4
 
 ## Outcome

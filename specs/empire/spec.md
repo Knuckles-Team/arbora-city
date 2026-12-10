@@ -8,6 +8,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City empire simulation
+Part: city.game.progress — Economy and progress
 Depends-on: CITY-WORLD-R010, CITY-WORLD-R030, CITY-CONTROL-R001, CITY-PLANET-R005, CITY-PLANET-R007, CITY-SOURCE-R004, CITY-RUNTIME-R003.1, CITY-HUD-R002, CITY-RENDER-R001
 
 ## Outcome

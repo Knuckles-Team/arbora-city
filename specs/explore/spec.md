@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Exploration and mining play for Arbora City
+Part: city.game — Open-ended game
 Depends-on: CITY-COSMOS-R004, CITY-COSMOS-R005, CITY-COSMOS-R013, CITY-PLANET-R001, CITY-SHIPBUILD-R009, CITY-WARP-R007, CITY-EMPIRE-R004, CITY-RUNTIME-R003
 
 ## Outcome

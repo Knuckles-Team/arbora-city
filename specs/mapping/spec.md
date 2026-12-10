@@ -8,6 +8,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City mapping catalog
+Part: city.source — Source contract
 Depends-on: ARBORA-FLEET-R090, ARBORA-OPS-R960, ARBORA-OPS-R961
 
 ## Outcome

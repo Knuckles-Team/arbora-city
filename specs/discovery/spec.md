@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City discovery
+Part: city.discovery — Discovery
 Depends-on: CITY-MAPPING-R002.3, CITY-SOURCE-R004, ARBORA-OPS-R020.6.2, ARBORA-OPS-R020.4
 
 ## Outcome

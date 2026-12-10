@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City online play
+Part: city.game — Open-ended game
 Depends-on: CITY-RUNTIME-R001.1, CITY-RUNTIME-R003.1, CITY-CONTROL-R001, CITY-PACKAGE-R001.2
 
 ## Outcome

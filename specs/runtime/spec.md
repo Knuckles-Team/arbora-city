@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City runtime
+Part: city.engine — City engine
 Depends-on: CITY-PACKAGE-R001.4, CITY-SOURCE-R007.1
 
 ## Outcome

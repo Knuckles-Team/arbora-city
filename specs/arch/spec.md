@@ -8,6 +8,7 @@ The [game vision](../VISION.md) defines the experience, and the [release profile
 ## Delivery mapping
 
 Component: Arbora City spatial architecture
+Part: city.game — Open-ended game
 Depends-on: CITY-RUNTIME-R001.1, CITY-RUNTIME-R003.1
 
 ## User Scenarios & Testing

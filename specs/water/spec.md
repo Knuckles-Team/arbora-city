@@ -8,6 +8,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Water rendering and swimming for Arbora City
+Part: city.game — Open-ended game
 Depends-on: CITY-RENDER-R001, CITY-RENDER-R002.4, CITY-PERF-R010.1, CITY-PLANET-R002.5, CITY-PLANET-R002.6, CITY-AUDIO-R001, CITY-KIT-R001
 
 ## Outcome

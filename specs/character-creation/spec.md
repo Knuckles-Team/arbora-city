@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City character creation
+Part: city.game — Open-ended game
 Depends-on: CITY-AVATAR-R001, CITY-RENDER-R001, CITY-KIT-R001, CITY-RUNTIME-R003, CITY-HUD-R032
 
 ## Outcome

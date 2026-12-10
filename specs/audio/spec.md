@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City audio
+Part: city.audio — Audio
 Depends-on: CITY-RUNTIME-R002.3, CITY-CONTROL-R003.3
 
 ## Outcome

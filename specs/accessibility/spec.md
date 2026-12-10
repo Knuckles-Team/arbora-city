@@ -6,6 +6,7 @@ Public provenance: this specification. All required detail is below.
 ## Delivery mapping
 
 Component: Arbora City accessibility
+Part: city.control — Controls and access
 Depends-on: CITY-CONTROL-R001.2, CITY-AUDIO-R001.5
 
 ## Outcome
