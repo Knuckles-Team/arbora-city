@@ -41,3 +41,9 @@ repos:
     language: system
     pass_filenames: false
     files: ^(src|tests|e2e)/|^(package\.json|eslint\.config\.ts)$
+  - id: design-tokens-drift
+    name: design tokens — scene-colour provenance matches the package
+    entry: node scripts/design-tokens-check.mjs
+    language: system
+    pass_filenames: false
+    files: ^(kit/style/style\.json|scripts/design-tokens-check\.mjs)|^(package\.json|pnpm-lock\.yaml)$
