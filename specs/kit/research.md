@@ -18,3 +18,55 @@ Findings that support or limit the decisions in [plan.md](plan.md). Every number
 Cause (measured on a GPU host): `multi_renderer.gd` starts the compute device on a worker thread from an autoload `_ready` without waiting, and `parse_args.gd` begins exporting at once; the release build crashes on the null device and the debug build logs it. The GPU is not the cause.
 
 Confidence: **run** for each row (a single run each, not a statistical sample). The tool is an authoring tool (constitution R-XIII), so the build fetches its output by digest and a maintainer re-bakes with `pnpm run kit:bake-materials` on a host where the tool renders. Running a self-hosted GPU runner for a public repository was rejected.
+
+## Grounding
+
+- The style rows: `CITY-KIT-R001` and `CITY-KIT-R022.1`.
+- The LOD and meshlet rows: `CITY-KIT-R005` and `CITY-KIT-R022.2` to `CITY-KIT-R022.7`.
+- The material rows: `CITY-KIT-R023.1` to `CITY-KIT-R023.7`.
+- The catalog rows: `CITY-KIT-R014.1` to `CITY-KIT-R016`.
+- The kit gate rows: `CITY-KIT-R020` and `CITY-KIT-R021`.
+- The bound suites carry `CITY-KIT-R001` to `CITY-KIT-R025` under `tests/kit/` and `e2e/`.
+
+## Assumptions
+
+- A-1: Twenty rows are landed; twenty-four are planned. Status: resolved-by-fact `CITY-KIT-R005`. Decision: the planned rows keep their specified clauses until the owning change lands.
+- A-2: The triggered rows already carry clauses in a legacy shape with backticked codes. Status: resolved-by-fact `CITY-KIT-R022.1`. Decision: the refusal texts normalise to the bare code shape; the codes stay verbatim.
+- A-3: The refusal row of the materials names its codes collectively. Status: resolved-by-fact `CITY-KIT-R023.4`. Decision: the clause lists the six material codes verbatim.
+
+## Gap sweep
+
+- crud: `CITY-KIT-R016` (the catalog lists and the lock pins every file).
+- consumers: `CITY-KIT-R001` (the engine consumes the style file).
+- config: n/a: the family holds no knob; the style and lock files carry the values.
+- docs: `CITY-KIT-R015` (the skill holds the recipes and the review loop).
+- observability: `CITY-KIT-R022.6` (the validation report records each LOD error).
+- security-privacy: `CITY-KIT-R013` (no build step opens a socket).
+- performance: `CITY-KIT-R004` (the triangle budgets are gates).
+- deploy: `CITY-KIT-R021` (CI builds the kit and runs the suites).
+- non-goals: n/a: the kit never renders in the engine beyond the baked maps.
+
+## Contradictions
+
+- same-repo: none found; the rows agree with the rollups and the GPU note above.
+- cross-repo-index: none found; no row cites a cross-repo row.
+- constitution: none found; the upstream tools stay behind the kit seams.
+- ecosystem-boundaries: none found; the family owns the asset kit in this repository.
+
+## Decisions
+
+- D-1: The planned rows keep their specified clauses until the owning change lands.
+- D-2: The legacy refusal texts normalise to the bare code shape; the codes stay verbatim.
+- D-3: The material refusal row names its six codes explicitly.
+
+## Alternatives
+
+- Runtime screen-space occlusion. Rejected: occlusion bakes into vertex colours and the scene holds no pass.
+- Committed build artifacts. Rejected: generated kit files stay untracked and CI fails on them.
+- An interactive Blender session in the build. Rejected: the build is headless and no step opens a socket.
+
+## Review
+
+- Author: spec-city lane author.
+- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- R-1: Twenty-four rows are planned. Closed by: decided D-1.
