@@ -167,6 +167,25 @@ jobs:
       - name: The build equals the committed lock
         run: git diff --exit-code -- packages/jolt-wasm/build.lock.json
 
+  # The design-token drift check (CITY-KIT-R001.1): the scene-colour
+  # provenance of style.json must match the @arbora/design-tokens payload.
+  # It reads committed files only, so it needs no install step.
+  design-tokens:
+    name: design tokens
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+      - name: The scene-colour provenance matches the design-token package
+        run: node scripts/design-tokens-check.mjs
+
   # The timing budgets of the upstream engines run on a GitHub-hosted runner, not in the unit suite (CITY-PERF-R014.2).
   perf:
     uses: ./.github/workflows/perf.yml
@@ -176,7 +195,7 @@ jobs:
   ci-required:
     name: CI required
     if: always()
-    needs: [npm, package-suites, planet-engine, kit-artifacts-untracked, kit-suites, upstream-browsers, golden, jolt-wasm, perf]
+    needs: [npm, package-suites, planet-engine, kit-artifacts-untracked, kit-suites, upstream-browsers, golden, jolt-wasm, perf, design-tokens]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
