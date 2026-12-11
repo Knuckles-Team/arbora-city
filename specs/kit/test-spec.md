@@ -67,7 +67,7 @@ Governing spec: [spec.md](spec.md).
 
 ## Quality and release proof
 
-`pnpm run kit:build` then `pnpm run kit:validate` on the CI runner with the pinned Blender. The validation report `build/kit/validation.json` lists every family with its triangle counts, validator result and golden digest. The release attaches the kit only after this job passes (`CITY-PACKAGE-R003.2`).
+`pnpm run kit:build` then `pnpm run kit:validate` on the CI runner with the pinned Blender. The validation report `build/kit/validation.json`, to be created by the CI job, lists every family with its triangle counts, validator result and golden digest. The release attaches the kit only after this job passes (`CITY-PACKAGE-R003.2`).
 
 ## Failure modes
 
