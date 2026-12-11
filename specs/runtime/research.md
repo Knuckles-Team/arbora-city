@@ -45,3 +45,56 @@ Decision: a live city saves no world state of its own.
 - The live world is a projection of platform facts; the revisioned snapshot of `fleet.city.presence` is the durable state.
 - The viewer's own avatar persists through the presence heartbeat, which already writes a fenced, revisioned record per subject.
 - Rejected: a separate city save store. It would be a second store for state the platform already holds.
+
+## Grounding
+
+- The fixed tick and the worker host: `src/engine/runtime/sim.worker.ts:80` and `CITY-RUNTIME-R001.1`.
+- The snapshot transports: `src/engine/runtime/transport.ts:40` and `CITY-RUNTIME-R001.3`.
+- The clock machine: `src/engine/runtime/clock.ts:15` and `CITY-RUNTIME-R002.3`.
+- The save schema: `src/engine/runtime/save.ts:60` and `CITY-RUNTIME-R003.1`.
+- The session machine: `src/engine/runtime/session.ts:27` and `CITY-RUNTIME-R005.1`.
+- The settings load: `src/engine/runtime/settings.ts:104` and `CITY-RUNTIME-R006`.
+- The bound suites carry `CITY-RUNTIME-R001.1` to `CITY-RUNTIME-R007` under `tests/engine/runtime/` and `e2e/`.
+
+## Assumptions
+
+- A-1: Twenty-four rows are landed; eleven are planned. Status: resolved-by-fact `src/engine/runtime/sim.worker.ts:80`. Decision: the planned rows keep their specified clauses until the owning change lands.
+- A-2: The machine rows raise in camelCase. Status: resolved-by-fact `src/engine/runtime/clock.ts:15`. Decision: the clauses carry `ILLEGAL_CLOCK_TRANSITION` and `ILLEGAL_RENDER_HOST_TRANSITION` in UPPER_SNAKE.
+- A-3: `SETTINGS_DEFAULTED` marks a refused field value that takes its default. Status: resolved-by-fact `CITY-RUNTIME-R006`. Decision: the clause lists it as the refusal marker.
+
+## Gap sweep
+
+- crud: `CITY-RUNTIME-R004.1` (slots list, create, overwrite and delete).
+- consumers: `CITY-RUNTIME-R001.6` (the runtime consumes the worker and the render host).
+- config: `CITY-RUNTIME-R006` (the settings file persists the player choices).
+- docs: n/a: the row text and the schemas name the figures.
+- observability: `CITY-RUNTIME-R002.5` (the worker logs and digests every tick).
+- security-privacy: `CITY-RUNTIME-R002.4` (the live bundle holds no secret-named key).
+- performance: `CITY-RUNTIME-R001.1` (the fixed tick caps catch-up at 5 ticks).
+- deploy: n/a: the family ships in the package build.
+- non-goals: n/a: the runtime never decides game rules.
+
+## Contradictions
+
+- same-repo: none found; the rows agree with the rollups and the notes above.
+- cross-repo-index: none found; no row cites a cross-repo row.
+- constitution: none found; no network code sits in the runtime worker.
+- ecosystem-boundaries: none found; the family owns the runtime engine in this repository.
+
+## Decisions
+
+- D-1: The planned rows keep their specified clauses until the owning change lands.
+- D-2: The machine refusal names move from camelCase to UPPER_SNAKE in the clauses.
+- D-3: `SETTINGS_DEFAULTED` is the marker the settings row refuses with.
+
+## Alternatives
+
+- Main-thread stepping. Rejected: the sim worker steps on a fixed 20 Hz tick.
+- Snapshot copies per post. Rejected: a pooled buffer transfers or shared memory publishes.
+- One global save format. Rejected: the save schema is versioned and upgrades on load.
+
+## Review
+
+- Author: spec-city lane author.
+- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- R-1: Eleven rows are planned. Closed by: decided D-1.
