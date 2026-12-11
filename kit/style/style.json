@@ -513,8 +513,8 @@
     },
     "wall-gateway": {
       "hex": "#3e634f",
-      "token": "--primary",
-      "derivation": "direct \u2014 the core landmark carries the brand green"
+      "token": "--chart-1",
+      "derivation": "direct \u2014 the core landmark carries the chart-1 green"
     },
     "wall-datahall": {
       "hex": "#35b9c9",
@@ -688,8 +688,8 @@
     },
     "role-core": {
       "hex": "#3e634f",
-      "token": "--primary",
-      "derivation": "direct \u2014 the core actors"
+      "token": "--chart-1",
+      "derivation": "direct \u2014 the core actors carry the chart-1 green"
     }
   }
 }

@@ -2,13 +2,13 @@
  * @file palette.ts
  * @description The machine-readable half of the art direction
  * (OVERSTORY-DESIGN-R012.8): the scene colour palette, where every colour
- * derives from a browser design token in `src/index.css` (a direct copy or
- * a declared derivative), the per-archetype vocabulary that pins the
+ * derives from a design token of the @arbora/design-tokens package (a direct
+ * copy or a declared derivative), the per-archetype vocabulary that pins the
  * building generator code, the shared trim-sheet layout, the per-family
- * material sets and the asset budgets. `docs/art-direction.md` documents
- * these; the asset lock checks them
- * (`assets.test.ts::style_guide_conformance`), so the style guide can
- * never drift from the tokens or from the generators.
+ * material sets and the asset budgets. The token source is the package
+ * payload; `scripts/design-tokens-check.mjs` verifies the provenance
+ * (CITY-KIT-R001.1), so the palette can never drift from the tokens or from
+ * the generators.
  */
 import { kitStyle } from '../kit/style'
 import type { DistrictArchetype, PropKind } from './generators'
@@ -17,7 +17,7 @@ import type { DistrictArchetype, PropKind } from './generators'
 export interface SceneColor {
   /** The authored hex value (lowercase). */
   hex: string
-  /** The design token (a CSS custom property in src/index.css) this colour derives from. */
+  /** The design token (a `--`-prefixed colour-group token of the @arbora/design-tokens package) this colour derives from. */
   token: string
   /** `'direct'` copies the token; anything else is the declared derivative note. */
   derivation: string
@@ -25,9 +25,9 @@ export interface SceneColor {
 
 /**
  * The scene palette (R012.8). Every entry names the token it derives from;
- * a `direct` entry must equal the token value (the asset test reads
- * `src/index.css` and verifies). Nothing in the scene may carry a colour
- * that is not in this table.
+ * a `direct` entry must equal the token value (`scripts/design-tokens-check.mjs`
+ * reads the package payload and verifies, CITY-KIT-R001.1). Nothing in the
+ * scene may carry a colour that is not in this table.
  */
 export const SCENE_COLORS: Record<string, SceneColor> = kitStyle.sceneColors
 
