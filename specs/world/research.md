@@ -174,5 +174,8 @@ Consequences: the lock lists each civilian file with its digest, the licence `CC
 ## Review
 
 - Author: spec-city lane author.
-- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- Reviewer: independent review lane (spec-review), 2026-12-11
 - R-1: The planned rows keep their clauses. Closed by: decided D-1.
+
+- Independent review (independent review lane (spec-review), 2026-12-11): mechanically verified all 166 rows against the code at the branch tip — every cited `file:line`, `file::symbol` and bound-test path resolves and each computed delivery_state is plausible — and deep-checked 6 of them semantically (Trigger/Outcome/Refuses vs implementation; bound tests assert the outcome, not just imports).
+- R-2: Independent review marked 15 world rows whose acceptance cited a bound test absent from the repository as `(planned)` (missing behaviour the owning change adds), and corrected stale cites: CITY-WORLD-R118's terrain tests repointed to their real describe/it names; CITY-WORLD-R030's tour cite fixed (no `tests/engine/CityPage.test.tsx` exists — the browser proof is planned under CITY-HUD-R004); CITY-WORLD-R047.1's presence cite repointed to `tests/engine/avatarPresence.test.ts`; kit-staging notes added for R005/R033/R046; and repo-relative shape paths for R032/R053.1/R101.1/R102.1/R048.8.1. Closed by: CITY-WORLD-R118

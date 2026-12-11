@@ -50,5 +50,8 @@ Findings that support the decisions in [plan.md](plan.md).
 ## Review
 
 - Author: spec-city lane author.
-- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- Reviewer: independent review lane (spec-review), 2026-12-11
 - R-1: Only the motion row is landed; the other seven rows are planned. Closed by: decided D-2.
+
+- Independent review (independent review lane (spec-review), 2026-12-11): mechanically verified all 9 rows against the code at the branch tip — every cited `file:line`, `file::symbol` and bound-test path resolves and each computed delivery_state is plausible — and deep-checked all of them semantically (Trigger/Outcome/Refuses vs implementation; bound tests assert the outcome, not just imports).
+- R-2: Independent review marked 1 row(s) in this spec whose acceptance cited a bound test absent from the repository as `(planned)` — the test is missing behaviour the owning change adds; each cited test was verified genuinely absent (file missing, or present with no matching test title). First affected row: CITY-ACCESS-R001. Closed by: CITY-ACCESS-R001
