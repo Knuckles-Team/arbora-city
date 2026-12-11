@@ -51,3 +51,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T049 [US2] CITY-KIT-R025 Implement and bind the test for `kit:validate` runs one verifier per authoring recipe.
 - [ ] T050 [US2] CITY-KIT-R022 Prove the rollup through its child rows: meshoptimizer builds the LOD chains and meshlets (rollup).
 - [ ] T051 [US2] CITY-KIT-R023 Prove the rollup through its child rows: Baked PBR materials come from committed material-tool graphs (rollup).
+- [x] T053 [US1] CITY-KIT-R001.1 Vendor the design-token package payload under `vendor/design-tokens/`, add `scripts/design-tokens-check.mjs`, verify the `sceneColors` provenance against the package, correct the two entries that claimed `--primary` while carrying the chart-1 value, and bind the test and the CI drift job.

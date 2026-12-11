@@ -68,3 +68,13 @@ Governing spec: [spec.md](spec.md).
 ## Quality and release proof
 
 `pnpm run kit:build` then `pnpm run kit:validate` on the CI runner with the pinned Blender. The validation report `build/kit/validation.json` lists every family with its triangle counts, validator result and golden digest. The release attaches the kit only after this job passes (`CITY-PACKAGE-R003.2`).
+
+## Row test entries
+
+- `CITY-KIT-R001.1`: `tests/kit/design-tokens.test.ts::scene_color_provenance_matches_the_token_package` — run `node scripts/design-tokens-check.mjs` on the committed style file (it passes: every entry names a package token and every `direct` entry equals the token's light value), then on a tampered copy (a `direct` hex that does not match its claimed token, and a claimed token absent from the package) and assert the failure names the offending entry.
+
+## Failure modes
+
+| Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
+|---|---|---|---|---|---|---|---|---|
+| `CITY-KIT-R001.1` | A `direct` entry whose hex does not equal its claimed token's light value, or a claimed token absent from the package, fails the check naming the entry (covered by `CITY-KIT-R001.1`). | n/a: the check reads one committed payload; an absent install falls back to the vendored payload (covered by `CITY-KIT-R001.1`). | n/a: the check is a single-pass reader; no concurrent writer exists. | A payload without the colour group fails every claimed token; the run reports each offending entry (covered by `CITY-KIT-R001.1`). | The check is idempotent: a clean tree passes on every run (covered by `CITY-KIT-R001.1`). | n/a: the check reads two committed files. | n/a: the check holds no credentials. | After a package upgrade the check fails until the style file is re-verified, which is the point of the row (covered by `CITY-KIT-R001.1`). |
