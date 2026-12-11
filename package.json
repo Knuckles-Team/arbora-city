@@ -81,6 +81,7 @@
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
+    "@knuckles-team/arbora-design-tokens": "0.1.0",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@types/three": "^0.186.0",

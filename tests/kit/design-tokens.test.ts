@@ -1,7 +1,7 @@
 /**
  * @file design-tokens.test.ts
  * @description CITY-KIT-R001.1: the scene-colour provenance of style.json is
- * verified against the @arbora/design-tokens package payload.
+ * verified against the @knuckles-team/arbora-design-tokens package payload.
  */
 // spec: CITY-KIT-R001.1
 import { spawnSync } from 'node:child_process'
