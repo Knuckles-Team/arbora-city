@@ -1,4 +1,4 @@
-# Commit runs the fast gates; push adds the spec, trailer and secret-field gates.
+# Commit runs the fast gates plus the spec group; push adds the secret-field gate.
 # `scripts/bootstrap.sh` installs the hooks; hosted CI runs the same checks.
 # A local hook whose tool is missing prints `SKIPPED (<gate>): <reason>` and passes
 # locally, and fails closed (exit 2) when `CI` is set.
@@ -20,11 +20,10 @@ repos:
 - repo: https://github.com/Knuckles-Team/pipelines
   rev: main # sanctioned first-party exception
   hooks:
-  - id: spec-standard
-    stages: [pre-commit, pre-push]
-  - id: spec-trailers
-    stages: [pre-push]
-  - id: ste-staged
+  # The `spec` group replaces the deprecated spec-standard and spec-trailers
+  # ids (pipelines reference/precommit-standard.md); ste-staged is deprecated
+  # and advisory-only now, so its reference is dropped.
+  - id: spec
     stages: [pre-commit, pre-push]
   - id: secret-fields
     stages: [pre-push]
