@@ -2,7 +2,7 @@
  * @file palette.ts
  * @description The machine-readable half of the art direction
  * (OVERSTORY-DESIGN-R012.8): the scene colour palette, where every colour
- * derives from a design token of the @arbora/design-tokens package (a direct
+ * derives from a design token of the @knuckles-team/arbora-design-tokens package (a direct
  * copy or a declared derivative), the per-archetype vocabulary that pins the
  * building generator code, the shared trim-sheet layout, the per-family
  * material sets and the asset budgets. The token source is the package
@@ -17,7 +17,7 @@ import type { DistrictArchetype, PropKind } from './generators'
 export interface SceneColor {
   /** The authored hex value (lowercase). */
   hex: string
-  /** The design token (a `--`-prefixed colour-group token of the @arbora/design-tokens package) this colour derives from. */
+  /** The design token (a `--`-prefixed colour-group token of the @knuckles-team/arbora-design-tokens package) this colour derives from. */
   token: string
   /** `'direct'` copies the token; anything else is the declared derivative note. */
   derivation: string

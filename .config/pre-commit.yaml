@@ -47,4 +47,4 @@ repos:
     entry: node scripts/design-tokens-check.mjs
     language: system
     pass_filenames: false
-    files: ^(kit/style/style\.json|scripts/design-tokens-check\.mjs|vendor/design-tokens/)
+    files: ^(kit/style/style\.json|scripts/design-tokens-check\.mjs)|^(package\.json|pnpm-lock\.yaml)$
