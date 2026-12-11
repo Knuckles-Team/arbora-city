@@ -18,3 +18,56 @@ Decision: Jolt Physics, through the pinned single-thread WebAssembly build of `j
 Decision: one rig with one camera per mode and a shared sphere cast.
 
 - One sphere cast against the collision world serves the street and chase cameras, so camera clipping has one fix.
+
+## Grounding
+
+- The mode and motion rows: `CITY-AVATAR-R001` to `CITY-AVATAR-R008`.
+- The physics rows: `CITY-AVATAR-R009.1` to `CITY-AVATAR-R009.9`.
+- The camera rows: `CITY-AVATAR-R010.1` to `CITY-AVATAR-R010.6`.
+- The presence rows: `CITY-AVATAR-R011.1` to `CITY-AVATAR-R011.3`.
+- The input and animation rows: `CITY-AVATAR-R012` to `CITY-AVATAR-R014.8`.
+- The body rows: `CITY-AVATAR-R015` to `CITY-AVATAR-R025`.
+- The stats rows: `CITY-AVATAR-R026` to `CITY-AVATAR-R031`.
+- The bound suites carry `CITY-AVATAR-R001` to `CITY-AVATAR-R031` under `tests/engine/avatar/`, `tests/engine/physics/`, `tests/game/` and `e2e/`.
+
+## Assumptions
+
+- A-1: Twenty-eight rows are landed; twenty-five are planned. Status: resolved-by-fact `CITY-AVATAR-R001`. Decision: the planned rows keep their specified clauses until the owning change lands.
+- A-2: The machine rows raise in camelCase. Status: resolved-by-fact `CITY-AVATAR-R001`. Decision: the clauses carry ILLEGAL_AVATAR_TRANSITION and ILLEGAL_OCCUPANCY_TRANSITION in UPPER_SNAKE.
+- A-3: Some rows name constants rather than refusals. Status: resolved-by-fact `CITY-AVATAR-R016`. Decision: those clauses carry none.
+- A-4: The contact row held two outcomes in one sentence. Status: resolved-by-fact `CITY-AVATAR-R022`. Decision: the clause keeps one observable.
+
+## Gap sweep
+
+- crud: `CITY-AVATAR-R028` (the ledger counts, resets and saves).
+- consumers: `CITY-AVATAR-R014.7` (the driver consumes the avatar state).
+- config: `CITY-AVATAR-R015` (the field of view reads the player setting).
+- docs: n/a: the row text names the figures.
+- observability: `CITY-AVATAR-R008` (presence heartbeats report the mode and rate).
+- security-privacy: `CITY-AVATAR-R011.1` (an expired sample hides the avatar).
+- performance: `CITY-AVATAR-R009.8` (the hot path proves walk, drive, sail and fly).
+- deploy: n/a: the family ships in the package build.
+- non-goals: n/a: the avatar never edits another tenant's facts.
+
+## Contradictions
+
+- same-repo: none found; the rows agree with the rollups.
+- cross-repo-index: none found; no row cites a row of another repository.
+- constitution: none found; the engine seam keeps upstream types out of the game code.
+- ecosystem-boundaries: none found; the family owns the avatar engine in this repository.
+
+## Decisions
+
+- D-1: The planned rows keep their specified clauses until the owning change lands.
+- D-2: One collision world serves every camera cast and physics query.
+
+## Alternatives
+
+- The hand-written collision module. Rejected: the Jolt engine gives stairs, slopes and moving ground.
+- Per-camera sphere casts. Rejected: one shared cast serves the street and chase cameras.
+
+## Review
+
+- Author: spec-city lane author.
+- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- R-1: Twenty-five rows are planned. Closed by: decided D-1.
