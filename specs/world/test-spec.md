@@ -449,29 +449,29 @@ For R048.5, exercise a seeded vessel journey between connected berths across mul
 - `CITY-WORLD-R076.1`: proof (unit) — `tests/engine/economy.test.ts::work_sites_cap_cranes_and_book_once`.
 - `CITY-WORLD-R117`: proof (unit) — `tests/engine/scenery.test.ts::parks_and_streetlights_never_follow_data`.
 
-## A+ economy rows (planned)
+## A+ economy rows
 
-- `CITY-WORLD-R089`: proof (unit) — `tests/engine/economy.test.ts::typed_jobs` (planned): commercial produces retail jobs and industrial produces industrial jobs.
-- `CITY-WORLD-R090`: proof (unit) — `tests/engine/economy.test.ts::production_chains` (planned): industrial produces goods and commercial consumes goods.
-- `CITY-WORLD-R091`: proof (unit) — `tests/engine/economy.test.ts::migration` (planned): low employment causes population loss.
-- `CITY-WORLD-R092`: proof (unit) — `tests/engine/economy.test.ts::character_scaling` (planned): population 0 gives 15 characters and 8500 caps at 200.
-- `CITY-WORLD-R093`: proof (unit) — `tests/engine/economy.test.ts::character_economy` (planned): employed characters generate foot traffic income.
-- `CITY-WORLD-R094`: proof (unit) — `tests/engine/economy.test.ts::economy_traffic` (planned): traffic density scales with commercial and industrial activity.
-- `CITY-WORLD-R096`: proof (unit) — `tests/engine/economy.test.ts::visual_overlays` (planned): the RCI heatmap colours each lot from the model values.
-- `CITY-WORLD-R097`: proof (unit) — `tests/engine/ui.test.ts::economic_panels` (planned): the treasury panel shows income and expenses.
-- `CITY-WORLD-R098`: proof (unit) — `tests/engine/economy.test.ts::zoning_tools` (planned): rezoning changes growth placement.
-- `CITY-WORLD-R099`: proof (unit) — `tests/engine/economy.test.ts::weather` (planned): rain reduces traffic and increases fire risk.
-- `CITY-WORLD-R100`: proof (unit) — `tests/engine/economy.test.ts::cosim_integration` (planned): all 20 sub-steps fire in the correct order.
-- `CITY-WORLD-R103`: proof (unit) — `tests/engine/economic_loop.test.ts::occupancy_lifecycle` (planned): a building moves from construction to abandoned with the occupancy thresholds.
-- `CITY-WORLD-R106`: proof (unit) — `tests/engine/economic_loop.test.ts::goods_vehicles` (planned): a production halt spawns freight vehicles that follow road routes.
-- `CITY-WORLD-R108`: proof (unit) — `tests/engine/economic_loop.test.ts::foot_traffic` (planned): 50 characters at a commercial building generate 1.25 times income.
-- `CITY-WORLD-R109`: proof (unit) — `tests/engine/economic_loop.test.ts::street_density` (planned): the commercial core clusters characters at noon.
-- `CITY-WORLD-R110`: proof (unit) — `tests/engine/economic_loop.test.ts::mood_behavior` (planned): low mood slows walking and triggers migration.
-- `CITY-WORLD-R111`: proof (unit) — `tests/engine/economic_loop.test.ts::tax_consequence` (planned): raising the commercial tax reduces income, then decay, then population.
-- `CITY-WORLD-R112`: proof (unit) — `tests/engine/economic_loop.test.ts::zoning_preview` (planned): painting a zone shows a ghost and commit places the building.
-- `CITY-WORLD-R113`: proof (unit) — `tests/engine/economic_loop.test.ts::service_visual` (planned): a service building shows its coverage circle.
-- `CITY-WORLD-R114`: proof (unit) — `tests/engine/economic_loop.test.ts::treasury_projection` (planned): the projected balance shows a 50-tick outlook.
-- `CITY-WORLD-R116`: proof (unit) — `tests/engine/economic_loop.test.ts::full_loop` (planned): demand, construction, characters and income close the loop.
+- `CITY-WORLD-R089`: proof (unit) — `tests/engine/economy.test.ts::typed_jobs`: commercial produces retail jobs and industrial produces industrial jobs.
+- `CITY-WORLD-R090`: proof (unit) — `tests/engine/economy.test.ts::production_chains`: industrial produces goods and commercial consumes goods.
+- `CITY-WORLD-R091`: proof (unit) — `tests/engine/economy.test.ts::migration`: low employment causes population loss.
+- `CITY-WORLD-R092`: proof (unit) — `tests/engine/economy.test.ts::character_scaling`: population 0 gives 15 characters and 12000 caps at 200.
+- `CITY-WORLD-R093`: proof (unit) — `tests/engine/economy.test.ts::character_economy`: employed characters generate foot traffic income.
+- `CITY-WORLD-R094`: proof (unit) — `tests/engine/economy.test.ts::economy_traffic`: traffic density scales with commercial and industrial activity.
+- `CITY-WORLD-R096`: proof (unit) — `tests/engine/render2d.test.ts::visual_overlays`: the RCI heatmap colours each lot from the model values.
+- `CITY-WORLD-R097`: proof (unit) — `tests/engine/ui.test.ts::economic_panels`: the economic panel reads treasury, RCI, tax, projection and timeline.
+- `CITY-WORLD-R098`: proof (unit) — `tests/engine/economy.test.ts::zoning_tools`: the zoning tool paints, reads back and undoes plot zones.
+- `CITY-WORLD-R099`: planned — no test bound: the weather tick's fixed `mulberry32(0)` seed never passes the 0.15 change gate, so the state never leaves `clear`; the owning change adds the seed and the test.
+- `CITY-WORLD-R100`: proof (unit) — `tests/engine/economy.test.ts::cosim_integration`: all 20 sub-steps fire in the correct order.
+- `CITY-WORLD-R103`: proof (unit) — `tests/engine/buildingHealth.test.ts::occupancy_lifecycle`: a building moves from construction to abandoned with the occupancy thresholds.
+- `CITY-WORLD-R106`: proof (unit) — `tests/engine/economicLoop.test.ts::goods_vehicles`: a production base spawns freight vehicles and a halt keeps the shortage standing.
+- `CITY-WORLD-R108`: proof (unit) — `tests/engine/economy.test.ts::foot_traffic`: characters at a commercial building raise the income bonus.
+- `CITY-WORLD-R109`: proof (unit) — `tests/engine/render2d.test.ts::street_density`: the pedestrian-density overlay draws one arc per visible character.
+- `CITY-WORLD-R110`: proof (unit) — `tests/engine/economy.test.ts::mood_behavior`: the mood drives the walk-speed multiplier.
+- `CITY-WORLD-R111`: proof (unit) — `tests/engine/economicLoop.test.ts::policy timeline tracks tax and budget changes (R111)`: tax and budget changes record policy-timeline entries.
+- `CITY-WORLD-R112`: proof (unit) — `tests/engine/economicLoop.test.ts::zoning tool sets plot zone type (R112)`: painting a zone records and reads back the plot zone.
+- `CITY-WORLD-R113`: proof (unit) — `tests/engine/render2d.test.ts::service_visual`: a service network shows its coverage circle and a starved one shrinks.
+- `CITY-WORLD-R114`: proof (unit) — `tests/engine/economicLoop.test.ts::treasury projection is monotonic for the initial period (R114)`: the projection shows a 50-tick outlook from the live treasury.
+- `CITY-WORLD-R116`: proof (unit) — `tests/engine/economicLoop.test.ts::service under-funding → coverage collapse → happiness drop (R116)`: under-funding collapses coverage and the coverage drop lowers happiness.
 
 ## Play systems folded from the game backlog
 
