@@ -1,0 +1,50 @@
+# CITY-CRAFT — Research
+
+## Grounding
+
+- The piece rows: `CITY-CRAFT-R001.1` to `CITY-CRAFT-R001.10`.
+- The placement rows: `CITY-CRAFT-R002.1` to `CITY-CRAFT-R002.9`.
+- The structure rows: `CITY-CRAFT-R003.1` to `CITY-CRAFT-R003.6`.
+- The recipe rows: `CITY-CRAFT-R004.1` to `CITY-CRAFT-R004.9`.
+- The item rows: `CITY-CRAFT-R005.1` to `CITY-CRAFT-R005.13`.
+- The bound suites carry `CITY-CRAFT-R001.1` to `CITY-CRAFT-R005.13` under `tests/engine/craft/` and `e2e/`.
+
+## Assumptions
+
+- A-1: The whole family is planned; `tests/engine/craft/` does not exist yet. Status: resolved-by-fact `CITY-CRAFT-R001.1`. Decision: the clauses state the specified behaviour until the owning change lands.
+- A-2: The job row raises in camelCase. Status: resolved-by-fact `CITY-CRAFT-R004.4`. Decision: the clause carries `ILLEGAL_CRAFT_TRANSITION` in UPPER_SNAKE.
+
+## Gap sweep
+
+- crud: `CITY-CRAFT-R005.1` (the inventory adds, moves and removes).
+- consumers: `CITY-CRAFT-R001.9` (builders and recipes consume the catalog).
+- config: n/a: the family holds no knob; the piece and recipe tables carry the values.
+- docs: n/a: the row text names the figures.
+- observability: `CITY-CRAFT-R003.2` (the weak points list reports load).
+- security-privacy: `CITY-CRAFT-R005.5` (a quest item refuses destroy).
+- performance: n/a: the family runs on the sim thread without a frame budget.
+- deploy: n/a: the family ships in the package build.
+- non-goals: n/a: craft never edits another tenant's facts.
+
+## Contradictions
+
+- same-repo: none found; the rows agree with the rollups.
+- cross-repo-index: none found; no row cites a cross-repo row.
+- constitution: none found; the family holds no network code.
+- ecosystem-boundaries: none found; the family owns the craft engine in this repository.
+
+## Decisions
+
+- D-1: The planned rows keep their specified clauses until the owning change lands.
+- D-2: Every craft job is an explicit machine with a test for every edge.
+
+## Alternatives
+
+- Implicit piece state. Rejected: every piece is a registered entry with sockets.
+- Per-item inventory stores. Rejected: items, crafting and equipment share one store.
+
+## Review
+
+- Author: spec-city lane author.
+- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- R-1: The whole family is planned. Closed by: decided D-1.
