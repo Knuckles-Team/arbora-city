@@ -55,3 +55,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T049 [US2] CITY-PERF-R016.4 Implement and bind the test for Behavior: shadows draw only near casters, from a cached static map.
 - [ ] T050 [US2] CITY-PERF-R016 Prove the rollup through its child rows: The empty city holds 120 fps at the 95th percentile on the reference GPU (rollup).
 - [ ] T051 [US1] CITY-PERF-R012.7 Implement and bind the test for Behavior: far terrain rings build a few chunks per update, from the ring samples only.
+- [ ] T052 [US2] CITY-PERF-R014.6 Implement and bind the test for Evidence: one command measures the whole frame on a real GPU at each crowd size.
