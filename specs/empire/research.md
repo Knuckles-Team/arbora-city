@@ -30,3 +30,56 @@ A study proposed one actor network per settlement (32 inputs, three hidden layer
 - **A muddled output vector.** The 10 priorities overlap (trade and build-trade, research and build-technology, and infrastructure including ports and trade).
 
 If learning is ever wanted, train offline in the seeded headless runner and ship the int8 table, as the empire plan states. The deterministic mapping from priorities to allocation, with terrain modifiers (more food from forest, more defence from mountain), is the shape of the empire allocator and matches `allocateGoals` of `CITY-NPC-R001.2`.
+
+## Grounding
+
+- The governance and satisfaction rows: `CITY-EMPIRE-R001.1` to `CITY-EMPIRE-R002.4`.
+- The policy rows: `CITY-EMPIRE-R003.1` to `CITY-EMPIRE-R003.4`.
+- The diplomacy rows: `CITY-EMPIRE-R004.1` to `CITY-EMPIRE-R004.5`.
+- The evolution and colony rows: `CITY-EMPIRE-R005.1` to `CITY-EMPIRE-R006.3`.
+- The economy rows: `CITY-EMPIRE-R007.1` to `CITY-EMPIRE-R007.6`.
+- The event rows: `CITY-EMPIRE-R008.1` to `CITY-EMPIRE-R008.7`.
+- The megastructure rows: `CITY-EMPIRE-R009.1` to `CITY-EMPIRE-R009.7`.
+- The news rows: `CITY-EMPIRE-R010.1` to `CITY-EMPIRE-R010.6`.
+- The two sections above calibrate `CITY-EMPIRE-R005.1` with the offline int8 governor table.
+
+## Assumptions
+
+- A-1: All 49 rows are planned; no empire test ships yet. Status: resolved-by-fact `CITY-EMPIRE-R001.1`. Decision: the planned rows keep their specified clauses until the owning change lands.
+- A-2: The economy, event, megastructure and news rows hold empty acceptance cells. Status: resolved-by-fact `CITY-EMPIRE-R007.1`. Decision: their clauses follow the row titles; the owning change fills the cells.
+- A-3: No row names a refusal code. Status: resolved-by-fact `CITY-EMPIRE-R001.2`. Decision: every clause carries none until a row names a code.
+
+## Gap sweep
+
+- crud: `CITY-EMPIRE-R006.1` (a colony record round-trips through save and load).
+- consumers: `CITY-EMPIRE-R007.5` (the step feeds markets, routes and roles).
+- config: `CITY-EMPIRE-R001.1` (the governance model table is data).
+- docs: n/a: the row text names the figures.
+- observability: `CITY-EMPIRE-R003.3` (the policy history timeline reports outcomes).
+- security-privacy: n/a: the family holds no private data.
+- performance: `CITY-EMPIRE-R007.6` (the trader runs a route in the browser).
+- deploy: n/a: the family ships in the package build.
+- non-goals: n/a: the empire never edits another tenant's facts.
+
+## Contradictions
+
+- same-repo: none found; the rows agree with the rollups.
+- cross-repo-index: none found; no row cites a row of another repository.
+- constitution: none found; the family holds no network code.
+- ecosystem-boundaries: none found; the family owns the empire simulation in this repository.
+
+## Decisions
+
+- D-1: The planned rows keep their specified clauses until the owning change lands.
+- D-2: One economy step drives markets, events, megastructures and the news desk.
+
+## Alternatives
+
+- Online learning per settlement. Rejected: the section above records why the fixed int8 table wins.
+- Per-colony price tables. Rejected: one market per system with shared arbitrage keeps the economy small.
+
+## Review
+
+- Author: spec-city lane author.
+- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- R-1: All 49 rows are planned. Closed by: decided D-1.
