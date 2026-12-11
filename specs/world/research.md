@@ -120,3 +120,59 @@ Question: should the twelve civilian variants be pulled from a pinned source (CI
 Resolution: the kit generates them. Constitution R-VII requires every kit asset to come from a kit script, and R018 pins a source only when it is made outside the build. The pack is original low-poly geometry that the repository can describe as data (a roster of palette swatches, builds and attires), so a pinned binary would add a second copy of what the script already derives. A pinned release asset would also need a maintainer upload and a licence record for work that is our own. The generator is `kit/civilians.mjs`; it needs no Blender (it writes skinned GLBs with `@gltf-transform/core`), so the output is a pure function of the roster, the palette and the script and is byte-stable. The earlier pack was placed by hand under the retired asset tree and the kit build never made it, so the kit job could not run its suite.
 
 Consequences: the lock lists each civilian file with its digest, the licence `CC0-1.0` and the source id `civilian-pack`, like an imported source, and the catalog lists it as no family (the roster file `kit/civilians.json` records the licence, the source id and the origin). `civilianPack.test.ts` joins the `kit-suites` job with the kit required. The build produces the pack only for a full build (`--families all`).
+
+## Grounding
+
+- The ecosystem and sim rows: `CITY-WORLD-R002` to `CITY-WORLD-R015`.
+- The follow-on and encoding rows: `CITY-WORLD-R021` to `CITY-WORLD-R046`.
+- The production-world rows: `CITY-WORLD-R031.1`, `CITY-WORLD-R041.1` and `CITY-WORLD-R048.1` to `CITY-WORLD-R048.17`.
+- The pack, soundscape and worldgen rows: `CITY-WORLD-R049` to `CITY-WORLD-R068`.
+- The economy rows: `CITY-WORLD-R070` to `CITY-WORLD-R100`.
+- The economic-loop rows: `CITY-WORLD-R103` to `CITY-WORLD-R116`.
+- The review-fix rows: `CITY-WORLD-R026.1`, `CITY-WORLD-R047.1`, `CITY-WORLD-R048.8.1`, `CITY-WORLD-R053.1`, `CITY-WORLD-R101.1` and `CITY-WORLD-R102.1`.
+- The real-cost rows: `CITY-WORLD-R069.1` to `CITY-WORLD-R081.2` and `CITY-WORLD-R076.1`.
+- The scenery and play-systems rows: `CITY-WORLD-R117` to `CITY-WORLD-R119.25`.
+- The player-economy rows: `CITY-WORLD-R120.1` to `CITY-WORLD-R120.17`.
+- The bound suites under `tests/engine/`, `tests/game/` and `e2e/` ground the built rows, for example `CITY-WORLD-R002` and `CITY-WORLD-R119.1`.
+- The planned suites carry `CITY-WORLD-R021` to `CITY-WORLD-R120.17` under `tests/engine/` and `e2e/`.
+
+## Assumptions
+
+- A-1: The built flag is file existence; some bound test names are still planned inside their files. Status: resolved-by-fact `CITY-WORLD-R050`. Decision: the clauses carry the specified behaviour either way.
+- A-2: Twenty-one economy rows hold no test-spec entry. Status: resolved-by-fact `CITY-WORLD-R089`. Decision: a new planned section in test-spec.md cites each planned binding.
+- A-3: The family names constants rather than refusals. Status: resolved-by-fact `CITY-WORLD-R002`. Decision: CONNECTOR_DISTRICT, CORE_LANDMARKS, GROWTH_RULES, COMPETENCY_QUESTIONS, AGENT_STATES, AGENT_TRANSITIONS and ECONOMY_TICK_GAME_S stay out of the clauses and every clause carries none.
+
+## Gap sweep
+
+- crud: `CITY-WORLD-R120.2` (a transfer round-trips through the ledger).
+- consumers: `CITY-WORLD-R119.24` (the six service managers consume the step order).
+- config: `CITY-WORLD-R025` (the encoding table is committed data).
+- docs: n/a: the row text names the figures.
+- observability: `CITY-WORLD-R010` (events carry provenance and a badge while simulated).
+- security-privacy: `CITY-WORLD-R005` (characters boot with pseudonymous ids).
+- performance: `CITY-WORLD-R078` (both views hold the frame budget).
+- deploy: n/a: the family ships in the package build.
+- non-goals: `CITY-WORLD-R117` (scenery never follows platform data by design).
+
+## Contradictions
+
+- same-repo: none found; the rows agree with the rollups.
+- cross-repo-index: none found; no row cites a row of another repository.
+- constitution: none found; the served fleet catalog stays the connector authority.
+- ecosystem-boundaries: none found; the family owns the city world in this repository.
+
+## Decisions
+
+- D-1: The planned rows keep their specified clauses until the owning change lands.
+- D-2: One seeded world feeds generation, economy and view alike.
+
+## Alternatives
+
+- A curated connector list. Rejected: the served fleet catalog is the authority.
+- Per-view economy state. Rejected: both views read one tick state.
+
+## Review
+
+- Author: spec-city lane author.
+- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- R-1: The planned rows keep their clauses. Closed by: decided D-1.
