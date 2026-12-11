@@ -174,3 +174,55 @@ step from 1080p to 720p already halves frame time here (about 760 ms to about 40
 from 720p to 360p is worth about 8×. The adaptive `renderScale` lever reads exactly this against the
 frame budget. The protocol — one page, resize between samples, frozen clock, round-trip control — is
 reusable for the resolution lever's budget tests.
+
+## Grounding
+
+- The render budget rows: `CITY-PERF-R001` to `CITY-PERF-R009`.
+- The pass timing rows: `CITY-PERF-R010.1` to `CITY-PERF-R010.6`.
+- The debug rows: `CITY-PERF-R011.1` to `CITY-PERF-R011.7`.
+- The terrain rows: `CITY-PERF-R012.1` to `CITY-PERF-R012.7`.
+- The telemetry rows: `CITY-PERF-R013.1` to `CITY-PERF-R013.6`.
+- The budget and frame rows: `CITY-PERF-R014.1` to `CITY-PERF-R016.4`.
+- The bound suites carry `CITY-PERF-R001` to `CITY-PERF-R016.4` under `tests/engine/perf/`, `tests/perf/` and `e2e/perf.browser.ts`.
+
+## Assumptions
+
+- A-1: Nine legacy rows keep their clauses; the four malformed triggers and four multi-outcome outcomes were rewritten. Status: resolved-by-fact `CITY-PERF-R016.1`. Decision: the budgets stay in the rows.
+- A-2: Four rows carried their refusal codes in code spans. Status: resolved-by-fact `CITY-PERF-R014.2`. Decision: the clauses carry the bare codes.
+- A-3: The measurement medians, the before figures and the screenshot agreement stay in research.md. Status: resolved-by-fact `CITY-PERF-R016.4`. Decision: the rows keep one budget figure each.
+- A-4: The telemetry rows are planned until their files land. Status: resolved-by-fact `CITY-PERF-R013.1`. Decision: the clauses state the specified behaviour.
+
+## Gap sweep
+
+- crud: `CITY-PERF-R013.4` (the report is generated, exported and sent).
+- consumers: `CITY-PERF-R010.5` (the tier controller consumes the GPU p50).
+- config: `CITY-PERF-R014.1` (each profile holds the upstream budget numbers).
+- docs: n/a: the row text names the figures.
+- observability: `CITY-PERF-R011.1` (the HUD shows the pass breakdown).
+- security-privacy: `CITY-PERF-R013.3` (no event holds chat text).
+- performance: `CITY-PERF-R010.1` (the pass budgets sum to the frame target).
+- deploy: n/a: the family ships in the package build.
+- non-goals: n/a: the family measures the frame and edits no facts.
+
+## Contradictions
+
+- same-repo: none found; the rows agree with the rollups.
+- cross-repo-index: none found; no row cites a row of another repository.
+- constitution: none found; the family holds no network code.
+- ecosystem-boundaries: none found; the family owns the render budgets in this repository.
+
+## Decisions
+
+- D-1: The budgets in the rows are gates and the medians live in research.md.
+- D-2: One matrix walk serves every nested render pass of the frame.
+
+## Alternatives
+
+- A cached static shadow map. Rejected: the WebGL backend cannot copy a depth texture.
+- Building batching for the building groups. Rejected: the per-building textures make it not worth the risk.
+
+## Review
+
+- Author: spec-city lane author.
+- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- R-1: The medians, the before figures and the screenshot agreement stay out of the row outcomes. Closed by: decided D-1.
