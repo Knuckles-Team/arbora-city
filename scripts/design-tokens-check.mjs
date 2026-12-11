@@ -2,7 +2,8 @@
 /**
  * @file design-tokens-check.mjs
  * @description Verify the scene-colour provenance of kit/style/style.json
- * against the @arbora/design-tokens package payload (CITY-KIT-R001.1).
+ * against the @knuckles-team/arbora-design-tokens package payload
+ * (CITY-KIT-R001.1).
  *
  * Every sceneColors entry names the design token it derives from (a
  * `--`-prefixed colour-group token of the package). This check asserts:
@@ -13,13 +14,11 @@
  *
  * Usage:
  *   node scripts/design-tokens-check.mjs [stylePath] [payloadPath]
- * The payload reads the vendored copy under vendor/design-tokens/ (the pin
- * until the package is published); an installed package of the same name
- * resolves first, so the pin flip to the published package needs no script
- * change.
+ * The payload reads the published package pinned at an exact version in
+ * package.json; run `pnpm install --frozen-lockfile` first.
  */
 import { createRequire } from 'node:module'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -27,14 +26,11 @@ const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..')
 
 function payloadPath() {
   try {
-    return createRequire(import.meta.url).resolve('@arbora/design-tokens/json')
+    return createRequire(import.meta.url).resolve('@knuckles-team/arbora-design-tokens/json')
   } catch {
-    // Before `pnpm install` has run (or in a bare CI checkout) the installed
-    // package is absent; the payload the dependency points at is committed
-    // under vendor/design-tokens/, so read it directly.
-    const vendored = join(ROOT, 'vendor', 'design-tokens', 'tokens.json')
-    if (existsSync(vendored)) return vendored
-    throw new Error('the design-token payload is missing: vendor/design-tokens/tokens.json must be committed (see specs/kit, CITY-KIT-R001.1)')
+    throw new Error(
+      'the design-token package is not installed: run `pnpm install --frozen-lockfile` to install the pinned published package (see specs/kit, CITY-KIT-R001.1)',
+    )
   }
 }
 

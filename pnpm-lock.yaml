@@ -30,6 +30,9 @@ importers:
       '@gltf-transform/functions':
         specifier: ^4.5.1
         version: 4.5.1(@types/node@26.6.11)
+      '@knuckles-team/arbora-design-tokens':
+        specifier: 0.1.0
+        version: 0.1.0
       '@playwright/test':
         specifier: ^1.65.2
         version: 1.65.2
@@ -391,6 +394,9 @@ packages:
 
   '@knuckles-team/arbora-city-jolt@1.0.0':
     resolution: {integrity: sha512-IxMKuoZymZU9l6dQCnQsZbZQqF79EkJrBf87vSTOaBVg7Px2AI7i80EIiA1s/3RoE8+uKU2Nnz2L7BLFEplJGw==}
+
+  '@knuckles-team/arbora-design-tokens@0.1.0':
+    resolution: {integrity: sha512-YW1oxyfn0ABdCaF1t2thZDuPb8I+mi/i8o20ys+YNhL3UvJarQVAa6SJVw+M6gTKr2dF4kqPeBz9w8CEMyuwwQ==}
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
@@ -1632,6 +1638,8 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   '@knuckles-team/arbora-city-jolt@1.0.0': {}
+
+  '@knuckles-team/arbora-design-tokens@0.1.0': {}
 
   '@oxc-project/types@0.160.0': {}
 
