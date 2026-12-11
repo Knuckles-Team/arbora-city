@@ -272,3 +272,55 @@ Face-direction clustering is kept: the triangle rule holds (at most 70%). The fr
 - Offline play with later merge of divergent world state: the session server is the only authority, and saves conflict by revision (`CITY-ONLINE-R010.2`).
 - A dev-sandbox plan for the platform auth chain and a playtest harness built on it: tooling, not architecture, and it names private services.
 - Proposed multi-browser and multi-GPU test matrices and benchmark runtimes: estimates with open TODOs and no measurements.
+
+## Grounding
+
+- The identifier rows: `src/engine/arch/ids.ts:34` and `CITY-ARCH-R001`.
+- The deterministic math: `src/engine/arch/detmath.ts:61` and `CITY-ARCH-R015`.
+- The profile selection: `src/engine/arch/profiles.ts:127` and `CITY-ARCH-R016`.
+- The streaming and aggregate rows: `CITY-ARCH-R005` and `CITY-ARCH-R006`.
+- The upstream table and loader: `src/engine/arch/upstream.ts` and `CITY-ARCH-R020.1` to `CITY-ARCH-R020.10`.
+- The bound suites carry `CITY-ARCH-R001` to `CITY-ARCH-R020.10` under `tests/engine/arch/` and `tests/package/`.
+
+## Assumptions
+
+- A-1: Most rows are landed; a few bind to planned files that keep their markers. Status: resolved-by-fact `src/engine/arch/ids.ts:34`. Decision: the clauses state the landed behaviour and planned subfiles keep their markers.
+- A-2: The stale planned markers come off the rows whose bound tests exist. Status: resolved-by-fact `tests/engine/arch/ids.test.ts:1`. Decision: only rows whose bindings are missing keep a marker.
+- A-3: The legacy refusal texts of the upstream rows carry prose in backticks. Status: resolved-by-fact `CITY-ARCH-R020.1`. Decision: the codes stay verbatim in the bare shape.
+
+## Gap sweep
+
+- crud: `CITY-ARCH-R005` (the stream queue adds and discards requests).
+- consumers: `CITY-ARCH-R014` (the game systems consume the step host).
+- config: `CITY-ARCH-R016` (the profiles carry every budget).
+- docs: n/a: the row text and the prototype tables name the figures.
+- observability: `CITY-ARCH-R020.7` (the benchmark records size, start, step and memory).
+- security-privacy: `CITY-ARCH-R019` (the session server closes bad origins and frames).
+- performance: `CITY-ARCH-R017` (hot paths allocate nothing per tick or frame).
+- deploy: `CITY-ARCH-R020.1` (the build copies the upstream modules).
+- non-goals: n/a: the family is the foundation, not a game rule.
+
+## Contradictions
+
+- same-repo: none found; the rows agree with the rollups and the prototype measurements above.
+- cross-repo-index: none found; no row cites a cross-repo row.
+- constitution: none found; the closed toolchain and the adapter seams hold.
+- ecosystem-boundaries: none found; the family owns the foundation rows of this repository.
+
+## Decisions
+
+- D-1: The planned subfiles keep their markers until the owning change lands.
+- D-2: The legacy refusal texts normalise to the bare code shape; the codes stay verbatim.
+- D-3: The stale planned markers come off rows whose bound tests exist.
+
+## Alternatives
+
+- Float32 vertex positions for the globe. Rejected: large positions are addresses and never float32 vertex data.
+- A per-call upstream load. Rejected: one loader fetches, checks and instantiates each module once.
+- Substituting a fallback engine. Rejected: a missing or altered module refuses and nothing substitutes.
+
+## Review
+
+- Author: spec-city lane author.
+- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- R-1: Some rows bind to planned files. Closed by: decided D-1.
