@@ -20,8 +20,16 @@
  * R105: edge-level congestion tracking drives traffic slowdowns.
  * R108: foot traffic accumulates at commercial buildings.
  * R110: economic mood modulates character walk speed (0.7-1.2×).
+ * R089: typed jobs, the 80% labour force and the shortage wage ladder.
+ * R090: production chains and the consumer satisfaction index.
+ * R091: inter-district migration (5%/2% loss tiers, attraction, events).
+ * R092: character population scaling (base 15, cap 200, quiet gate).
+ * R093: character economic behaviour (shortage mood, clamp, foot traffic).
+ * R094: economy-driven traffic (base fleet 28, freight/commuter/construction).
+ * R098: zoning tools (paint, replace, undo, brush preview).
+ * R100: the 20-sub-step co-simulation loop, ordered and replayable.
  */
-// spec: CITY-WORLD-R069, CITY-WORLD-R070, CITY-WORLD-R071, CITY-WORLD-R072, CITY-WORLD-R073, CITY-WORLD-R074, CITY-WORLD-R075, CITY-WORLD-R076, CITY-WORLD-R079, CITY-WORLD-R080, CITY-WORLD-R081, CITY-WORLD-R082, CITY-WORLD-R083, CITY-WORLD-R084, CITY-WORLD-R085, CITY-WORLD-R086, CITY-WORLD-R087, CITY-WORLD-R088, CITY-TRAFFIC-R006, CITY-WORLD-R108, CITY-WORLD-R110
+// spec: CITY-WORLD-R069, CITY-WORLD-R070, CITY-WORLD-R071, CITY-WORLD-R072, CITY-WORLD-R073, CITY-WORLD-R074, CITY-WORLD-R075, CITY-WORLD-R076, CITY-WORLD-R079, CITY-WORLD-R080, CITY-WORLD-R081, CITY-WORLD-R082, CITY-WORLD-R083, CITY-WORLD-R084, CITY-WORLD-R085, CITY-WORLD-R086, CITY-WORLD-R087, CITY-WORLD-R088, CITY-TRAFFIC-R006, CITY-WORLD-R089, CITY-WORLD-R090, CITY-WORLD-R091, CITY-WORLD-R092, CITY-WORLD-R093, CITY-WORLD-R094, CITY-WORLD-R098, CITY-WORLD-R100, CITY-WORLD-R108, CITY-WORLD-R110
 import { describe, expect, it } from 'vitest'
 import { mulberry32 } from '../../src/engine/core/prng'
 import {
@@ -45,8 +53,30 @@ import {
   getGoodsPrices,
   setGoodsPrices,
   getLabourState,
+  computeJobsTyped,
+  computeEmploymentTyped,
+  computeProductionChains,
+  getJobTypeWages,
+  getJobShortageTicks,
+  projectTreasury,
+  getWalkSpeedMultiplier,
+  getEconomicState,
+  getZoningPreview,
+  getTrafficDensityPerPlot,
   type DistrictEconomy,
 } from '../../src/engine/core/economy'
+import { PLOTS, PLOT_W } from '../../src/engine/core/layout'
+import { initSim, resetSim, world, setActivity, adjustCharacterCount, ECONOMIC_MOOD_MIN } from '../../src/engine/core/sim'
+import { FLEET_SNAPSHOT, fleetToConnectors } from '../../src/engine/core/ecosystem'
+import { bus } from '../../src/engine/core/events'
+import { stepCity } from '../../src/engine/runtime/cityRun'
+import { vehiclesFromEconomy } from '../../src/engine/core/render3d/traffic'
+import { emptyEditLayer, setPlotZone, getPlotZone, clearPlotZone } from '../../src/engine/core/editLayer'
+
+/** A synthetic building: only the fields the engine reads under test. */
+function syntheticBuilding(id: string, fields: Record<string, unknown>): (typeof world.buildings)[string] {
+  return { id, name: id, x: 0, z: 0, kind: 'house', category: 'civic', toolCount: 0, tools: [], derivedPlot: null, ...fields } as unknown as (typeof world.buildings)[string]
+}
 
 describe('economic loop (R069)', () => {
   it('a seeded day produces a balanced ledger with income and expense', () => {
@@ -1171,5 +1201,439 @@ describe('co-simulation loop (R088)', () => {
 
     const events = getLastEvents()
     expect(events.length).toBe(0)
+  })
+})
+
+describe('typed jobs and building-level labour (R089)', () => {
+  // spec: CITY-WORLD-R089
+  it('typed_jobs', () => {
+    resetSim()
+    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    clearEconomy()
+    initEconomy(mulberry32(42))
+
+    // A controlled building stock: one synthetic building per job family,
+    // with the counts the row states.
+    world.buildings = {
+      'job-store': syntheticBuilding('job-store', { kind: 'store', toolCount: 5 }),
+      'job-factory': syntheticBuilding('job-factory', { kind: 'factory', toolCount: 4 }),
+      'job-fire': syntheticBuilding('job-fire', { kind: 'fire', toolCount: 0 }),
+      'job-office': syntheticBuilding('job-office', {
+        kind: 'office-tower',
+        category: 'connector',
+        toolCount: 3,
+        tools: ['tool'],
+      }),
+    }
+
+    computeJobsTyped()
+    // retail ceil(5*0.2)=1 + industrial ceil(4*0.5)=2 + service 2 + office ceil(3*0.3)=1.
+    expect(getLabourState().jobs).toBe(6)
+    const jobs = getDistricts()[0].jobProduction
+    expect(jobs['job-store']).toBe(1)
+    expect(jobs['job-factory']).toBe(2)
+    expect(jobs['job-fire']).toBe(2)
+    expect(jobs['job-office']).toBe(1)
+
+    // The labour force is 80% of the residential population and the
+    // employment rate follows from it.
+    const res = getDistricts().find((d) => d.zone === 'residential')
+    expect(res).toBeDefined()
+    res!.population = 100
+    res!.jobProduction = { retail: 40 }
+    computeEmploymentTyped()
+    expect(res!.labour.employed).toBe(40)
+    expect(res!.labour.unemployed).toBe(60)
+    expect(res!.unemployment).toBeCloseTo(0.5) // 1 - 40 / (100 * 0.8)
+  })
+
+  it('a 3-tick job shortage compounds the wage by 5%', () => {
+    resetSim()
+    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    clearEconomy()
+    initEconomy(mulberry32(42))
+    // No job-producing buildings and no demand to grow into: every job type
+    // is in shortage from the first tick on.
+    world.buildings = {}
+    for (const d of getDistricts()) {
+      d.demand.residential = 0
+      d.demand.commercial = 0
+      d.demand.industrial = 0
+    }
+
+    for (let i = 0; i < 3; i++) tickEconomy()
+    const wages = getJobTypeWages()
+    expect(wages.retail).toBe(1.05)
+    expect(wages.office).toBe(1.05)
+    expect(wages.industrial).toBe(1.05)
+    expect(wages.service).toBe(1.05)
+    expect(getJobShortageTicks().retail).toBe(3)
+
+    // The fourth shortage tick compounds again: 1.05 * 1.05 = 1.10.
+    tickEconomy()
+    expect(getJobTypeWages().retail).toBe(1.1)
+  })
+})
+
+describe('production chains (R090)', () => {
+  // spec: CITY-WORLD-R090
+  it('production_chains', () => {
+    resetSim()
+    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    clearEconomy()
+    initEconomy(mulberry32(42))
+    // One industrial producer; commercial districts have no consumers yet,
+    // so the chain is balanced and the satisfaction index reads 1.
+    world.buildings['chain-factory'] = syntheticBuilding('chain-factory', { kind: 'factory', toolCount: 2 })
+
+    const events: { type: string; detail: string }[] = []
+    const unsub = bus.subscribe((e) => events.push({ type: e.type, detail: e.detail ?? '' }))
+    computeProductionChains(mulberry32(7))
+    unsub()
+
+    const chain = events.filter((e) => e.type === 'economy.goods_chain')
+    expect(chain).toHaveLength(1)
+    expect(chain[0].detail).toContain('consumer satisfaction index: 1.000')
+    for (const d of getDistricts()) {
+      if (d.zone === 'commercial') expect(d.goodsSatisfaction).toBe(1)
+    }
+    expect(getLabourState().goodsSatisfactionIndex).toBe(1)
+
+    // Deterministic under the seed: the same seed gives the same index.
+    computeProductionChains(mulberry32(7))
+    expect(getLabourState().goodsSatisfactionIndex).toBe(1)
+  })
+})
+
+describe('inter-district migration (R091)', () => {
+  // spec: CITY-WORLD-R091
+  it('migration', () => {
+    const setup = (): DistrictEconomy => {
+      resetSim()
+      initSim(fleetToConnectors(FLEET_SNAPSHOT))
+      clearEconomy()
+      initEconomy(mulberry32(42))
+      const res = getDistricts().filter((d) => d.zone === 'residential')
+      expect(res.length).toBeGreaterThan(0)
+      const r1 = res[0]
+      r1.population = 100
+      r1.labour.employed = 0
+      r1.labour.jobs = 0
+      r1.labour.unemployed = 100
+      // Nobody is attractive yet: every district sits at 50% happiness.
+      for (const d of getDistricts()) d.happiness = 0.5
+      return r1
+    }
+
+    // Employment below 10% loses 5% of the population per tick (R091).
+    const r1 = setup()
+    const events: string[] = []
+    const unsub = bus.subscribe((e) => events.push(e.type))
+    tickEconomy()
+    unsub()
+    expect(r1.migrationNet).toBe(-5) // floor(100 * 0.05), no attraction
+    expect(events).toContain('economy.migration')
+
+    // Employment below 30% loses 2% per tick instead.
+    const r2 = setup()
+    r2.labour.jobs = 100
+    r2.labour.employed = 20 // rate 0.2
+    tickEconomy()
+    expect(r2.migrationNet).toBe(-2) // floor(100 * 0.02)
+
+    // A high-employment, happy district attracts population: the loss shrinks
+    // by floor(out * 0.3) + 1.
+    const r3 = setup()
+    const attractor = getDistricts().find((d) => d.zone === 'commercial')!
+    attractor.happiness = 0.9
+    attractor.population = 10
+    attractor.labour.jobs = 5
+    attractor.labour.employed = 4 // rate 0.4 < 0.9
+    tickEconomy()
+    expect(r3.migrationNet).toBe(-3) // -5 + (floor(5 * 0.3) + 1)
+
+    // Deterministic under the seed.
+    const again = setup()
+    tickEconomy()
+    expect(again.migrationNet).toBe(-5)
+  })
+})
+
+describe('character population scaling (R092)', () => {
+  // spec: CITY-WORLD-R092
+  it('character_scaling', () => {
+    const scale = (population: number): string[] => {
+      resetSim()
+      initSim(fleetToConnectors(FLEET_SNAPSHOT))
+      setActivity('demo')
+      clearEconomy()
+      initEconomy(mulberry32(42))
+      let first = true
+      for (const d of getDistricts()) {
+        if (d.zone === 'residential') {
+          d.population = first ? population : 0
+          first = false
+        }
+      }
+      adjustCharacterCount(mulberry32(1))
+      return world.characters.map((ch) => `${ch.kind}:${ch.role}`)
+    }
+
+    // Base 15, floor(population / 50) + 15, capped at 200.
+    expect(scale(0)).toHaveLength(15)
+    expect(scale(100)).toHaveLength(17)
+    expect(scale(12000)).toHaveLength(200) // 255 before the cap
+
+    // Deterministic: the same seed spawns the same roster.
+    expect(scale(100)).toEqual(scale(100))
+
+    // Quiet mode never scales the roster (R026/R092).
+    resetSim()
+    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    setActivity('quiet')
+    clearEconomy()
+    initEconomy(mulberry32(42))
+    for (const d of getDistricts()) if (d.zone === 'residential') d.population = 12000
+    const before = world.characters.length
+    adjustCharacterCount(mulberry32(1))
+    expect(world.characters.length).toBe(before)
+  })
+})
+
+describe('character economic behaviour (R093)', () => {
+  // spec: CITY-WORLD-R093
+  it('character_economy', () => {
+    resetSim()
+    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    clearEconomy()
+    initEconomy(mulberry32(42))
+    expect(world.characters.length).toBeGreaterThan(0)
+
+    // A goods shortage dents every mood, and the mood clamps at its floor.
+    setGoodsPrices({ shortage: true })
+    for (const ch of world.characters) ch.economicMood = 0.5
+    world.characters[0].economicMood = -2 // below the floor before the tick
+    stepCity(1, 0.05)
+    for (const ch of world.characters) {
+      expect(ch.economicMood).toBeLessThan(0.5)
+      expect(ch.economicMood).toBeGreaterThanOrEqual(ECONOMIC_MOOD_MIN)
+    }
+    expect(world.characters[0].economicMood).toBe(ECONOMIC_MOOD_MIN)
+
+    // Characters with a workplace count as commercial foot traffic.
+    const anchor = Object.values(world.buildings)[0]
+    world.buildings['eco-store'] = syntheticBuilding('eco-store', { kind: 'store', x: anchor.x, z: anchor.z })
+    let assigned = 0
+    for (const ch of world.characters) {
+      if (assigned >= 2) break
+      ch.workBuilding = 'eco-store'
+      assigned++
+    }
+    stepCity(1, 0.05)
+    expect(world.commercialFootTraffic).toBeGreaterThanOrEqual(2)
+  })
+})
+
+describe('economy-driven traffic (R094)', () => {
+  // spec: CITY-WORLD-R094
+  it('economy_traffic', () => {
+    // The base fleet is 28 loop-route vehicles (R048.16); the fleet
+    // materialises on the first sim tick.
+    resetSim()
+    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    stepCity(1, 0.05)
+    expect(world.traffic?.routes.length).toBe(28)
+
+    // Economy vehicles scale with the building stock: freight with the
+    // industrial buildings, commuters with the commercial ones, one per
+    // active construction site.
+    const buildings: Record<string, { x: number; z: number; kind: string }> = {}
+    for (let i = 0; i < 5; i++) buildings[`ind-${i}`] = { x: i * 2, z: 0, kind: 'factory' }
+    for (let i = 0; i < 5; i++) buildings[`com-${i}`] = { x: i * 2, z: 30, kind: 'store' }
+    for (let i = 0; i < 5; i++) buildings[`res-${i}`] = { x: i * 2, z: 60, kind: 'house' }
+    const plots = [{ x: 4, z: 4, construction: { progress: 0.5 } }]
+    const vehicles = vehiclesFromEconomy(mulberry32(5), buildings, plots)
+    const freight = vehicles.filter((v) => v.type === 'freight')
+    const commuters = vehicles.filter((v) => v.type === 'commuter')
+    const construction = vehicles.filter((v) => v.type === 'construction')
+    expect(freight).toHaveLength(2) // floor(5 * 0.4)
+    expect(commuters).toHaveLength(3) // floor(5 * 0.6)
+    expect(construction).toHaveLength(1)
+    for (const v of freight) {
+      expect(['food', 'electronics', 'machinery', 'textiles']).toContain(v.goodsType)
+      expect(v.fromZ).toBe(0) // from an industrial building
+      expect(v.toZ).toBe(30) // to a commercial building
+    }
+
+    // A production halt (no industrial buildings) generates no freight.
+    const halted = vehiclesFromEconomy(mulberry32(5), { 'com-0': buildings['com-0']!, 'res-0': buildings['res-0']! }, plots)
+    expect(halted.filter((v) => v.type === 'freight')).toHaveLength(0)
+
+    // Traffic density scales with district population (R100 step 12).
+    clearEconomy()
+    initEconomy(mulberry32(42))
+    const res = getDistricts().filter((d) => d.zone === 'residential')
+    expect(res.length).toBeGreaterThan(1)
+    const rich = res[0]
+    const poor = res[1]
+    rich.population = 400
+    rich.labour.jobs = 400
+    rich.labour.employed = 400 // fully employed: no migration loss
+    poor.population = 40
+    tickEconomy()
+    const density = getTrafficDensityPerPlot()
+    const richIdx = parseInt(rich.id.replace('plot:', ''), 10)
+    const poorIdx = parseInt(poor.id.replace('plot:', ''), 10)
+    for (const value of density.values()) expect(value).toBeGreaterThanOrEqual(0)
+    expect(density.get(richIdx)!).toBeGreaterThan(density.get(poorIdx)!)
+  })
+})
+
+describe('zoning tools (R098)', () => {
+  // spec: CITY-WORLD-R098
+  it('zoning_tools', () => {
+    // The paint tool commits, replaces and undoes a zone (editLayer).
+    let layer = emptyEditLayer()
+    layer = setPlotZone(layer, 3, 'commercial')
+    expect(getPlotZone(layer, 3)).toBe('commercial')
+    layer = setPlotZone(layer, 3, 'industrial') // repainting replaces
+    expect(getPlotZone(layer, 3)).toBe('industrial')
+    expect(getPlotZone(layer, 3)).not.toBe('commercial')
+    layer = clearPlotZone(layer, 3) // undo
+    expect(getPlotZone(layer, 3)).toBeUndefined()
+
+    // The brush preview describes what the tool would touch (economy).
+    resetSim()
+    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    clearEconomy()
+    initEconomy(mulberry32(42))
+    const preview = getZoningPreview(PLOTS[0].x, PLOTS[0].z, PLOT_W)
+    expect(preview.affectedPlots.length).toBeGreaterThan(0)
+    expect(preview.currentZones).toHaveLength(preview.affectedPlots.length)
+    for (const z of preview.currentZones) {
+      expect(['residential', 'commercial', 'industrial']).toContain(z.zoneType)
+    }
+    // Deterministic: the same brush gives the same preview.
+    expect(getZoningPreview(PLOTS[0].x, PLOTS[0].z, PLOT_W)).toEqual(preview)
+  })
+})
+
+describe('co-simulation integration (R100)', () => {
+  // spec: CITY-WORLD-R100
+  it('cosim_integration', () => {
+    const run = (): { types: string[]; treasury: number; districts: string } => {
+      resetSim()
+      initSim(fleetToConnectors(FLEET_SNAPSHOT))
+      clearEconomy()
+      initEconomy(mulberry32(42))
+      const types: string[] = []
+      const unsub = bus.subscribe((e) => types.push(e.type))
+      tickEconomy()
+      unsub()
+      return {
+        types,
+        treasury: getTreasury(),
+        districts: JSON.stringify(getDistricts().map((d) => ({ id: d.id, pop: d.population, lv: d.landValue }))),
+      }
+    }
+
+    const first = run()
+    // All 20 sub-steps fire in order: production first, treasury last.
+    expect(first.types[0]).toBe('economy.production')
+    expect(first.types[first.types.length - 1]).toBe('economy.treasury')
+    for (const t of [
+      'economy.consumption',
+      'economy.price_update',
+      'economy.jobs_typed',
+      'economy.wage_update',
+      'economy.population',
+      'economy.land_value',
+      'economy.service_coverage',
+      'economy.traffic_density',
+      'economy.treasury',
+    ]) {
+      expect(first.types).toContain(t)
+    }
+
+    // Every tick is deterministic and replayable.
+    const second = run()
+    expect(second.types).toEqual(first.types)
+    expect(second.treasury).toBe(first.treasury)
+    expect(second.districts).toBe(first.districts)
+  })
+})
+
+describe('commercial foot traffic (R108)', () => {
+  // spec: CITY-WORLD-R108
+  it('foot_traffic', () => {
+    resetSim()
+    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    clearEconomy()
+    initEconomy(mulberry32(42))
+
+    // A commercial building characters can work at.
+    const anchor = Object.values(world.buildings)[0]
+    world.buildings['ft-store'] = syntheticBuilding('ft-store', { kind: 'store', x: anchor.x, z: anchor.z })
+    const workers = world.characters.slice(0, 2)
+    for (const ch of workers) ch.workBuilding = 'ft-store'
+
+    // Characters at the store count as foot traffic for the economy.
+    stepCity(1, 0.05)
+    expect(world.commercialFootTraffic).toBeGreaterThanOrEqual(2)
+
+    // The income bonus scales with the foot traffic count: on the single
+    // commercial building carrying it, 50 visits add 50 * 2 / 1.
+    const commercial = getDistricts().find((d) => d.zone === 'commercial')!
+    for (const b of Object.values(world.buildings)) b.role = ''
+    world.buildings['ft-store'].role = commercial.id
+    world.commercialFootTraffic = 50
+    const withTraffic = projectTreasury(2)
+    world.commercialFootTraffic = 0
+    const without = projectTreasury(2)
+    expect((withTraffic[1] - withTraffic[0]) - (without[1] - without[0])).toBeCloseTo(100, 6)
+
+    // The per-building counter decays and never goes negative.
+    world.buildings['ft-store'].footTraffic = 0.5
+    stepCity(1, 0.5)
+    expect(world.buildings['ft-store'].footTraffic).toBe(0)
+  })
+})
+
+describe('economic mood → walk speed (R110)', () => {
+  // spec: CITY-WORLD-R110
+  it('mood_behavior', () => {
+    resetSim()
+    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    clearEconomy()
+    initEconomy(mulberry32(42))
+    // Every building sits at the mid health the mood formula defaults to.
+    for (const b of Object.values(world.buildings)) b.economicHealth = 0.5
+
+    // Mood = 0.4 (treasury) + 0.3 (coverage) + 0.3 (health); the walk speed
+    // is 0.7 + 0.5 × mood, so a served city walks at 1.125×.
+    for (const d of getDistricts()) d.serviceCoverage = 1
+    expect(getEconomicState().mood).toBeCloseTo(0.85, 10)
+    expect(getWalkSpeedMultiplier()).toBeCloseTo(1.125, 10)
+
+    // With no coverage the mood drops and the walk slows.
+    for (const d of getDistricts()) d.serviceCoverage = 0
+    expect(getEconomicState().mood).toBeCloseTo(0.55, 10)
+    expect(getWalkSpeedMultiplier()).toBeCloseTo(0.975, 10)
+
+    // The multiplier never leaves the 0.7–1.2 band the row names.
+    for (const cov of [0, 0.25, 0.5, 0.75, 1]) {
+      for (const d of getDistricts()) d.serviceCoverage = cov
+      const s = getWalkSpeedMultiplier()
+      expect(s).toBeGreaterThanOrEqual(0.7)
+      expect(s).toBeLessThanOrEqual(1.2)
+    }
+
+    // A healthy, well-served city reaches the top of the band.
+    resetSim()
+    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    for (const b of Object.values(world.buildings)) b.economicHealth = 1
+    for (const d of getDistricts()) d.serviceCoverage = 1
+    expect(getEconomicState().mood).toBeCloseTo(1, 10)
+    expect(getWalkSpeedMultiplier()).toBeCloseTo(1.2, 10)
   })
 })
