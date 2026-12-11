@@ -97,7 +97,7 @@ road grid, sparse district differentiation, weak horizon composition, flat
 terrain, and incomplete building silhouettes. Rendering correctness and
 frame pacing repairs do not substitute for authored visual hierarchy.
 
-The durable design decision is R041.1: build one production-world vertical
+The durable design decision is R041: build one production-world vertical
 slice before broadening the map. It must prove a dense core, skyline, terrain,
 waterfront, river or canal, bridges, boats, sky and ambient flight, plus
 watertight building geometry. The three approved overview cameras are the
@@ -125,7 +125,7 @@ Consequences: the lock lists each civilian file with its digest, the licence `CC
 
 - The ecosystem and sim rows: `CITY-WORLD-R002` to `CITY-WORLD-R015`.
 - The follow-on and encoding rows: `CITY-WORLD-R021` to `CITY-WORLD-R046`.
-- The production-world rows: `CITY-WORLD-R031.1`, `CITY-WORLD-R041.1` and `CITY-WORLD-R048.1` to `CITY-WORLD-R048.17`.
+- The production-world rows: `CITY-WORLD-R031.1`, `CITY-WORLD-R041` and `CITY-WORLD-R048.1` to `CITY-WORLD-R048.17`.
 - The pack, soundscape and worldgen rows: `CITY-WORLD-R049` to `CITY-WORLD-R068`.
 - The economy rows: `CITY-WORLD-R070` to `CITY-WORLD-R100`.
 - The economic-loop rows: `CITY-WORLD-R103` to `CITY-WORLD-R116`.
@@ -179,3 +179,4 @@ Consequences: the lock lists each civilian file with its digest, the licence `CC
 
 - Independent review (independent review lane (spec-review), 2026-12-11): mechanically verified all 166 rows against the code at the branch tip — every cited `file:line`, `file::symbol` and bound-test path resolves and each computed delivery_state is plausible — and deep-checked 6 of them semantically (Trigger/Outcome/Refuses vs implementation; bound tests assert the outcome, not just imports).
 - R-2: Independent review marked 15 world rows whose acceptance cited a bound test absent from the repository as `(planned)` (missing behaviour the owning change adds), and corrected stale cites: CITY-WORLD-R118's terrain tests repointed to their real describe/it names; CITY-WORLD-R030's tour cite fixed (no `tests/engine/CityPage.test.tsx` exists — the browser proof is planned under CITY-HUD-R004); CITY-WORLD-R047.1's presence cite repointed to `tests/engine/avatarPresence.test.ts`; kit-staging notes added for R005/R033/R046; and repo-relative shape paths for R032/R053.1/R101.1/R102.1/R048.8.1. Closed by: CITY-WORLD-R118
+- R-3: Independent review (hook migration) found two pre-existing structural defects in this spec, both present at fdde3772 and surfaced by the gates when the files entered their diff scope. (1) spec-decomposition check (e): the row `CITY-WORLD-R041.1` (production-world visual slice) existed with no parent `CITY-WORLD-R041` row — the ".1" was a numbering artefact (the retired OVERSTORY-CITY-R041 is aliased to CITY-RENDER-R001) and the row is self-contained with no cross-references. Fixed by promoting the row to `CITY-WORLD-R041` and updating every reference (requirements Depends note, tasks T243, test-spec planned/e2e rows, plan heading and research notes); spec-decomposition is clean for all 37 specs. (2) plan-conformance: plan.md carried two non-template level-2 headings ("Playable settlement pipeline", "City services and player economy as play") and cited unknown IDs `OVERSTORY-CITY-R003`/`OVERSTORY-CITY-R017` (no such overstory rows exist). Fixed by demoting the headings to `###` (their children to `####`) and relocating both sections to the end of Phase 1: Design — the relocation matters because the spec-standard seam analysis reads everything from `## Cross-repo seams` to the next level-2 heading, so leaving demoted sections at the foot of the file would turn their table rows and bullets into phantom seams. The seam cites and the contract `Consumer:` line are repointed to the rows overstory actually defines: `OVERSTORY-CITYHOST-R003` (host page row) and `OVERSTORY-CITYHOST-R006` (gateway allowlist row, which also owns the `fleet.catalog.list` 60 s cache); the contract's "(the host page row R017)" note is repointed to `OVERSTORY-CITYHOST-R006`, whose row text carries that exact bound. Not fixed, recorded for the author: the contract Notes still cite "the overstory spec's follow-on rows R019–R024" and "the host page row R003 amendment, T042" — no overstory row ends R019–R024 and T042 exists only in other specs' task lists, so a faithful repoint needs the author's intent. plan-conformance is clean for the plan; the seam analysis lists the one real seam again. Closed by: CITY-WORLD-R041

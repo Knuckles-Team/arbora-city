@@ -1,12 +1,12 @@
 # Contract: Arbora fleet catalog read (`fleet.catalog.list`)
 
 Provider: arbora ARBORA-FLEET-R040
-Consumer: overstory OVERSTORY-CITY-R003
+Consumer: overstory OVERSTORY-CITYHOST-R003
 
 This seam is a read. The city host invokes the served fleet catalog
 operation as the bound actor and normalizes the answer to server names,
 served tool counts and pack status; no new arbora operation is required
-and the browser never contacts Arbora directly (the host page row R017).
+and the browser never contacts Arbora directly (the host gateway row OVERSTORY-CITYHOST-R006).
 
 ## Wire shape
 

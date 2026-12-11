@@ -600,6 +600,37 @@ Decisions:
   bundle is the distribution path; a runtime CDN fetch adds a dependency
   outside the lockfile and breaks offline dev.
 
+
+### Playable settlement pipeline
+
+The settlement runs from a world seed and a city save. The city designer selects a region on a body and commits the first street and civic parcel. Site coordinates use the planet frame from CITY-PLANET. The city compiler uses local metres for design and maps every road vertex, building footprint and door anchor back to body-fixed terrain. Sample elevation along roads and at foundation corners so the city conforms to the planet’s curvature and relief. The same body-fixed features feed the near view and the distant settlement proxies. The save names the anchor and body ID and applies changes to the generated baseline.
+
+#### First settlement on the globe
+
+| Stage | Input | Output and acceptance |
+| --- | --- | --- |
+| Survey | Stable site ID, boundary, elevation, water/flood mask, resources and planning rules | Buildability and cost raster on the player’s chosen region. Rank delta, high-ground and other preferences separately from feasibility. Reject a claim where the construction envelope has no contiguous, reachable civic footprint. |
+| Streets | Buildability, a civic destination, a port candidate and one seed | Directed lane graph derived from editable street centrelines. Store horizontal geometry, profile, class, width, access modes and junction links. Start on land with a right-of-way sized for the selected kit family. A disconnected proposal can be inspected, but committing requires a path from the civic entrance to the trunk route. |
+| Parcels | Street topology, site boundary and flood/grade buffers | Closed, non-overlapping blocks and parcels. Each buildable parcel has frontage, minimum usable depth, a setback envelope and an access edge ID. Leave unsuitable residual areas open or assign them to a public-space use. |
+| Placement | Parcel, catalog family and compatible variants | Oriented asset with a stable building ID, access point, collision geometry and footprint. Select the asset and variant deterministically. Set the pivot from the ground sample, validate every footprint corner and preserve a walkable grade at the entrance. |
+| Operation | Tick clock, households, jobs and municipal accounts | Daily aggregate flows and nearby actors sampled from those totals. Compute property revenue and service upkeep on the same day boundary. Every posting includes an ID, tick, amount, source account, destination account and cause. |
+| Edit | Expected revision, street or zoning command and deterministic affected parcel list | Preview cost and lost access before commit. On a revision mismatch, regenerate the preview. On acceptance, update graph, parcel state and ledger together. Preserve unaffected IDs and invalidate only affected route caches. |
+
+Initial planning defaults are proposed tuning values. Begin with 12 m local rights-of-way, 24 m collectors, 8% maximum sustained road grade, and a 20 m parcel frontage for the civic building. Apply separate intersection, accessibility and water crossing limits. Choose street geometry by terrain and access rather than a universal grid. City assets supply their own validated dimensions and turn constraints.
+
+#### State and completion
+
+- Persist street and parcel edits, building upgrades, account transactions and actor continuity through the city save. A camera switch updates the view without posting an economy transaction.
+- Test a coastal delta beside defensible high ground and a viable inland alternative. The generator keeps roads on buildable slopes and preserves route connectivity. On each site, place a civic building and enter from the generated street. Scroll or pinch out to frame the whole globe, then return to the same entrance with no change of view, site, or camera focus.
+- Reload the city after upgrading a road. The same parcels and building IDs resolve from the atlas and the street. Compare account balances after a daily tick with and without a view change. Reject a budget-insufficient edit and check that both the graph revision and ledger are unchanged.
+- The live platform projection uses the source contract under this spec. It can display compute and service facts alongside the municipal simulation. A test with disconnected and read-only hosts still completes the city loop and sends no live operations.
+
+### City services and player economy as play
+
+The game backlog held tile-based city services and a player economy. The tile map is gone: a freeform, terrain-following road graph and parcels (`CITY-WORLD-R048.8`, `CITY-WORLD-R087`) address every place. `CITY-WORLD-R118` keeps the one terrain field. `CITY-WORLD-R119.24` ticks the six service managers through `stepCityServices` and moves them from tile indices to edge and parcel ids. `CITY-WORLD-R120.16` ticks wallet, loans, auctions, prices and shops through `stepEconomy`. Both state sets save with `CITY-RUNTIME-R003.1`. Play rows are labelled as play and never pay for platform work.
+
+Production caller chain: the sim worker -> `step` -> `stepCityServices` | `stepEconomy` -> the managers; `CITY-CONTROL` verbs -> the economy functions.
+
 ## Phase 2: Task approach
 
 One task per row, producer first (see [tasks.md](tasks.md)): T001–T003
@@ -675,7 +706,7 @@ repository (a frozen reference), and no earlier city code existed in-repo.
 
 ## Cross-repo seams
 
-- **Arbora** — the served fleet catalog read (`fleet.catalog.list`), consumed by OVERSTORY-CITY-R003 and whitelisted by OVERSTORY-CITY-R017 (the host page rows in overstory); the provider row, wire shape and refusal codes are in [contracts/arbora-fleet-catalog.md](contracts/arbora-fleet-catalog.md).
+- **Arbora** — the served fleet catalog read (`fleet.catalog.list`), consumed by OVERSTORY-CITYHOST-R003 and whitelisted by OVERSTORY-CITYHOST-R006 (the host-side rows in overstory); the provider row, wire shape and refusal codes are in [contracts/arbora-fleet-catalog.md](contracts/arbora-fleet-catalog.md).
 
 `pipelines` owns the spec standard this spec follows (file set, computed
 states, contract documents); it is a process dependency, not a data seam.
@@ -708,7 +739,7 @@ the output pass after all image-space passes, limits bloom to emissive detail,
 and reduces image-based light and fog washout. A browser capture measures
 highlight coverage so a near-white canvas cannot satisfy the fidelity claim.
 
-### 2026-11-20: Authoritative city state and production-world direction (R041.1, R047)
+### 2026-11-20: Authoritative city state and production-world direction (R041, R047)
 
 The browser is no longer the city authority. Arbora admits the City read and
 the subject-bound human heartbeat. Medulla owns the durable, revisioned state.
@@ -877,33 +908,3 @@ both directions, identity preserved across a view switch). R078 holds
 the frame budget view-independent: the 120/60 bar of R065 applies
 whichever view is active, with per-view measurement in the debug view
 so the parity is auditable. Implementation lands in T134–T135.
-
-## Playable settlement pipeline
-
-The settlement runs from a world seed and a city save. The city designer selects a region on a body and commits the first street and civic parcel. Site coordinates use the planet frame from CITY-PLANET. The city compiler uses local metres for design and maps every road vertex, building footprint and door anchor back to body-fixed terrain. Sample elevation along roads and at foundation corners so the city conforms to the planet’s curvature and relief. The same body-fixed features feed the near view and the distant settlement proxies. The save names the anchor and body ID and applies changes to the generated baseline.
-
-### First settlement on the globe
-
-| Stage | Input | Output and acceptance |
-| --- | --- | --- |
-| Survey | Stable site ID, boundary, elevation, water/flood mask, resources and planning rules | Buildability and cost raster on the player’s chosen region. Rank delta, high-ground and other preferences separately from feasibility. Reject a claim where the construction envelope has no contiguous, reachable civic footprint. |
-| Streets | Buildability, a civic destination, a port candidate and one seed | Directed lane graph derived from editable street centrelines. Store horizontal geometry, profile, class, width, access modes and junction links. Start on land with a right-of-way sized for the selected kit family. A disconnected proposal can be inspected, but committing requires a path from the civic entrance to the trunk route. |
-| Parcels | Street topology, site boundary and flood/grade buffers | Closed, non-overlapping blocks and parcels. Each buildable parcel has frontage, minimum usable depth, a setback envelope and an access edge ID. Leave unsuitable residual areas open or assign them to a public-space use. |
-| Placement | Parcel, catalog family and compatible variants | Oriented asset with a stable building ID, access point, collision geometry and footprint. Select the asset and variant deterministically. Set the pivot from the ground sample, validate every footprint corner and preserve a walkable grade at the entrance. |
-| Operation | Tick clock, households, jobs and municipal accounts | Daily aggregate flows and nearby actors sampled from those totals. Compute property revenue and service upkeep on the same day boundary. Every posting includes an ID, tick, amount, source account, destination account and cause. |
-| Edit | Expected revision, street or zoning command and deterministic affected parcel list | Preview cost and lost access before commit. On a revision mismatch, regenerate the preview. On acceptance, update graph, parcel state and ledger together. Preserve unaffected IDs and invalidate only affected route caches. |
-
-Initial planning defaults are proposed tuning values. Begin with 12 m local rights-of-way, 24 m collectors, 8% maximum sustained road grade, and a 20 m parcel frontage for the civic building. Apply separate intersection, accessibility and water crossing limits. Choose street geometry by terrain and access rather than a universal grid. City assets supply their own validated dimensions and turn constraints.
-
-### State and completion
-
-- Persist street and parcel edits, building upgrades, account transactions and actor continuity through the city save. A camera switch updates the view without posting an economy transaction.
-- Test a coastal delta beside defensible high ground and a viable inland alternative. The generator keeps roads on buildable slopes and preserves route connectivity. On each site, place a civic building and enter from the generated street. Scroll or pinch out to frame the whole globe, then return to the same entrance with no change of view, site, or camera focus.
-- Reload the city after upgrading a road. The same parcels and building IDs resolve from the atlas and the street. Compare account balances after a daily tick with and without a view change. Reject a budget-insufficient edit and check that both the graph revision and ledger are unchanged.
-- The live platform projection uses the source contract under this spec. It can display compute and service facts alongside the municipal simulation. A test with disconnected and read-only hosts still completes the city loop and sends no live operations.
-
-## City services and player economy as play
-
-The game backlog held tile-based city services and a player economy. The tile map is gone: a freeform, terrain-following road graph and parcels (`CITY-WORLD-R048.8`, `CITY-WORLD-R087`) address every place. `CITY-WORLD-R118` keeps the one terrain field. `CITY-WORLD-R119.24` ticks the six service managers through `stepCityServices` and moves them from tile indices to edge and parcel ids. `CITY-WORLD-R120.16` ticks wallet, loans, auctions, prices and shops through `stepEconomy`. Both state sets save with `CITY-RUNTIME-R003.1`. Play rows are labelled as play and never pay for platform work.
-
-Production caller chain: the sim worker -> `step` -> `stepCityServices` | `stepEconomy` -> the managers; `CITY-CONTROL` verbs -> the economy functions.
