@@ -97,7 +97,7 @@ road grid, sparse district differentiation, weak horizon composition, flat
 terrain, and incomplete building silhouettes. Rendering correctness and
 frame pacing repairs do not substitute for authored visual hierarchy.
 
-The durable design decision is R041.1: build one production-world vertical
+The durable design decision is R041: build one production-world vertical
 slice before broadening the map. It must prove a dense core, skyline, terrain,
 waterfront, river or canal, bridges, boats, sky and ambient flight, plus
 watertight building geometry. The three approved overview cameras are the
@@ -125,7 +125,7 @@ Consequences: the lock lists each civilian file with its digest, the licence `CC
 
 - The ecosystem and sim rows: `CITY-WORLD-R002` to `CITY-WORLD-R015`.
 - The follow-on and encoding rows: `CITY-WORLD-R021` to `CITY-WORLD-R046`.
-- The production-world rows: `CITY-WORLD-R031.1`, `CITY-WORLD-R041.1` and `CITY-WORLD-R048.1` to `CITY-WORLD-R048.17`.
+- The production-world rows: `CITY-WORLD-R031.1`, `CITY-WORLD-R041` and `CITY-WORLD-R048.1` to `CITY-WORLD-R048.17`.
 - The pack, soundscape and worldgen rows: `CITY-WORLD-R049` to `CITY-WORLD-R068`.
 - The economy rows: `CITY-WORLD-R070` to `CITY-WORLD-R100`.
 - The economic-loop rows: `CITY-WORLD-R103` to `CITY-WORLD-R116`.
