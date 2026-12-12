@@ -56,5 +56,8 @@
 ## Review
 
 - Author: spec-city lane author.
-- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- Reviewer: independent review lane (spec-review), 2026-12-11
 - R-1: Fifty-two rows are planned. Closed by: decided D-1.
+
+- Independent review (independent review lane (spec-review), 2026-12-11): mechanically verified all 97 rows against the code at the branch tip — every cited `file:line`, `file::symbol` and bound-test path resolves and each computed delivery_state is plausible — and deep-checked 6 of them semantically (Trigger/Outcome/Refuses vs implementation; bound tests assert the outcome, not just imports).
+- R-2: Seven rollup rows (CITY-PLANET-R001/R003/R004/R005/R006/R007/R009) cited `tests/engine/planet/*.test.ts` files that do not exist (generation, colonization, terraforming, multicolony, solarSystem, spaceView, identity); the children cite the files that do ship, with `(planned)`. Marked the rollup cites `(planned)`. Closed by: CITY-PLANET-R001

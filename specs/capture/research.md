@@ -51,5 +51,8 @@
 ## Review
 
 - Author: spec-city lane author.
-- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- Reviewer: independent review lane (spec-review), 2026-12-11
 - R-1: The badge browser proof is planned; its suite has not landed. Closed by: decided D-2.
+
+- Independent review (independent review lane (spec-review), 2026-12-11): mechanically verified all 19 rows against the code at the branch tip — every cited `file:line`, `file::symbol` and bound-test path resolves and each computed delivery_state is plausible — and deep-checked 6 of them semantically (Trigger/Outcome/Refuses vs implementation; bound tests assert the outcome, not just imports).
+- No untrue row found: the semantic deep-check and the mechanical pass over every row agree with the code; the readiness lane's closures stand.

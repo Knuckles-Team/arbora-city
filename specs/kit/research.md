@@ -68,5 +68,8 @@ Confidence: **run** for each row (a single run each, not a statistical sample). 
 ## Review
 
 - Author: spec-city lane author.
-- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- Reviewer: independent review lane (spec-review), 2026-12-11
 - R-1: Twenty-four rows are planned. Closed by: decided D-1.
+
+- Independent review (independent review lane (spec-review), 2026-12-11): mechanically verified all 47 rows against the code at the branch tip — every cited `file:line`, `file::symbol` and bound-test path resolves and each computed delivery_state is plausible — and deep-checked 6 of them semantically (Trigger/Outcome/Refuses vs implementation; bound tests assert the outcome, not just imports).
+- R-2: The CITY-KIT-R014 rollup cited `tests/kit/catalog.test.ts::every_listed_family_is_in_the_catalog_with_its_category`, which is no test in the file; repointed to the real `catalog_and_lock_agree_with_the_files`, which asserts the catalog's families equal the built files and each carries its category. Closed by: CITY-KIT-R014

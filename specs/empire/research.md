@@ -81,5 +81,8 @@ If learning is ever wanted, train offline in the seeded headless runner and ship
 ## Review
 
 - Author: spec-city lane author.
-- Reviewer: pending — this lane runs one agent; the independent adversarial review is the lane reviewer's step on the pushed diff.
+- Reviewer: independent review lane (spec-review), 2026-12-11
 - R-1: All 49 rows are planned. Closed by: decided D-1.
+
+- Independent review (independent review lane (spec-review), 2026-12-11): mechanically verified all 59 rows against the code at the branch tip — every cited `file:line`, `file::symbol` and bound-test path resolves and each computed delivery_state is plausible — and deep-checked 6 of them semantically (Trigger/Outcome/Refuses vs implementation; bound tests assert the outcome, not just imports).
+- R-2: Four rollup rows (CITY-EMPIRE-R007..R010) cited `e2e/empire/*.browser.ts` tests under a directory that does not exist; the children cite `tests/engine/empire/*` with `(planned)`. Marked the rollup e2e cites `(planned)`. Closed by: CITY-EMPIRE-R007
