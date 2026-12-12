@@ -5,12 +5,16 @@
  * in place at the panel refresh (node identity survives the 4 Hz tick, and
  * so does the selection), the inspector patches its dynamic slots instead of
  * rebuilding, and every feed row carries the bus-stamped provenance and
- * replay marks.
+ * replay marks. R097: the economic panel — treasury, RCI demand, tax
+ * display, projection chart, policy timeline and zoning tool — opens with
+ * the 'E' key and reads the live economy.
  */
-// spec: CITY-WORLD-R010, CITY-ACCESS-R001.5, CITY-RUNTIME-R002.2
+// spec: CITY-WORLD-R010, CITY-ACCESS-R001.5, CITY-RUNTIME-R002.2, CITY-WORLD-R097
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { FLEET_SNAPSHOT, fleetToConnectors } from '../../src/engine/core/ecosystem'
+import { clearEconomy, initEconomy, policyTimeline, projectedTreasury, setTaxRate, tickEconomy } from '../../src/engine/core/economy'
 import { bus, injectLive, setReplaying } from '../../src/engine/core/events'
+import { mulberry32 } from '../../src/engine/core/prng'
 import { initSim, resetSim, world } from '../../src/engine/core/sim'
 import { initUI } from '../../src/engine/core/ui'
 import type { CityActions, CityRenderer, CityUiElements } from '../../src/engine/core/types'
@@ -270,5 +274,83 @@ describe('feed rows carry the bus-stamped marks (R010/R029)', () => {
     // The provenance mark stays honest too: the replayed world is simulated.
     expect(row.querySelector('.prov-chip.sim')).not.toBeNull()
     ui.dispose()
+  })
+})
+
+describe('economic panels (R097)', () => {
+  // spec: CITY-WORLD-R097
+  it('economic_panels', () => {
+    clearEconomy()
+    initEconomy(mulberry32(42))
+    // One tick fills the treasury projection (R114) the panel charts.
+    tickEconomy()
+    const ui = initUI(world, fakeRenderer(), noopActions, els!)
+    const pressE = (): void => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', cancelable: true }))
+    }
+    // The panel refreshes its economic state on bus events: one event
+    // updates the state, the next one repaints from it.
+    const refresh = (): void => {
+      bus.emit({ type: 'economy.refresh', detail: 'state refresh', provenance: 'simulated' })
+      bus.emit({ type: 'economy.refresh', detail: 'state refresh', provenance: 'simulated' })
+    }
+    try {
+      // 'E' opens the panel (R027 keyboard access); a second 'E' closes it.
+      pressE()
+      const panels = document.querySelectorAll('.econ-panel')
+      const panel = panels[panels.length - 1] as HTMLElement
+      expect(panel.getAttribute('aria-label')).toBe('Economic panel')
+      expect(panel.classList.contains('hidden')).toBe(false)
+      refresh()
+
+      // The treasury reads the economy's projected seed (R114's first value).
+      const treasury = `$${Math.max(0, projectedTreasury[0]).toLocaleString()}`
+      expect(panel.querySelector('.econ-treasury')!.textContent).toBe(treasury)
+
+      // One RCI demand percentage per zone, from the building stock (R083).
+      expect(panel.textContent).toContain('RCI Demand')
+      const buildings = Object.values(world.buildings)
+      const share = (pred: (b: (typeof buildings)[number]) => boolean): string =>
+        `${Math.round(Math.min(1, buildings.filter(pred).length / 3) * 100)}%`
+      expect(panel.textContent).toContain(share((b) => b.kind.includes('house') || b.kind.includes('apartment')))
+      expect(panel.textContent).toContain(
+        share((b) => b.kind.includes('store') || b.kind.includes('mall') || b.kind.includes('restaurant')),
+      )
+      expect(panel.textContent).toContain(
+        share((b) => b.kind.includes('industrial') || b.kind.includes('factory') || b.kind.includes('mine')),
+      )
+
+      // The projection chart (R114) and the policy timeline (R111) render.
+      expect(panel.textContent).toContain('Treasury Projection (R114)')
+      expect(panel.querySelector('svg polyline')).not.toBeNull()
+      expect(panel.textContent).toContain('No policy changes yet')
+
+      // The zoning tool offers the four zone types (R112).
+      const buttonTexts = Array.from(panel.querySelectorAll('button')).map((b) => b.textContent)
+      for (const zone of ['residential', 'commercial', 'industrial', 'mixed']) {
+        expect(buttonTexts).toContain(zone)
+      }
+
+      // The tax display reads the live tax config (R111's policy source).
+      expect(panel.querySelector('.econ-tax')!.textContent).toBe('20/20/20')
+
+      // A tax change re-renders the panel: the rate moves, the timeline fills.
+      setTaxRate('commercial', 0.25)
+      refresh()
+      expect(panel.querySelector('.econ-tax')!.textContent).toBe('20/25/20')
+      expect(panel.textContent).toContain('tax')
+      expect(panel.textContent).not.toContain('No policy changes yet')
+
+      // Determinism: with no tick in between, the treasury reading is stable.
+      expect(panel.querySelector('.econ-treasury')!.textContent).toBe(treasury)
+
+      // The second 'E' closes the panel again.
+      pressE()
+      expect(panel.classList.contains('hidden')).toBe(true)
+    } finally {
+      ui.dispose()
+      clearEconomy()
+      policyTimeline.length = 0
+    }
   })
 })

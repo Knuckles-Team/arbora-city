@@ -139,7 +139,7 @@ Consequences: the lock lists each civilian file with its digest, the licence `CC
 ## Assumptions
 
 - A-1: The built flag is file existence; some bound test names are still planned inside their files. Status: resolved-by-fact `CITY-WORLD-R050`. Decision: the clauses carry the specified behaviour either way.
-- A-2: Twenty-one economy rows hold no test-spec entry. Status: resolved-by-fact `CITY-WORLD-R089`. Decision: a new planned section in test-spec.md cites each planned binding.
+- A-2: Twenty-one economy rows hold no test-spec entry. Status: resolved-by-fact `CITY-WORLD-R089`. Decision: the A+ economy rows section of test-spec.md cites each binding — the twenty rows whose behaviour exists bind real tests and R099 stays planned.
 - A-3: The family names constants rather than refusals. Status: resolved-by-fact `CITY-WORLD-R002`. Decision: CONNECTOR_DISTRICT, CORE_LANDMARKS, GROWTH_RULES, COMPETENCY_QUESTIONS, AGENT_STATES, AGENT_TRANSITIONS and ECONOMY_TICK_GAME_S stay out of the clauses and every clause carries none.
 
 ## Gap sweep
@@ -163,7 +163,7 @@ Consequences: the lock lists each civilian file with its digest, the licence `CC
 
 ## Decisions
 
-- D-1: The planned rows keep their specified clauses until the owning change lands.
+- D-1: The planned rows keep their specified clauses until the owning change lands; the twenty A+ economy rows whose behaviour exists are bound to real tests.
 - D-2: One seeded world feeds generation, economy and view alike.
 
 ## Alternatives

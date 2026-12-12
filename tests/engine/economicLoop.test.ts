@@ -11,11 +11,12 @@
  * R112: Zoning tool (plot zone selection and preview).
  * R114: Treasury projection (projectTreasury()).
  */
-// spec: CITY-TRAFFIC-R007, CITY-WORLD-R111, CITY-WORLD-R112, CITY-WORLD-R114, CITY-PERF-R008, CITY-WORLD-R116
+// spec: CITY-TRAFFIC-R007, CITY-WORLD-R106, CITY-WORLD-R111, CITY-WORLD-R112, CITY-WORLD-R114, CITY-PERF-R008, CITY-WORLD-R116
 import { describe, expect, it } from 'vitest'
 import { mulberry32 } from '../../src/engine/core/prng'
 import * as Economy from '../../src/engine/core/economy'
 import { setPlotZone, getPlotZone } from '../../src/engine/core/editLayer'
+import { vehiclesFromEconomy } from '../../src/engine/core/render3d/traffic'
 
 // ---------------------------------------------------------------------------
 // R116: Closed-loop integration tests
@@ -112,17 +113,55 @@ describe('closed-loop economy: demand → construction → characters → income
   })
 
   it('service under-funding → coverage collapse → happiness drop (R116)', () => {
-    Economy.clearEconomy()
-    Economy.initEconomy(mulberry32(42))
-
-    // Start with high happiness.
-    for (const d of Economy.getDistricts()) {
-      d.happiness = 0.8
+    // Underfunding collapses coverage (R081): with every service starved the
+    // coverage decays tick after tick, while a funded city holds full cover.
+    const coverageRun = (starve: boolean): number[] => {
+      Economy.clearEconomy()
+      Economy.initEconomy(mulberry32(42))
+      for (const d of Economy.getDistricts()) d.balance = 10000
+      if (starve) {
+        for (const net of Economy.getServiceNetworks()) {
+          Economy.setServiceBudget(net.type, 0)
+        }
+      }
+      const series: number[] = []
+      for (let i = 0; i < 5; i++) {
+        Economy.tickEconomy()
+        const districts = Economy.getDistricts()
+        series.push(districts.reduce((sum, d) => sum + d.serviceCoverage, 0) / districts.length)
+      }
+      return series
     }
+    const funded = coverageRun(false)
+    const starved = coverageRun(true)
+    for (const value of funded) expect(value).toBeCloseTo(1, 6)
+    for (let i = 1; i < starved.length; i++) expect(starved[i]).toBeLessThan(starved[i - 1])
+    expect(starved[0]).toBeLessThan(funded[0])
 
-    for (let i = 0; i < 10; i++) {
+    // The coverage → happiness channel (R071): one identical tick in which
+    // only the coverage differs — a 0.7 coverage drop takes 0.2 × 0.7 = 0.14
+    // off every district's happiness target, measured through the real tick
+    // pipeline. (In a saturated seeded city the happiness cap masks this
+    // channel; the isolated tick measures the coupling itself.)
+    const runHappiness = (coverage: number): number => {
+      Economy.clearEconomy()
+      Economy.initEconomy(mulberry32(42))
+      for (const d of Economy.getDistricts()) {
+        d.happiness = 0.2
+        d.serviceCoverage = coverage
+        d.balance = 10000
+      }
       Economy.tickEconomy()
+      const districts = Economy.getDistricts()
+      return districts.reduce((sum, d) => sum + d.happiness, 0) / districts.length
     }
+    const covered = runHappiness(1)
+    const uncovered = runHappiness(0.3)
+    expect(covered).toBeGreaterThan(uncovered)
+    expect(covered - uncovered).toBeCloseTo(0.14, 10)
+
+    // The policy timeline is a module-level log: leave it as we found it.
+    Economy.policyTimeline.length = 0
   })
 
   it('treasury projection is monotonic for the initial period (R114)', () => {
@@ -169,6 +208,66 @@ describe('closed-loop economy: demand → construction → characters → income
     const updated2 = setPlotZone(updated, 0, 'commercial')
     expect(getPlotZone(updated2, 0)).toBe('commercial')
     expect(updated2.zones).toHaveLength(1)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// R106: Goods vehicles on the road network
+// ---------------------------------------------------------------------------
+
+describe('goods vehicles (R106)', () => {
+  // spec: CITY-WORLD-R106
+  it('goods_vehicles', () => {
+    // Freight scales with the industrial stock and carries a goods type:
+    // floor(5 * 0.4) = 2 trucks, each from an industrial building to a
+    // commercial consumer.
+    const buildings: Record<string, { x: number; z: number; kind: string }> = {}
+    for (let i = 0; i < 5; i++) buildings[`ind-${i}`] = { x: i * 2, z: 0, kind: 'factory' }
+    for (let i = 0; i < 5; i++) buildings[`com-${i}`] = { x: i * 2, z: 30, kind: 'store' }
+    const freight = vehiclesFromEconomy(mulberry32(3), buildings, []).filter((v) => v.type === 'freight')
+    expect(freight).toHaveLength(2)
+    for (const v of freight) {
+      expect(['food', 'electronics', 'machinery', 'textiles']).toContain(v.goodsType)
+      expect(v.fromZ).toBe(0) // from the industrial producer
+      expect(v.toZ).toBe(30) // to the commercial consumer
+    }
+
+    // A production halt (no industrial buildings) leaves no freight behind.
+    const halted = vehiclesFromEconomy(mulberry32(3), { 'com-0': buildings['com-0']! }, [])
+    expect(halted.filter((v) => v.type === 'freight')).toHaveLength(0)
+
+    // Delivery resolves a goods shortage while supply exists (R106/R100
+    // step 2): the stock-out district is served from the goods inventory
+    // and the shortage flag clears. With the supply drained the price
+    // step re-declares the shortage instead — resolution is supply-bound.
+    const runShortage = (supply: number): boolean => {
+      Economy.clearEconomy()
+      Economy.initEconomy(mulberry32(42))
+      for (const d of Economy.getDistricts()) {
+        if (d.zone === 'industrial') {
+          d.inventory = supply
+          d.production = 0 // no production drift: the supply figure is exact
+        }
+        if (d.zone === 'commercial') {
+          d.inventory = 0
+          d.consumption = 4
+        }
+        if (d.zone === 'residential') {
+          d.inventory = 0
+          d.consumption = 0
+        }
+      }
+      Economy.setGoodsPrices({ shortage: true, totalInventory: 50 })
+      Economy.tickEconomy()
+      return Economy.getGoodsPrices().shortage
+    }
+    expect(runShortage(200)).toBe(false) // delivered: supply covers consumption
+    expect(runShortage(0)).toBe(true) // production halt: the shortage stands
+
+    // Deterministic under the seed: the same seed gives the same fleet.
+    expect(JSON.stringify(vehiclesFromEconomy(mulberry32(3), buildings, []))).toBe(
+      JSON.stringify(vehiclesFromEconomy(mulberry32(3), buildings, [])),
+    )
   })
 })
 
