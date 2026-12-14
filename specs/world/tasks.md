@@ -228,3 +228,4 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [ ] T240 [US8] CITY-WORLD-R120.17 Implement and bind the test for Hot-path proof: a player trades.
 - [ ] T241 [US7] CITY-WORLD-R119 Prove the rollup through its child rows: City services and works as play (rollup).
 - [ ] T242 [US8] CITY-WORLD-R120 Prove the rollup through its child rows: Player money and trade as play (rollup).
+- [ ] T244 [US7] CITY-WORLD-R121 Implement and bind the test for The land-plan venue envelope maps through CitySource.
