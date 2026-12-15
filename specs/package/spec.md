@@ -51,6 +51,7 @@ A desktop host loads a prebuilt page in a web view and injects its transport.
 
 1. **Given** the embed page with no host object, **When** 2000 ms pass, **Then** the page shows the demo city with the `DEMO` badge.
 2. **Given** the embed page with a host object, **When** it loads, **Then** the page reads `fleet.catalog.list` through the host transport.
+3. **Given** any window from a 360-wide phone to a 2560-wide screen, **When** the page opens, **Then** the console fills the viewport. The canvas tracks the window and the page holds no horizontal scroll.
 
 ### User Story 5 - A developer runs the city locally on any scenario (Priority: P2)
 
@@ -88,6 +89,7 @@ A developer new to the stack runs one command to play the game on a local Arbora
 - A version tag whose `package.json` version differs publishes nothing.
 - A client at another protocol number is refused with `PROTOCOL_MISMATCH`.
 - A mod that holds code is refused and never read.
+- A window narrower than the control bar: the console clips the bar and the page holds no scroll.
 
 ## Requirements
 
@@ -95,7 +97,7 @@ A developer new to the stack runs one command to play the game on a local Arbora
 - **FR-002**: One build produces every entry point, with `three` external to the engine and bundled into the embed. Rows: `CITY-PACKAGE-R001.2`.
 - **FR-003**: The engine and source contain no network code. Rows: `CITY-PACKAGE-R001.3`.
 - **FR-004**: The engine mounts with one call and disposes every resource. Rows: `CITY-PACKAGE-R001.4`.
-- **FR-005**: The embed page boots from an injected host or the labelled demo. Rows: `CITY-PACKAGE-R001.5`.
+- **FR-005**: The embed page boots from an injected host or the labelled demo and fills any window. Rows: `CITY-PACKAGE-R001.5`, `CITY-PACKAGE-R001.7`.
 - **FR-006**: One CI workflow runs every gate. Rows: `CITY-PACKAGE-R001.6`.
 - **FR-007**: The city moves with history, its imports resolve, its specs keep resolving and the scaffolding is removed. Rows: `CITY-PACKAGE-R002.1`, `CITY-PACKAGE-R002.2`, `CITY-PACKAGE-R002.3`, `CITY-PACKAGE-R002.4`.
 - **FR-008**: A tag publishes the package and a reproducible kit artifact that hosts verify. Rows: `CITY-PACKAGE-R003.1`, `CITY-PACKAGE-R003.2`, `CITY-PACKAGE-R003.3`.
