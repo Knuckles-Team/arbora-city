@@ -56,6 +56,7 @@ A tenant administrator overrides one role's form through the Arbora registry.
 - **FR-003**: Each platform capability has a named driver and encoding, including universe events and news. Rows: `CITY-MAPPING-R002`, `CITY-MAPPING-R002.27` to `CITY-MAPPING-R002.31`.
 - **FR-004**: Each role names its form, anchors and priority. Rows: `CITY-MAPPING-R003`.
 - **FR-005**: A coverage manifest derives from the catalog, and the sandbox stack must stand one building per role. Rows: `CITY-MAPPING-R004.1`, `CITY-MAPPING-R004.2`, `CITY-MAPPING-R004.3`.
+- **FR-006**: Entity text embeds to a deterministic 2D point and snaps to lots, so that every lot holds exactly one entity and the total squared displacement is minimised. Rows: `CITY-MAPPING-R005.1`, `CITY-MAPPING-R005.2`, `CITY-MAPPING-R005.3`, `CITY-MAPPING-R005.4`.
 
 ## Success Criteria
 
@@ -63,6 +64,7 @@ A tenant administrator overrides one role's form through the Arbora registry.
 - **SC-002**: Zero connector names appear in `src/engine/`. Rows: `CITY-MAPPING-R001.4`.
 - **SC-003**: Every scenery form is listed in the legend as scenery. Rows: `CITY-MAPPING-R002.26`.
 - **SC-004**: 35 of 35 roles resolve on the sandbox stack. Rows: `CITY-MAPPING-R004.3`.
+- **SC-005**: Small placements meet the brute-force optimum within 1e-9, and 10,000 entities place on a 100×100 lot grid within 30 s on one core. Rows: `CITY-MAPPING-R005.2`, `CITY-MAPPING-R005.3`.
 
 ## Assumptions
 
