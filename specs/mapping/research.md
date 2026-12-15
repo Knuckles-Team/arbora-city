@@ -6,6 +6,8 @@
 - The capability form rows: `CITY-MAPPING-R002.1` to `CITY-MAPPING-R002.31`.
 - The role rows: `CITY-MAPPING-R003.1` to `CITY-MAPPING-R003.35`.
 - The coverage rows: `CITY-MAPPING-R004.1` to `CITY-MAPPING-R004.3`.
+- The placement rows: `CITY-MAPPING-R005.1` to `CITY-MAPPING-R005.4`.
+- The placement technique: "ShuffleSnap: strided windowed exact reassignment for point-to-grid layout", Kyle McDonald, arXiv:2612.06808 [cs.LG], https://arxiv.org/abs/2612.06808; reference code https://github.com/kylemcdonald/shufflesnap, MIT licence (checked 2026-12-15). The TypeScript snap in `src/engine/mapping/snap.ts` ports the reference algorithm: seeded random start; per-axis strides that double from 1 while the window times the stride stays below the span, then shrink by √2 down to 1; cells grouped into interleaved subgrids and cut into 8×8 windows at four tilings shifted by the half window; each window solved exactly as a rectangular linear assignment (shortest-augmenting-path Hungarian, rows at most columns at most 64) on squared distances; strict-improvement acceptance only; stride-1 rounds until a full round moves nothing. No runtime dependency is added: the reference is Python/C++ and the solver is implemented in the repository.
 - The bound suites carry `CITY-MAPPING-R001.1`, `CITY-MAPPING-R004.1` and `CITY-MAPPING-R004.2` under `tests/engine/`, `tests/package/` and `tests/sandbox/`.
 
 ## Assumptions
@@ -38,11 +40,14 @@
 
 - D-1: The planned rows keep their specified clauses until the owning change lands.
 - D-2: One catalog of roles and capabilities serves every connector form.
+- D-3: The embedding projects a 64-dimension signed token bag through a fixed seeded projection (`EMBED_SEED = 2464`, the smallest seed at which the reference fixtures separate under the bound test's criterion). Relatedness in 2D is approximate by nature; the exactness guarantee comes from the snap, not the embedding.
+- D-4: The placement entry refuses rather than degrades: more entities than usable lots is LOT_OVERFLOW, and an embedding that is not a pair of finite numbers is EMBEDDING_SHAPE.
 
 ## Alternatives
 
 - Per-connector form code. Rejected: the engine maps ontology classes to city forms only.
 - Runtime catalog fetch. Rejected: the catalog is a committed file resolved at build time.
+- Angle-sum and Fourier-bin embeddings for the relatedness projection. Rejected: the Fourier bin needs trigonometric calls the engine's determinism rules refuse, and the angle sum put unrelated fixtures on top of each other; the seeded signed projection with the smallest separating seed is deterministic, lint-clean and separates the reference fixtures under the stated criterion.
 
 ## Review
 

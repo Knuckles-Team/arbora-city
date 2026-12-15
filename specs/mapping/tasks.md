@@ -81,3 +81,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T075 [US1] CITY-MAPPING-R002.29 Implement and bind the test for Security intrusions are pirates.
 - [ ] T076 [US1] CITY-MAPPING-R002.30 Implement and bind the test for The news ticker is the Arbora event stream.
 - [ ] T077 [US1] CITY-MAPPING-R002.31 Implement and bind the test for Weather follows the alert level.
+- [ ] T078 [US1] CITY-MAPPING-R005.1 Implement and bind the test for the deterministic 2D embedding of entity text.
+- [ ] T079 [US1] CITY-MAPPING-R005.2 Implement and bind the test for the strided windowed exact reassignment snap.
+- [ ] T080 [US1] CITY-MAPPING-R005.3 Implement and bind the test for the city-facing placement entry.
+- [ ] T081 [US1] CITY-MAPPING-R005.4 Implement and bind the test for the add-one stability budget.
