@@ -92,3 +92,53 @@ test('embed_page_boots_demo_without_host_and_live_with_injected_transport', asyn
   expect(eventCalls.map((c) => c.op)).toContain('fleet.catalog.list')
   await context3.close()
 })
+
+// spec: CITY-PACKAGE-R001.7
+/**
+ * The console fills the window at every size: a 360-wide phone, a 4:3
+ * tablet at 1024 by 768 and a widescreen display at 2560 by 1440. At the
+ * phone size the side panels yield and the canvas fills the viewport; at
+ * the wider sizes the canvas fills the stage between the panels. The
+ * document never scrolls sideways.
+ */
+test('embed_page_fills_the_window_at_phone_tablet_and_widescreen', async ({ page }) => {
+  test.setTimeout(300_000)
+  const phone = { width: 360, height: 800 }
+  const tablet = { width: 1024, height: 768 }
+  const wide = { width: 2560, height: 1440 }
+  await page.setViewportSize(phone)
+  await page.goto('/')
+  // The demo boots after the 2000 ms host wait; the canvas arrives with the renderer.
+  const canvas = page.locator('#city canvas[data-engine]')
+  await expect(canvas).toBeAttached({ timeout: 120_000 })
+  for (const size of [phone, tablet, wide]) {
+    await page.setViewportSize(size)
+    const measured = await page.evaluate(() => {
+      const width = (selector: string) => {
+        const el = document.querySelector(selector)
+        return el ? el.getBoundingClientRect().width : -1
+      }
+      return {
+        canvas: width('#city canvas[data-engine]'),
+        left: width('.city-left'),
+        right: width('.city-right'),
+        inner: window.innerWidth,
+        scroll: document.documentElement.scrollWidth,
+      }
+    })
+    // The window is the size the test set.
+    expect(measured.inner).toBe(size.width)
+    // One row fills the window: canvas plus the two panels, no gap and no overflow.
+    expect(measured.canvas + measured.left + measured.right).toBeCloseTo(measured.inner, 0)
+    // The canvas never collapses.
+    expect(measured.canvas).toBeGreaterThan(0)
+    // The document holds no horizontal scroll.
+    expect(measured.scroll).toBeLessThanOrEqual(measured.inner)
+    // At the phone size the panels yield and the canvas fills the viewport.
+    if (size === phone) {
+      expect(measured.left).toBe(0)
+      expect(measured.right).toBe(0)
+      expect(measured.canvas).toBeCloseTo(measured.inner, 0)
+    }
+  }
+})
