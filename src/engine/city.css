@@ -200,6 +200,17 @@
   inset: 0;
 }
 
+/* ---- Phone: the canvas fills the window -----------------------------------
+   Below the breakpoint the two side panels yield their width to the holder,
+   so the canvas fills the viewport instead of collapsing between them.
+   The panels return when the window is at least that wide. */
+@media (max-width: 768px) {
+  .city-left,
+  .city-right {
+    display: none;
+  }
+}
+
 .city-booting {
   position: absolute;
   inset: 0;
