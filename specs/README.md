@@ -101,6 +101,7 @@ Milestones 0 and 1 can proceed together. Every gameplay slice should carry the U
 | [package](package/spec.md) | `CITY-PACKAGE` | The npm package shape, extraction from overstory, release flow |
 | [water](water/spec.md) | `CITY-WATER` | GPU water rendering: wave simulation, caustics, reflections, refraction, rivers, shore effects, tides |
 | [warp](warp/spec.md) | `CITY-WARP` | Warp visual effects: star field distortion, streaks, tunnel effect, Doppler shift visuals, smooth transitions |
+| [video](repo-onboarding-video/spec.md) | `CITY-VIDEO` | The narrated repository onboarding video: committed scene sources, the digest record and the release-asset hosting seam |
 
 ## Backlog
 

@@ -42,6 +42,9 @@ export default defineConfig({
         test: { ...common, name: 'source', environment: 'node', include: ['tests/source/**/*.test.ts'] },
       },
       {
+        test: { ...common, name: 'docs', environment: 'node', include: ['tests/docs/**/*.test.ts'] },
+      },
+      {
         test: { ...common, name: 'kit', environment: 'node', include: ['tests/kit/**/*.test.ts'] },
       },
       {

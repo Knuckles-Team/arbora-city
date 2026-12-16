@@ -1,0 +1,37 @@
+{
+  "topic": "Arbora City repository onboarding video",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "Arbora City is a procedural space and city game."
+    },
+    {
+      "beat": "what",
+      "source": "README.md",
+      "text": "Found a city, live in it as mayor, and build a path to the next world."
+    },
+    {
+      "beat": "what",
+      "source": "README.md",
+      "text": "An optional living view of the agent ecosystem sits over the same world."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "Start with pnpm install and the Vite preview, then open the universe preview."
+    },
+    {
+      "beat": "connect",
+      "source": "README.md",
+      "text": "The first-party Rust terrain module builds to WebAssembly for the browser."
+    },
+    {
+      "beat": "callback",
+      "source": "README.md",
+      "text": "One world. Found, grown and governed."
+    }
+  ]
+}
