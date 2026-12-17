@@ -22,10 +22,13 @@ describe('release workflow', () => {
   })
 
   // spec: CITY-PACKAGE-R003.1
-  it('bumpversion_names_package_json_at_the_package_version', () => {
-    const bump = readFileSync(join(REPO_ROOT, '.bumpversion.cfg'), 'utf8')
-    expect(bump).toContain('[bumpversion:file:package.json]')
-    expect(bump).toContain(`current_version = ${manifest.version}`)
+  it('package_json_declares_the_version_constant_autoversioner_keeps_equal', () => {
+    const declared = (manifest as { autoversioner?: { extra?: { path: string; template: string }[] } }).autoversioner
+    expect(declared?.extra).toEqual([
+      expect.objectContaining({ path: 'src/engine/runtime/version.ts', template: "PACKAGE_VERSION = '{version}'" }),
+    ])
+    const source = readFileSync(join(REPO_ROOT, 'src/engine/runtime/version.ts'), 'utf8')
+    expect(source).toContain(`PACKAGE_VERSION = '${manifest.version}'`)
   })
 
   // spec: CITY-PACKAGE-R001.1

@@ -99,5 +99,14 @@
     "typescript-eslint": "^8.76.0",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
+  },
+  "autoversioner": {
+    "extra": [
+      {
+        "path": "src/engine/runtime/version.ts",
+        "template": "PACKAGE_VERSION = '{version}'",
+        "reason": "A bug report bundle carries the package version and a replay refuses a bundle from another version; the constant is read at run time."
+      }
+    ]
   }
 }
