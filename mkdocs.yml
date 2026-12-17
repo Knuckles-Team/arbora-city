@@ -1,0 +1,15 @@
+INHERIT: .pipeline-theme/templates/mkdocs-theme/base.mkdocs.yml
+
+site_name: Arbora City
+site_description: A procedural space and city game, and a living view of the Arbora ecosystem
+site_url: https://knuckles-team.github.io/arbora-city/
+repo_url: https://github.com/Knuckles-Team/arbora-city
+docs_dir: pages
+strict: true
+
+extra:
+  ecosystem:
+    current: arbora-city
+
+nav:
+  - Home: index.md
