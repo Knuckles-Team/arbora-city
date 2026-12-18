@@ -9,7 +9,7 @@ This guide is for a lane that follows steps and makes no judgement calls. Each s
 3. Do the row you were given and no other row. The row text is the requirement. Do not pick numbers or names of your own.
 4. Write the test first, then the code. The test has the exact `path::name` from the row.
 5. A failing test is a defect in your change or in the repository. Never delete it, weaken it, retry it until it passes or raise its timeout.
-6. Run one test suite at a time. Never run two browser runs together. Run every browser command (a `test:e2e`, `test:golden`, `golden:regenerate`, `perf:frame`, `doctor` or `play.mjs serve` command) through `scripts/capped.sh`, for example `scripts/capped.sh pnpm run test:golden`. It runs the command at low priority on two CPU cores, so a shared host stays usable. Playwright already uses one worker; never raise it. Software rendering can use many cores, which is why the cap exists.
+6. Run one test suite at a time. Never run two browser runs together. Run every browser command (a `playwright test`, `test:golden`, `golden:regenerate`, `perf:frame`, `doctor` or `play.mjs serve` command) through `scripts/capped.sh`, for example `scripts/capped.sh pnpm run test:golden`. It runs the command at low priority on two CPU cores, so a shared host stays usable. Playwright already uses one worker; never raise it. Software rendering can use many cores, which is why the cap exists.
 7. If a step in this guide does not work as written, stop and write what you ran and what you saw in your report.
 
 ## 1. Install
@@ -25,8 +25,9 @@ Steps:
 
 1. `corepack enable` then `corepack prepare pnpm@10.29.3 --activate`. Skip when `pnpm -v` already prints `10.29.3`.
 2. `pnpm install --frozen-lockfile`. Expected last line: `Done in` followed by a time.
-3. `pnpm exec playwright install chromium`. Expected last line: `Chrome Headless Shell` and `downloaded to`. Run it again after any change to `pnpm-lock.yaml`: a browser build that does not match the Playwright version makes every browser test fail with `Executable doesn't exist`.
-4. `scripts/capped.sh pnpm run doctor`. Expected output, with your own versions and host:
+3. `pnpm exec playwright install chromium`. Expected: a download progress bar ending in `Chrome Headless Shell` and `downloaded to`, or no output at all when the browser is already installed. Both are fine; step 4 proves it. Run it again after any change to `pnpm-lock.yaml`: a browser build that does not match the Playwright version makes every browser test fail with `Executable doesn't exist`.
+4. `uvx pre-commit install --config .config/pre-commit.yaml --hook-type pre-commit --hook-type pre-push`. Expected: two `pre-commit installed at` lines. The repository keeps its hook file at `.config/pre-commit.yaml`; there is no `.pre-commit-config.yaml`. Skip this step when `.git/hooks/pre-commit` already exists in the shared repository.
+5. `scripts/capped.sh pnpm run doctor`. Expected output, with your own versions and host:
 
 ```
 ok   node 24.15.0 (needs >=22)
@@ -48,18 +49,20 @@ Pinned context for every browser run (`PINNED_CONTEXT`): window 1280 by 720, sca
 1. `pnpm dev` (it needs no cap). Expected: a line `Local:   http://127.0.0.1:5173/`. The server stays in the foreground; run later steps in a second shell, or start it with `nohup pnpm dev > build/dev.log 2>&1 &`.
 2. Open `http://127.0.0.1:5173/?seed=42`. The page shows a city with a `DEMO` badge. No network, no Arbora and no login are needed.
 3. Pick a scenario, time or quality with the query: `?seed=42&scenario=outage&speed=1&time=12:00&quality=low`. The scenario ids are the files in `scenarios/` without `.json`.
-4. Stop the server with `Ctrl-C`, or `pkill -f "[v]ite.*vite.dev.config.ts"` when you started it in the background. Keep the brackets: they stop the command from matching its own shell. Stop it before any browser test or `perf:frame`: Vite allows one dev server per checkout, and a second one refuses with `Found another Vite dev process`.
+4. Stop the server with `Ctrl-C`, or with `pnpm run dev:stop` when you started it in the background. Expected output: `stopped 2` (or `stopped 0` when none ran). Stop it before any browser test or `perf:frame`: Vite allows one dev server per checkout, and a second one refuses with `Found another Vite dev process`.
 
 ### Drive the page from a shell (no human, no display)
 
 1. Start the dev server (step above).
-2. `scripts/capped.sh node scripts/play.mjs serve --url "http://127.0.0.1:5173/?seed=42&time=12:00"` in a second shell. Expected: one JSON line that says the server listens on `127.0.0.1:5175`.
+2. `scripts/capped.sh node scripts/play.mjs serve --url "http://127.0.0.1:5173/?seed=42&time=12:00"` in a second shell. It prints nothing until the page is ready, which takes up to five minutes on a busy host: wait, do not stop it. Expected: one JSON line that says the server listens on `127.0.0.1:5175`.
 3. `node scripts/play.mjs state` prints one JSON line with the tick, clock and seed.
-4. `node scripts/play.mjs capture build/shot.png` writes a PNG of the canvas.
+4. `node scripts/play.mjs capture build/shot.png` writes a PNG of the 3D canvas only, with no panels. `node scripts/play.mjs page build/page.png` writes a PNG of the whole page, with the side panels and buttons. Use `page` to check any panel, button or text.
+   - `node scripts/play.mjs text "<css selector>"` prints the text of the one element the selector matches, for example `node scripts/play.mjs text ".city-legend h2"`.
+   - `node scripts/play.mjs click "<css selector>"` clicks that element. A selector that matches no element or several prints `SELECTOR_NOT_UNIQUE` with the count and exits 1; make the selector more specific.
 5. `node scripts/play.mjs console` prints the page's console messages since the last call. A fresh dev page already holds `[vite]` debug lines and one `pageerror` about WebAssembly and a content security policy. Run it once before your change and once after; only a new `error` or `pageerror` entry is yours. The in-game clock advances while the page runs, so a `capture` from this server is for looking only; compare pictures with `pnpm run test:golden`.
 6. `node scripts/play.mjs stop` closes the browser.
 
-Verbs: `observe`, `actions`, `command <json>`, `input <json>`, `debug <json>`, `perf`, `state`, `capture <file>`, `report <file>`, `console`, `stop`.
+Verbs: `observe`, `actions`, `command <json>`, `input <json>`, `debug <json>`, `perf`, `state`, `capture <file>`, `page <file>`, `click <selector>`, `text <selector>`, `report <file>`, `console`, `stop`.
 
 ## 3. Run the city inside a host page
 
@@ -85,15 +88,17 @@ Run them in this order for every change. Stop at the first failure.
 | One test project | `pnpm exec vitest run --project game` | `Test Files  N passed (N)` |
 | Whole unit suite | `pnpm test` | no `failed` anywhere in the summary |
 | Package suite | `pnpm run test:package` | all passed |
-| Browser, one file | `scripts/capped.sh pnpm run test:e2e -- --project=chromium e2e/dev.browser.ts` | `N passed` |
+| Browser, one file | `scripts/capped.sh pnpm exec playwright test --project=chromium e2e/dev.browser.ts` | `N passed` |
 | Visual golden | `scripts/capped.sh pnpm run test:golden` | `4 passed` |
 | Timing budgets | `pnpm run perf` | all passed |
 | Frame rate | see section 6 | one line per crowd size |
 | Health | `scripts/capped.sh pnpm run doctor` | three `ok` lines |
 
+Known failures that are not yours: on a host without `cargo`, `tests/engine/planet/noiseGraph.test.ts` (2 tests) and `tests/engine/planet/nativeTerrain.test.ts` fail with `REFUSED: cargo`. They fail the same way on a clean checkout. Prove it once: `git worktree add --detach build/base-check HEAD`, run the same files there, then `git worktree remove build/base-check`. Report the counts; do not fix or skip them.
+
 Project names: `engine`, `game`, `embed`, `source`, `docs`, `kit`, `package`, `bench`, `perf`. A test under `tests/game/` runs in the `game` project, `tests/engine/` in `engine`, and so on. `pnpm test` builds the package once per run first, so the first call is slow.
 
-The browser suites run on one worker, in software rendering, in the pinned context. A browser test takes a minute or more.
+Name the browser file after `playwright test`. Never write `pnpm run test:e2e -- <file>`: the filter is then ignored, every suite loads, and the kit suites stop with `ENOENT ... build/kit/catalog.json`. The browser suites run on one worker, in software rendering, in the pinned context. A browser test takes a minute or more.
 
 ## 5. Validate a visual change
 
@@ -104,7 +109,7 @@ The visual proof is the golden capture. It renders four reference cameras (`e2e/
    - `mean` (mean absolute cell difference) must be at most 25.5;
    - `max` (largest single cell difference) must be at most 96;
    - two runs on the same code must agree within a mean of 2.55.
-3. Look at the pictures. Open a PNG from `build/captures/` with the image viewer your tool provides, and write one sentence per picture in your report: what changed and whether it is what the row asks for.
+3. For a change in a panel or button, which the golden cameras hide, run `scripts/capped.sh node scripts/play.mjs page build/page.png` (section 2) and look at that PNG too. Look at the pictures. Open a PNG from `build/captures/` with the image viewer your tool provides, and write one sentence per picture in your report: what changed and whether it is what the row asks for.
 4. If the compare fails and the row asks for the visual change, the approved grids are out of date. Run `scripts/capped.sh pnpm run golden:regenerate`. Expected: `1 passed`, and `git diff --stat` shows `e2e/goldens/approved.json` and no other file changed by it. Run `scripts/capped.sh pnpm run test:golden` again. Expected: `4 passed`. Commit the new `approved.json` with the row.
 5. If the compare fails and the row asks for no visual change, your change broke the picture. Fix the code.
 
@@ -147,14 +152,16 @@ Co-Authored-By: <the lane's model name> <noreply@local>
 | You see | Cause | Do this |
 |---|---|---|
 | `Executable doesn't exist at .../chromium_headless_shell-NNNN` | Playwright and its browser build do not match | `pnpm exec playwright install chromium` |
-| `no-webgl` or `WebGL2 is not available` | Chromium started without the software flags | Run through `pnpm run test:e2e` or `node scripts/play.mjs`; run `pnpm run doctor` and read its renderer line. Never launch Chromium by hand |
+| `REFUSED: cargo on the dev host is forbidden` | A planet test needs `cargo` | Known failure, section 4. Not yours |
+| `no-webgl` or `WebGL2 is not available` | Chromium started without the software flags | Run through `pnpm exec playwright test` or `node scripts/play.mjs`; run `pnpm run doctor` and read its renderer line. Never launch Chromium by hand |
 | `pinned asset not verified: city-assets/...` | The asset kit is not built | Expected warning. Not a failure unless the test names the asset |
 | Test timeout in a browser suite | The host is busy and software rendering is slow | Check `uptime`. Run the one test alone. Do not raise a timeout; report the load and the test |
-| `Found another Vite dev process` or `port ... already in use` | An earlier dev server is still running | `pkill -f "[v]ite.*vite.dev.config.ts"`, then run again |
+| `Found another Vite dev process` or `port ... already in use` | An earlier dev server is still running | `pnpm run dev:stop`, then run again |
 | `net::ERR_CONNECTION_REFUSED` from a script | The dev server did not start (see the line above) or is still starting | Stop old servers as above, run again, wait up to two minutes |
 | `SANDBOX_CLI_MISSING` (exit 3) | The Arbora sandbox command is absent | Correct behaviour on this host. Report it and skip the sandbox step |
 | `FRAME_NO_GPU: ...SwiftShader` | `perf:frame` found no GPU | Add `--software` and read section 6 |
 | `FRAME_CAMERA_UNKNOWN` | A camera name that is not in `e2e/cameras.json` | Use one of the four names printed |
+| `the frame did not settle within 40 reads` | The scene never gave two equal frames | Stop the dev server (`pnpm run dev:stop`), run `pnpm run test:golden` again alone. A slow host only takes longer. If it repeats on a clean checkout of the base commit, report it as host debt with both outputs |
 | A golden `mean` or `max` above the tolerance | The picture changed | Section 5, step 4 or 5 |
 | A test passes alone and fails in the full run | A hidden shared state or a real-time dependency | Run it three times alone with `pnpm exec vitest run <file> --repeat 3`. Report the file. Do not retry the suite until it passes |
 | `Cannot find module` after a pull | Dependencies changed | `pnpm install --frozen-lockfile` |

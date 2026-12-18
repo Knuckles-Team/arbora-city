@@ -49,7 +49,7 @@ All of these must pass. Paste the last lines of each output into the report.
 3. `pnpm exec vitest run <test file> -t "<test name>"` prints `1 passed`.
 4. `pnpm exec vitest run --project <project>` prints no `failed`.
 5. `pnpm test` prints no `failed`. Compare any failure with a clean checkout of `origin/main` before you call it yours.
-6. <Browser rows only> `scripts/capped.sh pnpm run test:e2e -- --project=chromium <e2e file>` prints `<N> passed`.
+6. <Browser rows only> `scripts/capped.sh pnpm exec playwright test --project=chromium <e2e file>` prints `<N> passed`.
 7. `pipelines-hook spec 2>&1 | tail -3` prints `clean`.
 8. `git log origin/main..HEAD --format='%an %s'` shows the configured author on every commit, and each commit message has the `Spec:` line directly above the co-author line.
 
@@ -64,7 +64,7 @@ All of these must pass. Paste the last lines of each output into the report.
 3. Name the camera and time that must show the change: `<camera>-<noon|midnight>`. Name what must be different in it, in one sentence: `<for example: the lamp posts glow after dusk>`.
 4. The compare must print `PASS` for the four cameras the row does not name, and either `PASS` or a `FAIL` explained by step 3 for the named one.
 5. When the named view fails the compare and the row asks for the change, run `scripts/capped.sh pnpm run golden:regenerate`, then `scripts/capped.sh pnpm run test:golden` must print `4 passed`. Commit `e2e/goldens/approved.json` in its own commit.
-6. For a state change that has no picture (a menu, a count), use `node scripts/play.mjs state` and `node scripts/play.mjs observe` before and after, and report the two values.
+6. For a panel or a button (the golden cameras hide them), run `scripts/capped.sh node scripts/play.mjs page build/page.png` and look at the PNG; use `node scripts/play.mjs click "<selector>"` and `node scripts/play.mjs text "<selector>"` to drive and read the element. For a state change with no picture, use `node scripts/play.mjs state` and `node scripts/play.mjs observe` before and after, and report the two values.
 7. Write one sentence per named picture in the report: what a viewer sees.
 
 ## Rules
