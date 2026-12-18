@@ -85,3 +85,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T079 [US1] CITY-MAPPING-R005.2 Implement and bind the test for the strided windowed exact reassignment snap.
 - [ ] T080 [US1] CITY-MAPPING-R005.3 Implement and bind the test for the city-facing placement entry.
 - [ ] T081 [US1] CITY-MAPPING-R005.4 Implement and bind the test for the add-one stability budget.
+- [ ] T082 [US1] CITY-MAPPING-R001.5 Implement and bind the test that every class anchor names a class of the core catalog, and rewrite the eleven old anchors of the catalog.
