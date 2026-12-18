@@ -15,7 +15,7 @@
  * spec: CITY-WORLD-R010, CITY-WORLD-R011, CITY-RUNTIME-R002.3, CITY-ACCESS-R001.5, CITY-WORLD-R097, CITY-WORLD-R111, CITY-WORLD-R112, CITY-WORLD-R114
  */
 import { bus, feedFullySimulated, getMode, type CityEvent } from './events'
-import { legendLines, stateColor } from './encoding'
+import { legendRows, stateColor } from './encoding'
 import { ROLE_LABELS } from './ecosystem'
 import * as Economy from './economy'
 import type { TaxConfig } from './economy'
@@ -139,11 +139,28 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
   }
 
   // ---- Legend (R025: derived from the one encoding table) --------------------
+  // spec: CITY-HUD-R005 — one line per table row: the visual channel, the
+  // encoded fact and the prose description, in that order.
   function renderLegend(): void {
-    els.legend!.innerHTML = legendLines()
-      .map((line) => `<div class="legend-line">${escapeHtml(line)}</div>`)
+    els.legend!.innerHTML = legendRows()
+      .map(
+        (row) =>
+          `<div class="legend-line"><span class="legend-visual">${escapeHtml(row.visual)}</span><span class="legend-fact">${escapeHtml(row.fact)}</span><span class="legend-desc">${escapeHtml(row.description)}</span></div>`,
+      )
       .join('')
   }
+
+  // spec: CITY-HUD-R005 — the legend is always available via its button, and
+  // opening it never touches the simulation: the handler toggles the panel's
+  // hidden attribute and the button's aria-expanded, and dispatches nothing.
+  els.legendToggle!.addEventListener('click', () => {
+    const panel = els.legendPanel
+    if (!panel) return
+    const hidden = !panel.hasAttribute('hidden')
+    if (hidden) panel.setAttribute('hidden', '')
+    else panel.removeAttribute('hidden')
+    els.legendToggle!.setAttribute('aria-expanded', String(!hidden))
+  })
 
   // ---- Population list (R027: keyboard reachable) ----------------------------
   // Rows are created once per character and patched in place at the panel

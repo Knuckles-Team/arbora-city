@@ -127,6 +127,13 @@ export function createShell(container: HTMLElement, options: { debugFps?: boolea
   const holder = el('div', { class: 'city-holder' }, booting, banner, controls)
 
   const inspector = el('div', { class: 'city-inspector', 'aria-live': 'polite' })
+  // spec: CITY-HUD-R005 — the legend is always available through this button;
+  // it opens before the panel and starts expanded.
+  const legendToggle = el(
+    'button',
+    { type: 'button', class: 'btn ghost legend-toggle', 'data-legend-toggle': '', 'aria-expanded': 'true' },
+    'Legend',
+  )
   const legend = el('div', { class: 'legend-panel' })
   const simBadge = el('div', { class: 'badge sim sim-badge' }, 'SIMULATED ACTIVITY')
   const feed = el('div', { class: 'feed-list' })
@@ -134,7 +141,7 @@ export function createShell(container: HTMLElement, options: { debugFps?: boolea
     'aside',
     { class: 'city-right', 'aria-label': 'City details' },
     inspector,
-    el('div', { class: 'city-legend' }, el('h2', {}, 'Legend'), legend),
+    el('div', { class: 'city-legend' }, el('h2', {}, 'Legend'), legendToggle, legend),
     el('div', { class: 'city-feed' }, el('h2', {}, 'Activity'), simBadge, feed),
   )
   const tour = el('div', { class: 'city-tour' })
@@ -178,8 +185,9 @@ export function createShell(container: HTMLElement, options: { debugFps?: boolea
     playPauseBtn: null,
     replayBtn: null,
     helpBtn: null,
-    legendToggle: null,
-    legendPanel: null,
+    // spec: CITY-HUD-R005 — the legend button and the panel it toggles.
+    legendToggle,
+    legendPanel: legend,
     tourBtn: btnTour,
   }
   return { root, holder, booting, fps, cameraBadge, enterButton, demoBadge, els, dispose: () => root.remove() }
