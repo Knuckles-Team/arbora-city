@@ -58,3 +58,6 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T052 [US1] CITY-PACKAGE-R014.4 Implement and bind the test for The frame measure starts from one fixed camera and records its host.
 - [ ] T053 [US1] CITY-PACKAGE-R014.5 Implement and bind the test for One guide and one brief template keep a lane on the rails.
 - [ ] T054 [US1] CITY-PACKAGE-R014.6 Implement and bind the test for One command refreshes the approved golden grids after an intended visual change.
+- [ ] T055 [US1] CITY-PACKAGE-R014.7 Implement and bind the test for The play command saves a whole-page picture and acts on one page element.
+- [ ] T056 [US1] CITY-PACKAGE-R014.8 Implement and bind the test for The golden capture counts frame reads and never wall-clock time.
+- [ ] T057 [US1] CITY-PACKAGE-R014.9 Implement and bind the test for One command stops every dev server of the checkout.
