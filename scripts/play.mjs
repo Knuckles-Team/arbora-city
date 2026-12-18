@@ -3,7 +3,7 @@
  * `scripts/play.mjs` (CITY-PACKAGE-R009.4): agents drive a running game.
  *
  *   node scripts/play.mjs serve --url <page> [--headed]
- *   node scripts/play.mjs <verb> [json | file]
+ *   node scripts/play.mjs <verb> [json | file | selector]
  *
  * `serve` launches headless Chromium, opens the page, waits for
  * `window.arboraCityHandle` and listens on 127.0.0.1:5175 for one JSON command
@@ -31,8 +31,10 @@ export const HANDLE_METHODS = {
   state: 'getState',
 }
 const TAKES_ARG = new Set(['command', 'input', 'debug'])
-const FILE_VERBS = new Set(['capture', 'report'])
-export const VERBS = [...Object.keys(HANDLE_METHODS), 'capture', 'report', 'console', 'stop']
+const FILE_VERBS = new Set(['capture', 'page', 'report'])
+/** Verbs whose one argument is a raw CSS selector, not JSON (CITY-PACKAGE-R014.7). */
+const SELECTOR_VERBS = new Set(['click', 'text'])
+export const VERBS = [...Object.keys(HANDLE_METHODS), 'capture', 'page', 'click', 'text', 'report', 'console', 'stop']
 
 const playPort = () => (process.env.CITY_PLAY_PORT === undefined ? PLAY_PORT : Number(process.env.CITY_PLAY_PORT))
 
@@ -76,6 +78,22 @@ export async function startPlayServer({ url, headed = false, port = playPort(), 
       const canvas = page.locator('#city canvas').first()
       await canvas.screenshot({ path: arg })
       return { result: { file: arg, bytes: statSync(arg).size } }
+    }
+    if (verb === 'page') {
+      if (typeof arg !== 'string') return { error: 'BAD_COMMAND', reason: 'page needs a file path' }
+      await page.screenshot({ path: arg })
+      return { result: { file: arg, bytes: statSync(arg).size } }
+    }
+    if (verb === 'click' || verb === 'text') {
+      if (typeof arg !== 'string') return { error: 'BAD_COMMAND', reason: `${verb} needs a CSS selector` }
+      const target = page.locator(arg)
+      const count = await target.count()
+      if (count !== 1) return { error: 'SELECTOR_NOT_UNIQUE', selector: arg, count }
+      if (verb === 'click') {
+        await target.click({ timeout: 10_000 })
+        return { result: { clicked: arg } }
+      }
+      return { result: { text: await target.innerText({ timeout: 10_000 }) } }
     }
     if (verb === 'report') {
       if (typeof arg !== 'string') return { error: 'BAD_COMMAND', reason: 'report needs a file path' }
@@ -180,6 +198,7 @@ async function main(argv) {
   let arg
   if (rest[0] !== undefined) {
     if (FILE_VERBS.has(verb)) arg = resolve(rest[0])
+    else if (SELECTOR_VERBS.has(verb)) arg = rest[0]
     else {
       try {
         arg = JSON.parse(rest[0])

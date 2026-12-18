@@ -4,6 +4,7 @@
  * against `pnpm dev`: observe, state, capture, console and stop.
  */
 // spec: CITY-PACKAGE-R009.4
+// spec: CITY-PACKAGE-R014.7
 import { execFile } from 'node:child_process'
 import { mkdtempSync, rmSync, statSync } from 'node:fs'
 import { createServer } from 'node:net'
@@ -65,6 +66,17 @@ test('play_command_observes_commands_and_captures', async ({ baseURL }) => {
     const captured = await play(port, 'capture', png)
     expect(captured.code, captured.stderr).toBe(0)
     expect(statSync(png).size).toBeGreaterThan(0)
+
+    // page saves the whole page; click and text address one element by CSS selector (CITY-PACKAGE-R014.7).
+    const shot = join(dir, 'page.png')
+    expect((await play(port, 'page', shot)).code).toBe(0)
+    expect(statSync(shot).size).toBeGreaterThan(statSync(png).size)
+    expect((await play(port, 'text', '.city-legend h2')).answer.result.text).toMatch(/legend/i)
+    expect((await play(port, 'click', '.speed-btn[data-speed="2"]')).code).toBe(0)
+    await expect.poll(async () => (await play(port, 'state')).answer.result.speed, { timeout: 10_000 }).toBe(2)
+    const many = await play(port, 'text', '.speed-btn')
+    expect(many.code).toBe(1)
+    expect(many.answer).toMatchObject({ error: 'SELECTOR_NOT_UNIQUE', selector: '.speed-btn' })
 
     // A console error thrown on the page appears in `console` once.
     await play(port, 'console')
