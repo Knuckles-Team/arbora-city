@@ -16,12 +16,22 @@ const machines = {
 type Machine = keyof typeof machines
 type State<M extends Machine> = keyof typeof machines[M] & string
 
+const reasons = {
+  ILLEGAL_TRANSITION: 'Illegal transition',
+  INSUFFICIENT_FUNDS: 'Keep 60 credits',
+  ALREADY_BUILT: 'Already built',
+  NO_LOTS: 'No lots',
+  UNFINISHED_OBJECTIVES: 'Unfinished objectives',
+} as const
+
 export class Refusal extends Error {
+  readonly code: keyof typeof reasons
   readonly machine: Machine
   readonly state: string
   readonly event: string
-  constructor(machine: Machine, state: string, event: string, reason = 'Illegal transition') {
-    super(`${machine}: ${state} → ${event}: ${reason}`)
+  constructor(machine: Machine, state: string, event: string, code: keyof typeof reasons = 'ILLEGAL_TRANSITION') {
+    super(`${machine}: ${state} → ${event}: ${code} · ${reasons[code]}`)
+    this.code = code
     this.machine = machine
     this.state = state
     this.event = event
@@ -65,7 +75,7 @@ export function order(city: Settlement, event: Order): Settlement {
   if (event === 'enter' || event === 'qualify') {
     const charter = transition('charter', city.charter, event)
     if (event === 'qualify' && objectives(city).some(([done]) => !done)) {
-      throw new Refusal('charter', city.charter, event, 'Unfinished objectives')
+      throw new Refusal('charter', city.charter, event, 'UNFINISHED_OBJECTIVES')
     }
     return { ...city, charter }
   }
@@ -76,11 +86,11 @@ export function order(city: Settlement, event: Order): Settlement {
   }
   const council = transition('council', city.council, 'build')
   const treasury = economy.treasury - prices[event]
-  if (!Number.isSafeInteger(treasury) || treasury < cashReserve) throw new Refusal('council', council, event, 'Keep 60 credits')
+  if (!Number.isSafeInteger(treasury) || treasury < cashReserve) throw new Refusal('council', council, event, 'INSUFFICIENT_FUNDS')
   if (event === 'road' || event === 'water') {
-    if (works.includes(event)) throw new Refusal('council', council, event, 'Already built')
+    if (works.includes(event)) throw new Refusal('council', council, event, 'ALREADY_BUILT')
     return { ...city, council, works: [...works, event], economy: { ...economy, treasury } }
   }
-  if (economy.builds.length >= expansionLots) throw new Refusal('council', council, event, 'No lots')
+  if (economy.builds.length >= expansionLots) throw new Refusal('council', council, event, 'NO_LOTS')
   return { ...city, council, economy: { ...economy, treasury, builds: [...economy.builds, event], lastDecision: event } }
 }

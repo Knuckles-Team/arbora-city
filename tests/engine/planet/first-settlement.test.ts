@@ -22,7 +22,10 @@ it('first_settlement_charter', () => {
     for (const [state, edges] of Object.entries(states)) for (const event of events) {
       const fire = () => transition(key, state, event)
       if (edges[event]) expect(fire()).toBe(edges[event])
-      else expect(fire).toThrow(Refusal)
+      else {
+        expect(fire).toThrow(Refusal)
+        expect(fire).toThrow(/ILLEGAL_TRANSITION/)
+      }
     }
   }
   const world = generateStarterSystem(42)
@@ -31,14 +34,16 @@ it('first_settlement_charter', () => {
   expect(() => order(running, 'farm')).toThrow(Refusal)
   expect(order(running, 'tick').economy.day).toBe(1)
   expect(order(running, 'pause')).toEqual(start)
-  expect(() => order({ ...start, economy: { ...start.economy, treasury: 204 } }, 'farm')).toThrow(Refusal)
+  expect(() => order({ ...start, economy: { ...start.economy, treasury: 204 } }, 'farm')).toThrow(/INSUFFICIENT_FUNDS/)
+  const full = { ...start, economy: { ...start.economy, builds: Array(12).fill('housing') } }
+  expect(() => order(full, 'farm')).toThrow(/NO_LOTS/)
   const works = order(order(start, 'road'), 'water')
   expect(works.economy.treasury).toBe(start.economy.treasury - 175)
-  expect(() => order(works, 'water')).toThrow(Refusal)
+  expect(() => order(works, 'water')).toThrow(/ALREADY_BUILT/)
   expect(() => order(works, 'road')).toThrow(Refusal)
   expect(() => order(works, 'qualify')).toThrow(Refusal)
   let city = order(works, 'enter')
-  expect(() => order(city, 'qualify')).toThrow(Refusal)
+  expect(() => order(city, 'qualify')).toThrow(/UNFINISHED_OBJECTIVES/)
   for (let i = 0; i < 50; i++) city = order(city, 'step')
   city = order(city, 'qualify')
   expect(city.charter).toBe('earned')
