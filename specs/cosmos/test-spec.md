@@ -132,6 +132,10 @@ Governing spec: [spec.md](spec.md).
 
 `pnpm test -- tests/engine/cosmos` covers every row and `pnpm run test:e2e -- atlas` runs the served route.
 
+## Starter campaign
+
+- `CITY-COSMOS-R014` — tests/engine/planet/starter-world.test.ts::seeded_orbit_spacing checks the atlas and metre-scale catalog.
+
 ## Failure modes
 
 Each cell names the covering row of this spec, or `n/a` with the real reason. Every non-rollup row holds one line.
@@ -240,4 +244,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-COSMOS-R013.1` | `CITY-COSMOS-R013.1` (residents never exceed 25). | n/a: the step reads the sim state and no other dependency. | n/a: the step runs on the simulation thread and holds no shared state. | n/a: one tick commits one step and holds no partial state. | n/a: the step is deterministic over the same state. | n/a: the step sets no limit and reads no clock of its own. | n/a: the step holds no data access and grants nothing. | n/a: the step holds no stored state. |
 | `CITY-COSMOS-R013.2` | `CITY-COSMOS-R013.2` (links stay within 5 ly). | n/a: pure math reads no dependency. | n/a: pure functions hold no shared state. | n/a: pure functions hold no state to leave half-done. | n/a: pure functions return the same values for the same input. | n/a: the math runs on a fixed input set and sets no limit. | n/a: the module holds no data access and grants nothing. | n/a: the module holds no stored state. |
 | `CITY-COSMOS-R013.3` | n/a: the builder reads the chunk surface and accepts no input shape. | n/a: the builder reads the chunk and the frozen config. | n/a: the build runs in a generation pool worker. | n/a: a failed tile leaves its chunk unwalkable. | `CITY-COSMOS-R013.3` (two instances start equal). | n/a: the builder sets no limit of its own. | n/a: the builder holds no data access and grants nothing. | n/a: cached tiles rebuild when the recipe version changes. |
-- CITY-COSMOS-R014 — tests/engine/planet/starter-world.test.ts::seeded_orbit_spacing checks the atlas and metre-scale catalog.
+| `CITY-COSMOS-R014` | `CITY-COSMOS-R014` (Negative seed refuses). | n/a: catalog has no external dependency. | n/a: independent streams share no mutable state. | n/a: catalog creation writes no state. | `CITY-COSMOS-R014` (Same seed reproduces orbital radii). | `CITY-COSMOS-R014` (Radius stays within the home range). | n/a: no platform operations. | n/a: the catalog reads no saves. |
