@@ -95,7 +95,7 @@ Run them in this order for every change. Stop at the first failure.
 | Frame rate | see section 6 | one line per crowd size |
 | Health | `scripts/capped.sh pnpm run doctor` | three `ok` lines |
 
-Known failures that are not yours: on a host without `cargo`, `tests/engine/planet/noiseGraph.test.ts` (2 tests) and `tests/engine/planet/nativeTerrain.test.ts` fail with `REFUSED: cargo`. They fail the same way on a clean checkout. Prove it once: `git worktree add --detach build/base-check HEAD`, run the same files there, then `git worktree remove build/base-check`. Report the counts; do not fix or skip them.
+Known failures that are not yours: on a host without `cargo`, `tests/engine/planet/noiseGraph.test.ts` (2 tests) and `tests/engine/planet/nativeTerrain.test.ts` fail with `REFUSED: cargo`. They fail the same way on a clean checkout. Prove it once: `git worktree add --detach build/base-check HEAD`, link the install with `ln -s ../../node_modules build/base-check/node_modules`, run the same files there from that directory, then `git worktree remove build/base-check`. Report the counts; do not fix or skip them.
 
 Project names: `engine`, `game`, `embed`, `source`, `docs`, `kit`, `package`, `bench`, `perf`. A test under `tests/game/` runs in the `game` project, `tests/engine/` in `engine`, and so on. `pnpm test` builds the package once per run first, so the first call is slow.
 
@@ -156,6 +156,8 @@ Co-Authored-By: <the lane's model name> <noreply@local>
 | `REFUSED: cargo on the dev host is forbidden` | A planet test needs `cargo` | Known failure, section 4. Not yours |
 | `no-webgl` or `WebGL2 is not available` | Chromium started without the software flags | Run through `pnpm exec playwright test` or `node scripts/play.mjs`; run `pnpm run doctor` and read its renderer line. Never launch Chromium by hand |
 | `pinned asset not verified: city-assets/...` | The asset kit is not built | Expected warning. Not a failure unless the test names the asset |
+| `Test timed out in 60000ms` in a unit file (for example `tests/engine/arch/upstream.test.ts`) | The host is busy | Run that one file alone; it passes alone. Report the load. Do not raise the timeout |
+| `Test timeout of 900000ms exceeded` (an older checkout) in a golden test | The checkout predates the 60 minute timeout | Rebase on this branch and run again; the golden tests now allow 60 minutes |
 | Test timeout in a browser suite | The host is busy and software rendering is slow | Check `uptime`. Run the one test alone. Do not raise a timeout; report the load and the test |
 | `Found another Vite dev process` or `port ... already in use` | An earlier dev server is still running | `pnpm run dev:stop`, then run again |
 | `net::ERR_CONNECTION_REFUSED` from a script | The dev server did not start (see the line above) or is still starting | Stop old servers as above, run again, wait up to two minutes |
@@ -164,7 +166,7 @@ Co-Authored-By: <the lane's model name> <noreply@local>
 | `FRAME_CAMERA_UNKNOWN` | A camera name that is not in `e2e/cameras.json` | Use one of the four names printed |
 | `the frame did not settle within 40 reads` | The scene never gave two equal frames | Stop the dev server (`pnpm run dev:stop`), run `pnpm run test:golden` again alone. A slow host only takes longer. If it repeats on a clean checkout of the base commit, report it as host debt with both outputs |
 | A golden `mean` or `max` above the tolerance | The picture changed | Section 5, step 4 or 5 |
-| A test passes alone and fails in the full run | A hidden shared state or a real-time dependency | Run it three times alone with `pnpm exec vitest run <file> --repeat 3`. Report the file. Do not retry the suite until it passes |
+| A test passes alone and fails in the full run | A hidden shared state or a real-time dependency | Run it three times alone with `pnpm exec vitest run <file> --repeats 3`. Report the file. Do not retry the suite until it passes |
 | `Cannot find module` after a pull | Dependencies changed | `pnpm install --frozen-lockfile` |
 | A hook fails on commit | The change breaks a repository rule | Read the hook's message and fix the cause. Never skip the hook |
 
