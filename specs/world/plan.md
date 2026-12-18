@@ -909,7 +909,7 @@ the frame budget view-independent: the 120/60 bar of R065 applies
 whichever view is active, with per-view measurement in the debug view
 so the parity is auditable. Implementation lands in T134–T135.
 
-### CITY-WORLD-R122 • First Settlement
+## CITY-WORLD-R122 • First Settlement
 
 Audit of ff2d69a found a fixed lot table, four road arms, autonomous spending and a timer as state.
 Keep the validated terrain sampler, walking colliders and existing economy. Generate frontage from widths and setbacks.
