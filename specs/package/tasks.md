@@ -52,3 +52,9 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T046 [US1] CITY-PACKAGE-R012 Implement and bind the test for The handle answers queries that return values.
 - [ ] T047 [US1] CITY-PACKAGE-R013 Implement and bind the test for One registry names every upstream project with its tier, licence, pin and notice.
 - [x] T048 [US4] CITY-PACKAGE-R001.7 Implement and bind the test for The embed page fills any window.
+- [ ] T049 [US1] CITY-PACKAGE-R014.1 Implement and bind the test for Every browser run renders in software from one flag set.
+- [ ] T050 [US1] CITY-PACKAGE-R014.2 Implement and bind the test for Every browser suite runs in one pinned context and a failed test is never retried.
+- [ ] T051 [US1] CITY-PACKAGE-R014.3 Implement and bind the test for `pnpm run doctor` checks the tools a suite needs and prints the host.
+- [ ] T052 [US1] CITY-PACKAGE-R014.4 Implement and bind the test for The frame measure starts from one fixed camera and records its host.
+- [ ] T053 [US1] CITY-PACKAGE-R014.5 Implement and bind the test for One guide and one brief template keep a lane on the rails.
+- [ ] T054 [US1] CITY-PACKAGE-R014.6 Implement and bind the test for One command refreshes the approved golden grids after an intended visual change.
