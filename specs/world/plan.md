@@ -908,3 +908,31 @@ both directions, identity preserved across a view switch). R078 holds
 the frame budget view-independent: the 120/60 bar of R065 applies
 whichever view is active, with per-view measurement in the debug view
 so the parity is auditable. Implementation lands in T134–T135.
+
+### CITY-WORLD-R122 • First Settlement
+
+Audit of ff2d69a found a fixed lot table, four road arms, autonomous spending and a timer as state.
+Keep the validated terrain sampler, walking colliders and existing economy. Generate frontage from widths and setbacks.
+Use one independent layout stream per claim. Preserve old parcel locations with the original layout version.
+Instance repeated geometry by material. Show residents travelling between streets and workplaces.
+The local campaign must never send platform operations.
+
+| Machine | From | Event and guard | To |
+|---|---|---|---|
+| Council | survey | found on validated ground | manual |
+| Council | manual | run | governor |
+| Council | governor | pause | manual |
+| Council | manual | build within budget and capacity, or step | manual |
+| Council | governor | tick | governor |
+| Charter | unvisited | enter hall | visited |
+| Charter | visited | qualify with road, water, food, farm, housing, workshop and 24 residents | earned |
+| Walk | atlas | start with claim | street |
+| Walk | street | enter doorway | hall |
+| Walk | hall | exit doorway | street |
+| Walk | street or hall | leave | atlas |
+
+All other edges must raise a typed refusal. Persist council and charter on the claim.
+Restore walking from the saved pose through start and doorway events. Atlas is the initial camera.
+Roads cost 80 credits and add three jobs. Water costs 95 and adds six daily food.
+Manual orders consume no day. A manual step runs one existing governor decision.
+Automatic ticks run every 1600 ms on the selected colony. Pause when switching systems.

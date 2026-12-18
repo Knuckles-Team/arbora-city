@@ -259,3 +259,11 @@ construction, task cadence — are paced in **real** seconds at 1× so motion
 and work look natural; the speed control multiplies the clock and the action
 timers together. Success criteria are therefore measured in real
 seconds (what an operator actually waits), not in-game seconds.
+
+## First Settlement • CITY-WORLD-R122
+
+As mayor I can found a district, fund its growth and walk to the council chamber.
+Given a dry claim, founding must save the mayor and create a road network and civic entrance.
+Given funds above the reserve, a manual order must add its visible project and charge once.
+When the governor owns construction, manual orders must refuse without changing the save.
+Given a civic visit, utilities and a fed workforce, the charter must remain earned after reload.
