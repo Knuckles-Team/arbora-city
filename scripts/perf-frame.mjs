@@ -121,6 +121,8 @@ async function measure(browser, base, crowd, seconds, profile, quality, pose, so
   try {
     await page.goto(`${base}/?seed=42&scenario=outage&quality=${quality}&profile=${profile}`)
     await page.waitForFunction(() => Boolean(window.arboraCityHandle), null, { timeout: 60_000 })
+    // The fidelity seam exists once the first frame has compiled its programs; wait for it, not for a fixed time.
+    await page.waitForFunction(() => Boolean(window.__cityFidelity) && window.arboraCityHandle.getPerf().programs > 0, null, { timeout: 180_000 })
     const gpu = await page.evaluate(() => window.__cityFidelity?.gpu() ?? 'unknown')
     if (!software && /swiftshader|llvmpipe|software|no-webgl/i.test(gpu)) throw new Error(`FRAME_NO_GPU: ${gpu}`)
     // The fixed camera of the run: every run of every size starts from this pose (CITY-PACKAGE-R014.4).
@@ -160,7 +162,7 @@ async function main() {
   const server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), '--config', 'vite.dev.config.ts', '--port', values.port, '--strictPort'], { cwd: ROOT, stdio: 'ignore' })
   const base = `http://127.0.0.1:${values.port}`
   try {
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 240; i++) {
       if ((await fetch(base).catch(() => null))?.ok) break
       await new Promise((r) => setTimeout(r, 500))
     }
