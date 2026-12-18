@@ -58,6 +58,10 @@ Each project has one tier in `.config/upstream.json` (`CITY-PACKAGE-R013`). Reac
 
 The step-by-step recipes for the authoring tools are in [the kit skill](skills/arbora-city-kit/references/recipes.md).
 
+## Develop and validate
+
+A lane follows [the step-by-step guide](docs/develop.md): install, run, every test level, visual checks, frame rate and the common failures. Start a lane from [the brief template](docs/lane-brief-template.md). The guide comes first; the section below states the row flow in short.
+
 ## Implementing a row
 
 Every decision a row needs is already in the specs: the language, the thread, the module boundaries and the budgets are in the [foundation](specs/arch/spec.md#foundation), and the numbers, names, files and test are in the row. Follow these steps exactly, one row at a time.
@@ -83,6 +87,10 @@ Every decision a row needs is already in the specs: the language, the thread, th
 | `pnpm run lint` | ESLint, including the no-network and no-connector-name rules |
 | `pnpm test` | Vitest unit and integration suites |
 | `pnpm run test:e2e` | Browser suites against the embed page |
+| `pnpm run doctor` | Checks Node, pnpm and the software-rendering browser; prints the host record |
+| `pnpm run test:golden` | The eight golden captures against the approved grids |
+| `pnpm run golden:regenerate` | Rewrites `e2e/goldens/approved.json` after an intended visual change |
+| `pnpm run perf:frame` | Whole-frame measure on a fixed camera; `--software` for a host with no GPU |
 | `pnpm run build` | Builds `dist/engine`, `dist/source` and `dist/embed` |
 | `pnpm run planet:build` | Builds the Rust terrain WebAssembly module for the planet sandbox |
 | `pnpm run kit:build` | Builds the kit headless with the pinned Blender |
