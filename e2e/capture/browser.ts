@@ -16,6 +16,9 @@ import type { Browser, BrowserContext, Page } from '@playwright/test'
 import { openCity } from '../support/openCity'
 import { settle } from './settle'
 
+/** The page boot allowance: a host capped to two cores renders a first frame slowly, and a slow boot is not a failure. */
+const PAGE_BOOT_MS = 600_000
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /** The capture size every golden is written at (CITY-CAPTURE-R002.1). */
@@ -77,7 +80,7 @@ export async function openCapturePage(browser: Browser, seed = 42): Promise<Capt
       return Boolean(handle) && handle!.getPerf().programs > 0
     },
     undefined,
-    { timeout: 60_000 },
+    { timeout: PAGE_BOOT_MS },
   )
   await page.waitForTimeout(3_000)
   // The capture size is the canvas backing store, which follows the city
@@ -100,7 +103,7 @@ export async function openCapturePage(browser: Browser, seed = 42): Promise<Capt
       return Boolean(canvas) && canvas!.width === 1280 && canvas!.height === 720
     },
     undefined,
-    { timeout: 120_000 },
+    { timeout: PAGE_BOOT_MS },
   )
   return { context, page, close: () => context.close() }
 }
