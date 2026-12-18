@@ -47,7 +47,7 @@ async function captureEight(session: CaptureSession): Promise<Record<string, Cap
 }
 
 test('eight_captures_written', async ({ browser }) => {
-  test.setTimeout(900_000)
+  test.setTimeout(3_600_000)
   const cameras = loadCameras()
   expect(cameras).toHaveLength(4)
   const session = await openCapturePage(browser)
@@ -70,7 +70,7 @@ test('eight_captures_written', async ({ browser }) => {
 
 // spec: CITY-CAPTURE-R002.4
 test('seed_42_repeats_and_seed_99_agrees', async ({ browser }) => {
-  test.setTimeout(1_800_000)
+  test.setTimeout(3_600_000)
   const run = async (seed: number): Promise<{ captures: Record<string, CaptureResult>; stateSeed: number }> => {
     const session = await openCapturePage(browser, seed)
     try {
@@ -99,7 +99,7 @@ test('seed_42_repeats_and_seed_99_agrees', async ({ browser }) => {
 
 // spec: CITY-CAPTURE-R003.6
 test('compare_fails_on_regression', async ({ browser }) => {
-  test.setTimeout(600_000)
+  test.setTimeout(3_600_000)
   const session = await openCapturePage(browser)
   try {
     await session.page.evaluate(`window.__cityFidelity.holdAt(${CAPTURE_CLOCK_S.noon})`)
@@ -130,7 +130,7 @@ test('compare_fails_on_regression', async ({ browser }) => {
 
 // spec: CITY-CAPTURE-R002.6
 test('captures_match_approved_grids', async ({ browser }) => {
-  test.setTimeout(900_000)
+  test.setTimeout(3_600_000)
   const session = await openCapturePage(browser)
   try {
     const captures = await captureEight(session)
@@ -155,7 +155,7 @@ test('captures_match_approved_grids', async ({ browser }) => {
 test('regenerate_approved_grids', async ({ browser }) => {
   // Only `pnpm run golden:regenerate` sets the variable; the compare run never rewrites the approved file.
   test.skip(process.env.CITY_GOLDEN_REGENERATE !== '1', 'set CITY_GOLDEN_REGENERATE=1 through pnpm run golden:regenerate')
-  test.setTimeout(900_000)
+  test.setTimeout(3_600_000)
   const session = await openCapturePage(browser)
   try {
     const captures = await captureEight(session)

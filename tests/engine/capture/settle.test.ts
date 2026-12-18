@@ -23,5 +23,8 @@ describe('settle', () => {
     expect(n).toBe(5)
     const source = readFileSync(join(__dirname, '..', '..', '..', 'e2e', 'capture', 'settle.ts'), 'utf8')
     expect(source).not.toMatch(/\bDate\b|performance\.|setTimeout/)
+    const golden = readFileSync(join(__dirname, '..', '..', '..', 'e2e', 'capture', 'golden.browser.ts'), 'utf8')
+    expect(golden).not.toMatch(/setTimeout\((?!3_600_000)/)
+    expect(golden.match(/test\.setTimeout\(3_600_000\)/g)).toHaveLength(5)
   })
 })

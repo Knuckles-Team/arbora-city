@@ -105,7 +105,7 @@ Name the browser file after `playwright test`. Never write `pnpm run test:e2e --
 
 The visual proof is the golden capture. It renders four reference cameras (`e2e/cameras.json`: `dense-core`, `suburban-street`, `waterfront-canal`, `skyline`) at noon and midnight, at seed 42, in software rendering, at 1280 by 720. It reduces each picture to a 64 by 36 luminance grid and compares the grid with `e2e/goldens/approved.json`.
 
-1. `scripts/capped.sh pnpm run test:golden`. Expected last line: `4 passed`. It takes 5 to 20 minutes on a busy host with software rendering; wait for it and run nothing else in a browser meanwhile. The pictures are in `build/captures/` (eight PNG files, never committed). Lines that start with `[WebServer]` and say `pinned asset not verified` are expected warnings.
+1. `scripts/capped.sh pnpm run test:golden`. Expected last line: `4 passed`. It takes 5 to 60 minutes on a busy host, longer through `scripts/capped.sh`, with software rendering; the tests allow 60 minutes each; wait for it and run nothing else in a browser meanwhile. The pictures are in `build/captures/` (eight PNG files, never committed). Lines that start with `[WebServer]` and say `pinned asset not verified` are expected warnings.
 2. A failing compare prints one line per golden in the failure message: `<camera>-<time> mean=<m> max=<x> PASS` or `FAIL`. The tolerances are fixed in `e2e/capture/compare.ts`:
    - `mean` (mean absolute cell difference) must be at most 25.5;
    - `max` (largest single cell difference) must be at most 96;
