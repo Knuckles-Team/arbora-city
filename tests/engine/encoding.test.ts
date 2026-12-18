@@ -81,7 +81,7 @@ describe('encoding table (R025)', () => {
     // The HUD legend panel is rendered from the table, not a hardcoded list.
     const ui = readFileSync(join(__dirname, '..', '..', 'src', 'engine', 'core', 'ui.ts'), 'utf8')
     expect(ui).toContain("from './encoding'")
-    expect(ui).toContain('legendLines()')
+    expect(ui).toContain('legendRows()')
     expect(ui).toContain('stateColor(')
     // The state → colour mapping lives in exactly one module: the screen-
     // space label layer, the 2D schematic and the HUD all read stateColor

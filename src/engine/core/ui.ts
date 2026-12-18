@@ -15,7 +15,7 @@
  * spec: CITY-WORLD-R010, CITY-WORLD-R011, CITY-RUNTIME-R002.3, CITY-ACCESS-R001.5, CITY-WORLD-R097, CITY-WORLD-R111, CITY-WORLD-R112, CITY-WORLD-R114
  */
 import { bus, feedFullySimulated, getMode, type CityEvent } from './events'
-import { legendLines, stateColor } from './encoding'
+import { legendRows, stateColor } from './encoding'
 import { ROLE_LABELS } from './ecosystem'
 import * as Economy from './economy'
 import type { TaxConfig } from './economy'
@@ -140,9 +140,26 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
 
   // ---- Legend (R025: derived from the one encoding table) --------------------
   function renderLegend(): void {
-    els.legend!.innerHTML = legendLines()
-      .map((line) => `<div class="legend-line">${escapeHtml(line)}</div>`)
+    // spec: CITY-HUD-R005 — one row per table entry: the visual channel,
+    // the encoded fact and the prose description, in three spans.
+    els.legend!.innerHTML = legendRows()
+      .map(
+        (row) =>
+          `<div class="legend-line"><span class="legend-visual">${escapeHtml(row.visual)}</span><span class="legend-fact">${escapeHtml(row.fact)}</span><span class="legend-desc">${escapeHtml(row.description)}</span></div>`,
+      )
       .join('')
+  }
+
+  // spec: CITY-HUD-R005 — the legend opens from its button. The click flips
+  // the panel's hidden attribute and aria-expanded; it dispatches no clock
+  // or speed command and calls no pause function, so the sim keeps running.
+  const legendToggle = els.legendToggle
+  const legendPanel = els.legendPanel
+  if (legendToggle && legendPanel) {
+    legendToggle.addEventListener('click', () => {
+      const hidden = legendPanel.toggleAttribute('hidden')
+      legendToggle.setAttribute('aria-expanded', String(!hidden))
+    })
   }
 
   // ---- Population list (R027: keyboard reachable) ----------------------------

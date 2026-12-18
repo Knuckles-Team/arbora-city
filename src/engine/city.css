@@ -649,6 +649,20 @@
   content: '— ';
   color: var(--city-accent);
 }
+/* spec: CITY-HUD-R005 — the three parts of a legend row: the visual channel
+   in bold, the encoded fact in the normal text colour, the prose description
+   in the dim colour. Existing palette variables only; no new colours. */
+.legend-visual {
+  font-weight: 700;
+}
+.legend-fact {
+  color: var(--city-text);
+  margin-left: 6px;
+}
+.legend-desc {
+  color: var(--city-text-dim);
+  margin-left: 6px;
+}
 
 /* ---- Replay scrubber (R029) ------------------------------------------------------------------ */
 .scrub {

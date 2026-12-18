@@ -7,7 +7,7 @@
  * derived from it so the two can never drift apart.
  */
 
-/** One row: a visual channel and the single fact it encodes. */
+/** One row: a visual channel, the single fact it encodes and its prose. */
 export interface EncodingRow {
   /** Stable id the scene modules and tests address the row by. */
   id: string
@@ -15,6 +15,9 @@ export interface EncodingRow {
   visual: string
   /** The single fact the channel encodes (one visual = one fact). */
   fact: string
+  // spec: CITY-HUD-R005
+  /** The prose description the legend shows under the fact. */
+  description: string
   /** The colour the channel uses, when the encoding is colour-coded. */
   colorHex?: number
 }
@@ -25,12 +28,46 @@ export interface EncodingRow {
  * and stay consistent across the 3D scene, the 2D schematic and the tests.
  */
 export const ENCODING: readonly EncodingRow[] = [
-  { id: 'building-height', visual: 'building height', fact: 'served tool count' },
-  { id: 'lit-windows', visual: 'lit windows', fact: 'in-flight tool calls', colorHex: 0xffd98a },
-  { id: 'scaffolding', visual: 'scaffolding', fact: 'registered but not yet published', colorHex: 0xc7a24a },
-  { id: 'error-flash', visual: 'red light flash', fact: 'recent error', colorHex: 0xff5e5e },
-  { id: 'door-queue', visual: 'queue at the door', fact: 'pending approvals', colorHex: 0xff6f9c },
-  { id: 'character-silhouette', visual: 'character silhouette and colour', fact: 'agent type and role' },
+  {
+    id: 'building-height',
+    visual: 'building height',
+    fact: 'served tool count',
+    description: 'Taller buildings serve more tools.',
+  },
+  {
+    id: 'lit-windows',
+    visual: 'lit windows',
+    fact: 'in-flight tool calls',
+    description: 'More lit windows mean more tool calls in flight.',
+    colorHex: 0xffd98a,
+  },
+  {
+    id: 'scaffolding',
+    visual: 'scaffolding',
+    fact: 'registered but not yet published',
+    description: 'Scaffolding marks a building that is registered but not published.',
+    colorHex: 0xc7a24a,
+  },
+  {
+    id: 'error-flash',
+    visual: 'red light flash',
+    fact: 'recent error',
+    description: 'A red light flashes after a recent error.',
+    colorHex: 0xff5e5e,
+  },
+  {
+    id: 'door-queue',
+    visual: 'queue at the door',
+    fact: 'pending approvals',
+    description: 'People queue at the door while approvals wait.',
+    colorHex: 0xff6f9c,
+  },
+  {
+    id: 'character-silhouette',
+    visual: 'character silhouette and colour',
+    fact: 'agent type and role',
+    description: "Each silhouette and colour shows an agent's type and role.",
+  },
 ]
 
 /**
@@ -77,4 +114,13 @@ export function legendLines(): string[] {
 /** The legend as a single string (for a <pre> or tooltip). */
 export function legendText(): string {
   return legendLines().join('\n')
+}
+
+// spec: CITY-HUD-R005
+/**
+ * The legend rows the HUD renders: one per table row, in table order, each
+ * with its visual channel, encoded fact and prose description.
+ */
+export function legendRows(): { visual: string; fact: string; description: string }[] {
+  return ENCODING.map((e) => ({ visual: e.visual, fact: e.fact, description: e.description }))
 }
