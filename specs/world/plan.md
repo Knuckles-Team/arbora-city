@@ -944,3 +944,13 @@ Show an atmospheric sky near the surface. Keep the city hall approach clear of p
 Use the optional local Blender output for broadleaf trees, benches, houses and barns.
 Shared prototype geometry must survive colony switches. Each settlement must dispose its own instance buffers.
 For a dry claim verify council spending, the hall visit, an earned charter and reload on the Rust surface.
+
+#### Session machines
+
+- Focus starts at planet. Inspect targets star. Found starts approach. Arrival or manual zoom returns approach to planet.
+- Recenter and system selection reset focus to planet from any state. Zoom preserves a star or planet target.
+- Lighting starts at day. Toggle alternates day and night. System selection resets either state to day.
+- Gesture starts idle. Press enters tap. Movement beyond one pixel enters drag. Additional contact enters pinch.
+- The last release returns tap, drag or pinch to idle. Only tap can select terrain.
+
+These presentation states reset on reload. A guard checks contact count before dispatch.

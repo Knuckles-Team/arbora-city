@@ -9,7 +9,7 @@
     body { margin: 0; background: #070e17; color: #eaf7fa; font: 15px system-ui, sans-serif; color-scheme: dark; }
     canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
     header, .controls { position: fixed; z-index: 1; left: max(16px, env(safe-area-inset-left)); max-width: calc(100% - 32px); }
-    header { top: max(16px, env(safe-area-inset-top)); pointer-events: none; text-shadow: 0 0 12px #070e17; }
+    header { background: linear-gradient(100deg, #081a28cd, #081a2840); padding: 10px 15px; border-radius: 10px; top: max(16px, env(safe-area-inset-top)); pointer-events: none; text-shadow: 0 0 12px #070e17; }
     h1 { font-size: 1.35rem; margin: 0 0 4px; }
     p { margin: 2px 0; }
     .controls { bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 6px; flex-wrap: wrap; }
@@ -28,11 +28,28 @@
     #walk-controls button { touch-action: none; }
     #survey-message, #governor-message { padding: 0 6px; }
     #distance { min-width: 8ch; font-variant-numeric: tabular-nums; }
+    /* CITY-WORLD-R122 */
+    h1 { letter-spacing: -.04em; font-size: 24px; }
+    #planet-size, #charter { color: #9fe1ca; font-size: 13px; }
+    #charter { flex-basis: 100%; padding: 3px 6px; }
+    #flight:not([hidden]) { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    #flight button { background: #abecd0; color: #102d2c; font-weight: 600; }
+    #mayor, #world-seed { font: inherit; width: 145px; padding: 10px; min-height: 44px; background: #071922; border: 1px solid #58727d; border-radius: 6px; }
+    #found-settlement, #walk-settlement { background: #abecd0; color: #102d2c; font-weight: 600; }
+    button:disabled { opacity: .46; cursor: default; }
+    button:enabled:hover { border-color: #bbfce1; }
+    .controls { border: 1px solid #415867; box-shadow: 0 6px 26px #0004; max-height: 47dvh; overflow: auto; font-size: 14px; }
+    @media(max-width:650px) {
+      button, select { padding: 6px 9px; }
+      .controls { left: 8px; max-width: calc(100% - 16px); bottom: 8px; }
+      header { font-size: 12px; }
+    }
   </style>
 </head>
 <body>
   <header>
     <h1>Arbora City</h1>
+    <p id="planet-size"></p>
     <p id="status" role="status"></p>
     <p id="instructions">Scroll or pinch to zoom · Drag to orbit</p>
   </header>
@@ -44,6 +61,10 @@
     <label>Zoom <input id="zoom" type="range" min="0" max="1000" step="1" value="0"></label>
     <span id="distance"></span>
     <span id="atlas-controls" hidden><label>Focus system <select id="system-picker"></select></label></span>
+    <form id="flight" hidden>
+      <label>Seed <input id="world-seed" type="number" required min="0" max="4294967295" step="1"></label>
+      <button>Survey planet</button>
+    </form>
     <button id="focus-star" hidden>Inspect star</button>
     <button id="walk-settlement" hidden>Walk settlement</button>
     <span id="walk-controls" hidden aria-label="Walking controls">
@@ -56,11 +77,18 @@
     <span id="survey-controls" hidden>
       <button data-survey="coastal">Survey coast</button>
       <button data-survey="inland">Survey inland</button>
+      <input id="mayor" aria-label="Mayor name" placeholder="Mayor Rowan" maxlength="32" autocomplete="off">
       <button id="found-settlement">Found settlement</button>
       <button id="night-lighting" aria-pressed="false">Night lighting</button>
       <span id="survey-message" aria-live="polite"></span>
     </span>
     <span id="governor-controls" hidden>
+      <span id="charter"></span>
+      <button data-build="road" data-effect="Extend the north road · +3 jobs">Road</button>
+      <button data-build="water" data-effect="Irrigation · +6 food/day">Water</button>
+      <button data-build="farm" data-effect="+14 food/day">Farm</button>
+      <button data-build="housing" data-effect="+11 residents capacity">Housing</button>
+      <button data-build="workshop" data-effect="+9 jobs">Workshop</button>
       <button id="governor-step">Advance one day</button>
       <button id="governor-run" aria-pressed="false">Run governor</button>
       <span id="governor-message" aria-live="polite"></span>

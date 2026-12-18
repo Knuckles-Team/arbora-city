@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { color as colorNode, fwidth, length, mix, normalize, positionLocal, sin, smoothstep, texture, vec3 } from 'three/tsl'
+import { uniform, color as colorNode, fwidth, length, mix, normalize, positionLocal, sin, smoothstep, texture, vec3 } from 'three/tsl'
 import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu'
 import { mulberry32 } from '../engine/core/prng.js'
 import { surfaceNoise } from '../engine/planet/surface-noise.js'
@@ -24,7 +24,15 @@ export function createNebulaSky(seed: number) {
   const dust = surfaceNoise(nebulaDirection.mul(156))
   const detail = surfaceNoise(nebulaDirection.mul(432))
   const filterDust = smoothstep(0.2, 0.8, length(fwidth(nebulaDirection)).mul(156)).oneMinus()
-  material.colorNode = mapNode.rgb.mul(filterDust.mul(dust.sub(0.5).mul(0.49).add(detail.sub(0.5).mul(0.2))).add(1))
+  // spec: CITY-WORLD-R122
+  const air = uniform(0)
+  const localUp = uniform(new THREE.Vector3())
+  const elevation = nebulaDirection.dot(localUp)
+  const daylight = mix(vec3(.82, .90, .94), vec3(.08, .36, .78), smoothstep(-.04, .65, elevation))
+  const cloud = dust.add(detail.mul(.32))
+  const vapour = smoothstep(.66, .91, cloud).mul(smoothstep(.01, .16, elevation))
+  const background = mapNode.rgb.mul(filterDust.mul(dust.sub(0.5).mul(0.49).add(detail.sub(0.5).mul(0.2))).add(1))
+  material.colorNode = mix(background, mix(daylight, vec3(.99, .99, 1), vapour), air)
   const sky = new THREE.Mesh(new THREE.SphereGeometry(6, 32, 24), material)
   sky.frustumCulled = false
   sky.renderOrder = -100
@@ -74,7 +82,7 @@ export function createNebulaSky(seed: number) {
     worker.postMessage({ seed, width, height })
   }
 
-  return { group, material, stars, refine }
+  return { group, material, stars, refine, air, localUp }
 }
 
 export function makePhotosphere(color: THREE.Color) {

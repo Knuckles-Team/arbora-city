@@ -1,3 +1,5 @@
+// spec: CITY-WORLD-R122
+import { founding, type Campaign } from './first-settlement.js'
 import { mulberry32 } from '../core/prng.js'
 import { initialSettlementEconomy, readSettlementEconomy, type SettlementEconomy } from './settlement-economy.js'
 import { createSurfaceFrame, type generateStarterSystem } from './starter-world.js'
@@ -6,8 +8,8 @@ export type BodyVector = readonly [number, number, number]
 export type GroundPoint = readonly [eastM: number, southM: number]
 type Ground = Pick<ReturnType<typeof generateStarterSystem>, 'home' | 'terrainPhase' | 'site' | 'elevationAt'>
 
-export interface Settlement {
-  version: 1
+export interface Settlement extends Campaign {
+  version: 1 | 2
   id: string
   planetId: string
   direction: BodyVector
@@ -58,17 +60,36 @@ export function getSettlementLayout(record: Settlement) {
   const offset = (random() - .5) * 12
   const curve = (random() - .5) * .13
   const reference = (east: number, south: number): GroundPoint => [east + south * curve, south + offset * east / 105]
-  const lots: SettlementParcel[] = foundingParcels.map(parcel => ({
+  // Only version one saves use the original parcel table and its random stream.
+  const lots: SettlementParcel[] = record.version === 2 ? [] : foundingParcels.map(parcel => ({
     anchor: reference(parcel.anchor[0] + (random() - .5) * 2.5, parcel.anchor[1] + (random() - .5) * 2.5),
     width: parcel.width * (.88 + random() * .18),
     depth: parcel.depth * (.88 + random() * .18),
     floors: parcel.civic ? parcel.floors : Math.max(1, parcel.floors + (random() > .8 ? 1 : 0)),
     civic: parcel.civic,
   }))
+  if (record.version === 2) {
+    // Pack frontages outwards from the crossing. Reserve a corridor for growth on each side.
+    for (const face of [-1, 1]) for (const side of [-1, 1]) {
+      let edge = 14 + random() * 5
+      while (edge < 95) {
+        const civic = !lots.length
+        const width = civic ? 25 : 11 + random() * 8
+        if (edge + width > 105) break
+        const depth = civic ? 17 : 10 + random() * 7
+        const east = side * (edge + width / 2)
+        const south = face * (14 + depth / 2 + random() * 5)
+        lots.push({ anchor: reference(east, south), width, depth,
+          floors: civic ? 2 : 1 + Math.floor(random() * 4), civic })
+        edge += width + 4 + random() * 6
+      }
+    }
+  }
   record.economy.builds.forEach((use, index) => {
     const side = index % 2 ? -1 : 1
     const segment = Math.floor(index / 2)
-    const south = (segment < 3 ? -1 : 1) * (56 + (segment % 3) * 20)
+    const spacing = record.version === 1 ? 20 : 19.5
+    const south = (segment < 3 ? -1 : 1) * ((record.version === 1 ? 56 : 53) + (segment % 3) * spacing)
     lots.push({
       anchor: reference(side * (23 + random() * 3), south),
       width: use === 'farm' ? 26 : 15 + random() * 4,
@@ -77,7 +98,13 @@ export function getSettlementLayout(record: Settlement) {
       civic: false, use,
     })
   })
-  return { streets: streets.map(([from, to]) => [reference(...from), reference(...to)] as const), parcels: lots }
+  const roads = streets.map(([from, to]) => [reference(...from), reference(...to)] as const)
+  if (record.works.includes('road')) {
+    const end = record.version === 1 ? -105 : -111
+    roads[2] = [reference(0, end), reference(0, 0)]
+    for (const side of [-1, 1]) roads.push([reference(0, end), reference(side * 88, end)])
+  }
+  return { streets: roads, parcels: lots }
 }
 
 function unit(point: BodyVector): BodyVector {
@@ -118,7 +145,7 @@ export function validateSettlement(world: Ground, direction: BodyVector) {
   if (minimum <= 0) return 'The site straddles the shoreline. Pick a dry footprint farther inland.'
   if (maximum - minimum > 18) return 'The starter streets need a gentler grade across this footprint.'
   const roadLayout = getSettlementLayout({
-    version: 1, id: '', planetId: world.home.id, direction: site.anchor, economy: initialSettlementEconomy(),
+    ...founding(), works: ['road'], version: 2, id: '', planetId: world.home.id, direction: site.anchor, economy: initialSettlementEconomy(),
   })
   for (const [[fromX, fromZ], [toX, toZ]] of roadLayout.streets) {
     const run = Math.hypot(toX - fromX, toZ - fromZ) / 8
@@ -162,11 +189,11 @@ export function recommendSettlement(world: Ground, preference: 'coastal' | 'inla
   return preferred
 }
 
-export function createSettlement(world: Ground, direction: BodyVector): Settlement {
+export function createSettlement(world: Ground, direction: BodyVector, mayor = 'Rowan'): Settlement {
   const reason = validateSettlement(world, direction)
   if (reason) throw new Error(reason)
   const anchor = unit(direction)
-  return { version: 1, id: `${world.home.id}/settlement/0`, planetId: world.home.id, direction: anchor,
+  return { ...founding(mayor), version: 2, id: `${world.home.id}/settlement/0`, planetId: world.home.id, direction: anchor,
     economy: initialSettlementEconomy(settlementSeed(world.home.id, anchor)) }
 }
 
@@ -176,12 +203,20 @@ export function parseSettlement(world: Ground, serialised: string | null): Settl
     const value: unknown = JSON.parse(serialised)
     if (!value || typeof value !== 'object') return undefined
     const data = value as Partial<Settlement>
-    if (data.version !== 1 || data.planetId !== world.home.id ||
+    if ((data.version !== 1 && data.version !== 2) || data.planetId !== world.home.id ||
         !Array.isArray(data.direction) || data.direction.length !== 3 ||
         !data.direction.every(component => typeof component === 'number' && Number.isFinite(component)) ||
         Math.abs(Math.hypot(...data.direction) - 1) > 0.00001) return undefined
     const restored = createSettlement(world, data.direction as unknown as BodyVector)
-    return { ...restored, economy: data.economy ? readSettlementEconomy(data.economy) : restored.economy }
+    if (data.version === 2 || data.council !== undefined) {
+      if (typeof data.mayor !== 'string' || !data.mayor.trim() || data.mayor.length > 32 ||
+          (data.council !== 'manual' && data.council !== 'governor') ||
+          (data.charter !== 'unvisited' && data.charter !== 'visited' && data.charter !== 'earned') ||
+          !Array.isArray(data.works) || new Set(data.works).size !== data.works.length ||
+          !data.works.every(work => work === 'road' || work === 'water')) return undefined
+      Object.assign(restored, { mayor: data.mayor, council: data.council, charter: data.charter, works: data.works })
+    }
+    return { ...restored, version: data.version, economy: data.economy ? readSettlementEconomy(data.economy) : restored.economy }
   } catch {
     return undefined
   }

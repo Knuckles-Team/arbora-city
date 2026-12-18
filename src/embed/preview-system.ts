@@ -7,7 +7,8 @@ import { makeSettlementSite, type BodyVector, type Settlement } from '../engine/
 import { createSettlementLayer } from './preview-settlement.js'
 import { makeCorona, makePhotosphere, makePlanetMaterial } from './preview-space.js'
 
-const circle = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 256 }, (_, index) => {
+// spec: CITY-WORLD-R122
+const circle = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 257 }, (_, index) => {
   const radians = index * Math.PI / 128
   return new THREE.Vector3(Math.cos(radians), 0, Math.sin(radians))
 }))
@@ -62,7 +63,7 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
   const ringGeometry = new THREE.RingGeometry(1.28, 2.1, 96)
   const orbitMaterial = new THREE.LineBasicMaterial({ color: 0x426479, transparent: true })
   const planetMarkers = world.planets.map((planet, planetIndex) => {
-    const orbit = new THREE.LineLoop(circle, orbitMaterial)
+    const orbit = new THREE.Line(circle, orbitMaterial)
     const color = new THREE.Color(worldColors[planetIndex % worldColors.length])
     const marker = new THREE.Mesh(unitSphere, makePlanetMaterial(color, planet.kind === 'giant'))
     const ring = planet.kind === 'giant' ? new THREE.Mesh(ringGeometry, ringMaterial) : null
@@ -129,7 +130,7 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
     survey.survey.position.copy(survey.origin).sub(target).multiplyScalar(scale)
     survey.survey.scale.setScalar(scale)
     survey.survey.visible = !settlement && survey.origin.distanceTo(eye) < 2400
-    settlement?.update(target, scale, eye, light)
+    settlement?.update(target, scale, eye, light, waterSeconds)
     return refining
   }
 

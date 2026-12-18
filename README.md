@@ -34,6 +34,33 @@
 <!-- video:start -->
 <!-- video:end -->
 
+## First Settlement
+
+Run `pnpm install --frozen-lockfile` with Node 22+ and pnpm 10.29.3.
+For the detailed district, run `pnpm run kit:build` before starting Vite.
+The preview loads four generated Blender families from `build/kit`.
+Without a kit the preview uses procedural geometry.
+
+With Rustup installed, run `pnpm run playtest:planet`.
+For the TypeScript terrain, run `pnpm exec vite --host 127.0.0.1` and open `/universe-preview/?seed=42`.
+
+1. Choose a seed and select **Survey planet**. Compare coast and inland or click a dry area.
+2. Enter your mayor's name and choose **Found settlement**. The camera descends to the new district.
+3. Fund the road, water tower and a farm. Keep 60 credits in reserve.
+4. Choose **Walk settlement**. Move straight ahead into city hall with W or the up button. Drag to look.
+5. Return to the atlas. Fund housing and a workshop manually or let the governor expand the district.
+6. Reach 24 residents with food in storage to earn the charter. The charter persists as the city grows.
+
+**Advance one day** runs one governor decision. **Run governor** repeats every 1.6 seconds.
+Pause the governor to place manual orders. There are 12 expansion slots.
+The browser saves each colony by terrain recipe, seed, system, home planet and optional `instance`.
+Use a separate instance for another playthrough. Switching systems pauses the outgoing governor.
+Daylight controls are visual. Street pedestrians illustrate activity and do not hold individual job records.
+
+See the [campaign machines](specs/world/plan.md#city-world-r122--first-settlement) and [orbit rules](specs/cosmos/plan.md#city-cosmos-r014).
+To check both terrain recipes after building the planet module, run
+`ARBORA_NATIVE_PLANET=1 pnpm exec playwright test -c e2e/universe-preview.config.ts universe-preview.browser.ts`.
+
 ## Game design and world preview
 
 Read the [game vision](specs/VISION.md) and [implementation decisions](docs/vision-reconciliation.md). To try the starter-world prototype, run `pnpm install` and `pnpm exec vite --host 127.0.0.1`, then open `/universe-preview/?seed=42` on the local server. Scroll or pinch from the system down to the survey site in one view. Drag to orbit, or Shift-drag to pan across the surface. The zoom slider spans the galactic center to the ground. Click a star in the galaxy or use Inspect star in the system view. On the globe, click terrain or use a survey recommendation and choose Found settlement. Night lighting shows the settlement’s lamps and orbital glow. The claim and its growing economy are saved in this browser. Use **Advance one day** or **Run governor** to let the local neural model prioritize farms, homes and workshops. Set `?instance=playtest-name` alongside the seed to keep a separate save for the same starting world. The existing city embed is described below.
