@@ -936,3 +936,11 @@ Restore walking from the saved pose through start and doorway events. Atlas is t
 Roads cost 80 credits and add three jobs. Water costs 95 and adds six daily food.
 Manual orders consume no day. A manual step runs one existing governor decision.
 Automatic ticks run every 1600 ms on the selected colony. Pause when switching systems.
+
+#### District presentation and acceptance
+
+The preview must expose a seed input and a direct flight from system to survey.
+Show an atmospheric sky near the surface. Keep the city hall approach clear of props.
+Use the optional local Blender output for broadleaf trees, benches, houses and barns.
+Shared prototype geometry must survive colony switches. Each settlement must dispose its own instance buffers.
+For a dry claim verify council spending, the hall visit, an earned charter and reload on the Rust surface.
