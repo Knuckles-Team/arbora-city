@@ -10,7 +10,8 @@ This guide is for a lane that follows steps and makes no judgement calls. Each s
 4. Write the test first, then the code. The test has the exact `path::name` from the row.
 5. A failing test is a defect in your change or in the repository. Never delete it, weaken it, retry it until it passes or raise its timeout.
 6. Run one test suite at a time. Never run two browser runs together. Run every browser command (a `playwright test`, `test:golden`, `golden:regenerate`, `perf:frame`, `doctor` or `play.mjs serve` command) through `scripts/capped.sh`, for example `scripts/capped.sh pnpm run test:golden`. It runs the command at low priority on two CPU cores, so a shared host stays usable. Playwright already uses one worker; never raise it. Software rendering can use many cores, which is why the cap exists.
-7. If a step in this guide does not work as written, stop and write what you ran and what you saw in your report.
+7. Never wait for the host load to fall before you start a command. The wave wrapper and `scripts/capped.sh` already limit your share. Start the command and wait for it to end.
+8. If a step in this guide does not work as written, stop and write what you ran and what you saw in your report.
 
 ## 1. Install
 
