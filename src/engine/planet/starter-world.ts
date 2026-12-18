@@ -29,7 +29,7 @@ function stream(seed: number, path: string) {
 /** One playable system recipe. Paths identify independent streams within a save. */
 export function generateStarterSystem(seed: number, systemIndex = 0, nativeElevation?: NativeElevation) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
-    throw new RangeError('World seed must be an unsigned 32-bit integer.')
+    throw new RangeError('INVALID_SEED: World seed must be an unsigned 32-bit integer.')
   }
   const id = `${nativeElevation ? NATIVE_RECIPE : STARTER_RECIPE}/${seed}/system/${systemIndex}`
   const system = stream(seed, id)

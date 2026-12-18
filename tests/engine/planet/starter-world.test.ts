@@ -89,5 +89,5 @@ it('seeded_orbit_spacing', () => {
   }
   expect(arms).toEqual(new Set([2, 3, 4]))
   expect(radii.size).toBe(64)
-  expect(() => generateStarterSystem(-1)).toThrow(RangeError)
+  expect(() => generateStarterSystem(-1)).toThrow(/INVALID_SEED/)
 })
