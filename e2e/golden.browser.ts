@@ -34,9 +34,6 @@ const catalog = JSON.parse(readFileSync(join(OUT, 'catalog.json'), 'utf8')) as {
 }
 const report = JSON.parse(readFileSync(join(OUT, 'build-report.json'), 'utf8')) as { families: Record<string, { material?: string }> }
 
-// Software GL on every host, WebGPU through SwiftShader's Vulkan.
-test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader'] } })
-
 type Page2 = Page & { __golden?: unknown }
 
 /** A page with the golden renderer on `backend`; every call below goes through the engine's loader. */

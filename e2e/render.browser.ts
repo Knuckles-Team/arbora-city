@@ -26,8 +26,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const PASS_BUDGET_MS = 0.8
 const CAPS = { low: 2000, mid: 8000, high: 20000 } as const
 
-test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader'] } })
-
 // spec: CITY-RENDER-R009.6
 test('particle_cap_and_batches', async ({ page }) => {
   test.setTimeout(900_000)

@@ -11,13 +11,14 @@
  */
 // spec: CITY-CAPTURE-R002.2
 // spec: CITY-CAPTURE-R002.4
+// spec: CITY-PACKAGE-R014.6
 import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { PNG } from 'pngjs'
 import { lumaGrid } from '../../src/engine/capture/lumaGrid'
-import { compareGoldens, formatReport, readApproved, reportExitCode, MEAN_THRESHOLD, type ApprovedGoldens, type CaptureInput } from './compare'
+import { compareGoldens, formatReport, readApproved, regenerate, reportExitCode, MEAN_THRESHOLD, type ApprovedGoldens, type CaptureInput } from './compare'
 import { CAPTURE_CLOCK_S, CAPTURE_DIR, CAPTURE_HEIGHT, CAPTURE_WIDTH, captureView, loadCameras, openCapturePage, writeCapture, type CaptureResult, type CaptureSession, type CaptureTime } from './browser'
 
 const TIMES: readonly CaptureTime[] = ['noon', 'midnight']
@@ -145,6 +146,26 @@ test('captures_match_approved_grids', async ({ browser }) => {
     for (const line of lines) {
       expect(line, `${line} carries both figures`).toMatch(/mean=\d+\.\d max=\d+\.\d PASS$/)
     }
+  } finally {
+    await session.close()
+  }
+})
+
+// spec: CITY-PACKAGE-R014.6
+test('regenerate_approved_grids', async ({ browser }) => {
+  // Only `pnpm run golden:regenerate` sets the variable; the compare run never rewrites the approved file.
+  test.skip(process.env.CITY_GOLDEN_REGENERATE !== '1', 'set CITY_GOLDEN_REGENERATE=1 through pnpm run golden:regenerate')
+  test.setTimeout(900_000)
+  const session = await openCapturePage(browser)
+  try {
+    const captures = await captureEight(session)
+    const inputs: Record<string, CaptureInput> = {}
+    for (const [key, capture] of Object.entries(captures)) {
+      inputs[key] = { grid: lumaGrid(PNG.sync.read(capture.png).data, CAPTURE_WIDTH, CAPTURE_HEIGHT) }
+    }
+    regenerate(Object.values(captures).map((c) => ({ key: c.key, grid: inputs[c.key].grid, png: c.png })))
+    const results = compareGoldens(inputs, readApproved())
+    expect(reportExitCode(results), formatReport(results)).toBe(0)
   } finally {
     await session.close()
   }

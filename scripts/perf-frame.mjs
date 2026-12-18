@@ -1,19 +1,24 @@
 #!/usr/bin/env node
 /**
- * `pnpm run perf:frame [-- --crowd 1400,2000,3000,4000 --seconds 20]`: the whole-frame measure on a real GPU
+ * `pnpm run perf:frame [-- --crowd 1400,2000,3000,4000 --seconds 20 --camera dense-core --software]`: the whole-frame measure on a real GPU
  * (CITY-PERF-R014.6). It starts the dev server, opens the demo city in Chromium with the GPU on and the frame-rate
  * limit off, adds a crowd of N instanced pedestrians to the live scene, and records the frame intervals and a CPU
  * profile for each size. It writes `build/bench/frame.json` and prints one line per size. It needs a display
- * (`DISPLAY`) and refuses `FRAME_NO_GPU` when the browser reports a software renderer.
+ * (`DISPLAY`) and refuses `FRAME_NO_GPU` when the browser reports a software renderer. With `--software` it runs
+ * headless on a host with no GPU; the numbers then compare only with other runs on the same host (CITY-PACKAGE-R014.4).
+ * Every run starts from one fixed camera of `e2e/cameras.json` (`--camera`, default `dense-core`) and the report holds the host record.
  */
 // spec: CITY-PERF-R014.6
+// spec: CITY-PACKAGE-R014.4
 import { spawn } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { chromium } from '@playwright/test'
+import { hostRecord } from './host-record.mjs'
+import { SOFTWARE_GL_ARGS } from './software-gl.mjs'
 import { checkAssertions, MARGIN, percentile, profileShares, recommendCap, SECTIONS, summarize, TARGET_P95_MS } from './perf-frame-stats.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -111,13 +116,15 @@ const installCrowd = async (count) => {
   window.__frameState = state
 }
 
-async function measure(browser, base, crowd, seconds, profile, quality) {
+async function measure(browser, base, crowd, seconds, profile, quality, pose, software) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
   try {
     await page.goto(`${base}/?seed=42&scenario=outage&quality=${quality}&profile=${profile}`)
     await page.waitForFunction(() => Boolean(window.arboraCityHandle), null, { timeout: 60_000 })
     const gpu = await page.evaluate(() => window.__cityFidelity?.gpu() ?? 'unknown')
-    if (/swiftshader|llvmpipe|software|no-webgl/i.test(gpu)) throw new Error(`FRAME_NO_GPU: ${gpu}`)
+    if (!software && /swiftshader|llvmpipe|software|no-webgl/i.test(gpu)) throw new Error(`FRAME_NO_GPU: ${gpu}`)
+    // The fixed camera of the run: every run of every size starts from this pose (CITY-PACKAGE-R014.4).
+    await page.evaluate((p) => window.__cityFidelity.placeCamera(p), pose)
     await page.evaluate(installCrowd, crowd)
     await page.waitForTimeout(4000)
     // The frame intervals come from a pass without the profiler, which slows the page; the sections from a second pass with it.
@@ -145,7 +152,11 @@ async function measure(browser, base, crowd, seconds, profile, quality) {
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { crowd: { type: 'string', default: '0,1400,2000,3000,4000' }, seconds: { type: 'string', default: '20' }, assert: { type: 'string', multiple: true, default: [] }, profile: { type: 'string', default: 'desktop' }, quality: { type: 'string', default: 'high' }, port: { type: 'string', default: '5197' } } })
+  const { values } = parseArgs({ options: { crowd: { type: 'string', default: '0,1400,2000,3000,4000' }, seconds: { type: 'string', default: '20' }, assert: { type: 'string', multiple: true, default: [] }, profile: { type: 'string', default: 'desktop' }, quality: { type: 'string', default: 'high' }, port: { type: 'string', default: '5197' }, camera: { type: 'string', default: 'dense-core' }, software: { type: 'boolean', default: false } } })
+  const cameras = JSON.parse(readFileSync(join(ROOT, 'e2e/cameras.json'), 'utf8'))
+  const chosen = cameras.find((c) => c.name === values.camera)
+  if (!chosen) throw new Error(`FRAME_CAMERA_UNKNOWN: ${values.camera}; use one of ${cameras.map((c) => c.name).join(', ')}`)
+  const pose = { position: [chosen.position.x, chosen.position.y, chosen.position.z], target: [chosen.target.x, chosen.target.y, chosen.target.z], fov: chosen.fov }
   const server = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), '--config', 'vite.dev.config.ts', '--port', values.port, '--strictPort'], { cwd: ROOT, stdio: 'ignore' })
   const base = `http://127.0.0.1:${values.port}`
   try {
@@ -153,11 +164,11 @@ async function main() {
       if ((await fetch(base).catch(() => null))?.ok) break
       await new Promise((r) => setTimeout(r, 500))
     }
-    const browser = await chromium.launch({ headless: false, args: ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist', '--disable-frame-rate-limit', '--disable-gpu-vsync', '--enable-gpu-rasterization'] })
+    const browser = await chromium.launch({ headless: values.software, args: values.software ? [...SOFTWARE_GL_ARGS, '--disable-frame-rate-limit', '--disable-gpu-vsync'] : ['--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist', '--disable-frame-rate-limit', '--disable-gpu-vsync', '--enable-gpu-rasterization'] })
     const runs = []
     try {
       for (const crowd of values.crowd.split(',').map(Number)) {
-        const run = await measure(browser, base, crowd, Number(values.seconds), values.profile, values.quality)
+        const run = await measure(browser, base, crowd, Number(values.seconds), values.profile, values.quality, pose, values.software)
         runs.push(run)
         const s = run.msPerFrame
         console.log(`crowd ${crowd} frames=${run.frames} p50=${run.p50Ms.toFixed(2)} ms p95=${run.p95Ms.toFixed(2)} ms | ms/frame ${SECTIONS.map((n) => `${n} ${s[n].toFixed(2)}`).join(' ')} | idle ${(run.idleShare * 100).toFixed(1)}% | objects ${run.census.renderObjects} auto-matrix ${run.census.autoMatrixObjects} casters ${run.census.shadowCasters} | draws ${run.drawCalls}`)
@@ -170,7 +181,7 @@ async function main() {
     console.log(`target p95 ${TARGET_P95_MS.toFixed(2)} ms with a ${MARGIN * 100}% margin = ${(TARGET_P95_MS * (1 - MARGIN)).toFixed(2)} ms; highest crowd inside it: ${cap ?? 'none'}`)
     mkdirSync(join(ROOT, 'build/bench'), { recursive: true })
     for (const f of failures) console.log(`PERF_FRAME_ASSERTION_FAILED crowd ${f.crowd}: ${f.assertion} (measured ${Number(f.value).toFixed(3)})`)
-    writeFileSync(join(ROOT, 'build/bench/frame.json'), `${JSON.stringify({ targetP95Ms: TARGET_P95_MS, margin: MARGIN, profile: values.profile, quality: values.quality, runs }, null, 2)}\n`)
+    writeFileSync(join(ROOT, 'build/bench/frame.json'), `${JSON.stringify({ targetP95Ms: TARGET_P95_MS, margin: MARGIN, profile: values.profile, quality: values.quality, camera: values.camera, seed: 42, scenario: 'outage', host: hostRecord(runs[0]?.gpu), runs }, null, 2)}\n`)
     if (failures.length > 0) process.exitCode = 1
   } finally {
     server.kill()

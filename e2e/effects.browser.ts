@@ -22,8 +22,6 @@ const SIZE = 512
 const cameras = JSON.parse(readFileSync(join(ROOT, 'kit/golden/cameras.json'), 'utf8')) as { compare: { pixelThreshold: number; maxDifferingFraction: number } }
 const approved = (JSON.parse(readFileSync(join(ROOT, 'kit/golden/approved.json'), 'utf8')) as { approved: { family: string; camera: string; sha256: string }[] }).approved
 
-test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } })
-
 interface Measured {
   id: string
   peakParticles: number

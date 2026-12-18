@@ -1,5 +1,8 @@
 import { defineConfig } from 'vitest/config'
 
+// One time zone for every suite, so a date-dependent test gives the same answer on every host (CITY-PACKAGE-R014.2).
+process.env.TZ = 'UTC'
+
 // The glue of the pinned Jolt build is a prebuilt 1 MB bundle: load it as Node would load a package, not through the transform.
 const common = { globals: true, maxWorkers: 1, exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'], benchmark: { include: [] as string[] } }
 

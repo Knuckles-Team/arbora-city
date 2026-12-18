@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test'
+import { SOFTWARE_GL_ARGS } from '../scripts/software-gl.mjs'
 
 const baseURL = 'http://127.0.0.1:5187'
 
@@ -8,7 +9,7 @@ export default defineConfig({
   workers: 2,
   use: {
     baseURL,
-    launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+    launchOptions: { args: SOFTWARE_GL_ARGS },
   },
   webServer: {
     command: 'pnpm exec vite --host 127.0.0.1 --port 5187 --strictPort',

@@ -14,6 +14,7 @@ import { createServer } from 'node:http'
 import { statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SOFTWARE_GL_ARGS } from './software-gl.mjs'
 
 // spec: CITY-PACKAGE-R009.4
 export const PLAY_PORT = 5175
@@ -41,7 +42,8 @@ const playPort = () => (process.env.CITY_PLAY_PORT === undefined ? PLAY_PORT : N
  */
 export async function startPlayServer({ url, headed = false, port = playPort(), exitOnStop = false }) {
   const { chromium } = await import('@playwright/test')
-  const browser = await chromium.launch({ headless: !headed })
+  // Headless runs render in software, so a host with no GPU still has WebGL (CITY-PACKAGE-R014.1).
+  const browser = await chromium.launch({ headless: !headed, args: headed ? [] : SOFTWARE_GL_ARGS })
   const page = await browser.newPage({ acceptDownloads: true })
   /** @type {{ type: string, text: string }[]} */
   let messages = []

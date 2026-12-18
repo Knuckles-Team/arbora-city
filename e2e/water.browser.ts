@@ -17,8 +17,6 @@ const SIZE = 512
 /** Pixels per metre at the patch under the camera: 120 m up, 40 degree view. */
 const PX_PER_M = SIZE / (2 * 120 * Math.tan((20 * Math.PI) / 180))
 
-test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader'] } })
-
 interface Shot {
   tier: 'low' | 'medium' | 'high'
   depthM: number

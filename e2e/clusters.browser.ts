@@ -23,8 +23,6 @@ const DISTANCES = [1500, 900, 500, 300, 200, 120, 70, 40, 25, 15]
 const AZIMUTHS = [0, 90, 180, 270]
 const FRAMES = 9
 
-test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader'] } })
-
 async function open(page: Page, backend: 'webgl2' | 'webgpu'): Promise<void> {
   await page.goto('/city-kit/catalog.json')
   const error = await page.evaluate(`(async () => {
