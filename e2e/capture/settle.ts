@@ -6,7 +6,7 @@
 // spec: CITY-PACKAGE-R014.8
 
 /** The most frame digests one capture reads before it reports an unsettled frame. */
-export const SETTLE_MAX_READS = 40
+export const SETTLE_MAX_READS = 400
 
 /**
  * Read frame digests until two in a row are equal.

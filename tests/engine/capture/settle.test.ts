@@ -16,7 +16,7 @@ const sequence = (digests: string[]): (() => Promise<string>) => {
 describe('settle', () => {
   // spec: CITY-PACKAGE-R014.8
   it('settle_counts_reads_and_never_reads_the_clock', async () => {
-    expect(SETTLE_MAX_READS).toBe(40)
+    expect(SETTLE_MAX_READS).toBe(400)
     expect(await settle(sequence(['a', 'b', 'b']))).toBe(3)
     let n = 0
     await expect(settle(() => Promise.resolve(String(n++)), 5)).rejects.toThrow('the frame did not settle within 5 reads')

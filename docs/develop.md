@@ -164,7 +164,7 @@ Co-Authored-By: <the lane's model name> <noreply@local>
 | `SANDBOX_CLI_MISSING` (exit 3) | The Arbora sandbox command is absent | Correct behaviour on this host. Report it and skip the sandbox step |
 | `FRAME_NO_GPU: ...SwiftShader` | `perf:frame` found no GPU | Add `--software` and read section 6 |
 | `FRAME_CAMERA_UNKNOWN` | A camera name that is not in `e2e/cameras.json` | Use one of the four names printed |
-| `the frame did not settle within 40 reads` | The scene never gave two equal frames | Stop the dev server (`pnpm run dev:stop`), run `pnpm run test:golden` again alone. A slow host only takes longer. If it repeats on a clean checkout of the base commit, report it as host debt with both outputs |
+| `the frame did not settle within 400 reads` | The scene never gave two equal frames | Stop the dev server (`pnpm run dev:stop`), run `pnpm run test:golden` again alone. A slow host only takes longer. If it repeats on a clean checkout of the base commit, report it as host debt with both outputs |
 | A golden `mean` or `max` above the tolerance | The picture changed | Section 5, step 4 or 5 |
 | A test passes alone and fails in the full run | A hidden shared state or a real-time dependency | Run it three times alone with `pnpm exec vitest run <file> --repeats 3`. Report the file. Do not retry the suite until it passes |
 | `Cannot find module` after a pull | Dependencies changed | `pnpm install --frozen-lockfile` |
