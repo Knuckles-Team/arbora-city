@@ -9,7 +9,7 @@ This guide is for a lane that follows steps and makes no judgement calls. Each s
 3. Do the row you were given and no other row. The row text is the requirement. Do not pick numbers or names of your own.
 4. Write the test first, then the code. The test has the exact `path::name` from the row.
 5. A failing test is a defect in your change or in the repository. Never delete it, weaken it, retry it until it passes or raise its timeout.
-6. Run one test suite at a time. Never run two browser runs together.
+6. Run one test suite at a time. Never run two browser runs together. Run every browser command (a `test:e2e`, `test:golden`, `golden:regenerate`, `perf:frame`, `doctor` or `play.mjs serve` command) through `scripts/capped.sh`, for example `scripts/capped.sh pnpm run test:golden`. It runs the command at low priority on two CPU cores, so a shared host stays usable. Playwright already uses one worker; never raise it. Software rendering can use many cores, which is why the cap exists.
 7. If a step in this guide does not work as written, stop and write what you ran and what you saw in your report.
 
 ## 1. Install
@@ -26,7 +26,7 @@ Steps:
 1. `corepack enable` then `corepack prepare pnpm@10.29.3 --activate`. Skip when `pnpm -v` already prints `10.29.3`.
 2. `pnpm install --frozen-lockfile`. Expected last line: `Done in` followed by a time.
 3. `pnpm exec playwright install chromium`. Expected last line: `Chrome Headless Shell` and `downloaded to`. Run it again after any change to `pnpm-lock.yaml`: a browser build that does not match the Playwright version makes every browser test fail with `Executable doesn't exist`.
-4. `pnpm run doctor`. Expected output, with your own versions and host:
+4. `scripts/capped.sh pnpm run doctor`. Expected output, with your own versions and host:
 
 ```
 ok   node 24.15.0 (needs >=22)
@@ -45,7 +45,7 @@ Pinned context for every browser run (`PINNED_CONTEXT`): window 1280 by 720, sca
 
 ## 2. Run the city on its demo data
 
-1. `pnpm dev`. Expected: a line `Local:   http://127.0.0.1:5173/`. The server stays in the foreground; run later steps in a second shell, or start it with `nohup pnpm dev > build/dev.log 2>&1 &`.
+1. `pnpm dev` (it needs no cap). Expected: a line `Local:   http://127.0.0.1:5173/`. The server stays in the foreground; run later steps in a second shell, or start it with `nohup pnpm dev > build/dev.log 2>&1 &`.
 2. Open `http://127.0.0.1:5173/?seed=42`. The page shows a city with a `DEMO` badge. No network, no Arbora and no login are needed.
 3. Pick a scenario, time or quality with the query: `?seed=42&scenario=outage&speed=1&time=12:00&quality=low`. The scenario ids are the files in `scenarios/` without `.json`.
 4. Stop the server with `Ctrl-C`, or `pkill -f "[v]ite.*vite.dev.config.ts"` when you started it in the background. Keep the brackets: they stop the command from matching its own shell. Stop it before any browser test or `perf:frame`: Vite allows one dev server per checkout, and a second one refuses with `Found another Vite dev process`.
@@ -53,7 +53,7 @@ Pinned context for every browser run (`PINNED_CONTEXT`): window 1280 by 720, sca
 ### Drive the page from a shell (no human, no display)
 
 1. Start the dev server (step above).
-2. `node scripts/play.mjs serve --url "http://127.0.0.1:5173/?seed=42&time=12:00"` in a second shell. Expected: one JSON line that says the server listens on `127.0.0.1:5175`.
+2. `scripts/capped.sh node scripts/play.mjs serve --url "http://127.0.0.1:5173/?seed=42&time=12:00"` in a second shell. Expected: one JSON line that says the server listens on `127.0.0.1:5175`.
 3. `node scripts/play.mjs state` prints one JSON line with the tick, clock and seed.
 4. `node scripts/play.mjs capture build/shot.png` writes a PNG of the canvas.
 5. `node scripts/play.mjs console` prints the page's console messages since the last call. A fresh dev page already holds `[vite]` debug lines and one `pageerror` about WebAssembly and a content security policy. Run it once before your change and once after; only a new `error` or `pageerror` entry is yours. The in-game clock advances while the page runs, so a `capture` from this server is for looking only; compare pictures with `pnpm run test:golden`.
@@ -85,11 +85,11 @@ Run them in this order for every change. Stop at the first failure.
 | One test project | `pnpm exec vitest run --project game` | `Test Files  N passed (N)` |
 | Whole unit suite | `pnpm test` | no `failed` anywhere in the summary |
 | Package suite | `pnpm run test:package` | all passed |
-| Browser, one file | `pnpm run test:e2e -- --project=chromium e2e/dev.browser.ts` | `N passed` |
-| Visual golden | `pnpm run test:golden` | `4 passed` |
+| Browser, one file | `scripts/capped.sh pnpm run test:e2e -- --project=chromium e2e/dev.browser.ts` | `N passed` |
+| Visual golden | `scripts/capped.sh pnpm run test:golden` | `4 passed` |
 | Timing budgets | `pnpm run perf` | all passed |
 | Frame rate | see section 6 | one line per crowd size |
-| Health | `pnpm run doctor` | three `ok` lines |
+| Health | `scripts/capped.sh pnpm run doctor` | three `ok` lines |
 
 Project names: `engine`, `game`, `embed`, `source`, `docs`, `kit`, `package`, `bench`, `perf`. A test under `tests/game/` runs in the `game` project, `tests/engine/` in `engine`, and so on. `pnpm test` builds the package once per run first, so the first call is slow.
 
@@ -99,13 +99,13 @@ The browser suites run on one worker, in software rendering, in the pinned conte
 
 The visual proof is the golden capture. It renders four reference cameras (`e2e/cameras.json`: `dense-core`, `suburban-street`, `waterfront-canal`, `skyline`) at noon and midnight, at seed 42, in software rendering, at 1280 by 720. It reduces each picture to a 64 by 36 luminance grid and compares the grid with `e2e/goldens/approved.json`.
 
-1. `pnpm run test:golden`. Expected last line: `4 passed`. It takes 5 to 20 minutes on a busy host with software rendering; wait for it and run nothing else in a browser meanwhile. The pictures are in `build/captures/` (eight PNG files, never committed). Lines that start with `[WebServer]` and say `pinned asset not verified` are expected warnings.
+1. `scripts/capped.sh pnpm run test:golden`. Expected last line: `4 passed`. It takes 5 to 20 minutes on a busy host with software rendering; wait for it and run nothing else in a browser meanwhile. The pictures are in `build/captures/` (eight PNG files, never committed). Lines that start with `[WebServer]` and say `pinned asset not verified` are expected warnings.
 2. A failing compare prints one line per golden in the failure message: `<camera>-<time> mean=<m> max=<x> PASS` or `FAIL`. The tolerances are fixed in `e2e/capture/compare.ts`:
    - `mean` (mean absolute cell difference) must be at most 25.5;
    - `max` (largest single cell difference) must be at most 96;
    - two runs on the same code must agree within a mean of 2.55.
 3. Look at the pictures. Open a PNG from `build/captures/` with the image viewer your tool provides, and write one sentence per picture in your report: what changed and whether it is what the row asks for.
-4. If the compare fails and the row asks for the visual change, the approved grids are out of date. Run `pnpm run golden:regenerate`. Expected: `1 passed`, and `git diff --stat` shows `e2e/goldens/approved.json` and no other file changed by it. Run `pnpm run test:golden` again. Expected: `4 passed`. Commit the new `approved.json` with the row.
+4. If the compare fails and the row asks for the visual change, the approved grids are out of date. Run `scripts/capped.sh pnpm run golden:regenerate`. Expected: `1 passed`, and `git diff --stat` shows `e2e/goldens/approved.json` and no other file changed by it. Run `scripts/capped.sh pnpm run test:golden` again. Expected: `4 passed`. Commit the new `approved.json` with the row.
 5. If the compare fails and the row asks for no visual change, your change broke the picture. Fix the code.
 
 A change in one corner of the city moves one luminance cell by a small amount. Do not widen a tolerance. A tolerance change is a spec change and needs its own row.
@@ -120,7 +120,7 @@ The target is 120 frames per second, a frame time of 8.33 ms. A software-renderi
 
 1. Logic cost, valid on any host: `pnpm run perf`. It runs the budget tests (the simulation step, ring updates, build times) with `CITY_PERF=1`. Expected: all passed. A budget failure names the number it exceeded.
 2. Whole frame, on a host with a GPU and a display: `pnpm run perf:frame -- --crowd 0,1400,2000 --seconds 20 --camera dense-core`. It prints one line per crowd size with `p50` and `p95` frame times, and writes `build/bench/frame.json`.
-3. Whole frame on a host with no GPU: add `--software`: `pnpm run perf:frame -- --software --crowd 0 --seconds 10`. These numbers compare only with another run on the same host. They never prove the 120 fps target.
+3. Whole frame on a host with no GPU: add `--software`: `scripts/capped.sh pnpm run perf:frame -- --software --crowd 0 --seconds 10`. These numbers compare only with another run on the same host. They never prove the 120 fps target.
 
 The scene is fixed: seed 42, scenario `outage`, quality `high`, one fixed camera pose from `e2e/cameras.json` (default `dense-core`), crowd of instanced pedestrians placed by a fixed formula. `build/bench/frame.json` records `camera`, `seed`, `scenario` and `host` (node, cpu, memory, load, renderer, `software`). Paste the `host` object and the `p50` and `p95` values into your report. Run the measure twice and report both; two runs more than 20 percent apart on a busy host mean the host was busy, not that the code changed.
 

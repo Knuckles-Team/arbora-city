@@ -22,7 +22,7 @@ describe('the development guide', () => {
     const pnpmShort = [...guide.matchAll(/`pnpm (test|dev)\b/g)].map((m) => m[1])
     expect(pnpmShort.filter((n) => !(n in scripts))).toEqual([])
 
-    const paths = [...guide.matchAll(/`((?:scripts|e2e|docs|specs|src|tests|scenarios)\/[A-Za-z0-9_./-]+\.(?:mjs|ts|json|md))`/g)].map((m) => m[1])
+    const paths = [...guide.matchAll(/`((?:scripts|e2e|docs|specs|src|tests|scenarios)\/[A-Za-z0-9_./-]+\.(?:mjs|ts|json|md|sh))`/g)].map((m) => m[1])
     expect(paths.length).toBeGreaterThan(8)
     expect(paths.filter((p) => !p.includes('...') && !p.includes('<') && !existsSync(join(ROOT, p)))).toEqual([])
 

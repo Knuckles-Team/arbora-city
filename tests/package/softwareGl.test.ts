@@ -5,7 +5,7 @@
  */
 // spec: CITY-PACKAGE-R014.1
 // spec: CITY-PACKAGE-R014.2
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PINNED_CONTEXT, SOFTWARE_GL_ARGS } from '../../scripts/software-gl.mjs'
@@ -44,5 +44,8 @@ describe('software rendering', () => {
     expect(config).toContain('...PINNED_CONTEXT')
     expect(new Date(0).getTimezoneOffset()).toBe(0)
     expect(process.env.TZ).toBe('UTC')
+    const capped = read('scripts/capped.sh')
+    expect(capped).toContain('nice -n 15')
+    expect(statSync(join(ROOT, 'scripts/capped.sh')).mode & 0o111).not.toBe(0)
   })
 })
