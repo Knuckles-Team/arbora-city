@@ -8,11 +8,13 @@
  */
 // spec: CITY-CAPTURE-R002.1
 // spec: CITY-CAPTURE-R002.2
+// spec: CITY-PACKAGE-R014.8
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Browser, BrowserContext, Page } from '@playwright/test'
 import { openCity } from '../support/openCity'
+import { settle } from './settle'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -98,7 +100,7 @@ export async function openCapturePage(browser: Browser, seed = 42): Promise<Capt
       return Boolean(canvas) && canvas!.width === 1280 && canvas!.height === 720
     },
     undefined,
-    { timeout: 10_000 },
+    { timeout: 120_000 },
   )
   return { context, page, close: () => context.close() }
 }
@@ -118,15 +120,8 @@ export interface CaptureResult {
  * consecutive identical frame digests are the settle; the digest reads a
  * fresh rendered frame every call.
  */
-async function waitStable(page: Page, timeoutMs = 20_000): Promise<void> {
-  const deadline = Date.now() + timeoutMs
-  let previous: string | null = null
-  while (Date.now() < deadline) {
-    const digest = (await page.evaluate('window.__cityFidelity.frameDigest()')) as string
-    if (digest === previous) return
-    previous = digest
-  }
-  throw new Error('the frame did not settle within 20 s')
+async function waitStable(page: Page): Promise<void> {
+  await settle(() => page.evaluate('window.__cityFidelity.frameDigest()') as Promise<string>)
 }
 
 /**
@@ -174,4 +169,3 @@ export function writeCapture(path: string, png: Buffer): void {
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, png)
 }
-

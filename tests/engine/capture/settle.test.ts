@@ -1,0 +1,27 @@
+/**
+ * @file settle.test.ts
+ * @description CITY-PACKAGE-R014.8: the golden settle check counts frame reads and reads no clock.
+ */
+// spec: CITY-PACKAGE-R014.8
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { SETTLE_MAX_READS, settle } from '../../../e2e/capture/settle'
+
+const sequence = (digests: string[]): (() => Promise<string>) => {
+  let i = 0
+  return () => Promise.resolve(digests[Math.min(i++, digests.length - 1)])
+}
+
+describe('settle', () => {
+  // spec: CITY-PACKAGE-R014.8
+  it('settle_counts_reads_and_never_reads_the_clock', async () => {
+    expect(SETTLE_MAX_READS).toBe(40)
+    expect(await settle(sequence(['a', 'b', 'b']))).toBe(3)
+    let n = 0
+    await expect(settle(() => Promise.resolve(String(n++)), 5)).rejects.toThrow('the frame did not settle within 5 reads')
+    expect(n).toBe(5)
+    const source = readFileSync(join(__dirname, '..', '..', '..', 'e2e', 'capture', 'settle.ts'), 'utf8')
+    expect(source).not.toMatch(/\bDate\b|performance\.|setTimeout/)
+  })
+})
