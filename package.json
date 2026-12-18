@@ -45,6 +45,7 @@
   "scripts": {
     "doctor": "node scripts/doctor.mjs",
     "dev": "vite --config vite.dev.config.ts",
+    "dev:stop": "node scripts/dev-stop.mjs",
     "dev:sandbox": "node scripts/dev-sandbox.mjs",
     "dev:live": "node scripts/dev-live.mjs",
     "typecheck": "tsc --noEmit",
