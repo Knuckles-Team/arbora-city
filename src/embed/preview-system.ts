@@ -1,3 +1,4 @@
+// spec: CITY-RENDER-R017
 import * as THREE from 'three'
 import { LIGHT_YEAR_M } from '../engine/galaxy/catalog.js'
 import { createSphericalTerrain } from '../engine/planet/spherical-terrain.js'
@@ -89,12 +90,12 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
     group.add(survey.survey)
   }
 
-  function setSettlement(record: Settlement) {
+  function setSettlement(record: Settlement, construction = false) {
     if (settlement) {
       group.remove(settlement.group)
       settlement.dispose()
     }
-    settlement = createSettlementLayer(world, record)
+    settlement = createSettlementLayer(world, record, construction)
     group.add(settlement.group)
   }
 

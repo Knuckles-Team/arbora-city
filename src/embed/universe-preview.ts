@@ -1,3 +1,4 @@
+// spec: CITY-RENDER-R017
 // spec: CITY-RENDER-R014
 import { localEmission, skyTransition, type SkyScale } from './nebula-texture.js'
 // spec: CITY-WORLD-R123
@@ -422,7 +423,7 @@ async function run() {
     distanceLabel.textContent = label(distance)
     renderer.render(scene, camera)
     canvas.dataset.triangles = String(renderer.info.render.triangles)
-    canvas.dataset.drawCalls = String(renderer.info.render.calls)
+    canvas.dataset.drawCalls = String(renderer.info.render.drawCalls)
     if ((settlement && distance < 650 && !reduceMotion.matches) || moving || refining || walking || waterAnimating || movingToStar || movingToSite || (inGalaxy && movingAcrossGalaxy)) schedule()
   }
 
@@ -608,7 +609,7 @@ async function run() {
     settlement = next
     if (before.council !== next.council) syncClock()
     if (before.works !== next.works || before.economy.builds !== next.economy.builds) {
-      system.setSettlement(next)
+      system.setSettlement(next, next.economy.builds.length > before.economy.builds.length && !reduceMotion.matches)
       walk.refresh(next)
     }
     refreshSurvey()

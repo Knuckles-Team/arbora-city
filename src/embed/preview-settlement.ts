@@ -1,3 +1,5 @@
+// spec: CITY-RENDER-R017
+import { buildingStage, journey } from '../engine/planet/district-life.js'
 // spec: CITY-RENDER-R016
 import { catchment } from '../engine/planet/district-shore.js'
 import { riverSheet } from './preview-shore.js'
@@ -48,7 +50,7 @@ export async function prepareDistrict() {
   return prototypes.size
 }
 
-export function createSettlementLayer(world: ReturnType<typeof generateStarterSystem>, record: Settlement) {
+export function createSettlementLayer(world: ReturnType<typeof generateStarterSystem>, record: Settlement, construction = false) {
   const site = makeSettlementSite(world, record.direction)
   const { streets, parcels } = getSettlementLayout(record)
   const group = new THREE.Group()
@@ -150,9 +152,15 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
 
   const boxes = new Map<THREE.Material, THREE.Matrix4[]>()
   const placements = new Map<string, THREE.Matrix4[]>()
+  const rising = new Map<string, number[]>()
+  let onSite = false
   function place(id: string, x: number, y: number, z: number, scale = 1, yaw = 0) {
     if (!prototypes.has(id)) return false
     if (!placements.has(id)) placements.set(id, [])
+    if (onSite) {
+      if (!rising.has(id)) rising.set(id, [])
+      rising.get(id)!.push(placements.get(id)!.length)
+    }
     placements.get(id)!.push(new THREE.Matrix4().makeRotationY(yaw).scale(new THREE.Vector3(scale, scale, scale)).setPosition(x, y, z))
     return true
   }
@@ -164,6 +172,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     const instances = new THREE.InstancedMesh(geometry, material, matrices.length)
     matrices.forEach((matrix, i) => instances.setMatrixAt(i, matrix))
     group.add(instances)
+    return instances
   }
   const basin = record.version === 3 ? catchment(streets,record.exit ?? 0) : undefined
   const river = basin && riverSheet(site,basin)
@@ -270,10 +279,6 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
       shadows.building(spot[0], spot[2], 1.8, 4.3, 1.2)
     }
   }
-  for (const side of [-1, 1]) {
-    const x = side * 55
-    place('taxi', ...site.localSurfaceAt(x, main(x) + side * 2.1, .19), 1, side * Math.PI / 2 - Math.atan(main(x + 1) - main(x)))
-  }
   if (record.works.includes('water')) {
     const [x, y, z] = site.localSurfaceAt(68, 65)
     place('water-works', ...site.localSurfaceAt(82, 65), .94)
@@ -288,6 +293,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
   const facadeWindows: THREE.Matrix4[] = []
   const transform = new THREE.Object3D()
   for (const parcel of parcels) {
+    onSite = construction && parcel === parcels.at(-1)
     const [east, south] = parcel.anchor
     const [x, ground, z] = site.localSurfaceAt(east, south)
     const height = 3.3 * parcel.floors
@@ -436,6 +442,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
       }
     }
   }
+  onSite = false
   const panes = new THREE.InstancedMesh(unitBox, windows, facadeWindows.length)
   facadeWindows.forEach((matrix, i) => panes.setMatrixAt(i, matrix))
   group.add(panes)
@@ -465,12 +472,99 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
   }
 
   for (const [material, matrices] of boxes) batch(unitBox, material, matrices)
+  const growing: { mesh: THREE.InstancedMesh; index: number; pose: THREE.Matrix4 }[] = []
   for (const [id, matrices] of placements) {
-    batch(localModel(id), kit, matrices)
+    const mesh = batch(localModel(id), kit, matrices)
+    for (const index of rising.get(id) ?? []) growing.push({ mesh, index, pose: matrices[index] })
+  }
+  const crane = new THREE.Group()
+  if (growing.length) {
+    const lot = parcels[parcels.length - 1]
+    const [x,z] = lot.anchor
+    crane.position.set(...site.localSurfaceAt(x + lot.width*.42,z))
+    function beam(x: number, y: number, w: number, h: number, material = brass) {
+      const part = new THREE.Mesh(unitBox, material)
+      part.scale.set(w,h,.52)
+      part.position.set(x,y,0)
+      crane.add(part)
+    }
+    beam(0,9,.8,18)
+    beam(-4,17,19,.68)
+    beam(4,16.3,2,1,pavement)
+    beam(-9,14,.1,6,furniture)
+    beam(-9,11,2,1,stone)
+    group.add(crane)
+  }
+  let started = -1
+  const buildMatrix = new THREE.Matrix4()
+  function build(seconds: number) {
+    if (!growing.length) return
+    if (started < 0) started = seconds
+    const elapsed = seconds === 0 ? 9 : seconds - started
+    const stage = buildingStage(elapsed)
+    const height = stage === 'foundation' ? .025 : stage === 'frame' ? .025 + .975 * (elapsed - 2) / 7 : 1
+    for (const part of growing) {
+      buildMatrix.copy(part.pose)
+      buildMatrix.elements[5] *= height
+      part.mesh.setMatrixAt(part.index,buildMatrix)
+      part.mesh.instanceMatrix.needsUpdate = true
+    }
+    crane.visible = stage !== 'occupied'
+    crane.rotation.y = Math.sin(elapsed) * .44
+    if (!crane.visible) growing.length = 0
   }
 
-  // Street traffic is a visual sample of the workforce. Interpolate a pre-sampled route in local metres.
-  const route = Array.from({ length: 201 }, (_, i) => site.localSurfaceAt(i - 100, main(i - 100))[1])
+  // Sample both carriageways once, in metres. Each shuttle stops at the ends.
+  const roadY = [-1,1].map(side => Array.from({length: 201}, (_,i) =>
+    site.localSurfaceAt(i-100,main(i-100) + side*1.7,.2)[1]))
+  const cars = ['taxi','sedan','van'].flatMap(id => {
+    const model = prototypes.get(id)
+    if (!model) return []
+    const mesh = new THREE.InstancedMesh(model,kit,2)
+    mesh.frustumCulled = false
+    group.add(mesh)
+    return [mesh]
+  })
+  const carMatrix = new THREE.Matrix4()
+  function traffic(seconds: number) {
+    for (let i=0; i<cars.length; i++) {
+      const mesh = cars[i]
+      for (let j=0; j<2; j++) {
+        const time = (seconds + i * 8 + j * 24) % 48
+        const state = journey(time,22,2)
+        const sign = time < 24 ? 1 : -1
+        const lap = time % 24
+        const stop = state === 'home' || state === 'visiting'
+        const turn = stop ? (lap - 22) * Math.PI / 2 : 0
+        const x = sign * (Math.min(lap,22) * 8.8 - 96.8 + Math.sin(turn)*1.7)
+        const level = roadY[sign > 0 ? 1 : 0]
+        const k = Math.floor(x + 100)
+        const y = THREE.MathUtils.lerp(level[k],level[k+1],x+100-k)
+        carMatrix.makeRotationY(sign * Math.PI / 2 - Math.atan(main(x+1)-main(x)) + turn)
+        carMatrix.setPosition(x,y,main(x)+sign*1.7*Math.cos(turn))
+        mesh.setMatrixAt(j,carMatrix)
+      }
+      mesh.instanceMatrix.needsUpdate = true
+    }
+  }
+  const destinations = parcels.filter(p => !p.use && Math.abs(p.anchor[1]) < 40)
+  const paths = destinations.map(p => {
+    const [east,south] = p.anchor
+    const side = Math.sign(south)
+    const begin = Math.sign(east)*9
+    const curb = main(east)+side*5.3
+    const door = south-side*(p.depth/2+1)
+    const run = Math.abs(east-begin)
+    const length = run+Math.abs(door-curb)
+    const steps = Math.ceil(length*2)
+    const points = Array.from({length:steps+1},(_,i) => {
+      const d = length*i/steps
+      const x = begin + Math.sign(east)*Math.min(run,d)
+      const z = d <= run ? main(x)+side*5.3 : curb+side*(d-run)
+      return site.localSurfaceAt(x,z,.24)
+    })
+    return {points, steps, length, run, side, dir: Math.sign(east)}
+  })
   const count = Math.min(16, record.economy.population)
   const clothing = new THREE.MeshStandardMaterial()
   const people = new THREE.InstancedMesh(unitBox, clothing, count * 6)
@@ -483,20 +577,28 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
   group.add(people)
   function commute(seconds: number) {
     for (let i = 0; i < count; i++) {
-      const t = (seconds * (1.2 + i % 4 * .1) + i * 83) % 400
-      const x = 100 - Math.abs(t - 200)
-      const z = main(x) + (t < 200 ? 5.3 : -5.3)
-      const j = Math.min(199, Math.floor(x + 100))
-      const y = THREE.MathUtils.lerp(route[j], route[j + 1], x + 100 - j) + .24
-      const stride = Math.sin(t * 4) * .48
+      const path = paths[i % paths.length]
+      const run = path.length / (1.2 + i%4*.12)
+      const t = (seconds+i*17.35) % (2*run+8)
+      const state = journey(t,run,4)
+      const u = Math.min(1, (t % (run+4))/run)
+      const progress = t < run+4 ? u : 1-u
+      const k0 = Math.min(path.steps-1,Math.floor(progress*path.steps))
+      const a = path.points[k0], b = path.points[k0+1]
+      const blend = progress*path.steps-k0
+      const x = THREE.MathUtils.lerp(a[0],b[0],blend)
+      const y = THREE.MathUtils.lerp(a[1],b[1],blend)
+      const z = THREE.MathUtils.lerp(a[2],b[2],blend)
+      const stride = state === 'visiting' || state === 'home' ? 0 : Math.sin(t*5)*.48
+      const heading = (progress*path.length < path.run ? (path.dir < 0 ? Math.PI : 0) : -path.side*Math.PI/2) + (t > run+4 ? Math.PI : 0)
       for (let k = 0; k < 6; k++) {
         const leg = k === 1 || k === 2
         const arm = k === 3 || k === 4
         const side = k % 2 ? 1 : -1
         const angle = leg ? side * stride : arm ? -side * stride : 0
-        transform.rotation.z = angle
-        transform.position.set(x + Math.sin(angle) * .35, y + (leg ? .41 : arm ? 1.1 : k ? 1.14 : 1.63),
-          z + (leg ? .12 : arm ? .28 : 0) * side)
+        transform.rotation.set(0,heading,angle)
+        transform.position.set(x + Math.cos(heading)*Math.sin(angle)*.35 + Math.sin(heading)*(leg ? .12 : arm ? .28 : 0)*side, y + (leg ? .41 : arm ? 1.1 : k ? 1.14 : 1.63),
+          z - Math.sin(heading)*Math.sin(angle)*.35 + Math.cos(heading)*(leg ? .12 : arm ? .28 : 0)*side)
         if (leg || arm) transform.scale.set(.16, leg ? .83 : .66, .16)
         else if (k) transform.scale.set(.32, .68, .43)
         else transform.scale.set(.29, .32, .29)
@@ -512,7 +614,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     group.scale.setScalar(scale)
     group.visible = origin.distanceToSquared(eye) < 11500 ** 2
     people.visible = origin.distanceToSquared(eye) < 650 ** 2
-    if (people.visible) commute(seconds)
+    if (people.visible) { commute(seconds); traffic(seconds); build(seconds) }
     const night = 1 - THREE.MathUtils.smoothstep(up.dot(light), -0.18, 0.04)
     shadows.mesh.material.opacity = 1 - night * .88
     kit.emissiveIntensity = night * 1.65
