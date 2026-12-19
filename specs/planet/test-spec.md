@@ -105,6 +105,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 | T-097 | `CITY-PLANET-R015.7` | Browser | The fixture named by the test. | `e2e/planet.browser.ts::graph_terrain_borders_and_bits`: the 1000 browser heights equal the Node heights in bits; both faces of a border return one height. |  |
 | T-098 | `CITY-PLANET-R016` | Unit | Seeded terrain. | `tests/engine/planet/drainage.test.ts::drainage_replays` and `e2e/universe-preview.browser.ts::drainage journey` verify transitions and replay. |
 | T-099 | `CITY-PLANET-R017` | Unit | Seeded terrain. | `tests/engine/planet/erosion.test.ts::erosion_replays` and `e2e/universe-preview.browser.ts::erosion journey` verify transitions and replay. |
+| T-100 | `CITY-PLANET-R018` | Unit | Seeded terrain. | `tests/engine/planet/aircolumn.test.ts::aircolumn_replays` and `e2e/universe-preview.browser.ts::aircolumn journey` verify transitions and replay. |
 
 ## Starter-world verification
 
@@ -385,3 +386,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-PLANET-R015.7` | n/a: the suite runs the page and accepts no input shape. | n/a: the suite mounts the demo at the seeded state. | n/a: the suite runs one page in one browser session. | n/a: a failed assertion fails the suite and the run stops. | n/a: the suite reruns the same seed and page. | `CITY-PLANET-R015.7` (the browser heights equal Node in bits). | n/a: the suite reads the page and grants nothing. | n/a: the suite holds no stored state. |
 | `CITY-PLANET-R016` | `CITY-PLANET-R016` (invalid events). | `CITY-PLANET-R016` (missing routes or outlets). | `CITY-PLANET-R016` (serial events). | `CITY-PLANET-R016` (stable state). | `CITY-PLANET-R016` (replay). | `CITY-PLANET-R016` (bounded inputs). | n/a: no remote access. | `CITY-PLANET-R016` (restoration). |
 | `CITY-PLANET-R017` | `CITY-PLANET-R017` (invalid events). | `CITY-PLANET-R017` (missing routes or outlets). | `CITY-PLANET-R017` (serial events). | `CITY-PLANET-R017` (stable state). | `CITY-PLANET-R017` (replay). | `CITY-PLANET-R017` (bounded inputs). | n/a: no remote access. | `CITY-PLANET-R017` (restoration). |
+| `CITY-PLANET-R018` | `CITY-PLANET-R018` (invalid events). | `CITY-PLANET-R018` (missing routes or outlets). | `CITY-PLANET-R018` (serial events). | `CITY-PLANET-R018` (stable state). | `CITY-PLANET-R018` (replay). | `CITY-PLANET-R018` (bounded inputs). | n/a: no remote access. | `CITY-PLANET-R018` (restoration). |

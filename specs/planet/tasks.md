@@ -103,3 +103,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T097 [US10] CITY-PLANET-R015 Prove the rollup through its child rows: Terrain recipes are noise node graphs evaluated in planet-engine (rollup).
 - [ ] T932 [US1] CITY-PLANET-R016 Verify planetary drainage in the preview.
 - [ ] T941 [US1] CITY-PLANET-R017 Verify hydraulic terrain evolution in the preview.
+- [ ] T943 [US1] CITY-PLANET-R018 Verify planetary atmosphere profiles in the preview.

@@ -182,3 +182,7 @@ A planetary survey reveals connected rivers and lake basins derived from the act
 ## Hydraulic terrain evolution
 
 Upstream discharge and bed slope drive measurable incision and downstream deposition.
+
+## Planetary atmosphere profiles
+
+Each generated planet has an inspectable vertical atmospheric profile linked to its star.

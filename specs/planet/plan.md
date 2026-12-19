@@ -302,3 +302,7 @@ Reduce cloud cover during drainage inspection. Trace each sample to its outlet a
 ## CITY-PLANET-R017 • Hydraulic terrain evolution
 
 Survey exposes an accelerated geomorphic experiment on the active globe. From baseline advance through weathering to evolved relief and reset. Route entrained material in topological order. Limit removal by available relief, deposit excess at low gradients and account for sediment exported to the ocean. Recompute drainage after each pass. Render the resulting elevations as a displaced relief surface with an incision and deposition legend. Do not invalidate georeferenced claims.
+
+## CITY-PLANET-R018 • Planetary atmosphere profiles
+
+Derive gravity from bulk density and radius, insolation from luminosity and distance, temperature from absorbed flux, and scale height from molecular mass, gravity and temperature. Model pressure, density, composition, cloud decks, troposphere, stratosphere, mesosphere and thermosphere, with an overlapping ionosphere. Render optical layers and night emission. Distinguish schematic thickness from kilometres. Generate stellar activity, rotation, magnetic shielding and directional exposure. Permit inspection and return without changing the home planet.
