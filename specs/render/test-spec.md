@@ -96,6 +96,10 @@ Governing spec: [spec.md](spec.md).
 | `CITY-RENDER-R004.3` | Compare offshore hurricane eye and bands from orbit to the local rain, gust and wave response. Verify that a shared lightning event appears at the correct position and that the reduced-flash presentation preserves its warning and caption. |
 | `CITY-RENDER-R004.4` | Capture pass times and memory on the existing desktop and touch reference profiles for clear air and a dense eyewall. Repeat with quality changes and camera reversals. Verify stable storm position and weather revision, bounded allocation and no missing cloud during detail changes. |
 
+## First Settlement scenery
+
+- `CITY-RENDER-R013` — `tests/embed/district-scenery.test.ts::district_scenery_replays` verifies scenery and session events. `e2e/universe-preview.browser.ts::photograph the settlement` verifies the camera and budgets.
+
 ## Failure modes
 
 Each cell names the covering row of this spec, or `n/a` with the real reason. Every non-rollup row holds one line.
@@ -162,3 +166,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-RENDER-R010.3` | n/a: the wiring reads the events and accepts no input shape. | `CITY-RENDER-R010.3` (the uniforms read the planet outputs). | n/a: the wiring runs inside one tick and holds no shared state. | n/a: one event moves one citizen per tick. | n/a: the wiring is a pass-through of the same events. | n/a: the wiring applies within one tick and sets no limit. | n/a: the wiring holds no data access and grants nothing. | n/a: the wiring holds no stored state. |
 | `CITY-RENDER-R010.4` | n/a: the suite runs the page and accepts no input shape. | n/a: the suite mounts the demo at the seeded state. | n/a: the suite runs one page in one browser session. | n/a: a failed assertion fails the suite and the run stops. | n/a: the suite reruns the same seed and page. | `CITY-RENDER-R010.4` (the sway differs between the frames). | n/a: the suite reads the page and grants nothing. | n/a: the suite holds no stored state. |
 | `CITY-RENDER-R012` | n/a: the suite runs the page and accepts no input shape. | n/a: the suite mounts the demo at the seeded state. | n/a: the suite runs one page in one browser session. | n/a: a failed assertion fails the suite and the run stops. | n/a: the suite reruns the same seed and page. | `CITY-RENDER-R012` (the WebGL2 run draws LOD nodes only). | n/a: the suite reads the page and grants nothing. | n/a: the suite holds no stored state. |
+| `CITY-RENDER-R013` | `CITY-RENDER-R013` (illegal view edge refuses). | n/a: the kit is optional. | n/a: view events run serially. | n/a: rendering has no write. | `CITY-RENDER-R013` (same seed reproduces the grove). | `CITY-RENDER-R013` (scene budgets). | n/a: the local view has no platform access. | n/a: no save format changes. |

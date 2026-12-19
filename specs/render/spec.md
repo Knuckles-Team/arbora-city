@@ -99,3 +99,9 @@ The search `git grep -n "renderer\|WebGPU\|sky\|weather\|water\|photo" -- specs`
 ## Scope and interfaces
 
 Owned: the backend choice, the renderer construction, node materials, sky, light cycle, weather, water, night lights, photo mode, the light registry, fog, reflections, ambient occlusion, debris, shadows, the post-processing pipeline, level of detail, particles, and wind and season visuals. Not owned: frame-time budgets, shadows and tiers (`CITY-PERF`), the render thread (`CITY-RUNTIME`), asset meshes (`CITY-KIT`).
+
+## First Settlement scenery
+
+Given a claimed planet, the mayor can inspect the same district from orbit, the street and city hall.
+Daylight must show the direction of the sun. After dark, lighting must mark roads and occupied buildings.
+The mayor can hide the interface for a photograph and restore it without changing the simulation.
