@@ -958,3 +958,7 @@ These presentation states reset on reload. A guard checks contact count before d
 ## CITY-WORLD-R123 • New map selection
 
 Ready accepts a roll and becomes navigating. Navigating refuses another roll. Read entropy only from an explicit browser gesture. On a collision advance by one modulo 2^32. Keep the existing deterministic planet and site placement rules and default seed 42. Preserve terrain and save namespace. Reload starts ready.
+
+## CITY-WORLD-R124 • Terrain aware street networks
+
+Survey chooses aligned or winding frontage from seed and terrain samples, then build opens a connected western waterfront circuit. Extend adds a connected perimeter with seeded side roads. Repeated events refuse. Save version 3 derives its plan from the same terrain on reload. Preserve both legacy layouts. Sample each segment in eight steps and enforce the existing 8% grade limit. Keep parcel clearances and a continuous walk to city hall.

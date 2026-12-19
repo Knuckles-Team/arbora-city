@@ -271,3 +271,7 @@ Given a civic visit, utilities and a fed workforce, the charter must remain earn
 ## New map selection
 
 The player can roll another world, copy its address and return to the previous city without losing progress.
+
+## Terrain aware street networks
+
+A new claim grows streets around its civic centre. A road order connects new districts without moving established lots.
