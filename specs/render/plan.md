@@ -120,3 +120,7 @@ At atlas scale, diffuse starlight follows the same projected stars as the picker
 ## CITY-RENDER-R015 • Climate architecture
 
 Survey classifies the site as alpine, maritime, dry or temperate. Apply its roof, masonry, tree mix and dwelling preferences to the same saved lots. Never change collision footprints.
+
+## CITY-RENDER-R016 • Settlement waterways
+
+Derive a catchment from the terrain and seed. Route a channel through the reserved western corridor into a lake or a coastal inlet. Generate beach margins and quays. Foot travel stays on land or the bridge. Preserve earlier saves.

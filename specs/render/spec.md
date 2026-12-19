@@ -113,3 +113,7 @@ From a planet to a galaxy, the sky shows luminous clouds, dark dust and a faint 
 ## Climate architecture
 
 Regional house forms and materials vary with latitude, elevation, humidity and local coast exposure.
+
+## Settlement waterways
+
+A local river, sandy lake margins, a bridge and shoreline destinations belong to the same walking and rendering coordinates.

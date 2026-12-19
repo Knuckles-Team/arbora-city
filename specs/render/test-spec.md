@@ -101,6 +101,7 @@ Governing spec: [spec.md](spec.md).
 - `CITY-RENDER-R013` — `tests/embed/district-scenery.test.ts::district_scenery_replays` verifies scenery and session events. `e2e/universe-preview.browser.ts::photograph the settlement` verifies the camera and budgets.
 - `CITY-RENDER-R014` — `tests/embed/cosmic-sky.test.ts::cosmic_sky_replays` verifies seed replay, spherical continuity and every scale transition.
 - `CITY-RENDER-R015` — `tests/engine/planet/district-biome.test.ts::district_biome` verifies geometry or visible inputs, replay and transitions.
+- `CITY-RENDER-R016` — `tests/engine/planet/district-shore.test.ts::district_shore` verifies geometry or visible inputs, replay and transitions.
 
 ## Failure modes
 
@@ -171,3 +172,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-RENDER-R013` | `CITY-RENDER-R013` (illegal view edge refuses). | n/a: the kit is optional. | n/a: view events run serially. | n/a: rendering has no write. | `CITY-RENDER-R013` (same seed reproduces the grove). | `CITY-RENDER-R013` (scene budgets). | n/a: the local view has no platform access. | n/a: no save format changes. |
 | `CITY-RENDER-R014` | `CITY-RENDER-R014` (guarded inputs). | n/a: local preview. | n/a: serial events. | n/a: no write. | `CITY-RENDER-R014` (seed replay). | `CITY-RENDER-R014` (bounded inputs). | n/a: no platform access. | n/a: no migration. |
 | `CITY-RENDER-R015` | `CITY-RENDER-R015` (guarded inputs). | n/a: local preview. | n/a: serial events. | n/a: no write. | `CITY-RENDER-R015` (seed replay). | `CITY-RENDER-R015` (bounded inputs). | n/a: no platform access. | n/a: no migration. |
+| `CITY-RENDER-R016` | `CITY-RENDER-R016` (guarded inputs). | n/a: local preview. | n/a: serial events. | n/a: no write. | `CITY-RENDER-R016` (seed replay). | `CITY-RENDER-R016` (bounded inputs). | n/a: no platform access. | n/a: no migration. |
