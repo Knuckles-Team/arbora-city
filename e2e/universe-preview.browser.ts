@@ -348,3 +348,19 @@ test('freight journey', async ({page}) => {
   }
   await expect(page.locator('#freight-report')).toContainText('Delivered')
 })
+
+// spec: CITY-WORLD-R127
+test('councils journey', async ({page}) => {
+  test.setTimeout(60000)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/universe-preview/?seed=42&instance=councils&start=survey')
+  await page.getByText('Survey inland').click()
+  await page.getByText('Found settlement').click()
+  await page.locator('[data-build="road"]').click()
+  await page.locator('#towns').click()
+  await page.locator('#councils select').first().selectOption('conservation')
+  await page.locator('#town-day').click()
+  await page.reload()
+  await page.locator('#towns').click()
+  await expect(page.locator('#councils select').first()).toHaveValue('conservation')
+})

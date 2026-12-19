@@ -1,4 +1,6 @@
 // spec: CITY-WORLD-R126
+// spec: CITY-WORLD-R127
+import { reconcile } from './councils.js'
 import { settleDay } from './freight.js'
 // spec: CITY-WORLD-R122
 import type { Settlement } from './settlement.js'
@@ -84,7 +86,7 @@ export function order(city: Settlement, event: Order): Settlement {
   if (event === 'run' || event === 'pause') return { ...city, council: transition('council', city.council, event) }
   if (event === 'step' || event === 'tick') {
     const council = transition('council', city.council, event)
-    const settled = settleDay(city)
+    const settled = reconcile(settleDay(city),true)
     return { ...settled, council, economy: tickSettlementEconomy(settled.economy, 'neural', works) }
   }
   const council = transition('council', city.council, 'build')

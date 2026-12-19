@@ -1,4 +1,6 @@
 // spec: CITY-WORLD-R126
+// spec: CITY-WORLD-R127
+import { councilPanel } from './preview-councils.js'
 import { dispatch } from '../engine/planet/freight.js'
 import { freightPanel } from './preview-freight.js'
 // spec: CITY-WORLD-R125
@@ -246,6 +248,7 @@ async function run() {
     regionMenu()
     schedule()
   })
+  const towns=councilPanel(()=>act('step'),saveSettlement)
   const dispatchDesk = document.querySelector<HTMLElement>('#freight')!
   const showFreight = freightPanel((id,side)=>{
     if (!settlement || !system.district) return
@@ -286,6 +289,7 @@ async function run() {
 
   function refreshSurvey() {
     regionMenu()
+    towns(settlement,system.district?.cities??[])
     showFreight(settlement,system.district?.cities ?? [])
     if (settlement && system.district) system.district.shipment.update(settlement,system.district.cities)
     canvas.dataset.settlementId = settlement?.id ?? ''

@@ -65,6 +65,12 @@
       h1 { font-size: 22px; }
       #instructions, #planet-size { font-size: 11px; }
     }
+    .dossier {position:fixed;z-index:5;right:16px;top:12%;max-height:72dvh;overflow:auto;background:#0a1c26f5;border:1px solid #7eccbf66;color:#c7dce4;border-radius:16px;padding:20px;width:min(390px,90vw);font:14px/1.7 system-ui}
+    .dossier strong {font:26px Georgia;color:#fff}
+    .dossier article {padding:12px 0;border-top:1px solid #375261}
+    .dossier b {color:#ffda89}
+    .dossier>button:first-child,.dossier article select {float:right}
+    .dossier:not([hidden]) ~ .controls,[data-view=photograph] .dossier {display:none}
     #freight { position:fixed; z-index:4; right:16px; top:72px; max-height:52dvh; overflow:auto;
       width:min(350px,calc(100% - 32px)); padding:18px; background:#0b212bf5; border:1px solid #42656a; border-radius:16px; font-size:14px }
     #freight strong { font:24px Georgia,serif; }
@@ -92,6 +98,7 @@
   <span id="galactic-center" class="atlas-label" hidden>Galactic center</span>
   <span id="galactic-system" class="atlas-label" hidden></span>
   <span id="settlement-label" class="atlas-label" hidden>Settlement</span>
+  <aside class="dossier" id="councils" hidden><button aria-label="Close councils">×</button><strong>City councils</strong><p>Regional mandates</p><section></section><button id="town-day">Advance day</button></aside>
   <aside hidden id="freight" aria-label="Regional freight">
     <button id="close-freight" aria-label="Close freight">×</button>
     <strong>Regional freight</strong>
@@ -144,7 +151,7 @@
         </select>
       </label>
       <span id="forecast"></span>
-      <select id="region" aria-label="Region" hidden></select><span id="regional-info"></span><button id="freight-open" hidden>Freight</button>
+      <select id="region" aria-label="Region" hidden></select><span id="regional-info"></span><button hidden id="towns">Councils</button><button id="freight-open" hidden>Freight</button>
       <button data-build="road" data-effect="Connect outer districts · +3 jobs">Road</button>
       <button data-build="water" data-effect="Irrigation · +6 food/day">Water</button>
       <button data-build="farm" data-effect="+14 food/day">Farm</button>

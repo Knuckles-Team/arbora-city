@@ -1,4 +1,6 @@
 // spec: CITY-WORLD-R126
+// spec: CITY-WORLD-R127
+import { restoreCouncils,type Council } from './councils.js'
 import { readFreight, type Freight } from './freight.js'
 import { buildRegion } from './region.js'
 // spec: CITY-WORLD-R124
@@ -20,6 +22,7 @@ export interface Settlement extends Campaign {
   planetId: string
   direction: BodyVector
   economy: SettlementEconomy
+  councils?:Council[]
   freight?: Freight
 }
 
@@ -268,10 +271,11 @@ export function parseSettlement(world: Ground, serialised: string | null): Settl
       Object.assign(restored, { mayor: data.mayor, council: data.council, charter: data.charter, works: data.works })
     }
     if (data.economy) restored.economy = readSettlementEconomy(data.economy)
-    if (data.freight !== undefined) {
+    if (data.freight !== undefined || data.councils !== undefined) {
       if (!restored.works.includes('road')) return undefined
       const cities = buildRegion(claimAddress(restored),getSettlementLayout(restored).streets,makeSettlementSite(world,restored.direction).elevationAt)
-      restored.freight = readFreight(data.freight,cities,restored.economy.day)
+      if(data.freight!==undefined) restored.freight = readFreight(data.freight,cities,restored.economy.day)
+      if(data.councils!==undefined) restoreCouncils(restored,cities,data.councils)
     }
     return restored
   } catch {

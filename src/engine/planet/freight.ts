@@ -1,4 +1,6 @@
 // spec: CITY-WORLD-R126
+// spec: CITY-WORLD-R127
+import { reconcile } from './councils.js'
 import type { City } from './region.js'
 import type { Settlement } from './settlement.js'
 import { cashReserve } from './settlement-economy.js'
@@ -24,12 +26,12 @@ export function freightStep(phase:Phase,event:'dispatch'|'travel'|'arrive'):Frei
   return refuse()
 }
 
-function initial(city:City):Market {
+export function initial(city:City):Market {
   const balance = {grain:6,trade:1,manufacturing:-3,research:-2}[city.industry]
   return {id:city.id,food:balance>0?110:36, credits:city.population, balance}
 }
 export function quote(home:Settlement,city:City,direction:Direction) {
-  const market=home.freight?.markets.find(m=>m.id===city.id) ?? initial(city)
+  const market=(home.councils??home.freight?.markets)?.find(m=>m.id===city.id) ?? initial(city)
   const price=Math.max(1,Math.min(8,4+Math.floor((72-market.food)/35)-Math.sign(market.balance)+(direction==='import'?1:0)))
   const cost=Math.ceil(city.length/100), days=Math.max(2,Math.ceil(city.length/170))
   const payment=price*cargo
@@ -47,11 +49,11 @@ export function dispatch(home:Settlement,cities:City[],id:string,direction:Direc
   if(!offer.available) return refuse()
   const phase=freightStep(home.freight?.phase??'idle','dispatch')
   const inbound=direction==='import'
-  const markets=(home.freight?.markets??cities.map(initial)).map(m=>m.id!==id?m:
+  const markets=(home.freight?.markets??cities.map((c,i)=>{const {food,credits}=home.councils?.[i]??initial(c); return {...initial(c),food,credits}})).map(m=>m.id!==id?m:
     {...m,food:m.food-(inbound?cargo:0),credits:m.credits-(inbound?0:offer.payment)})
-  return {...home,freight:{phase,direction,partner:id,price:offer.price,days:offer.days,sent:home.economy.day,markets},
+  return reconcile({...home,freight:{phase,direction,partner:id,price:offer.price,days:offer.days,sent:home.economy.day,markets},
     economy:{...home.economy,food:home.economy.food-(inbound?0:cargo),
-      treasury:home.economy.treasury-offer.cost-(inbound?offer.payment:0)}}
+      treasury:home.economy.treasury-offer.cost-(inbound?offer.payment:0)}})
 }
 
 // One settlement day. Debit both parties at loading, release escrow only on the arrival edge.
@@ -64,7 +66,7 @@ export function settleDay(home:Settlement):Settlement {
   const payment=f.price*cargo
   const markets=f.markets.map(m=>{
     const receiver=arriving && m.id===f.partner
-    return {...m,food:Math.min(240,Math.max(0,m.food+m.balance))+(receiver&&!inbound?cargo:0),
+    return {...m,food:Math.min(240,Math.max(0,m.food+(home.councils?0:m.balance)))+(receiver&&!inbound?cargo:0),
       credits:m.credits+(receiver&&inbound?payment:0)}
   })
   return {...home,freight:{...f,phase,markets},economy:arriving?{...home.economy,
