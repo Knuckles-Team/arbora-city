@@ -1,3 +1,5 @@
+// spec: CITY-WORLD-R125
+import { regionStep, type RegionView } from '../engine/planet/region.js'
 // spec: CITY-RENDER-R018
 import { forecast, weatherStep, type WeatherMode } from '../engine/planet/district-weather.js'
 // spec: CITY-RENDER-R017
@@ -210,6 +212,37 @@ async function run() {
     if (settlement?.council === 'governor') governorTimer = window.setInterval(() => act('tick'), 1600)
   }
 
+  const area = document.querySelector<HTMLSelectElement>('#region')!
+  const regionInfo = document.querySelector<HTMLElement>('#regional-info')!
+  let viewRegion: RegionView = 'isolated'
+  function regionMenu() {
+    const cities = system.district?.cities ?? []
+    const previous = area.value
+    area.replaceChildren(new Option('Home city','home'),new Option('Region overview','all'))
+    for (const city of cities) area.add(new Option(city.name,city.id))
+    area.hidden = !cities.length
+    area.value = previous && [...area.options].some(o=>o.value===previous) ? previous : 'home'
+    if (!cities.length) {
+      viewRegion = 'isolated'
+      regionInfo.textContent = settlement?.works.includes('road') ? 'No viable regional routes' : ''
+      return
+    }
+    if (viewRegion === 'isolated') viewRegion = regionStep(viewRegion,'connect')
+    const city = cities.find(c=>c.id===area.value)
+    regionInfo.textContent = city ? city.industry+' · '+city.population+' residents · '+Math.round(city.length)+' m' : cities.length+' connected cities'
+  }
+  area.addEventListener('change',()=>{
+    const district = system.district
+    if (!district) return
+    const city = district.cities.find(c=>c.id===area.value)
+    if (!city && !['home','all'].includes(area.value)) throw new Error('INVALID_REGION_EVENT')
+    viewRegion = regionStep(viewRegion,city ? 'inspect' : 'return')
+    focus = transition('focus',focus,'reset')
+    desiredDirection.fromArray(city ? district.site.directionAt(...city.center) : surveyDirection)
+    navigation.focus(city ? 365 : area.value==='all' ? 1390 : 212)
+    regionMenu()
+    schedule()
+  })
   function loadSurvey() {
     let raw: string | null = null
     try {
@@ -237,6 +270,7 @@ async function run() {
   }
 
   function refreshSurvey() {
+    regionMenu()
     canvas.dataset.settlementId = settlement?.id ?? ''
     // the buildings of the settlement: the city hall and one id per lot, stable for one settlement
     canvas.dataset.buildingIds = settlement ? getSettlementLayout(settlement).parcels.map((parcel, index) => `${settlement!.id}/building/${parcel.civic ? 'city-hall' : index}`).join(',') : ''

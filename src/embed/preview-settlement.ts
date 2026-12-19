@@ -1,3 +1,6 @@
+// spec: CITY-WORLD-R125
+import { buildRegion } from '../engine/planet/region.js'
+import { drawRegion } from './preview-region.js'
 // spec: CITY-RENDER-R018
 import { particleLimit, type Forecast } from '../engine/planet/district-weather.js'
 // spec: CITY-RENDER-R017
@@ -82,6 +85,9 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     variants.push(geometry)
     return geometry
   }
+  const cities = record.works.includes('road') ? buildRegion(address, streets, site.elevationAt) : []
+  const network = cities.length ? drawRegion(cities,site) : undefined
+  if (network) group.add(network.group)
   const random = sceneryStream(address + '/gardens')
   const shadows = districtShadows(site)
   group.add(shadows.mesh)
@@ -204,6 +210,12 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     place('bench', ...site.localSurfaceAt(-77,90), 1, Math.PI)
   }
   for (const t of grove(address, style.pine)) {
+    if (cities.some(({route}) => route.slice(1).some(([u,v],i) => {
+      const [x,z] = route[i]
+      const dx=u-x, dz=v-z
+      const k=THREE.MathUtils.clamp(((t.x-x)*dx+(t.z-z)*dz)/(dx*dx+dz*dz),0,1)
+      return Math.hypot(t.x-x-k*dx,t.z-z-k*dz)<10
+    }))) continue
     if ((basin && Math.abs(t.z - basin.mid(t.x)) < basin.width(t.x) + 4 && t.x < -120) || (region === 'dry' && t.yaw > 2) || site.elevationAt(t.x, t.z) <= 0) continue
     const [x, y, z] = site.localSurfaceAt(t.x, t.z)
     if (place(t.id, x, y - .2, z, t.scale, t.yaw)) shadows.tree(x, z, t.scale * 1.25)
@@ -664,6 +676,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     group.position.copy(origin).sub(target).multiplyScalar(scale)
     group.scale.setScalar(scale)
     group.visible = origin.distanceToSquared(eye) < 11500 ** 2
+    if (network) network.group.visible = group.visible
     people.visible = origin.distanceToSquared(eye) < 650 ** 2
     if (people.visible) { commute(seconds); traffic(seconds); build(seconds) }
     const night = 1 - THREE.MathUtils.smoothstep(up.dot(light), -0.18, 0.04)
@@ -677,6 +690,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
   function dispose() {
     for (const child of group.children) if (child instanceof THREE.InstancedMesh) child.dispose()
     for (const model of variants) model.dispose()
+    network?.dispose()
     river?.dispose()
     shadows.dispose()
     clockFace.map?.dispose()
@@ -692,5 +706,5 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
 
   const footprintM = Math.max(...streets.flat().map(([x, z]) => Math.hypot(x, z) + 4),
     ...parcels.map(({ anchor, width, depth }) => Math.hypot(...anchor) + Math.hypot(width, depth) / 2))
-  return { group, origin, region, atmosphere, footprintM, update, dispose }
+  return { cities, site, group, origin, region, atmosphere, footprintM, update, dispose }
 }

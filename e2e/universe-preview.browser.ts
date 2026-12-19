@@ -295,3 +295,19 @@ test('weather follows the calendar', async ({ page }) => {
   await expect(canvas).toHaveAttribute('data-season','spring')
   await expect(canvas).toHaveAttribute('data-settlement-id',id!)
 })
+
+// spec: CITY-WORLD-R125
+test('region journey', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/universe-preview/?seed=42&instance=region&start=survey')
+  await page.getByText('Survey inland').click()
+  await page.getByText('Found settlement').click()
+  await page.locator('[data-build="road"]').click()
+  const picker = page.locator('#region')
+  await picker.selectOption('all')
+  const name = await picker.locator('option').nth(2).innerText()
+  await picker.selectOption({index:2})
+  await expect(page.locator('#regional-info')).toContainText('residents')
+  await page.reload()
+  await expect(picker.locator('option').nth(2)).toHaveText(name)
+})
