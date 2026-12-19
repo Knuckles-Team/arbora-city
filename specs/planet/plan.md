@@ -298,3 +298,7 @@ applyTerraforming(planetId, action)
 
 The first survey samples a closed spherical grid with shared cube edges. Flood from the ocean, resolve depressions, then accumulate upstream runoff in reverse drainage order. No ocean uses the global minimum as the terminal basin. Conserve equal cell inputs. A ready overlay toggles off and on, hides below orbital scale and disposes on system change. Mark major rivers, mouths and lakes schematically and report sampled catchments.
 Reduce cloud cover during drainage inspection. Trace each sample to its outlet and report the largest catchment in contributing land samples. Smooth the schematic paths between sample centres.
+
+## CITY-PLANET-R017 • Hydraulic terrain evolution
+
+Survey exposes an accelerated geomorphic experiment on the active globe. From baseline advance through weathering to evolved relief and reset. Route entrained material in topological order. Limit removal by available relief, deposit excess at low gradients and account for sediment exported to the ocean. Recompute drainage after each pass. Render the resulting elevations as a displaced relief surface with an incision and deposition legend. Do not invalidate georeferenced claims.

@@ -178,3 +178,7 @@ CITY-PLANET owns the planetary weather model and publishes local conditions to C
 ## Planetary drainage
 
 A planetary survey reveals connected rivers and lake basins derived from the active globe elevation.
+
+## Hydraulic terrain evolution
+
+Upstream discharge and bed slope drive measurable incision and downstream deposition.
