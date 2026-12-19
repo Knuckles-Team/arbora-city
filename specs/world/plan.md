@@ -962,3 +962,7 @@ Ready accepts a roll and becomes navigating. Navigating refuses another roll. Re
 ## CITY-WORLD-R124 • Terrain aware street networks
 
 Survey chooses aligned or winding frontage from seed and terrain samples, then build opens a connected western waterfront circuit. Extend adds a connected perimeter with seeded side roads. Repeated events refuse. Save version 3 derives its plan from the same terrain on reload. Preserve both legacy layouts. Sample each segment in eight steps and enforce the existing 8% grade limit. Keep parcel clearances and a continuous walk to city hall.
+
+## CITY-WORLD-R125 • Regional city networks
+
+Isolated becomes connected on road approval if viable neighbours exist. Inspect selects a city, return restores the regional view. Reject missing destinations. Generate up to four towns from the claim and terrain. Join actual civic road outlets to dry centres, reject sampled grades above 8% and skip flooded blocks. Derive identity, population and specialisation from the claim. Preserve legacy saves. Use batched architecture and a common local surface frame.

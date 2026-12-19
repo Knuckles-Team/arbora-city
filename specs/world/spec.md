@@ -275,3 +275,7 @@ The player can roll another world, copy its address and return to the previous c
 ## Terrain aware street networks
 
 A new claim grows streets around its civic centre. A road order connects new districts without moving established lots.
+
+## Regional city networks
+
+The mayor can inspect a seeded network of connected cities after building the road.
