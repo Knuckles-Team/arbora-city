@@ -1,5 +1,7 @@
 // spec: CITY-WORLD-R126
 // spec: CITY-WORLD-R127
+// spec: CITY-PLANET-R018
+import { atmosphereDesk } from './preview-aircolumn.js'
 import { councilPanel } from './preview-councils.js'
 import { dispatch } from '../engine/planet/freight.js'
 import { freightPanel } from './preview-freight.js'
@@ -337,6 +339,7 @@ async function run() {
   }
 
   // spec: CITY-PLANET-R016
+  atmosphereDesk(()=>system.profiles,()=>{navigation.focus(system.world.home.radiusM*2.7);schedule()})
   const hydro = document.querySelector<HTMLButtonElement>('#drainage')!
   const runoff = document.querySelector<HTMLElement>('#runoff')!
   // spec: CITY-PLANET-R017
@@ -442,7 +445,7 @@ async function run() {
     if (canvas.dataset.skyScale !== skyScale) canvas.dataset.skyScale = skyScale
     sky.local.value = skyScale === 'deep' ? 0 : localEmission(distance)
     sky.localUp.value.copy(targetDirection)
-    sky.air.value = lighting === 'night' ? 0 : 1 - THREE.MathUtils.smoothstep(distance, 16000, 180000)
+    sky.air.value = lighting === 'night' ? 0 : 1 - THREE.MathUtils.smoothstep(distance, system.profiles[1].scale*2, system.profiles[1].scale*22)
     sky.stars.material.opacity = skyLight * (.105 + .78 * sky.local.value)
     if (settlement?.charter === 'unvisited' && canvas.dataset.walkLocation === 'city-hall') act('enter')
     eye.copy(camera.position).multiplyScalar(distance).add(bodyOrigin)

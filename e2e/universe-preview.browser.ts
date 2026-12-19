@@ -390,3 +390,14 @@ test('goods journey', async ({page}) => {
   await expect(page.locator('#freight-report')).toContainText('8 timber')
   await expect(page.locator('#commodity')).toBeDisabled()
 })
+
+// spec: CITY-PLANET-R018
+test('aircolumn journey', async ({page}) => {
+  test.setTimeout(60000)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/universe-preview/?seed=42&instance=aircolumn&start=survey')
+  await page.locator('#air-open').click()
+  const content=await page.locator('#aircolumn section').innerText()
+  await page.locator('#aircolumn select').selectOption({index:0})
+  await expect(page.locator('#aircolumn section')).not.toHaveText(content)
+})

@@ -98,6 +98,11 @@
   <span id="galactic-center" class="atlas-label" hidden>Galactic center</span>
   <span id="galactic-system" class="atlas-label" hidden></span>
   <span id="settlement-label" class="atlas-label" hidden>Settlement</span>
+  <aside class="dossier" id="aircolumn" hidden><button aria-label="Close atmosphere">×</button>
+    <strong>Atmospheric profile</strong><p><select aria-label="Atmosphere by planet"></select></p>
+    <section></section><canvas width="700" height="400" style="position:static;width:100%;height:auto;margin-top:12px" aria-label="Atmospheric layers"></canvas>
+    <small>Layer tops · schematic spacing · home globe behind</small>
+    <article></article></aside>
   <aside class="dossier" id="councils" hidden><button aria-label="Close councils">×</button><strong>City councils</strong><p>Regional mandates</p><section></section><button id="town-day">Advance day</button></aside>
   <aside hidden id="freight" aria-label="Regional freight">
     <button id="close-freight" aria-label="Close freight">×</button>
@@ -135,7 +140,7 @@
       <button id="found-settlement">Found settlement</button>
       <button id="night-lighting" aria-pressed="false">Night lighting</button>
       <button id="drainage" aria-pressed="false">Watersheds</button>
-      <button id="erode">Erode rivers</button><button hidden id="restore-bed">Reset relief</button><span id="runoff"></span>
+      <button id="air-open">Atmosphere</button><button id="erode">Erode rivers</button><button hidden id="restore-bed">Reset relief</button><span id="runoff"></span>
       <span id="survey-message"  aria-live="polite"></span>
     </span>
     <span id="governor-controls" hidden>
