@@ -1,3 +1,5 @@
+// spec: CITY-RENDER-R013
+import { bakePrototype, districtShadows, grove, sceneryStream } from './district-scenery.js'
 // spec: CITY-WORLD-R122
 import { loadFamily } from '../engine/kit/load.js'
 import * as THREE from 'three'
@@ -9,15 +11,33 @@ import type { generateStarterSystem } from '../engine/planet/starter-world.js'
 const urls = import.meta.glob<string>([
   '/build/kit/landscape/landscape.broadleaf.glb', '/build/kit/prop/prop.bench.glb',
   '/build/kit/building/building.farm-barn.glb', '/build/kit/building/building.house-detached.glb',
+  '/build/kit/building/building.house-suburban.glb',
+  '/build/kit/building/building.restaurant-row.glb',
+  '/build/kit/building/building.shop-bakery.glb',
+  '/build/kit/building/building.shop-mechanic.glb',
+  '/build/kit/building/building.apartment-rowhouse.glb',
+  '/build/kit/building/building.grocery.glb',
+  '/build/kit/building/building.farm-house.glb',
+  '/build/kit/building/building.water-works.glb',
+  '/build/kit/prop/prop.market-stall.glb',
+  '/build/kit/prop/prop.bicycle-parked.glb',
+  '/build/kit/prop/prop.planter.glb',
+  '/build/kit/prop/prop.streetlamp.glb',
+  '/build/kit/landscape/landscape.shrub.glb',
+  '/build/kit/landscape/landscape.flower-cluster.glb',
+  '/build/kit/landscape/landscape.conifer.glb',
+  '/build/kit/vehicle/vehicle.sedan.glb',
+  '/build/kit/vehicle/vehicle.van.glb',
+  '/build/kit/vehicle/vehicle.taxi.glb',
 ], { eager: true, query: '?url', import: 'default' })
-const prototypes = new Map<string, THREE.Object3D>()
+const prototypes = new Map<string, THREE.BufferGeometry>()
 export async function prepareDistrict() {
   await Promise.all(Object.entries(urls).map(async ([path, url]) => {
     const response = await fetch(url)
     if (!response.ok) throw new Error('District asset unavailable: ' + path)
     const asset = await loadFamily(await response.arrayBuffer())
     asset.scene.updateMatrixWorld(true)
-    prototypes.set(path.split('/').at(-1)!.split('.')[1], asset.scene.children[0])
+    prototypes.set(path.split('/').at(-1)!.split('.')[1], bakePrototype(asset.scene.children[0]))
   }))
   return prototypes.size
 }
@@ -32,17 +52,29 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     new THREE.Vector3(...site.frame.toBody(vector)).sub(origin).normalize()
   group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(axis([1, 0, 0]), up, axis([0, 0, 1])))
 
-  const pavement = new THREE.MeshStandardMaterial({ color: 0x4a4f54, side: THREE.DoubleSide, roughness: 0.95 })
-  const lot = new THREE.MeshStandardMaterial({ color: 0x8a8667, side: THREE.DoubleSide })
-  const roof = new THREE.MeshStandardMaterial({ color: 0x703c2e })
+  const address = record.planetId + '/' + record.direction.map(n => n.toFixed(6)).join('/')
+  const random = sceneryStream(address + '/gardens')
+  const shadows = districtShadows(site)
+  group.add(shadows.mesh)
+  const glass = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255, 255, 255, 255, 255]), 2, 1)
+  glass.needsUpdate = true
+  const kit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .87,
+    emissiveMap: glass, emissive: 0xffb55c, emissiveIntensity: 0 })
+  const stone = new THREE.MeshStandardMaterial({ color: 0xe1d6be })
+  const copper = new THREE.MeshStandardMaterial({ color: 0x347673 })
+  const brass = new THREE.MeshStandardMaterial({ color: 0xe3a24f })
+  const pavement = new THREE.MeshStandardMaterial({ color: 0x384756, side: THREE.DoubleSide, roughness: 0.95 })
+  const lot = new THREE.MeshStandardMaterial({ color: 0xb7ad99, side: THREE.DoubleSide })
+  const roof = new THREE.MeshStandardMaterial({ color: 0x994e37 })
   const farm = new THREE.MeshStandardMaterial({ color: 0x6d8046 })
   const shop = new THREE.MeshStandardMaterial({ color: 0x687987 })
   const walls = new THREE.MeshStandardMaterial({ color: 0xe3cba5, roughness: 0.82 })
   const civicMaterial = new THREE.MeshStandardMaterial({ color: 0xd9d7c8, roughness: 0.78 })
   const interior = new THREE.MeshStandardMaterial({ color: 0xb68255, roughness: 0.93 })
   const furniture = new THREE.MeshStandardMaterial({ color: 0x6c4435, roughness: 0.78 })
-  const windows = new THREE.MeshStandardMaterial({ color: 0x344150, emissive: 0xffa33a, roughness: 0.48 })
+  const windows = new THREE.MeshStandardMaterial({ color: 0x28556b, emissive: 0xffa33a, roughness: 0.48 })
   const lampMaterial = new THREE.MeshStandardMaterial({ color: 0xdaab53, emissive: 0xff8b28 })
+  const clockFace = new THREE.MeshBasicMaterial()
   const unitBox = new THREE.BoxGeometry(1, 1, 1)
   const signCanvas = document.createElement('canvas')
   signCanvas.width = 256
@@ -108,17 +140,48 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     matrices.forEach((matrix, i) => instances.setMatrixAt(i, matrix))
     group.add(instances)
   }
+  for (const t of grove(address)) {
+    if (site.elevationAt(t.x, t.z) <= 0) continue
+    const [x, y, z] = site.localSurfaceAt(t.x, t.z)
+    if (place(t.id, x, y - .2, z, t.scale, t.yaw)) shadows.tree(x, z, t.scale * 1.25)
+  }
+  // Every road arm has its own bearing, kerb, paving bays, verge and zebra crossing.
+  for (const [[ax, az], [bx, bz]] of streets) {
+    const len = Math.hypot(bx - ax, bz - az)
+    const dx = (bx - ax) / len, dz = (bz - az) / len
+    const yaw = -Math.atan2(dz, dx)
+    function strip(mat: THREE.Material, distance: number, offset: number, width: number, depth: number, lift: number) {
+      const [x, y, z] = site.localSurfaceAt(ax + dx * distance - dz * offset, az + dz * distance + dx * offset)
+      if (!boxes.has(mat)) boxes.set(mat, [])
+      boxes.get(mat)!.push(new THREE.Matrix4().makeRotationY(yaw).scale(new THREE.Vector3(width, .12, depth)).setPosition(x, y + lift - .06, z))
+    }
+    const start = ax === 0 && az === 0 ? 7 : 0
+    const end = bx === 0 && bz === 0 ? len - 7 : len
+    for (let d = start + 1.5; d < end; d += 3) {
+      for (const side of [-1, 1]) {
+        strip(lot, d, side * 5.05, 2.98, 3.1, .236)
+        strip(stone, d, side * 3.55, 3, .23, .265)
+        strip(stone, d, side * 3.16, 3, .087, .21)
+      }
+      if (Math.floor((d - start) / 3) % 2 === 0) strip(brass, d, 0, 2.5, .12, .212)
+    }
+    if (start || end !== len) {
+      for (let i = -4; i <= 4; i++) strip(stone, start ? 5.1 : len - 5.1, i * .72, 2.25, .37, .214)
+    }
+  }
   const hall = parcels.find(parcel => parcel.civic)!
   const slope = streets[1][1][1] / streets[1][1][0]
   for (let i = -10; i <= 10; i++) {
     if (i === 0) continue
     const east = i * 9.5
-    const [x, y, z] = site.localSurfaceAt(east, east * slope)
-    box(civicMaterial, x, y + .2, z, 3.7, .025, .14)
+
     for (const side of [-1, 1]) {
       if (side < 0 && Math.abs(east - hall.anchor[0]) < 6) continue
       const tree = site.localSurfaceAt(east, east * slope + side * 8.3)
       const scale = 1 + (i * i % 7) * .09
+      shadows.tree(tree[0], tree[2], scale * 1.33)
+      place('shrub', tree[0] + 1, tree[1], tree[2], 1.85, i)
+      place('flower-cluster', tree[0] + 1.5, tree[1], tree[2] - side, 1.3, i)
       if (!place('broadleaf', ...tree, scale, i)) {
         box(furniture, tree[0], tree[1] + 1.5, tree[2], .38, 3, .38)
         box(farm, tree[0], tree[1] + 3.7, tree[2], 2.4, 3, 2.4)
@@ -126,8 +189,30 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
       if (i % 3 === 0) place('bench', ...site.localSurfaceAt(east + 3, east * slope + side * 6), 1, side > 0 ? Math.PI : 0)
     }
   }
+  for (let i = -9; i <= 9; i++) {
+    if (Math.abs(i) < 2) continue
+    const z = i * 10
+    const x = streets[3][1][0] * z / streets[3][1][1]
+    for (const side of [-1, 1]) {
+      const tree = site.localSurfaceAt(x + side * 7.8, z)
+      if (place('conifer', ...tree, 1.4, i)) shadows.tree(tree[0], tree[2], 1.6)
+    }
+    if (i % 2) {
+      const side = i < 0 ? -1 : 1
+      const spot = site.localSurfaceAt(x + side * 2.18, z, .19)
+      place(i % 3 ? 'sedan' : 'van', ...spot, .93, Math.atan(streets[3][1][0] / 105) + (side > 0 ? Math.PI : 0))
+      shadows.building(spot[0], spot[2], 1.8, 4.3, 1.2)
+    }
+  }
+  for (const side of [-1, 1]) {
+    const x = side * 55
+    place('taxi', ...site.localSurfaceAt(x, x * slope + side * 2.1, .19), 1, side * Math.PI / 2 - Math.atan(slope))
+  }
   if (record.works.includes('water')) {
     const [x, y, z] = site.localSurfaceAt(68, 65)
+    place('water-works', ...site.localSurfaceAt(82, 65), .94)
+    shadows.building(x, z, 8, 8, 16)
+    shadows.building(82, 65, 17, 11, 6)
     for (const dx of [-3, 3]) for (const dz of [-3, 3]) box(shop, x + dx, y + 6, z + dz, .65, 13, .65)
     box(civicMaterial, x, y + 13.6, z, 9, 4.5, 9)
     box(windows, x, y + 14, z, 9.2, .65, 9.2)
@@ -150,11 +235,36 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
       continue
     }
     box(lot, x, foundation + 0.15, z, parcel.width + 2, 0.3, parcel.depth + 2)
-    if (!parcel.civic && parcel.floors === 1 && !parcel.use &&
-        place('house-detached', x, ground + .25, z, Math.min(parcel.width / 6.4, parcel.depth / 6.2), south < 0 ? 0 : Math.PI)) continue
+    const frontYaw = south < 0 ? 0 : Math.PI
+    const side = south < 0 ? 1 : -1
+    const floorY = foundation + .31
+    const face = z + side * parcel.depth / 2
+    const use = parcel.use
+    if (!parcel.civic) {
+      const variant = random()
+      const family = use === 'workshop' ? 'shop-mechanic' : use === 'housing' ? 'apartment-rowhouse'
+        : parcel.floors === 1 ? 'house-detached' : parcel.floors >= 3 ? 'apartment-rowhouse'
+        : variant < .14 ? 'shop-bakery' : variant < .3 ? 'restaurant-row' : variant < .55 ? 'grocery' : variant < .8 ? 'house-suburban' : 'farm-house'
+      const width = { 'shop-bakery': 8.5, 'house-detached': 6.4, 'house-suburban': 14, 'restaurant-row': 16.6, 'shop-mechanic': 8.2,
+        'apartment-rowhouse': 4.2, grocery: 8.1, 'farm-house': 14 }[family]
+      const copies = family === 'apartment-rowhouse' ? Math.floor(parcel.width / 4.25) : 1
+      const scale = Math.min(parcel.width / copies / width, parcel.depth / (family === 'restaurant-row' ? 14 : width * .93), 1.55)
+      if (prototypes.has(family)) {
+        for (let i = 0; i < copies; i++) {
+          const dx = (i - (copies - 1) / 2) * width * scale
+          place(family, x + dx, floorY, z, scale, frontYaw)
+        }
+        shadows.building(x, z, copies * width * scale, Math.min(parcel.depth, width * scale), family === 'apartment-rowhouse' ? 11 : 7)
+        place('bicycle-parked', x + 2, floorY, face, 1, frontYaw + 1.57)
+        if (family === 'restaurant-row' || family === 'grocery') place('market-stall', x - 3, floorY, face, .9, frontYaw)
+        for (const dx of [-1, 1]) place('planter', x + dx * (parcel.width / 2 - .9), floorY, face, 1, frontYaw)
+        continue
+      }
+    }
+    shadows.building(x, z, parcel.width, parcel.depth, height)
     if (!parcel.civic) box(parcel.use === 'workshop' ? shop : walls, x, foundation + (height + ground - foundation) / 2, z,
       parcel.width, height + ground - foundation, parcel.depth)
-    box(roof, x, ground + height + 0.28, z, parcel.width + 0.8, 0.56, parcel.depth + 0.8)
+    box(parcel.civic ? copper : roof, x, ground + height + 0.28, z, parcel.width + 0.8, 0.56, parcel.depth + 0.8)
     if (!parcel.civic) {
       const side = south < 0 ? 1 : -1
       box(furniture, x, ground + 1.4, z + side * (parcel.depth / 2 + .08), 1.8, 2.8, .2)
@@ -163,6 +273,36 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     }
     if (parcel.civic) {
       const entrance = civicEntrance(parcel)
+      // A copper lantern and a four-sided clock rise above the public entrance.
+      const clock = document.createElement('canvas')
+      clock.width = clock.height = 256
+      const dial = clock.getContext('2d')!
+      dial.translate(128, 128)
+      dial.fillStyle = '#193b40'
+      dial.fillRect(-128, -128, 256, 256)
+      dial.fillStyle = '#ffedbf'
+      dial.beginPath()
+      dial.arc(0, 0, 109, 0, Math.PI * 2)
+      dial.fill()
+      dial.fillStyle = '#163b45'
+      for (let mark = 0; mark < 12; mark++) {
+        dial.fillRect(-3, -99, 6, 14)
+        dial.rotate(Math.PI / 6)
+      }
+      dial.rotate(-1.05)
+      dial.fillRect(-6, -57, 12, 63)
+      dial.rotate(2.1)
+      dial.fillRect(-4, -81, 8, 90)
+      const dialMap = new THREE.CanvasTexture(clock)
+      dialMap.colorSpace = THREE.SRGBColorSpace
+      clockFace.map = dialMap
+      box(copper, x, ground + 9.48, z, 4.8, 5.4, 4.8)
+      for (let tier = 0; tier < 12; tier++) box(copper, x, ground + 12.3 + tier * .24, z, 6 - tier * .45, .27, 6 - tier * .45)
+      box(brass, x, ground + 15.6, z, .2, 1.85, .2)
+      for (const dir of [-1, 1]) {
+        box(clockFace, x, ground + 10.6, z + dir * 2.43, 2.65, 2.65, .1)
+        box(clockFace, x + dir * 2.43, ground + 10.6, z, .1, 2.65, 2.65)
+      }
       const front = entrance.south + entrance.facing * .22
       const pathLength = Math.abs(entrance.south - x * slope) - 3.5
       box(lot, x, ground + .06, entrance.south + entrance.facing * pathLength / 2, 3.8, .15, pathLength)
@@ -174,13 +314,21 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
         box(furniture, x + side * 1.46, ground + 1.5, front, .3, 3, .42)
         box(shop, x + side * 7.7, ground + .36, front + 1, 6.6, .72, 1.65)
         box(farm, x + side * 7.7, ground + .98, front + 1, 6.2, .65, 1.38)
+        for (let i = 0; i < 7; i++) place('flower-cluster', x + side * (4.9 + i * .91), ground + 1.14, front + 1.22, .96, i)
+        place('planter', x + side * 2.25, ground + .2, front + 1.65, 1.32)
+        place('streetlamp', x + side * 4, ground, front + 2.45, 1, side > 0 ? Math.PI : 0)
         for (const dx of [3.9, 8.1]) {
+          for (const level of [2, 5.1]) {
+            box(brass, x + dx * side, ground + level, front + .1, .064, 1.95, .06)
+            box(brass, x + dx * side, ground + level + .25, front + .1, 1.72, .07, .06)
+            box(stone, x + dx * side, ground + level - 1, front + .1, 1.96, .14, .44)
+          }
           box(windows, x + dx * side, ground + 2, front, 1.7, 1.95, .15)
           box(windows, x + dx * side, ground + 5.1, front, 1.7, 1.9, .15)
         }
         box(lampMaterial, x + side * 2.16, ground + 2.5, front, .22, .82, .32)
       }
-      box(shop, x, ground + 4.45, front + 1, 6.4, .28, 2.6)
+      box(copper, x, ground + 4.45, front + 1, 6.4, .28, 2.6)
       box(furniture, x, ground + 3.15, front, 3.3, .31, .5)
       box(shop, x, ground + 6.4, front, parcel.width + .8, .42, .95)
       box(windows, x, ground + 3.5, z - parcel.depth / 2 + .18, 9, 3, .1)
@@ -193,13 +341,12 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
           wall.width, height + ground - foundation, wall.depth)
       }
       box(civicMaterial, x, ground + (2.9 + height) / 2, entrance.south, entrance.width, height - 2.9, .24)
-      box(civicMaterial, x, ground + height + 1.65, z, 5.5, 2.2, 5)
-      box(roof, x, ground + height + 3, z, 6, 0.5, 5.5)
+
       for (const piece of civicFurniture(parcel)) {
         box(furniture, piece.east, ground + piece.height / 2, piece.south, piece.width, piece.height, piece.depth)
       }
       const sign = new THREE.Mesh(signGeometry, signMaterial)
-      sign.position.set(entrance.east, ground + 3.6, entrance.south + entrance.facing * .14)
+      sign.position.set(entrance.east, ground + 3.6, entrance.south + entrance.facing * .3)
       sign.rotation.y = entrance.facing > 0 ? 0 : Math.PI
       group.add(sign)
       continue
@@ -245,10 +392,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
 
   for (const [material, matrices] of boxes) batch(unitBox, material, matrices)
   for (const [id, matrices] of placements) {
-    prototypes.get(id)!.traverse(object => {
-      if (object instanceof THREE.Mesh) batch(object.geometry, object.material,
-        matrices.map(matrix => matrix.clone().multiply(object.matrixWorld)))
-    })
+    batch(prototypes.get(id)!, kit, matrices)
   }
 
   // Street traffic is a visual sample of the workforce. Interpolate a pre-sampled route in local metres.
@@ -269,7 +413,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
       const x = 100 - Math.abs(t - 200)
       const z = slope * x + (t < 200 ? 5.3 : -5.3)
       const j = Math.min(199, Math.floor(x + 100))
-      const y = THREE.MathUtils.lerp(route[j], route[j + 1], x + 100 - j)
+      const y = THREE.MathUtils.lerp(route[j], route[j + 1], x + 100 - j) + .24
       const stride = Math.sin(t * 4) * .48
       for (let k = 0; k < 6; k++) {
         const leg = k === 1 || k === 2
@@ -296,6 +440,8 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     people.visible = origin.distanceToSquared(eye) < 650 ** 2
     if (people.visible) commute(seconds)
     const night = 1 - THREE.MathUtils.smoothstep(up.dot(light), -0.18, 0.04)
+    shadows.mesh.material.opacity = 1 - night * .88
+    kit.emissiveIntensity = night * 1.65
     windows.emissiveIntensity = night * 1.8
     lampMaterial.emissiveIntensity = night * 3.3
     lampPoolMaterial.opacity = night
@@ -303,6 +449,10 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
 
   function dispose() {
     for (const child of group.children) if (child instanceof THREE.InstancedMesh) child.dispose()
+    shadows.dispose()
+    clockFace.map?.dispose()
+    glass.dispose()
+    for (const material of [kit, clockFace, stone, copper, brass]) material.dispose()
     clothing.dispose()
     group.clear()
     for (const asset of [roadGeometry, unitBox, pavement, lot, roof, farm, shop, walls, civicMaterial, interior, furniture, windows, lampMaterial, lampPoolMap, lampPoolMaterial, lampPoolGeometry, signMap, signMaterial, signGeometry]) asset.dispose()

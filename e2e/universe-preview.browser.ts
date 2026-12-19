@@ -236,3 +236,22 @@ test('mayor funds a district', async ({ page }) => {
   await expect(page.locator('[data-build="water"]')).toBeDisabled()
   await expect(page.locator('#charter')).toContainText('Ada')
 })
+
+// spec: CITY-RENDER-R013
+test('photograph the settlement', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/universe-preview/?seed=42&instance=scenery&start=survey')
+  await page.getByText('Survey inland').click()
+  await page.getByText('Found settlement').click()
+  const canvas = page.locator('canvas').first()
+  await expect(canvas).toHaveAttribute('data-scale-band', 'Ground site')
+  const id = await canvas.getAttribute('data-settlement-id')
+  await page.getByRole('button', { name: 'Photo mode' }).click()
+  await expect(page.locator('.controls')).toBeHidden()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.controls')).toBeVisible()
+  await expect(canvas).toHaveAttribute('data-settlement-id', id!)
+  expect(Number(await canvas.getAttribute('data-draw-calls'))).toBeLessThan(150)
+  expect(Number(await canvas.getAttribute('data-triangles'))).toBeLessThan(250000)
+  expect(Number(await canvas.getAttribute('data-triangles'))).toBeGreaterThan(100)
+})

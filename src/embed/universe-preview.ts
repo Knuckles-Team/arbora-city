@@ -1,3 +1,5 @@
+// spec: CITY-RENDER-R013
+import { viewTransition, type View } from './district-scenery.js'
 import * as THREE from 'three'
 import { WebGPURenderer } from 'three/webgpu'
 import { detectSoftwareRenderer, selectProfile } from '../engine/arch/profiles.js'
@@ -55,7 +57,8 @@ const navigation = createWorldNavigation(initialDistance, 6, maximumDistance)
 if (params.get('start') === 'galaxy') navigation.seek(1)
 const scene = new THREE.Scene()
 const sky = createNebulaSky(seed)
-scene.add(sky.group, galaxy.group, system.group, new THREE.HemisphereLight(0xe8f1ff, 0x829089, 2.1))
+const skylight = new THREE.HemisphereLight(0xe4f3ff, 0x9b8791, 2.1)
+scene.add(sky.group, galaxy.group, system.group, skylight)
 const camera = new THREE.PerspectiveCamera(48, 1, 0.0001, 5000)
 const systemPicker = document.querySelector<HTMLSelectElement>('#system-picker')!
 const selectedLabel = document.querySelector<HTMLElement>('#galactic-system')!
@@ -95,7 +98,7 @@ const atlasEye = new THREE.Vector3()
 const galaxyTarget = new THREE.Vector3(...selected.positionLy)
 const galaxyFocus = galaxyTarget.clone()
 const galaxyOrigin = new THREE.Vector3()
-let heading = 0.3
+let heading = -1.04
 let pitch = 0.46
 let atlasHeading = 0
 let atlasPitch = 0.55
@@ -133,6 +136,21 @@ async function run() {
   await renderer.init()
   canvas.dataset.kitFamilies = String(await prepareDistrict())
   canvas.dataset.backend = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'webgpu' : 'webgl2'
+  let view: View = 'controls'
+  function changeView(event: 'toggle' | 'escape') {
+    view = viewTransition(view, event)
+    document.body.dataset.view = view
+    if (view === 'photograph') canvas.focus({ preventScroll: true })
+  }
+  document.querySelector('#photo')!.addEventListener('click', () => changeView('toggle'))
+  document.querySelector('#show-controls')!.addEventListener('click', () => changeView('toggle'))
+  window.addEventListener('keydown', event => {
+    if (event.target instanceof HTMLInputElement || event.repeat || event.ctrlKey || event.metaKey) return
+    if (event.key === 'Escape' && view === 'photograph') {
+      event.stopImmediatePropagation()
+      changeView('escape')
+    } else if (event.key.toLowerCase() === 'h') changeView('toggle')
+  }, true)
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
   renderer.setPixelRatio(Math.min(devicePixelRatio, profile.name === 'software' ? .8 : 1.5))
   renderer.setClearColor(0x09141f)
@@ -150,10 +168,10 @@ async function run() {
     }
     focus = transition('focus', focus, 'reset')
     desiredDirection.fromArray(surveyDirection)
-    navigation.focus(system.world.home.radiusM * 2.35)
+    navigation.focus(system.world.home.radiusM * 3.45)
     schedule()
   })
-  if (params.get('start') === 'survey') navigation.focus(system.world.home.radiusM * 2.35)
+  if (params.get('start') === 'survey') navigation.focus(system.world.home.radiusM * 3.45)
   const mayor = document.querySelector<HTMLInputElement>('#mayor')!
   const charter = document.querySelector<HTMLElement>('#charter')!
   const step = document.querySelector<HTMLButtonElement>('#governor-step')!
@@ -270,7 +288,7 @@ async function run() {
     const movingToSite = targetDirection.distanceToSquared(desiredDirection) > 1e-15
     if (focus === 'approach' && targetDirection.distanceToSquared(desiredDirection) * planetRadius ** 2 < 45 ** 2) {
       focus = transition('focus', focus, 'arrive')
-      navigation.focus(310)
+      navigation.focus(212)
       schedule()
     }
     if (movingToSite) {
@@ -299,7 +317,9 @@ async function run() {
     horizontal.crossVectors(Math.abs(targetDirection.y) > 0.9999 ? east : north, targetDirection).normalize()
     sideways.crossVectors(targetDirection, horizontal)
     horizontal.multiplyScalar(Math.cos(heading)).addScaledVector(sideways, Math.sin(heading))
-    camera.position.copy(targetDirection).multiplyScalar(Math.cos(pitch)).addScaledVector(horizontal, Math.sin(pitch))
+    const near = 1 - THREE.MathUtils.smoothstep(distance, 700, 5000)
+    const angle = Math.min(1.46, pitch + near * .5)
+    camera.position.copy(targetDirection).multiplyScalar(Math.cos(angle)).addScaledVector(horizontal, Math.sin(angle))
     atlasEye.set(Math.sin(atlasHeading) * Math.sin(atlasPitch), Math.cos(atlasPitch), Math.cos(atlasHeading) * Math.sin(atlasPitch))
     camera.position.lerp(atlasEye, atlasBlend).normalize()
     renderUp.copy(targetDirection).lerp(north, atlasBlend).normalize()
@@ -322,7 +342,19 @@ async function run() {
     const localNoon = nativeElevation ? surveyDirection : system.world.site.direction
     const sign = lighting === 'night' ? -1 : 1
     lightDirection.set(sign * localNoon[0], nativeElevation ? sign * localNoon[1] : .09, sign * localNoon[2]).normalize()
-    sunLight.position.copy(lightDirection)
+    // Keep the afternoon key light fixed relative to the surface frame, independent of camera heading.
+    horizontal.crossVectors(targetDirection, Math.abs(targetDirection.y) > .9999 ? east : north).normalize()
+    sideways.crossVectors(horizontal, targetDirection)
+    sunLight.position.copy(targetDirection).addScaledVector(horizontal, -.7).addScaledVector(sideways, .65).normalize()
+    sunLight.position.lerp(lightDirection, 1 - near).normalize()
+    skylight.position.copy(targetDirection)
+    const night = lighting === 'night' ? near : 0
+    skylight.intensity = 2.1 - near * .48 - night * 1.29
+    skylight.color.setHex(night > .5 ? 0x658bdf : 0xe4f3ff)
+    sunLight.intensity = 2.1 + near * 1.55 - night * 3.1
+    sunLight.color.setHex(night > .5 ? 0x779de9 : 0xffe1ae)
+    sky.sun.value.copy(sunLight.position)
+    sky.dusk.value = night
     const waterAnimating = Boolean(nativeElevation) && !reduceMotion.matches && distance < 6000
     const refining = system.update(distance, systemOrigin, bodyOrigin, eye, projectionPixels, lightDirection,
       reduceMotion.matches ? 0 : time / 1000)
@@ -375,6 +407,7 @@ async function run() {
     }
     distanceLabel.textContent = label(distance)
     renderer.render(scene, camera)
+    canvas.dataset.triangles = String(renderer.info.render.triangles)
     canvas.dataset.drawCalls = String(renderer.info.render.calls)
     if ((settlement && distance < 650 && !reduceMotion.matches) || moving || refining || walking || waterAnimating || movingToStar || movingToSite || (inGalaxy && movingAcrossGalaxy)) schedule()
   }

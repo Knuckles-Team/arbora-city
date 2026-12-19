@@ -48,7 +48,8 @@ export function createTerrainMaterial(phase: number, nativeTerrain: boolean, rad
     const sea = nativeTerrain
       ? ocean.shade(p, elevation, eyeDirection, lightDir)
       : mix(vec3(0.045, 0.23, 0.24), vec3(0.008, 0.048, 0.128), clamp(elevation.negate().div(450), 0, 1))
-    const grass = mix(vec3(0.065, 0.15, 0.068), vec3(0.17, 0.23, 0.1), surfaceNoise(p.mul(171)))
+    // spec: CITY-RENDER-R013
+    const grass = mix(vec3(.025, .138, .092), vec3(.24, .38, .107), surfaceNoise(p.mul(171)))
     const rock = vec3(0.29, 0.24, 0.17)
     let ground = mix(grass, rock, smoothstep(220, 920, elevation))
     ground = mix(ground, vec3(0.37, 0.29, 0.17), smoothstep(0, 18, abs(elevation)).oneMinus().mul(0.82))
@@ -65,7 +66,9 @@ export function createTerrainMaterial(phase: number, nativeTerrain: boolean, rad
     let surface = mix(sea, ground, land)
     surface = mix(surface, vec3(0.59, 0.74, 0.78), max(ice.mul(0.86), snow.mul(land)))
     const clouds = surfaceNoise(p.mul(12).add(vec3(11, -2, 9))).add(surfaceNoise(p.mul(58).add(vec3(2, 3, -4))).mul(0.28))
-    const cover = smoothstep(0.66, 0.92, clouds).mul(orbitClouds)
+    const cover = smoothstep(.69, 1.01, clouds.add(weathering.mul(.14))).mul(orbitClouds)
+    const shade = surfaceNoise(p.mul(12).add(vec3(11.06, -2, 9.1)))
+    surface = surface.mul(smoothstep(.52, .88, shade).mul(orbitClouds).mul(-.29).add(1))
     surface = mix(surface, vec3(0.69, 0.78, 0.84), cover)
     return surface.mul(daySide.mul(0.83).add(0.17))
   })()
@@ -78,7 +81,9 @@ export function createTerrainMaterial(phase: number, nativeTerrain: boolean, rad
     const halo = smoothstep(width.mul(0.3), width.mul(2.6), centreDistance).oneMinus()
     // Exposure keeps unresolved lights visible without enlarging the saved footprint.
     const energy = sqrt(min(1, settlementLight.div(width))).mul(lightTransition)
-    return vec3(1, 0.49, 0.17).mul(groundNight.mul(energy).mul(core.mul(core).mul(0.78).add(halo.mul(0.15))))
+    const limb = clamp(dot(eyeDirection, p), 0, 1).oneMinus().pow(3).mul(orbitClouds)
+    const scatter = vec3(.11, .43, .94).mul(limb).mul(groundNight.mul(-.86).add(1))
+    return scatter.add(vec3(1, 0.49, 0.17).mul(groundNight.mul(energy).mul(core.mul(core).mul(0.78).add(halo.mul(0.15)))))
   })()
   return { material, uniforms: { lightDirection, settlementDirection, settlementLight, lightTransition, orbitClouds, waterTime, waterDetail, ocean } }
 }
