@@ -42,7 +42,7 @@ describe('the world spec move', () => {
 
   // spec: CITY-PACKAGE-R002.3
   it.skipIf(!hookAvailable)('passes the spec standard gate', () => {
-    expect(execFileSync('pipelines-hook', ['spec-standard', '--root', REPO_ROOT], { encoding: 'utf8' })).toContain('clean')
+    expect(execFileSync('pipelines-hook', ['spec-standard', '--root', REPO_ROOT], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })).toContain('clean')
   })
 
   // spec: CITY-PACKAGE-R002.3
