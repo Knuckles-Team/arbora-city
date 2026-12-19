@@ -13,6 +13,8 @@ export function drainageStep(state: DrainageState, event: 'survey'|'ready'|'togg
 // Priority flood. Weld integer cube coordinates before normalisation so a seam has one downstream edge.
 export function drainGlobe(height: (p: Vec3)=>number, n=96) {
   if(!Number.isInteger(n) || n<2 || n>192) throw new Error('INVALID_DRAINAGE_EVENT')
+  // spec: CITY-PLANET-R017
+  const triangles:number[]=[]
   const positions: Vec3[] = []
   const nodes = new Map<number,number>()
   const adjacency: number[][] = []
@@ -37,7 +39,7 @@ export function drainGlobe(height: (p: Vec3)=>number, n=96) {
         if(i) join(id,left)
         if(j) {
           join(id,row[i])
-          if(i) join(id,corner)
+          if(i) { join(id,corner); triangles.push(id,left,corner,id,corner,row[i]) }
           if(i<n) join(id,row[i+1])
         }
         corner=row[i]
@@ -103,5 +105,5 @@ export function drainGlobe(height: (p: Vec3)=>number, n=96) {
   }
   const outlet=Int32Array.from(down,(_,i)=>i)
   for(const id of order) if(down[id]>=0) outlet[id]=outlet[down[id]]
-  return {positions,elevation,level,down,flow,depth,outlet}
+  return {n,order,triangles,positions,elevation,level,down,flow,depth,outlet}
 }

@@ -364,3 +364,14 @@ test('councils journey', async ({page}) => {
   await page.locator('#towns').click()
   await expect(page.locator('#councils select').first()).toHaveValue('conservation')
 })
+
+// spec: CITY-PLANET-R017
+test('erosion journey', async ({page}) => {
+  test.setTimeout(60000)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/universe-preview/?seed=42&instance=erosion&start=survey')
+  await page.locator('#erode').click()
+  await expect(page.locator('#runoff')).toContainText('Epoch 1')
+  await page.locator('#restore-bed').click()
+  await expect(page.locator('#runoff')).toBeEmpty()
+})

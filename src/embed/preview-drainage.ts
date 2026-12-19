@@ -1,10 +1,14 @@
 // spec: CITY-PLANET-R016
+// spec: CITY-PLANET-R017
+import { reliefView } from './preview-erosion.js'
 import * as THREE from 'three'
 import { drainageStep, drainGlobe, type DrainageState } from '../engine/planet/drainage.js'
 import type { generateStarterSystem } from '../engine/planet/starter-world.js'
 
 export function createDrainage(world:ReturnType<typeof generateStarterSystem>) {
   const group=new THREE.Group()
+  const relief=reliefView(world)
+  group.add(relief.mesh)
   group.visible=false
   let state:DrainageState='idle'
   let summary=''
@@ -73,10 +77,11 @@ export function createDrainage(world:ReturnType<typeof generateStarterSystem>) {
   }
   function update(target:THREE.Vector3,scale:number) {
     const size = world.home.radiusM*scale
-    group.visible=state==='visible' && size<6 && size>.04
+    relief.mesh.visible=relief.active
+    group.visible=(relief.active || state==='visible') && size<6 && size>.04
     group.scale.setScalar(size)
     group.position.copy(target).multiplyScalar(-scale)
   }
-  return {group,toggle,update,get active(){return state==='visible'},get summary(){return summary},
-    dispose(){ geometry.dispose(); material.dispose() }}
+  return {relief,group,toggle,update,get active(){return state==='visible'},get summary(){return relief.summary||summary},
+    dispose(){ relief.dispose(); geometry.dispose(); material.dispose() }}
 }

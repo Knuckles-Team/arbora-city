@@ -339,6 +339,15 @@ async function run() {
   // spec: CITY-PLANET-R016
   const hydro = document.querySelector<HTMLButtonElement>('#drainage')!
   const runoff = document.querySelector<HTMLElement>('#runoff')!
+  // spec: CITY-PLANET-R017
+  const restoreBed=document.querySelector<HTMLButtonElement>('#restore-bed')!
+  document.querySelector('#erode')!.addEventListener('click',()=>{
+    system.drainage.relief.run()
+    restoreBed.hidden=false
+    navigation.focus(system.world.home.radiusM*2.55)
+    schedule()
+  })
+  restoreBed.onclick=()=>{system.drainage.relief.reset();restoreBed.hidden=true;schedule()}
   hydro.addEventListener('click',()=>{
     const visible = system.drainage.toggle()
     hydro.setAttribute('aria-pressed',String(visible))
@@ -346,6 +355,7 @@ async function run() {
     schedule()
   })
   function publishFocus() {
+    restoreBed.hidden=!system.drainage.relief.active
     hydro.setAttribute('aria-pressed',String(system.drainage.active))
     canvas.dataset.systemId = system.world.id
     canvas.dataset.planetId = system.world.home.id
