@@ -323,3 +323,28 @@ test('drainage journey', async ({page}) => {
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-pressed','false')
 })
+
+// spec: CITY-WORLD-R126
+test('freight journey', async ({page}) => {
+  test.setTimeout(60000)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/universe-preview/?seed=42&instance=freight&start=survey')
+  await page.getByText('Survey inland').click()
+  await page.getByText('Found settlement').click()
+  await page.locator('[data-build="road"]').click()
+  await page.locator('#freight-open').click()
+  await page.locator('#import-food').click()
+  await expect(page.locator('#freight-report')).toContainText('Loaded')
+  await expect(page.locator('#export-food')).toBeDisabled()
+  await expect(page.locator('#export-food')).toBeHidden()
+  await page.locator('#freight-day').click()
+  await expect(page.locator('#freight-report')).toContainText('In transit')
+  await page.reload()
+  await page.locator('#freight-open').click()
+  await expect(page.locator('#freight-report')).toContainText('In transit')
+  for(let i=0;i<3;i++) {
+    if ((await page.locator('#freight-report').innerText()).includes('Delivered')) break
+    await page.locator('#freight-day').click()
+  }
+  await expect(page.locator('#freight-report')).toContainText('Delivered')
+})

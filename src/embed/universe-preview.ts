@@ -1,3 +1,6 @@
+// spec: CITY-WORLD-R126
+import { dispatch } from '../engine/planet/freight.js'
+import { freightPanel } from './preview-freight.js'
 // spec: CITY-WORLD-R125
 import { regionStep, type RegionView } from '../engine/planet/region.js'
 // spec: CITY-RENDER-R018
@@ -243,6 +246,18 @@ async function run() {
     regionMenu()
     schedule()
   })
+  const dispatchDesk = document.querySelector<HTMLElement>('#freight')!
+  const showFreight = freightPanel((id,side)=>{
+    if (!settlement || !system.district) return
+    const next = dispatch(settlement,system.district.cities,id,side)
+    settlement = next
+    refreshSurvey()
+    if (!saveSettlement(next)) surveyMessage.textContent='Freight is available only in this session.'
+    schedule()
+  },()=>act('step'),()=>{
+    area.value='all'
+    area.dispatchEvent(new Event('change'))
+  },schedule)
   function loadSurvey() {
     let raw: string | null = null
     try {
@@ -271,6 +286,8 @@ async function run() {
 
   function refreshSurvey() {
     regionMenu()
+    showFreight(settlement,system.district?.cities ?? [])
+    if (settlement && system.district) system.district.shipment.update(settlement,system.district.cities)
     canvas.dataset.settlementId = settlement?.id ?? ''
     // the buildings of the settlement: the city hall and one id per lot, stable for one settlement
     canvas.dataset.buildingIds = settlement ? getSettlementLayout(settlement).parcels.map((parcel, index) => `${settlement!.id}/building/${parcel.civic ? 'city-hall' : index}`).join(',') : ''
@@ -442,13 +459,16 @@ async function run() {
     sky.overcast.value = cover
     sunLight.intensity *= 1 - cover * .68
     mist.color.setHex(night > .5 ? 0x142239 : conditions === 'rain' ? 0x718ea6 : 0xc4d6e3)
-    mist.density = cover * distance * (conditions === 'fog' ? .0048 : .0018)
+    // Retain the weather tint while keeping the route legible from the regional map.
+    const hazeDistance = Math.min(distance, dispatchDesk.hidden ? 410 : 115)
+    mist.density = cover * hazeDistance * (conditions === 'fog' ? .0048 : .0018)
     system.district?.atmosphere(climate, reduceMotion.matches ? 0 : time / 1000, localWeather > .9 && distance < 650, walk.active, eye)
     const waterInfo = system.drainage.group.visible ? system.drainage.summary : ''
     if (runoff.textContent !== waterInfo) runoff.textContent = waterInfo
     const canSurvey = system.terrain.group.visible && focus !== 'star' && !walk.active
     surveyControls.hidden = !canSurvey
     governorControls.hidden = !settlement || !canSurvey
+    if (governorControls.hidden) dispatchDesk.hidden=true
     walkButton.hidden = !settlement || (!walk.active && (!canSurvey || distance > 2100))
     walkButton.textContent = walk.active ? 'Return to atlas' : 'Walk settlement'
     walkControls.hidden = !walk.active

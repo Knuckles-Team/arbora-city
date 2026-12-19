@@ -1,3 +1,6 @@
+// spec: CITY-WORLD-R126
+import { freightMarker } from './preview-freight.js'
+import { claimAddress } from '../engine/planet/settlement.js'
 // spec: CITY-WORLD-R125
 import { buildRegion } from '../engine/planet/region.js'
 import { drawRegion } from './preview-region.js'
@@ -65,7 +68,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     new THREE.Vector3(...site.frame.toBody(vector)).sub(origin).normalize()
   group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(axis([1, 0, 0]), up, axis([0, 0, 1])))
 
-  const address = record.planetId + '/' + record.direction.map(n => n.toFixed(6)).join('/')
+  const address = claimAddress(record)
   const coastal = [[140000,0],[-140000,0],[0,140000],[0,-140000]].some(([x,z]) => site.elevationAt(x,z) < 0)
   const region = regionalStyle('survey', site.anchor[1], site.height, coastal, sceneryStream(address + '/moisture')())
   const style = climates[region]
@@ -86,6 +89,8 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     return geometry
   }
   const cities = record.works.includes('road') ? buildRegion(address, streets, site.elevationAt) : []
+  const shipment = freightMarker(site)
+  group.add(shipment.group)
   const network = cities.length ? drawRegion(cities,site) : undefined
   if (network) group.add(network.group)
   const random = sceneryStream(address + '/gardens')
@@ -690,6 +695,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
   function dispose() {
     for (const child of group.children) if (child instanceof THREE.InstancedMesh) child.dispose()
     for (const model of variants) model.dispose()
+    shipment.dispose()
     network?.dispose()
     river?.dispose()
     shadows.dispose()
@@ -706,5 +712,5 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
 
   const footprintM = Math.max(...streets.flat().map(([x, z]) => Math.hypot(x, z) + 4),
     ...parcels.map(({ anchor, width, depth }) => Math.hypot(...anchor) + Math.hypot(width, depth) / 2))
-  return { cities, site, group, origin, region, atmosphere, footprintM, update, dispose }
+  return { shipment, cities, site, group, origin, region, atmosphere, footprintM, update, dispose }
 }

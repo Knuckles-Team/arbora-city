@@ -1,3 +1,5 @@
+// spec: CITY-WORLD-R126
+import { settleDay } from './freight.js'
 // spec: CITY-WORLD-R122
 import type { Settlement } from './settlement.js'
 import { cashReserve, costs, expansionLots, tickSettlementEconomy, type Construction } from './settlement-economy.js'
@@ -82,7 +84,8 @@ export function order(city: Settlement, event: Order): Settlement {
   if (event === 'run' || event === 'pause') return { ...city, council: transition('council', city.council, event) }
   if (event === 'step' || event === 'tick') {
     const council = transition('council', city.council, event)
-    return { ...city, council, economy: tickSettlementEconomy(economy, 'neural', works) }
+    const settled = settleDay(city)
+    return { ...settled, council, economy: tickSettlementEconomy(settled.economy, 'neural', works) }
   }
   const council = transition('council', city.council, 'build')
   const treasury = economy.treasury - prices[event]

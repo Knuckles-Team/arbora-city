@@ -1,3 +1,6 @@
+// spec: CITY-WORLD-R126
+import { readFreight, type Freight } from './freight.js'
+import { buildRegion } from './region.js'
 // spec: CITY-WORLD-R124
 import { streetPlan, terrainExit } from './district-roads.js'
 // spec: CITY-WORLD-R122
@@ -17,6 +20,7 @@ export interface Settlement extends Campaign {
   planetId: string
   direction: BodyVector
   economy: SettlementEconomy
+  freight?: Freight
 }
 
 const claimRadiusM = 120
@@ -55,6 +59,10 @@ function settlementSeed(planetId: string, direction: BodyVector) {
   const address = `${planetId}/${direction.map(x => x.toFixed(6)).join('/')}`
   for (const char of address) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619)
   return seed >>> 0
+}
+
+export function claimAddress(record: Settlement) {
+  return record.planetId + '/' + record.direction.map(n => n.toFixed(6)).join('/')
 }
 
 export function getSettlementLayout(record: Settlement) {
@@ -259,7 +267,13 @@ export function parseSettlement(world: Ground, serialised: string | null): Settl
           !data.works.every(work => work === 'road' || work === 'water')) return undefined
       Object.assign(restored, { mayor: data.mayor, council: data.council, charter: data.charter, works: data.works })
     }
-    return { ...restored, version: data.version, economy: data.economy ? readSettlementEconomy(data.economy) : restored.economy }
+    if (data.economy) restored.economy = readSettlementEconomy(data.economy)
+    if (data.freight !== undefined) {
+      if (!restored.works.includes('road')) return undefined
+      const cities = buildRegion(claimAddress(restored),getSettlementLayout(restored).streets,makeSettlementSite(world,restored.direction).elevationAt)
+      restored.freight = readFreight(data.freight,cities,restored.economy.day)
+    }
+    return restored
   } catch {
     return undefined
   }

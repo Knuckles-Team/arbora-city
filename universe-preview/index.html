@@ -65,6 +65,18 @@
       h1 { font-size: 22px; }
       #instructions, #planet-size { font-size: 11px; }
     }
+    #freight { position:fixed; z-index:4; right:16px; top:72px; max-height:52dvh; overflow:auto;
+      width:min(350px,calc(100% - 32px)); padding:18px; background:#0b212bf5; border:1px solid #42656a; border-radius:16px; font-size:14px }
+    #freight strong { font:24px Georgia,serif; }
+    #close-freight { float:right; font-size:20px; padding:0 12px }
+    #freight p { margin:8px 0; color:#c1d8de }
+    #freight div:not([hidden]) { display:flex;gap:6px }
+    #freight div button { flex:1; padding:7px }
+    #freight select, #freight progress { width:100%; accent-color:#ffd77a }
+    #freight #freight-report { color:#ffda89 }
+    #freight-day { margin-top:8px; background:#abe3cf; color:#10252c }
+    #freight:not([hidden]) ~ .controls, [data-view=photograph] #freight {display:none}
+    @media(max-width:650px){#freight{top:auto;bottom:10px; max-height:46dvh;padding:12px}}
   </style>
 </head>
 <body>
@@ -80,7 +92,18 @@
   <span id="galactic-center" class="atlas-label" hidden>Galactic center</span>
   <span id="galactic-system" class="atlas-label" hidden></span>
   <span id="settlement-label" class="atlas-label" hidden>Settlement</span>
-  <div class="controls" aria-label="Camera controls">
+  <aside hidden id="freight" aria-label="Regional freight">
+    <button id="close-freight" aria-label="Close freight">×</button>
+    <strong>Regional freight</strong>
+    <p id="ledger"></p>
+    <select id="partner" aria-label="Trading partner"></select>
+    <p id="stock"></p><p id="terms"></p>
+    <div><button id="import-food"></button><button id="export-food"></button></div>
+    <p id="freight-report" aria-live="polite"></p>
+    <progress id="progress" max="1" aria-label="Shipment progress"></progress>
+    <button id="freight-day">Advance day</button>
+  </aside>
+  <div class="controls"  aria-label="Camera controls">
     <label>Zoom <input id="zoom" type="range" min="0" max="1000" step="1" value="0"></label>
     <span id="distance"></span>
     <span id="atlas-controls" hidden><label>Focus system <select id="system-picker"></select></label></span>
@@ -121,7 +144,7 @@
         </select>
       </label>
       <span id="forecast"></span>
-      <select id="region" aria-label="Region" hidden></select><span id="regional-info"></span>
+      <select id="region" aria-label="Region" hidden></select><span id="regional-info"></span><button id="freight-open" hidden>Freight</button>
       <button data-build="road" data-effect="Connect outer districts · +3 jobs">Road</button>
       <button data-build="water" data-effect="Irrigation · +6 food/day">Water</button>
       <button data-build="farm" data-effect="+14 food/day">Farm</button>
