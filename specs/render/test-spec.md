@@ -103,7 +103,7 @@ Governing spec: [spec.md](spec.md).
 - `CITY-RENDER-R015` — `tests/engine/planet/district-biome.test.ts::district_biome` verifies geometry or visible inputs, replay and transitions.
 - `CITY-RENDER-R016` — `tests/engine/planet/district-shore.test.ts::district_shore` verifies geometry or visible inputs, replay and transitions.
 - `CITY-RENDER-R017` — `tests/engine/planet/district-life.test.ts::district_life` verifies geometry or visible inputs, replay and transitions.
-- `CITY-RENDER-R018` — `tests/engine/planet/district-weather.test.ts::district_weather` verifies geometry or visible inputs, replay and transitions.
+- `CITY-RENDER-R018` — `tests/engine/planet/district-weather.test.ts::district_weather` verifies geometry or visible inputs, replay and transitions. `e2e/universe-preview.browser.ts::weather follows the calendar` checks the session override.
 
 ## Failure modes
 
