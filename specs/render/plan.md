@@ -124,3 +124,4 @@ Survey classifies the site as alpine, maritime, dry or temperate. Apply its roof
 ## CITY-RENDER-R016 • Settlement waterways
 
 Derive a catchment from the terrain and seed. Route a channel through the reserved western corridor into a lake or a coastal inlet. Generate beach margins and quays. Foot travel stays on land or the bridge. Preserve earlier saves.
+For coastal surveys bracket the sea level crossing and back away until the complete claim passes terrain validation. If no such crossing is found keep the highest ranked dry site.
