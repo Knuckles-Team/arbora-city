@@ -315,7 +315,17 @@ async function run() {
     }
   }
 
+  // spec: CITY-PLANET-R016
+  const hydro = document.querySelector<HTMLButtonElement>('#drainage')!
+  const runoff = document.querySelector<HTMLElement>('#runoff')!
+  hydro.addEventListener('click',()=>{
+    const visible = system.drainage.toggle()
+    hydro.setAttribute('aria-pressed',String(visible))
+    if (visible) navigation.focus(system.world.home.radiusM*2.55)
+    schedule()
+  })
   function publishFocus() {
+    hydro.setAttribute('aria-pressed',String(system.drainage.active))
     canvas.dataset.systemId = system.world.id
     canvas.dataset.planetId = system.world.home.id
     canvas.dataset.planetRadius = String(system.world.home.radiusM)
@@ -434,6 +444,8 @@ async function run() {
     mist.color.setHex(night > .5 ? 0x142239 : conditions === 'rain' ? 0x718ea6 : 0xc4d6e3)
     mist.density = cover * distance * (conditions === 'fog' ? .0048 : .0018)
     system.district?.atmosphere(climate, reduceMotion.matches ? 0 : time / 1000, localWeather > .9 && distance < 650, walk.active, eye)
+    const waterInfo = system.drainage.group.visible ? system.drainage.summary : ''
+    if (runoff.textContent !== waterInfo) runoff.textContent = waterInfo
     const canSurvey = system.terrain.group.visible && focus !== 'star' && !walk.active
     surveyControls.hidden = !canSurvey
     governorControls.hidden = !settlement || !canSurvey

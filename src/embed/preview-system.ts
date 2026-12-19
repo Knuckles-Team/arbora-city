@@ -1,3 +1,5 @@
+// spec: CITY-PLANET-R016
+import { createDrainage } from './preview-drainage.js'
 // spec: CITY-RENDER-R017
 import * as THREE from 'three'
 import { LIGHT_YEAR_M } from '../engine/galaxy/catalog.js'
@@ -81,7 +83,8 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
   const homeCentre = planetMarkers.find(entry => entry.planet === world.home)!.centre
   const radius = world.planets.at(-1)!.orbitM
   orbitGroup.add(solar, corona)
-  group.add(terrain.group, orbitGroup, survey.survey)
+  const drainage = createDrainage(world)
+  group.add(terrain.group, orbitGroup, survey.survey, drainage.group)
 
   function setSurvey(direction: BodyVector) {
     group.remove(survey.survey)
@@ -105,6 +108,8 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
     const visibleRadius = planetRadius * 110
     terrain.group.visible = distance < visibleRadius && eye.length() - planetRadius < visibleRadius
     const refining = terrain.group.visible && terrain.update(eye, target, scale, projectionPixels)
+    drainage.update(target,scale)
+    if (drainage.group.visible) terrain.orbitClouds.value *= .1
     terrain.setWaterTime(waterSeconds, distance)
     terrain.setLighting(light, settlement?.origin, settlement?.footprintM ?? 0, eye)
 
@@ -136,6 +141,7 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
   }
 
   function dispose() {
+    drainage.dispose()
     terrain.dispose()
     solar.material.dispose()
     disposeCorona()
@@ -149,5 +155,5 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
   }
 
   // spec: CITY-RENDER-R018
-  return { get district() { return settlement }, world, group, radius, homeCentre, terrain, update, dispose, setSurvey, setSettlement }
+  return { drainage, get district() { return settlement }, world, group, radius, homeCentre, terrain, update, dispose, setSurvey, setSettlement }
 }

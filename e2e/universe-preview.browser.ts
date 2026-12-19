@@ -311,3 +311,15 @@ test('region journey', async ({page}) => {
   await page.reload()
   await expect(picker.locator('option').nth(2)).toHaveText(name)
 })
+
+// spec: CITY-PLANET-R016
+test('drainage journey', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/universe-preview/?seed=42&start=survey')
+  const toggle = page.locator('#drainage')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('#runoff')).toContainText('outlets')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed','false')
+})

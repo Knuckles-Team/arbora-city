@@ -199,5 +199,6 @@ export function createSphericalTerrain(
   }
 
   // spec: CITY-RENDER-R018
-  return { snowCover: uniforms.snowCover, group, update, height, dispose, setLighting, setWaterTime, splash }
+  // spec: CITY-PLANET-R016
+  return { orbitClouds, snowCover: uniforms.snowCover, group, update, height, dispose, setLighting, setWaterTime, splash }
 }
