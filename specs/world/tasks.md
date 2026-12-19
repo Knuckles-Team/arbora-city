@@ -233,3 +233,4 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [ ] T901 [US1] CITY-WORLD-R122 Bind legal and refused edges, save round trips and geometry to tests.
 - [ ] T902 [US1] CITY-WORLD-R122 Connect council, charter and walking to the same generated site.
 - [ ] T903 [US1] CITY-WORLD-R122 Check desktop and touch founding, street entry, spending and restoration.
+- [ ] T904 [US1] CITY-WORLD-R123 Verify new map selection in the preview.

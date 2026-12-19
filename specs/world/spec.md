@@ -267,3 +267,7 @@ Given a dry claim, founding must save the mayor and create a road network and ci
 Given funds above the reserve, a manual order must add its visible project and charge once.
 When the governor owns construction, manual orders must refuse without changing the save.
 Given a civic visit, utilities and a fed workforce, the charter must remain earned after reload.
+
+## New map selection
+
+The player can roll another world, copy its address and return to the previous city without losing progress.

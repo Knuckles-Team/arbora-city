@@ -528,6 +528,7 @@ For R048.5, exercise a seeded vessel journey between connected berths across mul
 ## Starter campaign
 
 - `CITY-WORLD-R122` — tests/engine/planet/first-settlement.test.ts::first_settlement_charter covers all machine pairs, budgets, layout bounds and save replay. e2e/universe-preview.browser.ts::mayor funds a district covers the browser.
+- `CITY-WORLD-R123` — `tests/embed/map-selection.test.ts::map_selection_replays` and `e2e/universe-preview.browser.ts::choose a new map` verify navigation and replay.
 
 ## Failure modes
 
@@ -687,3 +688,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-WORLD-R120.17` | n/a: the suite runs the page and accepts no input shape. | n/a: the suite mounts the demo at the seeded state. | n/a: the suite runs one page in one browser session. | n/a: a failed assertion fails the suite and the run stops. | n/a: the suite reruns the same seed and page. | `CITY-WORLD-R120.17` (the ledger balances after each action). | n/a: the suite reads the page and grants nothing. | n/a: the suite holds no stored state. |
 | `CITY-WORLD-R121` | `CITY-WORLD-R121` (a malformed envelope field refuses the render at the venue read). | `CITY-WORLD-R121` (the venue read takes the served envelope; without the served operations the engine renders nothing, never a partial venue). | n/a: the venue read is a pure read of the served envelope on the render path and holds no shared state. | n/a: the venue read renders the whole envelope or nothing. | n/a: the venue read is a pure read; a rerun reads the same envelope. | n/a: the venue read sets no limit and reads no clock of its own. | n/a: the host reads through the served operations, which carry the caller's tenant and principal. | n/a: the venue read is a new member of the source layer; a rollback removes it and the land-plan view with it. |
 | `CITY-WORLD-R122` | `CITY-WORLD-R122` (Illegal transitions reject). | `CITY-WORLD-R122` (No kit uses procedural geometry). | `CITY-WORLD-R122` (Governor rejects concurrent player builds). | `CITY-WORLD-R122` (Failed spending preserves the prior claim). | `CITY-WORLD-R122` (Duplicate works refuse). | `CITY-WORLD-R122` (Full lots refuse). | n/a: local play grants no platform authority. | `CITY-WORLD-R122` (Version one preserves its parcels). |
+| `CITY-WORLD-R123` | `CITY-WORLD-R123` (guarded inputs). | n/a: local preview. | n/a: serial events. | n/a: no write. | `CITY-WORLD-R123` (seed replay). | `CITY-WORLD-R123` (bounded inputs). | n/a: no platform access. | n/a: no migration. |

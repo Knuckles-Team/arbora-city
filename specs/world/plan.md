@@ -954,3 +954,7 @@ For a dry claim verify council spending, the hall visit, an earned charter and r
 - The last release returns tap, drag or pinch to idle. Only tap can select terrain.
 
 These presentation states reset on reload. A guard checks contact count before dispatch.
+
+## CITY-WORLD-R123 • New map selection
+
+Ready accepts a roll and becomes navigating. Navigating refuses another roll. Read entropy only from an explicit browser gesture. On a collision advance by one modulo 2^32. Keep the existing deterministic planet and site placement rules and default seed 42. Preserve terrain and save namespace. Reload starts ready.
