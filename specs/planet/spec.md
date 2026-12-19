@@ -174,3 +174,7 @@ The current city spec assumes one planet, one city, one scale. The vision requir
 
 Owned: planetary generation (dwarf to gas giant, 1:1 scale), 1:1 scale surface maps, colonization (surface cities, floating platforms, dome networks), terraforming (atmosphere thickening, ice melting, green zone expansion), multi-colony sharing (resources, events, terrain), solar system generation, space view (orbital map), planet-to-surface transition, colony identity and persistence, atmospheric simulation for gas giants, a 15-biome map with procedural life and resources, ten planet archetypes, moons, seasons, and the local weather layer with its day clock and play effects.
 CITY-PLANET owns the planetary weather model and publishes local conditions to CITY-WORLD and other gameplay consumers. CITY-RENDER owns atmosphere, cloud and storm presentation. The city simulation, avatar controls, assets, governance, and host transport remain with their respective domains.
+
+## Planetary drainage
+
+A planetary survey reveals connected rivers and lake basins derived from the active globe elevation.

@@ -293,3 +293,7 @@ applyTerraforming(planetId, action)
 | `tests/engine/planet/identity.test.ts` | Planet record, serialization, home planet |
 | `tests/engine/planet/multicolony.test.ts` | Multi-colony shared world, visibility |
 | `e2e/planet.browser.ts` | Full integration: boot, space view, claim, generate, terraform, journey |
+
+## CITY-PLANET-R016 • Planetary drainage
+
+The first survey samples a closed spherical grid with shared cube edges. Flood from the ocean, resolve depressions, then accumulate upstream runoff in reverse drainage order. No ocean uses the global minimum as the terminal basin. Conserve equal cell inputs. A ready overlay toggles off and on, hides below orbital scale and disposes on system change. Mark major rivers, mouths and lakes schematically and report sampled catchments.
