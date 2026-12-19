@@ -105,3 +105,7 @@ Owned: the backend choice, the renderer construction, node materials, sky, light
 Given a claimed planet, the mayor can inspect the same district from orbit, the street and city hall.
 Daylight must show the direction of the sun. After dark, lighting must mark roads and occupied buildings.
 The mayor can hide the interface for a photograph and restore it without changing the simulation.
+
+## Cosmic sky
+
+From a planet to a galaxy, the sky shows luminous clouds, dark dust and a faint false-colour microwave background. This is an artistic field, not measured survey data.

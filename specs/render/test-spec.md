@@ -99,6 +99,7 @@ Governing spec: [spec.md](spec.md).
 ## First Settlement scenery
 
 - `CITY-RENDER-R013` — `tests/embed/district-scenery.test.ts::district_scenery_replays` verifies scenery and session events. `e2e/universe-preview.browser.ts::photograph the settlement` verifies the camera and budgets.
+- `CITY-RENDER-R014` — `tests/embed/cosmic-sky.test.ts::cosmic_sky_replays` verifies seed replay, spherical continuity and every scale transition.
 
 ## Failure modes
 
@@ -167,3 +168,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-RENDER-R010.4` | n/a: the suite runs the page and accepts no input shape. | n/a: the suite mounts the demo at the seeded state. | n/a: the suite runs one page in one browser session. | n/a: a failed assertion fails the suite and the run stops. | n/a: the suite reruns the same seed and page. | `CITY-RENDER-R010.4` (the sway differs between the frames). | n/a: the suite reads the page and grants nothing. | n/a: the suite holds no stored state. |
 | `CITY-RENDER-R012` | n/a: the suite runs the page and accepts no input shape. | n/a: the suite mounts the demo at the seeded state. | n/a: the suite runs one page in one browser session. | n/a: a failed assertion fails the suite and the run stops. | n/a: the suite reruns the same seed and page. | `CITY-RENDER-R012` (the WebGL2 run draws LOD nodes only). | n/a: the suite reads the page and grants nothing. | n/a: the suite holds no stored state. |
 | `CITY-RENDER-R013` | `CITY-RENDER-R013` (illegal view edge refuses). | n/a: the kit is optional. | n/a: view events run serially. | n/a: rendering has no write. | `CITY-RENDER-R013` (same seed reproduces the grove). | `CITY-RENDER-R013` (scene budgets). | n/a: the local view has no platform access. | n/a: no save format changes. |
+| `CITY-RENDER-R014` | `CITY-RENDER-R014` (guarded inputs). | n/a: local preview. | n/a: serial events. | n/a: no write. | `CITY-RENDER-R014` (seed replay). | `CITY-RENDER-R014` (bounded inputs). | n/a: no platform access. | n/a: no migration. |

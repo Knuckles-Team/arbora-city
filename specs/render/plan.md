@@ -111,3 +111,7 @@ Batch static kit geometry by family and keep the district below 150 draws and 25
 The session view starts in controls. Toggle moves controls to photograph and photograph to controls.
 Escape returns photograph to controls. Escape in controls belongs to walking. Other view events refuse.
 The view machine must never change a save. Measure rendered frames and test restoration in a browser.
+
+## CITY-RENDER-R014 • Cosmic sky
+
+Any scale can seek to any other. Below 180 km use the atmospheric state. Beyond that use local space until 1000 light years, then deep space. Reject nonpositive or nonfinite distance. Fade local emission and foreground stars smoothly over logarithmic distance from 0.1 to 1000 light years. Keep the background radiation independent of local extinction and camera translation. Refine the seeded low resolution sky off the main thread.

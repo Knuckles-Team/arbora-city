@@ -75,3 +75,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T073 [US2] CITY-RENDER-R012 Implement and bind the test for Meshlet cluster culling trims large static meshes on the WebGPU backend.
 - [ ] T074 [US1] CITY-RENDER-R001.5 Implement and bind the test for The compiled program count stays within budget.
 - [ ] T913 [US1] CITY-RENDER-R013 Bind photo mode, atmosphere and seeded district scenery to the existing surface.
+- [ ] T924 [US1] CITY-RENDER-R014 Verify cosmic sky in the preview.
