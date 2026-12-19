@@ -255,3 +255,21 @@ test('photograph the settlement', async ({ page }) => {
   expect(Number(await canvas.getAttribute('data-triangles'))).toBeLessThan(250000)
   expect(Number(await canvas.getAttribute('data-triangles'))).toBeGreaterThan(100)
 })
+
+// spec: CITY-WORLD-R123
+test('choose a new map', async ({ page }) => {
+  await page.goto('/universe-preview/?seed=42&instance=roll')
+  await page.getByRole('button', { name: 'New map' }).click()
+  await page.waitForURL(url => url.searchParams.get('start') === 'survey')
+  const query = new URL(page.url()).searchParams
+  const seed = query.get('seed')
+  expect(seed).toMatch(/^\d+$/)
+  expect(seed).not.toBe('42')
+  expect(query.get('instance')).toBe('roll')
+  const status = page.getByRole('status')
+  await expect(status).toContainText('Seed ' + seed + ' · Planet')
+  await page.reload()
+  await expect(status).toContainText('Seed ' + seed + ' · Planet')
+  await page.goBack()
+  await expect(status).toContainText('Seed 42 · System')
+})

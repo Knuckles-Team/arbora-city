@@ -1,3 +1,5 @@
+// spec: CITY-WORLD-R123
+import { rollMap, type MapState } from './map-selection.js'
 // spec: CITY-RENDER-R013
 import { viewTransition, type View } from './district-scenery.js'
 import * as THREE from 'three'
@@ -154,9 +156,18 @@ async function run() {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
   renderer.setPixelRatio(Math.min(devicePixelRatio, profile.name === 'software' ? .8 : 1.5))
   renderer.setClearColor(0x09141f)
-  const flight = document.querySelector<HTMLElement>('#flight')!
+  const flight = document.querySelector<HTMLFormElement>('#flight')!
   const seedField = document.querySelector<HTMLInputElement>('#world-seed')!
   seedField.value = String(seed)
+  let mapState: MapState = 'ready'
+  window.addEventListener('pageshow', () => { mapState = 'ready' })
+  document.querySelector('#new-map')!.addEventListener('click', () => {
+    if (mapState !== 'ready') return
+    const choice = rollMap(mapState, seed, crypto.getRandomValues(new Uint32Array(1))[0])
+    mapState = choice.state
+    seedField.value = String(choice.seed)
+    flight.requestSubmit()
+  })
   flight.addEventListener('submit', event => {
     event.preventDefault()
     if (seedField.valueAsNumber !== seed) {
