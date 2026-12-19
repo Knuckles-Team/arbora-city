@@ -103,6 +103,7 @@ Governing spec: [spec.md](spec.md).
 - `CITY-RENDER-R015` — `tests/engine/planet/district-biome.test.ts::district_biome` verifies geometry or visible inputs, replay and transitions.
 - `CITY-RENDER-R016` — `tests/engine/planet/district-shore.test.ts::district_shore` verifies geometry or visible inputs, replay and transitions.
 - `CITY-RENDER-R017` — `tests/engine/planet/district-life.test.ts::district_life` verifies geometry or visible inputs, replay and transitions.
+- `CITY-RENDER-R018` — `tests/engine/planet/district-weather.test.ts::district_weather` verifies geometry or visible inputs, replay and transitions.
 
 ## Failure modes
 
@@ -175,3 +176,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-RENDER-R015` | `CITY-RENDER-R015` (guarded inputs). | n/a: local preview. | n/a: serial events. | n/a: no write. | `CITY-RENDER-R015` (seed replay). | `CITY-RENDER-R015` (bounded inputs). | n/a: no platform access. | n/a: no migration. |
 | `CITY-RENDER-R016` | `CITY-RENDER-R016` (guarded inputs). | n/a: local preview. | n/a: serial events. | n/a: no write. | `CITY-RENDER-R016` (seed replay). | `CITY-RENDER-R016` (bounded inputs). | n/a: no platform access. | n/a: no migration. |
 | `CITY-RENDER-R017` | `CITY-RENDER-R017` (guarded inputs). | n/a: local preview. | n/a: serial events. | n/a: no write. | `CITY-RENDER-R017` (seed replay). | `CITY-RENDER-R017` (bounded inputs). | n/a: no platform access. | n/a: no migration. |
+| `CITY-RENDER-R018` | `CITY-RENDER-R018` (guarded inputs). | n/a: local preview. | n/a: serial events. | n/a: no write. | `CITY-RENDER-R018` (seed replay). | `CITY-RENDER-R018` (bounded inputs). | n/a: no platform access. | n/a: no migration. |

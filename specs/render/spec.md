@@ -121,3 +121,7 @@ A local river, sandy lake margins, a bridge and shoreline destinations belong to
 ## Street life
 
 Traffic follows lanes, residents visit places and commissioned buildings rise on their lots.
+
+## Local seasons and weather
+
+Sky, visibility, precipitation, light and foliage change with the calendar.

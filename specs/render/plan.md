@@ -129,3 +129,7 @@ For coastal surveys bracket the sea level crossing and back away until the compl
 ## CITY-RENDER-R017 • Street life
 
 Vehicles travel, stop and resume. Pedestrians visit occupied lots, wait and return. Construction advances from foundation through frame to occupied. Animate new orders only, restore finished structures on reload, respect reduced motion. These visual transitions do not revise economic results.
+
+## CITY-RENDER-R018 • Local seasons and weather
+
+Cycle spring, summer, autumn and winter every 30 settlement days. Derive clear, fog, rain or snow from the day, region and seed. Provide session overrides and automatic reset. Limit particles to 2400. Suppress motion for reduced motion and hide local effects in orbit.
