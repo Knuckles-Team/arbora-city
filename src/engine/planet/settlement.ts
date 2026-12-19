@@ -152,7 +152,7 @@ export function makeSettlementSite(world: Ground, direction: BodyVector) {
     const radius = world.home.radiusM + Math.max(0, world.elevationAt(directionAtPoint)) + lift
     return frame.toLocal(atRadius(directionAtPoint, radius))
   }
-  return { anchor, bodyPoint, frame, height, elevationAt, localSurfaceAt }
+  return { anchor, bodyPoint, frame, height, directionAt, elevationAt, localSurfaceAt }
 }
 
 export function validateSettlement(world: Ground, direction: BodyVector, version: Settlement['version'] = 3) {
@@ -211,6 +211,23 @@ export function recommendSettlement(world: Ground, preference: 'coastal' | 'inla
     if (score <= highest || validateSettlement(world, candidate)) continue
     highest = score
     preferred = candidate
+  }
+  // spec: CITY-RENDER-R016
+  if (preferred && preference === 'coastal') {
+    const site = makeSettlementSite(world, preferred)
+    for (const [x,z] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+      let dry = 0, wet = 140000
+      if (site.elevationAt(x * wet, z * wet) >= 0) continue
+      for (let i = 0; i < 20; i++) {
+        const d = (dry + wet) / 2
+        if (site.elevationAt(x*d,z*d) > 0) dry = d
+        else wet = d
+      }
+      for (const setback of [145, 180, 230, 360, 500]) {
+        const candidate = site.directionAt(x * (dry - setback), z * (dry - setback))
+        if (!validateSettlement(world,candidate)) return candidate
+      }
+    }
   }
   return preferred
 }

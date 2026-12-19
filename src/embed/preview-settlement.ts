@@ -1,3 +1,6 @@
+// spec: CITY-RENDER-R016
+import { catchment } from '../engine/planet/district-shore.js'
+import { riverSheet } from './preview-shore.js'
 // spec: CITY-RENDER-R015
 import { climates, regionalStyle } from '../engine/planet/district-biome.js'
 // spec: CITY-WORLD-R124
@@ -162,8 +165,35 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     matrices.forEach((matrix, i) => instances.setMatrixAt(i, matrix))
     group.add(instances)
   }
+  const basin = record.version === 3 ? catchment(streets,record.exit ?? 0) : undefined
+  const river = basin && riverSheet(site,basin)
+  if (basin && river) {
+    group.add(river.mesh)
+    for (let k = -9; k <= 9; k++) {
+      const x = basin.bridgeX + k * basin.drift, z = 68 + k
+      const [,y] = site.localSurfaceAt(x,z)
+      box(stone,x,y+.31,z,12.8,.24,1.03)
+      for (const side of [-1,1]) {
+        box(furniture,x + side*6,y+1.43,z,.23,.18,1.12)
+        if (k % 3 === 0) box(stone,x+side*6,y+.85,z,.44,1.4,.44)
+      }
+    }
+    for (let z=76; z<=90; z++) {
+      const [,y] = site.localSurfaceAt(-71,z)
+      box(furniture,-71,y+.39,z,4,.25,.95)
+      if (z % 3 === 1) for (const x of [-73,-69]) box(furniture,x,y+.47,z,.33,.95,.33)
+    }
+    for (let i=0;i<62;i++) {
+      const x = -57 - i * 3.5
+      const side = i%2 ? -1 : 1
+      const z = basin.mid(x) + side * (basin.width(x)+5)
+      if (x > -123 && x < -94 || Math.abs(x+71)<5) continue
+      place(i%3 ? 'shrub' : 'broadleaf', ...site.localSurfaceAt(x,z), 1.4, i)
+    }
+    place('bench', ...site.localSurfaceAt(-77,90), 1, Math.PI)
+  }
   for (const t of grove(address, style.pine)) {
-    if ((region === 'dry' && t.yaw > 2) || site.elevationAt(t.x, t.z) <= 0) continue
+    if ((basin && Math.abs(t.z - basin.mid(t.x)) < basin.width(t.x) + 4 && t.x < -120) || (region === 'dry' && t.yaw > 2) || site.elevationAt(t.x, t.z) <= 0) continue
     const [x, y, z] = site.localSurfaceAt(t.x, t.z)
     if (place(t.id, x, y - .2, z, t.scale, t.yaw)) shadows.tree(x, z, t.scale * 1.25)
   }
@@ -494,6 +524,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
   function dispose() {
     for (const child of group.children) if (child instanceof THREE.InstancedMesh) child.dispose()
     for (const model of variants) model.dispose()
+    river?.dispose()
     shadows.dispose()
     clockFace.map?.dispose()
     glass.dispose()

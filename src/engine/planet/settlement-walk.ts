@@ -1,3 +1,5 @@
+// spec: CITY-RENDER-R016
+import { catchment, shoreStep } from './district-shore.js'
 import { getSettlementLayout, type Settlement, type SettlementParcel } from './settlement.js'
 
 export const EYE_HEIGHT_M = 1.75
@@ -80,8 +82,10 @@ export function createSettlementWalker(record: Settlement, saved?: Partial<WalkP
   }
 
   const hallFootprint = { east: hall.anchor[0], south: hall.anchor[1], width: hall.width, depth: hall.depth }
+  const water = record.version === 3 ? catchment(streets, record.exit ?? 0) : undefined
+  let crossingState: 'bank' | 'bridge' = 'bank'
   const blocked = (east: number, south: number) =>
-    Math.abs(east) > boundaryM || Math.abs(south) > boundaryM ||
+    water?.blocked(east, south) || Math.abs(east) > boundaryM || Math.abs(south) > boundaryM ||
     colliders.some(shape => overlaps(east, south, shape, radiusM))
   if (saved && typeof saved.east === 'number' && Number.isFinite(saved.east) &&
       typeof saved.south === 'number' && Number.isFinite(saved.south) &&
@@ -102,6 +106,8 @@ export function createSettlementWalker(record: Settlement, saved?: Partial<WalkP
     for (let step = 0; step < steps; step++) {
       if (!blocked(pose.east + dx / steps, pose.south)) pose.east += dx / steps
       if (!blocked(pose.east, pose.south + dz / steps)) pose.south += dz / steps
+      const bridge = water?.surface(pose.east, pose.south) === 'bridge'
+      if (bridge !== (crossingState === 'bridge')) crossingState = shoreStep(crossingState, bridge ? 'enter' : 'leave')
     }
   }
 
@@ -114,6 +120,7 @@ export function createSettlementWalker(record: Settlement, saved?: Partial<WalkP
     pose,
     entrance,
     hall,
+    get crossingState() { return crossingState },
     get inside() { return overlaps(pose.east, pose.south, hallFootprint, -wallThicknessM / 2) },
     move,
     turn,
