@@ -2,7 +2,10 @@
 import * as THREE from 'three'
 import type { City } from '../engine/planet/region.js'
 import type { Settlement, makeSettlementSite } from '../engine/planet/settlement.js'
-import { cargo, quote } from '../engine/planet/freight.js'
+// spec: CITY-WORLD-R128
+import { manifests,inventory } from './preview-goods.js'
+import { loads,starter,type Good } from '../engine/planet/goods.js'
+import { quote } from '../engine/planet/freight.js'
 
 export function freightMarker(site: ReturnType<typeof makeSettlementSite>) {
   const group=new THREE.Group()
@@ -66,7 +69,7 @@ export function freightMarker(site: ReturnType<typeof makeSettlementSite>) {
   }}
 }
 
-export function freightPanel(send:(id:string,side:'import'|'export')=>void, advance:()=>void, overview:()=>void, redraw:()=>void) {
+export function freightPanel(send:(id:string,side:'import'|'export',good:Good)=>void, advance:()=>void, overview:()=>void, redraw:()=>void) {
   const panel=document.querySelector<HTMLElement>('#freight')!
   const open=document.querySelector<HTMLButtonElement>('#freight-open')!
   const menu=document.querySelector<HTMLSelectElement>('#partner')!
@@ -79,16 +82,19 @@ export function freightPanel(send:(id:string,side:'import'|'export')=>void, adva
   const bar=document.querySelector<HTMLProgressElement>('#progress')!
   let home:Settlement|undefined
   let cities:City[]=[]
+  const manifest=manifests(refresh)
   function refresh() {
     if(!home) return
     const city=cities.find(c=>c.id===menu.value)
     if(!city) return
     const f=home.freight
-    const inbound=quote(home,city,'import'), outbound=quote(home,city,'export')
+    manifest.lock(f && f.phase!=='delivered'?f.good:undefined)
+    const good=manifest.selected,cargo=loads[good]
+    const inbound=quote(home,city,'import',good), outbound=quote(home,city,'export',good)
     const m=inbound.market
     const active=f && f.phase!=='delivered'
     const economy=home.economy
-    note.textContent=city.industry+' · '+m.food+' food · '+(m.balance>0?'+':'')+m.balance+'/day'
+    note.textContent=city.industry+' · '+m.food+' food · '+inventory(m.stores).slice(3)
     terms.textContent=Math.round(city.length)+' m · '+inbound.days+' days · '+inbound.cost+' credits haulage'
     buy.textContent='Import '+cargo+' · −'+(inbound.payment+inbound.cost)
     sell.textContent='Export '+cargo+' · +'+(outbound.payment-outbound.cost)
@@ -103,15 +109,15 @@ export function freightPanel(send:(id:string,side:'import'|'export')=>void, adva
     const label=f?.phase==='delivered'?'Delivered':f?.phase==='loaded'?'Loaded':'In transit'
     const reason = home.council==='governor' ? 'Pause the governor to dispatch.' :
       !inbound.available && !outbound.available ? 'Check stock and keep 60 credits in reserve.' : 'Prices include haulage. One truck is available.'
-    report.textContent=f && partner ? label+' · '+cargo+' food '+(f.direction==='import'?'from ':'to ')+partner.name+
+    report.textContent=f && partner ? label+' · '+loads[f.good]+' '+f.good+' '+(f.direction==='import'?'from ':'to ')+partner.name+
       ' · '+f.price+' credits each · '+(active?'due ':'')+'day '+(f.sent+f.days) : reason
-    document.querySelector('#ledger')!.textContent='Day '+economy.day+' · '+economy.food+' food · '+economy.treasury+' credits'
+    document.querySelector('#ledger')!.textContent='Day '+economy.day+' · '+economy.food+' food · '+economy.treasury+' credits'+inventory(home.stores??starter)
   }
   open.onclick=()=>{panel.hidden=false; overview(); refresh()}
   document.querySelector('#close-freight')!.addEventListener('click',()=>{panel.hidden=true; redraw()})
   menu.onchange=refresh
-  buy.onclick=()=>send(menu.value,'import')
-  sell.onclick=()=>send(menu.value,'export')
+  buy.onclick=()=>send(menu.value,'import',manifest.selected)
+  sell.onclick=()=>send(menu.value,'export',manifest.selected)
   day.onclick=advance
   return (record:Settlement|undefined,network:City[])=>{
     home=record

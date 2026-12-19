@@ -1,3 +1,5 @@
+// spec: CITY-WORLD-R128
+import { produce,depot,readStores } from './goods.js'
 // spec: CITY-WORLD-R127
 import type { Settlement } from './settlement.js'
 import type { City } from './region.js'
@@ -25,7 +27,7 @@ export function govern(town:Council):Council {
   const income=2+Math.floor(population/150)
   const investment=decision==='growth' && population+3>=capacity
   const relief=decision==='relief'?Math.min(6,Math.floor(credits/2)):0
-  return {...town,decision,capacity:capacity+(investment?12:0),
+  return {...town,stores:produce(town.stores,town.balance>0?4:1,town.balance===-3?2:0,decision==='growth'?1:0),decision,capacity:capacity+(investment?12:0),
     population:Math.max(1,Math.min(capacity,population+(food===0?-2:decision==='growth'?3:0))),
     credits:credits+income-2*relief-(investment?24:0),
     food:food+relief-(decision==='growth'?2:0)}
@@ -38,7 +40,7 @@ export function reconcile(home:Settlement,advance=false):Settlement {
     return advance?govern(account):account
   })
   if(!home.freight) return {...home,councils}
-  const markets=councils.map(({id,food,credits,balance})=>({id,food,credits,balance}))
+  const markets=councils.map(({id,food,credits,balance,stores})=>({id,food,credits,balance,stores}))
   return {...home,councils,freight:{...home.freight,markets}}
 }
 
@@ -51,6 +53,8 @@ export function restoreCouncils(home:Settlement,cities:City[],raw:Council[]) {
       ![t.food,t.credits,t.capacity,t.population].every(n=>Number.isSafeInteger(n)&&n>=0) ||
       t.food>252 || !t.population || t.population>t.capacity ||
       (m && (m.food!==t.food || m.credits!==t.credits))) throw Error('INVALID_COUNCILS')
-    return t
+    const stores=readStores(t.stores??depot(t.balance))
+    if(m && (m.stores.timber!==stores.timber || m.stores.machinery!==stores.machinery)) throw Error('INVALID_GOODS_EVENT')
+    return {...t,stores}
   })
 }

@@ -375,3 +375,18 @@ test('erosion journey', async ({page}) => {
   await page.locator('#restore-bed').click()
   await expect(page.locator('#runoff')).toBeEmpty()
 })
+
+// spec: CITY-WORLD-R128
+test('goods journey', async ({page}) => {
+  test.setTimeout(60000)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/universe-preview/?seed=42&instance=goods&start=survey')
+  await page.getByText('Survey inland').click()
+  await page.getByText('Found settlement').click()
+  await page.locator('[data-build="road"]').click()
+  await page.locator('#freight-open').click()
+  await page.locator('#commodity').selectOption('timber')
+  await page.locator('#export-food').click()
+  await expect(page.locator('#freight-report')).toContainText('8 timber')
+  await expect(page.locator('#commodity')).toBeDisabled()
+})

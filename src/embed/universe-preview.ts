@@ -250,9 +250,9 @@ async function run() {
   })
   const towns=councilPanel(()=>act('step'),saveSettlement)
   const dispatchDesk = document.querySelector<HTMLElement>('#freight')!
-  const showFreight = freightPanel((id,side)=>{
+  const showFreight = freightPanel((id,side,good)=>{
     if (!settlement || !system.district) return
-    const next = dispatch(settlement,system.district.cities,id,side)
+    const next = dispatch(settlement,system.district.cities,id,side,good)
     settlement = next
     refreshSurvey()
     if (!saveSettlement(next)) surveyMessage.textContent='Freight is available only in this session.'
