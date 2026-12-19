@@ -108,7 +108,18 @@
     </span>
     <span id="governor-controls" hidden>
       <span id="charter"></span>
-      <button data-build="road" data-effect="Extend the north road · +3 jobs">Road</button>
+      <label>Weather
+        <select id="weather">
+          <option value="auto">Calendar</option>
+          <option value="clear">Clear skies</option>
+          <option value="rain">Rain</option>
+          <option value="fog">Fog</option>
+          <option value="autumn">Autumn colours</option>
+          <option value="snow">Winter snow</option>
+        </select>
+      </label>
+      <span id="forecast"></span>
+      <button data-build="road" data-effect="Connect outer districts · +3 jobs">Road</button>
       <button data-build="water" data-effect="Irrigation · +6 food/day">Water</button>
       <button data-build="farm" data-effect="+14 food/day">Farm</button>
       <button data-build="housing" data-effect="+11 residents capacity">Housing</button>

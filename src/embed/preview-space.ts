@@ -28,6 +28,8 @@ export function createNebulaSky(seed: number) {
   // spec: CITY-RENDER-R013
   const sun = uniform(new THREE.Vector3())
   const dusk = uniform(0)
+  // spec: CITY-RENDER-R018
+  const overcast = uniform(0)
   const air = uniform(0)
   const localUp = uniform(new THREE.Vector3())
   const elevation = nebulaDirection.dot(localUp)
@@ -43,7 +45,7 @@ export function createNebulaSky(seed: number) {
   const haze = smoothstep(.64, 1, towardsSun).mul(.31).add(smoothstep(.994, .9997, towardsSun).mul(.6))
   const illuminated = mix(daylight, vec3(1, .985, .93), vapour).add(vec3(1, .73, .39).mul(haze))
   const twilight = mix(vec3(.052, .071, .16), vec3(.002, .008, .032), smoothstep(0, .55, elevation))
-  material.colorNode = mix(mix(background, illuminated, air), twilight.add(background.mul(.13)), dusk)
+  material.colorNode = mix(mix(background, mix(illuminated, vec3(.34,.42,.5).add(vapour.mul(.15)), overcast), air), twilight.add(background.mul(.13)), dusk)
   const sky = new THREE.Mesh(new THREE.SphereGeometry(6, 32, 24), material)
   sky.frustumCulled = false
   sky.renderOrder = -100
@@ -94,7 +96,7 @@ export function createNebulaSky(seed: number) {
     worker.postMessage({ seed, width, height })
   }
 
-  return { group, material, stars, refine, air, local, localUp, sun, dusk }
+  return { group, material, stars, refine, air, overcast, local, localUp, sun, dusk }
 }
 
 export function makePhotosphere(color: THREE.Color) {

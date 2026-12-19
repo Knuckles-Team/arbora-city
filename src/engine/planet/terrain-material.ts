@@ -19,6 +19,8 @@ export interface TerrainUniforms {
   readonly settlementLight: { value: number }
   readonly lightTransition: { value: number }
   readonly orbitClouds: { value: number }
+  // spec: CITY-RENDER-R018
+  readonly snowCover: { value: number }
   readonly waterTime: { value: number }
   readonly waterDetail: { value: number }
   /** The body's ocean: `splash` starts a ripple, `features` says which nearby-water effects are in the graph. */
@@ -34,6 +36,7 @@ export function createTerrainMaterial(phase: number, nativeTerrain: boolean, rad
   const settlementDir = uniform(settlementDirection)
   const settlementLight = uniform(0)
   const lightTransition = uniform(0)
+  const snowCover = uniform(0)
   const orbitClouds = uniform(0)
   const ocean = createOcean(water, radiusM)
   const waterTime = ocean.time
@@ -68,6 +71,7 @@ export function createTerrainMaterial(phase: number, nativeTerrain: boolean, rad
     const clouds = surfaceNoise(p.mul(12).add(vec3(11, -2, 9))).add(surfaceNoise(p.mul(58).add(vec3(2, 3, -4))).mul(0.28))
     const cover = smoothstep(.69, 1.01, clouds.add(weathering.mul(.14))).mul(orbitClouds)
     const shade = surfaceNoise(p.mul(12).add(vec3(11.06, -2, 9.1)))
+    surface = mix(surface, vec3(.82,.89,.96), snowCover.mul(land))
     surface = surface.mul(smoothstep(.52, .88, shade).mul(orbitClouds).mul(-.29).add(1))
     surface = mix(surface, vec3(0.69, 0.78, 0.84), cover)
     return surface.mul(daySide.mul(0.83).add(0.17))
@@ -85,5 +89,5 @@ export function createTerrainMaterial(phase: number, nativeTerrain: boolean, rad
     const scatter = vec3(.11, .43, .94).mul(limb).mul(groundNight.mul(-.86).add(1))
     return scatter.add(vec3(1, 0.49, 0.17).mul(groundNight.mul(energy).mul(core.mul(core).mul(0.78).add(halo.mul(0.15)))))
   })()
-  return { material, uniforms: { lightDirection, settlementDirection, settlementLight, lightTransition, orbitClouds, waterTime, waterDetail, ocean } }
+  return { material, uniforms: { lightDirection, settlementDirection, settlementLight, lightTransition, orbitClouds, snowCover, waterTime, waterDetail, ocean } }
 }

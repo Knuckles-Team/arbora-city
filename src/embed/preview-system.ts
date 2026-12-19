@@ -148,5 +148,6 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
     group.clear()
   }
 
-  return { world, group, radius, homeCentre, terrain, update, dispose, setSurvey, setSettlement }
+  // spec: CITY-RENDER-R018
+  return { get district() { return settlement }, world, group, radius, homeCentre, terrain, update, dispose, setSurvey, setSettlement }
 }

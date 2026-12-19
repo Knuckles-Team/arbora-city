@@ -1,3 +1,5 @@
+// spec: CITY-RENDER-R018
+import { particleLimit, type Forecast } from '../engine/planet/district-weather.js'
 // spec: CITY-RENDER-R017
 import { buildingStage, journey } from '../engine/planet/district-life.js'
 // spec: CITY-RENDER-R016
@@ -473,8 +475,12 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
 
   for (const [material, matrices] of boxes) batch(unitBox, material, matrices)
   const growing: { mesh: THREE.InstancedMesh; index: number; pose: THREE.Matrix4 }[] = []
+  const foliage = kit.clone()
+  const evergreen = kit.clone()
+  evergreen.emissiveMap = foliage.emissiveMap = null
   for (const [id, matrices] of placements) {
-    const mesh = batch(localModel(id), kit, matrices)
+    const material = id === 'broadleaf' || id === 'shrub' ? foliage : id === 'conifer' ? evergreen : kit
+    const mesh = batch(localModel(id), material, matrices)
     for (const index of rising.get(id) ?? []) growing.push({ mesh, index, pose: matrices[index] })
   }
   const crane = new THREE.Group()
@@ -609,6 +615,51 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     people.instanceMatrix.needsUpdate = true
   }
 
+  const drops = new THREE.MeshBasicMaterial({ transparent: true, opacity: .68, depthWrite: false })
+  const particles = new THREE.InstancedMesh(unitBox, drops, particleLimit)
+  particles.visible = false
+  particles.frustumCulled = false
+  group.add(particles)
+  const weatherRng = sceneryStream(address + '/sky')
+  const seeds = Float32Array.from({length: particleLimit * 3}, () => weatherRng())
+  const drop = new THREE.Matrix4()
+  const weatherEye = new THREE.Vector3()
+  const inverse = group.quaternion.clone().invert()
+  function atmosphere(f: Forecast, seconds: number, visible: boolean, walking: boolean, eye: THREE.Vector3) {
+    const winter = f.snow > 0
+    foliage.color.setHex(winter ? 0xd9ecff : f.season === 'autumn' ? 0xff8b26 : f.season === 'spring' ? 0xe5ff91 : 0xffffff)
+    foliage.emissive.setHex(winter ? 0x99b2c9 : f.season === 'autumn' ? 0xc9560b : 0)
+    evergreen.emissive.setHex(winter ? 0x8095ac : 0)
+    foliage.emissiveIntensity = evergreen.emissiveIntensity = .58 * shadows.mesh.material.opacity
+    pavement.roughness = f.weather === 'rain' ? .24 : .95
+    pavement.color.setHex(f.weather === 'rain' ? 0x263242 : winter ? 0x627180 : 0x384756)
+    lot.color.setHex(winter ? 0xd7dfe6 : style.paving)
+    particles.visible = visible && (f.weather === 'rain' || f.weather === 'snow')
+    if (!particles.visible) return
+    weatherEye.copy(eye).sub(origin).applyQuaternion(inverse)
+    const rain = f.weather === 'rain'
+    const extent = walking ? 73 : 355, top = walking ? 23 : 137
+    const speed = rain ? 19 : 3.3
+    const size = (walking ? .045 : .32) * (rain ? .34 : 1)
+    drops.color.setHex(rain ? 0xb1daf6 : 0xffffff)
+    drop.makeRotationZ(rain ? -.19 : .12)
+    drop.elements[0] *= size
+    drop.elements[1] *= size
+    drop.elements[4] *= rain ? size*13 : size
+    drop.elements[5] *= rain ? size*13 : size
+    drop.elements[10] = size
+    for (let i=0;i<particleLimit;i++) {
+      const x = (seeds[3*i]*extent + seconds*speed*.16) % extent - extent/2
+      const y = top - (seeds[3*i+1]*top + seconds*speed) % top
+      const z = (seeds[3*i+2]-.5)*extent
+      const px = x + (walking ? weatherEye.x : 0), pz = z + (walking ? weatherEye.z : 0)
+      const gap = (px-weatherEye.x)**2 + (y-weatherEye.y)**2 + (pz-weatherEye.z)**2
+      drop.setPosition(px, gap < (walking ? 3 : 1800) ? -200 : y, pz)
+      particles.setMatrixAt(i,drop)
+    }
+    particles.instanceMatrix.needsUpdate = true
+  }
+
   function update(target: THREE.Vector3, scale: number, eye: THREE.Vector3, light: THREE.Vector3, seconds: number) {
     group.position.copy(origin).sub(target).multiplyScalar(scale)
     group.scale.setScalar(scale)
@@ -631,6 +682,9 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     clockFace.map?.dispose()
     glass.dispose()
     for (const material of [kit, clockFace, stone, copper, brass]) material.dispose()
+    foliage.dispose()
+    evergreen.dispose()
+    drops.dispose()
     clothing.dispose()
     group.clear()
     for (const asset of [roadGeometry, unitBox, pavement, lot, roof, farm, shop, walls, civicMaterial, interior, furniture, windows, lampMaterial, lampPoolMap, lampPoolMaterial, lampPoolGeometry, signMap, signMaterial, signGeometry]) asset.dispose()
@@ -638,5 +692,5 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
 
   const footprintM = Math.max(...streets.flat().map(([x, z]) => Math.hypot(x, z) + 4),
     ...parcels.map(({ anchor, width, depth }) => Math.hypot(...anchor) + Math.hypot(width, depth) / 2))
-  return { group, origin, region, footprintM, update, dispose }
+  return { group, origin, region, atmosphere, footprintM, update, dispose }
 }

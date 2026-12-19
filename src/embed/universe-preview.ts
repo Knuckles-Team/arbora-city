@@ -1,3 +1,5 @@
+// spec: CITY-RENDER-R018
+import { forecast, weatherStep, type WeatherMode } from '../engine/planet/district-weather.js'
 // spec: CITY-RENDER-R017
 // spec: CITY-RENDER-R014
 import { localEmission, skyTransition, type SkyScale } from './nebula-texture.js'
@@ -187,6 +189,17 @@ async function run() {
   })
   if (params.get('start') === 'survey') navigation.focus(system.world.home.radiusM * 3.45)
   const mayor = document.querySelector<HTMLInputElement>('#mayor')!
+  let climateMode: WeatherMode = 'auto'
+  const weatherControl = document.querySelector<HTMLSelectElement>('#weather')!
+  const forecastLabel = document.querySelector<HTMLElement>('#forecast')!
+  const mist = new THREE.FogExp2(0xc0d2dd, 0)
+  scene.fog = mist
+  weatherControl.addEventListener('change', () => {
+    climateMode = weatherStep(climateMode,weatherControl.value)
+    refreshSurvey()
+    schedule()
+  })
+  let climate = forecast(seed,0,'temperate','auto')
   const charter = document.querySelector<HTMLElement>('#charter')!
   const step = document.querySelector<HTMLButtonElement>('#governor-step')!
   const builders = document.querySelectorAll<HTMLButtonElement>('[data-build]')
@@ -234,6 +247,11 @@ async function run() {
     surveyMessage.textContent = settlement ? 'Settlement founded' : siteIssue ?? 'Dry footprint ready'
     if (settlement) {
       const economy = settlement.economy
+      const region = system.district?.region ?? 'temperate'
+      climate = forecast(seed ^ selected.index, economy.day, region, climateMode)
+      forecastLabel.textContent = region + ' · ' + climate.season + ' · ' + climate.weather
+      canvas.dataset.season = climate.season
+      canvas.dataset.weather = climate.weather
       const running = settlement.council === 'governor'
       governorToggle.setAttribute('aria-pressed', String(running))
       governorToggle.textContent = running ? 'Pause governor' : 'Run governor'
@@ -373,6 +391,15 @@ async function run() {
     const waterAnimating = Boolean(nativeElevation) && !reduceMotion.matches && distance < 6000
     const refining = system.update(distance, systemOrigin, bodyOrigin, eye, projectionPixels, lightDirection,
       reduceMotion.matches ? 0 : time / 1000)
+    const localWeather = settlement && system.district?.group.visible ? near : 0
+    const conditions = climate.weather
+    const cover = localWeather * (conditions === 'clear' ? 0 : conditions === 'rain' ? .93 : .76)
+    system.terrain.snowCover.value = climate.snow * localWeather
+    sky.overcast.value = cover
+    sunLight.intensity *= 1 - cover * .68
+    mist.color.setHex(night > .5 ? 0x142239 : conditions === 'rain' ? 0x718ea6 : 0xc4d6e3)
+    mist.density = cover * distance * (conditions === 'fog' ? .0048 : .0018)
+    system.district?.atmosphere(climate, reduceMotion.matches ? 0 : time / 1000, localWeather > .9 && distance < 650, walk.active, eye)
     const canSurvey = system.terrain.group.visible && focus !== 'star' && !walk.active
     surveyControls.hidden = !canSurvey
     governorControls.hidden = !settlement || !canSurvey

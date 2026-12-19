@@ -273,3 +273,25 @@ test('choose a new map', async ({ page }) => {
   await page.goBack()
   await expect(status).toContainText('Seed 42 · System')
 })
+
+// spec: CITY-RENDER-R018
+test('weather follows the calendar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/universe-preview/?seed=42&instance=forecast&start=survey')
+  await page.getByText('Survey coast').click()
+  await page.getByText('Found settlement').click()
+  const canvas = page.locator('canvas').first()
+  await expect(canvas).toHaveAttribute('data-scale-band','Ground site')
+  const weather = page.getByRole('combobox', {name:'Weather'})
+  const id = await canvas.getAttribute('data-settlement-id')
+  const initial = await canvas.getAttribute('data-weather')
+  for (const kind of ['rain','fog','snow']) {
+    await weather.selectOption(kind)
+    await expect(canvas).toHaveAttribute('data-weather',kind)
+  }
+  await expect(canvas).toHaveAttribute('data-season','winter')
+  await weather.selectOption('auto')
+  await expect(canvas).toHaveAttribute('data-weather',initial!)
+  await expect(canvas).toHaveAttribute('data-season','spring')
+  await expect(canvas).toHaveAttribute('data-settlement-id',id!)
+})
