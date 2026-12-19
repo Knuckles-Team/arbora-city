@@ -297,3 +297,4 @@ applyTerraforming(planetId, action)
 ## CITY-PLANET-R016 • Planetary drainage
 
 The first survey samples a closed spherical grid with shared cube edges. Flood from the ocean, resolve depressions, then accumulate upstream runoff in reverse drainage order. No ocean uses the global minimum as the terminal basin. Conserve equal cell inputs. A ready overlay toggles off and on, hides below orbital scale and disposes on system change. Mark major rivers, mouths and lakes schematically and report sampled catchments.
+Reduce cloud cover during drainage inspection. Trace each sample to its outlet and report the largest catchment in contributing land samples. Smooth the schematic paths between sample centres.
