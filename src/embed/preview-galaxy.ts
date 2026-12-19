@@ -1,6 +1,8 @@
+// spec: CITY-RENDER-R014
+import { atlasGlow } from './nebula-texture.js'
 import * as THREE from 'three'
-import { attribute, length, pointUV, smoothstep, uniform } from 'three/tsl'
-import { PointsNodeMaterial, type Node } from 'three/webgpu'
+import { attribute, positionGeometry, cameraProjectionMatrix, modelViewMatrix, vec4, viewportSize, varying, uv, length, mix, vec3, pointUV, smoothstep, uniform } from 'three/tsl'
+import { MeshBasicNodeMaterial, PointsNodeMaterial, type Node } from 'three/webgpu'
 import { generateGalaxy, LIGHT_YEAR_M, type AtlasStar } from '../engine/galaxy/catalog.js'
 
 export function createGalaxyLayer(seed: number) {
@@ -28,6 +30,30 @@ export function createGalaxyLayer(seed: number) {
   const group = new THREE.Points(geometry, material)
   group.renderOrder = -5
   group.frustumCulled = false
+  // The halo shares the atlas positions and inherits its translation and scale.
+  const glow = uniform(0)
+  const quad = new THREE.PlaneGeometry()
+  const field = new THREE.InstancedBufferGeometry()
+  field.index = quad.index
+  field.setAttribute('position', quad.attributes.position)
+  field.setAttribute('uv', quad.attributes.uv)
+  field.setAttribute('centerLy', new THREE.InstancedBufferAttribute(positions, 3))
+  field.instanceCount = catalog.stars.length
+  const halo = new MeshBasicNodeMaterial({ blending: THREE.AdditiveBlending, transparent: true,
+    depthWrite: false, depthTest: false })
+  const center = attribute('centerLy', 'vec3')
+  const clip = cameraProjectionMatrix.mul(modelViewMatrix.mul(vec4(center, 1)))
+  const offset = positionGeometry.xy.mul(102).mul(pixelRatio).div(viewportSize).mul(clip.w)
+  halo.vertexNode = clip.add(vec4(offset, 0, 0))
+  const radius = varying(length(center))
+  const core = smoothstep(1800, 10000, radius).oneMinus()
+  halo.colorNode = mix(vec3(.22, .42, 1), vec3(1, .55, .21), core)
+  const falloff = smoothstep(0, .5, length(uv().sub(.5))).oneMinus()
+  halo.opacityNode = falloff.mul(falloff).mul(glow).mul(.0085)
+  const light = new THREE.Mesh(field, halo)
+  light.frustumCulled = false
+  light.renderOrder = -6
+  group.add(light)
   const projection = new THREE.Vector3()
 
   function position(originLy: THREE.Vector3, systemOffsetM: THREE.Vector3, distanceM: number, ratio: number) {
@@ -35,6 +61,8 @@ export function createGalaxyLayer(seed: number) {
     group.position.copy(originLy).multiplyScalar(-group.scale.x).addScaledVector(systemOffsetM, -1 / distanceM)
     const value = THREE.MathUtils.smoothstep(distanceM / LIGHT_YEAR_M, 0.12, 1.8)
     fade.value = value
+    glow.value = atlasGlow(distanceM)
+    light.visible = glow.value > 0
     pixelRatio.value = ratio
     group.visible = value > 0
   }

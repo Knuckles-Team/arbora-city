@@ -1,3 +1,5 @@
+// spec: CITY-RENDER-R014
+import { localEmission, skyTransition, type SkyScale } from './nebula-texture.js'
 // spec: CITY-WORLD-R123
 import { rollMap, type MapState } from './map-selection.js'
 // spec: CITY-RENDER-R013
@@ -106,7 +108,7 @@ let atlasHeading = 0
 let atlasPitch = 0.55
 let focus: 'planet' | 'star' | 'approach' = 'planet'
 let starBlend = 0
-const focusTint = new THREE.Color()
+let skyScale: SkyScale = 'local'
 
 const sunLight = new THREE.DirectionalLight(0xffe5bd, 2.1)
 sunLight.position.copy(targetDirection).add(new THREE.Vector3(0.7, 1, -0.2))
@@ -342,11 +344,12 @@ async function run() {
     camera.updateMatrixWorld()
     sky.group.position.copy(camera.position)
     const skyLight = THREE.MathUtils.smoothstep(Math.log(distance), 6.5, 16.7)
-    focusTint.setRGB(0.72 + 0.28 * selected.warmth, 0.8, 1 - 0.22 * selected.warmth)
+    skyScale = skyTransition(skyScale, distance)
+    if (canvas.dataset.skyScale !== skyScale) canvas.dataset.skyScale = skyScale
+    sky.local.value = skyScale === 'deep' ? 0 : localEmission(distance)
     sky.localUp.value.copy(targetDirection)
     sky.air.value = lighting === 'night' ? 0 : 1 - THREE.MathUtils.smoothstep(distance, 16000, 180000)
-    sky.material.color.copy(focusTint).multiplyScalar(skyLight * (inGalaxy ? 0.25 : 0.95))
-    sky.stars.material.opacity = 0.8 * skyLight * (inGalaxy ? 0.28 : 1)
+    sky.stars.material.opacity = skyLight * (.105 + .78 * sky.local.value)
     if (settlement?.charter === 'unvisited' && canvas.dataset.walkLocation === 'city-hall') act('enter')
     eye.copy(camera.position).multiplyScalar(distance).add(bodyOrigin)
     const projectionPixels = canvas.clientHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))

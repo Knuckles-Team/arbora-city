@@ -34,7 +34,11 @@ export function createNebulaSky(seed: number) {
   const daylight = mix(vec3(.82, .90, .94), vec3(.08, .36, .78), smoothstep(-.04, .65, elevation))
   const cloud = surfaceNoise(nebulaDirection.mul(5.7)).add(surfaceNoise(nebulaDirection.mul(17)).mul(.29)).add(dust.mul(.09))
   const vapour = smoothstep(.66, .91, cloud).mul(smoothstep(.01, .16, elevation))
-  const background = mapNode.rgb.mul(filterDust.mul(dust.sub(0.5).mul(0.49).add(detail.sub(0.5).mul(0.2))).add(1))
+  // spec: CITY-RENDER-R014
+  const local = uniform(1)
+  const radiation = mix(vec3(.001, .002, .006), vec3(.004, .002, .006), smoothstep(.32, .68, mapNode.a))
+  const clouds = mapNode.rgb.mul(filterDust.mul(dust.sub(0.5).mul(0.49).add(detail.sub(0.5).mul(0.2))).add(1))
+  const background = radiation.add(clouds.mul(local.mul(.77).add(.004)))
   const towardsSun = nebulaDirection.dot(sun)
   const haze = smoothstep(.64, 1, towardsSun).mul(.31).add(smoothstep(.994, .9997, towardsSun).mul(.6))
   const illuminated = mix(daylight, vec3(1, .985, .93), vapour).add(vec3(1, .73, .39).mul(haze))
@@ -45,13 +49,14 @@ export function createNebulaSky(seed: number) {
   sky.renderOrder = -100
   const positions: number[] = []
   const colors: number[] = []
-  for (let i = 0; i < 2700; i++) {
+  for (let i = 0; i < 7200; i++) {
     const y = random() * 2 - 1
     const angle = 2 * Math.PI * random()
     const radial = Math.sqrt(1 - y * y)
     positions.push(5.7 * Math.cos(angle) * radial, 5.7 * y, 5.7 * Math.sin(angle) * radial)
-    const intensity = .11 + random() ** 2.6 * .55
-    colors.push(intensity * (.7 + .3 * random()), intensity * .85, intensity)
+    const intensity = .04 + random() ** 5 * .96
+    const warm = random()
+    colors.push(intensity * (.57 + .55 * warm), intensity * .81, intensity * (1.28 - .72 * warm))
   }
   const starGeometry = new THREE.BufferGeometry()
   starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
@@ -89,7 +94,7 @@ export function createNebulaSky(seed: number) {
     worker.postMessage({ seed, width, height })
   }
 
-  return { group, material, stars, refine, air, localUp, sun, dusk }
+  return { group, material, stars, refine, air, local, localUp, sun, dusk }
 }
 
 export function makePhotosphere(color: THREE.Color) {
