@@ -78,3 +78,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T924 [US1] CITY-RENDER-R014 Verify cosmic sky in the preview.
 - [ ] T925 [US1] CITY-RENDER-R015 Verify climate architecture in the preview.
 - [ ] T926 [US1] CITY-RENDER-R016 Verify settlement waterways in the preview.
+- [ ] T927 [US1] CITY-RENDER-R017 Verify street life in the preview.
