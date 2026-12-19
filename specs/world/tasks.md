@@ -229,3 +229,9 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [ ] T241 [US7] CITY-WORLD-R119 Prove the rollup through its child rows: City services and works as play (rollup).
 - [ ] T242 [US8] CITY-WORLD-R120 Prove the rollup through its child rows: Player money and trade as play (rollup).
 - [ ] T244 [US7] CITY-WORLD-R121 Implement and bind the test for The land-plan venue envelope maps through CitySource.
+
+- [ ] T901 [US1] CITY-WORLD-R122 Bind legal and refused edges, save round trips and geometry to tests.
+- [ ] T902 [US1] CITY-WORLD-R122 Connect council, charter and walking to the same generated site.
+- [ ] T903 [US1] CITY-WORLD-R122 Check desktop and touch founding, street entry, spending and restoration.
+- [ ] T904 [US1] CITY-WORLD-R123 Verify new map selection in the preview.
+- [ ] T905 [US1] CITY-WORLD-R124 Verify terrain aware street networks in the preview.

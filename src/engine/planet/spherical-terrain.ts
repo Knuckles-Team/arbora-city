@@ -198,5 +198,6 @@ export function createSphericalTerrain(
     if (nativeTerrain && water.ripples) ocean.splash(direction)
   }
 
-  return { group, update, height, dispose, setLighting, setWaterTime, splash }
+  // spec: CITY-RENDER-R018
+  return { snowCover: uniforms.snowCover, group, update, height, dispose, setLighting, setWaterTime, splash }
 }

@@ -1,3 +1,5 @@
+// spec: CITY-WORLD-R122
+import { transition } from '../engine/planet/first-settlement.js'
 import * as THREE from 'three'
 import { makeSettlementSite, type Settlement } from '../engine/planet/settlement.js'
 import { createSettlementWalker, EYE_HEIGHT_M, type WalkPose } from '../engine/planet/settlement-walk.js'
@@ -21,7 +23,8 @@ export function createPreviewWalk(canvas: HTMLCanvasElement, savePrefix: string,
   const look = new THREE.Matrix4()
   const facing = new THREE.Quaternion()
   let context: { site: Site; walker: Walker; key: string } | undefined
-  let active = false
+  let mode: 'atlas' | 'street' | 'hall' = 'atlas'
+  function walking() { return mode !== 'atlas' }
   let blend = 0
   let movingOnPreviousFrame = false
 
@@ -44,15 +47,16 @@ export function createPreviewWalk(canvas: HTMLCanvasElement, savePrefix: string,
       // A missing or damaged save uses the street spawn.
     }
     context = { site: makeSettlementSite(world, settlement.direction), walker: createSettlementWalker(settlement, saved), key }
-    active = true
+    mode = transition('walk', mode, 'start')
+    if (context.walker.inside) mode = transition('walk', mode, 'enter')
     canvas.focus({ preventScroll: true })
     schedule()
   }
 
   function leave() {
-    if (!active) return
+    if (!walking()) return
     save()
-    active = false
+    mode = transition('walk', mode, 'leave')
     movingOnPreviousFrame = false
     held.clear()
     touch.clear()
@@ -77,12 +81,14 @@ export function createPreviewWalk(canvas: HTMLCanvasElement, savePrefix: string,
     }
     const forward = Number(directionPressed('forward')) - Number(directionPressed('back'))
     const side = Number(directionPressed('right')) - Number(directionPressed('left'))
-    const moving = active && Boolean(forward || side)
+    const moving = walking() && Boolean(forward || side)
     if (moving && movingOnPreviousFrame) walker.move(forward, side, seconds)
+    if (mode === 'street' && walker.inside) mode = transition('walk', mode, 'enter')
+    if (mode === 'hall' && !walker.inside) mode = transition('walk', mode, 'exit')
     movingOnPreviousFrame = moving
-    const movement = (active ? 1 : 0) - blend
+    const movement = (walking() ? 1 : 0) - blend
     blend += movement * (immediate ? 1 : -Math.expm1(-10 * Math.min(.05, seconds)))
-    if (Math.abs(movement) < .00005) blend = active ? 1 : 0
+    if (Math.abs(movement) < .00005) blend = walking() ? 1 : 0
     if (blend > 0) {
       const pose = walker.pose
       const surface = site.localSurfaceAt(pose.east, pose.south, walker.inside ? .18 : 0)
@@ -98,13 +104,13 @@ export function createPreviewWalk(canvas: HTMLCanvasElement, savePrefix: string,
       camera.position.lerp(offset, blend)
       camera.quaternion.slerp(facing, blend)
     }
-    canvas.dataset.walking = String(active)
-    canvas.dataset.walkLocation = active ? (walker.inside ? 'city-hall' : 'street') : ''
-    return blend !== (active ? 1 : 0) || moving
+    canvas.dataset.walking = String(walking())
+    canvas.dataset.walkLocation = walking() ? (mode === 'hall' ? 'city-hall' : 'street') : ''
+    return blend !== (walking() ? 1 : 0) || moving
   }
 
   function keydown(event: KeyboardEvent) {
-    if (!active) return false
+    if (!walking()) return false
     if (event.key === 'Escape') {
       event.preventDefault()
       leave()
@@ -119,7 +125,7 @@ export function createPreviewWalk(canvas: HTMLCanvasElement, savePrefix: string,
   }
 
   function turn(dx: number, dy: number) {
-    if (active && context) {
+    if (walking() && context) {
       context.walker.turn(dx * .005, -dy * .005)
       schedule()
     }
@@ -132,7 +138,7 @@ export function createPreviewWalk(canvas: HTMLCanvasElement, savePrefix: string,
   window.addEventListener('pagehide', save)
   for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-move]')) {
     button.addEventListener('pointerdown', event => {
-      if (!active) return
+      if (!walking()) return
       button.setPointerCapture(event.pointerId)
       touch.set(event.pointerId, button.dataset.move!)
       schedule()
@@ -147,5 +153,5 @@ export function createPreviewWalk(canvas: HTMLCanvasElement, savePrefix: string,
     if (context) context.walker = createSettlementWalker(record, context.walker.pose)
   }
 
-  return { start, leave, cancelScene, update, keydown, turn, refresh, get active() { return active } }
+  return { start, leave, cancelScene, update, keydown, turn, refresh, get active() { return walking() } }
 }

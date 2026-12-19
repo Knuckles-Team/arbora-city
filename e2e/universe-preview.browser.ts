@@ -215,3 +215,83 @@ test('founds a settlement on spherical terrain and reloads its lights and locati
   await expect(canvas).toHaveAttribute('data-settlement-id', '')
   expect(errors).toEqual([])
 })
+
+// spec: CITY-WORLD-R122
+test('mayor funds a district', async ({ page }) => {
+  test.setTimeout(75_000)
+  await page.goto('/universe-preview/?seed=42&instance=mayor')
+  const canvas = page.locator('canvas').first()
+  await expect(page.getByRole('status')).toHaveText(/System/)
+  await page.getByRole('button', { name: 'Survey planet' }).click()
+  await page.getByText('Survey inland').click()
+  await page.getByLabel('Mayor name').fill('Ada')
+  await page.getByText('Found settlement').click()
+  for (const project of ['road', 'water', 'farm']) await page.locator('[data-build="' + project + '"]').click()
+  await expect(canvas).toHaveAttribute('data-projects', '1')
+  await expect(page.locator('#charter')).toContainText('Ada')
+  await page.reload()
+  await expect(canvas).toHaveAttribute('data-projects', '1')
+  await page.getByRole('button', { name: 'Survey planet' }).click()
+  await expect(page.locator('[data-build="road"]')).toBeDisabled()
+  await expect(page.locator('[data-build="water"]')).toBeDisabled()
+  await expect(page.locator('#charter')).toContainText('Ada')
+})
+
+// spec: CITY-RENDER-R013
+test('photograph the settlement', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/universe-preview/?seed=42&instance=scenery&start=survey')
+  await page.getByText('Survey inland').click()
+  await page.getByText('Found settlement').click()
+  const canvas = page.locator('canvas').first()
+  await expect(canvas).toHaveAttribute('data-scale-band', 'Ground site')
+  const id = await canvas.getAttribute('data-settlement-id')
+  await page.getByRole('button', { name: 'Photo mode' }).click()
+  await expect(page.locator('.controls')).toBeHidden()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.controls')).toBeVisible()
+  await expect(canvas).toHaveAttribute('data-settlement-id', id!)
+  expect(Number(await canvas.getAttribute('data-draw-calls'))).toBeLessThan(150)
+  expect(Number(await canvas.getAttribute('data-triangles'))).toBeLessThan(250000)
+  expect(Number(await canvas.getAttribute('data-triangles'))).toBeGreaterThan(100)
+})
+
+// spec: CITY-WORLD-R123
+test('choose a new map', async ({ page }) => {
+  await page.goto('/universe-preview/?seed=42&instance=roll')
+  await page.getByRole('button', { name: 'New map' }).click()
+  await page.waitForURL(url => url.searchParams.get('start') === 'survey')
+  const query = new URL(page.url()).searchParams
+  const seed = query.get('seed')
+  expect(seed).toMatch(/^\d+$/)
+  expect(seed).not.toBe('42')
+  expect(query.get('instance')).toBe('roll')
+  const status = page.getByRole('status')
+  await expect(status).toContainText('Seed ' + seed + ' · Planet')
+  await page.reload()
+  await expect(status).toContainText('Seed ' + seed + ' · Planet')
+  await page.goBack()
+  await expect(status).toContainText('Seed 42 · System')
+})
+
+// spec: CITY-RENDER-R018
+test('weather follows the calendar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/universe-preview/?seed=42&instance=forecast&start=survey')
+  await page.getByText('Survey coast').click()
+  await page.getByText('Found settlement').click()
+  const canvas = page.locator('canvas').first()
+  await expect(canvas).toHaveAttribute('data-scale-band','Ground site')
+  const weather = page.getByRole('combobox', {name:'Weather'})
+  const id = await canvas.getAttribute('data-settlement-id')
+  const initial = await canvas.getAttribute('data-weather')
+  for (const kind of ['rain','fog','snow']) {
+    await weather.selectOption(kind)
+    await expect(canvas).toHaveAttribute('data-weather',kind)
+  }
+  await expect(canvas).toHaveAttribute('data-season','winter')
+  await weather.selectOption('auto')
+  await expect(canvas).toHaveAttribute('data-weather',initial!)
+  await expect(canvas).toHaveAttribute('data-season','spring')
+  await expect(canvas).toHaveAttribute('data-settlement-id',id!)
+})

@@ -1,8 +1,19 @@
+// spec: CITY-RENDER-R018
+import { forecast, weatherStep, type WeatherMode } from '../engine/planet/district-weather.js'
+// spec: CITY-RENDER-R017
+// spec: CITY-RENDER-R014
+import { localEmission, skyTransition, type SkyScale } from './nebula-texture.js'
+// spec: CITY-WORLD-R123
+import { rollMap, type MapState } from './map-selection.js'
+// spec: CITY-RENDER-R013
+import { viewTransition, type View } from './district-scenery.js'
 import * as THREE from 'three'
 import { WebGPURenderer } from 'three/webgpu'
 import { detectSoftwareRenderer, selectProfile } from '../engine/arch/profiles.js'
 import { createSettlement, getSettlementLayout, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
-import { tickSettlementEconomy } from '../engine/planet/settlement-economy.js'
+// spec: CITY-WORLD-R122
+import { objectives, order, prices, Refusal, transition, type Order } from '../engine/planet/first-settlement.js'
+import { settlementCapacity } from '../engine/planet/settlement-economy.js'
 import { waterFeaturesFor } from '../engine/planet/surface-water.js'
 import { createWorldNavigation } from '../engine/planet/navigation.js'
 import { loadNativeElevation } from '../engine/planet/native-terrain.js'
@@ -11,6 +22,7 @@ import { GALAXY_RADIUS_LY, LIGHT_YEAR_M, type AtlasStar } from '../engine/galaxy
 import { createGalaxyLayer } from './preview-galaxy.js'
 import { createPreviewSystem, SUN_RADIUS_M } from './preview-system.js'
 import { createNebulaSky } from './preview-space.js'
+import { prepareDistrict } from './preview-settlement.js'
 import { createPreviewWalk } from './preview-walk.js'
 
 const status = document.querySelector<HTMLParagraphElement>('#status')!
@@ -52,7 +64,8 @@ const navigation = createWorldNavigation(initialDistance, 6, maximumDistance)
 if (params.get('start') === 'galaxy') navigation.seek(1)
 const scene = new THREE.Scene()
 const sky = createNebulaSky(seed)
-scene.add(sky.group, galaxy.group, system.group, new THREE.HemisphereLight(0xe8f1ff, 0x829089, 2.1))
+const skylight = new THREE.HemisphereLight(0xe4f3ff, 0x9b8791, 2.1)
+scene.add(sky.group, galaxy.group, system.group, skylight)
 const camera = new THREE.PerspectiveCamera(48, 1, 0.0001, 5000)
 const systemPicker = document.querySelector<HTMLSelectElement>('#system-picker')!
 const selectedLabel = document.querySelector<HTMLElement>('#galactic-system')!
@@ -79,7 +92,7 @@ const raycaster = new THREE.Raycaster()
 let surveyDirection: BodyVector = system.world.site.direction
 let settlement: Settlement | undefined
 let siteIssue: string | null = null
-let showNight = false
+let lighting: 'day' | 'night' = 'day'
 const bodyOrigin = new THREE.Vector3()
 const eye = new THREE.Vector3()
 const systemOrigin = new THREE.Vector3()
@@ -92,13 +105,13 @@ const atlasEye = new THREE.Vector3()
 const galaxyTarget = new THREE.Vector3(...selected.positionLy)
 const galaxyFocus = galaxyTarget.clone()
 const galaxyOrigin = new THREE.Vector3()
-let heading = 0.3
+let heading = -1.04
 let pitch = 0.46
 let atlasHeading = 0
 let atlasPitch = 0.55
-let focusStar = false
+let focus: 'planet' | 'star' | 'approach' = 'planet'
 let starBlend = 0
-const focusTint = new THREE.Color()
+let skyScale: SkyScale = 'local'
 
 const sunLight = new THREE.DirectionalLight(0xffe5bd, 2.1)
 sunLight.position.copy(targetDirection).add(new THREE.Vector3(0.7, 1, -0.2))
@@ -128,10 +141,75 @@ async function run() {
   // profile multisamples; the software-GL profile of the CI browsers does not (CITY-ARCH-R016).
   const renderer = new WebGPURenderer({ canvas, antialias: profile.msaa, logarithmicDepthBuffer: true })
   await renderer.init()
+  canvas.dataset.kitFamilies = String(await prepareDistrict())
   canvas.dataset.backend = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'webgpu' : 'webgl2'
+  let view: View = 'controls'
+  function changeView(event: 'toggle' | 'escape') {
+    view = viewTransition(view, event)
+    document.body.dataset.view = view
+    if (view === 'photograph') canvas.focus({ preventScroll: true })
+  }
+  document.querySelector('#photo')!.addEventListener('click', () => changeView('toggle'))
+  document.querySelector('#show-controls')!.addEventListener('click', () => changeView('toggle'))
+  window.addEventListener('keydown', event => {
+    if (event.target instanceof HTMLInputElement || event.repeat || event.ctrlKey || event.metaKey) return
+    if (event.key === 'Escape' && view === 'photograph') {
+      event.stopImmediatePropagation()
+      changeView('escape')
+    } else if (event.key.toLowerCase() === 'h') changeView('toggle')
+  }, true)
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
+  renderer.setPixelRatio(Math.min(devicePixelRatio, profile.name === 'software' ? .8 : 1.5))
   renderer.setClearColor(0x09141f)
+  const flight = document.querySelector<HTMLFormElement>('#flight')!
+  const seedField = document.querySelector<HTMLInputElement>('#world-seed')!
+  seedField.value = String(seed)
+  let mapState: MapState = 'ready'
+  window.addEventListener('pageshow', () => { mapState = 'ready' })
+  document.querySelector('#new-map')!.addEventListener('click', () => {
+    if (mapState !== 'ready') return
+    const choice = rollMap(mapState, seed, crypto.getRandomValues(new Uint32Array(1))[0])
+    mapState = choice.state
+    seedField.value = String(choice.seed)
+    flight.requestSubmit()
+  })
+  flight.addEventListener('submit', event => {
+    event.preventDefault()
+    if (seedField.valueAsNumber !== seed) {
+      const url = new URL(location.href)
+      url.searchParams.set('seed', String(seedField.valueAsNumber))
+      url.searchParams.set('start', 'survey')
+      location.assign(url)
+      return
+    }
+    focus = transition('focus', focus, 'reset')
+    desiredDirection.fromArray(surveyDirection)
+    navigation.focus(system.world.home.radiusM * 3.45)
+    schedule()
+  })
+  if (params.get('start') === 'survey') navigation.focus(system.world.home.radiusM * 3.45)
+  const mayor = document.querySelector<HTMLInputElement>('#mayor')!
+  let climateMode: WeatherMode = 'auto'
+  const weatherControl = document.querySelector<HTMLSelectElement>('#weather')!
+  const forecastLabel = document.querySelector<HTMLElement>('#forecast')!
+  const mist = new THREE.FogExp2(0xc0d2dd, 0)
+  scene.fog = mist
+  weatherControl.addEventListener('change', () => {
+    climateMode = weatherStep(climateMode,weatherControl.value)
+    refreshSurvey()
+    schedule()
+  })
+  let climate = forecast(seed,0,'temperate','auto')
+  const charter = document.querySelector<HTMLElement>('#charter')!
+  const step = document.querySelector<HTMLButtonElement>('#governor-step')!
+  const builders = document.querySelectorAll<HTMLButtonElement>('[data-build]')
+  let governorTimer: number | undefined
+
+  function syncClock() {
+    window.clearInterval(governorTimer)
+    if (settlement?.council === 'governor') governorTimer = window.setInterval(() => act('tick'), 1600)
+  }
+
   function loadSurvey() {
     let raw: string | null = null
     try {
@@ -140,6 +218,7 @@ async function run() {
       // Browser policies may disable storage for private play sessions.
     }
     settlement = parseSettlement(system.world, raw)
+    syncClock()
     surveyDirection = settlement?.direction ?? system.world.site.direction
     if (settlement) system.setSettlement(settlement)
     siteIssue = settlement ? null : validateSettlement(system.world, surveyDirection)
@@ -161,16 +240,41 @@ async function run() {
     canvas.dataset.settlementId = settlement?.id ?? ''
     // the buildings of the settlement: the city hall and one id per lot, stable for one settlement
     canvas.dataset.buildingIds = settlement ? getSettlementLayout(settlement).parcels.map((parcel, index) => `${settlement!.id}/building/${parcel.civic ? 'city-hall' : index}`).join(',') : ''
+    mayor.hidden = Boolean(settlement)
     foundButton.disabled = siteIssue !== null || Boolean(settlement)
     foundButton.hidden = Boolean(settlement)
     for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-survey]')) button.hidden = Boolean(settlement)
     surveyMessage.textContent = settlement ? 'Settlement founded' : siteIssue ?? 'Dry footprint ready'
     if (settlement) {
       const economy = settlement.economy
+      const region = system.district?.region ?? 'temperate'
+      climate = forecast(seed ^ selected.index, economy.day, region, climateMode)
+      forecastLabel.textContent = region + ' · ' + climate.season + ' · ' + climate.weather
+      canvas.dataset.season = climate.season
+      canvas.dataset.weather = climate.weather
+      const running = settlement.council === 'governor'
+      governorToggle.setAttribute('aria-pressed', String(running))
+      governorToggle.textContent = running ? 'Pause governor' : 'Run governor'
+      step.disabled = running
+      const remaining = objectives(settlement).filter(([done]) => !done).map(([, label]) => label)
+      charter.textContent = `Mayor ${settlement.mayor} · ${settlement.charter === 'earned' ? 'First Settlement charter earned' : 'Charter goals · ' + remaining.join(' / ')}`
+      for (const button of builders) {
+        const project = button.dataset.build as keyof typeof prices
+        try {
+          order(settlement, project)
+          button.disabled = false
+          button.title = button.dataset.effect!
+        } catch (error) {
+          if (!(error instanceof Refusal)) throw error
+          button.disabled = true
+          button.title = error.message
+        }
+      }
+      const capacity = settlementCapacity(economy.builds, settlement.works)
       canvas.dataset.settlementDay = String(economy.day)
       canvas.dataset.projects = String(economy.builds.length)
-      const decision = economy.day === 0 ? 'Ready' : economy.lastDecision === 'hold' ? 'Held reserve' : `Built ${economy.lastDecision}`
-      governorMessage.textContent = `Day ${economy.day} · ${economy.population} residents · ${economy.food} food · ${economy.treasury} credits · ${decision}`
+      const decision = economy.day === 0 && !economy.builds.length ? 'Ready' : economy.lastDecision === 'hold' ? 'Held reserve' : `Built ${economy.lastDecision}`
+      governorMessage.textContent = `Day ${economy.day} · ${economy.population}/${capacity.housing} residents · ${capacity.jobs} jobs · ${economy.food} food (${capacity.foodPerDay - economy.population}/day) · ${economy.treasury} credits · ${decision}`
     } else {
       delete canvas.dataset.settlementDay
       delete canvas.dataset.projects
@@ -182,6 +286,7 @@ async function run() {
     canvas.dataset.planetId = system.world.home.id
     canvas.dataset.planetRadius = String(system.world.home.radiusM)
     canvas.dataset.siteId = system.world.site.id
+    document.querySelector('#planet-size')!.textContent = `Radius ${formatKm.format(system.world.home.radiusM / 1000)} km · ${system.world.planets.length} planets · Markers enlarged`
     selectedLabel.textContent = systemName(selected)
   }
   loadSurvey()
@@ -190,9 +295,7 @@ async function run() {
   let requested = false
   let lastTime = 0
   const pointers = new Map<number, { x: number; y: number }>()
-  let pinching = false
-  let dragged = false
-  let settlingApproach = false
+  let gesture: 'idle' | 'tap' | 'drag' | 'pinch' = 'idle'
   const walk = createPreviewWalk(canvas, savePrefix, schedule)
 
   function schedule() {
@@ -204,7 +307,7 @@ async function run() {
   function render(time: number) {
     requested = false
     const frameSeconds = lastTime ? (time - lastTime) / 1000 : 1 / 60
-    const elapsed = Math.min(.05, frameSeconds)
+    const elapsed = Math.min(.12, frameSeconds)
     lastTime = time
     const moving = navigation.update(elapsed, reduceMotion.matches)
     const distance = navigation.distanceM
@@ -215,9 +318,9 @@ async function run() {
     const inGalaxy = distance > LIGHT_YEAR_M * 0.6
     const ease = reduceMotion.matches ? 1 : -Math.expm1(-11 * elapsed)
     const movingToSite = targetDirection.distanceToSquared(desiredDirection) > 1e-15
-    if (settlingApproach && targetDirection.distanceToSquared(desiredDirection) * planetRadius ** 2 < 45 ** 2) {
-      settlingApproach = false
-      navigation.focus(310)
+    if (focus === 'approach' && targetDirection.distanceToSquared(desiredDirection) * planetRadius ** 2 < 45 ** 2) {
+      focus = transition('focus', focus, 'arrive')
+      navigation.focus(212)
       schedule()
     }
     if (movingToSite) {
@@ -227,7 +330,7 @@ async function run() {
       targetDirection.copy(desiredDirection)
     }
     galaxyFocus.lerp(galaxyTarget, ease)
-    const starTarget = focusStar ? 1 : 0
+    const starTarget = focus === 'star' ? 1 : 0
     starBlend = THREE.MathUtils.lerp(starBlend, starTarget, ease)
     const movingToStar = Math.abs(starTarget - starBlend) > 0.00001
     if (!movingToStar) starBlend = starTarget
@@ -246,7 +349,9 @@ async function run() {
     horizontal.crossVectors(Math.abs(targetDirection.y) > 0.9999 ? east : north, targetDirection).normalize()
     sideways.crossVectors(targetDirection, horizontal)
     horizontal.multiplyScalar(Math.cos(heading)).addScaledVector(sideways, Math.sin(heading))
-    camera.position.copy(targetDirection).multiplyScalar(Math.cos(pitch)).addScaledVector(horizontal, Math.sin(pitch))
+    const near = 1 - THREE.MathUtils.smoothstep(distance, 700, 5000)
+    const angle = Math.min(1.46, pitch + near * .5)
+    camera.position.copy(targetDirection).multiplyScalar(Math.cos(angle)).addScaledVector(horizontal, Math.sin(angle))
     atlasEye.set(Math.sin(atlasHeading) * Math.sin(atlasPitch), Math.cos(atlasPitch), Math.cos(atlasHeading) * Math.sin(atlasPitch))
     camera.position.lerp(atlasEye, atlasBlend).normalize()
     renderUp.copy(targetDirection).lerp(north, atlasBlend).normalize()
@@ -258,25 +363,50 @@ async function run() {
     camera.updateMatrixWorld()
     sky.group.position.copy(camera.position)
     const skyLight = THREE.MathUtils.smoothstep(Math.log(distance), 6.5, 16.7)
-    focusTint.setRGB(0.72 + 0.28 * selected.warmth, 0.8, 1 - 0.22 * selected.warmth)
-    sky.material.color.copy(focusTint).multiplyScalar(skyLight * (inGalaxy ? 0.25 : 0.95))
-    sky.stars.material.opacity = 0.8 * skyLight * (inGalaxy ? 0.28 : 1)
+    skyScale = skyTransition(skyScale, distance)
+    if (canvas.dataset.skyScale !== skyScale) canvas.dataset.skyScale = skyScale
+    sky.local.value = skyScale === 'deep' ? 0 : localEmission(distance)
+    sky.localUp.value.copy(targetDirection)
+    sky.air.value = lighting === 'night' ? 0 : 1 - THREE.MathUtils.smoothstep(distance, 16000, 180000)
+    sky.stars.material.opacity = skyLight * (.105 + .78 * sky.local.value)
+    if (settlement?.charter === 'unvisited' && canvas.dataset.walkLocation === 'city-hall') act('enter')
     eye.copy(camera.position).multiplyScalar(distance).add(bodyOrigin)
     const projectionPixels = canvas.clientHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))
     const localNoon = nativeElevation ? surveyDirection : system.world.site.direction
-    const sign = showNight ? -1 : 1
+    const sign = lighting === 'night' ? -1 : 1
     lightDirection.set(sign * localNoon[0], nativeElevation ? sign * localNoon[1] : .09, sign * localNoon[2]).normalize()
-    sunLight.position.copy(lightDirection)
+    // Keep the afternoon key light fixed relative to the surface frame, independent of camera heading.
+    horizontal.crossVectors(targetDirection, Math.abs(targetDirection.y) > .9999 ? east : north).normalize()
+    sideways.crossVectors(horizontal, targetDirection)
+    sunLight.position.copy(targetDirection).addScaledVector(horizontal, -.7).addScaledVector(sideways, .65).normalize()
+    sunLight.position.lerp(lightDirection, 1 - near).normalize()
+    skylight.position.copy(targetDirection)
+    const night = lighting === 'night' ? near : 0
+    skylight.intensity = 2.1 - near * .48 - night * 1.29
+    skylight.color.setHex(night > .5 ? 0x658bdf : 0xe4f3ff)
+    sunLight.intensity = 2.1 + near * 1.55 - night * 3.1
+    sunLight.color.setHex(night > .5 ? 0x779de9 : 0xffe1ae)
+    sky.sun.value.copy(sunLight.position)
+    sky.dusk.value = night
     const waterAnimating = Boolean(nativeElevation) && !reduceMotion.matches && distance < 6000
     const refining = system.update(distance, systemOrigin, bodyOrigin, eye, projectionPixels, lightDirection,
       reduceMotion.matches ? 0 : time / 1000)
-    const canSurvey = system.terrain.group.visible && !focusStar && !walk.active
+    const localWeather = settlement && system.district?.group.visible ? near : 0
+    const conditions = climate.weather
+    const cover = localWeather * (conditions === 'clear' ? 0 : conditions === 'rain' ? .93 : .76)
+    system.terrain.snowCover.value = climate.snow * localWeather
+    sky.overcast.value = cover
+    sunLight.intensity *= 1 - cover * .68
+    mist.color.setHex(night > .5 ? 0x142239 : conditions === 'rain' ? 0x718ea6 : 0xc4d6e3)
+    mist.density = cover * distance * (conditions === 'fog' ? .0048 : .0018)
+    system.district?.atmosphere(climate, reduceMotion.matches ? 0 : time / 1000, localWeather > .9 && distance < 650, walk.active, eye)
+    const canSurvey = system.terrain.group.visible && focus !== 'star' && !walk.active
     surveyControls.hidden = !canSurvey
     governorControls.hidden = !settlement || !canSurvey
     walkButton.hidden = !settlement || (!walk.active && (!canSurvey || distance > 2100))
     walkButton.textContent = walk.active ? 'Return to atlas' : 'Walk settlement'
     walkControls.hidden = !walk.active
-    canvas.dataset.lighting = showNight ? 'night' : 'day'
+    canvas.dataset.lighting = lighting
     settlementLabel.hidden = true
     if (settlement && canSurvey && distance > 11500) {
       const direction = settlement.direction
@@ -304,10 +434,12 @@ async function run() {
     // the camera's focus on the body: the unit direction it looks down at
     canvas.dataset.focus = targetDirection.toArray().map(value => String(value)).join(',')
     const band = walk.active ? (canvas.dataset.walkLocation === 'city-hall' ? 'City hall' : 'Walking')
-      : inGalaxy ? 'Galaxy' : focusStar && distance < SUN_RADIUS_M * 18 ? 'Star'
+      : inGalaxy ? 'Galaxy' : focus === 'star' && distance < SUN_RADIUS_M * 18 ? 'Star'
       : distance > planetRadius * 24 ? 'System' : distance > 2400 ? 'Planet' : 'Ground site'
+    flight.hidden = band !== 'System' && band !== 'Galaxy'
     starButton.hidden = band !== 'System' && band !== 'Star'
-    if (canvas.dataset.scaleBand !== band) {
+    if (canvas.dataset.scaleBand !== band || canvas.dataset.statusSystem !== system.world.id) {
+      canvas.dataset.statusSystem = system.world.id
       const context = inGalaxy ? `${galaxy.catalog.type} galaxy` : systemName(selected)
       status.textContent = `Seed ${seed} · ${band} · ${context}`
       instructions.textContent = walk.active ? 'WASD or direction buttons to move · Drag to look'
@@ -317,8 +449,9 @@ async function run() {
     }
     distanceLabel.textContent = label(distance)
     renderer.render(scene, camera)
-    canvas.dataset.drawCalls = String(renderer.info.render.calls)
-    if (moving || refining || walking || waterAnimating || movingToStar || movingToSite || (inGalaxy && movingAcrossGalaxy)) schedule()
+    canvas.dataset.triangles = String(renderer.info.render.triangles)
+    canvas.dataset.drawCalls = String(renderer.info.render.drawCalls)
+    if ((settlement && distance < 650 && !reduceMotion.matches) || moving || refining || walking || waterAnimating || movingToStar || movingToSite || (inGalaxy && movingAcrossGalaxy)) schedule()
   }
 
   function resize() {
@@ -329,21 +462,22 @@ async function run() {
 
   function zoom(delta: number) {
     walk.leave()
-    settlingApproach = false
-    navigation.zoom(delta, focusStar ? SUN_RADIUS_M * 2.15 : undefined)
+    focus = transition('focus', focus, 'zoom')
+    navigation.zoom(delta, focus === 'star' ? SUN_RADIUS_M * 2.15 : undefined)
     schedule()
   }
 
   function selectSystem(star: AtlasStar) {
-    focusStar = false
+    focus = transition('focus', focus, 'reset')
     if (star.index !== selected.index) {
+      if (settlement?.council === 'governor') act('pause')
       walk.cancelScene()
       scene.remove(system.group)
       system.dispose()
       system = createPreviewSystem(seed, star.index, nativeElevation, water)
       scene.add(system.group)
       selected = star
-      showNight = false
+      lighting = transition('lighting', lighting, 'reset')
       lightingButton.setAttribute('aria-pressed', 'false')
       loadSurvey()
       publishFocus()
@@ -366,10 +500,10 @@ async function run() {
   }, { passive: false })
 
   canvas.addEventListener('pointerdown', event => {
-    if (pointers.size === 0) dragged = false
+    if (pointers.size === 0) gesture = transition('gesture', gesture, 'press')
     canvas.setPointerCapture(event.pointerId)
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
-    if (pointers.size > 1) pinching = true
+    if (pointers.size === 2 && gesture !== 'pinch') gesture = transition('gesture', gesture, 'multi')
   })
   canvas.addEventListener('pointermove', event => {
     const last = pointers.get(event.pointerId)
@@ -385,10 +519,10 @@ async function run() {
       const before = Math.hypot(last.x - other.x, last.y - other.y)
       const after = Math.hypot(current.x - other.x, current.y - other.y)
       if (before > 0 && after > 0) zoom(-4 * Math.log(after / before))
-    } else if (!pinching) {
+    } else if (gesture !== 'pinch') {
       const dx = current.x - last.x
       const dy = current.y - last.y
-      if (Math.abs(dx) + Math.abs(dy) > 1) dragged = true
+      if (gesture === 'tap' && Math.abs(dx) + Math.abs(dy) > 1) gesture = transition('gesture', gesture, 'move')
       if (navigation.distanceM > LIGHT_YEAR_M * 0.6) {
         const speed = navigation.distanceM / LIGHT_YEAR_M / Math.max(1, canvas.clientHeight)
         galaxyTarget.x -= dx * speed
@@ -412,7 +546,7 @@ async function run() {
   })
   const endPointer = (event: PointerEvent) => {
     pointers.delete(event.pointerId)
-    if (pointers.size === 0) pinching = false
+    if (pointers.size === 0 && gesture !== 'idle') gesture = transition('gesture', gesture, 'release')
   }
   function selectSurvey(direction: BodyVector) {
     if (settlement) return
@@ -425,13 +559,13 @@ async function run() {
   }
 
   canvas.addEventListener('pointerup', event => {
-    if (!walk.active && !pinching && !dragged && event.button === 0) {
+    if (!walk.active && gesture === 'tap' && event.button === 0) {
       const bounds = canvas.getBoundingClientRect()
       const x = event.clientX - bounds.left, y = event.clientY - bounds.top
       if (navigation.distanceM > LIGHT_YEAR_M * 0.6) {
         const star = galaxy.pick(x, y, camera, canvas)
         if (star) selectSystem(star)
-      } else if (!settlement && !focusStar && system.terrain.group.visible) {
+      } else if (!settlement && focus !== 'star' && system.terrain.group.visible) {
         const pointer = new THREE.Vector2(2 * x / bounds.width - 1, 1 - 2 * y / bounds.height)
         raycaster.setFromCamera(pointer, camera)
         const hit = raycaster.intersectObjects(system.terrain.group.children.filter(mesh => mesh.visible), false)[0]
@@ -450,8 +584,8 @@ async function run() {
 
   zoomControl.addEventListener('input', () => {
     walk.leave()
-    settlingApproach = false
-    navigation.seek(1 - zoomControl.valueAsNumber / 1000, focusStar ? SUN_RADIUS_M * 2.15 : undefined)
+    focus = transition('focus', focus, 'zoom')
+    navigation.seek(1 - zoomControl.valueAsNumber / 1000, focus === 'star' ? SUN_RADIUS_M * 2.15 : undefined)
     schedule()
   })
   canvas.addEventListener('keydown', event => {
@@ -461,7 +595,7 @@ async function run() {
     zoom(event.key === '-' ? 1.25 : -1.25)
   })
   starButton.addEventListener('click', () => {
-    focusStar = true
+    focus = transition('focus', focus, 'inspect')
     navigation.focus(SUN_RADIUS_M * 3.25)
     schedule()
   })
@@ -471,19 +605,19 @@ async function run() {
   })
   document.querySelector('#recenter')!.addEventListener('click', () => {
     walk.leave()
-    if (focusStar) navigation.focus(system.radius * 2.65)
-    focusStar = false
+    if (focus === 'star') navigation.focus(system.radius * 2.65)
+    focus = transition('focus', focus, 'reset')
     desiredDirection.fromArray(surveyDirection)
     galaxyTarget.fromArray(selected.positionLy)
     schedule()
   })
   foundButton.addEventListener('click', () => {
     if (settlement || siteIssue) return
-    settlement = createSettlement(system.world, surveyDirection)
+    settlement = createSettlement(system.world, surveyDirection, mayor.value)
     system.setSettlement(settlement)
     refreshSurvey()
     if (!saveSettlement(settlement)) surveyMessage.textContent = 'Settlement founded in this session. Browser storage is unavailable.'
-    settlingApproach = true
+    focus = transition('focus', focus, 'found')
     schedule()
   })
   for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-survey]')) {
@@ -494,46 +628,32 @@ async function run() {
       if (recommendation) selectSurvey(recommendation)
     })
   }
-  let governorTimer: number | undefined
-  const visited = new Map<string, Settlement>()
-
-  function advanceColony(record: Settlement) {
-    const economy = tickSettlementEconomy(record.economy, 'neural')
-    const next = { ...record, economy }
-    visited.set(next.id, next)
-    const saved = saveSettlement(next)
-    if (next.id === settlement?.id) {
-      settlement = next
-      if (economy.builds !== record.economy.builds) {
-        system.setSettlement(next)
-        walk.refresh(next)
-      }
-      refreshSurvey()
-      if (!saved) surveyMessage.textContent = 'Browser storage is unavailable.'
-      schedule()
+  function act(event: Order) {
+    if (!settlement) return
+    const before = settlement
+    let next = order(before, event)
+    if (next.charter === 'visited' && objectives(next).every(([done]) => done)) next = order(next, 'qualify')
+    settlement = next
+    if (before.council !== next.council) syncClock()
+    if (before.works !== next.works || before.economy.builds !== next.economy.builds) {
+      system.setSettlement(next, next.economy.builds.length > before.economy.builds.length && !reduceMotion.matches)
+      walk.refresh(next)
     }
+    refreshSurvey()
+    if (!saveSettlement(next)) surveyMessage.textContent = 'Browser storage is unavailable.'
+    schedule()
   }
 
-  document.querySelector('#governor-step')!.addEventListener('click', () => {
-    if (settlement) advanceColony(settlement)
-  })
-  governorToggle.addEventListener('click', () => {
-    if (governorTimer !== undefined) {
-      window.clearInterval(governorTimer)
-      governorTimer = undefined
-    } else {
-      if (settlement) visited.set(settlement.id, settlement)
-      governorTimer = window.setInterval(() => {
-        if (settlement) visited.set(settlement.id, settlement)
-        for (const record of visited.values()) advanceColony(record)
-      }, 1600)
-    }
-    governorToggle.setAttribute('aria-pressed', String(governorTimer !== undefined))
-    governorToggle.textContent = governorTimer === undefined ? 'Run governor' : 'Pause governor'
-  })
+  for (const button of builders) {
+    const project = button.dataset.build as keyof typeof prices
+    button.textContent += ` · ${prices[project]}`
+    button.addEventListener('click', () => act(project))
+  }
+  step.addEventListener('click', () => act('step'))
+  governorToggle.addEventListener('click', () => act(settlement?.council === 'governor' ? 'pause' : 'run'))
   lightingButton.addEventListener('click', () => {
-    showNight = !showNight
-    lightingButton.setAttribute('aria-pressed', String(showNight))
+    lighting = transition('lighting', lighting, 'toggle')
+    lightingButton.setAttribute('aria-pressed', String(lighting === 'night'))
     schedule()
   })
   window.addEventListener('resize', resize)

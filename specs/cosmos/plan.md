@@ -130,3 +130,5 @@ Use one versioned seed with two inspectable systems, a solid planet and a real s
 4. Return to the initial galaxy location and reopen the settlement after a reload. Check system, body, claim and building IDs and the building position. Record scene and asset counts before and after repeated traversals, then run physical-device profiling.
 
 The full proof follows CITY-COSMOS-R009.6 for atlas controls, CITY-PLANET-R008 for the same-planet camera, and CITY-PLANET-R002.4 for the integrated route.
+### CITY-COSMOS-R014
+Keep the home terrain stream. Vary home orbit from 0.92 to 1.08 AU and adjacent ratios from 1.45 to 2.05. Use independent spiral morphology.

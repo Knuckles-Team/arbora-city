@@ -29,20 +29,27 @@ function stream(seed: number, path: string) {
 /** One playable system recipe. Paths identify independent streams within a save. */
 export function generateStarterSystem(seed: number, systemIndex = 0, nativeElevation?: NativeElevation) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
-    throw new RangeError('World seed must be an unsigned 32-bit integer.')
+    throw new RangeError('INVALID_SEED: World seed must be an unsigned 32-bit integer.')
   }
   const id = `${nativeElevation ? NATIVE_RECIPE : STARTER_RECIPE}/${seed}/system/${systemIndex}`
   const system = stream(seed, id)
   const count = 4 + Math.floor(system() * 4)
+  // spec: CITY-COSMOS-R014
+  const spacing = stream(seed, `${id}/orbits`)
+  const habitableOrbit = AU_METRES * (.92 + .16 * spacing())
+  let outerOrbit = habitableOrbit
   const planets = Array.from({ length: count }, (_, index): Planet => {
     const planetId = `${id}/planet/${index}`
     const random = stream(seed, planetId)
-    const kind = index === 1 ? 'terrestrial' : index >= 3 ? 'giant' : 'rocky'
+    const giantChance = Math.min(.92, Math.max(0, (index - 1) * .25))
+    const kind = index === 1 ? 'terrestrial' : random() < giantChance ? 'giant' : 'rocky'
+    const ratio = 1.45 + .60 * spacing()
+    if (index > 1) outerOrbit *= ratio
     const minimumRadius = { rocky: 1_188_000, terrestrial: 5_800_000, giant: 24_000_000 }
     const radiusRange = { rocky: 3_500_000, terrestrial: 1_200_000, giant: 45_000_000 }
     return {
       id: planetId,
-      orbitM: AU_METRES * (index === 1 ? 1 : 0.5 * 1.85 ** index * (0.9 + 0.2 * random())),
+      orbitM: index === 0 ? habitableOrbit / ratio : outerOrbit,
       radiusM: Math.round(minimumRadius[kind] + radiusRange[kind] * random()),
       phase: random() * FULL_CIRCLE,
       kind,

@@ -17,7 +17,10 @@ export interface AtlasStar {
 export function generateGalaxy(seed: number) {
   const morphology = mulberry32(seed ^ 0xb45521)
   const type = types[Math.floor(morphology() * types.length)]
-  const arms = morphology() > 0.5 ? 4 : 2
+  // spec: CITY-COSMOS-R014
+  const arms = 2 + Math.floor(morphology() * 3)
+  const winding = (morphology() < .5 ? -1 : 1) * (2.5 + morphology() * 4)
+  const scatter = .18 + morphology() * .36
   const stars = Array.from({ length: starCount }, (_, index): AtlasStar => {
     const random = mulberry32(seed ^ Math.imul(index + 1, 0x9e3779b9))
     const radial = random()
@@ -32,7 +35,7 @@ export function generateGalaxy(seed: number) {
     if (type === 'Spiral' || type === 'Barred spiral') {
       if (index % 5 !== 0 && radius > GALAXY_RADIUS_LY * 0.08) {
         const arm = 2 * Math.PI * (index % arms) / arms
-        angle = arm + radius / GALAXY_RADIUS_LY * 3.9 + jitter * 0.38
+        angle = arm + radius / GALAXY_RADIUS_LY * winding + jitter * scatter
       }
       if (type === 'Barred spiral' && radius < GALAXY_RADIUS_LY * 0.24) zScale = 0.33
     } else if (type === 'Elliptical') {

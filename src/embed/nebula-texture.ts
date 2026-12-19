@@ -1,3 +1,21 @@
+// spec: CITY-RENDER-R014
+import { LIGHT_YEAR_M } from '../engine/galaxy/catalog.js'
+
+export type SkyScale = 'air' | 'local' | 'deep'
+export function skyTransition(from: SkyScale, distance: number): SkyScale {
+  if (!Number.isFinite(distance) || distance <= 0) throw new Error('INVALID_SKY_DISTANCE')
+  const next = distance < 180000 ? 'air' : distance < 1000 * LIGHT_YEAR_M ? 'local' : 'deep'
+  return from === next ? from : next
+}
+
+export function atlasGlow(distance: number) {
+  return smoothstep(distance / LIGHT_YEAR_M, 500, 12000)
+}
+
+export function localEmission(distance: number) {
+  return 1 - smoothstep(Math.log10(distance / LIGHT_YEAR_M), -1, 3)
+}
+
 const lerp = (from: number, to: number, t: number) => from + (to - from) * t
 
 function smoothstep(value: number, min: number, max: number) {
@@ -5,7 +23,7 @@ function smoothstep(value: number, min: number, max: number) {
   return t * t * (3 - 2 * t)
 }
 
-const palette = [[181, 70, 45], [123, 59, 160], [199, 146, 57], [60, 104, 160]] as const
+const palette = [[245, 98, 69], [167, 72, 149], [80, 108, 211], [48, 206, 217]] as const
 
 function hash(x: number, y: number, z: number, seed: number) {
   let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2246822519) ^ seed
@@ -46,17 +64,26 @@ export function bakeNebula(seed: number, width: number, height: number) {
         amplitude *= 0.5
       }
       const dust = noise(x * 19, y * 19 + 7, z * 19, seed)
-      const veil = smoothstep(cloud, 0.38, 0.78)
-      const emissive = veil ** 1.55 * (0.34 + 0.77 * dust)
+      // Warped molecular clouds absorb the brighter emission behind them.
+      const lane = noise(x * 7 + 3 * twist, y * 7 + cloud * 2, z * 7, seed ^ 173)
+      const density = lane * .69 + dust * .22 + noise(x * 52, y * 52, z * 52, seed) * .09
+      const transmission = 1 - .96 * smoothstep(density, .49, .69)
+      const filament = Math.max(0, 1 - Math.abs(density - .49) * 15)
+      const veil = smoothstep(cloud, .33, .79)
+      const emissive = veil ** 1.65 * (.39 + .74 * dust + filament * .36) * transmission
+      const hot = smoothstep(cloud, .56, .81) * (.37 + filament * .63) * transmission
       const tone = noise(x * 1.8 + 23, y * 1.8, z * 1.8, seed) * (palette.length - 1)
       const band = Math.floor(tone)
       const a = palette[band], b = palette[Math.min(band + 1, palette.length - 1)]
       const idx = (row * width + col) * 4
       for (let channel = 0; channel < 3; channel++) {
         const hue = lerp(a[channel], b[channel], tone - band)
-        bytes[idx + channel] = Math.min(255, (channel === 0 ? 5 : 8) + hue * emissive)
+        bytes[idx + channel] = Math.min(255, hue * emissive + hot * (channel === 2 ? 115 : 156))
       }
-      bytes[idx + 3] = 255
+      // Alpha carries a separate false-colour radiation field, behind the local gas.
+      const cmb = noise(x * 6, y * 6, z * 6, seed ^ 9821) * .42 +
+        noise(x * 24, y * 24, z * 24, seed ^ 872) * .34 + noise(x * 73, y * 73, z * 73, seed ^ 619) * .24
+      bytes[idx + 3] = Math.round(cmb * 255)
     }
   }
   return bytes
