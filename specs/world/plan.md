@@ -975,3 +975,7 @@ Move 12 units per shipment and charge one credit per started 100 m of haulage. A
 ## CITY-WORLD-R127 • Independent city councils
 
 On connection initialise from the freight market or local industry. Each day the council chooses relief for low stores, reserves for low funds, or growth with housing investment. The mayor may set a conservation or development mandate per town and restore automatic decisions. Track population, capacity, treasury, food and decisions separately. Synchronise dispatch and delivery with these ledgers. Validate identity and bounds on restore.
+
+## CITY-WORLD-R128 • Multi-commodity routes
+
+One truck carries one good at a time. Reserve 12 food, 8 timber or 4 machines and the quoted payment at dispatch. Release once at destination before consumption. Use distinct production and demand rates and credit prices. The workshop converts timber to machines. Restore old contracts as food. Reject unknown cargo and overspending.

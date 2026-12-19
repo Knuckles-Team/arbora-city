@@ -533,6 +533,7 @@ For R048.5, exercise a seeded vessel journey between connected berths across mul
 - `CITY-WORLD-R125` — `tests/engine/planet/region.test.ts::region_replays` and `e2e/universe-preview.browser.ts::region journey` verify transitions and replay.
 - `CITY-WORLD-R126` — `tests/engine/planet/freight.test.ts::freight_replays` and `e2e/universe-preview.browser.ts::freight journey` verify transitions and replay.
 - `CITY-WORLD-R127` — `tests/engine/planet/councils.test.ts::councils_replays` and `e2e/universe-preview.browser.ts::councils journey` verify transitions and replay.
+- `CITY-WORLD-R128` — `tests/engine/planet/goods.test.ts::goods_replays` and `e2e/universe-preview.browser.ts::goods journey` verify transitions and replay.
 
 ## Failure modes
 
@@ -697,3 +698,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-WORLD-R125` | `CITY-WORLD-R125` (invalid events). | `CITY-WORLD-R125` (missing routes or outlets). | `CITY-WORLD-R125` (serial events). | `CITY-WORLD-R125` (stable state). | `CITY-WORLD-R125` (replay). | `CITY-WORLD-R125` (bounded inputs). | n/a: no remote access. | `CITY-WORLD-R125` (restoration). |
 | `CITY-WORLD-R126` | `CITY-WORLD-R126` (invalid events). | `CITY-WORLD-R126` (missing routes or outlets). | `CITY-WORLD-R126` (serial events). | `CITY-WORLD-R126` (stable state). | `CITY-WORLD-R126` (replay). | `CITY-WORLD-R126` (bounded inputs). | n/a: no remote access. | `CITY-WORLD-R126` (restoration). |
 | `CITY-WORLD-R127` | `CITY-WORLD-R127` (invalid events). | `CITY-WORLD-R127` (missing routes or outlets). | `CITY-WORLD-R127` (serial events). | `CITY-WORLD-R127` (stable state). | `CITY-WORLD-R127` (replay). | `CITY-WORLD-R127` (bounded inputs). | n/a: no remote access. | `CITY-WORLD-R127` (restoration). |
+| `CITY-WORLD-R128` | `CITY-WORLD-R128` (invalid events). | `CITY-WORLD-R128` (missing routes or outlets). | `CITY-WORLD-R128` (serial events). | `CITY-WORLD-R128` (stable state). | `CITY-WORLD-R128` (replay). | `CITY-WORLD-R128` (bounded inputs). | n/a: no remote access. | `CITY-WORLD-R128` (restoration). |

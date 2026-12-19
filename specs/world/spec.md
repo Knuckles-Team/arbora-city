@@ -287,3 +287,7 @@ A shipment between the home market and a connected city changes actual food and 
 ## Independent city councils
 
 Each connected town governs its own resource ledger on the regional calendar.
+
+## Multi-commodity routes
+
+Contracts move food, timber and machinery between inventory-backed regional markets.
