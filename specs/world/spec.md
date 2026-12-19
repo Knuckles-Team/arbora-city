@@ -283,3 +283,7 @@ The mayor can inspect a seeded network of connected cities after building the ro
 ## Regional freight economy
 
 A shipment between the home market and a connected city changes actual food and credits on delivery.
+
+## Independent city councils
+
+Each connected town governs its own resource ledger on the regional calendar.

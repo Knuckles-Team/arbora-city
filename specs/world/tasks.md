@@ -237,3 +237,4 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [ ] T905 [US1] CITY-WORLD-R124 Verify terrain aware street networks in the preview.
 - [ ] T931 [US1] CITY-WORLD-R125 Verify regional city networks in the preview.
 - [ ] T933 [US1] CITY-WORLD-R126 Verify regional freight economy in the preview.
+- [ ] T940 [US1] CITY-WORLD-R127 Verify independent city councils in the preview.
