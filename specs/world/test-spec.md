@@ -531,6 +531,7 @@ For R048.5, exercise a seeded vessel journey between connected berths across mul
 - `CITY-WORLD-R123` — `tests/embed/map-selection.test.ts::map_selection_replays` and `e2e/universe-preview.browser.ts::choose a new map` verify navigation and replay.
 - `CITY-WORLD-R124` — `tests/engine/planet/district-roads.test.ts::district_roads` verifies geometry or visible inputs, replay and transitions.
 - `CITY-WORLD-R125` — `tests/engine/planet/region.test.ts::region_replays` and `e2e/universe-preview.browser.ts::region journey` verify transitions and replay.
+- `CITY-WORLD-R126` — `tests/engine/planet/freight.test.ts::freight_replays` and `e2e/universe-preview.browser.ts::freight journey` verify transitions and replay.
 
 ## Failure modes
 
@@ -693,3 +694,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-WORLD-R123` | `CITY-WORLD-R123` (guarded inputs). | n/a: local preview. | n/a: serial events. | n/a: no write. | `CITY-WORLD-R123` (seed replay). | `CITY-WORLD-R123` (bounded inputs). | n/a: no platform access. | n/a: no migration. |
 | `CITY-WORLD-R124` | `CITY-WORLD-R124` (guarded inputs). | n/a: local preview. | n/a: serial events. | n/a: no write. | `CITY-WORLD-R124` (seed replay). | `CITY-WORLD-R124` (bounded inputs). | n/a: no platform access. | n/a: no migration. |
 | `CITY-WORLD-R125` | `CITY-WORLD-R125` (invalid events). | `CITY-WORLD-R125` (missing routes or outlets). | `CITY-WORLD-R125` (serial events). | `CITY-WORLD-R125` (stable state). | `CITY-WORLD-R125` (replay). | `CITY-WORLD-R125` (bounded inputs). | n/a: no remote access. | `CITY-WORLD-R125` (restoration). |
+| `CITY-WORLD-R126` | `CITY-WORLD-R126` (invalid events). | `CITY-WORLD-R126` (missing routes or outlets). | `CITY-WORLD-R126` (serial events). | `CITY-WORLD-R126` (stable state). | `CITY-WORLD-R126` (replay). | `CITY-WORLD-R126` (bounded inputs). | n/a: no remote access. | `CITY-WORLD-R126` (restoration). |

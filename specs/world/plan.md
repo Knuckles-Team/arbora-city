@@ -966,3 +966,8 @@ Survey chooses aligned or winding frontage from seed and terrain samples, then b
 ## CITY-WORLD-R125 • Regional city networks
 
 Isolated becomes connected on road approval if viable neighbours exist. Inspect selects a city, return restores the regional view. Reject missing destinations. Generate up to four towns from the claim and terrain. Join actual civic road outlets to dry centres, reject sampled grades above 8% and skip flooded blocks. Derive identity, population and specialisation from the claim. Preserve legacy saves. Use batched architecture and a common local surface frame.
+
+## CITY-WORLD-R126 • Regional freight economy
+
+A manual dispatch reserves stock and operating cost. Route length sets travel days. Advance one day or governor tick moves loaded freight through transit to delivered. Reject concurrent requests, overdrafts below the reserve and unavailable goods. City inventories recover with daily production and consumption. Allow import and export of food, expose price, cost, ETA and quantity, show the vehicle on the shared route and restore in-flight deliveries without duplicate settlement. Preserve saves with no freight.
+Move 12 units per shipment and charge one credit per started 100 m of haulage. Allow at least two calendar steps, one per started 170 m. Keep 60 credits in the treasury. Price per unit depends on local supply and industry, locked on dispatch. Escrow both the sale and the cargo until delivery. Apply deliveries before consumption. Only a new dispatch can leave delivered. Market output and consumption are per day, with stores bounded at 240 units before deliveries. Use the active region graph as the route authority.

@@ -279,3 +279,7 @@ A new claim grows streets around its civic centre. A road order connects new dis
 ## Regional city networks
 
 The mayor can inspect a seeded network of connected cities after building the road.
+
+## Regional freight economy
+
+A shipment between the home market and a connected city changes actual food and credits on delivery.
