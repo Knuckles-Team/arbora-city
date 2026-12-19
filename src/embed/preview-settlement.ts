@@ -1,3 +1,4 @@
+// spec: CITY-WORLD-R124
 // spec: CITY-RENDER-R013
 import { bakePrototype, districtShadows, grove, sceneryStream } from './district-scenery.js'
 // spec: CITY-WORLD-R122
@@ -155,6 +156,9 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
       if (!boxes.has(mat)) boxes.set(mat, [])
       boxes.get(mat)!.push(new THREE.Matrix4().makeRotationY(yaw).scale(new THREE.Vector3(width, .12, depth)).setPosition(x, y + lift - .06, z))
     }
+    if (record.version === 3) {
+      for (const d of [0, len]) strip(pavement, d, 0, 6.98, 6.98, .181)
+    }
     const start = ax === 0 && az === 0 ? 7 : 0
     const end = bx === 0 && bz === 0 ? len - 7 : len
     for (let d = start + 1.5; d < end; d += 3) {
@@ -170,14 +174,25 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     }
   }
   const hall = parcels.find(parcel => parcel.civic)!
-  const slope = streets[1][1][1] / streets[1][1][0]
+  const main = (x: number) => {
+    const [a,b] = streets.find(([a,b]) => Math.abs(a[1]) < 8 && Math.abs(b[1]) < 8 &&
+      Math.min(a[0],b[0]) <= x && Math.max(a[0],b[0]) >= x)!
+    return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])
+  }
+  const spine = (z: number) => {
+    const edge = streets.find(([a,b]) => Math.abs(a[0]) < 8 && Math.abs(b[0]) < 8 &&
+      Math.min(a[1],b[1]) <= z && Math.max(a[1],b[1]) >= z)
+    if (!edge) return 0
+    const [a,b] = edge
+    return a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1])
+  }
   for (let i = -10; i <= 10; i++) {
     if (i === 0) continue
     const east = i * 9.5
 
     for (const side of [-1, 1]) {
       if (side < 0 && Math.abs(east - hall.anchor[0]) < 6) continue
-      const tree = site.localSurfaceAt(east, east * slope + side * 8.3)
+      const tree = site.localSurfaceAt(east, main(east) + side * 8.3)
       const scale = 1 + (i * i % 7) * .09
       shadows.tree(tree[0], tree[2], scale * 1.33)
       place('shrub', tree[0] + 1, tree[1], tree[2], 1.85, i)
@@ -186,13 +201,13 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
         box(furniture, tree[0], tree[1] + 1.5, tree[2], .38, 3, .38)
         box(farm, tree[0], tree[1] + 3.7, tree[2], 2.4, 3, 2.4)
       }
-      if (i % 3 === 0) place('bench', ...site.localSurfaceAt(east + 3, east * slope + side * 6), 1, side > 0 ? Math.PI : 0)
+      if (i % 3 === 0) place('bench', ...site.localSurfaceAt(east + 3, main(east) + side * 6), 1, side > 0 ? Math.PI : 0)
     }
   }
   for (let i = -9; i <= 9; i++) {
     if (Math.abs(i) < 2) continue
     const z = i * 10
-    const x = streets[3][1][0] * z / streets[3][1][1]
+    const x = spine(z)
     for (const side of [-1, 1]) {
       const tree = site.localSurfaceAt(x + side * 7.8, z)
       if (place('conifer', ...tree, 1.4, i)) shadows.tree(tree[0], tree[2], 1.6)
@@ -200,13 +215,13 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     if (i % 2) {
       const side = i < 0 ? -1 : 1
       const spot = site.localSurfaceAt(x + side * 2.18, z, .19)
-      place(i % 3 ? 'sedan' : 'van', ...spot, .93, Math.atan(streets[3][1][0] / 105) + (side > 0 ? Math.PI : 0))
+      place(i % 3 ? 'sedan' : 'van', ...spot, .93, Math.atan(spine(z + 1) - x) + (side > 0 ? Math.PI : 0))
       shadows.building(spot[0], spot[2], 1.8, 4.3, 1.2)
     }
   }
   for (const side of [-1, 1]) {
     const x = side * 55
-    place('taxi', ...site.localSurfaceAt(x, x * slope + side * 2.1, .19), 1, side * Math.PI / 2 - Math.atan(slope))
+    place('taxi', ...site.localSurfaceAt(x, main(x) + side * 2.1, .19), 1, side * Math.PI / 2 - Math.atan(main(x + 1) - main(x)))
   }
   if (record.works.includes('water')) {
     const [x, y, z] = site.localSurfaceAt(68, 65)
@@ -304,7 +319,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
         box(clockFace, x + dir * 2.43, ground + 10.6, z, .1, 2.65, 2.65)
       }
       const front = entrance.south + entrance.facing * .22
-      const pathLength = Math.abs(entrance.south - x * slope) - 3.5
+      const pathLength = Math.abs(entrance.south - main(x)) - 3.5
       box(lot, x, ground + .06, entrance.south + entrance.facing * pathLength / 2, 3.8, .15, pathLength)
       for (const side of [-1, 1]) {
         for (const dx of [2.7, 6.1, 10]) {
@@ -381,7 +396,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     map: lampPoolMap, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   })
   const lampPoolGeometry = new THREE.PlaneGeometry(17, 17).rotateX(-Math.PI / 2)
-  const lampPositions = [-84, -56, -28, 28, 56, 84].map(east => site.localSurfaceAt(east, east * slope + 4.7))
+  const lampPositions = [-84, -56, -28, 28, 56, 84].map(east => site.localSurfaceAt(east, main(east) + 4.7))
   for (const [x, y, z] of lampPositions) {
     box(pavement, x, y + 1.75, z, 0.19, 3.5, 0.19)
     box(lampMaterial, x, y + 3.52, z, 0.56, 0.24, 0.56)
@@ -396,7 +411,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
   }
 
   // Street traffic is a visual sample of the workforce. Interpolate a pre-sampled route in local metres.
-  const route = Array.from({ length: 201 }, (_, i) => site.localSurfaceAt(i - 100, (i - 100) * slope)[1])
+  const route = Array.from({ length: 201 }, (_, i) => site.localSurfaceAt(i - 100, main(i - 100))[1])
   const count = Math.min(16, record.economy.population)
   const clothing = new THREE.MeshStandardMaterial()
   const people = new THREE.InstancedMesh(unitBox, clothing, count * 6)
@@ -411,7 +426,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     for (let i = 0; i < count; i++) {
       const t = (seconds * (1.2 + i % 4 * .1) + i * 83) % 400
       const x = 100 - Math.abs(t - 200)
-      const z = slope * x + (t < 200 ? 5.3 : -5.3)
+      const z = main(x) + (t < 200 ? 5.3 : -5.3)
       const j = Math.min(199, Math.floor(x + 100))
       const y = THREE.MathUtils.lerp(route[j], route[j + 1], x + 100 - j) + .24
       const stride = Math.sin(t * 4) * .48
