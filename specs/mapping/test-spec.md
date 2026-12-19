@@ -93,3 +93,9 @@ Governing spec: [spec.md](spec.md).
 ## Quality and release proof
 
 `pnpm test -- tests/engine/mapping` runs every row. `tests/engine/mapping.test.ts::no_connector_names_in_engine` scans `src/engine/` against the connector name list in `tests/fixtures/fleet-catalog.json` (planned; the owning change adds it) and fails on any match.
+
+## Failure modes
+
+| Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
+|---|---|---|---|---|---|---|---|---|
+| `CITY-MAPPING-R003.2` | n/a: the role is catalog data, not an input. | n/a: the role reads only the bundled catalog. | n/a: the catalog is immutable after load. | n/a: one role entry, whole or none. | CITY-MAPPING-R003.2 (the same closure gives the same role). | n/a: the lookup reads no clock. | n/a: the role holds no credential. | CITY-MAPPING-R003.2 (an anchor outside the ontology matches no closure). |
