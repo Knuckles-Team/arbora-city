@@ -1,3 +1,4 @@
+// spec: CITY-RENDER-R015
 // spec: CITY-RENDER-R013
 import * as THREE from 'three'
 import { mulberry32 } from '../engine/core/prng.js'
@@ -16,13 +17,13 @@ export function sceneryStream(address: string) {
   return mulberry32(hash)
 }
 
-export function grove(address: string) {
+export function grove(address: string, pine = .58) {
   const rng = sceneryStream(address)
   const trees = []
   for (let k = 0; k < 40; k++) {
     const angle = (k + rng()) * Math.PI / 20
     const r = 142 + rng() * 96
-    const conifers = rng() < .58
+    const conifers = rng() < pine
     for (let j = 0; j < 20 && trees.length < 620; j++) {
       const x = Math.cos(angle) * r + (rng() - .5) * 68
       const z = Math.sin(angle) * r + (rng() - .5) * 68
@@ -36,6 +37,7 @@ export function grove(address: string) {
 
 // Flatten each static LOD0 kit hierarchy once. A whole family then shares one vertex-colour draw.
 export function bakePrototype(root: THREE.Object3D) {
+  const finishes: number[] = []
   const glassUV: number[] = []
   const points: number[] = [], normals: number[] = [], colours: number[] = []
   const v = new THREE.Vector3()
@@ -56,6 +58,7 @@ export function bakePrototype(root: THREE.Object3D) {
       normals.push(v.x, v.y, v.z)
       // The two texels select unlit surfaces and glazing without splitting the batch.
       glassUV.push(mat.name.startsWith('glass_') ? .75 : .25, .5)
+      finishes.push(['terracotta', 'charcoal'].includes(mat.name) ? 1 : mat.name === 'plaster_warm' ? 2 : 0)
       tint.copy(mat.color)
       if (attrs.color) tint.multiply(new THREE.Color().fromBufferAttribute(attrs.color, n))
       colours.push(tint.r, tint.g, tint.b)
@@ -66,6 +69,7 @@ export function bakePrototype(root: THREE.Object3D) {
   model.setAttribute('position', new THREE.Float32BufferAttribute(points, 3))
   model.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
   model.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3))
+  model.userData.finishes = new Uint8Array(finishes)
   return model
 }
 

@@ -1,3 +1,5 @@
+// spec: CITY-RENDER-R015
+import { climates, regionalStyle } from '../engine/planet/district-biome.js'
 // spec: CITY-WORLD-R124
 // spec: CITY-RENDER-R013
 import { bakePrototype, districtShadows, grove, sceneryStream } from './district-scenery.js'
@@ -54,6 +56,25 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
   group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(axis([1, 0, 0]), up, axis([0, 0, 1])))
 
   const address = record.planetId + '/' + record.direction.map(n => n.toFixed(6)).join('/')
+  const coastal = [[140000,0],[-140000,0],[0,140000],[0,-140000]].some(([x,z]) => site.elevationAt(x,z) < 0)
+  const region = regionalStyle('survey', site.anchor[1], site.height, coastal, sceneryStream(address + '/moisture')())
+  const style = climates[region]
+  const variants: THREE.BufferGeometry[] = []
+  function localModel(id: string) {
+    const source = prototypes.get(id)!
+    if (!id.startsWith('house-') && !['apartment-rowhouse','restaurant-row','farm-house','shop-bakery','grocery'].includes(id)) return source
+    const geometry = source.clone()
+    const roofTint = new THREE.Color(style.roof), plaster = new THREE.Color(style.wall)
+    const finishes: Uint8Array = source.userData.finishes
+    const colour = geometry.attributes.color
+    for (let i = 0; i < finishes.length; i++) {
+      if (!finishes[i]) continue
+      const tone = finishes[i] === 1 ? roofTint : plaster
+      colour.setXYZ(i, tone.r, tone.g, tone.b)
+    }
+    variants.push(geometry)
+    return geometry
+  }
   const random = sceneryStream(address + '/gardens')
   const shadows = districtShadows(site)
   group.add(shadows.mesh)
@@ -62,10 +83,10 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
   const kit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .87,
     emissiveMap: glass, emissive: 0xffb55c, emissiveIntensity: 0 })
   const stone = new THREE.MeshStandardMaterial({ color: 0xe1d6be })
-  const copper = new THREE.MeshStandardMaterial({ color: 0x347673 })
+  const copper = new THREE.MeshStandardMaterial({ color: style.roof })
   const brass = new THREE.MeshStandardMaterial({ color: 0xe3a24f })
   const pavement = new THREE.MeshStandardMaterial({ color: 0x384756, side: THREE.DoubleSide, roughness: 0.95 })
-  const lot = new THREE.MeshStandardMaterial({ color: 0xb7ad99, side: THREE.DoubleSide })
+  const lot = new THREE.MeshStandardMaterial({ color: style.paving, side: THREE.DoubleSide })
   const roof = new THREE.MeshStandardMaterial({ color: 0x994e37 })
   const farm = new THREE.MeshStandardMaterial({ color: 0x6d8046 })
   const shop = new THREE.MeshStandardMaterial({ color: 0x687987 })
@@ -141,8 +162,8 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     matrices.forEach((matrix, i) => instances.setMatrixAt(i, matrix))
     group.add(instances)
   }
-  for (const t of grove(address)) {
-    if (site.elevationAt(t.x, t.z) <= 0) continue
+  for (const t of grove(address, style.pine)) {
+    if ((region === 'dry' && t.yaw > 2) || site.elevationAt(t.x, t.z) <= 0) continue
     const [x, y, z] = site.localSurfaceAt(t.x, t.z)
     if (place(t.id, x, y - .2, z, t.scale, t.yaw)) shadows.tree(x, z, t.scale * 1.25)
   }
@@ -258,7 +279,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     if (!parcel.civic) {
       const variant = random()
       const family = use === 'workshop' ? 'shop-mechanic' : use === 'housing' ? 'apartment-rowhouse'
-        : parcel.floors === 1 ? 'house-detached' : parcel.floors >= 3 ? 'apartment-rowhouse'
+        : parcel.floors === 1 ? style.home : parcel.floors >= 3 ? 'apartment-rowhouse'
         : variant < .14 ? 'shop-bakery' : variant < .3 ? 'restaurant-row' : variant < .55 ? 'grocery' : variant < .8 ? 'house-suburban' : 'farm-house'
       const width = { 'shop-bakery': 8.5, 'house-detached': 6.4, 'house-suburban': 14, 'restaurant-row': 16.6, 'shop-mechanic': 8.2,
         'apartment-rowhouse': 4.2, grocery: 8.1, 'farm-house': 14 }[family]
@@ -268,6 +289,14 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
         for (let i = 0; i < copies; i++) {
           const dx = (i - (copies - 1) / 2) * width * scale
           place(family, x + dx, floorY, z, scale, frontYaw)
+        }
+        if (region === 'maritime') {
+          box(copper, x, floorY + 2.85, face, parcel.width * .77, .16, 2.1)
+          for (const s of [-1,1]) box(stone, x + s * parcel.width * .35, floorY + 1.42, face + side * .9, .18, 2.84, .18)
+        } else if (region === 'dry') {
+          for (const s of [-1,1]) box(stone, x + s * parcel.width * .34, floorY + .58, face, parcel.width * .32, 1.16, .38)
+        } else if (region === 'alpine') {
+          box(furniture, x + parcel.width * .29, floorY + 3, z, .75, 6.7, .75)
         }
         shadows.building(x, z, copies * width * scale, Math.min(parcel.depth, width * scale), family === 'apartment-rowhouse' ? 11 : 7)
         place('bicycle-parked', x + 2, floorY, face, 1, frontYaw + 1.57)
@@ -407,7 +436,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
 
   for (const [material, matrices] of boxes) batch(unitBox, material, matrices)
   for (const [id, matrices] of placements) {
-    batch(prototypes.get(id)!, kit, matrices)
+    batch(localModel(id), kit, matrices)
   }
 
   // Street traffic is a visual sample of the workforce. Interpolate a pre-sampled route in local metres.
@@ -464,6 +493,7 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
 
   function dispose() {
     for (const child of group.children) if (child instanceof THREE.InstancedMesh) child.dispose()
+    for (const model of variants) model.dispose()
     shadows.dispose()
     clockFace.map?.dispose()
     glass.dispose()
@@ -475,5 +505,5 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
 
   const footprintM = Math.max(...streets.flat().map(([x, z]) => Math.hypot(x, z) + 4),
     ...parcels.map(({ anchor, width, depth }) => Math.hypot(...anchor) + Math.hypot(width, depth) / 2))
-  return { group, origin, footprintM, update, dispose }
+  return { group, origin, region, footprintM, update, dispose }
 }
