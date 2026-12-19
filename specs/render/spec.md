@@ -109,3 +109,7 @@ The mayor can hide the interface for a photograph and restore it without changin
 ## Cosmic sky
 
 From a planet to a galaxy, the sky shows luminous clouds, dark dust and a faint false-colour microwave background. This is an artistic field, not measured survey data.
+
+## Climate architecture
+
+Regional house forms and materials vary with latitude, elevation, humidity and local coast exposure.

@@ -116,3 +116,7 @@ The view machine must never change a save. Measure rendered frames and test rest
 
 Any scale can seek to any other. Below 180 km use the atmospheric state. Beyond that use local space until 1000 light years, then deep space. Reject nonpositive or nonfinite distance. Fade local emission and foreground stars smoothly over logarithmic distance from 0.1 to 1000 light years. Keep the background radiation independent of local extinction and camera translation. Refine the seeded low resolution sky off the main thread.
 At atlas scale, diffuse starlight follows the same projected stars as the picker. Fade it in between 500 and 12000 light years. Keep the warm core distinct from the cooler outer arms.
+
+## CITY-RENDER-R015 • Climate architecture
+
+Survey classifies the site as alpine, maritime, dry or temperate. Apply its roof, masonry, tree mix and dwelling preferences to the same saved lots. Never change collision footprints.
