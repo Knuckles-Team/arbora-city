@@ -13,7 +13,7 @@ Depends-on: CITY-WORLD-R004, CITY-WORLD-R039, CITY-KIT-R001, CITY-RUNTIME-R003.1
 
 ## Outcome
 
-A body descriptor identifies a seeded planetary surface in metres. Orbital and ground views resolve the same body-fixed terrain and settlement IDs. Solid terrain streams as stitched tiles with shared height samples. Settlement eligibility follows local gravity, atmosphere, hazards, resources and available construction technology. Eligible rocky worlds support surface or enclosed colonies. Later atmospheric platforms use explicit pressure layers and operating limits.
+A body descriptor identifies a seeded planetary surface as one continuous density field in metres of rock per void. Orbital and ground views resolve the same body-fixed terrain and settlement IDs. The ground streams as bricks of a 29-level tree drawn as Gaussian splats with shared surface samples, so coastline, placement and collision agree at every scale. The ground is editable: CSG operations rebuild only their bricks, persist as an append-only log and replay deterministically. Settlement eligibility follows local gravity, atmosphere, hazards, resources and available construction technology. Eligible rocky worlds support surface or enclosed colonies. Later atmospheric platforms use explicit pressure layers and operating limits.
 
 ## User Scenarios & Testing
 
@@ -53,7 +53,7 @@ The player uses one interactive 3D camera to explore from the whole spherical pl
 
 1. **Given** a placed city hall, **when** the player zooms out until the whole globe fits and reverses zoom, **then** the same city hall returns on the same parcel, with coastlines, roads and terrain aligned throughout. The view remains interactive and visible throughout the gesture.
 2. **Given** delayed city or terrain detail, **when** the player zooms or pans, **then** compatible coarse geometry stays visible in the same location until ready detail replaces it. The camera retains focus, heading and gesture continuity.
-3. **Given** a player who pans across a cube face boundary or the antimeridian before zooming in, **then** the ground follows the same spherical topology and the terrain stays aligned across tile boundaries.
+3. **Given** a player who pans across the antimeridian before zooming in, **then** the ground follows the same spherical topology and the terrain stays aligned across brick boundaries.
 
 ### User Story 5 - Choose where to found the settlement (Priority: P1)
 
@@ -112,6 +112,16 @@ A designer builds a terrain noise graph in the node editor, copies its encoded t
 2. **Given** a graph with an unsupported node, **When** `pnpm run planet:build` runs, **Then** the build fails with `NOISE_GRAPH_UNSUPPORTED` and the node name.
 3. **Given** seed 42, **When** a browser and Node sample 1000 directions, **Then** the heights are equal in bits.
 
+### User Story 11 - Shape the ground and keep it (Priority: P2)
+
+A player digs a pit, fills a ramp, flattens a plateau and paints material; the ground changes, walking follows the change, and the edit survives reload and other players.
+
+**Acceptance Scenarios**:
+
+1. **Given** a settled world, **When** the player digs with a 2 m brush, **Then** the pit appears within 50 ms, the avatar falls into it, and only the covered bricks rebuilt.
+2. **Given** an edit, **When** the player reloads the page, **Then** the edit log folds the same field and the pit is still there.
+3. **Given** two players editing one planet, **When** both save, **Then** the confirmed puts assign one total order and both clients show the same field.
+
 ### Edge Cases
 
 - A planet smaller than 1000 km radius: the entire surface fits on screen at low zoom. No panning needed — the colony can be seen in full context.
@@ -125,7 +135,7 @@ A designer builds a terrain noise graph in the node editor, copies its encoded t
 ## Requirements
 
 - **FR-001**: Planetary generation: dwarf worlds through gas giants, all procedurally generated from seed. Rows: `CITY-PLANET-R001.1`–`CITY-PLANET-R001.7`.
-- **FR-002**: 1:1 scale planetary surface maps with first-party Rust generation and continuous Three.js terrain and water rendering. Rows: `CITY-PLANET-R002.1`–`CITY-PLANET-R002.6`.
+- **FR-002**: 1:1 scale planetary surface as one continuous density field, sampled by first-party Rust generation and drawn as Gaussian splats. Rows: `CITY-PLANET-R002.1`–`CITY-PLANET-R002.6`.
 - **FR-003**: Colonization on solid planets (surface cities), gas/ice giants (floating platform colonies), and dwarf worlds (dome colonies). Rows: `CITY-PLANET-R003.1`–`CITY-PLANET-R003.5`.
 - **FR-004**: Terraforming. Rows: `CITY-PLANET-R004.1`–`CITY-PLANET-R004.4`.
 - **FR-005**: Multi-colony on one world. Rows: `CITY-PLANET-R005.1`, `CITY-PLANET-R005.2`.
@@ -143,6 +153,7 @@ A designer builds a terrain noise graph in the node editor, copies its encoded t
 - **FR-017**: Moons and satellites of each planet. Rows: `CITY-PLANET-R001.9`.
 - **FR-018**: Each new rollup has a wiring row and a served browser proof. Rows: `CITY-PLANET-R011.6`, `CITY-PLANET-R011.7`, `CITY-PLANET-R012.5`, `CITY-PLANET-R012.6`, `CITY-PLANET-R013.4`, `CITY-PLANET-R013.5`, `CITY-PLANET-R014.13`, `CITY-PLANET-R014.14`.
 - **FR-019**: Terrain recipes are committed noise graphs, decoded and evaluated in scalar Rust inside `planet-engine` and verified against the reference library. Rows: `CITY-PLANET-R015`.
+- **FR-020**: The ground is editable: CSG operations on the density field rebuild only their bricks, collision walks the same field, undo and redo append to an append-only log, persistence and deterministic replay go through the city data contract, and players merge under one total order. Rows: `CITY-PLANET-R019.1`–`CITY-PLANET-R019.8`.
 
 ## Success Criteria
 
@@ -154,7 +165,9 @@ A designer builds a terrain noise graph in the node editor, copies its encoded t
 - **SC-006**: An orbital coastline, nearby shore, survey boundary, and walkable terrain agree at common body-fixed points. Detail changes with view scale and the same seed and recipe recreate the starting geography. Rows: `CITY-PLANET-R002.5`, `CITY-PLANET-R002.6`.
 - **SC-007**: No seam wider than 2 percent of pixels appears on the coast-to-mountain biome route, and the final cell is alpine at or above 2500 m. Rows: `CITY-PLANET-R011.7`.
 - **SC-008**: All 10 archetypes appear in 50 generated systems with gravity and pressure inside their bands. Rows: `CITY-PLANET-R012.2`, `CITY-PLANET-R012.6`.
-- **SC-010**: Every committed noise graph matches the reference within 1e-4 of its range, and browser and Node heights are equal in bits. Rows: `CITY-PLANET-R015`.
+- **SC-010**: Every committed noise graph matches the reference within 1e-4 of its range, and browser and Node densities are equal in bits. Rows: `CITY-PLANET-R015`.
+- **SC-011**: A local edit is visible in at most 50 ms, a 1 km brush converges in at most 5 s, and after reload the edit log folds the same field. Rows: `CITY-PLANET-R019.2`, `CITY-PLANET-R019.5`, `CITY-PLANET-R019.6`.
+- **SC-012**: Two clients editing one planet fold one total order and show the same field. Rows: `CITY-PLANET-R019.7`.
 - **SC-009**: A 365-day year shows four seasons in order and the weather values change driving traction to 0.7 in rain and 0.4 in a storm. Rows: `CITY-PLANET-R013.1`, `CITY-PLANET-R014.12`.
 
 ## Assumptions
@@ -172,8 +185,8 @@ The current city spec assumes one planet, one city, one scale. The vision requir
 
 ## Scope and interfaces
 
-Owned: planetary generation (dwarf to gas giant, 1:1 scale), 1:1 scale surface maps, colonization (surface cities, floating platforms, dome networks), terraforming (atmosphere thickening, ice melting, green zone expansion), multi-colony sharing (resources, events, terrain), solar system generation, space view (orbital map), planet-to-surface transition, colony identity and persistence, atmospheric simulation for gas giants, a 15-biome map with procedural life and resources, ten planet archetypes, moons, seasons, and the local weather layer with its day clock and play effects.
-CITY-PLANET owns the planetary weather model and publishes local conditions to CITY-WORLD and other gameplay consumers. CITY-RENDER owns atmosphere, cloud and storm presentation. The city simulation, avatar controls, assets, governance, and host transport remain with their respective domains.
+Owned: planetary generation (dwarf to gas giant, 1:1 scale), the density-field surface model and its editable layer, colonization (surface cities, floating platforms, dome networks), terraforming (atmosphere thickening, ice melting, green zone expansion), multi-colony sharing (resources, events, terrain), solar system generation, space view (orbital map), planet-to-surface transition, colony identity and persistence, atmospheric simulation for gas giants, a 15-biome map with procedural life and resources, ten planet archetypes, moons, seasons, and the local weather layer with its day clock and play effects.
+CITY-PLANET owns the planetary weather model and publishes local conditions to CITY-WORLD and other gameplay consumers. CITY-RENDER owns the splat renderer, atmosphere, cloud and storm presentation. The city simulation, avatar controls, assets, governance, and host transport remain with their respective domains. Persistence of the edit log goes through the city data contract (CITY-SOURCE) and is stored by the backend the host injects.
 
 ## Planetary drainage
 

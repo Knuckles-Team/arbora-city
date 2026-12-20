@@ -17,10 +17,10 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T011 [US4] CITY-PLANET-R002.1 Implement and bind the test for Planetary frames.
 - [ ] T012 [US4] CITY-PLANET-R002.3 Implement and bind the test for Continuous globe topology.
 - [ ] T013 [US4] CITY-PLANET-R002.5 Implement and bind the test for Native planet recipe.
-- [ ] T014 [US4] CITY-PLANET-R002.2 Implement and bind the test for Continuous surface rendering.
+- [ ] T014 [US4] CITY-PLANET-R002.2 Implement and bind the test for Continuous surface from one field.
 - [ ] T015 [US4] CITY-PLANET-R002.6 Implement and bind the test for Continuous water appearance.
 - [ ] T016 [US4] CITY-PLANET-R002.4 Implement and bind the test for Hot-path proof.
-- [ ] T017 [US4] CITY-PLANET-R002 Prove the rollup through its child rows: 1:1 planetary surface (rollup).
+- [ ] T017 [US4] CITY-PLANET-R002 Prove the rollup through its child rows: 1:1 planetary surface as one density field (rollup).
 - [ ] T018 [US5] CITY-PLANET-R003.1 Implement and bind the test for Geographic claim with optional recommendations.
 - [ ] T019 [US5] CITY-PLANET-R003.2 Implement and bind the test for Surface city generation.
 - [ ] T020 [US5] CITY-PLANET-R003.3 Implement and bind the test for Floating platform colony on gas giants.
@@ -104,3 +104,13 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T932 [US1] CITY-PLANET-R016 Verify planetary drainage in the preview.
 - [ ] T941 [US1] CITY-PLANET-R017 Verify hydraulic terrain evolution in the preview.
 - [ ] T943 [US1] CITY-PLANET-R018 Verify planetary atmosphere profiles in the preview.
+- [ ] T098 [US11] CITY-PLANET-R019.1 Implement and bind the test for The field is the base plus a sparse edit layer.
+- [ ] T099 [US11] CITY-PLANET-R019.2 Implement and bind the test for Edit operations are CSG on the field.
+- [ ] T100 [US11] CITY-PLANET-R019.3 Implement and bind the test for Collision and walking read the same field.
+- [ ] T101 [US11] CITY-PLANET-R019.4 Implement and bind the test for Undo and redo append, never erase.
+- [ ] T102 [US11] CITY-PLANET-R019.5 Implement and bind the test for Persistence: an append-only edit log plus brick snapshots.
+- [ ] T103 [US11] CITY-PLANET-R019.6 Implement and bind the test for Deterministic replay: the same seed and log give the same world.
+- [ ] T104 [US11] CITY-PLANET-R019.7 Implement and bind the test for Multiplayer merge: one total order, one assigner.
+- [ ] T105 [US11] CITY-PLANET-R019.8 Implement and bind the test for Hot-path proof: edits persist and merge in the browser.
+- [ ] T106 [US11] CITY-PLANET-R019 Prove the rollup through its child rows: Editable planet (rollup).
+- [ ] T107 [US4] CITY-PLANET-R002.5 Record the attribution of the ported reference engine in THIRD-PARTY-NOTICES at implementation time (MIT-licensed; never named in the specs).
