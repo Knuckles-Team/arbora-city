@@ -44,4 +44,24 @@ describe('the coverage manifest', () => {
       }
     }
   })
+
+  // spec: CITY-MAPPING-R004.1
+  it('infrastructure_classes_anchor_in_the_infrastructure_namespace', () => {
+    const anchors = new Set(buildCoverage(loadCatalog()).roles.flatMap((r) => r.classAnchors))
+    const base = 'https://knuckles-team.github.io/ontology/'
+    for (const name of [
+      'CoolingUnit',
+      'StorageArray',
+      'DNSService',
+      'DnsRecord',
+      'DnsZone',
+      'ReverseProxy',
+      'Tunnel',
+      'VPNTunnel',
+      'PowerDistribution',
+    ]) {
+      expect(anchors.has(`${base}infrastructure#${name}`), name).toBe(true)
+      expect(anchors.has(`${base}core#${name}`), name).toBe(false)
+    }
+  })
 })

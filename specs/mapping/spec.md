@@ -9,6 +9,7 @@ Public provenance: this specification. All required detail is below.
 
 Component: Arbora City mapping catalog
 Part: city.source — Source contract
+Part: city.mapping — Ecosystem mapping catalog
 Depends-on: ARBORA-FLEET-R090, ARBORA-OPS-R960, ARBORA-OPS-R961
 
 ## Outcome

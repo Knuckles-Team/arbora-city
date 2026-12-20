@@ -12,11 +12,11 @@
       ],
       "classAnchors": [
         {
-          "iri": "https://knuckles-team.github.io/ontology/core#Tunnel",
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#Tunnel",
           "weight": 10
         },
         {
-          "iri": "https://knuckles-team.github.io/ontology/core#VPNTunnel",
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#VPNTunnel",
           "weight": 10
         }
       ]
@@ -29,15 +29,11 @@
       "capabilityAnchors": [],
       "classAnchors": [
         {
-          "iri": "https://knuckles-team.github.io/ontology/core#InfrastructureHost",
+          "iri": "https://knuckles-team.github.io/ontology/core#Machine",
           "weight": 10
         },
         {
-          "iri": "https://knuckles-team.github.io/ontology/core#Host",
-          "weight": 10
-        },
-        {
-          "iri": "https://knuckles-team.github.io/ontology/core#PowerDistribution",
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#PowerDistribution",
           "weight": 10
         }
       ]
@@ -50,7 +46,7 @@
       "capabilityAnchors": [],
       "classAnchors": [
         {
-          "iri": "https://knuckles-team.github.io/ontology/core#CoolingUnit",
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#CoolingUnit",
           "weight": 10
         }
       ]
@@ -140,7 +136,7 @@
           "weight": 10
         },
         {
-          "iri": "https://knuckles-team.github.io/ontology/core#StorageArray",
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#StorageArray",
           "weight": 10
         },
         {
@@ -205,15 +201,15 @@
       ],
       "classAnchors": [
         {
-          "iri": "https://knuckles-team.github.io/ontology/core#DnsZone",
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#DnsZone",
           "weight": 10
         },
         {
-          "iri": "https://knuckles-team.github.io/ontology/core#DnsRecord",
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#DnsRecord",
           "weight": 10
         },
         {
-          "iri": "https://knuckles-team.github.io/ontology/core#DNSService",
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#DNSService",
           "weight": 10
         },
         {
@@ -225,7 +221,7 @@
           "weight": 10
         },
         {
-          "iri": "https://knuckles-team.github.io/ontology/core#ReverseProxy",
+          "iri": "https://knuckles-team.github.io/ontology/infrastructure#ReverseProxy",
           "weight": 10
         },
         {
