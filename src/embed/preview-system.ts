@@ -1,3 +1,9 @@
+// spec: CITY-PLANET-R016
+// spec: CITY-PLANET-R018
+import { column } from '../engine/planet/aircolumn.js'
+import { shells } from './preview-aircolumn.js'
+import { createDrainage } from './preview-drainage.js'
+// spec: CITY-RENDER-R017
 import * as THREE from 'three'
 import { LIGHT_YEAR_M } from '../engine/galaxy/catalog.js'
 import { createSphericalTerrain } from '../engine/planet/spherical-terrain.js'
@@ -7,7 +13,8 @@ import { makeSettlementSite, type BodyVector, type Settlement } from '../engine/
 import { createSettlementLayer } from './preview-settlement.js'
 import { makeCorona, makePhotosphere, makePlanetMaterial } from './preview-space.js'
 
-const circle = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 256 }, (_, index) => {
+// spec: CITY-WORLD-R122
+const circle = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 257 }, (_, index) => {
   const radians = index * Math.PI / 128
   return new THREE.Vector3(Math.cos(radians), 0, Math.sin(radians))
 }))
@@ -62,7 +69,7 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
   const ringGeometry = new THREE.RingGeometry(1.28, 2.1, 96)
   const orbitMaterial = new THREE.LineBasicMaterial({ color: 0x426479, transparent: true })
   const planetMarkers = world.planets.map((planet, planetIndex) => {
-    const orbit = new THREE.LineLoop(circle, orbitMaterial)
+    const orbit = new THREE.Line(circle, orbitMaterial)
     const color = new THREE.Color(worldColors[planetIndex % worldColors.length])
     const marker = new THREE.Mesh(unitSphere, makePlanetMaterial(color, planet.kind === 'giant'))
     const ring = planet.kind === 'giant' ? new THREE.Mesh(ringGeometry, ringMaterial) : null
@@ -79,7 +86,11 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
   const homeCentre = planetMarkers.find(entry => entry.planet === world.home)!.centre
   const radius = world.planets.at(-1)!.orbitM
   orbitGroup.add(solar, corona)
-  group.add(terrain.group, orbitGroup, survey.survey)
+  const profiles=world.planets.map(column)
+  const air=shells(profiles[1])
+  group.add(air.group)
+  const drainage = createDrainage(world)
+  group.add(terrain.group, orbitGroup, survey.survey, drainage.group)
 
   function setSurvey(direction: BodyVector) {
     group.remove(survey.survey)
@@ -88,12 +99,12 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
     group.add(survey.survey)
   }
 
-  function setSettlement(record: Settlement) {
+  function setSettlement(record: Settlement, construction = false) {
     if (settlement) {
       group.remove(settlement.group)
       settlement.dispose()
     }
-    settlement = createSettlementLayer(world, record)
+    settlement = createSettlementLayer(world, record, construction)
     group.add(settlement.group)
   }
 
@@ -103,6 +114,11 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
     const visibleRadius = planetRadius * 110
     terrain.group.visible = distance < visibleRadius && eye.length() - planetRadius < visibleRadius
     const refining = terrain.group.visible && terrain.update(eye, target, scale, projectionPixels)
+    air.group.position.copy(target).multiplyScalar(-scale)
+    air.group.scale.setScalar(planetRadius*scale)
+    air.group.visible=terrain.group.visible && eye.length()>planetRadius+profiles[1].bands[3].top
+    drainage.update(target,scale)
+    if (drainage.group.visible) terrain.orbitClouds.value *= .1
     terrain.setWaterTime(waterSeconds, distance)
     terrain.setLighting(light, settlement?.origin, settlement?.footprintM ?? 0, eye)
 
@@ -129,11 +145,13 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
     survey.survey.position.copy(survey.origin).sub(target).multiplyScalar(scale)
     survey.survey.scale.setScalar(scale)
     survey.survey.visible = !settlement && survey.origin.distanceTo(eye) < 2400
-    settlement?.update(target, scale, eye, light)
+    settlement?.update(target, scale, eye, light, waterSeconds)
     return refining
   }
 
   function dispose() {
+    air.dispose()
+    drainage.dispose()
     terrain.dispose()
     solar.material.dispose()
     disposeCorona()
@@ -146,5 +164,6 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
     group.clear()
   }
 
-  return { world, group, radius, homeCentre, terrain, update, dispose, setSurvey, setSettlement }
+  // spec: CITY-RENDER-R018
+  return { profiles, drainage, get district() { return settlement }, world, group, radius, homeCentre, terrain, update, dispose, setSurvey, setSettlement }
 }

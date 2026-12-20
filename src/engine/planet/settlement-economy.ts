@@ -1,10 +1,11 @@
+// spec: CITY-WORLD-R122
 import { PROJECTS, scoreGovernor, type GovernorPolicy, type Project } from './governor.js'
 
 export const expansionLots = 12
 export type Construction = Exclude<Project, 'hold'>
 
-const costs: Record<Construction, number> = { farm: 145, housing: 220, workshop: 185 }
-const cashReserve = 60
+export const costs: Record<Construction, number> = { farm: 145, housing: 220, workshop: 185 }
+export const cashReserve = 60
 const priorities = new Uint8Array(PROJECTS.length)
 
 export interface SettlementEconomy {
@@ -35,8 +36,8 @@ export function readSettlementEconomy(raw: unknown): SettlementEconomy {
     builds: [...state.builds], lastDecision: state.lastDecision }
 }
 
-export function settlementCapacity(builds: readonly Construction[]) {
-  const capacity = { housing: 24, jobs: 10, foodPerDay: 11 }
+export function settlementCapacity(builds: readonly Construction[], works: readonly string[] = []) {
+  const capacity = { housing: 24, jobs: works.includes('road') ? 13 : 10, foodPerDay: works.includes('water') ? 17 : 11 }
   for (const project of builds) {
     if (project === 'farm') capacity.foodPerDay += 14
     else if (project === 'housing') capacity.housing += 11
@@ -48,8 +49,8 @@ export function settlementCapacity(builds: readonly Construction[]) {
 const fraction = (value: number) => Math.max(0, Math.min(1, value))
 
 /** The model ranks projects. This tick owns spending, food, jobs, and lot availability. */
-export function tickSettlementEconomy(state: SettlementEconomy, policy: GovernorPolicy): SettlementEconomy {
-  const capacity = settlementCapacity(state.builds)
+export function tickSettlementEconomy(state: SettlementEconomy, policy: GovernorPolicy, works: readonly string[] = []): SettlementEconomy {
+  const capacity = settlementCapacity(state.builds, works)
   const employed = Math.min(state.population, capacity.jobs)
   const food = Math.max(0, state.food + capacity.foodPerDay - state.population)
   let treasury = Math.max(0, state.treasury + employed * 3 - state.population)
@@ -83,7 +84,7 @@ export function tickSettlementEconomy(state: SettlementEconomy, policy: Governor
     treasury -= costs[lastDecision]
     builds = [...builds, lastDecision]
   }
-  const nextCapacity = settlementCapacity(builds)
+  const nextCapacity = settlementCapacity(builds, works)
   const population = food >= state.population && nextCapacity.housing > state.population &&
       nextCapacity.jobs + 5 > state.population ? state.population + 1 : state.population
   return { day: state.day + 1, food, treasury, population, builds, lastDecision }

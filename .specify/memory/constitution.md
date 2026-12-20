@@ -2,7 +2,7 @@
 
 This repository inherits the [organization constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md) version 1.14.0. Every article of that constitution applies here. This file adds only the rules and limits of this repository.
 
-**Inherits**: organization constitution v1.14.0 | **Version**: 1.4.0 | **Ratified**: 2026-11-28 | **Last amended**: 2026-12-03
+**Inherits**: organization constitution v1.14.0 | **Version**: 1.5.0 | **Ratified**: 2026-11-28 | **Last amended**: 2026-12-18
 
 ## Organization standards
 
@@ -53,6 +53,11 @@ Draw calls, triangles, memory and frame time are measured on the real scene grap
 **Plan check:** Which budget does the change touch, and does the measured value stay inside it?
 
 ### R-VI. Every lifecycle is an explicit machine
+
+First Settlement and future campaign domains must declare states, events and guards before implementation.
+Each owner must document persistence, typed refusals and exhaustive transition tests.
+Procedural rules must preserve metre coordinates and stable identity across view changes.
+See CITY-WORLD-R122 and CITY-COSMOS-R014.
 
 Source connection, avatar mode, vehicle occupancy, interior entry and kit build each are one state machine: named states, events, one transition function and a test per edge.
 

@@ -101,3 +101,35 @@ Start at distance with a curved cloud layer driven by global coverage and storm 
 A hurricane uses the storm center and axes to place its eye, eyewall and bands. Local precipitation, gusts, surface roughness and cloud shadows follow the same fields. Render lightning at the event position and time. Delay thunder according to distance and sound propagation where an atmosphere supports it. Route accessible warnings and captions through the HUD. Provide a reduced-flash presentation and a camera-shake toggle independent of storm intensity.
 
 Instrument atmospheric and weather passes with the existing pass timers. Limit sample count, resolution, and the number of local cloud volumes to the device tier. Reuse valid temporal samples and discard history from disoccluded or rebased views when necessary. Test both graphics backends on the clear and dense-cloud routes. Keep the global cloud layer available while local details load, and verify that a graphics-tier change retains the same weather revision and geographical forecast.
+
+## CITY-RENDER-R013 • First Settlement scenery
+
+Use kilometric atmosphere cues outside the district and metre-scale paving, groves and cast shadows inside it.
+Keep the hall entrance clear. Draw no forest within 126 metres of either side of the central square.
+Use a seed derived from the claim. Limit the outer grove to 620 trees.
+Batch static kit geometry by family and keep the district below 150 draws and 250000 visible triangles at seed 42.
+The session view starts in controls. Toggle moves controls to photograph and photograph to controls.
+Escape returns photograph to controls. Escape in controls belongs to walking. Other view events refuse.
+The view machine must never change a save. Measure rendered frames and test restoration in a browser.
+
+## CITY-RENDER-R014 • Cosmic sky
+
+Any scale can seek to any other. Below 180 km use the atmospheric state. Beyond that use local space until 1000 light years, then deep space. Reject nonpositive or nonfinite distance. Fade local emission and foreground stars smoothly over logarithmic distance from 0.1 to 1000 light years. Keep the background radiation independent of local extinction and camera translation. Refine the seeded low resolution sky off the main thread.
+At atlas scale, diffuse starlight follows the same projected stars as the picker. Fade it in between 500 and 12000 light years. Keep the warm core distinct from the cooler outer arms.
+
+## CITY-RENDER-R015 • Climate architecture
+
+Survey classifies the site as alpine, maritime, dry or temperate. Apply its roof, masonry, tree mix and dwelling preferences to the same saved lots. Never change collision footprints.
+
+## CITY-RENDER-R016 • Settlement waterways
+
+Derive a catchment from the terrain and seed. Route a channel through the reserved western corridor into a lake or a coastal inlet. Generate beach margins and quays. Foot travel stays on land or the bridge. Preserve earlier saves.
+For coastal surveys bracket the sea level crossing and back away until the complete claim passes terrain validation. If no such crossing is found keep the highest ranked dry site.
+
+## CITY-RENDER-R017 • Street life
+
+Vehicles travel, stop and resume. Pedestrians visit occupied lots, wait and return. Construction advances from foundation through frame to occupied. Animate new orders only, restore finished structures on reload, respect reduced motion. These visual transitions do not revise economic results.
+
+## CITY-RENDER-R018 • Local seasons and weather
+
+Cycle spring, summer, autumn and winter every 30 settlement days. Derive clear, fog, rain or snow from the day, region and seed. Provide session overrides and automatic reset. Limit particles to 2400. Suppress motion for reduced motion and hide local effects in orbit.

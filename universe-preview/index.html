@@ -9,7 +9,7 @@
     body { margin: 0; background: #070e17; color: #eaf7fa; font: 15px system-ui, sans-serif; color-scheme: dark; }
     canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
     header, .controls { position: fixed; z-index: 1; left: max(16px, env(safe-area-inset-left)); max-width: calc(100% - 32px); }
-    header { top: max(16px, env(safe-area-inset-top)); pointer-events: none; text-shadow: 0 0 12px #070e17; }
+    header { background: linear-gradient(100deg, #081a28cd, #081a2840); padding: 10px 15px; border-radius: 10px; top: max(16px, env(safe-area-inset-top)); pointer-events: none; text-shadow: 0 0 12px #070e17; }
     h1 { font-size: 1.35rem; margin: 0 0 4px; }
     p { margin: 2px 0; }
     .controls { bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 6px; flex-wrap: wrap; }
@@ -28,11 +28,69 @@
     #walk-controls button { touch-action: none; }
     #survey-message, #governor-message { padding: 0 6px; }
     #distance { min-width: 8ch; font-variant-numeric: tabular-nums; }
+    /* CITY-WORLD-R122 */
+    h1 { letter-spacing: -.04em; font-size: 24px; }
+    #planet-size, #charter { color: #9fe1ca; font-size: 13px; }
+    #charter { flex-basis: 100%; padding: 3px 6px; }
+    #flight:not([hidden]) { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    #flight button { background: #abecd0; color: #102d2c; font-weight: 600; }
+    #mayor, #world-seed { font: inherit; width: 145px; padding: 10px; min-height: 44px; background: #071922; border: 1px solid #58727d; border-radius: 6px; }
+    #found-settlement, #walk-settlement { background: #abecd0; color: #102d2c; font-weight: 600; }
+    button:disabled { opacity: .46; cursor: default; }
+    button:enabled:hover { border-color: #bbfce1; }
+    .controls { border: 1px solid #415867; box-shadow: 0 6px 26px #0004; max-height: 47dvh; overflow: auto; font-size: 14px; }
+    @media(max-width:650px) {
+      button, select { padding: 6px 9px; }
+      .controls { left: 8px; max-width: calc(100% - 16px); bottom: 8px; }
+      header { font-size: 12px; }
+    }
+    /* CITY-RENDER-R013 */
+    .controls { right: max(16px,env(safe-area-inset-right)); margin-inline: auto; width: fit-content; justify-content: center; background: #0d2129ee; padding: 10px 14px; border-radius: 16px; }
+    h1 { font-family: Georgia, serif; letter-spacing: -.045em; font-weight: normal; font-size: 30px; }
+    header { background: linear-gradient(105deg,#081c25ed,#10242dc2); border-left: 3px solid #ace8cc; border-radius: 0 14px 14px 0; }
+    #planet-size { margin: 6px 0; }
+    #instructions { opacity: .76; font-size: 13px; }
+    #governor-controls { justify-content: center; }
+    #charter, #governor-message { text-align: center; flex-basis: 100%; }
+    button, select { border-radius: 10px; border-color: #456269; background: #1a343c; }
+    #photo, #show-controls { position: fixed; right: 16px; top: 16px; z-index: 3; padding: 0 13px; }
+    #show-controls, [data-view=photograph] :is(.controls,header,.atlas-label,#photo) { display: none; }
+    [data-view=photograph] #show-controls { display: block; opacity: 0; }
+    [data-view=photograph] #show-controls:is(:hover,:focus-visible) { opacity: 1; }
+    canvas:focus { outline: none; }
+    @media(max-width:650px) {
+      header { max-width: calc(100% - 80px); left: 8px; padding: 7px 10px; }
+      #photo, #show-controls { right: 8px; }
+      .controls { right: 8px; padding: 7px; }
+      h1 { font-size: 22px; }
+      #instructions, #planet-size { font-size: 11px; }
+    }
+    .dossier {position:fixed;z-index:5;right:16px;top:12%;max-height:72dvh;overflow:auto;background:#0a1c26f5;border:1px solid #7eccbf66;color:#c7dce4;border-radius:16px;padding:20px;width:min(390px,90vw);font:14px/1.7 system-ui}
+    .dossier strong {font:26px Georgia;color:#fff}
+    .dossier article {padding:12px 0;border-top:1px solid #375261}
+    .dossier b {color:#ffda89}
+    .dossier>button:first-child,.dossier article select {float:right}
+    .dossier:not([hidden]) ~ .controls,[data-view=photograph] .dossier {display:none}
+    #freight { position:fixed; z-index:4; right:16px; top:72px; max-height:52dvh; overflow:auto;
+      width:min(350px,calc(100% - 32px)); padding:18px; background:#0b212bf5; border:1px solid #42656a; border-radius:16px; font-size:14px }
+    #freight strong { font:24px Georgia,serif; }
+    #close-freight { float:right; font-size:20px; padding:0 12px }
+    #freight p { margin:8px 0; color:#c1d8de }
+    #freight div:not([hidden]) { display:flex;gap:6px }
+    #freight div button { flex:1; padding:7px }
+    #freight select, #freight progress { width:100%; accent-color:#ffd77a }
+    #freight #freight-report { color:#ffda89 }
+    #freight-day { margin-top:8px; background:#abe3cf; color:#10252c }
+    #freight:not([hidden]) ~ .controls, [data-view=photograph] #freight {display:none}
+    @media(max-width:650px){#freight{top:auto;bottom:10px; max-height:46dvh;padding:12px}}
   </style>
 </head>
 <body>
+  <button aria-label="Photo mode" id="photo" title="Hide interface (H) · Escape to restore"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h4l2-3h6l2 3h4v15H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  <button id="show-controls" aria-label="Restore controls">Show controls</button>
   <header>
     <h1>Arbora City</h1>
+    <p id="planet-size"></p>
     <p id="status" role="status"></p>
     <p id="instructions">Scroll or pinch to zoom · Drag to orbit</p>
   </header>
@@ -40,10 +98,32 @@
   <span id="galactic-center" class="atlas-label" hidden>Galactic center</span>
   <span id="galactic-system" class="atlas-label" hidden></span>
   <span id="settlement-label" class="atlas-label" hidden>Settlement</span>
-  <div class="controls" aria-label="Camera controls">
+  <aside class="dossier" id="aircolumn" hidden><button aria-label="Close atmosphere">×</button>
+    <strong>Atmospheric profile</strong><p><select aria-label="Atmosphere by planet"></select></p>
+    <section></section><canvas width="700" height="400" style="position:static;width:100%;height:auto;margin-top:12px" aria-label="Atmospheric layers"></canvas>
+    <small>Layer tops · schematic spacing · home globe behind</small>
+    <article></article></aside>
+  <aside class="dossier" id="councils" hidden><button aria-label="Close councils">×</button><strong>City councils</strong><p>Regional mandates</p><section></section><button id="town-day">Advance day</button></aside>
+  <aside hidden id="freight" aria-label="Regional freight">
+    <button id="close-freight" aria-label="Close freight">×</button>
+    <strong>Regional freight</strong>
+    <p id="ledger"></p>
+    <select id="partner" aria-label="Trading partner"></select>
+    <select id="commodity" aria-label="Cargo"></select><p id="stock"></p><p id="terms"></p>
+    <div><button id="import-food"></button><button id="export-food"></button></div>
+    <p id="freight-report" aria-live="polite"></p>
+    <progress id="progress" max="1" aria-label="Shipment progress"></progress>
+    <button id="freight-day">Advance day</button>
+  </aside>
+  <div class="controls"  aria-label="Camera controls">
     <label>Zoom <input id="zoom" type="range" min="0" max="1000" step="1" value="0"></label>
     <span id="distance"></span>
     <span id="atlas-controls" hidden><label>Focus system <select id="system-picker"></select></label></span>
+    <form id="flight" hidden>
+      <label>Seed <input id="world-seed" type="number" required min="0" max="4294967295" step="1"></label>
+      <button>Survey planet</button>
+      <button type="button" id="new-map" title="Survey a different seed">New map</button>
+    </form>
     <button id="focus-star" hidden>Inspect star</button>
     <button id="walk-settlement" hidden>Walk settlement</button>
     <span id="walk-controls" hidden aria-label="Walking controls">
@@ -56,11 +136,32 @@
     <span id="survey-controls" hidden>
       <button data-survey="coastal">Survey coast</button>
       <button data-survey="inland">Survey inland</button>
+      <input id="mayor" aria-label="Mayor name" placeholder="Mayor Rowan" maxlength="32" autocomplete="off">
       <button id="found-settlement">Found settlement</button>
       <button id="night-lighting" aria-pressed="false">Night lighting</button>
-      <span id="survey-message" aria-live="polite"></span>
+      <button id="drainage" aria-pressed="false">Watersheds</button>
+      <button id="air-open">Atmosphere</button><button id="erode">Erode rivers</button><button hidden id="restore-bed">Reset relief</button><span id="runoff"></span>
+      <span id="survey-message"  aria-live="polite"></span>
     </span>
     <span id="governor-controls" hidden>
+      <span id="charter"></span>
+      <label>Weather
+        <select id="weather">
+          <option value="auto">Calendar</option>
+          <option value="clear">Clear skies</option>
+          <option value="rain">Rain</option>
+          <option value="fog">Fog</option>
+          <option value="autumn">Autumn colours</option>
+          <option value="snow">Winter snow</option>
+        </select>
+      </label>
+      <span id="forecast"></span>
+      <select id="region" aria-label="Region" hidden></select><span id="regional-info"></span><button hidden id="towns">Councils</button><button id="freight-open" hidden>Freight</button>
+      <button data-build="road" data-effect="Connect outer districts · +3 jobs">Road</button>
+      <button data-build="water" data-effect="Irrigation · +6 food/day">Water</button>
+      <button data-build="farm" data-effect="+14 food/day">Farm</button>
+      <button data-build="housing" data-effect="+11 residents capacity">Housing</button>
+      <button data-build="workshop" data-effect="+9 jobs">Workshop</button>
       <button id="governor-step">Advance one day</button>
       <button id="governor-run" aria-pressed="false">Run governor</button>
       <span id="governor-message" aria-live="polite"></span>

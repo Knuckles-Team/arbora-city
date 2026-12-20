@@ -134,3 +134,5 @@ The current planet spec (CITY-PLANET) covers individual planets but has no galax
 **Owned:** galactic rendering (9 galaxy types, star field, nebula, black hole), stellar population (IMF spectral classes with temperature, radiation, lifespan, companions), star system generation (0–30 planets, orbits, moons, asteroid and Kuiper belts, stable system records), habitable zone (goldilocks class, habitability score, atmosphere and water assessment, report), far-field ocean generation and sphere presentation, terrain generation (continents, islands, biomes), cinematic integration (5-stage zoom), planet exploration, the lazy sector catalog and neighbour links.
 
 **Not owned:** discovery, survey and mining play (CITY-EXPLORE), interstellar travel (CITY-WARP), ship flight (CITY-MULTISCALE), near-field water (CITY-WATER), the city simulation on a local area (CITY-WORLD), the avatar controls (CITY-AVATAR), the governance simulation (CITY-EMPIRE), the asset pack (CITY-KIT), the inter-colony communication (CITY-SOURCE).
+### CITY-COSMOS-R014 • Starter systems
+A returning player must see the same planet size and address after inspecting other stars.

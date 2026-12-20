@@ -119,3 +119,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T113 [US1] CITY-COSMOS-R013.2 Implement and bind the test for Systems link to their neighbours.
 - [ ] T114 [US1] CITY-COSMOS-R013.3 Implement and bind the test for The universe is deterministic across instances.
 - [ ] T115 [US1] CITY-COSMOS-R013 Prove the rollup through its child rows: Universe catalog: sectors, systems and links (rollup).
+- [ ] T901 [US1] CITY-COSMOS-R014 Check replay, ordered distances, planet sizes and arm counts across seeds.

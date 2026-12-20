@@ -908,3 +908,74 @@ both directions, identity preserved across a view switch). R078 holds
 the frame budget view-independent: the 120/60 bar of R065 applies
 whichever view is active, with per-view measurement in the debug view
 so the parity is auditable. Implementation lands in T134–T135.
+
+## CITY-WORLD-R122 • First Settlement
+
+Audit of ff2d69a found a fixed lot table, four road arms, autonomous spending and a timer as state.
+Keep the validated terrain sampler, walking colliders and existing economy. Generate frontage from widths and setbacks.
+Use one independent layout stream per claim. Preserve old parcel locations with the original layout version.
+Instance repeated geometry by material. Show residents travelling between streets and workplaces.
+The local campaign must never send platform operations.
+
+| Machine | From | Event and guard | To |
+|---|---|---|---|
+| Council | survey | found on validated ground | manual |
+| Council | manual | run | governor |
+| Council | governor | pause | manual |
+| Council | manual | build within budget and capacity, or step | manual |
+| Council | governor | tick | governor |
+| Charter | unvisited | enter hall | visited |
+| Charter | visited | qualify with road, water, food, farm, housing, workshop and 24 residents | earned |
+| Walk | atlas | start with claim | street |
+| Walk | street | enter doorway | hall |
+| Walk | hall | exit doorway | street |
+| Walk | street or hall | leave | atlas |
+
+All other edges must raise a typed refusal. Persist council and charter on the claim.
+Restore walking from the saved pose through start and doorway events. Atlas is the initial camera.
+Roads cost 80 credits and add three jobs. Water costs 95 and adds six daily food.
+Manual orders consume no day. A manual step runs one existing governor decision.
+Automatic ticks run every 1600 ms on the selected colony. Pause when switching systems.
+
+#### District presentation and acceptance
+
+The preview must expose a seed input and a direct flight from system to survey.
+Show an atmospheric sky near the surface. Keep the city hall approach clear of props.
+Use the optional local Blender output for broadleaf trees, benches, houses and barns.
+Shared prototype geometry must survive colony switches. Each settlement must dispose its own instance buffers.
+For a dry claim verify council spending, the hall visit, an earned charter and reload on the Rust surface.
+
+#### Session machines
+
+- Focus starts at planet. Inspect targets star. Found starts approach. Arrival or manual zoom returns approach to planet.
+- Recenter and system selection reset focus to planet from any state. Zoom preserves a star or planet target.
+- Lighting starts at day. Toggle alternates day and night. System selection resets either state to day.
+- Gesture starts idle. Press enters tap. Movement beyond one pixel enters drag. Additional contact enters pinch.
+- The last release returns tap, drag or pinch to idle. Only tap can select terrain.
+
+These presentation states reset on reload. A guard checks contact count before dispatch.
+
+## CITY-WORLD-R123 • New map selection
+
+Ready accepts a roll and becomes navigating. Navigating refuses another roll. Read entropy only from an explicit browser gesture. On a collision advance by one modulo 2^32. Keep the existing deterministic planet and site placement rules and default seed 42. Preserve terrain and save namespace. Reload starts ready.
+
+## CITY-WORLD-R124 • Terrain aware street networks
+
+Survey chooses aligned or winding frontage from seed and terrain samples, then build opens a connected western waterfront circuit. Extend adds a connected perimeter with seeded side roads. Repeated events refuse. Save version 3 derives its plan from the same terrain on reload. Preserve both legacy layouts. Sample each segment in eight steps and enforce the existing 8% grade limit. Keep parcel clearances and a continuous walk to city hall.
+
+## CITY-WORLD-R125 • Regional city networks
+
+Isolated becomes connected on road approval if viable neighbours exist. Inspect selects a city, return restores the regional view. Reject missing destinations. Generate up to four towns from the claim and terrain. Join actual civic road outlets to dry centres, reject sampled grades above 8% and skip flooded blocks. Derive identity, population and specialisation from the claim. Preserve legacy saves. Use batched architecture and a common local surface frame.
+
+## CITY-WORLD-R126 • Regional freight economy
+
+A manual dispatch reserves stock and operating cost. Route length sets travel days. Advance one day or governor tick moves loaded freight through transit to delivered. Reject concurrent requests, overdrafts below the reserve and unavailable goods. City inventories recover with daily production and consumption. Allow import and export of food, expose price, cost, ETA and quantity, show the vehicle on the shared route and restore in-flight deliveries without duplicate settlement. Preserve saves with no freight.
+Move 12 units per shipment and charge one credit per started 100 m of haulage. Allow at least two calendar steps, one per started 170 m. Keep 60 credits in the treasury. Price per unit depends on local supply and industry, locked on dispatch. Escrow both the sale and the cargo until delivery. Apply deliveries before consumption. Only a new dispatch can leave delivered. Market output and consumption are per day, with stores bounded at 240 units before deliveries. Use the active region graph as the route authority.
+
+## CITY-WORLD-R127 • Independent city councils
+
+On connection initialise from the freight market or local industry. Each day the council chooses relief for low stores, reserves for low funds, or growth with housing investment. The mayor may set a conservation or development mandate per town and restore automatic decisions. Track population, capacity, treasury, food and decisions separately. Synchronise dispatch and delivery with these ledgers. Validate identity and bounds on restore.
+
+## CITY-WORLD-R128 • Multi-commodity routes
+
+One truck carries one good at a time. Reserve 12 food, 8 timber or 4 machines and the quoted payment at dispatch. Release once at destination before consumption. Use distinct production and demand rates and credit prices. The workshop converts timber to machines. Restore old contracts as food. Reject unknown cargo and overspending.
