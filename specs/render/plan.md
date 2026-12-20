@@ -90,7 +90,7 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 
 none
 
-## Planetary sky, clouds and storms
+### Planetary sky, clouds and storms
 
 This pipeline implements `CITY-RENDER-R004.1`–`CITY-RENDER-R004.4` using the state contract in `CITY-PLANET-R010`.
 
@@ -102,7 +102,23 @@ A hurricane uses the storm center and axes to place its eye, eyewall and bands. 
 
 Instrument atmospheric and weather passes with the existing pass timers. Limit sample count, resolution, and the number of local cloud volumes to the device tier. Reuse valid temporal samples and discard history from disoccluded or rebased views when necessary. Test both graphics backends on the clear and dense-cloud routes. Keep the global cloud layer available while local details load, and verify that a graphics-tier change retains the same weather revision and geographical forecast.
 
-## CITY-RENDER-R013 • First Settlement scenery
+### Density-field splat planet renderer
+
+Implements `CITY-RENDER-R019`. The ground of a solid planet is the CITY-PLANET density field drawn as Gaussian splats; there are no ground triangles, no per-splat sort and no tile grids.
+
+Port the reference techniques rather than depend on them. The owner standard is based on an MIT-licensed reference engine; it is an app, not a library, so it is never a dependency and never named in the specs. Port into this code base and keep it first-party: no upstream package import and no upstream type in `src/game/`, `SimState` or a save (constitution R-XIII). Record the attribution in `THIRD-PARTY-NOTICES` at implementation time (task `T082`).
+
+The pipeline runs about 60 compute passes per frame:
+
+1. **Emission and surface pull** (`src/engine/render/splatPlanet.ts`). Each loaded brick emits one Gaussian splat per covered surface cell. Each frame one pass steps every splat along the field gradient two gradient steps toward the density-0.5 isosurface, so splats sit on the ground and follow an edit the frame the edit rebuilds the brick.
+2. **Brick refinement** (`src/engine/render/splatPlanet.ts`). The 29-level brick tree: level 0 covers the planet bounding cube of edge 2R, each level halves the brick edge, and at a radius of 6371 km the deepest brick edge is 4.75 cm. Siblings open together and a parent/child splat blend cross-fades the levels so no edge pops.
+3. **Nearest-splat depth** (`src/engine/render/splatDepth.ts`). One 64-bit atomic write per splat packs the depth and the splat index; the nearest splat wins and ties break by index, with no sort and no draw-order dependence.
+4. **Nested surface charts** (`src/engine/render/surfaceCharts.ts`). Each surface patch shades per pixel from its chart's sun shadow, sky light and bounce terms, so the ground reads self-shadowing, sky occlusion and bounce colour without a light probe per splat.
+5. **Atmosphere, day cycle and upscaler** (`src/engine/render/splatAtmosphere.ts`, `src/engine/render/upscaler.ts`). A physical atmosphere scatters starlight through the body profile and the sun angle of the day clock; an upscaler renders at a reduced scale and reconstructs the full frame.
+
+The frame requires WebGPU. The gate reads the backend of `CITY-RENDER-R001.1`; a browser or phone without WebGPU keeps its non-planet views, refuses the planet view `RENDER_WEBGPU_REQUIRED`, shows the hand-off panel with a static globe preview of the same seed and offers the planet in the understory app with the same seed and save (`src/embed/planet-handoff.ts`). The frame budgets (2560x1440 and 4K p95) and the ground-cache budget are rows of CITY-PERF, judged by the planet bench command; this plan states the mechanics, not the numbers.
+
+### CITY-RENDER-R013 • First Settlement scenery
 
 Use kilometric atmosphere cues outside the district and metre-scale paving, groves and cast shadows inside it.
 Keep the hall entrance clear. Draw no forest within 126 metres of either side of the central square.
@@ -112,24 +128,24 @@ The session view starts in controls. Toggle moves controls to photograph and pho
 Escape returns photograph to controls. Escape in controls belongs to walking. Other view events refuse.
 The view machine must never change a save. Measure rendered frames and test restoration in a browser.
 
-## CITY-RENDER-R014 • Cosmic sky
+### CITY-RENDER-R014 • Cosmic sky
 
 Any scale can seek to any other. Below 180 km use the atmospheric state. Beyond that use local space until 1000 light years, then deep space. Reject nonpositive or nonfinite distance. Fade local emission and foreground stars smoothly over logarithmic distance from 0.1 to 1000 light years. Keep the background radiation independent of local extinction and camera translation. Refine the seeded low resolution sky off the main thread.
 At atlas scale, diffuse starlight follows the same projected stars as the picker. Fade it in between 500 and 12000 light years. Keep the warm core distinct from the cooler outer arms.
 
-## CITY-RENDER-R015 • Climate architecture
+### CITY-RENDER-R015 • Climate architecture
 
 Survey classifies the site as alpine, maritime, dry or temperate. Apply its roof, masonry, tree mix and dwelling preferences to the same saved lots. Never change collision footprints.
 
-## CITY-RENDER-R016 • Settlement waterways
+### CITY-RENDER-R016 • Settlement waterways
 
 Derive a catchment from the terrain and seed. Route a channel through the reserved western corridor into a lake or a coastal inlet. Generate beach margins and quays. Foot travel stays on land or the bridge. Preserve earlier saves.
 For coastal surveys bracket the sea level crossing and back away until the complete claim passes terrain validation. If no such crossing is found keep the highest ranked dry site.
 
-## CITY-RENDER-R017 • Street life
+### CITY-RENDER-R017 • Street life
 
 Vehicles travel, stop and resume. Pedestrians visit occupied lots, wait and return. Construction advances from foundation through frame to occupied. Animate new orders only, restore finished structures on reload, respect reduced motion. These visual transitions do not revise economic results.
 
-## CITY-RENDER-R018 • Local seasons and weather
+### CITY-RENDER-R018 • Local seasons and weather
 
 Cycle spring, summer, autumn and winter every 30 settlement days. Derive clear, fog, rain or snow from the day, region and seed. Provide session overrides and automatic reset. Limit particles to 2400. Suppress motion for reduced motion and hide local effects in orbit.
