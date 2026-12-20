@@ -80,3 +80,11 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T926 [US1] CITY-RENDER-R016 Verify settlement waterways in the preview.
 - [ ] T927 [US1] CITY-RENDER-R017 Verify street life in the preview.
 - [ ] T928 [US1] CITY-RENDER-R018 Verify local seasons and weather in the preview.
+- [ ] T075 [US4] CITY-RENDER-R019.1 Implement and bind the test for Splat emission and the surface pull.
+- [ ] T076 [US4] CITY-RENDER-R019.2 Implement and bind the test for Brick refinement over the 29-level tree.
+- [ ] T077 [US4] CITY-RENDER-R019.3 Implement and bind the test for Nearest-splat depth by a 64-bit atomic write.
+- [ ] T078 [US4] CITY-RENDER-R019.4 Implement and bind the test for Nested surface charts carry the lighting.
+- [ ] T079 [US4] CITY-RENDER-R019.5 Implement and bind the test for Physical atmosphere, day cycle and upscaler.
+- [ ] T080 [US4] CITY-RENDER-R019.6 Implement and bind the test for Wiring: the splat frame, the WebGPU gate and the hand-off.
+- [ ] T081 [US4] CITY-RENDER-R019 Prove the rollup through its child rows: Density-field planet renderer (rollup).
+- [ ] T082 [US4] CITY-RENDER-R019.1 Record the attribution of the ported splat reference techniques in THIRD-PARTY-NOTICES at implementation time (MIT-licensed; never named in the specs).

@@ -60,7 +60,7 @@ A viewer sees street lamps switch on at dusk, shadows lengthen toward evening, f
 
 ### User Story 4 - Descend through a living atmosphere
 
-The player sees a lit atmospheric rim and cloud systems from orbit, giant towers and shadows during descent, and local wind, rain and lightning at street level. The renderer follows the same weather data as the forecast. The player's reduced-flash and graphics settings change the presentation while preserving storm readability.
+The player sees a lit atmospheric rim and cloud systems from orbit, giant towers and shadows during descent, and local wind, rain and lightning at street level. The ground itself is a density-field planet drawn as Gaussian splats, requiring WebGPU; without it the player keeps the non-planet views and is handed the planet in the understory app. The renderer follows the same weather data as the forecast. The player's reduced-flash and graphics settings change the presentation while preserving storm readability.
 
 ## Requirements
 
@@ -78,6 +78,7 @@ The player sees a lit atmospheric rim and cloud systems from orbit, giant towers
 - **FR-011**: Wind and seasonal visuals read the planet outputs. Rows: `CITY-RENDER-R010.1`, `CITY-RENDER-R010.2`.
 - **FR-012**: Each new rollup has a wiring row and a served browser proof. Rows: `CITY-RENDER-R005.7`, `CITY-RENDER-R005.8`, `CITY-RENDER-R006.4`, `CITY-RENDER-R006.5`, `CITY-RENDER-R007.10`, `CITY-RENDER-R007.11`, `CITY-RENDER-R008.4`, `CITY-RENDER-R008.5`, `CITY-RENDER-R009.5`, `CITY-RENDER-R009.6`, `CITY-RENDER-R010.3`, `CITY-RENDER-R010.4`.
 - **FR-014**: Meshlet cluster culling trims large static meshes on WebGPU once it proves its gain. Rows: `CITY-RENDER-R012`.
+- **FR-015**: The ground of a solid planet draws as Gaussian splats of the density field with a physical atmosphere, day cycle, upscaler and a WebGPU gate. Rows: `CITY-RENDER-R019.1`–`CITY-RENDER-R019.6`.
 
 ## Success Criteria
 
@@ -86,6 +87,7 @@ The player sees a lit atmospheric rim and cloud systems from orbit, giant towers
 - **SC-003**: CPU and GPU wave heights agree within 0.02 m. Rows: `CITY-RENDER-R002.4`.
 - **SC-004**: The effect chain holds 2 passes on the low tier, 5 on the mid tier and 8 on the high tier inside the pass budgets. Rows: `CITY-RENDER-R007.1`, `CITY-RENDER-R007.11`.
 - **SC-005**: Particle draw calls never exceed the number of particle types, and the live count stays under the tier cap. Rows: `CITY-RENDER-R009.3`, `CITY-RENDER-R009.6`.
+- **SC-006**: The splat planet draws from orbit to street with no tile grid, and without WebGPU the hand-off panel appears. Rows: `CITY-RENDER-R019`, `CITY-RENDER-R019.6`.
 
 ## Assumptions
 
