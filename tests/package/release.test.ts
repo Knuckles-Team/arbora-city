@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -29,6 +29,8 @@ describe('release workflow', () => {
     ])
     const source = readFileSync(join(REPO_ROOT, 'src/engine/runtime/version.ts'), 'utf8')
     expect(source).toContain(`PACKAGE_VERSION = '${manifest.version}'`)
+    // One tool changes the version, so the retired bump configuration never comes back.
+    expect(existsSync(join(REPO_ROOT, '.bumpversion.cfg'))).toBe(false)
   })
 
   // spec: CITY-PACKAGE-R001.1
