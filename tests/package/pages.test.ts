@@ -1,7 +1,7 @@
 /**
  * @file pages.test.ts
- * @description CITY-PACKAGE-R014: the repository publishes a documentation site
- * under the shared shell.
+ * @description CITY-PACKAGE-R014: the repository's documentation page and the
+ * redirects to it.
  */
 // spec: CITY-PACKAGE-R014
 import { readFileSync } from 'node:fs'
@@ -20,5 +20,12 @@ describe('documentation site', () => {
     expect(workflow).toContain('content_source: pages')
     expect(workflow).not.toContain('shared_theme_enabled')
     expect(read('pages/index.md')).toMatch(/^# Arbora City/)
+  })
+
+  it('documentation_build_stands_alone', () => {
+    const mkdocs = read('mkdocs.yml')
+    expect(mkdocs).toMatch(/^theme:\n {2}name: material$/m)
+    expect(mkdocs).toMatch(/^strict: true$/m)
+    expect(mkdocs).not.toMatch(/INHERIT:|\.pipeline-theme/)
   })
 })
