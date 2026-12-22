@@ -50,9 +50,10 @@ export function solveLinearAssignment(cost: Float64Array, rows: number, cols: nu
       let delta = infinity
       let j1 = 0
       const base = (i0 - 1) * cols
+      const potential = u[i0]
       for (let j = 1; j <= cols; j++) {
         if (used[j]) continue
-        const current = cost[base + j - 1] - u[i0] - v[j]
+        const current = cost[base + j - 1] - potential - v[j]
         if (current < minVal[j]) {
           minVal[j] = current
           way[j] = j0
@@ -83,6 +84,9 @@ export function solveLinearAssignment(cost: Float64Array, rows: number, cols: nu
   }
   return answer
 }
+
+/** The four tilings of a round, as multiples of the half window. */
+const TILINGS = [[0, 0], [0, 1], [1, 0], [1, 1]] as const
 
 /** The per-axis strides: 1 doubling while `window · s` stays below `span`, then shrinking by `ratio` to 1. */
 function strides(span: number, window: number, ratio: number): number[] {
@@ -190,8 +194,14 @@ export function snapPoints(points: Float64Array, grid: SnapGrid, opts: { seed?: 
   const occ = new Int32Array(nCells).fill(-1) // the point of each cell ordinal, -1 = empty
   for (let i = 0; i < n; i++) occ[pos[i]] = i
 
+  // When each cell last changed its point, on a clock that counts window solves.
+  const changedAt = new Int32Array(nCells)
+  let clock = 0
+  const costs = new Float64Array((window * window) ** 2) // the cost matrix of the window being solved
+
   // Solve one window exactly and apply it only on strict improvement.
   function solveWindow(windowCells: number[]): boolean {
+    clock++
     if (windowCells.length < 2) return false
     const occupants: number[] = []
     for (let k = 0; k < windowCells.length; k++) {
@@ -201,7 +211,7 @@ export function snapPoints(points: Float64Array, grid: SnapGrid, opts: { seed?: 
     const np = occupants.length
     if (np < 2) return false
     const cells = windowCells.length
-    const matrix = new Float64Array(np * cells)
+    const matrix = costs.subarray(0, np * cells)
     let oldCost = 0
     for (let a = 0; a < np; a++) {
       const point = occupants[a]
@@ -229,6 +239,8 @@ export function snapPoints(points: Float64Array, grid: SnapGrid, opts: { seed?: 
     if (!(newCost < oldCost * (1 - tol))) return false
     for (let k = 0; k < cells; k++) occ[windowCells[k]] = -1
     for (let a = 0; a < np; a++) {
+      const from = pos[occupants[a]]
+      if (from !== newCells[a]) changedAt[from] = changedAt[newCells[a]] = clock
       occ[newCells[a]] = occupants[a]
       pos[occupants[a]] = newCells[a]
     }
@@ -255,19 +267,24 @@ export function snapPoints(points: Float64Array, grid: SnapGrid, opts: { seed?: 
   }
 
   // One round at one stride: the four tilings shifted by the half window.
-  function oneRound(sx: number, sy: number): number {
-    let moved = 0
-    for (const [ox, oy] of [[0, 0], [0, half], [half, 0], [half, half]] as const) {
-      for (const cells of windowsFor(sx, sy, ox, oy)) {
-        if (solveWindow(cells)) moved++
-      }
+  function oneRound(sx: number, sy: number): void {
+    for (const [kx, ky] of TILINGS) {
+      for (const cells of windowsFor(sx, sy, kx * half, ky * half)) solveWindow(cells)
     }
-    return moved
   }
 
   for (const [sx, sy] of schedule(cols, rows, window, ratio)) oneRound(sx, sy)
+  // The settling rounds repeat the same windows. A solved window stays optimal until one of its cells changes, so only
+  // a window with a cell that changed after its last solve is solved again; the outcome is that of solving them all.
+  const settling = TILINGS.flatMap(([kx, ky]) => windowsFor(1, 1, kx * half, ky * half)).map((cells) => ({ cells, solvedAt: -1 }))
   let guard = 0
-  while (oneRound(1, 1)) {
+  for (let moved = true; moved; ) {
+    moved = false
+    for (const tile of settling) {
+      if (!tile.cells.some((cell) => changedAt[cell] > tile.solvedAt)) continue
+      if (solveWindow(tile.cells)) moved = true
+      tile.solvedAt = clock
+    }
     if (++guard > 10_000) throw new Error('the snap did not settle within the round bound')
   }
 
