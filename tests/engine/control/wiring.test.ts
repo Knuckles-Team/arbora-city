@@ -139,22 +139,12 @@ describe('one player surface', () => {
     expect(control.controlEnabled).toBe(true)
     expect(control.machine.state).toBe('Idle')
 
-    // dispatchTask passes through the machine: the preview reaches the
-    // transport without execute, and the confirm dispatch runs it with
-    // execute: true and the plan reference.
+    // dispatchTask passes through the machine and refuses there: nothing is
+    // sent, and the activity feed says why.
     handle.dispatch({ type: 'dispatchTask', goal: 'survey the shoreline' })
-    await vi.waitFor(() => expect(control.machine.state).toBe('AwaitingConfirm'))
-    const previews = calls.filter((c) => c.op === 'agents.plan_run')
-    expect(previews).toHaveLength(1)
-    expect(previews[0].params['execute']).toBeUndefined()
-    const held = control.machine.current
-    expect(held?.kind).toBe('dispatch')
-    expect(held?.planRef).toBeDefined()
-    handle.dispatch({ type: 'confirm', planRef: held!.planRef! })
-    await vi.waitFor(() => expect(control.machine.state).toBe('Done'))
-    const executed = calls.filter((c) => c.op === 'agents.plan_run' && c.params['execute'] === true)
-    expect(executed).toHaveLength(1)
-    expect(executed[0].params['plan_ref']).toBe(held!.planRef)
+    await vi.waitFor(() => expect(control.machine.state).toBe('Refused'))
+    expect(calls.filter((c) => c.op === 'agents.plan_run')).toEqual([])
+    await vi.waitFor(() => expect(container.textContent).toContain('Starting a run from the city is not available yet.'))
 
     // saveEdits passes through the machine too: the layout write previews
     // its document and the confirm dispatch runs it once.

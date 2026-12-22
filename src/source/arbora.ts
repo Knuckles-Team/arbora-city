@@ -150,7 +150,7 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
 
   // spec: CITY-SOURCE-R008
   /**
-   * The two-step write flow `saveEdits`, `planRun` and `heartbeat` share:
+   * The two-step write flow `saveEdits` and the control writes share:
    * the operation is invoked without `execute`; a result holding `plan_ref`
    * becomes a preview that waits for `confirm`, which invokes the same
    * operation with `{ plan_ref, execute: true }`.
@@ -220,10 +220,8 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
       // spec: CITY-SOURCE-R008
       return write(op, params)
     },
-    async planRun(goal: string): Promise<WriteOutcome> {
-      // spec: CITY-SOURCE-R008
-      return write('agents.plan_run', { goal })
-    },
+    // spec: CITY-SOURCE-R009 -- `agents.plan_run` takes a finished plan and no goal, so a call could only be refused.
+    planRun: () => Promise.reject(new SourceError('PLAN_RUN_UNAVAILABLE', 'a run cannot be planned from the city yet', 'agents.plan_run')),
     async confirm(planRef: string): Promise<WriteOutcome> {
       const held = pending.get(planRef)
       if (!held) throw new TransportError('REFUSED', `no preview is waiting for ${planRef}`, 'UNKNOWN_PLAN')

@@ -1176,6 +1176,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         void controller.request('dispatch', { goal: action.goal }).then(
           (request) => {
             if (disposed) return
+            // The activity feed says in words why no run starts.
+            if (request.refusal !== undefined) bus.emit(makeEvent('task.queued', {}, refusalText(request.refusal)))
             if (request.planRef !== undefined) {
               runPlans.set(request.planRef, { goal: action.goal })
               emit('confirm', { planRef: request.planRef, summary: request.summary ?? '' })
