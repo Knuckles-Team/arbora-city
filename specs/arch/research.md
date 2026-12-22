@@ -260,7 +260,7 @@ Face-direction clustering is kept: the triangle rule holds (at most 70%). The fr
 - A blended coordinate remap between scales: it produced out-of-range values and is replaced by addresses and local frames.
 - Treating the prototype tick times as validation of the 10 Hz city update: they time a toy loop about 500 times cheaper than the study's own estimate.
 - Any claim about zstd, WASM speed-ups, object pooling gain or `structuredClone` speed: none was measured.
-- The "77 exabyte" texture framing: tiles are generated from the body-fixed height field on demand, so no planet-sized texture is ever stored.
+- The "77 exabyte" texture framing: tiles are generated from the body-fixed density field on demand, so no planet-sized texture is ever stored.
 - A 59 to 299 MB static audio library: every sound is synthesised and no audio file ships (`CITY-AUDIO-R001.7`).
 - An audio engine budget of 50 to 150 MB: unmeasured, and the pool is capped at 6 MB on a phone (`CITY-AUDIO-R002`).
 - A 32-core shard with 64 GB, a message bus and auto-scaling per planet: it contradicts the 4 GiB target and is out of scope (`CITY-ONLINE` Assumptions).

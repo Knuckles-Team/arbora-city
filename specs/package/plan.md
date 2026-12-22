@@ -133,7 +133,7 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 
 Host page -> `mountCity` (`src/engine/index.ts`) -> `createCityRuntime` (`src/engine/core/runtime.ts`) -> `render3d.ts` or `render2d.ts`. Embed: `index.html` -> `src/embed/main.ts` -> `mountCity`. Release: tag -> `.github/workflows/release.yml` -> shared npm lane -> `scripts/pack-kit.mjs` -> `npm publish`. Host build -> `arbora-city-kit` (`src/bin/fetch-kit.ts`). Obsolete paths deleted by `R002.4`: `kit/blendermcp_startup.py`, `kit/run_batch.py`, `kit/run_stage18.py`.
 
-## Delivery order across the three debug tiers
+### Delivery order across the three debug tiers
 
 1. **Tier 1, this repository.** `CITY-PACKAGE-R004`, `CITY-SOURCE-R011`, `CITY-MAPPING-R004`, `CITY-RUNTIME-R002.7` and `CITY-PERF-R011.6`/`.7` land first. They need no other repository: the dev server plays the 14 bundled scenarios on the demo source.
 2. **Tier 2, the sandbox stack.** It needs tier 1 (the scenario format and the coverage manifest), then `SCION-CONNECTOR-CONTROL-R931`/`R932` (the fixture fleet), `OVERSTORY-CITYHOST-R002` to `R007` (the host route) and `ARBORA-OPS-R960`, `R962` and `ARBORA-OPS-R915.2` (events, proposal decisions, presence). The rows are `ARBORA-DEPLOY-R019.5` to `.9`, `ARBORA-FLEET-R085.2` and `OVERSTORY-CITYHOST-R009`. The sandbox test of `CITY-MAPPING-R004.3` runs here.
@@ -141,7 +141,7 @@ Host page -> `mountCity` (`src/engine/index.ts`) -> `createCityRuntime` (`src/en
 
 Each tier is shippable alone; a later tier never changes an earlier tier's rows.
 
-## Live game development sandbox
+### Live game development sandbox
 
 The live sandbox is the everyday playtest environment for the atlas and the settlement. Run the browser game with hot reload, a real local Arbora instance and its Medulla store, and the full declared core connector roster. Keep the players, credentials, graph, queues and saves isolated to the sandbox. Populate the small world through real connector operations and reads. Seeded test data can make a session repeatable while connector code, storage, events, permissions and latency remain real. A connector that needs an external account uses a dedicated development account. Readiness identifies missing connectors or credentials.
 

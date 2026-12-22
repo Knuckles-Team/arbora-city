@@ -57,10 +57,41 @@ A viewer sees street lamps switch on at dusk, shadows lengthen toward evening, f
 - A device with no GPU context mounts the 2D schematic through `RenderHostMachine`.
 - A demo photo always carries the `DEMO` badge.
 - Weather never reacts to platform data.
+- The camera stands inside a cloud, a cave or smoke: the march starts at the camera and the depth order holds. Rows: `CITY-RENDER-R004.9`, `CITY-RENDER-R020.3`.
+- A planet has no air: the sky is the space sky by day too, and no scattering pass runs. Rows: `CITY-RENDER-R004.5`.
+- The device loses its context during a descent: the view makes a new device, and the bricks load again from the cache. Rows: `CITY-RENDER-R019.6`.
 
 ### User Story 4 - Descend through a living atmosphere
 
-The player sees a lit atmospheric rim and cloud systems from orbit, giant towers and shadows during descent, and local wind, rain and lightning at street level. The ground itself is a density-field planet drawn as Gaussian splats, requiring WebGPU; without it the player keeps the non-planet views and is handed the planet in the understory app. The renderer follows the same weather data as the forecast. The player's reduced-flash and graphics settings change the presentation while preserving storm readability.
+The player sees a lit atmospheric rim and cloud systems from orbit, giant towers and shadows during descent, and local wind, rain and lightning at street level. The ground itself is a density-field planet drawn as Gaussian splats, requiring a compute device; without it the player keeps the non-planet views and is handed the planet in the understory app. The renderer follows the same weather data as the forecast. The player's reduced-flash and graphics settings change the presentation while preserving storm readability.
+
+### User Story 6 - Explore a dark cave with a lamp (Priority: P2)
+
+A player goes under the ground. Without a lamp it is dark. A lamp, a crystal wall or an opening lights the room with bounce light.
+
+**Acceptance Scenarios**:
+
+1. **Given** a closed chamber and no lamp, **When** the eyes adapt, **Then** the room stays black.
+2. **Given** a lamp and a red wall, **When** the player turns to the wall, **Then** the other side of the room turns slightly red.
+3. **Given** a chamber with an opening, **When** the sun stands over it, **Then** light falls in through the air.
+
+### User Story 7 - Look up at the sky of space (Priority: P2)
+
+A player on a moon sees the ringed planet, the stars of the catalog and an eclipse at the time that the orbits give.
+
+**Acceptance Scenarios**:
+
+1. **Given** a ringed giant above the horizon, **When** its rings cross the sun, **Then** their shadow falls on the clouds of the planet.
+2. **Given** the clock at a new moon in line, **When** the moon covers the sun, **Then** the ground darkens and stars appear.
+
+### User Story 8 - See the whole planet without a border (Priority: P1)
+
+A player climbs from a hill to orbit. The ground, the horizon, the fog in the valley and the smoke of a chimney belong to one picture.
+
+**Acceptance Scenarios**:
+
+1. **Given** a hill over a coast, **When** the camera climbs to orbit, **Then** no line shows where the far field starts.
+2. **Given** fog in a valley, **When** the camera flies through it, **Then** ground, trees and water fade in the fog by depth.
 
 ## Requirements
 
@@ -69,7 +100,7 @@ The player sees a lit atmospheric rim and cloud systems from orbit, giant towers
 - **FR-003**: Photo mode is an explicit machine that saves a PNG. Rows: `CITY-RENDER-R003.1`, `CITY-RENDER-R003.2`, `CITY-RENDER-R003.3`.
 - **FR-004**: Each rollup has a served browser proof on both backends. Rows: `CITY-RENDER-R001.4`, `CITY-RENDER-R002.7`, `CITY-RENDER-R003.4`.
 
-- **FR-005**: Continuous planetary sky, cloud volumes and storm presentation. Rows: `CITY-RENDER-R004.1`–`CITY-RENDER-R004.4`.
+- **FR-005**: Continuous planetary sky, cloud volumes and storm presentation. Scattering tables, twilight, marched clouds, their light, shadows and rain shafts serve every planet with air. Rows: `CITY-RENDER-R004.1`–`CITY-RENDER-R004.12`.
 - **FR-006**: The light registry, sky state, fog, reflections, ambient occlusion and debris follow the clock and the weather. Rows: `CITY-RENDER-R005.1`–`CITY-RENDER-R005.6`.
 - **FR-007**: Cascaded shadows with explicit casters and receivers. Rows: `CITY-RENDER-R006.1`–`CITY-RENDER-R006.3`.
 - **FR-008**: One ordered post-processing pipeline with a tier gate. Rows: `CITY-RENDER-R007.1`–`CITY-RENDER-R007.9`.
@@ -79,6 +110,11 @@ The player sees a lit atmospheric rim and cloud systems from orbit, giant towers
 - **FR-012**: Each new rollup has a wiring row and a served browser proof. Rows: `CITY-RENDER-R005.7`, `CITY-RENDER-R005.8`, `CITY-RENDER-R006.4`, `CITY-RENDER-R006.5`, `CITY-RENDER-R007.10`, `CITY-RENDER-R007.11`, `CITY-RENDER-R008.4`, `CITY-RENDER-R008.5`, `CITY-RENDER-R009.5`, `CITY-RENDER-R009.6`, `CITY-RENDER-R010.3`, `CITY-RENDER-R010.4`.
 - **FR-014**: Meshlet cluster culling trims large static meshes on WebGPU once it proves its gain. Rows: `CITY-RENDER-R012`.
 - **FR-015**: The ground of a solid planet draws as Gaussian splats of the density field with a physical atmosphere, day cycle, upscaler and a WebGPU gate. Rows: `CITY-RENDER-R019.1`–`CITY-RENDER-R019.6`.
+- **FR-016**: The far planet and all volumes are marched and meet the splats without a border. Rows: `CITY-RENDER-R020.1`–`CITY-RENDER-R020.5`.
+- **FR-017**: Light under the ground comes only from openings, lamps and glowing things. Rows: `CITY-RENDER-R021.1`–`CITY-RENDER-R021.5`.
+- **FR-018**: Stars, moons, rings and eclipses follow the catalog and the orbits. Rows: `CITY-RENDER-R022.1`–`CITY-RENDER-R022.6`.
+- **FR-019**: Entry shows heat, shock and thickening air around the ship. Rows: `CITY-RENDER-R023`.
+- **FR-020**: The ground shows no repeated picture at any height. Rows: `CITY-RENDER-R024`.
 
 ## Success Criteria
 
@@ -88,6 +124,10 @@ The player sees a lit atmospheric rim and cloud systems from orbit, giant towers
 - **SC-004**: The effect chain holds 2 passes on the low tier, 5 on the mid tier and 8 on the high tier inside the pass budgets. Rows: `CITY-RENDER-R007.1`, `CITY-RENDER-R007.11`.
 - **SC-005**: Particle draw calls never exceed the number of particle types, and the live count stays under the tier cap. Rows: `CITY-RENDER-R009.3`, `CITY-RENDER-R009.6`.
 - **SC-006**: The splat planet draws from orbit to street with no tile grid, and without WebGPU the hand-off panel appears. Rows: `CITY-RENDER-R019`, `CITY-RENDER-R019.6`.
+- **SC-007**: A climb from a hill to orbit shows no seam between the splats and the far field. Rows: `CITY-RENDER-R020.2`, `CITY-RENDER-R020.5`.
+- **SC-008**: A descent through a storm keeps clouds, shadows, rain and light in agreement and within the cloud share of the frame. Rows: `CITY-RENDER-R004.9`, `CITY-RENDER-R004.12`.
+- **SC-009**: A closed cave without a lamp is black, and a lamp lights it with one bounce. Rows: `CITY-RENDER-R021.1`, `CITY-RENDER-R021.2`.
+- **SC-010**: An eclipse covers the share of the sun that the two orbits give. Rows: `CITY-RENDER-R022.4`.
 
 ## Assumptions
 

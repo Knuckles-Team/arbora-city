@@ -63,6 +63,10 @@ No unknowns. Web Audio synthesis covers wind, hum, engines and sirens with oscil
 6. **State.** none: the context state is the browser's; settings, mute and pause flags are values, not a lifecycle, and the mixer's ducking is a pure function of the voices playing.
 7. **Environment.** Settings persist in `localStorage`; no environment variable exists.
 
+### Land sound
+
+`src/engine/audio/biomeBeds.ts` (new), `waterSound.ts`, `spaceReverb.ts` and `landEvents.ts` beside it implement `CITY-AUDIO-R020`. They read the biome, the survey, the underground query and the ecology, and they play patches through the one synth and mixer.
+
 ## Phase 2: Task approach
 
 Engine and synth first, then spatial voices, beds, engines, cues, interface cues, wiring and the proof. Then the kept game module (patch pool, ambient, mute, pause, groups, reverb, occlusion), the mixer, echo, Doppler, ambient events, footsteps, impacts, hit sounds, music and vehicle sound.

@@ -79,7 +79,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T073 [US1] CITY-COSMOS-R007.2 Implement and bind the test for Islands.
 - [ ] T074 [US1] CITY-COSMOS-R007.3 Implement and bind the test for Polar ice caps.
 - [ ] T075 [US1] CITY-COSMOS-R007.4 Implement and bind the test for Biome zones.
-- [ ] T076 [US1] CITY-COSMOS-R007.5 Implement and bind the test for Elevation.
+- [ ] T076 [US1] CITY-COSMOS-R007.5 Implement and bind the test for Elevation comes from the planet field.
 - [ ] T077 [US1] CITY-COSMOS-R007.6 Implement and bind the test for Coastline.
 - [ ] T078 [US1] CITY-COSMOS-R007.7 Implement and bind the test for Mountain ranges.
 - [ ] T079 [US1] CITY-COSMOS-R007 Prove the rollup through its child rows: Terrain generation (rollup).
@@ -106,7 +106,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T100 [US1] CITY-COSMOS-R010.6 Implement and bind the test for Skip support.
 - [ ] T101 [US1] CITY-COSMOS-R010 Prove the rollup through its child rows: Cinematic integration (rollup).
 - [ ] T102 [US1] CITY-COSMOS-R011.1 Implement and bind the test for Fully explorable 3D.
-- [ ] T103 [US1] CITY-COSMOS-R011.2 Implement and bind the test for Continuous surface.
+- [ ] T103 [US1] CITY-COSMOS-R011.2 Implement and bind the test for The focused planet is one surface at every zoom.
 - [ ] T104 [US1] CITY-COSMOS-R011.3 Implement and bind the test for Atmospheric entry.
 - [ ] T105 [US1] CITY-COSMOS-R011.4 Implement and bind the test for Day and night cycle.
 - [ ] T106 [US1] CITY-COSMOS-R011.5 Implement and bind the test for Weather.

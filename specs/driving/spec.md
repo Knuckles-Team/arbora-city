@@ -145,6 +145,7 @@ Boats float and sail, and helicopters take off, fly and land.
 - **FR-019**: Helicopters. Helicopters take off, hover, land and yaw by pedals and carry mounted weapons. Rows: `CITY-DRIVING-R019`, `CITY-DRIVING-R019.1`, `CITY-DRIVING-R019.2`, `CITY-DRIVING-R019.3`, `CITY-DRIVING-R019.4`, `CITY-DRIVING-R019.5`, `CITY-DRIVING-R019.6`.
 - **FR-020**: Motorcycles. Motorcycles lean in turns, lift the front wheel and fly stunts. Rows: `CITY-DRIVING-R020`, `CITY-DRIVING-R020.1`, `CITY-DRIVING-R020.2`, `CITY-DRIVING-R020.3`, `CITY-DRIVING-R020.4`, `CITY-DRIVING-R020.5`.
 - **FR-021**: Emergency vehicles. Police cars, ambulances and fire trucks respond to incidents with sirens, pursuit and roadblocks. Rows: `CITY-DRIVING-R021`, `CITY-DRIVING-R021.1`, `CITY-DRIVING-R021.2`, `CITY-DRIVING-R021.3`, `CITY-DRIVING-R021.4`, `CITY-DRIVING-R021.5`, `CITY-DRIVING-R021.6`, `CITY-DRIVING-R021.7`.
+- **FR-022**: A car answers at once and feels heavy, planted and alive. Rows: `CITY-DRIVING-R022`.
 
 ## Success Criteria
 

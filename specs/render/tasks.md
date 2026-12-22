@@ -81,10 +81,39 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T927 [US1] CITY-RENDER-R017 Verify street life in the preview.
 - [ ] T928 [US1] CITY-RENDER-R018 Verify local seasons and weather in the preview.
 - [ ] T075 [US4] CITY-RENDER-R019.1 Implement and bind the test for Splat emission and the surface pull.
-- [ ] T076 [US4] CITY-RENDER-R019.2 Implement and bind the test for Brick refinement over the 29-level tree.
-- [ ] T077 [US4] CITY-RENDER-R019.3 Implement and bind the test for Nearest-splat depth by a 64-bit atomic write.
+- [ ] T076 [US4] CITY-RENDER-R019.2 Implement and bind the test for Bricks refine as families over the derived tree.
+- [ ] T077 [US4] CITY-RENDER-R019.3 Implement and bind the test for The nearest splat wins by an atomic write.
 - [ ] T078 [US4] CITY-RENDER-R019.4 Implement and bind the test for Nested surface charts carry the lighting.
-- [ ] T079 [US4] CITY-RENDER-R019.5 Implement and bind the test for Physical atmosphere, day cycle and upscaler.
-- [ ] T080 [US4] CITY-RENDER-R019.6 Implement and bind the test for Wiring: the splat frame, the WebGPU gate and the hand-off.
+- [ ] T079 [US4] CITY-RENDER-R019.5 Implement and bind the test for An upscaler fills the output from a smaller frame.
+- [ ] T080 [US4] CITY-RENDER-R019.6 Implement and bind the test for Wiring: the splat frame, the device gate and the hand-off.
 - [ ] T081 [US4] CITY-RENDER-R019 Prove the rollup through its child rows: Density-field planet renderer (rollup).
 - [ ] T082 [US4] CITY-RENDER-R019.1 Record the attribution of the ported splat reference techniques in THIRD-PARTY-NOTICES at implementation time (MIT-licensed; never named in the specs).
+- [ ] T083 [US4] CITY-RENDER-R004.5 Implement and bind the test for Scattering tables come from each planet atmosphere.
+- [ ] T084 [US4] CITY-RENDER-R004.6 Implement and bind the test for Twilight and the planet shadow colour the air.
+- [ ] T085 [US4] CITY-RENDER-R004.7 Implement and bind the test for Cloud density joins weather, noise and a type profile.
+- [ ] T086 [US4] CITY-RENDER-R004.8 Implement and bind the test for Cloud light has bright rims and dark bases.
+- [ ] T087 [US4] CITY-RENDER-R004.9 Implement and bind the test for Clouds render few pixels and reuse the rest.
+- [ ] T088 [US4] CITY-RENDER-R004.10 Implement and bind the test for Cloud shadows and rain shafts reach the ground.
+- [ ] T089 [US4] CITY-RENDER-R004.11 Implement and bind the test for Wiring: one sky pass order for every planet view.
+- [ ] T090 [US4] CITY-RENDER-R004.12 Implement and bind the test for Hot-path proof: descend through a storm at sunset.
+- [ ] T091 [US8] CITY-RENDER-R020.1 Implement and bind the test for The far planet is marched over the same field.
+- [ ] T092 [US8] CITY-RENDER-R020.2 Implement and bind the test for Splats and marched ground meet without a seam.
+- [ ] T093 [US8] CITY-RENDER-R020.3 Implement and bind the test for One marcher draws fog, dust, smoke, steam and ash.
+- [ ] T094 [US8] CITY-RENDER-R020.4 Implement and bind the test for Wiring: the planet frame joins splats, far field and volumes.
+- [ ] T095 [US8] CITY-RENDER-R020.5 Implement and bind the test for Hot-path proof: the ground and the far field meet without a seam.
+- [ ] T096 [US8] CITY-RENDER-R020 Prove the rollup through its child rows: The far field and all volumes are marched (rollup).
+- [ ] T097 [US6] CITY-RENDER-R021.1 Implement and bind the test for No sky light enters a closed cave.
+- [ ] T098 [US6] CITY-RENDER-R021.2 Implement and bind the test for A lamp fills a room with one bounce.
+- [ ] T099 [US6] CITY-RENDER-R021.3 Implement and bind the test for Glowing minerals and plants light their room.
+- [ ] T100 [US6] CITY-RENDER-R021.4 Implement and bind the test for Wiring: one light model above and below ground.
+- [ ] T101 [US6] CITY-RENDER-R021.5 Implement and bind the test for Hot-path proof: a lamp lights a dark cave.
+- [ ] T102 [US6] CITY-RENDER-R021 Prove the rollup through its child rows: Light under the ground comes only from what is there (rollup).
+- [ ] T103 [US7] CITY-RENDER-R022.1 Implement and bind the test for Stars and the galaxy band come from the catalog.
+- [ ] T104 [US7] CITY-RENDER-R022.2 Implement and bind the test for Moons and planets are lit bodies in the sky.
+- [ ] T105 [US7] CITY-RENDER-R022.3 Implement and bind the test for Rings are lit, cast shadows and shade themselves.
+- [ ] T106 [US7] CITY-RENDER-R022.4 Implement and bind the test for Eclipses darken the ground by the covered disc.
+- [ ] T107 [US7] CITY-RENDER-R022.5 Implement and bind the test for Wiring: every sky view uses one space sky.
+- [ ] T108 [US7] CITY-RENDER-R022.6 Implement and bind the test for Hot-path proof: a ringed planet and an eclipse.
+- [ ] T109 [US7] CITY-RENDER-R022 Prove the rollup through its child rows: The sky of space is the catalog seen from here (rollup).
+- [ ] T929 [US7] CITY-RENDER-R023 Implement and bind the test for Entry shows heat, shock and thickening air around the ship.
+- [ ] T930 [US7] CITY-RENDER-R024 Implement and bind the test for The ground shows no repeated picture at any height.

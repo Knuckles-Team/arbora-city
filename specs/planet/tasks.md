@@ -95,22 +95,85 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T089 [US9] CITY-PLANET-R014 Prove the rollup through its child rows: Local weather, time of day and play effects (rollup).
 - [ ] T090 [US10] CITY-PLANET-R015.1 Implement and bind the test for Model: each graph is one committed encoded tree with a registry entry.
 - [ ] T091 [US10] CITY-PLANET-R015.2 Implement and bind the test for Behavior: planet-engine decodes the encoded tree into its own node graph.
-- [ ] T092 [US10] CITY-PLANET-R015.3 Implement and bind the test for Behavior: a scalar evaluator samples the graph on the unit direction.
+- [ ] T092 [US10] CITY-PLANET-R015.3 Implement and bind the test for Behavior: a scalar evaluator samples the graph at a body-fixed point.
 - [ ] T093 [US10] CITY-PLANET-R015.4 Implement and bind the test for Wiring: the terrain kernel evaluates the committed graphs.
 - [ ] T094 [US10] CITY-PLANET-R015.5 Implement and bind the test for Refusal: an unsupported, altered or oversized graph fails the build.
 - [ ] T095 [US10] CITY-PLANET-R015.6 Implement and bind the test for Evidence: the reference library and our evaluator agree on every graph.
 - [ ] T096 [US10] CITY-PLANET-R015.7 Implement and bind the test for Hot-path proof: the browser and Node sample identical graph terrain.
 - [ ] T097 [US10] CITY-PLANET-R015 Prove the rollup through its child rows: Terrain recipes are noise node graphs evaluated in planet-engine (rollup).
-- [ ] T932 [US1] CITY-PLANET-R016 Verify planetary drainage in the preview.
 - [ ] T941 [US1] CITY-PLANET-R017 Verify hydraulic terrain evolution in the preview.
 - [ ] T943 [US1] CITY-PLANET-R018 Verify planetary atmosphere profiles in the preview.
 - [ ] T098 [US11] CITY-PLANET-R019.1 Implement and bind the test for The field is the base plus a sparse edit layer.
-- [ ] T099 [US11] CITY-PLANET-R019.2 Implement and bind the test for Edit operations are CSG on the field.
+- [ ] T099 [US11] CITY-PLANET-R019.2 Implement and bind the test for Edit operations are exact shapes on the signed distance.
 - [ ] T100 [US11] CITY-PLANET-R019.3 Implement and bind the test for Collision and walking read the same field.
-- [ ] T101 [US11] CITY-PLANET-R019.4 Implement and bind the test for Undo and redo append, never erase.
-- [ ] T102 [US11] CITY-PLANET-R019.5 Implement and bind the test for Persistence: an append-only edit log plus brick snapshots.
-- [ ] T103 [US11] CITY-PLANET-R019.6 Implement and bind the test for Deterministic replay: the same seed and log give the same world.
-- [ ] T104 [US11] CITY-PLANET-R019.7 Implement and bind the test for Multiplayer merge: one total order, one assigner.
+- [ ] T101 [US11] CITY-PLANET-R019.4 Implement and bind the test for Undo and redo revoke and restore an entry.
+- [ ] T102 [US11] CITY-PLANET-R019.5 Implement and bind the test for An append-only log and its snapshots keep every edit.
+- [ ] T103 [US11] CITY-PLANET-R019.6 Implement and bind the test for The same seed and log give the same world.
+- [ ] T104 [US11] CITY-PLANET-R019.7 Implement and bind the test for One authority orders the edits of a planet.
 - [ ] T105 [US11] CITY-PLANET-R019.8 Implement and bind the test for Hot-path proof: edits persist and merge in the browser.
 - [ ] T106 [US11] CITY-PLANET-R019 Prove the rollup through its child rows: Editable planet (rollup).
-- [ ] T107 [US4] CITY-PLANET-R002.5 Record the attribution of the ported reference engine in THIRD-PARTY-NOTICES at implementation time (MIT-licensed; never named in the specs).
+- [ ] T107 [US4] CITY-PLANET-R002.5 Record the attribution of the ported reference engine in THIRD-PARTY-NOTICES at implementation
+- [ ] T108 [US11] CITY-PLANET-R016.1 Implement and bind the test for The survey reads the field on the hexagon grid.
+- [ ] T109 [US11] CITY-PLANET-R016.2 Implement and bind the test for Depressions fill, water flows downhill and flow accumulates.
+- [ ] T110 [US11] CITY-PLANET-R016.3 Implement and bind the test for Rivers run downhill from source to sink.
+- [ ] T111 [US11] CITY-PLANET-R016.4 Implement and bind the test for Lakes fill to their spill and endorheic basins turn salty.
+- [ ] T112 [US11] CITY-PLANET-R016.5 Implement and bind the test for The survey is deterministic and an edit recomputes only the basins it touches.
+- [ ] T113 [US11] CITY-PLANET-R016.6 Implement and bind the test for A bounded simulated window carries transient water near the player.
+- [ ] T114 [US11] CITY-PLANET-R016.7 Implement and bind the test for The water table fills caves and feeds springs.
+- [ ] T115 [US11] CITY-PLANET-R016.8 Implement and bind the test for Water state saves and loads through the edit log and the snapshots.
+- [ ] T116 [US11] CITY-PLANET-R016 Prove the rollup through its child rows: Planetary hydrology (rollup). time (MIT-licensed; never named in the specs).
+- [ ] T117 [US12] CITY-PLANET-R020.1 Implement and bind the test for The level count follows the radius and the leaf cell.
+- [ ] T118 [US12] CITY-PLANET-R020.2 Implement and bind the test for One 128-bit key names a brick everywhere.
+- [ ] T119 [US12] CITY-PLANET-R020.7 Implement and bind the test for Each brick follows one explicit machine.
+- [ ] T120 [US12] CITY-PLANET-R020.4 Implement and bind the test for Screen error decides every split and merge.
+- [ ] T121 [US12] CITY-PLANET-R020.8 Implement and bind the test for Streaming spends a fixed time and loses detail before it stalls.
+- [ ] T122 [US12] CITY-PLANET-R020.3 Implement and bind the test for Positions stay exact at every radius.
+- [ ] T123 [US14] CITY-PLANET-R022.3 Implement and bind the test for Rock lies in folded and faulted layers.
+- [ ] T124 [US13] CITY-PLANET-R021.1 Implement and bind the test for The hexagon grid is an equal-area icosahedral hierarchy.
+- [ ] T125 [US13] CITY-PLANET-R021.3 Implement and bind the test for Claims and settlement tiles are sets of cells.
+- [ ] T126 [US11] CITY-PLANET-R019.9 Implement and bind the test for Admission decides who may edit, where and how fast.
+- [ ] T127 [US11] CITY-PLANET-R019.12 Implement and bind the test for Compaction folds old entries into sparse bricks.
+- [ ] T128 [US14] CITY-PLANET-R022.4 Implement and bind the test for Ore follows the rock and shows in walls.
+- [ ] T129 [US11] CITY-PLANET-R019.10 Implement and bind the test for Excavated ground becomes material and fill consumes it.
+- [ ] T130 [US11] CITY-PLANET-R019.11 Implement and bind the test for Physics touches the same edited field.
+- [ ] T131 [US11] CITY-PLANET-R019.13 Implement and bind the test for A local edit follows one explicit machine.
+- [ ] T132 [US12] CITY-PLANET-R020.5 Implement and bind the test for Ground that cannot be seen is never loaded.
+- [ ] T133 [US12] CITY-PLANET-R020.6 Implement and bind the test for Memory follows the view and a disk cache keeps slow work.
+- [ ] T134 [US12] CITY-PLANET-R020.9 Implement and bind the test for The GPU and the CPU build the same ground.
+- [ ] T135 [US12] CITY-PLANET-R020.10 Implement and bind the test for Wiring: one selection feeds generation, drawing and physics.
+- [ ] T136 [US12] CITY-PLANET-R020.11 Implement and bind the test for Hot-path proof: fall from orbit onto planets of four sizes.
+- [ ] T137 [US12] CITY-PLANET-R020 Prove the rollup through its child rows: Planets of any size work through one derived brick tree (rollup).
+- [ ] T138 [US13] CITY-PLANET-R021.2 Implement and bind the test for Cells and bricks find each other.
+- [ ] T139 [US13] CITY-PLANET-R021.4 Implement and bind the test for The strategy map draws the same cells on the globe.
+- [ ] T140 [US13] CITY-PLANET-R021.5 Implement and bind the test for Wiring: the biome map, the survey and the claims use one grid.
+- [ ] T141 [US13] CITY-PLANET-R021.6 Implement and bind the test for Hot-path proof: pick a cell from orbit and stand in it.
+- [ ] T142 [US13] CITY-PLANET-R021 Prove the rollup through its child rows: One hexagon grid carries play, biomes and the strategy map (rollup).
+- [ ] T143 [US14] CITY-PLANET-R022.1 Implement and bind the test for Uplift and river erosion form the macro relief.
+- [ ] T144 [US14] CITY-PLANET-R022.2 Implement and bind the test for Channels, deltas, fans and scree appear at walking scale.
+- [ ] T145 [US11] CITY-PLANET-R016.9 Implement and bind the test for Finer survey tiles route water at walking scale.
+- [ ] T146 [US11] CITY-PLANET-R016.10 Implement and bind the test for One authoritative water state serves play.
+- [ ] T147 [US14] CITY-PLANET-R022.5 Implement and bind the test for Lava flows, cools and becomes ground.
+- [ ] T148 [US14] CITY-PLANET-R022.6 Implement and bind the test for Vents and hot springs mark hidden heat.
+- [ ] T149 [US14] CITY-PLANET-R022.7 Implement and bind the test for An impact cuts a crater and throws ejecta.
+- [ ] T150 [US14] CITY-PLANET-R022.8 Implement and bind the test for Wiring: geology runs before the survey and the biomes.
+- [ ] T151 [US14] CITY-PLANET-R022.9 Implement and bind the test for Hot-path proof: dig a shaft, watch lava and inspect a crater.
+- [ ] T152 [US14] CITY-PLANET-R022 Prove the rollup through its child rows: Geology shapes the ground before life and water settle (rollup).
+- [ ] T153 [US15] CITY-PLANET-R023.1 Implement and bind the test for Cave networks join chambers with winding passages.
+- [ ] T154 [US15] CITY-PLANET-R023.2 Implement and bind the test for Entrances meet the surface where a walker can enter.
+- [ ] T155 [US15] CITY-PLANET-R023.3 Implement and bind the test for Dripstone grows as fine field detail.
+- [ ] T156 [US15] CITY-PLANET-R023.4 Implement and bind the test for Caves have their own biomes and light sources.
+- [ ] T157 [US15] CITY-PLANET-R023.5 Implement and bind the test for Wiring: natural and dug spaces share one query.
+- [ ] T158 [US15] CITY-PLANET-R023.6 Implement and bind the test for Hot-path proof: walk from daylight to a deep chamber.
+- [ ] T159 [US15] CITY-PLANET-R023 Prove the rollup through its child rows: Caves are places with entrances, chambers and life (rollup).
+- [ ] T160 [US16] CITY-PLANET-R024.1 Implement and bind the test for Snow gathers where it can lie and melts by degree days.
+- [ ] T161 [US16] CITY-PLANET-R024.2 Implement and bind the test for Snow draws as a layer on the ground and on objects.
+- [ ] T162 [US16] CITY-PLANET-R024.3 Implement and bind the test for Lakes and rivers freeze to a thickness that decides what they carry.
+- [ ] T163 [US16] CITY-PLANET-R024.4 Implement and bind the test for Sea ice spreads from the poles with the season.
+- [ ] T164 [US16] CITY-PLANET-R024.5 Implement and bind the test for Wiring: one climate step moves snow, ice and leaves.
+- [ ] T165 [US16] CITY-PLANET-R024.6 Implement and bind the test for Hot-path proof: a year passes over a lake.
+- [ ] T166 [US16] CITY-PLANET-R024 Prove the rollup through its child rows: Snow and ice follow the climate and carry weight (rollup).
+- [ ] T944 [US16] CITY-PLANET-R016.11 Implement and bind the test for Great rivers cross their continents.
+- [ ] T945 [US16] CITY-PLANET-R022.10 Implement and bind the test for Canyons cut deep into layered rock.
+- [ ] T946 [US16] CITY-PLANET-R025 Implement and bind the test for Some bodies carry rings that their gravity allows.
+- [ ] T947 [US16] CITY-PLANET-R002.7 Implement and bind the test for Hot-path proof: one density field carries the whole planet surface.
+- [ ] T948 [US16] CITY-PLANET-R015.8 Implement and bind the test for The kernel serves densities and no heights.

@@ -175,6 +175,60 @@ from 720p to 360p is worth about 8×. The adaptive `renderScale` lever reads exa
 frame budget. The protocol — one page, resize between samples, frozen clock, round-trip control — is
 reusable for the resolution lever's budget tests.
 
+## The planet frame budgets (owner standard)
+
+The owner target is 120 frames per second with photoreal detail at close range. So the planet view has a frame p95 of at
+most 8.33 ms at 2560 by 1440 with the upscaler on. At 3840 by 2160 it has 16.67 ms with the upscaler and 21 ms without
+it. All GPU memory of the view is at most 3200 MiB, which is 39 percent of the memory of the planet reference GPU host.
+That host is a desktop-class discrete GPU with 8 GB of video memory, the class that a runner offers.
+
+The memory table follows from that class. Targets and history (256 MiB), textures (256), water (96), air (64) and the reserve (96)
+depend on the output size and not on the GPU, so they stay the same on every desktop. Plants need 448 MiB: 16 MiB of instances
+for one million plants, and shapes and far cards of the species in view. The ground store takes the rest of 1984 MiB. It degrades
+softly: a full store makes the view one step coarser (`CITY-PLANET-R020.6`). The other 4992 MiB belong to the screen, the
+browser, other programs and the fragmentation of the driver. The frame target does not follow from the memory. When the class
+misses it, the gate reports the number and the release does not claim the target (`CITY-PERF-R019.9`).
+
+A target for the frame needs a share for each system, because eleven systems with a comfortable ceiling each would add up to
+more than two frames. `CITY-PERF-R019.1` gives the shares and they add up to 8.33 ms. `CITY-PERF-R019.4` gives a ceiling for
+each system in its own worst scene. The ceilings do not add up to a frame, and the governor of `CITY-PERF-R019.2` covers the
+moments when two worst cases meet.
+
+The measurement is `pnpm run perf:planet` (`CITY-PERF-R017.1`): 20 s of raw per-frame intervals per
+resolution, no profiler, the same governor and idle discipline as the city measurement (performance
+governor, load average under 1), applied on the planet reference GPU host. The p95 of a run is the
+nearest-rank 95th percentile of the raw intervals: with N sorted intervals, the value at rank
+`ceil(0.95 x N)`; no binning and no averaging, because the tail is what the budget judges. The
+census counts every GPU buffer and texture of the view at its creation and release.
+
+The numbers are the owner's standard, not a measurement of this code: no planet frame has been
+recorded yet, and the rows are implementation-ready so the first run of the bench reports against
+them.
+
+## The water family budgets (owner standard)
+
+The water budgets are the owner's standard for the hydrology work of `CITY-PLANET-R016`: the
+survey, the basin recomputes an edit causes, the transient simulation and the water pass all hold
+their latencies on the planet reference GPU host, and the water costs at most 2 ms p95 over the same
+dry frame. The stated targets: a cold full survey p95 of at most 2000 ms (the one-time load cost), a
+local-edit basin recompute p95 of at most 50 ms and a 1 km brush recompute p95 of at most 5000 ms
+(the edit layer's convergence budgets, measured here), a transient-simulation pass p95 of at most
+4 ms per frame at the high tier with WebGPU, and a water overhead of at most 2 ms p95 over the dry
+frame with the planet frame budgets still holding.
+
+The measurement is `pnpm run perf:water` (`CITY-PERF-R018.1`): 20 s of raw per-frame intervals with
+the water on and with the water off, 20 cold survey durations and 20 basin-recompute durations, no
+profiler, the same governor and idle discipline as the planet measurement. Every p95 is the
+nearest-rank 95th percentile of the raw values: with N sorted values, the value at rank
+`ceil(0.95 x N)`; no binning and no averaging. The simulation budget is tier-gated to the high
+tier: the low tier never runs the transient simulation and keeps the equilibrium water only, so a
+weak host pays nothing for it and the water pass budget of `CITY-PERF-R010.1` (the drawing pass)
+is untouched.
+
+The numbers are the owner's standard and standard hydraulic geometry, not a measurement of this
+code: no water frame has been recorded yet, and the rows are implementation-ready so the first run
+of the bench reports against them.
+
 ## Grounding
 
 - The render budget rows: `CITY-PERF-R001` to `CITY-PERF-R009`.
@@ -183,7 +237,10 @@ reusable for the resolution lever's budget tests.
 - The terrain rows: `CITY-PERF-R012.1` to `CITY-PERF-R012.7`.
 - The telemetry rows: `CITY-PERF-R013.1` to `CITY-PERF-R013.6`.
 - The budget and frame rows: `CITY-PERF-R014.1` to `CITY-PERF-R016.4`.
-- The bound suites carry `CITY-PERF-R001` to `CITY-PERF-R016.4` under `tests/engine/perf/`, `tests/perf/` and `e2e/perf.browser.ts`.
+- The planet frame rows: `CITY-PERF-R017` to `CITY-PERF-R017.4`.
+- The planet system rows: `CITY-PERF-R019.1` to `CITY-PERF-R019.11`.
+- The water family rows: `CITY-PERF-R018` to `CITY-PERF-R018.4`, on the hydrology survey and the transient window of `CITY-PLANET-R016`.
+- The bound suites carry `CITY-PERF-R001` to `CITY-PERF-R016.4` under `tests/engine/perf/`, `tests/perf/` and `e2e/perf.browser.ts`, and `CITY-PERF-R017` to `CITY-PERF-R018.4` under `tests/package/`.
 
 ## Assumptions
 
@@ -191,6 +248,9 @@ reusable for the resolution lever's budget tests.
 - A-2: Four rows carried their refusal codes in code spans. Status: resolved-by-fact `CITY-PERF-R014.2`. Decision: the clauses carry the bare codes.
 - A-3: The measurement medians, the before figures and the screenshot agreement stay in research.md. Status: resolved-by-fact `CITY-PERF-R016.4`. Decision: the rows keep one budget figure each.
 - A-4: The telemetry rows are planned until their files land. Status: resolved-by-fact `CITY-PERF-R013.1`. Decision: the clauses state the specified behaviour.
+- A-5: The water numbers (a 2000 ms survey p95, 50 ms local and 5000 ms brush recompute p95, a 4 ms simulation pass p95, a 2 ms water overhead p95) come from the owner standard and standard hydraulic geometry, not from a measurement on this host. Status: resolved-by-fact `CITY-PERF-R018.2`. Decision: the rows carry the numbers and the first `pnpm run perf:water` run reports against them.
+- A-6: The shares of the planet systems are design values and no measurement of this code. Status: decided D-5. Decision: the first runs of the bench may move time between shares, and the sum stays 8.33 ms.
+- A-7: A runner with the reference GPU class is available to CI. Status: decided D-6. Decision: until it runs, the release check reports `not measured`, which blocks a release that claims the planet view.
 
 ## Gap sweep
 
@@ -215,11 +275,29 @@ reusable for the resolution lever's budget tests.
 
 - D-1: The budgets in the rows are gates and the medians live in research.md.
 - D-2: One matrix walk serves every nested render pass of the frame.
+- D-3: The water measurement uses the same nearest-rank p95 rule and the same planet reference GPU host as the planet frame budgets; discrete operations (the survey, the recomputes) take the nearest-rank p95 of their raw durations, frames take the nearest-rank p95 of their raw intervals.
+- D-4: The transient-simulation budget is tier-gated to the high tier with WebGPU: the low tier keeps the equilibrium water only, a weak host pays nothing for the simulation, and the water pass budget of `CITY-PERF-R010.1` (the drawing pass) is a separate pass the family does not change.
+- D-5: Shares add up to the frame, and ceilings guard single systems. One number cannot do both.
+- D-6: A result that was not measured never counts as a pass.
+- D-7: The governor lowers looks and never play. Two players with different devices must see the same threats.
+- D-8: The device class is chosen once at start by features, limits and memory, never by the name of a device.
 
 ## Alternatives
 
 - A cached static shadow map. Rejected: the WebGL backend cannot copy a depth texture.
 - Building batching for the building groups. Rejected: the per-building textures make it not worth the risk.
+- Transient water simulated at every quality tier. Rejected: weak hosts pay the compute for a feature the low tier never draws; the equilibrium survey is the water authority and the low tier keeps it.
+- Running the hydrology survey inside the frame loop. Rejected: the survey is the one-time load cost and the budget judges it as a discrete operation; inside the frame it would pollute the frame budgets and hide the recompute latency the rows gate.
+- One frame number without shares. Rejected: no one could tell which system broke it.
+- Timing by the clock of the page around a submit. Rejected: it measures the queue and not the work.
+- A planet view with half the features on phones. Rejected: the memory of a page on a phone does not hold the ground store, and the native app does it better.
+
+## External sources
+
+| Subject | Source, read on 2026-12-21 | Used for |
+|---|---|---|
+| Rounding of GPU timestamps to 100 microseconds and the developer flag | [browser developer features](https://developer.chrome.com/docs/web-platform/webgpu/developer-features) | `CITY-PERF-R019.5` |
+| Cost of table-based sky and air on a desktop GPU | [doi 10.1111/cgf.14050](https://doi.org/10.1111/cgf.14050) | `CITY-PERF-R019.1` |
 
 ## Review
 

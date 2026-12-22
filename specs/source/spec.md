@@ -2,7 +2,7 @@
 
 CitySource serves the [optional live projection](../VISION.md#the-city-as-a-window-into-arbora). The local campaign runs from its seed, game clock and save.
 
-Owner: arbora-city. Cross-repo IDs: `ARBORA-FLEET-R084`, `ARBORA-FLEET-R087`, `ARBORA-FLEET-R088`, `ARBORA-FLEET-R090`, `ARBORA-OPS-R915.1`, `ARBORA-OPS-R916.1`, `ARBORA-OPS-R960`, `ARBORA-OPS-R961`.
+Owner: arbora-city. Cross-repo IDs: `ARBORA-FLEET-R084`, `ARBORA-FLEET-R087`, `ARBORA-FLEET-R088`, `ARBORA-FLEET-R090`, `ARBORA-OPS-R915.1`, `ARBORA-OPS-R916.1`, `ARBORA-OPS-R960`, `ARBORA-OPS-R961`, `ARBORA-FLEET-R160.1` to `ARBORA-FLEET-R160.6`.
 Public provenance: this specification. All required detail is below.
 
 ## Delivery mapping
@@ -52,6 +52,17 @@ A signed-in operator walks the city and saves layout edits. Their presence and e
 1. **Given** an operator in the city, **When** 5 s pass, **Then** one flat heartbeat reaches `fleet.city.presence.heartbeat`.
 2. **Given** an operator saves an edit, **When** Arbora returns a plan, **Then** the host shows the confirm summary and the confirm call carries `execute: true`.
 
+### User Story 5 - A shared planet keeps its edits (Priority: P1)
+
+The owner of a world shares it with one confirmed grant. All digs of the session are stored without a further question and are there on the next visit.
+
+**Acceptance Scenarios**:
+
+1. **Given** a shared world without a grant, **When** a player digs, **Then** the owner is asked once, and the dig waits.
+2. **Given** an open grant, **When** the owner resets the world or a player uses a 40 m brush, **Then** that action has its own preview.
+3. **Given** a grant that has ended, **When** the next batch is sent, **Then** it is refused and the world tells the owner.
+4. **Given** a second writer, **When** it appends an old sequence, **Then** it is refused and the log stays whole.
+
 ### Edge Cases
 
 - A payload that fails its schema keeps the last valid snapshot and names the operation.
@@ -75,6 +86,7 @@ A signed-in operator walks the city and saves layout edits. Their presence and e
 - **FR-012**: A scenario script drives the demo source with timed events, and the bundled set covers every event kind and state. Rows: `CITY-SOURCE-R011.1`, `CITY-SOURCE-R011.2`, `CITY-SOURCE-R011.3`, `CITY-SOURCE-R011.4`, `CITY-SOURCE-R011.5`.
 - **FR-013**: Engine modules that read or write Arbora take the injected source, never a request function or a URL. Rows: `CITY-SOURCE-R012`.
 - **FR-014**: The source speaks the shapes Arbora serves, so the city boots from a live Arbora. Rows: `CITY-SOURCE-R013`.
+- **FR-015**: The source carries the planet policy, the edit log and the snapshots under one confirmed grant for a session. Every other world action has its own preview. Rows: `CITY-SOURCE-R014.1`–`CITY-SOURCE-R014.7`.
 
 ## Success Criteria
 
@@ -83,6 +95,7 @@ A signed-in operator walks the city and saves layout edits. Their presence and e
 - **SC-003**: Every illegal connection pair is refused. Rows: `CITY-SOURCE-R003`.
 - **SC-004**: Zero control writes complete in one call. Rows: `CITY-SOURCE-R010.3`.
 - **SC-005**: Zero event kinds or states of the mapping lack a bundled scenario step. Rows: `CITY-SOURCE-R011.3`.
+- **SC-006**: Edits of a session are equal after a reload, and no stored entry holds a name. Rows: `CITY-SOURCE-R014.3`, `CITY-SOURCE-R014.6`.
 
 ## Assumptions
 

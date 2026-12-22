@@ -9,12 +9,14 @@
 - The mute toggle: `src/game/audio/mute.ts:19`.
 - The pause, routing, reverb and occlusion rows: `src/game/audio/pause/pause.ts:10`, `src/game/audio/routing/define.ts:33`, `src/game/audio/reverb/define.ts:69`, `src/game/audio/occlusion/detect.ts:45`.
 - The planned engine rows: `CITY-AUDIO-R001.1` to `CITY-AUDIO-R001.9` name `src/engine/audio/` files that do not exist yet.
+- The land sound rows: `CITY-AUDIO-R020.1` to `CITY-AUDIO-R020.6`.
 - The remaining planned rows: `CITY-AUDIO-R009`, `CITY-AUDIO-R011` and `CITY-AUDIO-R013` to `CITY-AUDIO-R019` name `src/engine/audio/` files that do not exist yet.
 
 ## Assumptions
 
 - A-1: Nine rows are landed under `src/game/audio/`; eighteen are planned. Status: resolved-by-fact `src/game/audio/init.ts:24`. Decision: the planned rows keep their specified clauses until the owning change lands.
 - A-2: The legacy acceptance cells of `CITY-AUDIO-R002` to `CITY-AUDIO-R006` cite suite names the repository does not ship. Status: resolved-by-fact `CITY-AUDIO-R002`. Decision: the clauses keep the specified behaviour and the stale bindings stay for the owner's test pass.
+- A-3: The decay rule `0.161 x V / A` and the wall absorptions are standard room acoustics, used for caves as a design rule. Status: decided D-4. Decision: the value is held between 0.2 and 8 s, and no source was read for this work.
 
 ## Gap sweep
 
@@ -40,11 +42,13 @@
 - D-1: The planned rows keep their specified clauses until the owning change lands.
 - D-2: Every sound is synthesized; no audio file ships in the repository.
 - D-3: The stale acceptance bindings of the five landed game rows stay until the owner's test pass rebinds them.
+- D-4: One number from the open volume sets the reverb. Traced sound would cost more than the audio share of a frame.
 
 ## Alternatives
 
 - Shipped audio files. Rejected: every cue, bed and engine is a synthesis patch and the tracked-file scan stays empty.
 - Unbounded voices. Rejected: the mixer caps at 24 voices and drops the quietest of the lowest group.
+- A fixed reverb for all caves. Rejected: a crawl way and a hall would sound the same, and digging would change nothing.
 
 ## Review
 

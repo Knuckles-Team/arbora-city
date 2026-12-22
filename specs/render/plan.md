@@ -58,7 +58,7 @@ e2e/render.browser.ts, e2e/photo.browser.ts (new)
 
 ## Phase 0: Research
 
-No unknowns. The pinned `three` release provides one renderer with both backends and a node material system that emits WGSL and GLSL from one description, so no command interception layer and no shader language of our own is needed. The wave set and the light-cycle curve are starting defaults; a measurement on the reference camera replaces them.
+The planet techniques and their sources are in [research.md](research.md). The pinned `three` release provides one renderer with both backends and a node material system that emits WGSL and GLSL from one description, so no command interception layer and no shader language of our own is needed. The wave set and the light-cycle curve are starting defaults; a measurement on the reference camera replaces them.
 
 ## Phase 1: Design
 
@@ -92,7 +92,7 @@ none
 
 ### Planetary sky, clouds and storms
 
-This pipeline implements `CITY-RENDER-R004.1`–`CITY-RENDER-R004.4` using the state contract in `CITY-PLANET-R010`.
+This pipeline implements `CITY-RENDER-R004.1`–`CITY-RENDER-R004.12` using the state contract in `CITY-PLANET-R010`.
 
 Keep one Three.js camera and body-fixed weather address from high orbit through the atmosphere to the streets. Use the atmosphere profile, view altitude, and star direction to shade the limb and horizon, with distance-dependent extinction into the sky color. Share the same aerial perspective with terrain, lit clouds, and night lights. Use the sky lighting for the water response.
 
@@ -104,19 +104,28 @@ Instrument atmospheric and weather passes with the existing pass timers. Limit s
 
 ### Density-field splat planet renderer
 
-Implements `CITY-RENDER-R019`. The ground of a solid planet is the CITY-PLANET density field drawn as Gaussian splats; there are no ground triangles, no per-splat sort and no tile grids.
+Implements `CITY-RENDER-R019`, `CITY-RENDER-R020` to `CITY-RENDER-R022` as well. The near ground of a solid planet is the CITY-PLANET density field drawn as Gaussian splats, and the far ground marches the same field; there are no ground triangles, no per-splat sort and no tile grids.
 
 Port the reference techniques rather than depend on them. The owner standard is based on an MIT-licensed reference engine; it is an app, not a library, so it is never a dependency and never named in the specs. Port into this code base and keep it first-party: no upstream package import and no upstream type in `src/game/`, `SimState` or a save (constitution R-XIII). Record the attribution in `THIRD-PARTY-NOTICES` at implementation time (task `T082`).
 
-The pipeline runs about 60 compute passes per frame:
+One frame runs these steps in this order. The depth of one step is the input of the next one.
 
-1. **Emission and surface pull** (`src/engine/render/splatPlanet.ts`). Each loaded brick emits one Gaussian splat per covered surface cell. Each frame one pass steps every splat along the field gradient two gradient steps toward the density-0.5 isosurface, so splats sit on the ground and follow an edit the frame the edit rebuilds the brick.
-2. **Brick refinement** (`src/engine/render/splatPlanet.ts`). The 29-level brick tree: level 0 covers the planet bounding cube of edge 2R, each level halves the brick edge, and at a radius of 6371 km the deepest brick edge is 4.75 cm. Siblings open together and a parent/child splat blend cross-fades the levels so no edge pops.
-3. **Nearest-splat depth** (`src/engine/render/splatDepth.ts`). One 64-bit atomic write per splat packs the depth and the splat index; the nearest splat wins and ties break by index, with no sort and no draw-order dependence.
-4. **Nested surface charts** (`src/engine/render/surfaceCharts.ts`). Each surface patch shades per pixel from its chart's sun shadow, sky light and bounce terms, so the ground reads self-shadowing, sky occlusion and bounce colour without a light probe per splat.
-5. **Atmosphere, day cycle and upscaler** (`src/engine/render/splatAtmosphere.ts`, `src/engine/render/upscaler.ts`). A physical atmosphere scatters starlight through the body profile and the sun angle of the day clock; an upscaler renders at a reduced scale and reconstructs the full frame.
+1. **Bricks.** `stepPlanet` of CITY-PLANET selects, generates and retires bricks. Each surface cell of a brick emits one splat (`CITY-RENDER-R019.1`).
+2. **Splat depth.** The nearest splat wins in one 64-bit word for each pixel. A device without the 64-bit store uses two 32-bit passes (`CITY-RENDER-R019.3`).
+3. **Far field.** Pixels beyond the change distance march the macro field (`CITY-RENDER-R020.1`, `CITY-RENDER-R020.2`).
+4. **Tables and shadow maps.** The scattering tables follow the sun and the air. The cloud shadow map follows the wind (`CITY-RENDER-R004.5`, `CITY-RENDER-R004.10`).
+5. **Ground light.** The surface charts carry sun shadow, sky share, bounce and lamps, above and below the ground (`CITY-RENDER-R019.4`, `CITY-RENDER-R021`).
+6. **Plants and water.** Both read the same depth and tables.
+7. **Clouds, then volumes.** The cloud shell and at most 64 volume records are marched (`CITY-RENDER-R004.7` to `CITY-RENDER-R004.9`, `CITY-RENDER-R020.3`).
+8. **Upscaler.** It rebuilds the output from a smaller frame (`CITY-RENDER-R019.5`).
 
-The frame requires WebGPU. The gate reads the backend of `CITY-RENDER-R001.1`; a browser or phone without WebGPU keeps its non-planet views, refuses the planet view `RENDER_WEBGPU_REQUIRED`, shows the hand-off panel with a static globe preview of the same seed and offers the planet in the understory app with the same seed and save (`src/embed/planet-handoff.ts`). The frame budgets (2560x1440 and 4K p95) and the ground-cache budget are rows of CITY-PERF, judged by the planet bench command; this plan states the mechanics, not the numbers.
+The space sky of `CITY-RENDER-R022` lies behind all of it.
+
+**Device.** The scene library asks only for the features that it knows, so the planet view requests its device and gives it to the renderer. `CITY-RENDER-R019.6` lists the needed limits. A browser or a phone that fails gets the class `handoff` of `CITY-PERF-R019.7` with a still globe and a button to the understory app.
+
+**Numbers.** The frame shares, the ceilings and the memory are rows of CITY-PERF. This plan gives the mechanics.
+
+New files of this family in `src/engine/render/`: `splatPlanet.ts`, `splatDepth.ts`, `surfaceCharts.ts`, `atmosphere.ts`, `clouds.ts`, `upscaler.ts`, `planetDevice.ts`, `farField.ts`, `volumes.ts` and `spaceSky.ts`. The rows name the file of each function.
 
 ### CITY-RENDER-R013 • First Settlement scenery
 

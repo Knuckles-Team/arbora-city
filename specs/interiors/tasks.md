@@ -43,3 +43,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T037 [US4] CITY-INTERIORS-R009.11 Implement and bind the test for Hot-path proof: an interior comes alive.
 - [ ] T038 [US3] CITY-INTERIORS-R008 Prove the rollup through its child rows: Doors (rollup).
 - [ ] T039 [US4] CITY-INTERIORS-R009 Prove the rollup through its child rows: Rooms, objects, light and occupants (rollup).
+- [ ] T040 [US4] CITY-INTERIORS-R010 Implement and bind the test for Every role and every core project has an interior of its own.

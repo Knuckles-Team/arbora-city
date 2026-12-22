@@ -75,6 +75,7 @@ A player mines an asteroid, refines the ore and delivers it for credits.
 - **FR-006**: Refining ore to ingots and parts. Rows: `CITY-EXPLORE-R006`, `CITY-EXPLORE-R006.1`–`CITY-EXPLORE-R006.3`.
 - **FR-007**: Haul routes from mine to market. Rows: `CITY-EXPLORE-R007`, `CITY-EXPLORE-R007.1`–`CITY-EXPLORE-R007.3`.
 - **FR-008**: Everything wired and proven in the served page. Rows: `CITY-EXPLORE-R008`, `CITY-EXPLORE-R008.1`–`CITY-EXPLORE-R008.2`.
+- **FR-009**: Every region holds sights worth the trip. Rows: `CITY-EXPLORE-R009`.
 
 ## Success Criteria
 

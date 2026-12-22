@@ -23,3 +23,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T015 [US1] CITY-TRAFFIC-R003.1 Implement and bind the test for Junction surfaces close against each arm's real end edge.
 - [ ] T016 [US4] CITY-TRAFFIC-R009 Implement and bind the test for Traffic generation is seeded and capped.
 - [ ] T017 [US4] CITY-TRAFFIC-R010 Implement and bind the test for Vehicles reroute around congestion.
+- [ ] T020 [US5] CITY-TRAFFIC-R011.1 Implement and bind the test for Planet tiles take their floor from the field.
+- [ ] T021 [US5] CITY-TRAFFIC-R011.2 Implement and bind the test for A dig opens a path and a collapse closes it.
+- [ ] T022 [US5] CITY-TRAFFIC-R011.3 Implement and bind the test for Wiring: every walker uses the field tiles on a planet.
+- [ ] T023 [US5] CITY-TRAFFIC-R011.4 Implement and bind the test for Hot-path proof: a citizen walks through a dug tunnel.
+- [ ] T024 [US5] CITY-TRAFFIC-R011 Prove the rollup through its child rows: People walk on, in and under the ground (rollup).

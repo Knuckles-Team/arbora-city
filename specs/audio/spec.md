@@ -59,6 +59,16 @@ A player walks into a tunnel and hears reverb, behind a wall and hears the sound
 1. **Given** a source behind one wall, **When** it plays, **Then** it is 6 dB quieter and low-passed at 800 Hz.
 2. **Given** a hostile action, **When** the next bar starts, **Then** the music crossfades to the combat mood over 3 s.
 
+### User Story 6 - Hear the land (Priority: P2)
+
+A player walks from a forest along a river into a cave during a storm and hears each place.
+
+**Acceptance Scenarios**:
+
+1. **Given** a forest at dawn, **When** the wind rises, **Then** the leaves grow louder and the birds quieter.
+2. **Given** a river to the left, **When** the player turns, **Then** the river moves to the other ear.
+3. **Given** a large cave, **When** a stone falls, **Then** the echo is long, and in a small one it is short.
+
 ### Edge Cases
 
 - No audio context exists before the first gesture in the city.
@@ -79,6 +89,8 @@ A player walks into a tunnel and hears reverb, behind a wall and hears the sound
 - **FR-009**: Space shapes sound: reverb zones, echo, occlusion and Doppler. Rows: `CITY-AUDIO-R010`, `CITY-AUDIO-R011`, `CITY-AUDIO-R012`, `CITY-AUDIO-R013`.
 - **FR-010**: World sounds: ambient events, footsteps, impacts and hit sounds. Rows: `CITY-AUDIO-R014`, `CITY-AUDIO-R015`, `CITY-AUDIO-R016`, `CITY-AUDIO-R017`.
 - **FR-011**: Music and vehicle sound follow the situation, all synthesized. Rows: `CITY-AUDIO-R018`, `CITY-AUDIO-R019`.
+- **FR-012**: Biome, water, caves, animals, weather and fire make the ambient sound of a planet. Rows: `CITY-AUDIO-R020.1`–`CITY-AUDIO-R020.6`.
+- **FR-013**: The ship is heard from the silence of space to the wind over a city. Rows: `CITY-AUDIO-R021`.
 
 ## Success Criteria
 
@@ -87,6 +99,7 @@ A player walks into a tunnel and hears reverb, behind a wall and hears the sound
 - **SC-003**: Every cue has a caption key. Rows: `CITY-AUDIO-R001.5`, `CITY-AUDIO-R001.6`.
 - **SC-004**: The mixer never exceeds -1 dBFS and ducks lower priorities by 9 dB. Rows: `CITY-AUDIO-R009`.
 - **SC-005**: Music and every gameplay sound ship as patches; no recorded file exists. Rows: `CITY-AUDIO-R018`, `CITY-AUDIO-R002`.
+- **SC-006**: The reverb of a cave follows its volume and wall area. Rows: `CITY-AUDIO-R020.3`.
 
 ## Assumptions
 

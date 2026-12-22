@@ -91,6 +91,7 @@ A person opens a profile and sees distance travelled, play time, derived ratios 
 - **FR-012**: Physics layers and contacts, gravity that follows the body, ragdoll and one spring law. Rows: `CITY-AVATAR-R022`, `CITY-AVATAR-R023`, `CITY-AVATAR-R024`, `CITY-AVATAR-R025`.
 - **FR-013**: Dodge roll and health regeneration as play actions on top of stamina. Rows: `CITY-AVATAR-R026`, `CITY-AVATAR-R027`.
 - **FR-014**: A statistics ledger with derived values, summaries and exploration coverage. Rows: `CITY-AVATAR-R028`, `CITY-AVATAR-R029`, `CITY-AVATAR-R030`, `CITY-AVATAR-R031`.
+- **FR-015**: A lamp in the hand turns on and off for everyone to see. Rows: `CITY-AVATAR-R032`.
 
 ## Success Criteria
 

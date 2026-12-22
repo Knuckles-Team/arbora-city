@@ -5,7 +5,7 @@ Governing spec: [spec.md](spec.md). Design: [plan.md](plan.md). Rows: [requireme
 Producer first: the fleet seam (R003) and the world producers (R002, R004, R005) land before the simulation that consumes them, and the page shell (R001, R014, R016) lands last. Follow-on rows (R019–R024) are specified, not scheduled for this delivery. The 2026-11-17 review amendments (T025–T038) land after the v1 foundation: the encoding table and renderer split first, then the host-cache amendment, the sim amendments (state machine, provenance, PRNG, quiet/demo, replay), the accessibility work, and the tour last. The 2026-11-18 re-review amendments (T042–T053) land in this delivery with the R031–R033 rebuild (T039–T041): the host read first (T042), then the sim amendments (T045, T052, T053), the renderers and the fidelity harness (T043–T044, T046–T051).
 
 - [x] T001 CITY-WORLD-R002 Fleet-driven connector district. Touches `src/engine/core/ecosystem.ts`, `src/engine/core/layout.ts`.
-- [x] T002 CITY-WORLD-R004 Seven core landmarks. Touches `src/engine/core/ecosystem.ts`.
+- [x] T002 CITY-WORLD-R004 One landmark for each core project. Touches `src/engine/core/ecosystem.ts`.
 - [x] T003 CITY-WORLD-R005 Pinned character population. Touches `public/city-assets/`, `src/engine/core/ecosystem.ts`, `src/engine/core/sim.ts`.
 - [x] T005 CITY-WORLD-R010 Typed event bus. Touches `src/engine/core/events.ts`.
 - [x] T006 CITY-WORLD-R006 Agent lifecycle in the simulation. Touches `src/engine/core/sim.ts`.
@@ -239,3 +239,25 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [ ] T933 [US1] CITY-WORLD-R126 Verify regional freight economy in the preview.
 - [ ] T940 [US1] CITY-WORLD-R127 Verify independent city councils in the preview.
 - [ ] T942 [US1] CITY-WORLD-R128 Verify multi-commodity routes in the preview.
+- [ ] T245 [US9] CITY-WORLD-R129.1 Implement and bind the test for A road plans its line and its height.
+- [ ] T246 [US9] CITY-WORLD-R129.2 Implement and bind the test for Cut and fill are entries of the planet log.
+- [ ] T247 [US9] CITY-WORLD-R129.3 Implement and bind the test for Bridges cross rivers and valleys.
+- [ ] T248 [US9] CITY-WORLD-R129.4 Implement and bind the test for Tunnels pass through rock.
+- [ ] T249 [US9] CITY-WORLD-R129.5 Implement and bind the test for Wiring: roads react when the ground changes.
+- [ ] T250 [US9] CITY-WORLD-R129.6 Implement and bind the test for Hot-path proof: a road with a cut, a bridge and a tunnel.
+- [ ] T251 [US9] CITY-WORLD-R129 Prove the rollup through its child rows: Roads shape the ground and follow it (rollup).
+- [ ] T252 [US10] CITY-WORLD-R130.1 Implement and bind the test for Suitability is scored again after an edit.
+- [ ] T253 [US10] CITY-WORLD-R130.2 Implement and bind the test for Falling scores warn, limit and offer a way out.
+- [ ] T254 [US10] CITY-WORLD-R130.3 Implement and bind the test for Wiring: growth, prices and the charter read one score.
+- [ ] T255 [US10] CITY-WORLD-R130.4 Implement and bind the test for Hot-path proof: a dam threatens the settlement.
+- [ ] T256 [US10] CITY-WORLD-R130 Prove the rollup through its child rows: A settlement knows when its ground has changed (rollup).
+- [ ] T943 [US10] CITY-WORLD-R131 Implement and bind the test for A city ends at its limit and the wild begins.
+- [ ] T944 [US10] CITY-WORLD-R132 Implement and bind the test for Nature lives inside the city.
+- [ ] T945 [US10] CITY-WORLD-R133 Implement and bind the test for A city climbs its hill and its mountain.
+- [ ] T946 [US10] CITY-WORLD-R134 Implement and bind the test for Villages stand in the wild and each has its own life.
+- [ ] T947 [US10] CITY-WORLD-R135 Implement and bind the test for Hot-path proof: fly over a mountain and find a village.
+- [ ] T948 [US10] CITY-WORLD-R136 Implement and bind the test for A street always offers something to do.
+- [ ] T949 [US10] CITY-WORLD-R137 Implement and bind the test for The first settlement opens with the buildings of the ecosystem.
+- [ ] T950 [US10] CITY-WORLD-R138 Implement and bind the test for Hot-path proof: found the first town and enter its buildings.
+- [ ] T951 [US10] CITY-WORLD-R129.7 Implement and bind the test for Roads follow the hills and the river banks.
+- [ ] T952 [US10] CITY-WORLD-R139 Implement and bind the test for The list of core projects comes from the ecosystem catalog.

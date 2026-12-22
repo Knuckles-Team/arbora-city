@@ -29,7 +29,7 @@ Milestones 0 and 1 can proceed together. Every gameplay slice should carry the U
 | --- | --- |
 | 0 | package, arch, source, runtime, performance, control, render, kit, capture |
 | 1 | cosmos, multiscale, hud, universe, earth |
-| 2 | planet, world, avatar, interiors, traffic, water, mapping, accessibility, audio |
+| 2 | planet, ecology, world, avatar, interiors, traffic, water, mapping, accessibility, audio |
 | 3 | driving, empire, combat, craft, npc, character-creation, progression, agents, discovery |
 | 4 | ship-building, warp, voyage, explore |
 | 5 | online |
@@ -102,6 +102,7 @@ Milestones 0 and 1 can proceed together. Every gameplay slice should carry the U
 | [water](water/spec.md) | `CITY-WATER` | GPU water rendering: wave simulation, caustics, reflections, refraction, rivers, shore effects, tides |
 | [warp](warp/spec.md) | `CITY-WARP` | Warp visual effects: star field distortion, streaks, tunnel effect, Doppler shift visuals, smooth transitions |
 | [video](repo-onboarding-video/spec.md) | `CITY-VIDEO` | The narrated repository onboarding video: committed scene sources, the digest record and the release-asset hosting seam |
+| [ecology](ecology/spec.md) | `CITY-ECOLOGY` | Plant placement, species and growth, forest detail, plant wind, felling and planting, wildfire with regrowth, and animal populations |
 
 ## Backlog
 

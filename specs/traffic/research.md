@@ -11,6 +11,7 @@
 - The schedule refusal code: `src/engine/core/citizenSchedule.ts:27`.
 - The trip planner: `src/engine/core/transit.ts:109`.
 - The frozen navigation config: `src/engine/nav/types.ts:174`.
+- The planet navigation rows: `CITY-TRAFFIC-R011.1` to `CITY-TRAFFIC-R011.4`.
 - The game traffic generator: `src/game/city/city/traffic/generate.ts:35`.
 - The congestion reroute: `src/game/city/city/traffic/reroute.ts:10`.
 
@@ -43,6 +44,7 @@
 - D-1: The nav family keeps thin adapters over Recast and Detour behind the public functions.
 - D-2: The planned rows keep their specified clauses until the owning change lands.
 - D-3: The schedule refusal clause names the error class in the standard's upper-snake form.
+- D-4: Planet tiles have height layers by the input of the tile builder. A second navigation library for caves would split the crowd.
 
 ## Alternatives
 
@@ -50,6 +52,7 @@
 - A single flat routing graph. Rejected: the top level keeps chunk portals and transit stops cheap to search.
 - Per-agent avoidance outside the crowd. Rejected: Detour owns one crowd per nav world and the caps bound its cost.
 - A staleness flag on tiles instead of a recipe version. Rejected: the recipe version rebuilds every cached tile on a config change.
+- Paths on the voxel cells of the field. Rejected: the crowd and the route search already use polygon tiles.
 
 ## Review
 

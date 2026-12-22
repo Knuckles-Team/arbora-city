@@ -60,6 +60,7 @@ A person checks a family by eye through the platform, never through a direct soc
 - **FR-007**: Sources made outside the build are pinned by digest, fetched at build and never committed. Rows: `CITY-KIT-R018`.
 - **FR-008**: The scene generators' manifest is tracked and verified, and kit suites run against a built kit instead of skipping. Rows: `CITY-KIT-R019`, `CITY-KIT-R020`, `CITY-KIT-R021`.
 - **FR-009**: meshoptimizer builds LOD chains and meshlets, a material tool bakes PBR maps, and the catalog effects are particle presets, each verified by `kit:validate`. Rows: `CITY-KIT-R022`, `CITY-KIT-R023`, `CITY-KIT-R025`.
+- **FR-010**: Hillside families. Rows: `CITY-KIT-R014.10`.
 
 ## Success Criteria
 

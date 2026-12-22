@@ -31,3 +31,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T025 [US1] CITY-AGENTS-R012 Implement and bind the test for No inhabitant fights, flees or harms.
 - [ ] T026 [US1] CITY-AGENTS-R013 Implement and bind the test for The same events give the same inhabitants.
 - [ ] T027 [US1] CITY-AGENTS-R014 Implement and bind the test for Selecting an inhabitant shows every fact with its source or its gap.
+- [ ] T028 [US1] CITY-AGENTS-R015 Implement and bind the test for What an agent made stands in the city.
+- [ ] T029 [US1] CITY-AGENTS-R016 Implement and bind the test for Hot-path proof: watch a real run and open what it made.

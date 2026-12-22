@@ -66,7 +66,7 @@ review. A failing asset never enters the lock.
 Question: the review names R022 as the row that becomes full customization. In this spec R022 is the NPC dialogue row.
 Resolution: the customization extends R032 (operators shape the city) and the new R040 (the edit layer). R022 keeps the dialogue. The review's intent, "manual overrides only" becoming a full layer over the generator, is carried by R032 and R040.
 
-Question: principle R-G1 says no business, product or connector is named in game code, but the seven core landmarks (R004) and the bundled fleet snapshot (R002, R014) name platform components.
+Question: principle R-G1 says no business, product or connector is named in game code, but the core landmarks (R004) and the bundled fleet snapshot (R002, R014) name platform components.
 Resolution: the new modules (mapping, growth, traffic, hall, edit layer) name nothing, and a test enforces it. The landmarks and the snapshot are a labelled simulated fallback. They move into served facts when R021 lands, and the fallback shrinks to the neutral fixture in `graphFacts.ts`.
 
 Question: how is the "ship arrives at the exchange" horn cued when the sim has no such event?
@@ -134,13 +134,15 @@ Consequences: the lock lists each civilian file with its digest, the licence `CC
 - The scenery and play-systems rows: `CITY-WORLD-R117` to `CITY-WORLD-R119.25`.
 - The player-economy rows: `CITY-WORLD-R120.1` to `CITY-WORLD-R120.17`.
 - The bound suites under `tests/engine/`, `tests/game/` and `e2e/` ground the built rows, for example `CITY-WORLD-R002` and `CITY-WORLD-R119.1`.
+- The planet road and land rows: `CITY-WORLD-R129.1` to `CITY-WORLD-R130.4`, on the founding check `validateSettlement` in `src/engine/planet/settlement.ts:172`.
 - The planned suites carry `CITY-WORLD-R021` to `CITY-WORLD-R120.17` under `tests/engine/` and `e2e/`.
 
 ## Assumptions
 
 - A-1: The built flag is file existence; some bound test names are still planned inside their files. Status: resolved-by-fact `CITY-WORLD-R050`. Decision: the clauses carry the specified behaviour either way.
 - A-2: Twenty-one economy rows hold no test-spec entry. Status: resolved-by-fact `CITY-WORLD-R089`. Decision: a new planned section in test-spec.md cites each planned binding.
-- A-3: The family names constants rather than refusals. Status: resolved-by-fact `CITY-WORLD-R002`. Decision: CONNECTOR_DISTRICT, CORE_LANDMARKS, GROWTH_RULES, COMPETENCY_QUESTIONS, AGENT_STATES, AGENT_TRANSITIONS and ECONOMY_TICK_GAME_S stay out of the clauses and every clause carries none.
+- A-3: The family names constants rather than refusals. Status: resolved-by-fact `CITY-WORLD-R002`. Decision: CONNECTOR_DISTRICT, GROWTH_RULES, COMPETENCY_QUESTIONS, AGENT_STATES, AGENT_TRANSITIONS and ECONOMY_TICK_GAME_S stay out of the clauses and every clause carries none.
+- A-4: Grade limits, spans and side slopes are round values for each road class. Status: decided D-3. Decision: they are data of the class table, and the driving tests judge them.
 
 ## Gap sweep
 
@@ -165,11 +167,14 @@ Consequences: the lock lists each civilian file with its digest, the licence `CC
 
 - D-1: The planned rows keep their specified clauses until the owning change lands.
 - D-2: One seeded world feeds generation, economy and view alike.
+- D-3: Earthwork is an entry of the planet log. So roads, digs and craters have one order, one undo and one store.
+- D-4: One score judges land at founding and later. A second rule would let the city grow where it could not start.
 
 ## Alternatives
 
 - A curated connector list. Rejected: the served fleet catalog is the authority.
 - Per-view economy state. Rejected: both views read one tick state.
+- Roads as textures on the ground. Rejected: steep land would tilt the lanes, and no cut or fill would show.
 
 ## Review
 

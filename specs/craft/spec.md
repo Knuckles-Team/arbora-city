@@ -48,12 +48,13 @@ A player stacks, equips, uses and trades items and reads maps.
 - A piece that overlaps another by more than 0.01 m is refused.
 - A recipe with a missing ingredient starts nothing.
 - A free placement on a slope follows the terrain under the piece.
+- A tunnel is dug under a tower: the tower keeps its load path or falls in order, and beams in the tunnel save it. Rows: `CITY-CRAFT-R003.7`, `CITY-CRAFT-R003.8`.
 
 ## Requirements
 
 - **FR-001**: One catalog of pieces with sockets and flags, covering walls, floors, roofs, glass, supports, access, special, conduit and generator pieces. Rows: `CITY-CRAFT-R001`, `CITY-CRAFT-R001.1`, `CITY-CRAFT-R001.2`, `CITY-CRAFT-R001.3`, `CITY-CRAFT-R001.4`, `CITY-CRAFT-R001.5`, `CITY-CRAFT-R001.6`, `CITY-CRAFT-R001.7`, `CITY-CRAFT-R001.8`, `CITY-CRAFT-R001.9`, `CITY-CRAFT-R001.10`.
 - **FR-002**: Freeform placement with preview, transforms, mirror, copy, combine, paint and unlimited undo. Rows: `CITY-CRAFT-R002`, `CITY-CRAFT-R002.1`, `CITY-CRAFT-R002.2`, `CITY-CRAFT-R002.3`, `CITY-CRAFT-R002.4`, `CITY-CRAFT-R002.5`, `CITY-CRAFT-R002.6`, `CITY-CRAFT-R002.7`, `CITY-CRAFT-R002.8`, `CITY-CRAFT-R002.9`.
-- **FR-003**: Structural load, ordered collapse and shared utility networks. Rows: `CITY-CRAFT-R003`, `CITY-CRAFT-R003.1`, `CITY-CRAFT-R003.2`, `CITY-CRAFT-R003.3`, `CITY-CRAFT-R003.4`, `CITY-CRAFT-R003.5`, `CITY-CRAFT-R003.6`.
+- **FR-003**: Structural load, ordered collapse and shared utility networks. Rows: `CITY-CRAFT-R003`, `CITY-CRAFT-R003.1`, `CITY-CRAFT-R003.2`, `CITY-CRAFT-R003.3`, `CITY-CRAFT-R003.4`, `CITY-CRAFT-R003.5`, `CITY-CRAFT-R003.6`, `CITY-CRAFT-R003.7`, `CITY-CRAFT-R003.8`.
 - **FR-004**: Recipes, categories, craft jobs, stations, special recipes and item effects. Rows: `CITY-CRAFT-R004`, `CITY-CRAFT-R004.1`, `CITY-CRAFT-R004.2`, `CITY-CRAFT-R004.3`, `CITY-CRAFT-R004.4`, `CITY-CRAFT-R004.5`, `CITY-CRAFT-R004.6`, `CITY-CRAFT-R004.7`, `CITY-CRAFT-R004.8`, `CITY-CRAFT-R004.9`.
 - **FR-005**: Inventory, stacks, equipment and loadouts, item use, trade, consumables, ammunition, keys, maps and a flashlight. Rows: `CITY-CRAFT-R005`, `CITY-CRAFT-R005.1`, `CITY-CRAFT-R005.2`, `CITY-CRAFT-R005.3`, `CITY-CRAFT-R005.4`, `CITY-CRAFT-R005.5`, `CITY-CRAFT-R005.6`, `CITY-CRAFT-R005.7`, `CITY-CRAFT-R005.8`, `CITY-CRAFT-R005.9`, `CITY-CRAFT-R005.10`, `CITY-CRAFT-R005.11`, `CITY-CRAFT-R005.12`, `CITY-CRAFT-R005.13`.
 
@@ -62,6 +63,7 @@ A player stacks, equips, uses and trades items and reads maps.
 - **SC-001**: A build of 500 pieces places, validates its load and ticks utilities inside the frame budget on the phone profile. Rows: `CITY-CRAFT-R003.1`, `CITY-CRAFT-R003.4`.
 - **SC-002**: A cancelled craft restores the inventory exactly. Rows: `CITY-CRAFT-R004.4`.
 - **SC-003**: Every build action undoes and redoes without loss. Rows: `CITY-CRAFT-R002.7`.
+- **SC-004**: A dig under a foundation gives the same result on every client. Rows: `CITY-CRAFT-R003.7`.
 
 ## Assumptions
 

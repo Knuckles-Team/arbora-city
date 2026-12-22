@@ -132,3 +132,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T125 [US5] CITY-DRIVING-R021.6 Implement and bind the test for Traffic yields to sirens.
 - [ ] T126 [US5] CITY-DRIVING-R021.7 Implement and bind the test for Wiring and hot-path proof: emergency response.
 - [ ] T127 [US5] CITY-DRIVING-R021 Prove the rollup through its child rows: Emergency vehicles (rollup).
+- [ ] T129 [US5] CITY-DRIVING-R022 Implement and bind the test for A car answers at once and feels heavy, planted and alive.

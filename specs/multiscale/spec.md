@@ -77,6 +77,8 @@ The same renderer draws 10,000 stars, 10,000 buildings or one room at the stated
 - **FR-007**: Travel reads ships through one stats record. Rows: `CITY-MULTISCALE-R007`, `CITY-MULTISCALE-R007.1`–`CITY-MULTISCALE-R007.3`.
 - **FR-008**: Launch, orbit, transfer, flyby, entry and landing. Rows: `CITY-MULTISCALE-R008`, `CITY-MULTISCALE-R008.1`–`CITY-MULTISCALE-R008.6`.
 - **FR-009**: The travel loop is wired and proven in the served page. Rows: `CITY-MULTISCALE-R009`, `CITY-MULTISCALE-R009.1`–`CITY-MULTISCALE-R009.2`.
+- **FR-010**: Hot-path proof: a descent from space to a street has no cut. Rows: `CITY-MULTISCALE-R004.5`.
+- **FR-011**: A pilot flies the ship by hand low over the land. Rows: `CITY-MULTISCALE-R010`.
 
 ## Success Criteria
 

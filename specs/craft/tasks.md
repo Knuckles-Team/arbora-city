@@ -56,3 +56,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T050 [US1] CITY-CRAFT-R003 Prove the rollup through its child rows: Structure and utilities (rollup).
 - [ ] T051 [US2] CITY-CRAFT-R004 Prove the rollup through its child rows: Crafting (rollup).
 - [ ] T052 [US3] CITY-CRAFT-R005 Prove the rollup through its child rows: Items, inventory and equipment (rollup).
+- [ ] T053 [US1] CITY-CRAFT-R003.7 Implement and bind the test for Ground that is dug away stops carrying a structure.
+- [ ] T054 [US1] CITY-CRAFT-R003.8 Implement and bind the test for Hot-path proof: a tower falls into a tunnel.

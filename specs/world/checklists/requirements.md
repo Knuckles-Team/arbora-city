@@ -24,7 +24,7 @@ the pre-amendment rows.
 | the host page row R001 | green | `tests/engine/surface.test.ts` (4 tests); `APP_SURFACES` registration in `src/apps/index.ts`; `src/lib/apps/__tests__/apps.test.ts` covers the contract. |
 | CITY-WORLD-R002 | green | `ecosystem.test.ts` describes `fleetToConnectors (R002)`, `district domains (R002)` (8 domains; `domainOf`; `connectorsByDomain` stable within domain; landmarks at the map centre) and `district sizing (R002)` (7 served / 67 registered / core excluded / 78 plots); `sim.test.ts` boot state asserts plot reservation in domain order. |
 | the host page row R003 | green | `test_city_app.py`: whitelisted shape, 60 s cache, stated 503, typed refusal, status route (bound `# spec: the host page row R003`). |
-| CITY-WORLD-R004 | green | `ecosystem.test.ts` describe `core landmarks (R004)` (7 landmarks, roles, rooms). |
+| CITY-WORLD-R004 | green | `ecosystem.test.ts` describe `core landmarks (R004)` (one landmark for each listed project, roles, rooms). |
 | CITY-WORLD-R005 | green | `sim.test.ts` describe `boot state` (17 characters, 14 AI + 3 simulated NPC operators, provenance simulated, `Simulated` roles); `ecosystem.test.ts` describe `roster (R005)`. |
 | CITY-WORLD-R006 | green | `sim.test.ts` describe `SC-002: dispatched task runs the full chain within 60 real s` (chain ≤ 60 real s; budgets in [0,100]). |
 | CITY-WORLD-R007 | green | `sim.test.ts` describes `approval cycle (R007)` and the refused-dispatch queued event. |

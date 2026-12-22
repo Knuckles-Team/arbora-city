@@ -51,3 +51,13 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T045 [US7] CITY-WATER-R008.4 Implement and bind the test for Wiring: the simulation tick steps the water hazard and the physics.
 - [ ] T046 [US7] CITY-WATER-R008.5 Implement and bind the test for Hot-path proof: swim, float a crate and recover breath.
 - [ ] T047 [US7] CITY-WATER-R008 Prove the rollup through its child rows: Swimming, buoyancy and drowning (rollup).
+- [ ] T048 [US8] CITY-WATER-R009.1 Implement and bind the test for The transient surface draws the window's depth grid.
+- [ ] T049 [US8] CITY-WATER-R009.2 Implement and bind the test for Foam and turbulence follow the transient depth change.
+- [ ] T050 [US8] CITY-WATER-R009.3 Implement and bind the test for Wiring: the frame loop hands the window to the water pass.
+- [ ] T051 [US8] CITY-WATER-R009.4 Implement and bind the test for Hot-path proof: a dam break crosses the window.
+- [ ] T052 [US8] CITY-WATER-R009 Prove the rollup through its child rows: Transient water rendering (rollup).
+- [ ] T053 [US9] CITY-WATER-R010.1 Implement and bind the test for Cave lakes draw at the water-table level.
+- [ ] T054 [US9] CITY-WATER-R010.2 Implement and bind the test for Springs wet the surface where the survey says.
+- [ ] T055 [US9] CITY-WATER-R010.3 Implement and bind the test for Wiring: the water pass draws underground water in one water-patch draw.
+- [ ] T056 [US9] CITY-WATER-R010.4 Implement and bind the test for Hot-path proof: a cave lake and a spring read.
+- [ ] T057 [US9] CITY-WATER-R010 Prove the rollup through its child rows: Underground water rendering (rollup).

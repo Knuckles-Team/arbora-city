@@ -47,6 +47,7 @@
 
 - D-1: The planned rows keep their specified clauses until the owning change lands.
 - D-2: One seeded catalog feeds every galaxy, system and body.
+- D-9: The planet field of `CITY-PLANET-R002` is the only ground of a solid body. The atlas samples it and stores no height grid.
 
 ## Alternatives
 

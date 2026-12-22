@@ -32,3 +32,11 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T026 [US2] CITY-AUDIO-R017 Implement and bind the test for Impacts sound by material and force.
 - [ ] T027 [US1] CITY-AUDIO-R018 Implement and bind the test for Music is synthesized, layered and follows the situation.
 - [ ] T028 [US2] CITY-AUDIO-R019 Implement and bind the test for Vehicle engines have gears, tyre squeal and interiors.
+- [ ] T029 [US6] CITY-AUDIO-R020.1 Implement and bind the test for A biome bed follows place, wind and season.
+- [ ] T030 [US6] CITY-AUDIO-R020.2 Implement and bind the test for Water sounds come from where the water is.
+- [ ] T031 [US6] CITY-AUDIO-R020.3 Implement and bind the test for Caves and valleys return the sound.
+- [ ] T032 [US6] CITY-AUDIO-R020.4 Implement and bind the test for Animals, storms and fire are heard at their place.
+- [ ] T033 [US6] CITY-AUDIO-R020.5 Implement and bind the test for Wiring: one listener step drives the land sound.
+- [ ] T034 [US6] CITY-AUDIO-R020.6 Implement and bind the test for Hot-path proof: from the forest to the cave.
+- [ ] T035 [US6] CITY-AUDIO-R020 Prove the rollup through its child rows: The land has its own sound (rollup).
+- [ ] T036 [US6] CITY-AUDIO-R021 Implement and bind the test for The ship is heard from the silence of space to the wind over a city.

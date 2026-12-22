@@ -56,3 +56,26 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T050 [US2] CITY-PERF-R016 Prove the rollup through its child rows: The empty city holds 120 fps at the 95th percentile on the reference GPU (rollup).
 - [ ] T051 [US1] CITY-PERF-R012.7 Implement and bind the test for Behavior: far terrain rings build a few chunks per update, from the ring samples only.
 - [ ] T052 [US2] CITY-PERF-R014.6 Implement and bind the test for Evidence: one command measures the whole frame on a real GPU at each crowd size.
+- [ ] T053 [US2] CITY-PERF-R017.1 Implement and bind the test for Evidence: one command measures the planet frame on a real GPU at each resolution.
+- [ ] T054 [US2] CITY-PERF-R017.2 Implement and bind the test for Budget: the planet view holds 120 frames per second at 1440 lines.
+- [ ] T055 [US2] CITY-PERF-R017.3 Implement and bind the test for Budget: the planet view holds 4K with and without the upscaler.
+- [ ] T056 [US2] CITY-PERF-R017.4 Implement and bind the test for Budget: the planet view fits an 8 GB GPU with headroom.
+- [ ] T057 [US2] CITY-PERF-R017 Prove the rollup through its child rows: The planet view holds its frame budgets at the nearest-rank 95th percentile on the planet reference GPU host (rollup).
+- [ ] T058 [US2] CITY-PERF-R018.1 Implement and bind the test for Evidence: one command measures the water budgets on a real GPU.
+- [ ] T059 [US2] CITY-PERF-R018.2 Implement and bind the test for Budget: the survey and the basin recomputes hold their latencies.
+- [ ] T060 [US2] CITY-PERF-R018.3 Implement and bind the test for Budget: the transient simulation pass holds 4 ms at the high tier.
+- [ ] T061 [US2] CITY-PERF-R018.4 Implement and bind the test for Budget: the water costs at most 2 ms over a dry frame.
+- [ ] T062 [US2] CITY-PERF-R018 Prove the rollup through its child rows: The water family holds its budgets on the planet reference GPU host (rollup).
+- [ ] T063 [US5] CITY-PERF-R019.1 Implement and bind the test for Shares of one frame add up to the target.
+- [ ] T064 [US5] CITY-PERF-R019.6 Implement and bind the test for Memory has one table for each device class.
+- [ ] T065 [US5] CITY-PERF-R019.2 Implement and bind the test for A governor lowers quality before a frame is late.
+- [ ] T066 [US5] CITY-PERF-R019.3 Implement and bind the test for A fall from orbit has no long frame.
+- [ ] T067 [US5] CITY-PERF-R019.5 Implement and bind the test for GPU time is measured by one honest method.
+- [ ] T068 [US5] CITY-PERF-R019.4 Implement and bind the test for Each system has a stress scene, a ceiling and a command.
+- [ ] T069 [US5] CITY-PERF-R019.7 Implement and bind the test for The platform table says what each device gets.
+- [ ] T070 [US5] CITY-PERF-R019.8 Implement and bind the test for Stability is a number and has a cap.
+- [ ] T071 [US5] CITY-PERF-R019.9 Implement and bind the test for A GPU runner gates the budgets.
+- [ ] T072 [US5] CITY-PERF-R019.10 Implement and bind the test for Wiring: shares, governor, memory and class start with the view.
+- [ ] T073 [US5] CITY-PERF-R019.11 Implement and bind the test for Hot-path proof: the governor holds the frame.
+- [ ] T074 [US5] CITY-PERF-R019 Prove the rollup through its child rows: One budget table covers every planet system (rollup).
+- [ ] T075 [US5] CITY-PERF-R019.12 Implement and bind the test for The laptop class holds 60 frames per second on a planet and reports its number.

@@ -62,7 +62,7 @@ No unknowns. Poll rather than push: Arbora serves cursor reads for every stream 
 3. **Dependency direction.** The engine depends on `CitySource`; the Arbora source depends on `ArboraTransport`; hosts implement the transport. No arrow points from the package to a host.
 4. **Interface depth.** `CitySource` hides paging, combining, parsing and the write flow. Its two call sites are `src/embed/main.ts` and overstory's `src/apps/city/components/CityPage.tsx`; its two implementations are `src/source/arbora.ts` and `src/source/demo/index.ts`.
 5. **Special cases.** Every stream uses the same cursor, gap and degrade rules; no stream has its own retry or fallback.
-6. **State.** `SourceConnectionMachine` (`R003`) with 5 states, 5 events and 10 edges.
+6. **State.** The planet methods add no machine: a call while the source is not `Live` queues. `SourceConnectionMachine` (`R003`) with 5 states, 5 events and 10 edges.
 7. **Environment.** The host injects the transport and the kit base URL; the tier, seed and poll interval are `MountOptions` fields with stated defaults. No environment variable exists.
 
 ## Phase 2: Task approach

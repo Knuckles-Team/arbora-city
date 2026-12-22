@@ -112,7 +112,7 @@ This section is the single answer to "which language, where does it run, what ma
 | Renderer, scene graph, picking, interpolation | Render worker on an offscreen canvas, or the main thread when unsupported | TypeScript, three.js node materials | `CITY-RUNTIME-R001.4`, `CITY-RUNTIME-R001.5`, `CITY-RENDER` |
 | `step`, every game system, save state | Simulation worker at 20 Hz | TypeScript | `CITY-RUNTIME-R001.1`, `CITY-ARCH-R014` |
 | Terrain, city layout, mesh building | Generation pool of 1 to 4 workers | TypeScript plus WebAssembly kernels | `CITY-ARCH-R005`, `CITY-ARCH-R012`, `CITY-ARCH-R018` |
-| Height field, noise, erosion | WebAssembly kernel `terrain-v1`, evaluating committed noise graphs | Rust | `CITY-PLANET`, `CITY-PLANET-R015`, `CITY-ARCH-R018` |
+| Density field, noise, erosion | WebAssembly kernel `terrain-v1`, evaluating committed noise graphs | Rust | `CITY-PLANET`, `CITY-PLANET-R015`, `CITY-ARCH-R018` |
 | Rigid bodies, characters, vehicles, moving frames | Simulation worker, inside `step` | Jolt Physics WebAssembly behind `src/engine/physics/jolt/` | `CITY-AVATAR-R009`, `CITY-ARCH-R020` |
 | Navmesh tiles | Generation pool | Recast WebAssembly behind `src/engine/nav/recast/` | `CITY-TRAFFIC-R008.1`, `CITY-ARCH-R020` |
 | Paths and crowd steering | Simulation worker, inside `step` | Detour WebAssembly behind `src/engine/nav/recast/` | `CITY-TRAFFIC-R008.2`, `CITY-TRAFFIC-R008.3` |
@@ -201,7 +201,7 @@ Atlas inspection can select a different body without changing the avatar's frame
 ## Streaming and simulation work
 
 - A camera request prioritizes nearby collision, coarse destination context, then nearby visible assets. Generation workers return typed arrays and descriptors with request ID, recipe, tile address and LOD. Discard work whose demand or version has expired. Bound queue length, in-flight tasks, bytes and per-frame main-thread uploads.
-- Refine cube-sphere tiles with screen-space error, hysteresis and edge stitching. Query the same height field for terrain, collision and road constraints. Decorations may arrive later. A coarser valid mesh stays visible until its replacement is prepared.
+- Refine planet surface bricks along the brick tree of `CITY-PLANET-R020`. Query the same density field for planet terrain, collision and road constraints; city terrain keeps the seeded island chunks. Decorations may arrive later. A coarser valid surface stays visible until its replacement is prepared.
 - Start with 60 Hz fixed-step local physics, a 10 Hz city update budget and analytic orbital queries. Ledger and shipment events become due by simulation time rather than render time. Limit catch-up work per frame and advance remote areas with scheduled events and aggregate flows. These frequencies are tuning defaults.
 - Persist a capsule for demoted actors with identity, stable inventory, current activity and enough state to reconstruct arrival or location. Run local pathfinding only near occupied areas. Summaries keep inflow, outflow, reservations and consumption balanced.
 - Maintain one renderer on the base profile. Change scene content and camera as a view changes. Use instancing, shared materials, baked or cheap lights, compressed textures and pooled render targets. Reduce scene or effect complexity before exceeding memory and time budgets.

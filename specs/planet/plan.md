@@ -8,9 +8,9 @@ CITY-COSMOS owns the catalog of systems and body IDs. The planet layer consumes 
 
 ### Starter-world wiring
 
-Run `pnpm exec vite --host 127.0.0.1` from the repository root and open `/universe-preview/?seed=42`. The page loads `src/embed/universe-preview.ts`, which calls `generateStarterSystem` once and reuses its home body and survey site throughout the zoom range. The globe and ground tiles sample the same directional height function. `createSurfaceFrame` rebases from the body's fixed frame to a local east/up/south frame before mesh vertices are stored as floats.
+Run `pnpm exec vite --host 127.0.0.1` from the repository root and open `/universe-preview/?seed=42`. The page loads `src/embed/universe-preview.ts`, which calls `generateStarterSystem` once and reuses its home body and survey site throughout the zoom range. The globe and the ground sample one density field. `createSurfaceFrame` rebases from the body's fixed frame to a local east/up/south frame before mesh vertices are stored as floats.
 
-The preview uses a single logarithmic zoom range with a persistent body-fixed focus. The system positions retain metre distances. At large distances a small display marker identifies the home body. A camera-relative render origin and view scale keep depth and positions usable down to ground level. The near surface refines from the same spherical tile hierarchy as the globe. The survey marker and local features use the same terrain sampler. Shade coastlines from body-fixed directions per fragment, so close-range terrain appearance is independent of the mesh grid. Drape the survey guides over the sampled spherical surface. The main preview browser test zooms all the way in and out through the system, hemisphere and ground without activating another scene.
+The preview uses a single logarithmic zoom range with a persistent body-fixed focus. The system positions retain metre distances. At large distances a small display marker identifies the home body. A camera-relative render origin and view scale keep depth and positions usable down to ground level. The near surface refines from the same brick tree as the globe. The survey marker and local features use the same terrain sampler. Shade coastlines from body-fixed directions per fragment, so close-range terrain appearance is independent of the mesh grid. Drape the survey guides over the sampled spherical surface. The main preview browser test zooms all the way in and out through the system, hemisphere and ground without activating another scene.
 
 The starter recipe supplies a fixed survey location for the camera proof. The complete milestone also requires interactive survey ranking, claiming, detailed roads, parcels, collision and a persistent city. Continuous ship flight is later delivery work.
 
@@ -23,7 +23,7 @@ The starter recipe supplies a fixed survey location for the camera proof. The co
 - **Target Platform**: Evergreen browsers, including iPhone 14 and Galaxy S20 class mobile browsers, and a 4 GB server for shared worlds
 - **Project Type**: library (one npm package with subpath exports)
 - **Performance Goals**: the globe stays interactive through a full zoom; one weather tick costs under 1 ms of simulation time; biome lookup under 2 microseconds per cell
-- **Constraints**: one body-fixed height function for every view; no unseeded random value in a simulation step; no raw shader material; quality settings never change weather or gameplay values
+- **Constraints**: one body-fixed density field for every view; no unseeded random value in a simulation step; no raw shader material; quality settings never change weather or gameplay values
 - **Scale/Scope**: bodies from 1188 km to 69911 km radius; 15 biomes; 10 archetypes; 0 to 4 moons per planet; 6 local weather types; 4 seasons
 
 ## Constitution Check
@@ -33,13 +33,13 @@ The starter recipe supplies a fixed survey location for the camera proof. The co
 - R-III Live and demo never mix unlabelled: pass. No row reads live data.
 - R-IV Generated assets are built, never committed: pass. Terrain, biome maps and moons are generated at run time from the seed.
 - R-V Budgets are gates: pass. `R002.4` applies the device profiles of CITY-PERF on the reference route.
-- R-VI Every lifecycle is an explicit machine: pass. `SeasonMachine` (`R013.1`), `StormCellMachine` (`R010.3`) and `CycloneMachine` (`R010.4`) have named states and edge tests; the weather type blend is a progress value with one target.
+- R-VI Every lifecycle is an explicit machine: pass. The local edit (`R019.13`) and the brick (`R020.7`) have edge tables in the data model. `SeasonMachine` (`R013.1`), `StormCellMachine` (`R010.3`) and `CycloneMachine` (`R010.4`) have named states and edge tests; the weather type blend is a progress value with one target.
 - R-VII Original identity: pass. Biome and archetype values are this platform's own tables.
 - R-VIII Combat is play, never signal: pass. `R014.7` and `R014.12` only pass weather values to `CITY-COMBAT`, which acts on play characters.
-- R-IX The city never decides; Arbora authorizes: pass. No row writes to the platform.
+- R-IX The city never decides; Arbora authorizes: pass. The edit log is written only under the confirmed grant of `CITY-SOURCE-R014.3`.
 - R-X Demo is never a fallback: pass. A missing weather snapshot uses the seeded local schedule, which is labelled sandbox weather.
 - R-XI The simulation is deterministic: pass. The random weather draw takes the seeded stream (`R014.3`); the current unseeded draw is replaced by the owning change.
-- R-XII A world has one authoritative server, and it fails small: pass. The change adds no server state.
+- R-XII A world has one authoritative server, and it fails small: pass. The session server or the local worker orders the edits and steps the water of play (`R019.7`, `R016.10`).
 
 ## Project Structure
 
@@ -52,25 +52,35 @@ src/game/weather/weather/weather-manager.ts, precipitation/, lightning/, time/  
 src/engine/planet/starter-world.ts, spherical-terrain.ts, native-terrain.ts      (existing)
 tests/engine/planet/, tests/game/weather/                                (suites per row)
 e2e/planet.browser.ts                                                    (new scenarios)
+src/engine/planet/planetScale.ts, brickKey.ts, brickSelect.ts, brickStore.ts, brickCache.ts, planetFrame.ts   (new, R020)
+src/engine/planet/density-field.ts, planetEdits.ts, editAdmission.ts, editYield.ts, groundShapes.ts           (new, R002 and R019)
+src/engine/planet/hexGrid.ts, claimCells.ts                              (new, R021)
+src/engine/planet/drainage.ts, erosion.ts                                (existing, R016 and R017)
+src/engine/planet/surveyTiers.ts, waterSim.ts, waterAuthority.ts         (new, R016)
+src/engine/planet/generateBody.ts, rocks.ts, lava.ts, vents.ts, impact.ts, aircolumn.ts   (new, R022 and R018)
+src/engine/render/hexOverlay.ts, snowLayer.ts                            (new, R021 and R024)
+src/engine/planet/caveBiome.ts, underground.ts                           (new, R023)
+src/engine/planet/snow.ts, ice.ts, climateStep.ts                        (new, R024)
+planet-engine/src/refine.rs, planet-engine/src/geology/, planet-engine/src/graph/wgsl.rs   (new, R020, R022, R023)
 ```
 
 ## Phase 0: Research
 
-No unknowns. The biome thresholds, archetype bands and weather values are starting defaults; a measurement on the reference route replaces them. The local weather types already run in `src/game/weather/`, so the plan reuses that code and adds the missing wiring and seeded draw.
+The techniques and their primary sources are in [research.md](research.md). The biome thresholds, archetype bands and weather values are starting defaults; a measurement on the reference route replaces them. The local weather types already run in `src/game/weather/`, so the plan reuses that code and adds the missing wiring and seeded draw.
 
 ## Phase 1: Design
 
 1. **Owner.** This repository; `src/engine/planet/` owns body data, biomes, seasons and local weather values. CITY-RENDER owns their presentation and CITY-WATER owns water bodies.
 2. **Cohesion.** Biome map, catalog and life change together. Archetype bands change with the classification. Weather types, wind and play effects change together. The day clock changes with the orbit and the season.
 3. **Dependency direction.** Render, audio, driving and combat read planet outputs. Planet code reads the seed, the orbit and the climate only. No planet module imports a render module.
-4. **Interface depth.** `sampleBiome`, `archetypeFor`, `SeasonMachine.step`, `weatherEffects`, `windAt`. `sampleBiome` has two call sites: `src/engine/planet/claim.ts` and `src/engine/render3d/space.ts`. `windAt` has two: the physics step in `src/engine/core/sim.ts` and the audio mixer in `src/engine/core/audio.ts`. `archetypeFor` and `weatherEffects` use concrete code with one caller each.
+4. **Interface depth.** `foldEdits` has three call sites: the field, the replay and the compaction. `cellAt` has three: the biome map, the survey and the claims. `undergroundAt` has four: light, audio, weather and navigation. `selectBricks` has two: the frame loop and the session server. `sampleBiome`, `archetypeFor`, `SeasonMachine.step`, `weatherEffects`, `windAt`, `surveyDrainage`, `recomputeBasins`, `stepWaterWindow`. `sampleBiome` has two call sites: `src/engine/planet/claim.ts` and `src/engine/render/splatPlanet.ts`. `windAt` has two: the physics step in `src/engine/core/sim.ts` and the audio mixer in `src/engine/core/audio.ts`. `surveyDrainage` has two: the planet load and the survey event. `recomputeBasins` has one: the edit application. `stepWaterWindow` has one: the frame loop. `archetypeFor` and `weatherEffects` use concrete code with one caller each.
 5. **Special cases.** A body with no atmosphere, no tilt or no moons takes the same code path with a zero result, so no branch names a planet.
-6. **State.** `SeasonMachine` (4 states, 4 edges), `StormCellMachine` (4 states), `CycloneMachine`, and the weather type with `transitionProgress`.
+6. **State.** The machines `local-edit` and `brick` of the data model. `SeasonMachine` (4 states, 4 edges), `StormCellMachine` (4 states), `CycloneMachine`, and the weather type with `transitionProgress`.
 7. **Environment.** The sandbox and the scenario names are configuration; no environment variable changes a row.
 
 ## Phase 2: Task approach
 
-Body data first (moons, archetypes, biome map and catalog), then life, resources and ground, then seasons and the day clock, then local weather, wind and play effects, then wiring and the browser proofs.
+Body data first (moons, archetypes, biome map and catalog), then life, resources and ground, then seasons and the day clock, then local weather, wind and play effects, then the scale, key and grid, then the field and its GPU form, then edits with admission and storage, then the hydrology tiers and windows, then geology, caves, snow and ice, then wiring and the browser proofs.
 
 ## Complexity Tracking
 
@@ -82,7 +92,7 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 
 ## Production caller chain
 
-`createCityRuntime` (`src/engine/core/runtime.ts`) -> `stepSimulation` (`src/engine/core/sim.ts`) -> `SeasonMachine.step`, `WeatherManager.tick`, `PrecipitationSystem.update`, `LightningSystem.update`, `TimeSystem.tick`. Generation: `generateStarterSystem` (`src/engine/planet/starter-world.ts`) -> `generateMoons`, `archetypeFor`, `generateBiomeMap`. Surface: `buildSurfaceTile` -> `sampleBiome` -> `groundMaterial`. Play: `weatherEffects` -> driving, avatar, audio and combat.
+`createCityRuntime` (`src/engine/core/runtime.ts`) -> `stepSimulation` (`src/engine/core/sim.ts`) -> `SeasonMachine.step`, `WeatherManager.tick`, `PrecipitationSystem.update`, `LightningSystem.update`, `TimeSystem.tick`. Generation: `generateStarterSystem` (`src/engine/planet/starter-world.ts`) -> `generateMoons`, `archetypeFor`, `generateBiomeMap`. Surface: `stepPlanet` -> `selectBricks` -> `planBricks` -> `generateBricks` -> `emitBrickSplats` -> `sampleBiome` -> `groundMaterial`. Edits: tool input -> `proposeEdit` -> `admitEdit` -> `assignSeq` -> `applyEdit` -> `flushEdits` -> `source.appendPlanetEdits`. Climate: `step` -> `stepClimate` -> `stepSnow`, `stepIce`. Events: `step` -> `stepLava`, `applyImpact`. Hydrology: planet load -> `surveyDrainage` (`src/engine/planet/drainage.ts`); edit -> `applyEdit` -> `recomputeBasins`; frame -> `stepWaterWindow` (`src/engine/planet/waterSim.ts`) -> the water pass of CITY-WATER. Play: `weatherEffects` -> driving, avatar, audio and combat.
 
 ## Cross-repo seams
 
@@ -151,7 +161,7 @@ The [atlas delivery plan](../cosmos/plan.md#build-order) wires the camera from t
 
 Use one active perspective camera in the planetary exploration view. Its state is the body ID, ground target, heading, pitch, and logarithmic distance. Around a focused ground point, wheel and pinch scale distance smoothly. A pan moves the target along the curved terrain. Keep the same pose and gesture state through changes in renderer origin and near/far clipping. Zoom out far enough to frame the whole body, and zoom down to a point where roads, façades and entrances are recognizable. A free camera inspection leaves the avatar in place.
 
-Use the bounded 29-level brick tree. The coarse globe is always available. Refine by projected error, bias requests toward the focus and direction of movement, and keep a parent brick resident until replacement children fit and their splats blend. Reversing zoom or interrupting a request keeps the current view interactive. Atmosphere, horizon and perspective evolve with camera altitude. Preserve camera focus and apparent positions through origin rebases. No view activation, camera cut, fade or scripted animation occurs along the same-body zoom path.
+Use the brick tree of `CITY-PLANET-R020`. The coarse globe is always available. Refine by projected error, bias requests toward the focus and direction of movement, and keep a parent brick resident until replacement children fit and their splats blend. Reversing zoom or interrupting a request keeps the current view interactive. Atmosphere, horizon and perspective evolve with camera altitude. Preserve camera focus and apparent positions through origin rebases. No view activation, camera cut, fade or scripted animation occurs along the same-body zoom path.
 
 Render roads and buildings at the claim's body-fixed anchor, with lower-detail instances or footprint proxies at distance. Keep their georeferenced positions through every LOD. Near the surface, local tangent frames offer metre precision. Sample spherical elevation for road vertices, foundations and collision so a local frame never substitutes a flat ground surface for the planet.
 
@@ -180,7 +190,7 @@ The first-party Rust crate exposes a directional density function and compiles t
 
 #### Rust terrain source and spherical drainage
 
-Maintain adapted source in Arbora. The first Rust recipe uses scalar noise primitives adapted from the reviewed 3D sampler. It evaluates continental shapes, ridges, and regional detail at body-fixed sample points, so no seam exists. The solid-body brick format and the splat renderer consume the field through the 29-level brick tree. Plate simulation, motion, and boundary classification belong in Arbora's generator and feed that directional field.
+Maintain adapted source in Arbora. The first Rust recipe uses scalar noise primitives adapted from the reviewed 3D sampler. It evaluates continental shapes, ridges, and regional detail at body-fixed sample points, so no seam exists. The solid-body brick format and the splat renderer consume the field through the brick tree of `CITY-PLANET-R020`. Plate simulation, motion, and boundary classification belong in Arbora's generator and feed that directional field.
 
 Port the licensed [spherical runoff code](https://github.com/Calandiel/SongsOfFOSS/blob/4c9f23e2568ca2f17892afa2c57b90fff11cd661/sote/libsote/hydrology/calculate-waterflow.lua) into Arbora's Rust crate. Route across a connected spherical cell graph with distances and catchment area in physical units. Oceans and valid basin outlets set drainage boundaries. Map resulting channels and water levels to body-fixed render bricks. The reviewed [planar drainage pass](https://github.com/danemadsen/nerthus/blob/b80c3e5e792d45832b517674a054df7d50928afa/crates/nerthus-erosion/src/hydro/drainage.rs#L272) seeds its flood from map borders. Running that pass on each face would create artificial outlets. Independently reviewed regional erosion kernels can detail bounded patches with overlapping samples and fixed boundary flows supplied by the global model.
 
@@ -224,23 +234,46 @@ Keep claims, construction, terraforming, vehicles, economy, and player presence 
 
 ### Density field and editable planet
 
-Implements the rewritten `CITY-PLANET-R002` family and `CITY-PLANET-R019`. The whole planet is ONE continuous density field: a scalar per body-fixed point, 1.0 solid rock to 0.0 void, the ground where it crosses 0.5. The field is stored as bricks of 16x16x16 cells in a 29-level tree: level 0 covers the planet bounding cube of edge 2R, each level halves the brick edge, and at an Earth radius of 6371 km the deepest brick edge is 4.75 cm. The splat renderer of CITY-RENDER draws it; there are no ground triangles, no per-splat sort and no tile grids.
+Implements the `CITY-PLANET-R002` family, `CITY-PLANET-R019` and `CITY-PLANET-R020`. The whole planet is ONE continuous density field: a scalar per body-fixed point, 1.0 solid rock to 0.0 void, the ground where it crosses 0.5. The field is stored as bricks of 16x16x16 cells in the tree of `CITY-PLANET-R020`. The splat renderer of CITY-RENDER draws it; there are no ground triangles, no per-splat sort and no tile grids.
 
 #### Porting the reference techniques
 
-The owner standard is based on an MIT-licensed reference engine. Plan to port and optimize its techniques into this code base — it is an app, not a library, and very new, so it is never a dependency and never named in the specs. The port covers: splats emitted per brick and pulled onto the isosurface with two gradient steps; sibling-coherent refinement with a parent/child splat blend; nearest-splat depth through a 64-bit atomic write; nested surface charts for per-pixel sun shadow, sky light and bounce; a physical atmosphere with a day cycle; and an upscaler. Attribution goes in THIRD-PARTY-NOTICES at implementation time (task `T107` in `tasks.md`, plus the matching CITY-RENDER task). Keep the port first-party: no upstream package import and no upstream type in `src/game/`, `SimState` or a save (constitution R-XIII).
+The owner standard is based on an MIT-licensed reference engine. Its techniques are ported into this code base and it is never a dependency. Attribution goes in THIRD-PARTY-NOTICES at implementation time (task `T107` in `tasks.md`, plus the matching CITY-RENDER task).
 
-#### Edit layer and persistence
+#### One field at every scale
 
-1. `src/engine/planet/density-field.ts` owns the brick tree, `sampleDensity`, `sampleSurface` and `groundHeight`; `src/engine/planet/editLayer.ts` owns the operations, the undo/redo stacks and the log fold.
-2. The six operations (`dig`, `fill`, `smooth`, `flatten`, `tunnel`, `paint`) re-derive only the covered bricks and their ancestors and descendants, near levels first: a local edit shows within 50 ms and a 1 km brush converges progressively within 5 s.
-3. The log is append-only: `{ seq, planetSeed, bricks, op, params, author, timeMs }` entries plus periodic brick snapshots (every 4096 entries or on clean shutdown). Save and load ride the city data contract (`saveEdits`, `fleet.city.edit_layer.get`/`put`, preview-then-confirm). The backend stores the records — see `cross-package.md` in this directory for the rows the other repositories need.
-4. Deterministic replay: scalar `f32` arithmetic (bit-stable per pinned kernel version), `Math.fround`/`f32` rounding in every edit step, integer brick addressing, `seq` order. The same seed and log give the same world on every engine.
-5. Multiplayer: the confirmed put assigns `seq` (one assigner); overlapping edits resolve by replay order, so a later operation sees the field state the earlier one left; a `seq` gap refuses local edits with `EDIT_RESYNC_REQUIRED`.
+1. The committed graphs give the macro field: wavelengths of 64 m and more, in 32-bit arithmetic on directions. The relief step of geology corrects it.
+2. `refineField` adds one octave for each level from integer lattice noise, then landforms, strata, caves and dripstone. A child starts from its interpolated parent, so a level change never moves the ground by more than its own detail.
+3. `foldEdits` applies the entries that cross the brick.
+4. The Rust kernel and the generated WGSL pass run the same three steps. The kernel is the authority for collision, the survey and the server.
+
+| Size on screen | What draws | Source |
+|---|---|---|
+| macro cell under 1.5 pixels | marched far field | macro field, survey textures, crown cover |
+| from there to the leaf | splats of bricks | refined field with edits |
+| volumes | marcher | weather and volume records |
+
+#### Edit path
+
+1. A tool makes a `proposed` entry and shows it at once.
+2. The world authority admits it, gives it a sequence and sends it to all clients.
+3. Each client marks the loaded bricks inside the bounds as stale. Other bricks fold the entry when they load.
+4. The survey, the plants, the roads, the settlement tiles, the structures and the navigation tiles get the same bounds.
+5. The authority writes batches through the source. It folds crowded bricks into snapshots.
+
+An entry is small: about 100 bytes for a dig and at most 32 KiB for a `smooth`. A snapshot brick is about 1 to 4 KiB after compression. So the log and not the bricks is the usual form of an edit. One player who digs 2 entries each second for 8 hours writes about 6 MiB.
 
 #### Renderer seam and platform requirement
 
-The planet renderer requires WebGPU. On a browser or phone without it, the embed page keeps its non-planet views, shows the handoff panel, and offers the planet in the understory app (the companion frontend) with the same seed and save; the CITY-RENDER rows own the behaviour and `cross-package.md` lists the understory note. The frame budgets and the bench command are rows of CITY-PERF.
+The planet view needs the device gate of `CITY-RENDER-R019.6`. The class table of `CITY-PERF-R019.7` says what other devices get.
+
+### Planetary hydrology
+
+Implements `CITY-PLANET-R016`. The survey is a pure function of the field, the sea level and the climate on the hexagon grid of `CITY-PLANET-R021`. It has three tiers, and each finer tier takes its border flow from the coarser one. Two water simulations exist for two purposes. The authority steps a coarse window on the CPU, and play reads only that. The GPU window adds detail near the camera and is pulled toward the authority. The water of an open cave uses the table level. The water pass of CITY-WATER draws all of it as one dedicated surface.
+
+### Geology, caves, snow and ice
+
+Implements `CITY-PLANET-R022` to `CITY-PLANET-R024`. Generation runs in this order: relief, survey, climate, biomes, strata and ore, caves. The relief solver runs in the Rust kernel on the hexagon cells. Landforms, strata and caves are functions of a point and need no stored grid finer than level 10. Lava uses the pipe solver of the water authority with other constants. Snow and ice are values for each cell, stepped once for each simulated hour.
 
 ### Colonization Growth Pipeline
 

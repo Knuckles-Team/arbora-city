@@ -61,3 +61,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T055 [US6] CITY-AVATAR-R030 Implement and bind the test for Career summary, breakdowns and local rankings.
 - [ ] T056 [US6] CITY-AVATAR-R031 Implement and bind the test for Exploration coverage counts visited cells per body.
 - [ ] T057 [US2] CITY-AVATAR-R009.9 Implement and bind the test for The hand-written collision module is removed.
+- [ ] T058 [US2] CITY-AVATAR-R032 Implement and bind the test for A lamp in the hand turns on and off for everyone to see.

@@ -112,6 +112,7 @@ A developer new to the stack runs one command to play the game on a local Arbora
 - **FR-017**: Repository skills teach each part of the game and stay gradeable. Rows: `CITY-PACKAGE-R010`.
 - **FR-018**: The handle gives a host the read context and the value queries its tools need. Rows: `CITY-PACKAGE-R011`, `CITY-PACKAGE-R012`.
 - **FR-019**: One registry names every upstream project with its tier, licence, pin and notice. Rows: `CITY-PACKAGE-R013`.
+- **FR-020**: The release offers the ground kernel to native hosts as one archive with a digest. Rows: `CITY-PACKAGE-R015`.
 
 ## Success Criteria
 

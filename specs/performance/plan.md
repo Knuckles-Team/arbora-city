@@ -57,6 +57,9 @@ e2e/perf.browser.ts, e2e/cameras.json (new)
 src/engine/perf/telemetry.ts     (new)
 src/engine/perf/activity.ts      (new)
 src/engine/perf/report.ts        (new)
+src/engine/core/governor.ts, gpuCensus.ts   (new, R019)
+scripts/perf-planet.mjs, perf-scene.mjs, perf-water.mjs   (new, R017 to R019)
+.github/workflows/perf-gpu.yml   (new, R019.9)
 ```
 
 ## Phase 0: Research
@@ -70,12 +73,12 @@ No unknowns. `BatchedMesh`, cascaded shadow nodes and timestamp queries ship in 
 3. **Dependency direction.** Render modules depend on the kit catalog; nothing depends on render modules but the runtime.
 4. **Interface depth.** `updateChunks`, `updateLods`, `applyTier`, `samplePerf`, `passTimer`, `gpuTimer.resolve` and `generateTerrainChunk`. Callers: the frame loop and the render loop; `generateTerrainChunk` has two call sites, the generation worker and `heightAt` in `src/engine/physics/world.ts`, which samples the same terrain for collision.
 5. **Special cases.** Every family uses the same batch, instance and LOD path.
-6. **State.** none: tier steps are a pure function of measured frame time.
+6. **State.** The machines `quality-governor` and `planet-availability` of the [data model](data-model.md). The tier steps of the city are a pure function of measured frame time.
 7. **Environment.** The host injects the transport and the kit base URL; the tier, seed and poll interval are `MountOptions` fields with stated defaults. No environment variable exists.
 
 ## Phase 2: Task approach
 
-Batching and instancing first, then chunks, LOD, worker, tiers, HUD, leaks, then the CI budgets. Then island terrain and the queue, pass timing and shadows, memory budgets, impostors and rings, then debug tooling. Telemetry follows the HUD: the frame ring first, then the slow sampler, the activity log and the report.
+Batching and instancing first, then chunks, LOD, worker, tiers, HUD, leaks, then the CI budgets. Then island terrain and the queue, pass timing and shadows, memory budgets, impostors and rings, then debug tooling. Telemetry follows the HUD: the frame ring first, then the slow sampler, the activity log and the report. The planet frame budgets and their bench (`CITY-PERF-R017`) follow the splat renderer rows of `CITY-RENDER-R019`. The share table, the timing method and the memory table of `CITY-PERF-R019` come before the systems that use them; the scenes, the governor and the GPU gate follow. The water family budgets and their bench (`CITY-PERF-R018`) follow the hydrology survey and the transient window of `CITY-PLANET-R016`.
 
 ## Complexity Tracking
 
@@ -92,4 +95,3 @@ Frame loop -> `updateChunks` (`src/engine/core/chunks.ts`) -> `genQueue.request`
 ## Cross-repo seams
 
 none
-

@@ -1,6 +1,6 @@
 # CITY-WATER — Water surfaces, underwater view and swimming
 
-CITY-PLANET owns drainage, flood extents and water levels. This spec owns visible surface effects, the underwater view, their [rendering tiers](../../docs/vision-reconciliation.md#streets-assets-and-progression), and the play rules for swimming and floating.
+CITY-PLANET owns the hydrology survey: drainage, flood extents, water levels and the transient water simulation. This spec owns everything visible and playable: the water surfaces, the underwater view, the transient water rendering, the underground water rendering, their [rendering tiers](../../docs/vision-reconciliation.md#streets-assets-and-progression), and the play rules for swimming and floating.
 
 **Owner:** arbora-city. Coordinates water surface rendering, wave simulation, caustics, reflections, shore effects and swimming. Cross-repo IDs: none outside this repository.
 Public provenance: this specification. All required detail is below.
@@ -9,11 +9,11 @@ Public provenance: this specification. All required detail is below.
 
 Component: Water rendering and swimming for Arbora City
 Part: city.game — Open-ended game
-Depends-on: CITY-RENDER-R001, CITY-RENDER-R002.4, CITY-PERF-R010.1, CITY-PLANET-R002.5, CITY-PLANET-R002.6, CITY-AUDIO-R001, CITY-KIT-R001
+Depends-on: CITY-RENDER-R001, CITY-RENDER-R002.4, CITY-PERF-R010.1, CITY-PLANET-R002.5, CITY-PLANET-R002.6, CITY-PLANET-R016, CITY-AUDIO-R001, CITY-KIT-R001
 
 ## Outcome
 
-All water bodies on generated planets render as one node material with per-body parameters, on both graphics backends. Oceans, lakes, rivers and waterfalls share it. The surface uses 4 wind-driven Gerstner waves, Fresnel reflection, sun glint, depth colour, foam and tide. Rivers follow the planet drainage with a visible current and end in deltas. Under water, baked caustics, a visibility table and a bright surface window show depth. Water reflects the single environment probe and bends submerged objects on the mid and high tiers. The water pass costs at most 0.8 ms on the reference touch profile. Play rules give zones, buoyancy, drag, breath and drowning that read the same surface the shader draws.
+All water bodies on generated planets render as one node material with per-body parameters, on both graphics backends. Oceans, lakes, rivers and waterfalls share it, drawn as one dedicated water surface from the hydrology survey of `CITY-PLANET-R016` — never as splats and never from the ground pass. The surface uses 4 wind-driven Gerstner waves, Fresnel reflection, sun glint, depth colour, foam and tide. Rivers follow the survey with a visible current and end in deltas; lakes stand at their survey level, freeze or turn to pans with the climate. The transient water of the simulated window draws from its committed depth grid with foam on moving water, and cave lakes and springs draw from the water table of the survey. Under water, baked caustics, a visibility table and a bright surface window show depth. Water reflects the single environment probe and bends submerged objects on the mid and high tiers. The water pass costs at most 0.8 ms and at most 6 draw calls on the reference touch profile. Play rules give zones, buoyancy, drag, breath and drowning that read the same surface the shader draws.
 
 ## User Scenarios & Testing
 
@@ -37,7 +37,7 @@ A player follows a river from the hills to the sea and visits lakes in warm and 
 1. **Given** a generated planet, **When** rivers render, **Then** they follow valleys from high ground to a lake or the sea with width that grows with flow.
 2. **Given** a river in a canyon, **When** the width halves, **Then** the current speed doubles and flow lines show it.
 3. **Given** a river mouth, **When** the river enters the sea, **Then** it fans into 2 to 5 channels with a visible fresh and salt water boundary.
-4. **Given** a lake, **When** the mean temperature stays under -2 C, **Then** the lake renders as opaque ice. A dry basin shows its bed.
+4. **Given** a lake, **When** the ice of the climate step grows over 10 cm, **Then** the lake shows white ice, and thinner ice is clear and dark. A dry basin shows its bed.
 
 ### User Story 3 - Caustics and the underwater view (Priority: P2)
 
@@ -76,7 +76,7 @@ A player on a phone sees a lake district and a long river without a drop in fram
 
 **Acceptance Scenarios**:
 
-1. **Given** the reference touch profile and 120 lakes in view, **When** water renders, **Then** the pass costs at most 0.8 ms and makes at most 4 draw calls.
+1. **Given** the reference touch profile and 120 lakes in view, **When** water renders, **Then** the pass costs at most 0.8 ms and makes at most 6 draw calls.
 2. **Given** the low tier, **When** water renders, **Then** refraction, building reflections and caustics are off and the water still reads as water.
 
 ### User Story 7 - Swim, float and drown (Priority: P3)
@@ -89,13 +89,35 @@ A player swims, floats a crate and surfaces for air before drowning.
 2. **Given** breath at 0, **When** a tick passes, **Then** drowning damage grows by the depth.
 3. **Given** a crate of density 500 kg/m3, **When** it enters water, **Then** it floats and rides the waves.
 
+### User Story 8 - A flood crosses the window (Priority: P2)
+
+A player watches a dam break upstream: the flood front crosses the simulated window near the player, shows foam on the moving water and leaves through the handoff band without a seam.
+
+**Acceptance Scenarios**:
+
+1. **Given** a dam broken upstream, **When** the flood front crosses the window, **Then** the surface inside the window follows the transient depth grid and the front shows foam.
+2. **Given** the flood front reaching the handoff band, **When** it leaves the window, **Then** the surface blends into the equilibrium surface with no seam wider than 2 percent of pixels.
+3. **Given** the low quality tier, **When** the same dam breaks, **Then** the equilibrium water draws and no transient surface runs.
+
+### User Story 9 - Cave lakes and springs (Priority: P2)
+
+A player walks into a cave and sees a lake standing at the water-table level, walks out and finds a spring wetting the surface and feeding a river.
+
+**Acceptance Scenarios**:
+
+1. **Given** a cave whose floor lies below the water table, **When** the player sees into the cave, **Then** a lake draws at the water-table level.
+2. **Given** a spring cell on the surface, **When** it draws, **Then** a wet patch and a pool appear at the cell and the pool joins the river system.
+3. **Given** the low tier, **When** the player visits the cave, **Then** no underground water draws.
+
 ### Edge Cases
 
-- **Drying lake**: a lake dries when its water level reaches the bed, and the bed shows.
+- **Drying lake**: a lake in the pan state of the survey shows its bed.
 - **Sea level change**: a global sea level change moves every coastline at once.
 - **Underwater structures**: structures placed under water render with the underwater fog and caustics.
 - **Many water bodies**: a planet with 100 or more lakes in range draws them in one instanced call.
 - **No atmosphere**: an airless body renders no ocean and no tide without a moon.
+- **Flood handoff**: a transient flood leaving the window hands its depth difference to the equilibrium field through the handoff band, and the planet's water volume is conserved (`CITY-PLANET-R016.6`).
+- **Dried spring**: a recompute that drains the water table removes the spring patch on the next recompute.
 
 ## Requirements
 
@@ -107,15 +129,19 @@ A player swims, floats a crate and surfaces for air before drowning.
 - **FR-006**: Reflection and refraction. Rows: `CITY-WATER-R006.1`, `CITY-WATER-R006.2`.
 - **FR-007**: Pass budget, tier features and lake instancing. Rows: `CITY-WATER-R007.1`, `CITY-WATER-R007.2`, `CITY-WATER-R007.3`.
 - **FR-008**: Zones, buoyancy, drag, breath and drowning. Rows: `CITY-WATER-R008.1`, `CITY-WATER-R008.2`, `CITY-WATER-R008.3`.
-- **FR-009**: Each rollup has a wiring row and a served browser proof. Rows: `CITY-WATER-R001.3`, `CITY-WATER-R001.4`, `CITY-WATER-R002.3`, `CITY-WATER-R002.4`, `CITY-WATER-R003.5`, `CITY-WATER-R003.6`, `CITY-WATER-R004.4`, `CITY-WATER-R004.5`, `CITY-WATER-R005.5`, `CITY-WATER-R005.6`, `CITY-WATER-R006.3`, `CITY-WATER-R006.4`, `CITY-WATER-R007.4`, `CITY-WATER-R007.5`, `CITY-WATER-R008.4`, `CITY-WATER-R008.5`.
+- **FR-009**: Each rollup has a wiring row and a served browser proof. Rows: `CITY-WATER-R001.3`, `CITY-WATER-R001.4`, `CITY-WATER-R002.3`, `CITY-WATER-R002.4`, `CITY-WATER-R003.5`, `CITY-WATER-R003.6`, `CITY-WATER-R004.4`, `CITY-WATER-R004.5`, `CITY-WATER-R005.5`, `CITY-WATER-R005.6`, `CITY-WATER-R006.3`, `CITY-WATER-R006.4`, `CITY-WATER-R007.4`, `CITY-WATER-R007.5`, `CITY-WATER-R008.4`, `CITY-WATER-R008.5`, `CITY-WATER-R009.3`, `CITY-WATER-R009.4`, `CITY-WATER-R010.3`, `CITY-WATER-R010.4`.
+- **FR-010**: Transient water rendering: the window's depth grid draws as the water surface inside its footprint, foam follows the depth change, and the pass holds its budget. Rows: `CITY-WATER-R009.1`, `CITY-WATER-R009.2`.
+- **FR-011**: Underground water rendering: cave lakes draw at the water-table level and springs wet the surface, both inside the pass budget. Rows: `CITY-WATER-R010.1`, `CITY-WATER-R010.2`.
 
 ## Success Criteria
 
 - **SC-001**: Wave height reads 0.02, 0.5, 1.5 and 3.0 m at wind factors 0 to 3 within 0.05 m, and CPU and GPU heights agree within 0.02 m. Rows: `CITY-WATER-R001.1`, `CITY-WATER-R001.4`.
-- **SC-002**: A river followed from the hills widens, shows a delta of 2 to 5 channels and leaves no gap at a tile edge. Rows: `CITY-WATER-R003.1`, `CITY-WATER-R003.6`.
+- **SC-002**: A river followed from the hills widens, shows a delta of 2 to 5 channels and leaves no gap along the path. Rows: `CITY-WATER-R003.1`, `CITY-WATER-R003.6`.
 - **SC-003**: Underwater visibility reads 50, 10 and 2 percent at 50, 100 and 200 m of view distance. Rows: `CITY-WATER-R005.2`, `CITY-WATER-R005.6`.
-- **SC-004**: The water pass stays at or under 0.8 ms with at most 4 draw calls on the reference touch profile with 120 lakes. Rows: `CITY-WATER-R007.1`, `CITY-WATER-R007.5`.
+- **SC-004**: The water pass stays at or under 0.8 ms with at most 6 draw calls on the reference touch profile with 120 lakes. Rows: `CITY-WATER-R007.1`, `CITY-WATER-R007.5`.
 - **SC-005**: Breath falls by 0.5 times the zone depth per tick and recovers 5 per tick on land. Rows: `CITY-WATER-R008.3`, `CITY-WATER-R008.5`.
+- **SC-006**: A dam-break flood front crosses the 2 km window showing foam on the moving water, blends into the equilibrium surface through the handoff band with no seam wider than 2 percent of pixels, and leaves the equilibrium surface downstream unchanged. Rows: `CITY-WATER-R009.1`, `CITY-WATER-R009.2`, `CITY-WATER-R009.4`.
+- **SC-007**: A cave lake draws at the water-table level where the cave is visible and a spring wets the surface and joins the river at its cell, with no underground water on the low tier. Rows: `CITY-WATER-R010.1`, `CITY-WATER-R010.2`, `CITY-WATER-R010.4`.
 
 ## Assumptions
 
@@ -123,13 +149,15 @@ A player swims, floats a crate and surfaces for air before drowning.
 - Caustics are a pre-baked tileable texture projected onto the floor. No real-time caustic simulation runs.
 - Reflections sample the one environment probe of `CITY-RENDER-R005.4`. No planar or screen-space reflection is added.
 - River flow is a 1-D flow along the river path, not a 2-D fluid.
+- The transient water simulation itself belongs to `CITY-PLANET-R016.6`; this spec draws its committed depth grid and never steps it.
+- Underground water draws from the survey's cave cells and springs of `CITY-PLANET-R016.7`; the water table is a survey result, not a rendered state.
 - The tide is one sine wave of the world clock with the period of the first moon.
 - The mobile target is the iPhone 14 and Galaxy S20 class touch profile of `CITY-PERF-R010.1`.
 
 ## Why a new spec
 
-The search `git grep -n "water\|ocean\|river\|tide\|caustic" -- specs` found `CITY-PLANET-R002.6` (water appearance from one elevation and sea level), `CITY-PLANET-R002.5` (drainage) and `CITY-RENDER-R002.4` (one water surface with waves and foam). None owns river and lake bodies, the tide, caustics, the underwater view, reflection and refraction rules, the water budget or the swimming rules. This spec extends those rows and does not replace them. Planets without a water layer render as dry spheres with a flat blue colour, which contradicts the vision of coasts and river deltas.
+The search `git grep -n "water\|ocean\|river\|tide\|caustic" -- specs` found `CITY-PLANET-R002.6` (water appearance from one elevation and sea level), `CITY-PLANET-R002.5` (the density field) and `CITY-RENDER-R002.4` (one water surface with waves and foam); the hydrology survey of `CITY-PLANET-R016` now derives the water bodies. None owns river and lake bodies, the tide, caustics, the underwater view, reflection and refraction rules, the water budget, the transient water rendering, the underground water rendering or the swimming rules. This spec extends those rows and does not replace them. Planets without a water layer render as dry spheres with a flat blue colour, which contradicts the vision of coasts and river deltas.
 
 ## Scope and interfaces
 
-Owned: the wave set, ocean, river, lake and waterfall rendering, shore effects and tide, the underwater view and caustics, water reflection and refraction, the water budget, and the swimming, buoyancy and drowning rules. Not owned: drainage, lake basins and sea level (`CITY-PLANET`), the probe and the pass timers (`CITY-RENDER`, `CITY-PERF`), the particle batch (`CITY-RENDER-R009`), water sounds (`CITY-AUDIO`) and the boat physics (`CITY-RENDER-R002.4`).
+Owned: the wave set, ocean, river, lake and waterfall rendering, shore effects and tide, the underwater view and caustics, water reflection and refraction, the water budget, the transient water surface, the underground water (cave lakes and springs), and the swimming, buoyancy and drowning rules. Not owned: the hydrology survey, the transient water simulation, lake basins and sea level (`CITY-PLANET-R016`, `CITY-PLANET-R002.5`), the probe and the pass timers (`CITY-RENDER`, `CITY-PERF`), the particle batch (`CITY-RENDER-R009`), water sounds (`CITY-AUDIO`) and the boat physics (`CITY-RENDER-R002.4`).

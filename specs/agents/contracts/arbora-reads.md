@@ -25,6 +25,7 @@ Provider: arbora ARBORA-OPS-R966
 Provider: arbora ARBORA-OPS-R967
 Provider: arbora ARBORA-OPS-R968
 Provider: arbora ARBORA-OPS-R969
+Provider: arbora ARBORA-DEPLOY-R019
 Consumer: arbora-city CITY-AGENTS-R002
 Consumer: arbora-city CITY-AGENTS-R003.3
 Consumer: arbora-city CITY-AGENTS-R004.2
@@ -32,10 +33,16 @@ Consumer: arbora-city CITY-AGENTS-R005.2
 Consumer: arbora-city CITY-AGENTS-R007.1
 Consumer: arbora-city CITY-AGENTS-R007.2
 Consumer: arbora-city CITY-AGENTS-R010
+Consumer: arbora-city CITY-AGENTS-R015
+Consumer: arbora-city CITY-AGENTS-R016
 
 ## Wire shape
 
 The forms consume the shapes listed in [the source contract](../../source/contracts/arbora-operations.md) through `CitySource`. The operations this spec adds to `src/source/operations.json` are `agents.library.list`, `evolution.schedules.list`, `schedules.runs`, `memory.list`, `memory.read`, `ingest.packs.list`, `fleet.packs.status` and `skills.measures.read`, all reads. Task states are `queued`, `pending_approval`, `active`, `done` and `failed`.
+
+`runs.outputs` `{ run_id, task_id, cursor? }` -> `{ availability, outputs: [{ output_id, kind, title, author_agent_id, step_index, created_at_ms, ref, readable }], next_cursor }` with at most 100 outputs for each page (`ARBORA-OPS-R021.4.10`). An output with `readable: false` has no `title` and no `ref`.
+
+The browser proof runs `arbora-sandbox up` and `arbora-sandbox down` (`ARBORA-DEPLOY-R019`): a local stack without sign-in and with fixture connectors.
 
 ## Refusal codes
 

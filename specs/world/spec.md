@@ -26,8 +26,8 @@ nothing moves without a reason.
 
 ### User Story 1 - See the platform as a living city (Priority: P1)
 
-A person opens the city page and immediately sees the platform: the seven
-core landmarks, every served connector built and online, every registered
+A person opens the city page and immediately sees the platform: the landmark
+of each core project, every served connector built and online, every registered
 connector as a planned plot, and the agent population moving.
 
 **Acceptance scenarios**
@@ -138,6 +138,26 @@ A player starts with 500 credits, buys at a shop, bids at an auction, borrows fr
 2. **Given** an auction bid below the top bid plus 5%, **When** it is placed, **Then** it is refused.
 3. **Given** a shop sale, **When** the player sells back, **Then** the shop pays 60% of the price.
 
+### User Story 9 - Build a road through any land (Priority: P2)
+
+A mayor draws a road from a settlement over a river and through a ridge. The plan shows its price, its cuts, its bridge and its tunnel before a stone moves.
+
+**Acceptance Scenarios**:
+
+1. **Given** two ends and a class, **When** the mayor asks for a plan, **Then** the grade limit holds and the price is shown.
+2. **Given** a confirmed plan, **When** the road is built, **Then** the land has the cut and the fill, and a car drives to the far end.
+3. **Given** a player who digs under the road, **When** the gap grows over 0.3 m, **Then** the section closes and a repair is offered.
+
+### User Story 10 - Hear in time that the land turns bad (Priority: P2)
+
+A dam, a flood or a lava flow changes the land of a settlement. The mayor gets one clear message with ways out before homes are lost.
+
+**Acceptance Scenarios**:
+
+1. **Given** a dam below the settlement, **When** the water rises, **Then** the message comes before the first home is wet.
+2. **Given** an unsafe tile, **When** a growth step runs, **Then** no new building starts there.
+3. **Given** a drain, **When** the tile dries, **Then** growth starts again.
+
 ### Edge Cases
 
 - Arbora unreachable → `SIMULATED` mode with the bundled fleet snapshot;
@@ -165,7 +185,7 @@ The [modular asset pack](asset-pack.md) expands R048.1–R048.6. A player must r
 
 - **FR-001**: The city is a hosted app at `/apps/city` with an honest mode — live fleet, or a labeled simulated fallback over the bundled snapshot — a 2D fallback when WebGL is absent, and lazy loading that leaves the shell bundle untouched. Rows: the host page row R001, the host page row R003, CITY-WORLD-R015, the host page row R016.
 - **FR-002**: The connector district is the live fleet: one named plot per fleet server, served packs built online, registered packs planned, and a visible construction sequence when a pack is published. Rows: CITY-WORLD-R002, CITY-WORLD-R008.
-- **FR-003**: Seven core landmarks (one per platform component) and a pinned, permissive-licensed character population — 14 AI agents plus 3 simulated operator characters, re-kinded as NPC and labelled simulated. Rows: CITY-WORLD-R004, CITY-WORLD-R005.
+- **FR-003**: One landmark for each core project and a pinned, permissive-licensed character population — 14 AI agents plus 3 simulated operator characters, re-kinded as NPC and labelled simulated. Rows: CITY-WORLD-R004, CITY-WORLD-R005.
 - **FR-004**: A seeded, deterministic simulation of agent and operator activity: an explicit state machine with one guarded transition, dispatch and approval, day/night, speed control, selection and inspector. Rows: CITY-WORLD-R006, CITY-WORLD-R007, CITY-WORLD-R011.
 - **FR-005**: An activity feed in the platform's typed event vocabulary, and pinned asset verification at startup. Rows: CITY-WORLD-R010.
 - **FR-007**: The follow-on world: enterable buildings, live ecosystem mirroring, Medulla-backed layout, NPC dialogue, visitor presence and asset scale-out — each naming its owner rows in the arbora and medulla specs. Rows:, CITY-WORLD-R021, CITY-WORLD-R022.
@@ -175,16 +195,30 @@ The [modular asset pack](asset-pack.md) expands R048.1–R048.6. A player must r
 
 - **FR-011**: A seeded terrain field under every placement, and play services of power, street lights, water, drainage, parks and construction that address road edges and parcels. Rows: `CITY-WORLD-R118`, `CITY-WORLD-R119`, `CITY-WORLD-R119.1`, `CITY-WORLD-R119.2`, `CITY-WORLD-R119.3`, `CITY-WORLD-R119.4`, `CITY-WORLD-R119.5`, `CITY-WORLD-R119.6`, `CITY-WORLD-R119.7`, `CITY-WORLD-R119.8`, `CITY-WORLD-R119.9`, `CITY-WORLD-R119.10`, `CITY-WORLD-R119.11`, `CITY-WORLD-R119.12`, `CITY-WORLD-R119.13`, `CITY-WORLD-R119.14`, `CITY-WORLD-R119.15`, `CITY-WORLD-R119.16`, `CITY-WORLD-R119.17`, `CITY-WORLD-R119.18`, `CITY-WORLD-R119.19`, `CITY-WORLD-R119.20`, `CITY-WORLD-R119.21`, `CITY-WORLD-R119.22`, `CITY-WORLD-R119.23`, `CITY-WORLD-R119.24`, `CITY-WORLD-R119.25`.
 - **FR-012**: Player money and trade as play: wallet, ledger, bank, loans, shops, auctions, black market, price history, rewards and net worth. Rows: `CITY-WORLD-R120`, `CITY-WORLD-R120.1`, `CITY-WORLD-R120.2`, `CITY-WORLD-R120.3`, `CITY-WORLD-R120.4`, `CITY-WORLD-R120.5`, `CITY-WORLD-R120.6`, `CITY-WORLD-R120.7`, `CITY-WORLD-R120.8`, `CITY-WORLD-R120.9`, `CITY-WORLD-R120.10`, `CITY-WORLD-R120.11`, `CITY-WORLD-R120.12`, `CITY-WORLD-R120.13`, `CITY-WORLD-R120.14`, `CITY-WORLD-R120.15`, `CITY-WORLD-R120.16`, `CITY-WORLD-R120.17`.
+- **FR-013**: Roads on a planet plan their height, move earth, bridge water, tunnel rock and react to changed ground. Rows: `CITY-WORLD-R129.1`–`CITY-WORLD-R129.6`.
+- **FR-014**: The suitability of settlement land is a live value that warns, limits and offers answers. Rows: `CITY-WORLD-R130.1`–`CITY-WORLD-R130.4`.
+- **FR-015**: A city ends at its limit and the wild begins. Rows: `CITY-WORLD-R131`.
+- **FR-016**: Nature lives inside the city. Rows: `CITY-WORLD-R132`.
+- **FR-017**: A city climbs its hill and its mountain. Rows: `CITY-WORLD-R133`.
+- **FR-018**: Villages stand in the wild and each has its own life. Rows: `CITY-WORLD-R134`.
+- **FR-019**: Hot-path proof: fly over a mountain and find a village. Rows: `CITY-WORLD-R135`.
+- **FR-020**: A street always offers something to do. Rows: `CITY-WORLD-R136`.
+- **FR-021**: The first settlement opens with the buildings of the ecosystem. Rows: `CITY-WORLD-R137`.
+- **FR-022**: Hot-path proof: found the first town and enter its buildings. Rows: `CITY-WORLD-R138`.
+- **FR-023**: Roads follow the hills and the river banks. Rows: `CITY-WORLD-R129.7`.
+- **FR-024**: The list of core projects comes from the ecosystem catalog. Rows: `CITY-WORLD-R139`.
 
 ## Success Criteria
 
-- **SC-001**: First load shows all 17 characters, the 7 landmarks, and one named plot per fleet connector, with the served ones built and online. Rows: CITY-WORLD-R002, CITY-WORLD-R004, CITY-WORLD-R005.
+- **SC-001**: First load shows all 17 characters, one landmark for each core project, and one named plot per fleet connector, with the served ones built and online. Rows: CITY-WORLD-R002, CITY-WORLD-R004, CITY-WORLD-R005.
 - **SC-002**: A dispatched task produces a complete event chain (assign → travel → at least one tool call → commit → idle) within 60 real seconds at 1× speed. Rows: CITY-WORLD-R006, CITY-WORLD-R007.
 - **SC-003**: A connector building completes construction within 30 real seconds at 1× speed; the new building receives its first agent visit within 2 real minutes. Rows: CITY-WORLD-R008.
 - **SC-006**: A+ closed-loop: (1) demand markers appear as ghost building outlines on empty lots before construction, colour-coded by zone type (green=resident, blue=commercial, orange=industrial); (2) buildings show economic health through 3D visuals — healthy buildings are brighter/smoother, distressed buildings shift to red and become rougher, with four tiers (pristine ≥0.8, worn 0.5-0.8, run-down 0.2-0.5, abandoned <0.2); (3) window emissive intensity scales with occupancy state (occupied=lit, unoccupied=dark); (4) vehicles move on the road graph with economy-driven density — commuter vehicles spawn from residential↔commercial, freight trucks carry goods types industrial→commercial, construction vehicles gather at active sites; (5) character commute paths are generated via road graph from home to work building; (6) characters with economic mood walk at speed 0.7-1.2× normal; (7) foot traffic accumulates at commercial buildings during business hours; (8) tax and budget policy changes appear in a policy timeline panel with delayed visible consequences on building health and treasury; (9) zoning paint tool previews ghost buildings matching the selected zone type before commit; (10) treasury projection chart displays the next 50-tick treasury trajectory with a gradient fill; (11) service network radius visualizes funded vs unfunded coverage. The full economic loop (demand → construction → characters → income → demand) closes and stabilises over 20 ticks. Rows: CITY-WORLD-R101, CITY-WORLD-R102, CITY-WORLD-R103, CITY-WORLD-R106, CITY-WORLD-R108, CITY-WORLD-R109, CITY-WORLD-R110, CITY-WORLD-R111, CITY-WORLD-R112, CITY-WORLD-R113, CITY-WORLD-R114, CITY-WORLD-R116.
 
 - **SC-007**: A grid overload darkens the lowest-priority parcels and their lights within one tick, and restore brings them back within one tick. Rows: `CITY-WORLD-R119.3`, `CITY-WORLD-R119.4`, `CITY-WORLD-R119.7`.
 - **SC-008**: Every money move is one ledger entry and the ledger balances after each action. Rows: `CITY-WORLD-R120.2`.
+- **SC-009**: A road over a river and through a ridge keeps its grade limit and is driven from end to end. Rows: `CITY-WORLD-R129.1`, `CITY-WORLD-R129.6`.
+- **SC-010**: A dam below a settlement gives one warning before the first home is wet. Rows: `CITY-WORLD-R130.2`, `CITY-WORLD-R130.4`.
 
 ## Assumptions
 

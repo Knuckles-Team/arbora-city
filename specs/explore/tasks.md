@@ -38,3 +38,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T032 [US1] CITY-EXPLORE-R008.1 Implement and bind the test for Wiring: the step runs discovery, scans, mining and hauls.
 - [ ] T033 [US1] CITY-EXPLORE-R008.2 Implement and bind the test for Hot-path proof: discover, survey, mine and haul.
 - [ ] T034 [US1] CITY-EXPLORE-R008 Prove the rollup through its child rows: Exploration wiring and browser proof (rollup).
+- [ ] T035 [US1] CITY-EXPLORE-R009 Implement and bind the test for Every region holds sights worth the trip.

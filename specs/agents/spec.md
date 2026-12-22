@@ -51,6 +51,8 @@ A visitor must not take a background pedestrian for a working agent.
 - **FR-007**: Speech is served text only. Rows: `CITY-AGENTS-R007.1`, `CITY-AGENTS-R007.2`.
 - **FR-008**: Crowds are marked scenery. Rows: `CITY-AGENTS-R008`.
 - **FR-009**: Movement, hand-offs, honest degradation, no harm, determinism and the inspector. Rows: `CITY-AGENTS-R009`, `CITY-AGENTS-R010`, `CITY-AGENTS-R011`, `CITY-AGENTS-R012`, `CITY-AGENTS-R013`, `CITY-AGENTS-R014`.
+- **FR-010**: What an agent made stands in the city. Rows: `CITY-AGENTS-R015`.
+- **FR-011**: Hot-path proof: watch a real run and open what it made. Rows: `CITY-AGENTS-R016`.
 
 ## Success Criteria
 

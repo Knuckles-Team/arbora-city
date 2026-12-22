@@ -631,95 +631,13 @@ The game backlog held tile-based city services and a player economy. The tile ma
 
 Production caller chain: the sim worker -> `step` -> `stepCityServices` | `stepEconomy` -> the managers; `CITY-CONTROL` verbs -> the economy functions.
 
-## Phase 2: Task approach
-
-One task per row, producer first (see [tasks.md](tasks.md)): T001–T003
-build the world producers (district, landmarks, population); T004–T005 the
-asset verification and event seams; T006–T012 the simulation behavior
-(lifecycle, operators, construction, day/night, selection, speed, 2D
-fallback); T013–T014 the host read and the mode decision; T015–T018 the
-route wiring, credential whitelist and unmount safety. T019–T024 are the
-follow-on rows: specified, no v1 code, no schedule. T025–T041 are the
-2026-11-17 review amendments and the fidelity rows R031–R033; T042–T053
-are the 2026-11-18 re-review amendments — one task per amended row — and
-land in this delivery with the R031–R033 rebuild: the host read first
-(T042), then the sim and the renderers (T043–T053). Verification evidence
-(tests, build chunk report, lockfile audit) is recorded per row in
-[checklists/requirements.md](checklists/requirements.md).
-
-## Complexity Tracking
-
-none — the Constitution Check passed on all three repository articles; no
-violation is justified or pending.
-
-## Build contract
-
-- `pnpm typecheck` — zero errors.
-- `pnpm lint` — zero errors on the touched sources (the repository
-  downgrades `jsx-a11y` label findings to warnings; no new warning class).
-- `pnpm test` — the full frontend suite; the city suites in
-  [test-spec.md](test-spec.md) are bound to their rows.
-- `uv run --no-sync pytest agent/overstory/__tests__/test_city_app.py` —
-  the host contract (shape, 60 s cache, 503, typed refusal, whitelist).
-- `pnpm build` — the shell chunk holds zero scene-library references; the
-  scene library ships in the on-demand city chunk group (chunk report in
-  test-spec.md); pinned assets verify 18/18 against the lockfile.
-- `uvx pre-commit run --config .config/pre-commit.yaml --all-files` — the
-  full gate set, including the spec and secret gates.
-
-Code shapes the change must hold: typed boundaries (Zod schemas at the
-host response seam, strict TypeScript at the browser boundary); one
-geometry authority (`layout.ts`); the dispose contract on unmount;
-whitelist-only fleet normalization; bound tests naming their rows.
-
-## Production caller chain
-
-Browser:
-
-1. `src/App.tsx` mounts the route from the `ROUTES` registry
-   (`src/lib/nav-registry.ts`) → `src/apps/city/routes.ts:23`
-   (`element: lazy(() => import('./components/CityPage'))`).
-2. `src/engine/core/runtime.ts:156` fetches
-   `GET /api/apps/city/status` and `GET /api/apps/city/fleet` through
-   `src/apps/city/api.ts:13` and `api.ts:17` (`fetchValidated`).
-3. On success the page verifies the pinned assets (one fetch each, sha256
-   against `public/city-assets/assets.lock.json`), maps the fleet through
-   `ecosystem.fleetToConnectors`, and starts `sim.initSim`.
-4. The animation loop ticks `sim.tickSim`; the renderers draw; the UI
-   panels update on bus events; the effect cleanup disposes (R018).
-5. On fleet failure the page boots from `FLEET_SNAPSHOT`, sets mode
-   `SIMULATED`, and shows the banner (R014).
-
-Host:
-
-1. `GET /api/apps/city/fleet` → `build_city_router`
-   (`agent/overstory/apps/city/router.py:50`).
-2. → `CityGateway.fleet()` (`agent/overstory/apps/city/gateway.py:118`) →
-   `_fresh_read` (`gateway.py:134`) → the injected invoke with the catalog
-   operation and the browse parameters.
-3. The invoke is the host's `served` operation, wired in `default_apps()`
-   (`agent/overstory/apps/__init__.py:79`); Arbora owns admission and
-   serves `fleet.catalog.list`.
-
-No obsolete paths to delete: the standalone prototype lives outside the
-repository (a frozen reference), and no earlier city code existed in-repo.
-
-## Cross-repo seams
-
-- **Arbora** — the served fleet catalog read (`fleet.catalog.list`), consumed by OVERSTORY-CITYHOST-R003 and whitelisted by OVERSTORY-CITYHOST-R006 (the host-side rows in overstory); the provider row, wire shape and refusal codes are in [contracts/arbora-fleet-catalog.md](contracts/arbora-fleet-catalog.md).
-
-`pipelines` owns the spec standard this spec follows (file set, computed
-states, contract documents); it is a process dependency, not a data seam.
-No other seam: the city adds no store, no second event source, and no
-credentials to the browser.
-
 ### 2026-11-20: The city as the knowledge graph (R035 to R046)
 
 Rows: R035 mapping registry, R036 roads, R037 traffic, R038 Hall of Records, R039 deterministic growth, R040 edit layer, R041 generate first, R042 audio, R043 parity, R044 three kinds of people, R045 competency questions, R046 original identity. Extended: R014, R016, R021, R024, R028, R029, R032.
 
 Owners. Medulla owns the mapping registry facts, the derived layout and growth rules, the seed, the edit layer and the chunk read (four proposed world-view rows, not yet landed). Arbora serves them (ARBORA-FLEET-R086 to R088) and the activity stream (ARBORA-OPS-R916). Overstory owns the renderer, generators, audio, views and the pure evaluation of the mapping and growth.
 
-Design. `graphFacts.ts` types the facts and carries the labelled bundled neighbourhood. `mapping.ts` is the registry. `growth.ts` derives districts, buildings and roads from facts and a seed, processing nodes in creation order so earlier placements never move. `editLayer.ts` fixes pinned nodes and decor first, so regrowth fills only around them, and resets an area by dropping its edits. `traffic.ts` turns bus events into movers and signals with provenance. `hall.ts` grows the hall by declared constants. `audio.ts` mixes by camera height and synthesizes everything. `terrain.ts` builds the heightmap from about 1 KB of parameters.
+Design. `graphFacts.ts` types the facts and carries the labelled bundled neighbourhood. `mapping.ts` is the registry. `growth.ts` derives districts, buildings and roads from facts and a seed, processing nodes in creation order so earlier placements never move. `editLayer.ts` fixes pinned nodes and decor first, so regrowth fills only around them, and resets an area by dropping its edits. `traffic.ts` turns bus events into movers and signals with provenance. `hall.ts` grows the hall by declared constants. `audio.ts` mixes by camera height and synthesizes everything. `terrain.ts` builds the island heightfield from the seed (`CITY-PERF-R012.1`).
 
 Phases by owner. Medulla: R004 to R007. Arbora: R086 to R088. Overstory: this delivery implements the pure evaluation and its tests against the labelled fixture. Wiring the derived layout into the renderers waits for the served reads.
 
@@ -849,7 +767,7 @@ R048.5), then the procedural network (R060) as catalog road and
 hydrology families, then buildings (R061) as catalog building families,
 with water as the continuous procedural coastline surface, never a
 painted rectangle. Launch building assets with lasting value — the
-seven core landmark silhouettes and the furnished landmark interiors —
+core landmark silhouettes and the furnished landmark interiors —
 are absorbed into the kit as original, refined Blender families and
 rendered only from the catalog (R068). R063 gains live enforcement: the
 runtime records an asset-provenance manifest (family id, instance count,
@@ -909,7 +827,7 @@ the frame budget view-independent: the 120/60 bar of R065 applies
 whichever view is active, with per-view measurement in the debug view
 so the parity is auditable. Implementation lands in T134–T135.
 
-## CITY-WORLD-R122 • First Settlement
+### CITY-WORLD-R122 • First Settlement
 
 Audit of ff2d69a found a fixed lot table, four road arms, autonomous spending and a timer as state.
 Keep the validated terrain sampler, walking colliders and existing economy. Generate frontage from widths and setbacks.
@@ -955,27 +873,113 @@ For a dry claim verify council spending, the hall visit, an earned charter and r
 
 These presentation states reset on reload. A guard checks contact count before dispatch.
 
-## CITY-WORLD-R123 • New map selection
+### CITY-WORLD-R123 • New map selection
 
 Ready accepts a roll and becomes navigating. Navigating refuses another roll. Read entropy only from an explicit browser gesture. On a collision advance by one modulo 2^32. Keep the existing deterministic planet and site placement rules and default seed 42. Preserve terrain and save namespace. Reload starts ready.
 
-## CITY-WORLD-R124 • Terrain aware street networks
+### CITY-WORLD-R124 • Terrain aware street networks
 
 Survey chooses aligned or winding frontage from seed and terrain samples, then build opens a connected western waterfront circuit. Extend adds a connected perimeter with seeded side roads. Repeated events refuse. Save version 3 derives its plan from the same terrain on reload. Preserve both legacy layouts. Sample each segment in eight steps and enforce the existing 8% grade limit. Keep parcel clearances and a continuous walk to city hall.
 
-## CITY-WORLD-R125 • Regional city networks
+### CITY-WORLD-R125 • Regional city networks
 
 Isolated becomes connected on road approval if viable neighbours exist. Inspect selects a city, return restores the regional view. Reject missing destinations. Generate up to four towns from the claim and terrain. Join actual civic road outlets to dry centres, reject sampled grades above 8% and skip flooded blocks. Derive identity, population and specialisation from the claim. Preserve legacy saves. Use batched architecture and a common local surface frame.
 
-## CITY-WORLD-R126 • Regional freight economy
+### CITY-WORLD-R126 • Regional freight economy
 
 A manual dispatch reserves stock and operating cost. Route length sets travel days. Advance one day or governor tick moves loaded freight through transit to delivered. Reject concurrent requests, overdrafts below the reserve and unavailable goods. City inventories recover with daily production and consumption. Allow import and export of food, expose price, cost, ETA and quantity, show the vehicle on the shared route and restore in-flight deliveries without duplicate settlement. Preserve saves with no freight.
 Move 12 units per shipment and charge one credit per started 100 m of haulage. Allow at least two calendar steps, one per started 170 m. Keep 60 credits in the treasury. Price per unit depends on local supply and industry, locked on dispatch. Escrow both the sale and the cargo until delivery. Apply deliveries before consumption. Only a new dispatch can leave delivered. Market output and consumption are per day, with stores bounded at 240 units before deliveries. Use the active region graph as the route authority.
 
-## CITY-WORLD-R127 • Independent city councils
+### CITY-WORLD-R127 • Independent city councils
 
 On connection initialise from the freight market or local industry. Each day the council chooses relief for low stores, reserves for low funds, or growth with housing investment. The mayor may set a conservation or development mandate per town and restore automatic decisions. Track population, capacity, treasury, food and decisions separately. Synchronise dispatch and delivery with these ledgers. Validate identity and bounds on restore.
 
-## CITY-WORLD-R128 • Multi-commodity routes
+### CITY-WORLD-R128 • Multi-commodity routes
 
 One truck carries one good at a time. Reserve 12 food, 8 timber or 4 machines and the quoted payment at dispatch. Release once at destination before consumption. Use distinct production and demand rates and credit prices. The workshop converts timber to machines. Restore old contracts as food. Reject unknown cargo and overspending.
+
+### CITY-WORLD-R129 and CITY-WORLD-R130 • Roads and land on a planet
+
+New files: `src/engine/planet/roadPlan.ts` (new), `src/engine/planet/bridgePlan.ts` (new), `src/engine/planet/tunnelPlan.ts` (new) and `src/engine/planet/suitability.ts` (new). The planner reads the hexagon cells and the survey of CITY-PLANET. It returns a plan with a price and changes nothing. A confirmed plan appends `grade` and `tunnel` entries to the planet log and adds bridge pieces of CITY-CRAFT. An accepted edit then calls the road check and the land check with its bounds. The types and the machine `tile-safety` are in [data-model.md](data-model.md).
+
+## Phase 2: Task approach
+
+One task per row, producer first (see [tasks.md](tasks.md)): T001–T003
+build the world producers (district, landmarks, population); T004–T005 the
+asset verification and event seams; T006–T012 the simulation behavior
+(lifecycle, operators, construction, day/night, selection, speed, 2D
+fallback); T013–T014 the host read and the mode decision; T015–T018 the
+route wiring, credential whitelist and unmount safety. T019–T024 are the
+follow-on rows: specified, no v1 code, no schedule. T025–T041 are the
+2026-11-17 review amendments and the fidelity rows R031–R033; T042–T053
+are the 2026-11-18 re-review amendments — one task per amended row — and
+land in this delivery with the R031–R033 rebuild: the host read first
+(T042), then the sim and the renderers (T043–T053). Verification evidence
+(tests, build chunk report, lockfile audit) is recorded per row in
+[checklists/requirements.md](checklists/requirements.md).
+
+## Complexity Tracking
+
+none — the Constitution Check passed on all three repository articles; no
+violation is justified or pending.
+
+## Build contract
+
+- `pnpm typecheck` — zero errors.
+- `pnpm lint` — zero errors on the touched sources (the repository
+  downgrades `jsx-a11y` label findings to warnings; no new warning class).
+- `pnpm test` — the full frontend suite; the city suites in
+  [test-spec.md](test-spec.md) are bound to their rows.
+- `uv run --no-sync pytest agent/overstory/__tests__/test_city_app.py` —
+  the host contract (shape, 60 s cache, 503, typed refusal, whitelist).
+- `pnpm build` — the shell chunk holds zero scene-library references; the
+  scene library ships in the on-demand city chunk group (chunk report in
+  test-spec.md); pinned assets verify 18/18 against the lockfile.
+- `uvx pre-commit run --config .config/pre-commit.yaml --all-files` — the
+  full gate set, including the spec and secret gates.
+
+Code shapes the change must hold: typed boundaries (Zod schemas at the
+host response seam, strict TypeScript at the browser boundary); one
+geometry authority (`layout.ts`); the dispose contract on unmount;
+whitelist-only fleet normalization; bound tests naming their rows.
+
+## Production caller chain
+
+Browser:
+
+1. `src/App.tsx` mounts the route from the `ROUTES` registry
+   (`src/lib/nav-registry.ts`) → `src/apps/city/routes.ts:23`
+   (`element: lazy(() => import('./components/CityPage'))`).
+2. `src/engine/core/runtime.ts:156` fetches
+   `GET /api/apps/city/status` and `GET /api/apps/city/fleet` through
+   `src/apps/city/api.ts:13` and `api.ts:17` (`fetchValidated`).
+3. On success the page verifies the pinned assets (one fetch each, sha256
+   against `public/city-assets/assets.lock.json`), maps the fleet through
+   `ecosystem.fleetToConnectors`, and starts `sim.initSim`.
+4. The animation loop ticks `sim.tickSim`; the renderers draw; the UI
+   panels update on bus events; the effect cleanup disposes (R018).
+5. On fleet failure the page boots from `FLEET_SNAPSHOT`, sets mode
+   `SIMULATED`, and shows the banner (R014).
+
+Host:
+
+1. `GET /api/apps/city/fleet` → `build_city_router`
+   (`agent/overstory/apps/city/router.py:50`).
+2. → `CityGateway.fleet()` (`agent/overstory/apps/city/gateway.py:118`) →
+   `_fresh_read` (`gateway.py:134`) → the injected invoke with the catalog
+   operation and the browse parameters.
+3. The invoke is the host's `served` operation, wired in `default_apps()`
+   (`agent/overstory/apps/__init__.py:79`); Arbora owns admission and
+   serves `fleet.catalog.list`.
+
+No obsolete paths to delete: the standalone prototype lives outside the
+repository (a frozen reference), and no earlier city code existed in-repo.
+
+## Cross-repo seams
+
+- **Arbora** — the served fleet catalog read (`fleet.catalog.list`), consumed by OVERSTORY-CITYHOST-R003 and whitelisted by OVERSTORY-CITYHOST-R006 (the host-side rows in overstory); the provider row, wire shape and refusal codes are in [contracts/arbora-fleet-catalog.md](contracts/arbora-fleet-catalog.md).
+
+`pipelines` owns the spec standard this spec follows (file set, computed
+states, contract documents); it is a process dependency, not a data seam.
+No other seam: the city adds no store, no second event source, and no
+credentials to the browser.

@@ -2,6 +2,7 @@
 
 Provider: arbora ARBORA-FLEET-R040
 Consumer: overstory OVERSTORY-CITYHOST-R003
+Consumer: arbora-city CITY-WORLD-R139
 
 This seam is a read. The city host invokes the served fleet catalog
 operation as the bound actor and normalizes the answer to server names,
@@ -82,8 +83,14 @@ connector district because it is a core landmark. Live re-verification
 surface served (its connector pack import is blocked by the engine
 catalog drift — the rows are filed in the arbora specs).
 
+The core projects come from a second read, `fleet.city.projects` `{}` ->
+`{ projects: [{ project_id, title, role }], catalog_digest }`
+(`ARBORA-FLEET-R161`), ordered by `project_id`.
+
 ## Refusal codes
 
+- `PROJECT_CATALOG_INVALID` → the city keeps the last valid list of core
+  projects and shows the code.
 - Unreachable engine or absent operation → the host answers 503 with a
   stated reason; the city degrades to `SIMULATED` over the bundled
   snapshot (CITY-SOURCE-R003).

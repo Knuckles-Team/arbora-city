@@ -28,6 +28,8 @@ Consumer: arbora-city CITY-SOURCE-R010
 The source calls `transport.invoke(op, params)`; the host forwards it to Arbora `invoke`. The operation list is `src/source/operations.json`. The new and changed shapes are:
 
 - `fleet.city.classes` `{}` -> `{ connectors: [{ server, classes: [iri], closure: [iri], capabilities: [iri], tool_count }] }` (`ARBORA-FLEET-R090`).
+- `fleet.city.projects` `{}` -> `{ projects: [{ project_id, title, role }], catalog_digest }` (`ARBORA-FLEET-R161`).
+- `runs.outputs`: the shape is in [the agents contract](../../agents/contracts/arbora-reads.md) (`ARBORA-OPS-R021.4.10`).
 - `events.list` `{ kinds?: [kind], after_seq?: int, limit?: 1..500 = 200 }` -> `{ events: [{ seq, kind, at, subject?, state?, refusal?, attrs }], next_after_seq }` (`ARBORA-OPS-R960`). Kinds: `admission`, `release_gate`, `ci_gate`, `alert`, `security_audit`, `remediation`, `evolution_proposal`, `a2a_handoff`, `sandbox`, `query`, `decision`.
 - `fleet.city.activity` entries gain `tool`, `server`, `outcome` (`ok` | `refused` | `error`), `duration_ms` and `sandboxed` (`ARBORA-OPS-R916.1`).
 - `inventory.machines.list` `{ limit?: 1..500 = 200, after?: string }` -> `{ machines: [{ id, name, lifecycle, parts: [{ kind, model? }], observations: { disk_used_fraction?, fan_rpm?: [number], temperature_c?, load_1m?, observed_at } }], next? }` (`ARBORA-OPS-R961`).

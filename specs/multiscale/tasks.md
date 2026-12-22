@@ -50,3 +50,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T044 [US1] CITY-MULTISCALE-R009.1 Implement and bind the test for Wiring: the simulation step updates frames, journeys and ships.
 - [ ] T045 [US1] CITY-MULTISCALE-R009.2 Implement and bind the test for Hot-path proof: launch, fly, land and zoom without a load.
 - [ ] T046 [US1] CITY-MULTISCALE-R009 Prove the rollup through its child rows: Travel wiring and browser proof (rollup).
+- [ ] T047 [US1] CITY-MULTISCALE-R004.5 Implement and bind the test for Hot-path proof: a descent from space to a street has no cut.
+- [ ] T048 [US1] CITY-MULTISCALE-R010 Implement and bind the test for A pilot flies the ship by hand low over the land.

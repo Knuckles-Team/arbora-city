@@ -32,3 +32,11 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T026 [US3] CITY-SOURCE-R011.5 Implement and bind the test for Hot-path proof: every bundled scenario plays in the browser and shows its forms.
 - [ ] T027 [US1] CITY-SOURCE-R012 Implement and bind the test for Engine modules reach Arbora only through the injected source.
 - [x] T028 [US1] CITY-SOURCE-R013 Implement and bind the test for The source reads and writes the shapes Arbora serves for the fleet and the edit layer.
+- [ ] T034 [US5] CITY-SOURCE-R014 Prove the rollup through its child rows: The source carries the planet edit log (rollup).
+- [ ] T036 [US5] CITY-SOURCE-R014.1 Implement and bind the test for The interface gains the planet edit methods.
+- [ ] T029 [US5] CITY-SOURCE-R014.2 Implement and bind the test for Six listed operations carry the edits.
+- [ ] T030 [US5] CITY-SOURCE-R014.3 Implement and bind the test for One confirmed grant covers the edits of a session.
+- [ ] T031 [US5] CITY-SOURCE-R014.4 Implement and bind the test for The demo source keeps edits in the local save.
+- [ ] T032 [US5] CITY-SOURCE-R014.5 Implement and bind the test for Wiring: the world authority owns the planet methods.
+- [ ] T033 [US5] CITY-SOURCE-R014.6 Implement and bind the test for Hot-path proof: edits survive through the source.
+- [ ] T035 [US5] CITY-SOURCE-R014.7 Implement and bind the test for Owner actions and large brushes have their own previews.

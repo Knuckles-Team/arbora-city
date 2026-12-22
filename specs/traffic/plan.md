@@ -69,6 +69,10 @@ No unknowns. The car-following constants follow a standard intelligent driver mo
 6. **State.** `CitizenScheduleMachine` (`R008.4`, 5 states, 6 edges). Vehicles have no lifecycle beyond spawn and sink; occupancy is `CITY-AVATAR-R005`.
 7. **Environment.** The host injects the transport and the kit base URL; the tier, seed and poll interval are `MountOptions` fields with stated defaults. No environment variable exists.
 
+### Planet tiles
+
+`src/engine/core/fieldNav.ts` (new) turns the brick surface into the input of the existing tile builder, one layer for each open space above another. It implements `CITY-TRAFFIC-R011`. The tile world, the route search and the crowd stay as they are.
+
 ## Phase 2: Task approach
 
 Class table first, then assignment, junctions, interchanges, control, flow and transit. Then the navmesh, hierarchical routing, crowds and schedules.

@@ -13,7 +13,7 @@ Depends-on: CITY-WORLD-R004, CITY-WORLD-R039, CITY-KIT-R001, CITY-RUNTIME-R003.1
 
 ## Outcome
 
-A body descriptor identifies a seeded planetary surface as one continuous density field in metres of rock per void. Orbital and ground views resolve the same body-fixed terrain and settlement IDs. The ground streams as bricks of a 29-level tree drawn as Gaussian splats with shared surface samples, so coastline, placement and collision agree at every scale. The ground is editable: CSG operations rebuild only their bricks, persist as an append-only log and replay deterministically. Settlement eligibility follows local gravity, atmosphere, hazards, resources and available construction technology. Eligible rocky worlds support surface or enclosed colonies. Later atmospheric platforms use explicit pressure layers and operating limits.
+A body descriptor identifies a seeded planetary surface as one continuous density field in metres of rock per void. Orbital and ground views resolve the same body-fixed terrain and settlement IDs. The ground streams as bricks of a tree whose level count follows the planet size drawn as Gaussian splats with shared surface samples, so coastline, placement and collision agree at every scale. The ground is editable: CSG operations rebuild only their bricks, persist as an append-only log and replay deterministically. Settlement eligibility follows local gravity, atmosphere, hazards, resources and available construction technology. Eligible rocky worlds support surface or enclosed colonies. Later atmospheric platforms use explicit pressure layers and operating limits.
 
 ## User Scenarios & Testing
 
@@ -120,7 +120,59 @@ A player digs a pit, fills a ramp, flattens a plateau and paints material; the g
 
 1. **Given** a settled world, **When** the player digs with a 2 m brush, **Then** the pit appears within 50 ms, the avatar falls into it, and only the covered bricks rebuilt.
 2. **Given** an edit, **When** the player reloads the page, **Then** the edit log folds the same field and the pit is still there.
-3. **Given** two players editing one planet, **When** both save, **Then** the confirmed puts assign one total order and both clients show the same field.
+3. **Given** two players editing one planet, **When** both dig, **Then** the world authority gives one total order and both clients show the same field.
+4. **Given** a claim of another player, **When** a stranger digs inside it, **Then** the dig is refused and nothing changes on any client.
+5. **Given** a dig in rock, **When** the player undoes it, **Then** the ground returns, the rock leaves the inventory and later digs of others stay.
+
+### User Story 12 - Fall from orbit onto a planet of any size (Priority: P1)
+
+A player falls from orbit to the ground of a dwarf world, an Earth-size world or a giant solid world. The ground sharpens to centimetres each time, and the view has no fixed end.
+
+**Acceptance Scenarios**:
+
+1. **Given** a planet with a radius of 6371 km, **When** the player falls to 2 m of height, **Then** the finest cell is 1 cm and the tree has 28 levels.
+2. **Given** a planet twice that size, **When** the player does the same, **Then** the tree has one level more and the brick count stays about equal.
+3. **Given** a mountain of 8000 m at 300 km, **When** the player looks to the horizon at sea level, **Then** the top shows and the ground behind the horizon is not loaded.
+
+### User Story 13 - Plan on a map of hexagons (Priority: P2)
+
+A mayor opens the strategy map from orbit, reads biomes and claims in cells, picks a cell and stands in it.
+
+**Acceptance Scenarios**:
+
+1. **Given** the globe in view, **When** the mayor opens the map, **Then** cells of a readable size cover the globe at every zoom.
+2. **Given** a free group of cells, **When** the mayor claims it, **Then** the claim has one outline and no cell of another owner.
+3. **Given** a pentagon cell on the way, **When** the player walks over it, **Then** nothing breaks.
+
+### User Story 14 - Read the history of the ground (Priority: P2)
+
+A player digs and finds soil, layers of rock and ore in the order that the surface promised. Volcanoes and meteors add to that history.
+
+**Acceptance Scenarios**:
+
+1. **Given** a hill with a cliff, **When** the player digs beside it, **Then** the shaft shows the layers of the cliff.
+2. **Given** an eruption, **When** the lava cools, **Then** the flow is walkable rock and stays after a reload.
+3. **Given** a meteor event, **When** it hits the ground, **Then** a crater with a rim and ejecta of the scaled size remains.
+
+### User Story 15 - Explore a cave (Priority: P2)
+
+A player finds an entrance, walks through passages to chambers with their own life and digs a new way out.
+
+**Acceptance Scenarios**:
+
+1. **Given** an entrance on a slope, **When** the player walks in, **Then** the way to the first chamber needs no jump.
+2. **Given** a chamber below the water table, **When** the player opens it, **Then** it floods to the level of the table.
+3. **Given** a deep chamber, **When** the player digs to the surface, **Then** daylight falls in.
+
+### User Story 16 - Live through snow and ice (Priority: P2)
+
+Winter covers the land, closes the lake with ice that can carry people, and spring clears it.
+
+**Acceptance Scenarios**:
+
+1. **Given** a cold and wet week, **When** snow falls, **Then** flat ground is white and steep rock stays bare.
+2. **Given** ice of 12 cm on a lake, **When** a person walks on it, **Then** it holds, and a truck breaks it.
+3. **Given** spring, **When** the snow melts, **Then** the river carries more water.
 
 ### Edge Cases
 
@@ -131,6 +183,14 @@ A player digs a pit, fills a ramp, flattens a plateau and paints material; the g
 - A planet with rings: ring shadows fall on the surface at specific latitudes and times. From orbital view, the ring system is prominent. From the surface, the ring appears as a bright band across the sky.
 - A planet with no atmosphere: no sky, no weather, no sound propagation (vacuum). Colonies must be entirely enclosed (domes or underground). From the surface, the sky is always black (even during "day").
 - A gas giant with no accessible pressure layers: if the habitable pressure band is too deep (crushing gravity, toxic chemistry), the planet is not colonizable and terraforming is impossible.
+- Two players dig the same place in the same tick: the authority orders them and both see one hole. Rows: `CITY-PLANET-R019.7`.
+- A player digs under their own feet while the brick still builds: the avatar follows the field and never the old shape. Rows: `CITY-PLANET-R019.11`.
+- A brush crosses a brick border, a level border and a root octant at once: all sides get equal cells. Rows: `CITY-PLANET-R019.2`, `CITY-PLANET-R020.2`.
+- A camera dives below the sea floor or into a deep mine: the horizon test turns off. Rows: `CITY-PLANET-R020.5`.
+- The disk cache is full or not allowed: the view is complete and only slower. Rows: `CITY-PLANET-R020.6`.
+- A dug channel joins two basins: the survey moves the change up to the tier that sees both. Rows: `CITY-PLANET-R016.9`.
+- A body has no air, no water or no heat: the steps for them give an empty result on the same path. Rows: `CITY-PLANET-R022.8`, `CITY-PLANET-R024.5`.
+- A solid body as large as a star: the same formula gives 35 levels and the 128-bit key still holds. Rows: `CITY-PLANET-R020.1`.
 
 ## Requirements
 
@@ -153,7 +213,19 @@ A player digs a pit, fills a ramp, flattens a plateau and paints material; the g
 - **FR-017**: Moons and satellites of each planet. Rows: `CITY-PLANET-R001.9`.
 - **FR-018**: Each new rollup has a wiring row and a served browser proof. Rows: `CITY-PLANET-R011.6`, `CITY-PLANET-R011.7`, `CITY-PLANET-R012.5`, `CITY-PLANET-R012.6`, `CITY-PLANET-R013.4`, `CITY-PLANET-R013.5`, `CITY-PLANET-R014.13`, `CITY-PLANET-R014.14`.
 - **FR-019**: Terrain recipes are committed noise graphs, decoded and evaluated in scalar Rust inside `planet-engine` and verified against the reference library. Rows: `CITY-PLANET-R015`.
-- **FR-020**: The ground is editable: CSG operations on the density field rebuild only their bricks, collision walks the same field, undo and redo append to an append-only log, persistence and deterministic replay go through the city data contract, and players merge under one total order. Rows: `CITY-PLANET-R019.1`–`CITY-PLANET-R019.8`.
+- **FR-020**: The ground is editable: shape operations on the density field rebuild only their bricks, collision walks the same field, undo and redo revoke and restore entries of an append-only log, persistence and deterministic replay go through the city data contract, and players merge under one total order. Admission, material yield, physics shapes and compaction complete it. Rows: `CITY-PLANET-R019.1`–`CITY-PLANET-R019.13`.
+- **FR-021**: Planetary hydrology: one deterministic survey on the hexagon grid derives oceans, seas, rivers, lakes, springs and subsurface water from the density field, sea level and climate; an edit recomputes only the basins it touches; a bounded simulated window carries transient water near the player and hands it back to the survey without seams. Finer survey tiers and one authoritative water state serve play. Rows: `CITY-PLANET-R016.1`–`CITY-PLANET-R016.10`.
+- **FR-022**: Planets of any size work through one derived brick tree, one key, exact positions, screen-error refinement, occlusion, bounded memory and bounded streaming. Rows: `CITY-PLANET-R020.1`–`CITY-PLANET-R020.11`.
+- **FR-023**: One icosahedral hexagon grid carries biomes, the survey, claims, settlement tiles and the strategy map. Rows: `CITY-PLANET-R021.1`–`CITY-PLANET-R021.6`.
+- **FR-024**: Geology shapes relief, landforms, strata, ore, lava, vents and craters. Rows: `CITY-PLANET-R022.1`–`CITY-PLANET-R022.9`.
+- **FR-025**: Cave networks have entrances, dripstone, biomes and one underground query. Rows: `CITY-PLANET-R023.1`–`CITY-PLANET-R023.6`.
+- **FR-026**: Snow, lake ice and sea ice follow the climate and the season. Rows: `CITY-PLANET-R024.1`–`CITY-PLANET-R024.6`.
+- **FR-027**: The preview offers regional erosion and vertical air profiles. Rows: `CITY-PLANET-R017`, `CITY-PLANET-R018`.
+- **FR-028**: Great rivers cross their continents. Rows: `CITY-PLANET-R016.11`.
+- **FR-029**: Canyons cut deep into layered rock. Rows: `CITY-PLANET-R022.10`.
+- **FR-030**: Some bodies carry rings that their gravity allows. Rows: `CITY-PLANET-R025`.
+- **FR-031**: Hot-path proof: one density field carries the whole planet surface. Rows: `CITY-PLANET-R002.7`.
+- **FR-032**: The kernel serves densities and no heights. Rows: `CITY-PLANET-R015.8`.
 
 ## Success Criteria
 
@@ -169,6 +241,14 @@ A player digs a pit, fills a ramp, flattens a plateau and paints material; the g
 - **SC-011**: A local edit is visible in at most 50 ms, a 1 km brush converges in at most 5 s, and after reload the edit log folds the same field. Rows: `CITY-PLANET-R019.2`, `CITY-PLANET-R019.5`, `CITY-PLANET-R019.6`.
 - **SC-012**: Two clients editing one planet fold one total order and show the same field. Rows: `CITY-PLANET-R019.7`.
 - **SC-009**: A 365-day year shows four seasons in order and the weather values change driving traction to 0.7 in rain and 0.4 in a storm. Rows: `CITY-PLANET-R013.1`, `CITY-PLANET-R014.12`.
+- **SC-013**: Every river of a seeded planet reaches a lake or the ocean with width and depth from its discharge, a 1 km brush edit recomputes its basins in at most 5 s, a replay of the same seed and log is bit-identical, and the transient window conserves the planet's water volume across its handoff band. Rows: `CITY-PLANET-R016.2`, `CITY-PLANET-R016.3`, `CITY-PLANET-R016.5`, `CITY-PLANET-R016.6`, `CITY-PLANET-R016.8`.
+- **SC-014**: A solid body of any radius from 1188 to 696340 km shows 1 cm ground at 2 m of height, and the brick count at that height differs by at most 20 percent between sizes. Rows: `CITY-PLANET-R020.1`, `CITY-PLANET-R020.11`.
+- **SC-015**: Positions keep an error of at most 1 mm at every supported radius. Rows: `CITY-PLANET-R020.3`.
+- **SC-016**: A local edit shows in at most 50 ms, a 1 km brush settles in view in at most 5 s and a 50 km brush in at most 10 s. Rows: `CITY-PLANET-R019.2`.
+- **SC-017**: A channel 1 m deep reroutes a stream, and the regional outflow equals the global value within 1 percent. Rows: `CITY-PLANET-R016.9`.
+- **SC-018**: An impact crater has the scaled diameter within 1 percent, and the erupted lava volume is kept within 1 percent. Rows: `CITY-PLANET-R022.5`, `CITY-PLANET-R022.7`.
+- **SC-019**: Every cave entrance of 200 seeded systems has a walkable way to its first chamber. Rows: `CITY-PLANET-R023.2`.
+- **SC-020**: Fallen snow equals stored plus melted water within 0.1 percent. Rows: `CITY-PLANET-R024.1`.
 
 ## Assumptions
 
@@ -188,9 +268,9 @@ The current city spec assumes one planet, one city, one scale. The vision requir
 Owned: planetary generation (dwarf to gas giant, 1:1 scale), the density-field surface model and its editable layer, colonization (surface cities, floating platforms, dome networks), terraforming (atmosphere thickening, ice melting, green zone expansion), multi-colony sharing (resources, events, terrain), solar system generation, space view (orbital map), planet-to-surface transition, colony identity and persistence, atmospheric simulation for gas giants, a 15-biome map with procedural life and resources, ten planet archetypes, moons, seasons, and the local weather layer with its day clock and play effects.
 CITY-PLANET owns the planetary weather model and publishes local conditions to CITY-WORLD and other gameplay consumers. CITY-RENDER owns the splat renderer, atmosphere, cloud and storm presentation. The city simulation, avatar controls, assets, governance, and host transport remain with their respective domains. Persistence of the edit log goes through the city data contract (CITY-SOURCE) and is stored by the backend the host injects.
 
-## Planetary drainage
+## Planetary hydrology
 
-A planetary survey reveals connected rivers and lake basins derived from the active globe elevation.
+Sea level splits the density field into wet and dry. One deterministic survey on the hexagon grid derives every ocean, sea, river, lake, spring and subsurface water body from the field, the sea level and the climate precipitation; an edit recomputes only the basins it touches; a bounded simulated window carries transient water near the player and hands it back to the survey without seams. CITY-WATER draws the water bodies this survey defines.
 
 ## Hydraulic terrain evolution
 

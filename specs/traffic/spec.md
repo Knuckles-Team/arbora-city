@@ -48,6 +48,15 @@ A viewer sees a seeded fleet of vehicles spread along the roads and take another
 1. **Given** seed 42, **When** traffic generates, **Then** at most 500 vehicles stand on road edges with 2 or fewer per edge.
 2. **Given** a congested edge, **When** the router runs, **Then** vehicles on its approaches take a path that avoids it.
 
+### User Story 5 - People walk through a dug tunnel (Priority: P2)
+
+A player digs a way through a hill between two parts of a settlement. Citizens start to use it, and stop when it falls in.
+
+**Acceptance Scenarios**:
+
+1. **Given** a tunnel with a clear way of 2 m, **When** the next minute passes, **Then** a citizen takes the short way.
+2. **Given** a collapse, **When** a citizen is on the way, **Then** the citizen turns and takes another way.
+
 ### Edge Cases
 
 - A pinned edge keeps its class through reclassification.
@@ -64,6 +73,7 @@ A viewer sees a seeded fleet of vehicles spread along the roads and take another
 - **FR-006**: Pedestrians walk a navmesh with hierarchical routing, crowd avoidance and event-driven schedules. Rows: `CITY-TRAFFIC-R008.7`, `CITY-TRAFFIC-R008.8`, `CITY-TRAFFIC-R008.1`, `CITY-TRAFFIC-R008.2`, `CITY-TRAFFIC-R008.3`, `CITY-TRAFFIC-R008.4`, `CITY-TRAFFIC-R008.5`, `CITY-TRAFFIC-R008.6`.
 
 - **FR-007**: Seeded, capped traffic generation and rerouting around congestion and closed edges. Rows: `CITY-TRAFFIC-R009`, `CITY-TRAFFIC-R010`.
+- **FR-008**: Walkable tiles on a planet come from the field, with layers for caves, and follow each edit. Rows: `CITY-TRAFFIC-R011.1`–`CITY-TRAFFIC-R011.4`.
 
 ## Success Criteria
 
@@ -72,6 +82,7 @@ A viewer sees a seeded fleet of vehicles spread along the roads and take another
 - **SC-003**: No two crowd agents closer than 0.6 m. Rows: `CITY-TRAFFIC-R008.3`.
 
 - **SC-004**: No vehicle reroutes twice within 30 s and none is routed onto a closed edge. Rows: `CITY-TRAFFIC-R010`.
+- **SC-005**: A local dig changes the paths within 1 s. Rows: `CITY-TRAFFIC-R011.2`.
 
 ## Assumptions
 

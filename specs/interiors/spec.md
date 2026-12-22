@@ -64,6 +64,7 @@ An operator walks through connected rooms, uses a terminal, takes the stairs or 
 - **FR-005**: Rooms generate from templates and furnish with sockets, navigate between rooms, and join floors by stairs and elevators. Rows: `CITY-INTERIORS-R004.1`, `CITY-INTERIORS-R004.2`, `CITY-INTERIORS-R005.1`, `CITY-INTERIORS-R005.2`, `CITY-INTERIORS-R005.3`, `CITY-INTERIORS-R005.4`, `CITY-INTERIORS-R005.5`, `CITY-INTERIORS-R005.6`, `CITY-INTERIORS-R005.7`.
 - **FR-006**: Doors open, close, lock, unlock, jam, break, auto-close and sound. Rows: `CITY-INTERIORS-R008`, `CITY-INTERIORS-R008.1`, `CITY-INTERIORS-R008.2`, `CITY-INTERIORS-R008.3`, `CITY-INTERIORS-R008.4`, `CITY-INTERIORS-R008.5`, `CITY-INTERIORS-R008.6`, `CITY-INTERIORS-R008.7`, `CITY-INTERIORS-R008.8`, `CITY-INTERIORS-R008.9`, `CITY-INTERIORS-R008.10`.
 - **FR-007**: Rooms have types, connect by rule, hold objects, decoration, light and occupants, and answer sight. Rows: `CITY-INTERIORS-R009`, `CITY-INTERIORS-R009.1`, `CITY-INTERIORS-R009.2`, `CITY-INTERIORS-R009.3`, `CITY-INTERIORS-R009.4`, `CITY-INTERIORS-R009.5`, `CITY-INTERIORS-R009.6`, `CITY-INTERIORS-R009.7`, `CITY-INTERIORS-R009.8`, `CITY-INTERIORS-R009.9`, `CITY-INTERIORS-R009.10`, `CITY-INTERIORS-R009.11`.
+- **FR-008**: Every role and every core project has an interior of its own. Rows: `CITY-INTERIORS-R010`.
 
 ## Success Criteria
 
@@ -83,4 +84,3 @@ Overstory's `OVERSTORY-CITY-R019` and `R058` name enterable buildings but state 
 ## Scope and interfaces
 
 Owned: interior kit, templates, look rules, generation, rooms, navigation, stairs and elevators, doors, interior objects, light, occupants, data props and entry. Not owned: avatar modes (`CITY-AVATAR`).
-

@@ -4,7 +4,7 @@
 
 - The piece rows: `CITY-CRAFT-R001.1` to `CITY-CRAFT-R001.10`.
 - The placement rows: `CITY-CRAFT-R002.1` to `CITY-CRAFT-R002.9`.
-- The structure rows: `CITY-CRAFT-R003.1` to `CITY-CRAFT-R003.6`.
+- The structure rows: `CITY-CRAFT-R003.1` to `CITY-CRAFT-R003.8`.
 - The recipe rows: `CITY-CRAFT-R004.1` to `CITY-CRAFT-R004.9`.
 - The item rows: `CITY-CRAFT-R005.1` to `CITY-CRAFT-R005.13`.
 - The bound suites carry `CITY-CRAFT-R001.1` to `CITY-CRAFT-R005.13` under `tests/engine/craft/` and `e2e/`.
@@ -13,6 +13,7 @@
 
 - A-1: The whole family is planned; `tests/engine/craft/` does not exist yet. Status: resolved-by-fact `CITY-CRAFT-R001.1`. Decision: the clauses state the specified behaviour until the owning change lands.
 - A-2: The job row raises in camelCase. Status: resolved-by-fact `CITY-CRAFT-R004.4`. Decision: the clause carries `ILLEGAL_CRAFT_TRANSITION` in UPPER_SNAKE.
+- A-3: Bearing strengths and free spans are round values for play. Status: decided D-3. Decision: they are data of the rock table and no engineering advice.
 
 ## Gap sweep
 
@@ -37,11 +38,13 @@
 
 - D-1: The planned rows keep their specified clauses until the owning change lands.
 - D-2: Every craft job is an explicit machine with a test for every edge.
+- D-3: The ground gives support through the planet field and no second ground model. A dig then acts on every structure at once.
 
 ## Alternatives
 
 - Implicit piece state. Rejected: every piece is a registered entry with sockets.
 - Per-item inventory stores. Rejected: items, crafting and equipment share one store.
+- Stress in the rock by finite elements. Rejected: it costs far more than a tick, and players need a rule that they can foresee.
 
 ## Review
 
