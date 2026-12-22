@@ -23,6 +23,8 @@ describe('CITY-KIT-R021 the kit-suites CI job', () => {
     expect(job).toContain('cp -r build/kit build/kit-public/city-assets')
     expect(job).toContain("CITY_KIT_REQUIRED: '1'")
     expect(job).toContain('CITY_KIT_PUBLIC_DIR: build/kit-public')
+    // spec: CITY-PACKAGE-R003.2
+    expect(job).toMatch(/pnpm run kit:pack\n\s+node dist\/bin\/fetch-kit\.js --out \S+ --from build\/arbora-city-kit-\*\.tar\.gz\n\s+node scripts\/check-packed-kit\.mjs/)
     expect(job).not.toMatch(/continue-on-error/)
     const importers = testFiles(join(REPO_ROOT, 'tests'))
       .filter((f) => readFileSync(f, 'utf8').includes(['kit', 'Built'].join('')))

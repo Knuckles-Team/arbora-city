@@ -48,7 +48,7 @@ import { selectTransport, type SnapshotTransportKind } from '../runtime/transpor
 import { createWorldMirror, type WorldApplied } from '../runtime/worldSync'
 import { TICK_MS } from '../runtime/constants'
 import { capturePlayerAction } from '../perf/activity'
-import { assetsLockSchema, catalogSchema, KIT_LICENCE_ALLOWLIST, kitLockSchema } from '../../source/schemas'
+import { assetsLockSchema, anyCatalogSchema, KIT_LICENCE_ALLOWLIST, kitLockSchema } from '../../source/schemas'
 import { createController, refusalText, type CityController } from '../control/controller'
 import type { DebugResult } from '../control/debugCommands'
 import type { ActionDescriptor } from '../control/descriptors'
@@ -245,6 +245,7 @@ async function verifyAssets(): Promise<void> {
   let files: { bytes: number; sha256: string; license: string }[] = []
   let paths: string[] = []
   let allowlist: string[] = []
+  let catalogFile = 'kit/catalog.json'
   try {
     const raw = await readAssetJson('assets.lock.json')
     const kit = kitLockSchema.safeParse(raw)
@@ -253,6 +254,7 @@ async function verifyAssets(): Promise<void> {
       paths = kit.data.map((f) => `city-assets/${f.file}`)
       files = kit.data.map((f) => ({ bytes: f.bytes, sha256: f.sha256, license: f.licence ?? 'kit' }))
       allowlist = ['kit', ...KIT_LICENCE_ALLOWLIST]
+      catalogFile = 'catalog.json'
     } else {
       const parsed = assetsLockSchema.safeParse(raw)
       if (!parsed.success) throw new Error('lockfile shape invalid')
@@ -277,11 +279,11 @@ async function verifyAssets(): Promise<void> {
   }
   const catalogRead = (async (): Promise<void> => {
     try {
-      const parsed = catalogSchema.safeParse(await readAssetJson('kit/catalog.json'))
+      const parsed = anyCatalogSchema.safeParse(await readAssetJson(catalogFile))
       if (!parsed.success) throw new Error('catalog shape invalid')
       setCatalog(parsed.data.entries)
     } catch (err) {
-      bus.emit(makeEvent('asset.failed', {}, `kit/catalog.json: ${String(err)}`))
+      bus.emit(makeEvent('asset.failed', {}, `${catalogFile}: ${String(err)}`))
     }
   })()
   const startup: Promise<unknown>[] = [catalogRead]
