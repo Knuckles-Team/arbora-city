@@ -53,3 +53,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T047 [US1] CITY-PACKAGE-R013 Implement and bind the test for One registry names every upstream project with its tier, licence, pin and notice.
 - [x] T048 [US4] CITY-PACKAGE-R001.7 Implement and bind the test for The embed page fills any window.
 - [ ] T049 [US1] CITY-PACKAGE-R014 Implement and bind the test for The repository has a public documentation page on the ecosystem site.
+- [x] T050 [US3] CITY-PACKAGE-R003.4 Implement and bind the test for A repeated release run keeps the kit the tag already released.

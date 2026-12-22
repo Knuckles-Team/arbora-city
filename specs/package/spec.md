@@ -100,7 +100,7 @@ A developer new to the stack runs one command to play the game on a local Arbora
 - **FR-005**: The embed page boots from an injected host or the labelled demo and fills any window. Rows: `CITY-PACKAGE-R001.5`, `CITY-PACKAGE-R001.7`.
 - **FR-006**: One CI workflow runs every gate. Rows: `CITY-PACKAGE-R001.6`.
 - **FR-007**: The city moves with history, its imports resolve, its specs keep resolving and the scaffolding is removed. Rows: `CITY-PACKAGE-R002.1`, `CITY-PACKAGE-R002.2`, `CITY-PACKAGE-R002.3`, `CITY-PACKAGE-R002.4`.
-- **FR-008**: A tag publishes the package and a reproducible kit artifact that hosts verify. Rows: `CITY-PACKAGE-R003.1`, `CITY-PACKAGE-R003.2`, `CITY-PACKAGE-R003.3`.
+- **FR-008**: A tag publishes the package and a reproducible kit artifact that hosts verify. Rows: `CITY-PACKAGE-R003.1`, `CITY-PACKAGE-R003.2`, `CITY-PACKAGE-R003.3`, `CITY-PACKAGE-R003.4`.
 - **FR-009**: Upstream reference projects are vendored whole, pinned and license-checked under `third_party/`. Game code copies from them and never imports them. Rows: `CITY-PACKAGE-R005`.
 - **FR-010**: The session server builds into one non-root container image on a tag, with a declared 4 GiB limit. Rows: `CITY-PACKAGE-R006.1`.
 - **FR-011**: A self-host bundle starts, stops, updates and rolls back the server; versions are checked at join. Rows: `CITY-PACKAGE-R006.2`, `CITY-PACKAGE-R006.3`.
