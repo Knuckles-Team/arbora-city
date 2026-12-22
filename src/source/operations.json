@@ -125,7 +125,8 @@
   },
   {
     "op": "fleet.city.presence.heartbeat",
-    "verb": "write"
+    "verb": "write",
+    "plan": false
   },
   {
     "op": "agents.plan_run",

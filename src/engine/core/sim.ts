@@ -751,6 +751,14 @@ function placeConnector(def: ConnectorDef, plot: Plot, prebuilt: boolean): void 
 // ---- Setup -----------------------------------------------------------------
 
 /**
+ * How many fleet connectors have an online building (CITY-WORLD-R002). The economy's houses and shops share the
+ * building category, so the count starts from the fleet.
+ */
+export function onlineConnectors(w: Pick<typeof world, 'connectors' | 'buildings'>): number {
+  return w.connectors.filter((connector) => w.buildings[connector.id]?.online).length
+}
+
+/**
  * Seed the city from a connector list (fleet read or snapshot). Served packs
  * are built and online; registered-unpublished packs reserve a named plot
  * (CITY-WORLD-R002/R008). Plots are reserved in district-domain order

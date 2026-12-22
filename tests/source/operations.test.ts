@@ -22,6 +22,8 @@ describe('the control operations', () => {
     expect(verbOf('fleet.call')).toBe('write')
     expect(verbOf('approvals.decide')).toBe('write')
     expect(verbOf('evolution.proposals.decide')).toBe('write')
+    // Only the heartbeat runs without a plan, so a host refuses to run any other write unconfirmed.
+    expect(operations.filter((entry) => 'plan' in entry)).toEqual([{ op: 'fleet.city.presence.heartbeat', verb: 'write', plan: false }])
     // No op is listed twice.
     expect(new Set(LISTED).size).toBe(LISTED.length)
   })
