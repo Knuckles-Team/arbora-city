@@ -37,6 +37,7 @@ describe('package manifest', () => {
       './embed/index.html': './dist/embed/index.html',
       './kit.json': './dist/kit.json',
       './mapping/coverage.json': './dist/mapping/coverage.json',
+      './upstream/*': './dist/upstream/*',
       './scenarios/*': './dist/scenarios/*',
     })
   })
@@ -78,7 +79,7 @@ describe('the packed tarball', () => {
       for (const peer of ['three', 'zod']) symlinkSync(join(REPO_ROOT, 'node_modules', peer), join(modules, peer), 'dir')
       writeFileSync(join(project, 'package.json'), '{"type":"module"}')
       const probe = `
-        const subpaths = ['engine','engine/city.css','source','source/operations.json','embed','embed/index.html','kit.json']
+        const subpaths = ['engine','engine/city.css','source','source/operations.json','embed','embed/index.html','kit.json','upstream/upstream.lock.json']
         const resolved = subpaths.map((s) => import.meta.resolve('@knuckles-team/arbora-city/' + s))
         let refusal = ''
         try { import.meta.resolve('@knuckles-team/arbora-city/engine/core/sim') } catch (e) { refusal = e.code }
@@ -88,7 +89,7 @@ describe('the packed tarball', () => {
         resolved: string[]
         refusal: string
       }
-      expect(result.resolved).toHaveLength(7)
+      expect(result.resolved).toHaveLength(8)
       for (const url of result.resolved) expect(existsSync(new URL(url).pathname)).toBe(true)
       expect(result.refusal).toBe('ERR_PACKAGE_PATH_NOT_EXPORTED')
 

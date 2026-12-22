@@ -14,11 +14,34 @@ function packageFiles(): Plugin {
   }
 }
 
+/**
+ * Vite writes a library's worker URL as a nested expression that a host's bundler skips. A host bundles or serves the
+ * worker only when it can read the file name, so each one is written as the plain `new URL('<file>', import.meta.url)`.
+ */
+const NESTED_WORKER_URL = /new URL\(\s*\/\* @vite-ignore \*\/\s*new URL\((["'][^"']+["']),\s*import\.meta\.url\)\.href,\s*(?:["']{2}\s*\+\s*)?import\.meta\.url\s*\)/g
+
+// spec: CITY-PACKAGE-R001.2
+function hostReadableWorkerUrls(): Plugin {
+  return {
+    name: 'arbora-city-host-readable-worker-urls',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const plain = (code: string): string => code.replace(NESTED_WORKER_URL, 'new URL($1, import.meta.url)')
+      for (const file of Object.values(bundle)) {
+        if (file.type === 'chunk') file.code = plain(file.code)
+        else if (file.fileName.endsWith('.js')) file.source = plain(typeof file.source === 'string' ? file.source : new TextDecoder().decode(file.source))
+      }
+    },
+  }
+}
+
 export default defineConfig({
+  // Relative, so the worker URLs hold wherever a host serves the package.
+  base: './',
   publicDir: false,
   // The threaded Jolt glue starts its own pool workers and uses top-level await, which only the module worker format allows.
   worker: { format: 'es', rollupOptions: { output: { codeSplitting: false } } },
-  plugins: [packageFiles()],
+  plugins: [packageFiles(), hostReadableWorkerUrls()],
   build: {
     outDir: 'dist',
     emptyOutDir: false,

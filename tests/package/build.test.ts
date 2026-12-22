@@ -4,10 +4,13 @@
  * and the embed. The engine keeps `three` external; the embed bundles it.
  */
 // spec: CITY-PACKAGE-R001.2, CITY-PACKAGE-R004.3
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { build } from 'vite'
 import { describe, expect, it } from 'vitest'
 import { ensureBuilt, walk } from '../support/build'
+import { REPO_ROOT } from '../support/kit'
 
 const bare = (text: string, name: string): boolean =>
   new RegExp(`(?:from|import)\\s*["']${name}(?:/[^"']*)?["']`).test(text)
@@ -41,6 +44,40 @@ describe('the one build', () => {
     expect(files.filter((f) => /^assets\/jolt-physics\.multithread\.wasm-[\w-]+\.js$/.test(f))).toHaveLength(1)
     expect(files).toHaveLength(5)
   })
+
+  // spec: CITY-PACKAGE-R001.2
+  it('a_host_bundle_ships_the_simulation_worker', async () => {
+    const dist = ensureBuilt()
+    const scripts = walk(dist).filter((f) => f.endsWith('.js'))
+    const named: string[] = []
+    for (const file of scripts) {
+      const text = readFileSync(join(dist, file), 'utf8')
+      // A path from the root exists only on a host that happens to serve this package's files there.
+      expect(text, file).not.toMatch(/["'`]\/assets\//)
+      if (file.startsWith('embed/')) continue
+      for (const m of text.matchAll(/new Worker\(\s*new URL\(["']([^"']+)["'],\s*import\.meta\.url\)/g)) {
+        expect(existsSync(join(dist, dirname(file), m[1])), `${file} -> ${m[1]}`).toBe(true)
+        named.push(m[1])
+      }
+    }
+    expect(named.some((f) => /sim\.worker-[\w-]+\.js$/.test(f))).toBe(true)
+
+    const host = mkdtempSync(join(tmpdir(), 'arbora-city-host-'))
+    try {
+      const modules = join(host, 'node_modules')
+      mkdirSync(join(modules, '@knuckles-team'), { recursive: true })
+      symlinkSync(REPO_ROOT, join(modules, '@knuckles-team', 'arbora-city'), 'dir')
+      writeFileSync(join(host, 'package.json'), '{"type":"module"}')
+      writeFileSync(join(host, 'main.js'), "import { mountCity } from '@knuckles-team/arbora-city/engine'\nglobalThis.mountCity = mountCity\n")
+      writeFileSync(join(host, 'index.html'), '<script type="module" src="./main.js"></script>')
+      await build({ root: host, configFile: false, logLevel: 'silent', worker: { format: 'es' }, build: { outDir: 'out', minify: false } })
+      const emitted = walk(join(host, 'out', 'assets'))
+      expect(emitted.filter((f) => /^sim\.worker-[\w-]+\.js$/.test(f))).toHaveLength(1)
+      expect(emitted.filter((f) => /^jolt-physics\.multithread\.wasm-[\w-]+\.js$/.test(f)).length).toBeGreaterThan(0)
+    } finally {
+      rmSync(host, { recursive: true, force: true })
+    }
+  }, 300_000)
 
   it('writes the bin with a node shebang and the data files the exports map names', () => {
     const dist = ensureBuilt()
