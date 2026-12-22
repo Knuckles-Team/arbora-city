@@ -37,4 +37,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T031 [US1] CITY-CONTROL-R005.5 Implement and bind the test for Hot-path proof: a spoken phrase runs a player command.
 - [ ] T032 [US1] CITY-CONTROL-R005 Prove the rollup through its child rows: Voice commands issue the same player commands (rollup).
 - [ ] T033 [US1] CITY-CONTROL-R006 Implement and bind the test for Every host capability reaches the handle, and every host tool names a handle method.
-- [ ] T034 [US1] CITY-CONTROL-R007 Implement and bind the test for A person turns a goal into a run: goal, proposed plan, preview, confirm. Needs `agents.plan_propose` (`ARBORA-OPS-R999`).
+- [ ] T034 [US1] CITY-CONTROL-R007 Implement and bind the test for A person turns a goal into a run: goal, proposed plan, preview, confirm. Needs `agents.plan_propose` (`ARBORA-OPS-R947`).
