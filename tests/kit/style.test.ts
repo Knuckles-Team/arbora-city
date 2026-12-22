@@ -21,28 +21,22 @@ describe('CITY-KIT-R022.1 style knobs', () => {
     expect(kitStyle.lod).toEqual(file.lod)
     expect(kitStyle.meshlets).toEqual(file.meshlets)
     // the Blender build reads them through kit/style.py
-    const py = spawnSync('python3', ['-I', '-c', 'import sys,json; sys.path.insert(0,"kit"); from style import load_style; print(json.dumps(load_style()))'], {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-    })
-    expect(py.status).toBe(0)
+    // and refuses a file with maxTriangles 600; one interpreter does both
+    const code = `import sys,json,tempfile,pathlib; sys.path.insert(0,"kit"); from style import load_style
+print(json.dumps(load_style()))
+s=json.load(open("kit/style/style.json")); s["meshlets"]["maxTriangles"]=600
+p=pathlib.Path(tempfile.mkdtemp())/"s.json"; p.write_text(json.dumps(s))
+print("READ", file=sys.stderr); load_style(p)`
+    const py = spawnSync('python3', ['-I', '-c', code], { cwd: REPO_ROOT, encoding: 'utf8' })
+    expect(py.stderr).toMatch(/^READ\n/)
     const built = JSON.parse(py.stdout)
     expect(built.lod).toEqual(file.lod)
     expect(built.meshlets).toEqual(file.meshlets)
-    // a fixture with maxTriangles 600 refuses, in both readers
+    // a fixture with maxTriangles 600 refuses, in both readers (the build's refusal is the last line of the run above)
     expect(() => parseStyle({ ...kitStyle, meshlets: { ...kitStyle.meshlets, maxTriangles: 600 } })).toThrow(/BAD_ARGUMENT/)
     expect(() => parseStyle({ ...kitStyle, meshlets: { ...kitStyle.meshlets, maxVertices: 300 } })).toThrow(/BAD_ARGUMENT/)
-    const bad = spawnSync(
-      'python3',
-      [
-        '-I',
-        '-c',
-        'import sys,json,tempfile,pathlib; sys.path.insert(0,"kit"); from style import load_style; s=json.load(open("kit/style/style.json")); s["meshlets"]["maxTriangles"]=600; p=pathlib.Path(tempfile.mkdtemp())/"s.json"; p.write_text(json.dumps(s)); load_style(p)',
-      ],
-      { cwd: REPO_ROOT, encoding: 'utf8' },
-    )
-    expect(bad.status).not.toBe(0)
-    expect(bad.stderr).toContain('BAD_ARGUMENT')
+    expect(py.status).not.toBe(0)
+    expect(py.stderr).toContain('BAD_ARGUMENT')
   })
 
   it('one_palette_source_and_no_literal_colours', () => {

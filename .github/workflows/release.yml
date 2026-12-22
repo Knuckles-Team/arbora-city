@@ -32,16 +32,29 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      # The validation renders the golden images.
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm run release:kit
-      - name: Attach the kit to the release
+      - name: Refuse a tag that is not the package version
         run: |
           set -euo pipefail
           version=$(node -p "require('./package.json').version")
           [ "$TAG" = "v$version" ] || { echo "::error::TAG_VERSION_MISMATCH: $TAG is not v$version. Nothing released."; exit 1; }
+          echo "version=$version" >> "$GITHUB_ENV"
+      # A repeated run keeps the kit the tag already released: a new build on another machine has other bytes.
+      - name: Look for the kit this tag already released
+        id: released
+        run: node scripts/released-kit.mjs
+      - if: steps.released.outputs.reuse != 'true'
+        run: corepack enable
+      - if: steps.released.outputs.reuse != 'true'
+        run: pnpm install --frozen-lockfile
+      # The validation renders the golden images.
+      - if: steps.released.outputs.reuse != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: steps.released.outputs.reuse != 'true'
+        run: pnpm run release:kit
+      - name: Attach the kit to the release
+        if: steps.released.outputs.reuse != 'true'
+        run: |
+          set -euo pipefail
           gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes \
             "build/arbora-city-kit-$version.tar.gz" build/kit/assets.lock.json dist/kit.json
 
