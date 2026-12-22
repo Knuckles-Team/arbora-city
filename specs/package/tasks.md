@@ -55,3 +55,53 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T049 [US1] CITY-PACKAGE-R014 Implement and bind the test for The repository has a public documentation page on the ecosystem site.
 - [x] T050 [US3] CITY-PACKAGE-R003.4 Implement and bind the test for A repeated release run keeps the kit the tag already released.
 - [ ] T051 [US3] CITY-PACKAGE-R015 Implement and bind the test for The release attaches the ground kernel for native hosts.
+- [ ] T052 [US1] CITY-PACKAGE-R016 Join the steps.
+  - Files: new: `tests/docs/develop.test.ts`.
+  - Outcome: The nine children must pass together.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/docs/develop.test.ts::the_guide_runs_from_a_fresh_checkout -q`.
+- [ ] T053 [US1] CITY-PACKAGE-R016.1 Share the flags.
+  - Files: new: `scripts/software-gl.mjs`, new: `tests/package/softwareGl.test.ts`.
+  - Outcome: The test must find the flags in each configuration and no flag in a test file.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/package/softwareGl.test.ts::one_flag_set_serves_every_browser_suite -q`.
+- [ ] T054 [US1] CITY-PACKAGE-R016.2 Fix the context.
+  - Files: new: `scripts/capped.sh`, new: `tests/package/softwareGl.test.ts`.
+  - Outcome: The test must read the six values and the number of retries.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/package/softwareGl.test.ts::context_is_pinned_and_retries_are_off -q`.
+- [ ] T055 [US1] CITY-PACKAGE-R016.3 Check the tools.
+  - Files: new: `scripts/doctor.mjs`, new: `tests/package/doctor.test.ts`.
+  - Outcome: The test must run with a wrong version and without a browser.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/package/doctor.test.ts::each_missing_tool_is_named_with_its_fix -q`.
+- [ ] T056 [US1] CITY-PACKAGE-R016.4 Record the host.
+  - Files: `scripts/perf-frame.mjs`, new: `scripts/host-record.mjs`, new: `tests/package/doctor.test.ts`.
+  - Outcome: The test must measure from a known camera and ask for an unknown one.
+  - Refusal triggers: FRAME_CAMERA_UNKNOWN.
+  - Accept: `pytest tests/package/doctor.test.ts::frame_report_carries_host_and_fixed_camera -q`.
+- [ ] T057 [US1] CITY-PACKAGE-R016.5 Write the guide.
+  - Files: new: `docs/develop.md`, new: `docs/lane-brief-template.md`, new: `tests/docs/develop.test.ts`.
+  - Outcome: The test must compare each command with `package.json` and each path with the tree.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/docs/develop.test.ts::guide_commands_exist_and_brief_has_every_section -q`.
+- [ ] T058 [US1] CITY-PACKAGE-R016.6 Renew the pictures.
+  - Files: `e2e/capture/golden.browser.ts`, `package.json`.
+  - Outcome: The test must renew the file, compare, and run the normal check without a change.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest e2e/capture/golden.browser.ts::regenerate_approved_grids -q`.
+- [ ] T059 [US1] CITY-PACKAGE-R016.7 Act on the page.
+  - Files: `scripts/play.mjs`, `e2e/play.browser.ts`.
+  - Outcome: The test must save, click, read and use a selector with many elements.
+  - Refusal triggers: SELECTOR_NOT_UNIQUE.
+  - Accept: `pytest e2e/play.browser.ts::the_page_verbs_act_on_one_element -q`.
+- [ ] T060 [US1] CITY-PACKAGE-R016.8 Count the frames.
+  - Files: new: `e2e/capture/settle.ts`, new: `tests/engine/capture/settle.test.ts`.
+  - Outcome: The test must settle after three frames and end after the longest wait.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/engine/capture/settle.test.ts::settle_counts_reads_and_never_reads_the_clock -q`.
+- [ ] T061 [US1] CITY-PACKAGE-R016.9 Stop the servers.
+  - Files: new: `scripts/dev-stop.mjs`, new: `tests/package/devStop.test.ts`.
+  - Outcome: The test must start one server here and one in another folder.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/package/devStop.test.ts::stops_only_this_checkouts_dev_server -q`.

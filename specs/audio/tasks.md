@@ -40,3 +40,23 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T034 [US6] CITY-AUDIO-R020.6 Implement and bind the test for Hot-path proof: from the forest to the cave.
 - [ ] T035 [US6] CITY-AUDIO-R020 Prove the rollup through its child rows: The land has its own sound (rollup).
 - [ ] T036 [US6] CITY-AUDIO-R021 Implement and bind the test for The ship is heard from the silence of space to the wind over a city.
+- [ ] T037 [US1] CITY-AUDIO-R022 Join the voice of the city.
+  - Files: new: `e2e/audio/identity.browser.ts`.
+  - Outcome: The three children must pass together.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest e2e/audio/identity.browser.ts::coherent_identity -q`.
+- [ ] T038 [US1] CITY-AUDIO-R022.1 Share the scales.
+  - Files: new: `src/engine/audio/scales.json`, new: `tests/engine/audio/scales.test.ts`.
+  - Outcome: The test must render the crossing of each pair of districts without a player.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/engine/audio/scales.test.ts::a_crossing_plays_only_shared_tones -q`.
+- [ ] T039 [US1] CITY-AUDIO-R022.2 Follow the mood.
+  - Files: new: `src/engine/audio/mood.ts`, new: `tests/engine/audio/mood.test.ts`.
+  - Outcome: The test must render the lowest, the middle and the highest mood.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/engine/audio/mood.test.ts::tempo_and_brightness_by_mood -q`.
+- [ ] T040 [US1] CITY-AUDIO-R022.3 Prove the voice.
+  - Files: new: `e2e/audio/identity.browser.ts`.
+  - Outcome: The run must record the day and find a planted silence.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest e2e/audio/identity.browser.ts::coherent_across_zoom_and_mood -q`.

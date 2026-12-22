@@ -85,3 +85,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T079 [US1] CITY-MAPPING-R005.2 Implement and bind the test for the strided windowed exact reassignment snap.
 - [ ] T080 [US1] CITY-MAPPING-R005.3 Implement and bind the test for the city-facing placement entry.
 - [ ] T081 [US1] CITY-MAPPING-R005.4 Implement and bind the test for the add-one stability budget.
+- [ ] T082 [US1] CITY-MAPPING-R001.5 Check the anchors.
+  - Files: `src/engine/mapping/catalog.json`, new: `tests/engine/mapping/anchors.test.ts`.
+  - Outcome: The test must fail for an unknown class, a double one and a missing class catalog.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/engine/mapping/anchors.test.ts::every_class_anchor_names_a_core_catalog_class -q`.
