@@ -5,11 +5,13 @@
  *
  *   node scripts/pack-kit.mjs [--kit build/kit] [--out build] [--version <v>]
  *                             [--url-base <https url>] [--kit-json dist/kit.json]
+ *                             [--commit <sha>]
  *
  * Names are sorted; every member has mtime 0, owner and group 0, mode 0644;
  * the gzip stream has no name and no time. The tarball holds `assets.lock.json`
  * and the files it lists: validation leaves its reports and captures in the same
  * directory, and a host refuses a file the lock does not name. The release attaches the tarball and the lock.
+ * The pointer names the commit the kit was built from, so a repeated release can tell its own kit from another's.
  */
 // spec: CITY-PACKAGE-R003.2
 import { createHash } from 'node:crypto'
@@ -81,6 +83,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       out: { type: 'string', default: join(ROOT, 'build') },
       version: { type: 'string' },
       'url-base': { type: 'string' },
+      commit: { type: 'string', default: process.env.GITHUB_SHA },
       'kit-json': { type: 'string', default: join(ROOT, 'dist', 'kit.json') },
     },
     strict: true,
@@ -96,7 +99,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   mkdirSync(resolve(values.out), { recursive: true })
   writeFileSync(join(resolve(values.out), file), tarball)
   const base = values['url-base'] ?? `${REPO_URL}/releases/download/v${version}`
-  const pointer = { version, url: `${base}/${file}`, sha256: createHash('sha256').update(tarball).digest('hex'), bytes: tarball.length }
+  const pointer = { version, url: `${base}/${file}`, sha256: createHash('sha256').update(tarball).digest('hex'), bytes: tarball.length, ...(values.commit && { commit: values.commit }) }
   mkdirSync(dirname(resolve(values['kit-json'])), { recursive: true })
   writeFileSync(resolve(values['kit-json']), `${JSON.stringify(pointer, null, 2)}\n`)
   console.log(`pack-kit: ${file} ${pointer.bytes} bytes sha256 ${pointer.sha256}`)

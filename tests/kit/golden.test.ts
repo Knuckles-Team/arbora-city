@@ -52,13 +52,17 @@ describe('CITY-KIT-R023.5 materials section', () => {
     const sha = (b: Buffer): string => createHash('sha256').update(b).digest('hex')
     const lock = (digest: string) => JSON.stringify([{ id: 'm1', map: 'albedo', sha256: 'a'.repeat(64), width: 512, height: 512, ktx2Sha256: digest }])
     const section = (balls: string) => `(setattr(v, 'run_suite', lambda o, s, n: {'materials': ${balls}}), v.check_materials(out))[1]`
+    const matching = section("[{'key': 'm1.material-ball', 'status': 'match'}]")
+    const relock = `__import__('pathlib').Path(out, 'materials', 'maps.lock.json').write_text(${JSON.stringify(lock('0'.repeat(64)))})`
     writeFileSync(join(out, 'materials', 'maps.lock.json'), lock(sha(ktx)))
-    expect(py(out, section("[{'key': 'm1.material-ball', 'status': 'match'}]")).value.passed).toBe(true)
+    // one interpreter judges the four cases in order; the last one runs after a changed lock
+    const cases = [matching, section("[{'key': 'm1.material-ball', 'status': 'changed'}]"), section("[{'key': 'other.material-ball', 'status': 'match'}]"), `(${relock}, ${matching})[1]`]
+    const [good, changed, missing, flipped] = py(out, `[${cases.join(', ')}]`).value
+    expect(good.passed).toBe(true)
     // a ball that changed with no approval fails; a material with no ball fails
-    expect(py(out, section("[{'key': 'm1.material-ball', 'status': 'changed'}]")).value).toMatchObject({ passed: false, changed: ['m1.material-ball'] })
-    expect(py(out, section("[{'key': 'other.material-ball', 'status': 'match'}]")).value).toMatchObject({ passed: false, missingBalls: ['m1'] })
+    expect(changed).toMatchObject({ passed: false, changed: ['m1.material-ball'] })
+    expect(missing).toMatchObject({ passed: false, missingBalls: ['m1'] })
     // a flipped map digest fails
-    writeFileSync(join(out, 'materials', 'maps.lock.json'), lock('0'.repeat(64)))
-    expect(py(out, section("[{'key': 'm1.material-ball', 'status': 'match'}]")).value.bad).toEqual([{ id: 'm1', map: 'albedo', problem: 'KTX2_DIGEST' }])
+    expect(flipped.bad).toEqual([{ id: 'm1', map: 'albedo', problem: 'KTX2_DIGEST' }])
   })
 })
