@@ -3,6 +3,9 @@ name: Release
 # A pushed v* tag publishes the package through the shared npm lane (CITY-PACKAGE-R003.1). The lane runs
 # every gate first, so a tag on a red commit publishes nothing. The token publishes the first release only;
 # every later release publishes by trusted publishing (PIPE-RELEASE-R033.2 to R033.4).
+#
+# The kit is built and attached to the GitHub release first (CITY-PACKAGE-R003.2): the npm package holds only a
+# pointer to it, so a package published before its kit could not give a host any asset.
 on:
   push:
     tags: ['v*']
@@ -11,7 +14,39 @@ permissions:
   contents: read
 
 jobs:
+  kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Refuse a commit whose CI did not pass
+        run: |
+          set -euo pipefail
+          passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --branch main --status success --json databaseId --jq length)
+          [ "$passed" -gt 0 ] || { echo "::error::CI_NOT_GREEN: no passing CI run on main for $GITHUB_SHA. Nothing released."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      # The validation renders the golden images.
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run release:kit
+      - name: Attach the kit to the release
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          [ "$TAG" = "v$version" ] || { echo "::error::TAG_VERSION_MISMATCH: $TAG is not v$version. Nothing released."; exit 1; }
+          gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes \
+            "build/arbora-city-kit-$version.tar.gz" build/kit/assets.lock.json dist/kit.json
+
   npm:
+    needs: kit
     permissions:
       contents: read
       id-token: write
@@ -23,6 +58,11 @@ jobs:
       lint: pnpm run lint
       test: pnpm test
       build: pnpm run build
+      # The pointer comes from the release, and the package's own command fetches and checks the kit through it.
+      pre-publish: >-
+        curl -fsSL --retry 5 --retry-all-errors -o dist/kit.json
+        "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/kit.json"
+        && node dist/bin/fetch-kit.js --out build/kit-published
       publish: true
     secrets:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

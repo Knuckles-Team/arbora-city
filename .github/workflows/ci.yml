@@ -107,6 +107,15 @@ jobs:
             tests/engine/perfBudget.test.ts \
             tests/engine/worldgen.test.ts \
             tests/kit/kitGate.test.ts
+      # The release path on the real kit (CITY-PACKAGE-R003.2): validate, pack, and fetch it back with the built package.
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Pack the kit and fetch it back
+        run: |
+          set -euo pipefail
+          pnpm run build
+          pnpm run kit:pack
+          node dist/bin/fetch-kit.js --out build/kit-fetched --from build/arbora-city-kit-*.tar.gz
+          node scripts/check-packed-kit.mjs
 
   # The cross-engine proofs run in every supported browser (CITY-ARCH-R020.4, CITY-ARCH-R020.8).
   upstream-browsers:

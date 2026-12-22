@@ -3,7 +3,7 @@
 `write_catalog(out_dir)` reads `build-report.json` (one entry per built family) and the final
 files, and writes `catalog.json` with `{ id, file, category, sockets, lodDistancesM, bounds,
 triangles, sha256, bytes }` per family (plus `meshlets` when the family has a sidecar) and
-`assets.lock.json` with `{ file, sha256, bytes }` for every file of the kit.
+`assets.lock.json` with `{ file, sha256, bytes }` for every file of the kit, the catalog included.
 """
 # spec: CITY-KIT-R016
 import hashlib
@@ -16,7 +16,7 @@ from style import load_style  # noqa: E402
 from sources import load_sources  # noqa: E402
 
 # Reports the build writes about itself; they are not kit files and the lock does not list them.
-REPORTS = {"build-report.json", "catalog.json", "assets.lock.json", "validation.json"}
+REPORTS = {"build-report.json", "assets.lock.json", "validation.json"}
 
 
 def _digest(path):

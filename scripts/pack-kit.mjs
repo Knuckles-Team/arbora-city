@@ -7,13 +7,14 @@
  *                             [--url-base <https url>] [--kit-json dist/kit.json]
  *
  * Names are sorted; every member has mtime 0, owner and group 0, mode 0644;
- * the gzip stream has no name and no time. The kit directory must hold
- * `assets.lock.json`. The release attaches the tarball and the lock.
+ * the gzip stream has no name and no time. The tarball holds `assets.lock.json`
+ * and the files it lists: validation leaves its reports and captures in the same
+ * directory, and a host refuses a file the lock does not name. The release attaches the tarball and the lock.
  */
 // spec: CITY-PACKAGE-R003.2
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -22,14 +23,11 @@ import { constants, gzipSync } from 'node:zlib'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO_URL = 'https://github.com/Knuckles-Team/arbora-city'
 
-/** Every regular file under `dir`, as sorted paths relative to it. */
-function files(dir, base = dir) {
-  return readdirSync(dir)
-    .flatMap((name) => {
-      const path = join(dir, name)
-      return statSync(path).isDirectory() ? files(path, base) : [relative(base, path).split('\\').join('/')]
-    })
-    .sort()
+/** The lock and every file it lists, as sorted paths relative to `dir`. */
+function files(dir) {
+  const lock = join(dir, 'assets.lock.json')
+  if (!existsSync(lock)) throw new Error(`${dir} holds no assets.lock.json`)
+  return ['assets.lock.json', ...JSON.parse(readFileSync(lock, 'utf8')).map((entry) => entry.file)].sort()
 }
 
 /** Write `value` as a zero-padded octal field of `length` bytes, NUL-terminated. */
@@ -67,7 +65,6 @@ function header(path, size) {
 /** The reproducible tarball of `kitDir`. */
 export function packKit(kitDir) {
   const names = files(kitDir)
-  if (!names.includes('assets.lock.json')) throw new Error(`${kitDir} holds no assets.lock.json`)
   const parts = []
   for (const name of names) {
     const data = readFileSync(join(kitDir, name))

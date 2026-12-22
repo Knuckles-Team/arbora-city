@@ -5,13 +5,13 @@
  * verify the asset kit at host build time (CITY-PACKAGE-R003.3). It reads the
  * installed `kit.json`, downloads its `url` over HTTPS only (or reads
  * `--from`), checks the tarball's SHA-256 and size, extracts into a temporary
- * sibling directory, checks every file against `assets.lock.json`, then
- * renames the directory to `<dir>`. A failure leaves no `<dir>`. Exit codes:
+ * sibling directory, checks every file against `assets.lock.json`, adds the
+ * package's engine files as `upstream/`, then renames the directory to `<dir>`. A failure leaves no `<dir>`. Exit codes:
  * 0 success, 2 usage error, 3 digest mismatch, 4 download failure.
  */
 // spec: CITY-PACKAGE-R003.3
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { get } from 'node:https'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -87,9 +87,9 @@ function download(url: string, redirects = 5): Promise<Uint8Array> {
   })
 }
 
-/** The `{ path: { sha256, bytes } }` entries of a lock, in either the record or the list form. */
+/** The entries of a lock: the list the kit build writes (CITY-KIT-R016), or the older `{ files: { path: entry } }`. */
 function lockEntries(raw: unknown): Map<string, { sha256: string; bytes: number }> {
-  const files = (raw as { files?: unknown } | null)?.files
+  const files = Array.isArray(raw) ? raw : (raw as { files?: unknown } | null)?.files
   const entries = new Map<string, { sha256: string; bytes: number }>()
   const add = (path: unknown, v: unknown): void => {
     const e = v as { sha256?: unknown; bytes?: unknown } | null
@@ -105,7 +105,7 @@ function lockEntries(raw: unknown): Map<string, { sha256: string; bytes: number 
 }
 
 /** Fetch, verify and install the kit described by `kit` into `out`. */
-export async function fetchKit(options: { out: string; from?: string; kit: KitPointer }): Promise<void> {
+export async function fetchKit(options: { out: string; from?: string; kit: KitPointer; upstream?: string }): Promise<void> {
   const out = resolve(options.out)
   const tarball = options.from ? new Uint8Array(readFileSync(options.from)) : await download(options.kit.url)
   if (tarball.length !== options.kit.bytes || sha256(tarball) !== options.kit.sha256) {
@@ -142,6 +142,8 @@ export async function fetchKit(options: { out: string; from?: string; kit: KitPo
       mkdirSync(dirname(target), { recursive: true })
       writeFileSync(target, m.data)
     }
+    // The engine reads its physics and navigation modules below the kit URL.
+    if (options.upstream && existsSync(options.upstream)) cpSync(options.upstream, join(temp, 'upstream'), { recursive: true })
     rmSync(out, { recursive: true, force: true })
     renameSync(temp, out)
   } finally {
@@ -149,9 +151,12 @@ export async function fetchKit(options: { out: string; from?: string; kit: KitPo
   }
 }
 
+/** A file of the installed package, beside `bin/`. */
+const installed = (name: string): string => join(dirname(fileURLToPath(import.meta.url)), '..', name)
+
 /** Read the `kit.json` the installed package ships next to `bin/`. */
 function installedPointer(): KitPointer {
-  const path = join(dirname(fileURLToPath(import.meta.url)), '..', 'kit.json')
+  const path = installed('kit.json')
   if (!existsSync(path)) throw new KitFailure(EXIT.download, 'this package ships no kit.json')
   const raw = JSON.parse(readFileSync(path, 'utf8')) as Partial<KitPointer>
   if (typeof raw.url !== 'string' || typeof raw.sha256 !== 'string' || typeof raw.bytes !== 'number') {
@@ -168,7 +173,7 @@ export async function main(argv: string[], kit?: KitPointer): Promise<number> {
     return EXIT.usage
   }
   try {
-    await fetchKit({ out: parsed.out, from: parsed.from, kit: kit ?? installedPointer() })
+    await fetchKit({ out: parsed.out, from: parsed.from, kit: kit ?? installedPointer(), upstream: installed('upstream') })
     process.stdout.write(`arbora-city-kit: verified kit in ${parsed.out}\n`)
     return EXIT.ok
   } catch (err) {
@@ -178,4 +183,5 @@ export async function main(argv: string[], kit?: KitPointer): Promise<number> {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) process.exit(await main(process.argv.slice(2)))
+// Package managers start the command through a link, so compare the real path.
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) process.exit(await main(process.argv.slice(2)))

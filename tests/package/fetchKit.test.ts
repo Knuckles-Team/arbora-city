@@ -56,7 +56,7 @@ describe('fetching the kit at host build time (CITY-PACKAGE-R003.3)', () => {
     const out3 = join(work, 'out-member')
     expect(await main(['--out', out3, '--from', memberPath], pointerFor(memberTampered))).toBe(EXIT.digest)
     expect(existsSync(out3)).toBe(false)
-    expect(readTar(raw).find((m) => m.path === 'kit/building.fixture.glb')).toBeDefined()
+    expect(readTar(raw).find((m) => m.path === 'building/building.fixture.glb')).toBeDefined()
 
     // Usage errors and a non-HTTPS URL.
     expect(await main([], pointerFor(clean))).toBe(EXIT.usage)

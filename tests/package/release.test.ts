@@ -21,6 +21,25 @@ describe('release workflow', () => {
     expect(release).toMatch(/id-token: write/)
   })
 
+  // spec: CITY-PACKAGE-R003.2
+  it('the_release_attaches_the_kit_before_the_package_publishes', () => {
+    const [kit, npm] = release.slice(release.indexOf('\n  kit:\n')).split('\n  npm:\n')
+    const at = (step: string): number => {
+      const index = kit.indexOf(step)
+      expect(index, step).toBeGreaterThan(-1)
+      return index
+    }
+    expect(at('CI_NOT_GREEN')).toBeLessThan(at('run: pnpm run release:kit'))
+    expect(at('run: pnpm run release:kit')).toBeLessThan(at('gh release create'))
+    expect(kit).toMatch(/arbora-city-kit-\$version\.tar\.gz" build\/kit\/assets\.lock\.json dist\/kit\.json/)
+    expect(npm).toMatch(/needs: kit\n/)
+    expect(npm).toMatch(/pre-publish: >-\n[^#]*-o dist\/kit\.json[^#]*node dist\/bin\/fetch-kit\.js --out/)
+    const scripts = (manifest as unknown as { scripts: Record<string, string> }).scripts
+    expect(scripts.prepublishOnly).toBe('node scripts/check-packed-kit.mjs')
+    expect(scripts['release:kit']).toBe('pnpm run kit:build && pnpm run kit:pack')
+    expect(scripts['kit:pack']).toBe('pnpm run kit:validate && node scripts/pack-kit.mjs')
+  })
+
   // spec: CITY-PACKAGE-R003.1
   it('package_json_declares_the_version_constant_autoversioner_keeps_equal', () => {
     const declared = (manifest as { autoversioner?: { extra?: { path: string; template: string }[] } }).autoversioner

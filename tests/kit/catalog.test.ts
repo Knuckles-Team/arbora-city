@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { builtKit, kitAvailable } from '../support/builtKit'
 
 
-const REPORTS = new Set(['build-report.json', 'catalog.json', 'assets.lock.json', 'validation.json'])
+const REPORTS = new Set(['build-report.json', 'assets.lock.json', 'validation.json'])
 
 /** Every kit file under `dir` (relative, sorted), without the build's own reports and the raw bakes. */
 function kitFiles(dir: string, base = dir): string[] {

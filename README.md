@@ -89,7 +89,7 @@ platform connection.
 
 The bundled source offers a labelled simulation for exploration. It is not a
 live platform feed. The host-facing contract is in place. The Arbora-backed
-source and asset-kit fetcher are not yet available.
+source is not yet available.
 See [Current status](#current-status) before integrating it.
 
 ## Key capabilities
@@ -168,13 +168,12 @@ const city = mountCity(container, {
 ```
 
 Give the container an explicit height. The kit URL must serve the catalog,
-lockfile and assets expected by the runtime. Kit fetching and packaging are
-still in progress; the `arbora-city-kit` command currently reports that
-fetching is unavailable. Asset verification failures are surfaced by the city.
+lockfile and assets expected by the runtime. From 0.1.3, run
+`arbora-city-kit --out <directory>` in the host's build to fetch them: it checks
+every file and adds the physics and navigation engines as `upstream/`. Asset
+verification failures are surfaced by the city.
 
-Serve the package files under `@knuckles-team/arbora-city/upstream/` at
-`<kitBaseUrl>/upstream/`: they hold the physics and navigation engines. Build
-the host with ES module workers (in Vite, `worker: { format: 'es' }`), and
+Build the host with ES module workers (in Vite, `worker: { format: 'es' }`), and
 allow `'wasm-unsafe-eval'` in its `script-src` policy.
 
 See the [kit recipes](kit/README.md) and [package requirements](specs/package/requirements.md).

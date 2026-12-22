@@ -220,6 +220,14 @@ export const catalogSchema = z.object({
   entries: z.array(catalogEntrySchema),
 })
 
+/** The catalog the kit build writes (CITY-KIT-R016), as the same entries: its families name no authoring stage. */
+export const kitCatalogSchema = z
+  .object({ families: z.array(catalogEntrySchema.omit({ source: true })) })
+  .transform(({ families }) => ({ entries: families.map((f) => ({ ...f, source: 'kit-build' })) }))
+
+/** Either catalog a kit may carry. */
+export const anyCatalogSchema = z.union([kitCatalogSchema, catalogSchema])
+
 export type FleetServer = z.infer<typeof fleetServerSchema>
 export type CityFleet = z.infer<typeof cityFleetSchema>
 export type CityStatus = z.infer<typeof cityStatusSchema>
