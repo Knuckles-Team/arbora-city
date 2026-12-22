@@ -21,7 +21,7 @@ import { CinematicMachine } from '../avatar/cameras/cinematic'
 import { motionPolicy } from '../access/motion'
 import { bus, makeEvent, setMode, setTimeSource } from './events'
 import { installCityFidelity, type CityFidelityHandle } from './fidelity'
-import { derivedRoadGraph, nextDocument, validateEdit, type LayoutOverride } from './layoutEdit'
+import { derivedRoadGraph, emptyLayoutOverride, nextDocument, validateEdit, type LayoutOverride } from './layoutEdit'
 import { EXEMPT_NONKIT_PINS } from './provenance'
 import { init2D, supportsWebGL } from './render2d'
 import { init3D } from './render3d'
@@ -628,6 +628,22 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   // the confirm applies the document the confirmed write carried.
   const layoutDocs = new Map<string, LayoutOverride>()
 
+  // spec: CITY-CONTROL-R001.4 -- after a refused layout write the page shows the stored layout, so the next edit
+  // starts from what is stored. A failed read keeps the old base, and the next save is refused as well.
+  const showStoredLayout = async (): Promise<void> => {
+    let doc: LayoutOverride
+    try {
+      doc = (await source.layout()) ?? emptyLayoutOverride()
+    } catch {
+      return
+    }
+    if (disposed) return
+    // The next edit reads the mirror, which must not lag behind the base the source now holds.
+    world.layoutDoc = doc
+    sim?.send({ type: 'input', input: { type: 'layout', doc } })
+    ui?.refresh()
+  }
+
   // spec: CITY-PACKAGE-R012
   // One dialogue manager per mounted renderer serves the seam and `query`.
   let dialogueFor: CityRenderer | null = null
@@ -712,7 +728,10 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         // applies the stored document it carried.
         const request = await controller.request('edits', {}, { doc })
         if (disposed) return { ok: true }
-        if (request.refusal !== undefined) return { ok: false, reason: refusalText(request.refusal) }
+        if (request.refusal !== undefined) {
+          await showStoredLayout()
+          return { ok: false, reason: refusalText(request.refusal) }
+        }
         if (request.planRef === undefined) return { ok: false, reason: 'unavailable' }
         layoutDocs.set(request.planRef, doc)
         emit('confirm', { planRef: request.planRef, summary: request.summary ?? '' })
@@ -1092,8 +1111,9 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
           void controller
             .confirm(held.id)
             .then(
-              () => {
+              (request) => {
                 if (disposed || isRun || doc === undefined) return
+                if (request.refusal !== undefined) return void showStoredLayout()
                 sim?.send({ type: 'input', input: { type: 'layout', doc } })
                 ui?.refresh()
               },

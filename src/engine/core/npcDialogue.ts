@@ -13,7 +13,7 @@
  */
 // spec: CITY-WORLD-R022
 import { bus, makeEvent } from './events'
-import { world } from './sim'
+import { onlineConnectors, world } from './sim'
 import type { CityRenderer, NpcEmotion, NpcGesture, NpcResponse, NpcInfo, NpcDialogueManager } from './types'
 import { ROLE_LABELS } from './ecosystem'
 import type { ActivityMode } from './sim'
@@ -70,9 +70,7 @@ function buildCityContext(): string {
     recentEvents.length > 0 ? recentEvents.map((d) => `  - ${d}`).join('\n') : '  (no recent events)'
 
   // Building stats.
-  const connectorBuildings = Object.values(world.buildings).filter(
-    (b) => b.category === 'connector' && b.online,
-  ).length
+  const connectorBuildings = onlineConnectors(world)
   const totalConnectors = world.connectors.length
   const activeTasks = world.tasks.filter((t) => t.state === 'active' || t.state === 'pending_approval').length
 
@@ -170,8 +168,7 @@ function callNpcDialogue(
     if (p.includes('hello') || p.includes('hi')) {
       text = `Operator ${npc.npcId} here. What's the situation?`
     } else if (p.includes('status') || p.includes('how are')) {
-      const connOnline = Object.values(world.buildings).filter((b) => b.category === 'connector' && b.online).length
-      text = `City operations are nominal. ${connOnline} connectors serving.`
+      text = `City operations are nominal. ${onlineConnectors(world)} connectors serving.`
     } else {
       text = `${npc.npcName} here. The city is running on its deterministic cycle. ${cityContext.split('\n').slice(-2).join(' ')}`
     }

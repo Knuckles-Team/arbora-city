@@ -19,7 +19,7 @@ import { legendLines, stateColor } from './encoding'
 import { ROLE_LABELS } from './ecosystem'
 import * as Economy from './economy'
 import type { TaxConfig } from './economy'
-import { isNight } from './sim'
+import { isNight, onlineConnectors } from './sim'
 import type { world as simWorld } from './sim'
 import type { CityActions, CityRenderer, CityUiElements, DebugSample, PerfSample, SelectionHit } from './types'
 import { DISTRICT_DOMAINS } from './layout'
@@ -117,12 +117,11 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
   function updateTopBar(): void {
     const ai = world.characters.filter((c) => c.kind === 'ai').length
     const npc = world.characters.filter((c) => c.kind === 'npc').length
-    const online = Object.values(world.buildings).filter((b) => b.category === 'connector' && b.online).length
     els.statPop.textContent = `${world.characters.length} (${ai} AI · ${npc} NPC)`
     els.statKnow.textContent = String(world.stats.knowledge)
     els.statTools.textContent = String(world.stats.toolCalls)
     els.statIncidents.textContent = String(world.stats.incidents)
-    els.statConnectors.textContent = `${online}/${world.connectors.length}`
+    els.statConnectors.textContent = `${onlineConnectors(world)}/${world.connectors.length}`
     els.clock.textContent = `Day ${world.day} · ${fmtClock(world.clock)} ${isNight(world.clock) ? '☾' : '☀'}`
     const mode = getMode()
     els.mode.textContent = mode === 'simulated' ? 'SIMULATED' : 'LIVE'

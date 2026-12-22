@@ -2,8 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyAction } from '../../../src/engine/core/actions'
 import { setPinFetcher } from '../../../src/engine/core/assets'
+import { DISTRICT_DOMAINS } from '../../../src/engine/core/layout'
 import { mountCity } from '../../../src/engine/index'
-import { createArboraSource, createDemoSource, type ArboraTransport } from '../../../src/source/index'
+import { createArboraSource, createDemoSource, TransportError, type ArboraTransport } from '../../../src/source/index'
 
 vi.mock('../../../src/engine/core/actions', async (importOriginal) => {
   const mod = await importOriginal<typeof import('../../../src/engine/core/actions')>()
@@ -173,6 +174,45 @@ describe('one player surface', () => {
     expect(layoutExecuted).toHaveLength(1)
     expect(layoutExecuted[0].params['plan_ref']).toBe(layoutHeld!.planRef)
 
+    handle.dispose()
+  })
+
+  // spec: CITY-CONTROL-R001.4
+  it('a_refused_layout_save_shows_the_stored_layout_and_the_next_save_keeps_it', async () => {
+    const header = { kind: 'layout', cell: 'layout', version: 1 }
+    const [mine, other] = DISTRICT_DOMAINS
+    const theirs = { kind: 'style', cell: `district:${other}`, domain: other, archetype: 'studio' }
+    let layer: { version: number; edits: Record<string, unknown>[] } = { version: 1, edits: [header] }
+    const transport: ArboraTransport = {
+      invoke: async (op, params) => {
+        if (op === 'fleet.catalog.list') return { servers: [], next_cursor: null }
+        if (op === 'fleet.city.edit_layer.get') return structuredClone(layer)
+        if (params['execute'] !== true) return { status: 'preview', plan_ref: `plan-${layer.version}`, summary: 's' }
+        if (params['base_version'] !== layer.version) throw new TransportError('REFUSED', 'stale', 'REVISION_CONFLICT')
+        layer = { version: layer.version + 1, edits: params['edits'] as Record<string, unknown>[] }
+        return { status: 'done', value: { version: layer.version } }
+      },
+    }
+    const handle = mountCity(container, { source: createArboraSource(transport, { signedInUser: true }), kitBaseUrl: '/kit', seed: 7, sandbox: true, speed: 0 })
+    await ready(handle)
+    const control = handle.control()
+    const save = async (state: string): Promise<void> => {
+      handle.dispatch({ type: 'layoutEdit', edit: { kind: 'district-style', domain: mine, archetype: 'docks' } })
+      await vi.waitFor(() => expect(control.machine.state).toBe('AwaitingConfirm'))
+      handle.dispatch({ type: 'confirm', planRef: control.machine.current!.planRef! })
+      await vi.waitFor(() => expect(control.machine.state).toBe(state))
+    }
+    const domains = (): unknown[] => layer.edits.filter((edit) => edit.kind === 'style').map((edit) => edit.domain)
+
+    // Another writer stores a style after the page read the layout.
+    layer = { version: 2, edits: [header, theirs] }
+    await save('Refused')
+    expect(domains()).toEqual([other])
+    control.reset()
+    // The page read the layout again, so its next save adds to the other writer's edit.
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await save('Done')
+    expect(new Set(domains())).toEqual(new Set([mine, other]))
     handle.dispose()
   })
 })

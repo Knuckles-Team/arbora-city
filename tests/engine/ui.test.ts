@@ -234,6 +234,20 @@ describe('inspector (in-place patching)', () => {
   })
 })
 
+describe('the top bar', () => {
+  // spec: CITY-WORLD-R002
+  it('counts_the_connectors_of_the_fleet_and_not_the_buildings_of_the_economy', () => {
+    const els = makeEls()
+    const ui = initUI(world, fakeRenderer(), noopActions, els)
+    const online = world.connectors.filter((c) => world.buildings[c.id]?.online).length
+    expect(online).toBeGreaterThan(0)
+    const some = Object.values(world.buildings).find((b) => b.category === 'connector')!
+    world.buildings['res-built'] = { ...some, id: 'res-built', served: false, online: true }
+    ui.tick(0.3)
+    expect(els.statConnectors.textContent).toBe(`${online}/${world.connectors.length}`)
+  })
+})
+
 describe('feed rows carry the bus-stamped marks (R010/R029)', () => {
   it('every row shows its provenance mark: SIM for the simulation', () => {
     const ui = initUI(world, fakeRenderer(), noopActions, els!)

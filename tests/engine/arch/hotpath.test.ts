@@ -19,7 +19,7 @@
  * same measurement: live heap after collection. The 1 MiB budget is the
  * spec's — not a setting to relax.
  */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createPool } from '../../../src/engine/arch/pool'
 import { FLEET_SNAPSHOT, fleetToConnectors } from '../../../src/engine/core/ecosystem'
 import { init2D } from '../../../src/engine/core/render2d'
@@ -45,6 +45,9 @@ function heapUsed(): number {
   return process.memoryUsage().heapUsed
 }
 
+/** One shared call for every canvas method, so the stub itself allocates nothing per draw. */
+const drawNothing = (): undefined => undefined
+
 function recordingStub2D(): () => void {
   const original = HTMLCanvasElement.prototype.getContext
   HTMLCanvasElement.prototype.getContext = function getContext(
@@ -56,8 +59,7 @@ function recordingStub2D(): () => void {
       const target: Record<string, unknown> = { canvas: this }
       return new Proxy(target, {
         get(t, prop) {
-          if (prop in t) return (t as Record<string, unknown>)[prop as string]
-          return () => undefined
+          return prop in t ? t[prop as string] : drawNothing
         },
       }) as unknown as RenderingContext
     }
@@ -72,32 +74,37 @@ function recordingStub2D(): () => void {
 }
 
 describe('CITY-ARCH-R017 — hot paths allocate nothing per tick or per frame', () => {
-  afterEach(() => {
-    resetSim()
-  })
+  let renderer: ReturnType<typeof init2D>
+  let container: HTMLElement
+  let restoreStub: () => void
 
-  it('frame_allocates_nothing', async () => {
-    // 2. The frame half: 1200 frame calls on a headless scene.
+  // Building the city and compiling the first frames is not the measurement,
+  // so it does not use the time of the test.
+  beforeAll(() => {
     initSim(fleetToConnectors(FLEET_SNAPSHOT))
-    const restoreStub = recordingStub2D()
-    const container = document.createElement('div')
+    restoreStub = recordingStub2D()
+    container = document.createElement('div')
     Object.defineProperty(container, 'clientWidth', { value: 640 })
     Object.defineProperty(container, 'clientHeight', { value: 480 })
     document.body.appendChild(container)
-    try {
-      const renderer = init2D(container, world, { onSelect: () => undefined })
-      for (let i = 0; i < 30; i++) renderer.render(FRAME_DELTA_S)
-      forceGC()
-      const frameBefore = heapUsed()
-      for (let i = 0; i < FRAME_CALLS; i++) renderer.render(FRAME_DELTA_S)
-      forceGC()
-      const frameAfter = heapUsed()
-      expect(frameAfter - frameBefore).toBeLessThanOrEqual(MAX_GROWTH_BYTES)
-      renderer.dispose()
-    } finally {
-      container.remove()
-      restoreStub()
-    }
+    renderer = init2D(container, world, { onSelect: () => undefined })
+    for (let i = 0; i < 30; i++) renderer.render(FRAME_DELTA_S)
+  })
+
+  afterAll(() => {
+    renderer.dispose()
+    container.remove()
+    restoreStub()
+    resetSim()
+  })
+
+  it('frame_allocates_nothing', () => {
+    // The frame half: 1200 frame calls on a headless scene.
+    forceGC()
+    const frameBefore = heapUsed()
+    for (let i = 0; i < FRAME_CALLS; i++) renderer.render(FRAME_DELTA_S)
+    forceGC()
+    expect(heapUsed() - frameBefore).toBeLessThanOrEqual(MAX_GROWTH_BYTES)
   })
 
   it('an empty pool reuses its oldest live item and counts one in poolRecycled', () => {
