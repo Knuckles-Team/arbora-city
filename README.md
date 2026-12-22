@@ -171,6 +171,12 @@ Give the container an explicit height. The kit URL must serve the catalog,
 lockfile and assets expected by the runtime. Kit fetching and packaging are
 still in progress; the `arbora-city-kit` command currently reports that
 fetching is unavailable. Asset verification failures are surfaced by the city.
+
+Serve the package files under `@knuckles-team/arbora-city/upstream/` at
+`<kitBaseUrl>/upstream/`: they hold the physics and navigation engines. Build
+the host with ES module workers (in Vite, `worker: { format: 'es' }`), and
+allow `'wasm-unsafe-eval'` in its `script-src` policy.
+
 See the [kit recipes](kit/README.md) and [package requirements](specs/package/requirements.md).
 
 ## Current status

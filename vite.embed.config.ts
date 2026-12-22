@@ -17,6 +17,8 @@ function embedPage(): Plugin {
 }
 
 export default defineConfig({
+  // Relative, so the page finds its worker under any path a host serves it from.
+  base: './',
   publicDir: false,
   // The threaded Jolt glue starts its own pool workers and uses top-level await, which only the module worker format allows.
   worker: { format: 'es', rollupOptions: { output: { codeSplitting: false } } },
