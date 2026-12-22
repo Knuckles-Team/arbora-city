@@ -74,6 +74,7 @@ A signed-in operator walks the city and saves layout edits. Their presence and e
 - **FR-011**: The source reads tools, approvals and proposals and writes tool calls and decisions, each under a requested plan. Rows: `CITY-SOURCE-R010.1`, `CITY-SOURCE-R010.2`, `CITY-SOURCE-R010.3`, `CITY-SOURCE-R010.4`, `CITY-SOURCE-R010.5`, `CITY-SOURCE-R010.6`.
 - **FR-012**: A scenario script drives the demo source with timed events, and the bundled set covers every event kind and state. Rows: `CITY-SOURCE-R011.1`, `CITY-SOURCE-R011.2`, `CITY-SOURCE-R011.3`, `CITY-SOURCE-R011.4`, `CITY-SOURCE-R011.5`.
 - **FR-013**: Engine modules that read or write Arbora take the injected source, never a request function or a URL. Rows: `CITY-SOURCE-R012`.
+- **FR-014**: The source speaks the shapes Arbora serves, so the city boots from a live Arbora. Rows: `CITY-SOURCE-R013`.
 
 ## Success Criteria
 
@@ -95,4 +96,3 @@ Overstory's `OVERSTORY-CITY-R003`, `R014`, `R020` and `R023` describe a host rou
 ## Scope and interfaces
 
 Owned: the interface, the schemas, the operation list, the Arbora source, the connection machine, the event-driven tick, cursors, the demo source, presence and writes. Not owned: the operations themselves (arbora), the host transports (overstory, axil), the mapping of events to forms (`CITY-MAPPING`).
-

@@ -49,8 +49,9 @@ describe('the two-step writes', () => {
   // spec: CITY-SOURCE-R008
   it('preview_then_confirm_and_expired_plan', async () => {
     const { transport, calls } = stubTransport([
+      { version: 4, edits: [] },
       { status: 'preview', plan_ref: 'plan-1', summary: 'one edit' },
-      { status: 'done', value: { stored: true } },
+      { status: 'done', value: { version: 5 } },
       { status: 'preview', plan_ref: 'plan-2', summary: 'another edit' },
       new TransportError('REFUSED', 'plan plan-2 expired', 'PLAN_EXPIRED'),
       { status: 'preview', plan_ref: 'plan-3', summary: 'a third edit' },
@@ -58,14 +59,16 @@ describe('the two-step writes', () => {
     ])
     const source = createArboraSource(transport)
 
-    // The first call carries no `execute`.
+    // The save is based on the layer the source read; the first write call carries no `execute`.
+    await source.layout()
+    calls.shift()
     expect(await source.saveEdits(DOC)).toEqual({ status: 'preview', planRef: 'plan-1', summary: 'one edit' })
     expect(calls[0].op).toBe('fleet.city.edit_layer.put')
     expect(calls[0].params).not.toHaveProperty('execute')
     expect(calls[0].params).not.toHaveProperty('plan_ref')
 
     // The confirm carries `execute: true` and the plan reference.
-    expect(await source.confirm('plan-1')).toEqual({ status: 'done', value: { stored: true } })
+    expect(await source.confirm('plan-1')).toEqual({ status: 'done', value: { version: 5 } })
     expect(calls[1].op).toBe('fleet.city.edit_layer.put')
     expect(calls[1].params).toMatchObject({ execute: true, plan_ref: 'plan-1' })
 

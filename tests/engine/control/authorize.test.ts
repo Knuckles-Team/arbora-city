@@ -55,6 +55,8 @@ function recording(): { transport: ArboraTransport; calls: { op: string; params:
   const calls: { op: string; params: Record<string, unknown> }[] = []
   const transport: ArboraTransport = {
     invoke: async (op, params) => {
+      // The read that every save is based on: no edit layer is stored.
+      if (op === 'fleet.city.edit_layer.get') return null
       calls.push({ op, params: { ...params } })
       return params['execute'] === true
         ? { status: 'done', value: { ran: true } }
