@@ -72,8 +72,11 @@ describe('the authorization guard', () => {
     // Every write reaches the transport twice: preview, then execute with
     // its plan. One request of each kind.
     const { transport, calls } = recording()
-    const controller = createController(createArboraSource(transport, { signedInUser: true }))
+    const source = createArboraSource(transport, { signedInUser: true })
+    const controller = createController(source)
     expect(controller.controlEnabled).toBe(true)
+    // A layout save needs the layout the page read.
+    await source.layout()
 
     for (const [kind, target, args] of REQUESTS) {
       const before = calls.length

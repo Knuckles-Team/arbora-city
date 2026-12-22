@@ -121,12 +121,6 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     }
   }
 
-  const readEditLayer = async (): Promise<EditLayer> => {
-    const op = 'fleet.city.edit_layer.get'
-    editLayer = parseEditLayer(await call(op, {}), op)
-    return editLayer
-  }
-
   const outcome = (raw: unknown, op: string, params: Record<string, unknown>): WriteOutcome => {
     const wire = parseResult(writeOutcomeWireSchema, raw, op)
     if (wire.status === 'done') return { status: 'done', value: wire.value }
@@ -210,11 +204,18 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
       return servers
     },
     async layout(): Promise<LayoutOverride | null> {
-      return layoutOf(await readEditLayer(), 'fleet.city.edit_layer.get')
+      const op = 'fleet.city.edit_layer.get'
+      const layer = parseEditLayer(await call(op, {}), op)
+      const doc = layoutOf(layer, op)
+      // The caller gets this document, so a save may replace it; an unreadable one never becomes the base.
+      editLayer = layer
+      return doc
     },
     async saveEdits(doc: LayoutOverride): Promise<WriteOutcome> {
       const op = 'fleet.city.edit_layer.put'
-      const layer = editLayer ?? (await readEditLayer())
+      const layer = editLayer
+      // spec: CITY-SOURCE-R013 -- a base read here would hide from the caller the edits that the save replaces.
+      if (layer === null) throw new SourceError('LAYOUT_NOT_READ', 'the layout was not read before the save', op)
       const params = { edits: editsOf(parseResult(layoutOverrideSchema, doc, op), layer), base_version: layer.version }
       // spec: CITY-SOURCE-R008
       return write(op, params)

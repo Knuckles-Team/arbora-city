@@ -12,6 +12,7 @@
   "PLAN_MISMATCH": "The plan does not match this action.",
   "SELF_APPROVAL": "The person cannot approve their own request.",
   "ALREADY_DECIDED": "This request was already decided.",
+  "LAYOUT_NOT_READ": "The layout was not read yet. Look at the current layout, then edit again.",
   "NOT_FOUND": "No such record was found.",
   "RATE_LIMITED": "Too many requests; wait a moment.",
   "UNAVAILABLE": "The control service is not available.",

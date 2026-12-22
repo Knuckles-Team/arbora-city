@@ -77,6 +77,7 @@ describe('createArboraSource', () => {
     )
     const source = createArboraSource({ invoke })
     const doc = { version: 1 as const, moves: [], roads: [], styles: [] }
+    await source.layout()
     expect(await source.saveEdits(doc)).toEqual({ status: 'preview', planRef: 'p1', summary: 'one move' })
     expect(await source.confirm('p1')).toEqual({ status: 'done', value: { version: 1, actor: 'a' } })
     await expect(source.confirm('p1')).rejects.toMatchObject({ code: 'REFUSED' })
@@ -138,5 +139,41 @@ describe('createArboraSource', () => {
     await source.layout()
     await save(DOC)
     expect(layer.version).toBe(7)
+  })
+
+  // spec: CITY-SOURCE-R013
+  it('a_save_without_a_read_layout_is_refused_and_an_edit_stored_in_between_survives', async () => {
+    const theirs = { kind: 'move', cell: 'plot:9', pin: 'theirs', plot: 9, rotation: 0 }
+    let layer: { version: number; edits: unknown[] } = { version: 0, edits: [] }
+    let named = true
+    const invoke = (op: string, params: Record<string, unknown>): Promise<unknown> => {
+      if (op === 'fleet.city.edit_layer.get') return Promise.resolve(structuredClone(layer))
+      if (!params.execute) return Promise.resolve({ status: 'preview', plan_ref: 'p', summary: 's' })
+      if (params.base_version !== layer.version) return Promise.reject(new TransportError('REFUSED', 'stale', 'REVISION_CONFLICT'))
+      layer = { version: layer.version + 1, edits: params.edits as unknown[] }
+      return Promise.resolve({ status: 'done', value: named ? { version: layer.version } : {} })
+    }
+    const source = createArboraSource({ invoke })
+    // Never read: refused. A tenant with no stored layer saves its first layout after a read.
+    await expect(source.saveEdits(DOC)).rejects.toMatchObject({ code: 'LAYOUT_NOT_READ' })
+    expect(await source.layout()).toBeNull()
+    named = false
+    await source.saveEdits(DOC)
+    await source.confirm('p')
+    expect(layer.version).toBe(1)
+
+    // That reply named no version, and somebody else stores an edit.
+    layer = { version: 2, edits: [...layer.edits, theirs] }
+    await expect(source.saveEdits(DOC)).rejects.toMatchObject({ code: 'LAYOUT_NOT_READ' })
+    await expect(source.saveEdits(DOC)).rejects.toMatchObject({ code: 'LAYOUT_NOT_READ' })
+    expect(layer.edits).toContainEqual(theirs)
+
+    // The read shows the edit, so a save on top of it keeps it.
+    const seen = await source.layout()
+    expect(seen?.moves).toContainEqual({ buildingId: 'theirs', plot: 9, rotation: 0 })
+    await source.saveEdits(seen!)
+    await source.confirm('p')
+    expect(layer.version).toBe(3)
+    expect(layer.edits).toContainEqual(theirs)
   })
 })

@@ -161,6 +161,7 @@ describe('arbora_source_parses_every_result', () => {
   it('a malformed write preview refuses with SCHEMA_MISMATCH naming the operation', async () => {
     const transport = { invoke: (op: string) => Promise.resolve(op.endsWith('.get') ? null : { status: 'preview', plan_ref: '', summary: 's' }) }
     const source = createArboraSource(transport)
+    await source.layout()
     await expect(source.saveEdits({ version: 1, moves: [], roads: [], styles: [] })).rejects.toMatchObject({ code: 'SCHEMA_MISMATCH', op: 'fleet.city.edit_layer.put' })
   })
 })
