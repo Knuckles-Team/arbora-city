@@ -14,7 +14,7 @@ const SCRIPT = join(REPO_ROOT, 'scripts', 'pack-kit.mjs')
 
 function pack(out: string): { tarball: Buffer; pointer: { version: string; url: string; sha256: string; bytes: number } } {
   const kitJson = join(out, 'kit.json')
-  const r = spawnSync('node', [SCRIPT, '--kit', join(work, 'kit'), '--out', out, '--version', '9.9.9', '--kit-json', kitJson], { encoding: 'utf8' })
+  const r = spawnSync('node', [SCRIPT, '--kit', join(work, 'kit'), '--out', out, '--version', '9.9.9', '--commit', 'c0ffee', '--kit-json', kitJson], { encoding: 'utf8' })
   expect(r.status, r.stderr).toBe(0)
   return {
     tarball: readFileSync(join(out, 'arbora-city-kit-9.9.9.tar.gz')),
@@ -40,6 +40,7 @@ describe('the kit release artifact (CITY-PACKAGE-R003.2)', () => {
       url: 'https://github.com/Knuckles-Team/arbora-city/releases/download/v9.9.9/arbora-city-kit-9.9.9.tar.gz',
       sha256: digest(first.tarball),
       bytes: first.tarball.length,
+      commit: 'c0ffee',
     })
     // A standard tar reads it: sorted names, owner 0, time 0.
     const listing = execFileSync('tar', ['-tvzf', join(work, 'a', 'arbora-city-kit-9.9.9.tar.gz')], { encoding: 'utf8', env: { ...process.env, TZ: 'UTC' } })

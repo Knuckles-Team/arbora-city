@@ -40,6 +40,20 @@ describe('release workflow', () => {
     expect(scripts['kit:pack']).toBe('pnpm run kit:validate && node scripts/pack-kit.mjs')
   })
 
+  // spec: CITY-PACKAGE-R003.4
+  it('a_repeated_release_builds_and_attaches_no_second_kit', () => {
+    const kit = release.slice(release.indexOf('\n  kit:\n'), release.indexOf('\n  npm:\n'))
+    const steps = kit.split(/\n {6}- /).slice(1)
+    const look = steps.findIndex((step) => step.includes('run: node scripts/released-kit.mjs'))
+    expect(look).toBeGreaterThan(steps.findIndex((step) => step.includes('TAG_VERSION_MISMATCH')))
+    expect(steps[look]).toContain('id: released')
+    const after = steps.slice(look + 1)
+    expect(after.some((step) => step.includes('gh release create'))).toBe(true)
+    for (const step of after) expect(step).toContain("if: steps.released.outputs.reuse != 'true'")
+    // The build and the attachment come only after the look.
+    for (const step of steps.slice(0, look)) expect(step).not.toMatch(/release:kit|gh release/)
+  })
+
   // spec: CITY-PACKAGE-R003.1
   it('package_json_declares_the_version_constant_autoversioner_keeps_equal', () => {
     const declared = (manifest as { autoversioner?: { extra?: { path: string; template: string }[] } }).autoversioner
