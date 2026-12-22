@@ -99,6 +99,7 @@ A person holds push-to-talk, says `follow me`, and a companion follows.
 - **FR-007**: One typed player-action contract serves the interface, replay and the host. Rows: `CITY-CONTROL-R004`, `CITY-CONTROL-R004.1`, `CITY-CONTROL-R004.2`, `CITY-CONTROL-R004.3`, `CITY-CONTROL-R004.4`, `CITY-CONTROL-R004.5`, `CITY-CONTROL-R004.6`.
 - **FR-008**: Voice commands map to the same verbs. Rows: `CITY-CONTROL-R005`, `CITY-CONTROL-R005.1`, `CITY-CONTROL-R005.2`, `CITY-CONTROL-R005.3`, `CITY-CONTROL-R005.4`.
 - **FR-009**: The host's capability table, the dispatch actions, the handle methods and the dev tools stay one set. Rows: `CITY-CONTROL-R006`.
+- **FR-010**: A goal becomes a run only through a proposed plan that the person saw and confirmed. Rows: `CITY-CONTROL-R007`.
 
 ## Success Criteria
 

@@ -96,28 +96,15 @@ describe('the two-step writes', () => {
   })
 
   // spec: CITY-SOURCE-R008
-  it('plan_run_previews_and_the_heartbeat_executes_at_once', async () => {
-    const { transport, calls } = stubTransport([
-      { status: 'preview', plan_ref: 'plan-9', summary: 'the goal' },
-      { status: 'done', value: { run_id: 'run-9' } },
-      { accepted: true, revision: 7 },
-    ])
+  it('the_heartbeat_executes_at_once', async () => {
+    const { transport, calls } = stubTransport([{ accepted: true, revision: 7 }])
     const source = createArboraSource(transport)
-
-    // planRun previews like saveEdits: the first call carries no `execute`.
-    expect(await source.planRun('build a bridge')).toEqual({ status: 'preview', planRef: 'plan-9', summary: 'the goal' })
-    expect(calls[0].op).toBe('agents.plan_run')
-    expect(calls[0].params).toMatchObject({ goal: 'build a bridge' })
-    expect(calls[0].params).not.toHaveProperty('execute')
-
-    expect(await source.confirm('plan-9')).toEqual({ status: 'done', value: { run_id: 'run-9' } })
-    expect(calls[1].params).toMatchObject({ execute: true, plan_ref: 'plan-9' })
 
     // The heartbeat passes `execute: true` on its first call: the presence
     // write admits no plan, so there is no preview step.
     expect(await source.heartbeat(HEARTBEAT)).toEqual({ accepted: true, revision: 7 })
-    expect(calls[2].op).toBe('fleet.city.presence.heartbeat')
-    expect(calls[2].params).toMatchObject({ execute: true, avatarId: 'writes-test-avatar', activity: 'walking' })
-    expect(calls).toHaveLength(3)
+    expect(calls[0].op).toBe('fleet.city.presence.heartbeat')
+    expect(calls[0].params).toMatchObject({ execute: true, avatarId: 'writes-test-avatar', activity: 'walking' })
+    expect(calls).toHaveLength(1)
   })
 })

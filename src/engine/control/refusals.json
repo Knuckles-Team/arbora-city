@@ -14,6 +14,7 @@
   "ALREADY_DECIDED": "This request was already decided.",
   "LAYOUT_NOT_READ": "The layout was not read yet. Look at the current layout, then edit again.",
   "NOT_FOUND": "No such record was found.",
+  "PLAN_RUN_UNAVAILABLE": "Starting a run from the city is not available yet.",
   "RATE_LIMITED": "Too many requests; wait a moment.",
   "UNAVAILABLE": "The control service is not available.",
   "TRANSITION_REFUSED": "The state will not make this change.",

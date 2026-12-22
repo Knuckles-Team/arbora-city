@@ -46,7 +46,6 @@ const REQUESTS: ReadonlyArray<[ControlRequestKind, ControlTarget, Record<string,
   ['tool', { server: 'nextcloud-mcp', tool: 'list-issues' }, { limit: 5 }],
   ['approval', { id: 'ap-1' }, { decision: 'granted', planDigest: 'd-1', reason: 'looks right' }],
   ['proposal', { id: 'pr-1' }, { decision: 'approve', proposalDigest: 'd-2', reason: 'ready' }],
-  ['dispatch', { goal: 'survey the shoreline' }, {}],
   ['edits', {}, { doc: { version: 1, moves: [], roads: [], styles: [] } }],
 ]
 
@@ -75,6 +74,12 @@ describe('the authorization guard', () => {
     const source = createArboraSource(transport, { signedInUser: true })
     const controller = createController(source)
     expect(controller.controlEnabled).toBe(true)
+    // A run cannot be planned from the city yet: the request refuses in words and sends nothing.
+    const run = await controller.request('dispatch', { goal: 'survey the shoreline' })
+    expect(run.refusal).toBe('PLAN_RUN_UNAVAILABLE')
+    expect(refusalText('PLAN_RUN_UNAVAILABLE')).toBe('Starting a run from the city is not available yet.')
+    expect(calls).toEqual([])
+    controller.reset()
     // A layout save needs the layout the page read.
     await source.layout()
 

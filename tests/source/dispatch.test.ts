@@ -1,11 +1,9 @@
 /**
  * @file dispatch.test.ts
- * @description CITY-SOURCE-R009: dispatch from the city starts a real run.
- * The city action `dispatchTask { goal }` calls `source.planRun(goal)`,
- * which calls `agents.plan_run` with `{ goal }`; after confirm the run
- * executes in the platform run loop. The city shows the run only when its
- * first `runs.events` or `events.list` entry arrives: no bus route exists
- * before the event, and the route appears on the event.
+ * @description CITY-SOURCE-R009: a run is not planned from the city yet, so
+ * `source.planRun(goal)` refuses and sends nothing. The city shows a run that
+ * was started elsewhere only when its first `runs.events` or `events.list`
+ * entry arrives: no bus route exists before the event.
  */
 // spec: CITY-SOURCE-R009
 import { describe, expect, it } from 'vitest'
@@ -36,25 +34,15 @@ function stubTransport(answers: readonly unknown[]): {
 
 describe('the dispatched run', () => {
   // spec: CITY-SOURCE-R009
-  it('dispatch_previews_and_shows_the_run_only_from_events', async () => {
+  it('dispatch_sends_no_call_and_a_run_shows_only_from_events', async () => {
     // The city carries the dispatchTask action with its goal.
     expect(CITY_ACTION_TYPES).toContain('dispatchTask')
 
-    const { transport, calls } = stubTransport([
-      { status: 'preview', plan_ref: 'plan-1', summary: 'the run' },
-      { status: 'done', value: { run_id: 'run-1' } },
-    ])
+    // `agents.plan_run` takes a finished plan, not a goal, so the source sends no call that could only be refused.
+    const { transport, calls } = stubTransport([])
     const source = createArboraSource(transport)
-
-    // The plan previews: `agents.plan_run` with `{ goal }`, no execute.
-    expect(await source.planRun('paint the bridge')).toEqual({ status: 'preview', planRef: 'plan-1', summary: 'the run' })
-    expect(calls[0].op).toBe('agents.plan_run')
-    expect(calls[0].params).toEqual({ goal: 'paint the bridge' })
-
-    // After confirm the run executes in the platform run loop.
-    expect(await source.confirm('plan-1')).toEqual({ status: 'done', value: { run_id: 'run-1' } })
-    expect(calls[1].op).toBe('agents.plan_run')
-    expect(calls[1].params).toMatchObject({ goal: 'paint the bridge', plan_ref: 'plan-1', execute: true })
+    await expect(source.planRun('paint the bridge')).rejects.toMatchObject({ code: 'PLAN_RUN_UNAVAILABLE', op: 'agents.plan_run' })
+    expect(calls).toEqual([])
 
     // No bus route exists before the event: the city shows nothing yet.
     resetEffects()
