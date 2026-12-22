@@ -52,4 +52,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T046 [US1] CITY-PACKAGE-R012 Implement and bind the test for The handle answers queries that return values.
 - [ ] T047 [US1] CITY-PACKAGE-R013 Implement and bind the test for One registry names every upstream project with its tier, licence, pin and notice.
 - [x] T048 [US4] CITY-PACKAGE-R001.7 Implement and bind the test for The embed page fills any window.
-- [ ] T049 [US1] CITY-PACKAGE-R014 Implement and bind the test for The repository has a public documentation site under the shared shell.
+- [ ] T049 [US1] CITY-PACKAGE-R014 Implement and bind the test for The repository has a public documentation page on the ecosystem site.
