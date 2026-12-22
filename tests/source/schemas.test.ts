@@ -135,27 +135,31 @@ describe('arbora_source_parses_every_result', () => {
 
   it('a correct fleet page parses and leaves the source intact', async () => {
     const transport = {
-      invoke: () => Promise.resolve({ servers: [SERVER], next_cursor: null }),
+      invoke: () =>
+        Promise.resolve({
+          servers: [{ server: SERVER.server, surfaces: { tools: { count: SERVER.toolCount } }, pack_status: SERVER.packStatus }],
+          next_cursor: null,
+        }),
     }
     const source = createArboraSource(transport)
-    await expect(source.fleet()).resolves.toEqual([SERVER])
+    await expect(source.fleet()).resolves.toEqual([{ ...SERVER, tools: [] }])
   })
 
   it('a malformed layout read refuses with SCHEMA_MISMATCH naming the operation', async () => {
-    const transport = { invoke: () => Promise.resolve({ doc: { version: 2, moves: [], roads: [], styles: [] } }) }
+    const transport = { invoke: () => Promise.resolve({ version: 1, edits: [{ kind: 'layout', version: 2 }] }) }
     const source = createArboraSource(transport)
     await expect(source.layout()).rejects.toMatchObject({ code: 'SCHEMA_MISMATCH', op: 'fleet.city.edit_layer.get' })
   })
 
   it('a correct layout read parses', async () => {
     const doc = { version: 1, moves: [], roads: [], styles: [] }
-    const transport = { invoke: () => Promise.resolve({ doc }) }
+    const transport = { invoke: () => Promise.resolve({ version: 1, edits: [{ kind: 'layout', version: 1 }] }) }
     const source = createArboraSource(transport)
     await expect(source.layout()).resolves.toEqual(doc)
   })
 
   it('a malformed write preview refuses with SCHEMA_MISMATCH naming the operation', async () => {
-    const transport = { invoke: () => Promise.resolve({ status: 'preview', plan_ref: '', summary: 's' }) }
+    const transport = { invoke: (op: string) => Promise.resolve(op.endsWith('.get') ? null : { status: 'preview', plan_ref: '', summary: 's' }) }
     const source = createArboraSource(transport)
     await expect(source.saveEdits({ version: 1, moves: [], roads: [], styles: [] })).rejects.toMatchObject({ code: 'SCHEMA_MISMATCH', op: 'fleet.city.edit_layer.put' })
   })

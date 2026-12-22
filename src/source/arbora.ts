@@ -9,8 +9,6 @@
 import type { CitySource, WriteOutcome, HeartbeatReceipt, ToolList, ToolItem, ApprovalList, ApprovalItem, ApprovalFilter, ApprovalDecision, ProposalList, ProposalItem, ProposalDecision } from './citySource'
 import {
   parseResult,
-  fleetSnapshotSchema,
-  cityLayoutReadSchema,
   layoutOverrideSchema,
   heartbeatReceiptSchema,
   writeOutcomeWireSchema,
@@ -27,6 +25,7 @@ import {
 import type { FleetServer } from '../engine/core/ecosystem'
 import type { LayoutOverride } from '../engine/core/layoutEdit'
 import type { AvatarHeartbeat } from '../engine/core/types'
+import { editsOf, fleetCensusSchema, fleetOf, layoutOf, parseEditLayer, storedLayer, type EditLayer } from './arboraWire'
 import { TransportError, type ArboraTransport } from './transport'
 import { SourceError } from './errors'
 import operations from './operations.json'
@@ -95,24 +94,14 @@ export interface ArboraSourceOptions {
 
 const PAGE_LIMIT = 100
 
-const fleetPageSchema = z.object({
-  servers: z.array(z.object({
-    server: z.string().min(1).max(200),
-    toolCount: z.number().int().nonnegative(),
-    tools: z.array(z.string().min(1).max(200)).max(12),
-    packStatus: z.enum(['served', 'registered_unpublished']),
-  })),
-  next_cursor: z.string().min(1).nullish(),
-})
-
-const layoutEnvelopeSchema = z.object({ doc: z.unknown() }).nullable()
-
 /** Create the source that reads and writes the city through `transport`. */
 export function createArboraSource(transport: ArboraTransport, options: ArboraSourceOptions = {}): CitySource {
   const timeoutMs = options.timeoutMs ?? 5000
   const pageCap = options.pageCap ?? 10
   /** The operation each unconfirmed preview belongs to. */
   const pending = new Map<string, { op: string; params: Record<string, unknown> }>()
+  // spec: CITY-SOURCE-R013 -- the edit layer a save is based on: the last one the source read or stored.
+  let editLayer: EditLayer | null = null
 
   const call = async (op: string, params: Record<string, unknown>): Promise<unknown> => {
     // spec: CITY-SOURCE-R001.3 -- the closed list refuses an absent op before
@@ -130,6 +119,12 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     } finally {
       clearTimeout(timer)
     }
+  }
+
+  const readEditLayer = async (): Promise<EditLayer> => {
+    const op = 'fleet.city.edit_layer.get'
+    editLayer = parseEditLayer(await call(op, {}), op)
+    return editLayer
   }
 
   const outcome = (raw: unknown, op: string, params: Record<string, unknown>): WriteOutcome => {
@@ -206,26 +201,23 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
       let cursor: string | undefined
       for (let page = 0; page < pageCap; page++) {
         const op = 'fleet.catalog.list'
-        const raw = await call(op, { limit: PAGE_LIMIT, ...(cursor ? { cursor } : {}) })
-        const page2 = parseResult(fleetPageSchema, raw, op)
-        const servers2 = parseResult(fleetSnapshotSchema, page2.servers, op)
-        servers.push(...servers2)
+        const raw = await call(op, { summary: true, limit: PAGE_LIMIT, ...(cursor ? { cursor } : {}) })
+        const page2 = parseResult(fleetCensusSchema, raw, op)
+        servers.push(...fleetOf(page2))
         if (!page2.next_cursor) break
         cursor = page2.next_cursor
       }
       return servers
     },
     async layout(): Promise<LayoutOverride | null> {
-      const op = 'fleet.city.edit_layer.get'
-      const raw = await call(op, {})
-      const envelope = parseResult(layoutEnvelopeSchema, raw, op)
-      if (envelope === null) return null
-      return parseResult(cityLayoutReadSchema, envelope.doc, op) ?? null
+      return layoutOf(await readEditLayer(), 'fleet.city.edit_layer.get')
     },
     async saveEdits(doc: LayoutOverride): Promise<WriteOutcome> {
-      const params = { doc: parseResult(layoutOverrideSchema, doc, 'fleet.city.edit_layer.put') }
+      const op = 'fleet.city.edit_layer.put'
+      const layer = editLayer ?? (await readEditLayer())
+      const params = { edits: editsOf(parseResult(layoutOverrideSchema, doc, op), layer), base_version: layer.version }
       // spec: CITY-SOURCE-R008
-      return write('fleet.city.edit_layer.put', params)
+      return write(op, params)
     },
     async planRun(goal: string): Promise<WriteOutcome> {
       // spec: CITY-SOURCE-R008
@@ -238,7 +230,12 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
       // spec: CITY-SOURCE-R008 -- the confirm carries the plan reference and
       // `execute: true`; the plan refusals surface with their own code.
       const raw = await writeCall(held.op, { ...held.params, plan_ref: planRef, execute: true })
-      return outcome(raw, held.op, held.params)
+      const settled = outcome(raw, held.op, held.params)
+      // A refused save keeps its base, so it stays refused until the layout is read again and nobody's edit is lost.
+      if (held.op === 'fleet.city.edit_layer.put' && settled.status === 'done') {
+        editLayer = storedLayer(settled.value, held.params.edits as EditLayer['edits'])
+      }
+      return settled
     },
     close(): void {
       pending.clear()
