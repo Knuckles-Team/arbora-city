@@ -175,3 +175,4 @@ The production caller chain is browser gameplay UI → game input/controller →
 ## Cross-repo seams
 
 - `PIPE-RELEASE-R033` provides the shared npm lane that `R001.6` and `R003.1` call. Contract: [contracts/pipelines-npm-lane.md](contracts/pipelines-npm-lane.md).
+- `CITY-PACKAGE-R015` provides the kernel archive that the phone view `UNDERSTORY-SURFACES-R030.5` links. Contract: [contracts/kernel-archive.md](contracts/kernel-archive.md).

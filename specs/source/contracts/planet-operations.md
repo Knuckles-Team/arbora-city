@@ -1,6 +1,14 @@
 # Contract — Arbora operations for a shared planet
 
+Provider: arbora ARBORA-FLEET-R160.1
+Provider: arbora ARBORA-FLEET-R160.2
+Provider: arbora ARBORA-FLEET-R160.3
+Provider: arbora ARBORA-FLEET-R160.4
+Provider: arbora ARBORA-FLEET-R160.5
+Provider: arbora ARBORA-FLEET-R160.6
 Provider: arbora-city CITY-PLANET-R019.5
+Consumer: arbora ARBORA-FLEET-R160.2
+Consumer: understory UNDERSTORY-SURFACES-R030.4
 Consumer: arbora-city CITY-SOURCE-R014.2
 Consumer: arbora-city CITY-SOURCE-R014.3
 Consumer: arbora-city CITY-SOURCE-R014.7

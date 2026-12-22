@@ -2,6 +2,7 @@
 
 Provider: arbora ARBORA-FLEET-R040
 Consumer: overstory OVERSTORY-CITYHOST-R003
+Provider: arbora ARBORA-FLEET-R161
 Consumer: arbora-city CITY-WORLD-R139
 
 This seam is a read. The city host invokes the served fleet catalog

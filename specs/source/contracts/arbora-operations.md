@@ -16,6 +16,8 @@ Provider: arbora ARBORA-OPS-R918.3
 Provider: arbora ARBORA-IDENTITY-R019.7
 Provider: arbora ARBORA-OPS-R022.2.3
 Provider: arbora ARBORA-OPS-R962
+Provider: arbora ARBORA-FLEET-R161
+Provider: arbora ARBORA-OPS-R021.4.10
 Consumer: arbora-city CITY-SOURCE-R001.3
 Consumer: arbora-city CITY-SOURCE-R002
 Consumer: arbora-city CITY-SOURCE-R004

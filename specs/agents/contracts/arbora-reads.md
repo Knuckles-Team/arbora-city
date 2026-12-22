@@ -25,6 +25,7 @@ Provider: arbora ARBORA-OPS-R966
 Provider: arbora ARBORA-OPS-R967
 Provider: arbora ARBORA-OPS-R968
 Provider: arbora ARBORA-OPS-R969
+Provider: arbora ARBORA-OPS-R021.4.10
 Provider: arbora ARBORA-DEPLOY-R019
 Consumer: arbora-city CITY-AGENTS-R002
 Consumer: arbora-city CITY-AGENTS-R003.3

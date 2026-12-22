@@ -84,4 +84,5 @@ Gates: `pnpm run typecheck` (strict, zero errors), `pnpm run lint` (zero errors,
 ## Cross-repo seams
 
 - `ARBORA-FLEET-R084`, `R087`, `R088`, `R090` (fleet city reads and the edit layer), `ARBORA-OPS-R915.1` (presence), `ARBORA-OPS-R916.1` (tool-call activity), `ARBORA-OPS-R960` (observer events) `ARBORA-OPS-R961` (machines), `ARBORA-OPS-R915.2` (presence activity), `ARBORA-OPS-R007.3` (caller-requested plans), `ARBORA-FLEET-R015` (`fleet.call`), `ARBORA-OPS-R918.1` and `R918.3` (approvals), `ARBORA-OPS-R022.2.3` and `ARBORA-OPS-R962` (proposals) provide the operations that `R001.3`, `R002`, `R004`, `R007`, `R007.1` and `R010` consume. Contract: [contracts/arbora-operations.md](contracts/arbora-operations.md).
+- `ARBORA-FLEET-R160.1` to `ARBORA-FLEET-R160.6` provide the planet operations that `R013.2`, `R013.3` and `R013.7` consume. Contract: [contracts/planet-operations.md](contracts/planet-operations.md).
 - `CITY-SOURCE-R011.1` provides the scenario format to the sandbox driver `ARBORA-DEPLOY-R019.9`. Contract: [contracts/scenario-format.md](contracts/scenario-format.md).
