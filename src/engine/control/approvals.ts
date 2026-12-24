@@ -13,10 +13,13 @@
  * `control.request('approval', { id }, { decision, planDigest, reason })`,
  * where `planDigest` is the digest the item showed and `reason` is a required
  * text of 1 to 500 characters; an item the caller proposed shows no `Approve`
- * button. Caller chain: `approvalsLoop` -> `source.approvals`; the door
- * panel -> `control.request` -> `source.decideApproval`.
+ * button. A read that fails is never an empty list: the door says that the
+ * approvals could not be read and names the code. Caller chain:
+ * `approvalsLoop` -> `source.approvals`; the door panel -> `control.request`
+ * -> `source.decideApproval`.
  */
 import type { ApprovalItem, ApprovalList, CitySource } from '../../source/citySource'
+import { SourceError } from '../../source/errors'
 import { refusalText, type CityController } from './controller'
 
 /** The runtime reads pending approvals every 15 s while `Live`. */
@@ -72,8 +75,8 @@ export function renderApprovalsPlacard(count: number): HTMLElement {
 export interface ApprovalsPanelDeps {
   container: HTMLElement
   controller: CityController
-  /** The pending items the loop holds when the door opens. */
-  items: ApprovalList
+  /** What the loop knows when the door opens. */
+  read: ApprovalsRead
   /** The signed-in caller; an item the caller proposed shows no `Approve`. */
   callerId: string
   /** The building the non-connector items stand at. */
@@ -100,17 +103,25 @@ function expiryText(expiresAt: number | null): string {
  * showed. An item the caller proposed shows no `Approve` button.
  */
 export function openApprovalsPanel(deps: ApprovalsPanelDeps): ApprovalsPanel {
-  const { container, controller, items, callerId } = deps
+  const { container, controller, read, callerId } = deps
+  const items = approvalItemsOf(read)
 
   const panel = document.createElement('div')
   panel.className = 'city-approvals-panel'
-  panel.append(renderApprovalsPlacard(items.length))
+  if (items !== null) panel.append(renderApprovalsPlacard(items.length))
+  const fault = approvalsFaultText(read)
+  if (fault !== null) {
+    const line = document.createElement('p')
+    line.className = 'city-approvals-fault'
+    line.textContent = fault
+    panel.append(line)
+  }
 
   const list = document.createElement('div')
   list.className = 'city-approvals-list'
   panel.append(list)
 
-  for (const item of items) {
+  for (const item of items ?? []) {
     const row = document.createElement('div')
     row.className = 'city-approval-item'
     row.dataset.itemId = item.id
@@ -179,62 +190,92 @@ export function openApprovalsPanel(deps: ApprovalsPanelDeps): ApprovalsPanel {
   }
 }
 
+/**
+ * What is known about the pending approvals. Only `Current` and `Stale` (and a
+ * loop that stopped after a read) hold a list; an empty list there means that
+ * the source answered that nothing waits.
+ */
+export type ApprovalsRead =
+  | { name: 'Unread' }
+  | { name: 'Current'; items: ApprovalList }
+  | { name: 'Unreadable'; code: string }
+  | { name: 'Stale'; items: ApprovalList; code: string }
+  | { name: 'Stopped'; items: ApprovalList | null; code: string | null }
+
+export type ApprovalsReadEvent = { type: 'read'; items: ApprovalList } | { type: 'failed'; code: string } | { type: 'stop' }
+
+/** The list `state` holds, or null when no read has succeeded. */
+export function approvalItemsOf(state: ApprovalsRead): ApprovalList | null {
+  return 'items' in state ? state.items : null
+}
+
+const faultCodeOf = (state: ApprovalsRead): string | null => ('code' in state ? state.code : null)
+
+/** The one transition function. `null` refuses the move: a stopped loop takes no event. */
+export function approvalsTransition(state: ApprovalsRead, event: ApprovalsReadEvent): ApprovalsRead | null {
+  if (state.name === 'Stopped') return null
+  if (event.type === 'read') return { name: 'Current', items: event.items }
+  const items = approvalItemsOf(state)
+  if (event.type === 'stop') return { name: 'Stopped', items, code: faultCodeOf(state) }
+  return items === null ? { name: 'Unreadable', code: event.code } : { name: 'Stale', items, code: event.code }
+}
+
+/** What the door says besides the list; null when the list is the newest answer. */
+export function approvalsFaultText(state: ApprovalsRead): string | null {
+  const code = faultCodeOf(state)
+  if (approvalItemsOf(state) === null) {
+    return code === null ? 'Approvals have not been read yet' : `Approvals could not be read (${code})`
+  }
+  return code === null ? null : `This list may be out of date: approvals could not be read (${code})`
+}
+
 /** The handle on the approvals loop. */
 export interface ApprovalsLoop {
   /** Stop the poll; the last read list stays. */
   stop(): void
-  /** The pending items of the newest read. */
-  items(): ApprovalList
-  /** Listen to every read; returns the unsubscribe function. */
-  onItems(listener: (items: ApprovalList) => void): () => void
+  /** What is known now. */
+  state(): ApprovalsRead
+  /** Listen to every change; returns the unsubscribe function. */
+  onState(listener: (state: ApprovalsRead) => void): () => void
 }
 
 /**
  * Start the approvals loop: the runtime reads `source.approvals()` with
  * `state: 'pending'` every 15 s while the source is `Live`. A demo source is
  * not Live, so the loop never starts and never reads. A failed read keeps the
- * last known list.
+ * last known list and records the code.
  */
 export function startApprovalsLoop(source: CitySource): ApprovalsLoop {
-  const listeners = new Set<(items: ApprovalList) => void>()
-  let current: ApprovalList = []
+  const listeners = new Set<(state: ApprovalsRead) => void>()
+  let current: ApprovalsRead = { name: 'Unread' }
+  let timer: ReturnType<typeof setInterval> | undefined
 
-  if (source.kind !== 'arbora') {
-    return {
-      stop(): void {},
-      items(): ApprovalList {
-        return current
-      },
-      onItems(): () => void {
-        return () => {}
-      },
-    }
+  const dispatch = (event: ApprovalsReadEvent): void => {
+    const next = approvalsTransition(current, event)
+    // A read that answers after `stop` is refused and changes nothing.
+    if (next === null) return
+    current = next
+    for (const listener of listeners) listener(next)
   }
 
-  const poll = (): void => {
-    source
-      .approvals({ state: 'pending' })
-      .then(
-        (items) => {
-          current = items
-          for (const listener of listeners) listener(items)
-        },
-        () => {
-          // A failed read keeps the last known list.
-        },
+  if (source.kind === 'arbora') {
+    const poll = (): void => {
+      source.approvals({ state: 'pending' }).then(
+        (items) => dispatch({ type: 'read', items }),
+        (error: unknown) => dispatch({ type: 'failed', code: error instanceof SourceError ? error.code : 'UNAVAILABLE' }),
       )
+    }
+    poll()
+    timer = setInterval(poll, APPROVALS_POLL_MS)
   }
-  poll()
-  const timer = setInterval(poll, APPROVALS_POLL_MS)
 
   return {
     stop(): void {
       clearInterval(timer)
+      dispatch({ type: 'stop' })
     },
-    items(): ApprovalList {
-      return current
-    },
-    onItems(listener): () => void {
+    state: () => current,
+    onState(listener): () => void {
       listeners.add(listener)
       return () => {
         listeners.delete(listener)

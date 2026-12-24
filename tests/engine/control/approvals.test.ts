@@ -16,9 +16,13 @@ import {
   APPROVALS_GLYPH,
   APPROVALS_POLL_MS,
   REASON_MAX_CHARS,
+  approvalItemsOf,
   approvalStand,
+  approvalsTransition,
   openApprovalsPanel,
   startApprovalsLoop,
+  type ApprovalsRead,
+  type ApprovalsReadEvent,
   type StandBuilding,
 } from '../../../src/engine/control/approvals'
 
@@ -114,7 +118,7 @@ describe('the approvals door', () => {
       // The door panel: the placard, the list, and the decision buttons.
       const container = document.createElement('div')
       document.body.append(container)
-      const panel = openApprovalsPanel({ container, controller, items, callerId: CALLER_ID, cityHallId: 'city-hall', buildings: BUILDINGS })
+      const panel = openApprovalsPanel({ container, controller, read: { name: 'Current', items }, callerId: CALLER_ID, cityHallId: 'city-hall', buildings: BUILDINGS })
       const placard = panel.element.querySelector('.city-approvals-placard')
       expect(placard).not.toBeNull()
       expect(placard?.textContent).toContain('3')
@@ -184,6 +188,61 @@ describe('the approvals door', () => {
 
       panel.close()
       expect(container.querySelector('.city-approvals-panel')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+      document.body.innerHTML = ''
+    }
+  })
+})
+
+/** The shape the served `approvals.list` declares: `items` with `approval_id`, not `approvals` with `id`. */
+const SERVED_LIST = { items: [{ approval_id: 'ap-9', state: 'pending', op: 'fleet.call' }], next_cursor: null }
+
+describe('the approvals read', () => {
+  // spec: CITY-CONTROL-R002.2
+  it('every_move_of_the_read_is_one_edge', () => {
+    const items = approvalsFixture() as never
+    const unread: ApprovalsRead = { name: 'Unread' }
+    const current: ApprovalsRead = { name: 'Current', items }
+    const unreadable: ApprovalsRead = { name: 'Unreadable', code: 'TIMEOUT' }
+    const stale: ApprovalsRead = { name: 'Stale', items, code: 'TIMEOUT' }
+    const read: ApprovalsReadEvent = { type: 'read', items }
+    const failed: ApprovalsReadEvent = { type: 'failed', code: 'REFUSED' }
+    const stop: ApprovalsReadEvent = { type: 'stop' }
+    const edges: [ApprovalsRead, ApprovalsReadEvent, ApprovalsRead][] = [
+      [unread, read, current],
+      [unread, failed, { name: 'Unreadable', code: 'REFUSED' }],
+      [unread, stop, { name: 'Stopped', items: null, code: null }],
+      [current, read, current],
+      [current, failed, { name: 'Stale', items, code: 'REFUSED' }],
+      [current, stop, { name: 'Stopped', items, code: null }],
+      [unreadable, read, current],
+      [unreadable, failed, { name: 'Unreadable', code: 'REFUSED' }],
+      [unreadable, stop, { name: 'Stopped', items: null, code: 'TIMEOUT' }],
+      [stale, read, current],
+      [stale, failed, { name: 'Stale', items, code: 'REFUSED' }],
+      [stale, stop, { name: 'Stopped', items, code: 'TIMEOUT' }],
+    ]
+    for (const [from, event, to] of edges) expect(approvalsTransition(from, event), `${from.name} ${event.type}`).toEqual(to)
+    // A stopped loop refuses every event.
+    for (const event of [read, failed, stop]) expect(approvalsTransition({ name: 'Stopped', items, code: null }, event), event.type).toBeNull()
+  })
+
+  // spec: CITY-CONTROL-R002.2
+  it('a_shape_the_source_does_not_know_is_not_an_empty_list', async () => {
+    vi.useFakeTimers()
+    try {
+      const source = createArboraSource({ invoke: async () => SERVED_LIST }, { signedInUser: true })
+      await expect(source.approvals({ state: 'pending' })).rejects.toMatchObject({ code: 'SCHEMA_MISMATCH' })
+      const loop = startApprovalsLoop(source)
+      await flush()
+      expect(loop.state()).toEqual({ name: 'Unreadable', code: 'SCHEMA_MISMATCH' })
+      expect(approvalItemsOf(loop.state())).toBeNull()
+      const panel = openApprovalsPanel({ container: document.body, controller: createController(source), read: loop.state(), callerId: CALLER_ID, cityHallId: 'city-hall', buildings: BUILDINGS })
+      expect(panel.element.querySelector('.city-approvals-placard')).toBeNull()
+      expect(panel.element.querySelector('.city-approvals-fault')?.textContent).toBe('Approvals could not be read (SCHEMA_MISMATCH)')
+      loop.stop()
+      panel.close()
     } finally {
       vi.useRealTimers()
       document.body.innerHTML = ''
