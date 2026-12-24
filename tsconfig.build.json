@@ -10,5 +10,5 @@
     "types": ["node", "vite/client"]
   },
   "include": ["src"],
-  "exclude": ["src/embed", "src/bin"]
+  "exclude": ["src/embed", "src/bin", "src/**/test/**"]
 }

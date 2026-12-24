@@ -4,6 +4,7 @@
  * and the embed. The engine keeps `three` external; the embed bundles it.
  */
 // spec: CITY-PACKAGE-R001.2, CITY-PACKAGE-R004.3
+import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -43,6 +44,15 @@ describe('the one build', () => {
     expect(files.filter((f) => /^assets\/sim\.worker-[\w-]+\.js$/.test(f))).toHaveLength(1)
     expect(files.filter((f) => /^assets\/jolt-physics\.multithread\.wasm-[\w-]+\.js$/.test(f))).toHaveLength(1)
     expect(files).toHaveLength(5)
+  })
+
+  // spec: CITY-PACKAGE-R001.2
+  it('the_packed_file_holds_no_test_source', () => {
+    ensureBuilt()
+    const out = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+    const packed = (JSON.parse(out) as { files: { path: string }[] }[])[0].files.map((f) => f.path)
+    expect(packed).toContain('dist/engine/index.js')
+    expect(packed.filter((path) => /(^|\/)(tests?|__tests__|__mocks__|fixtures)\/|\.(test|spec)\.|(^|\/)test-\d+\./.test(path))).toEqual([])
   })
 
   // spec: CITY-PACKAGE-R001.2
