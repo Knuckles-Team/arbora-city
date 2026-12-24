@@ -33,6 +33,9 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T027 [US1] CITY-SOURCE-R012 Implement and bind the test for Engine modules reach Arbora only through the injected source.
 - [x] T028 [US1] CITY-SOURCE-R013 Implement and bind the test for The source reads and writes the shapes Arbora serves for the fleet and the edit layer.
 - [ ] T034 [US5] CITY-SOURCE-R014 Prove the rollup through its child rows: The source carries the planet edit log (rollup).
+- [ ] T036 [US4] CITY-SOURCE-R015 Implement and bind the test for The tool list reads the served catalog.
+- [ ] T037 [US4] CITY-SOURCE-R016 Implement and bind the test for Approvals use the served shapes.
+- [ ] T038 [US4] CITY-SOURCE-R017 Implement and bind the test for The proposal list reads the served shape.
 - [ ] T036 [US5] CITY-SOURCE-R014.1 Implement and bind the test for The interface gains the planet edit methods.
 - [ ] T029 [US5] CITY-SOURCE-R014.2 Implement and bind the test for Six listed operations carry the edits.
 - [ ] T030 [US5] CITY-SOURCE-R014.3 Implement and bind the test for One confirmed grant covers the edits of a session.

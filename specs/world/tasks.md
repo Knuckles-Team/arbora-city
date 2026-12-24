@@ -261,3 +261,4 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [ ] T950 [US10] CITY-WORLD-R138 Implement and bind the test for Hot-path proof: found the first town and enter its buildings.
 - [ ] T951 [US10] CITY-WORLD-R129.7 Implement and bind the test for Roads follow the hills and the river banks.
 - [ ] T952 [US10] CITY-WORLD-R139 Implement and bind the test for The list of core projects comes from the ecosystem catalog.
+- [ ] T953 [US10] CITY-WORLD-R140 Implement and bind the test for The early currency module is connected or removed.

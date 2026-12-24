@@ -87,6 +87,7 @@ The owner of a world shares it with one confirmed grant. All digs of the session
 - **FR-013**: Engine modules that read or write Arbora take the injected source, never a request function or a URL. Rows: `CITY-SOURCE-R012`.
 - **FR-014**: The source speaks the shapes Arbora serves, so the city boots from a live Arbora. Rows: `CITY-SOURCE-R013`.
 - **FR-015**: The source carries the planet policy, the edit log and the snapshots under one confirmed grant for a session. Every other world action has its own preview. Rows: `CITY-SOURCE-R014.1`–`CITY-SOURCE-R014.7`.
+- **FR-016**: The tool, approval and proposal calls speak the shapes Arbora serves. Rows: `CITY-SOURCE-R015`, `CITY-SOURCE-R016`, `CITY-SOURCE-R017`.
 
 ## Success Criteria
 
