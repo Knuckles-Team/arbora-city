@@ -5,6 +5,7 @@
  * or injects a fake host for the demo path.
  */
 // spec: CITY-PACKAGE-R004.4
+import { launchFromEnv } from './e2e/support/renderer'
 import { createServer } from 'node:net'
 import { defineConfig } from '@playwright/test'
 
@@ -36,7 +37,7 @@ export default defineConfig({
   // Firefox and WebKit run only the cross-engine proofs (CITY-ARCH-R020.8, CITY-RUNTIME-R002.6); they cannot run on
   // every host, so CI runs them (the `upstream-browsers` job).
   projects: [
-    { name: 'chromium', use: { browserName: 'chromium' } },
+    { name: 'chromium', use: { browserName: 'chromium', ...launchFromEnv() } },
     { name: 'firefox', use: { browserName: 'firefox' }, testMatch: ['upstream.browser.ts', 'embed.browser.ts', 'replay.browser.ts'] },
     { name: 'webkit', use: { browserName: 'webkit' }, testMatch: ['upstream.browser.ts', 'embed.browser.ts', 'replay.browser.ts'] },
   ],

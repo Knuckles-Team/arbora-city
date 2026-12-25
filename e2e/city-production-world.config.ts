@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from '@playwright/test'
+import { launchFromEnv } from './support/renderer'
 
 // A developer may point the release probe at the already-open anonymous
 // sandbox.  In that mode it must not start a second Vite process merely to
@@ -21,6 +22,7 @@ export default defineConfig({
   use: {
     baseURL,
     browserName: 'chromium',
+    ...launchFromEnv(),
     serviceWorkers: 'block',
     locale: 'en-US',
     timezoneId: 'UTC',
@@ -33,7 +35,7 @@ export default defineConfig({
     ? undefined
     : {
         cwd: fileURLToPath(new URL('..', import.meta.url)),
-        command: 'VITE_CITY_SANDBOX=1 pnpm exec vite --host 127.0.0.1 --port 5207 --strictPort',
+        command: 'VITE_CITY_SANDBOX=1 pnpm exec vite -c vite.dev.config.ts --host 127.0.0.1 --port 5207 --strictPort',
         url: baseURL,
         reuseExistingServer: false,
         timeout: 120_000,

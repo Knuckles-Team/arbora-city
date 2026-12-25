@@ -1,10 +1,11 @@
 // spec: CITY-PERF-R008, CITY-WORLD-R066, CITY-WORLD-R078, CITY-RENDER-R001
 import { expect, test } from '@playwright/test'
+import { requireGraphicsCard } from './support/renderer'
 
 test.describe('Arbora City production world', () => {
   test('captures the coastal overview and records browser frame timing', async ({ page }, info) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/apps/city?demo=1')
+    await page.goto('/?source=demo')
     await page.waitForFunction(() => !!window.__cityFidelity, undefined, { timeout: 30_000 })
 
     const gpu = await page.evaluate(() => window.__cityFidelity!.gpu())
@@ -45,13 +46,16 @@ test.describe('Arbora City production world', () => {
     expect(Number.isFinite(frame.p95Ms)).toBe(true)
     // Enforce this only on the declared reference-GPU job; arbitrary local
     // headless hosts still produce the capture and measurement evidence.
-    if (process.env.CITY_ASSERT_FPS === '1') expect(frame.p95Ms).toBeLessThanOrEqual(16.7)
+    if (process.env.CITY_ASSERT_FPS === '1') {
+      await requireGraphicsCard(page)
+      expect(frame.p95Ms).toBeLessThanOrEqual(16.7)
+    }
   })
 
   test('fps_budget: the full-scale soak holds the 120/60 frame budget', async ({ page }, info) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     // demo mode keeps the simulation live; debug=1 shows the frame meter.
-    await page.goto('/apps/city?demo=1&debug=1')
+    await page.goto('/?source=demo&hud=debug')
     await page.waitForFunction(() => !!window.__cityFidelity, undefined, { timeout: 30_000 })
     const gpu = await page.evaluate(() => window.__cityFidelity!.gpu())
     test.skip(gpu === 'no-webgl', 'The frame budget requires a WebGL-capable browser.')
@@ -59,6 +63,7 @@ test.describe('Arbora City production world', () => {
     // A sustained full-scale soak: the monitor needs its 5 s window plus
     // margin. The harness runs reduced-motion (config) and the scene boots
     // at the low tier, so this covers both degraded paths.
+    await requireGraphicsCard(page)
     await page.waitForTimeout(8_000)
     const report = await page.evaluate(() => window.__cityFidelity!.budget())
     test.skip(!report, 'The frame-budget seam is absent on this view.')
@@ -98,7 +103,7 @@ test.describe('Arbora City production world', () => {
 
   test('night_windows: night occupancy resolves per-window from the schedule', async ({ page }, info) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/apps/city?demo=1')
+    await page.goto('/?source=demo')
     await page.waitForFunction(() => !!window.__cityFidelity, undefined, { timeout: 30_000 })
     const gpu = await page.evaluate(() => window.__cityFidelity!.gpu())
     test.skip(gpu === 'no-webgl', 'The night windows render in the WebGL scene.')
@@ -175,17 +180,21 @@ test.describe('Arbora City production world', () => {
     await page.waitForTimeout(6_000)
     const budget = await page.evaluate(() => window.__cityFidelity!.budget())
     expect(budget?.frames).toBeGreaterThan(0)
-    if (process.env.CITY_ASSERT_FPS === '1') expect(budget?.floorFps).toBeGreaterThanOrEqual(58)
+    if (process.env.CITY_ASSERT_FPS === '1') {
+      await requireGraphicsCard(page)
+      expect(budget?.floorFps).toBeGreaterThanOrEqual(58)
+    }
   })
 
   test('fps_both_views: the frame budget holds in 2D and 3D', async ({ page }, info) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/apps/city?demo=1&debug=1')
+    await page.goto('/?source=demo&hud=debug')
     await page.waitForFunction(() => !!window.__cityFidelity, undefined, { timeout: 30_000 })
     const gpu = await page.evaluate(() => window.__cityFidelity!.gpu())
     test.skip(gpu === 'no-webgl', 'The frame budget requires a WebGL-capable browser.')
 
     // Measure the 3D view.
+    await requireGraphicsCard(page)
     await page.waitForTimeout(8_000)
     const report3d = await page.evaluate(() => window.__cityFidelity!.diagnostics())
     expect(report3d).toBeDefined()
@@ -218,7 +227,7 @@ test.describe('Arbora City production world', () => {
 
   test('approved_overviews: R041.1 visual slice with geometry-audit', async ({ page }, info) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/apps/city?demo=1')
+    await page.goto('/?source=demo')
     await page.waitForFunction(() => !!window.__cityFidelity, undefined, { timeout: 30_000 })
 
     const gpu = await page.evaluate(() => window.__cityFidelity!.gpu())
@@ -248,7 +257,10 @@ test.describe('Arbora City production world', () => {
     for (const v of approvedViews) {
       expect(v.ok).toBe(true)
       expect(v.geometryWatertight).toBe(true)
-      if (process.env.CITY_ASSERT_FPS === '1') expect(v.p95Ms).toBeLessThanOrEqual(16.7)
+      if (process.env.CITY_ASSERT_FPS === '1') {
+        await requireGraphicsCard(page)
+        expect(v.p95Ms).toBeLessThanOrEqual(16.7)
+      }
     }
   })
 })
