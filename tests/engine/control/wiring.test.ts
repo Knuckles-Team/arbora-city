@@ -91,6 +91,9 @@ describe('one player surface', () => {
       for (const name of ['diagnostics', 'selectFixture', 'markTrace', 'stepPaused']) {
         expect(handle.debug(name), name).toMatchObject({ ok: false, rejection: { code: 'NOT_IN_THIS_BUILD' } })
       }
+      expect(() => handle.getDebug()).toThrow(expect.objectContaining({ code: 'NOT_IN_THIS_BUILD' }))
+      // The performance sample of the F3 display is not the debug sample and stays.
+      expect(handle.getPerf()).toBeDefined()
       document.dispatchEvent(new KeyboardEvent('keydown', { code: 'F4' }))
       await new Promise((resolve) => setTimeout(resolve, 20))
       expect(document.querySelector('.city-debug')).toBeNull()

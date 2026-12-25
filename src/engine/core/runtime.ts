@@ -51,6 +51,7 @@ import { capturePlayerAction } from '../perf/activity'
 import { assetsLockSchema, anyCatalogSchema, KIT_LICENCE_ALLOWLIST, kitLockSchema } from '../../source/schemas'
 import { createController, refusalText, type CityController } from '../control/controller'
 import type { DebugResult } from '../control/debugCommands'
+import { rejection } from '../control/playerCommands'
 import type { ActionDescriptor } from '../control/descriptors'
 import { CONTROL_TICK_S, type InputBatchResult, type InputOwner } from '../control/inputBatch'
 import type { Observation } from '../control/observe'
@@ -830,6 +831,10 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       driverStreams: [...streams].sort(),
     }
   }
+  function noDebugSample(): never {
+    const { code, message } = rejection('NOT_IN_THIS_BUILD')
+    throw Object.assign(new Error(message), { code })
+  }
   // spec: CITY-PERF-R007 -- one function builds the sample the HUD and `getPerf()` both show.
   function perfSample(): PerfSample {
     return samplePerf({
@@ -1032,7 +1037,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
         viewport: () => ({ width: holder.clientWidth, height: holder.clientHeight }),
       })
     }
-    ui = initUI(world, renderer, surface.interfaceActions, els, { debug: debugSample, debugOpen: options.debugView ?? false, perf: perfSample, perfOpen: options.perfView ?? false, hudRoot: shell.root })
+    ui = initUI(world, renderer, surface.interfaceActions, els, { debug: import.meta.env?.DEV === true ? debugSample : undefined, debugOpen: options.debugView ?? false, perf: perfSample, perfOpen: options.perfView ?? false, hudRoot: shell.root })
     syncSpeedButtons()
     syncViewButtons()
     observer = new ResizeObserver(() => {
@@ -1222,7 +1227,8 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     getState: snapshot,
     query: (q: CityQuery) => answerQuery(dialogue() as QueryManager | null, q),
     getPerf: perfSample,
-    getDebug: debugSample,
+    // spec: CITY-PERF-R011.6 -- the Debug sample exists in a development build only.
+    getDebug: import.meta.env?.DEV === true ? debugSample : noDebugSample,
     getMods: () => modsResult,
     // spec: CITY-SOURCE-R010.5 -- the runtime exposes the control capability
     // to the controller: the handle carries the one controller.

@@ -24,6 +24,8 @@ const DEVELOPMENT_TOOLS: readonly (readonly [string, string])[] = [
   ['"F4"', 'the Debug key'],
   ['hud === "debug"', 'the hud=debug address'],
   ['runDebug', 'the debug commands'],
+  ['debugSample', 'the debug sample of getDebug'],
+  ['selectionMapping', 'the debug sample of getDebug'],
   ['selectFixture', 'the sandbox command selectFixture'],
   ['markTrace', 'the sandbox command markTrace'],
   ['stepPaused', 'the sandbox command stepPaused'],
