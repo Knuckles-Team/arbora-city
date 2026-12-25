@@ -79,3 +79,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T073 [US5] CITY-PERF-R019.11 Implement and bind the test for Hot-path proof: the governor holds the frame.
 - [ ] T074 [US5] CITY-PERF-R019 Prove the rollup through its child rows: One budget table covers every planet system (rollup).
 - [ ] T075 [US5] CITY-PERF-R019.12 Implement and bind the test for The laptop class holds 60 frames per second on a planet and reports its number.
+- [ ] T076 [US1] CITY-PERF-R020 The frame budget is measured through the probe.
+  - Files: the production world suite; test `e2e/city-production-world.browser.ts`.
+  - Outcome: The suite reports a measured rate per view and compares it with the budget of `CITY-PERF-R008`.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `e2e/city-production-world.browser.ts::fps_budget_reads_the_probe` passes.

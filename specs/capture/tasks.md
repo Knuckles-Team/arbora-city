@@ -23,3 +23,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T017 [US2] CITY-CAPTURE-R002.6 Implement and bind the test for Hot-path proof: CI captures and compares all eight views.
 - [ ] T018 [US2] CITY-CAPTURE-R003 Prove the rollup through its child rows: Golden compare (rollup).
 - [ ] T019 [US2] CITY-CAPTURE-R002 Prove the rollup through its child rows: Golden capture (rollup).
+- [ ] T020 [US1] CITY-CAPTURE-R005 The waterfront at midnight settles with the built kit in software.
+  - Files: the water and night passes; test `e2e/capture/golden.browser.ts`.
+  - Outcome: The capture is written within the existing settle limit.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `e2e/capture/golden.browser.ts::waterfront_midnight_settles_with_the_kit` passes.

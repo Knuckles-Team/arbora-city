@@ -38,3 +38,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T032 [US1] CITY-CONTROL-R005 Prove the rollup through its child rows: Voice commands issue the same player commands (rollup).
 - [ ] T033 [US1] CITY-CONTROL-R006 Implement and bind the test for Every host capability reaches the handle, and every host tool names a handle method.
 - [ ] T034 [US1] CITY-CONTROL-R007 Implement and bind the test for A person turns a goal into a run: goal, proposed plan, preview, confirm. Needs `agents.plan_propose` (`ARBORA-OPS-R947`).
+- [ ] T035 [US1] CITY-CONTROL-R004.8 The agent route and the player route reach equal state on every run.
+  - Files: the simulation step used by both routes; test `e2e/control.browser.ts`.
+  - Outcome: The two observations are equal in ten runs in a row.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `e2e/control.browser.ts::two_routes_agree_in_ten_runs` passes.
