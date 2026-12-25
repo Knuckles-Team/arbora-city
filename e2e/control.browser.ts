@@ -166,11 +166,13 @@ test('agent_and_player_routes_reach_equal_state', async ({ page }) => {
     selection: () => null,
     resources: () => ({}),
     entities: () => [],
-    paused: () => true,
-    stepSim: () => undefined,
-    diagnostics: () => ({ frame: { lastMs: 0, avgMs: 0 }, terrainQueue: 0, assetQueue: 0, eventCursor: 0 }),
-    findFixture: () => null,
-    markTrace: () => undefined,
+    debugTools: {
+      paused: () => true,
+      stepSim: () => undefined,
+      diagnostics: () => ({ frame: { lastMs: 0, avgMs: 0 }, terrainQueue: 0, assetQueue: 0, eventCursor: 0 }),
+      findFixture: () => null,
+      markTrace: () => undefined,
+    },
   })
   expect(headless.acquireInput()).toBeNull()
   headless.command({ requestId: 'agent-focus', family: 'world', verb: 'focus', args: FOCUS })
