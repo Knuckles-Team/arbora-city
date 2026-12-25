@@ -19,5 +19,6 @@
   "UNAVAILABLE": "The control service is not available.",
   "TRANSITION_REFUSED": "The state will not make this change.",
   "CONTROL_BUSY": "One control action is already open.",
+  "NOT_IN_THIS_BUILD": "This is not available in this build.",
   "DEMO_NO_ACTIONS": "Demo: actions are disabled"
 }

@@ -23,7 +23,7 @@ import {
   type Pose,
 } from './inputBatch'
 import { ENTITY_KINDS, observe, snapshotId, type EntityKind, type Observation, type ObservationView } from './observe'
-import { createPlayerCommands, type PlayerCommandResult, type Rejection } from './playerCommands'
+import { createPlayerCommands, rejection, type PlayerCommandResult, type Rejection } from './playerCommands'
 
 export type ApplicableAction = Exclude<CityAction, { type: 'confirm' | 'setClock' | 'exportBugReport' | 'save' | 'load' | 'exportSave' | 'importSave' | 'dispatchTask' | 'playCinematic' }>
 
@@ -37,6 +37,17 @@ export interface SurfaceEntity {
   x: number
   z: number
   state: number
+}
+
+export interface PlayerSurfaceDebugTools {
+  /** True while the speed is 0. */
+  paused(): boolean
+  /** Advance the simulation by one substep. */
+  stepSim(): void
+  diagnostics(): Omit<Diagnostics, 'tick'>
+  /** The building or character a fixture name selects, or null. */
+  findFixture(name: string): SelectionHit | null
+  markTrace(label: string): void
 }
 
 export interface PlayerSurfaceDeps {
@@ -55,14 +66,8 @@ export interface PlayerSurfaceDeps {
   objectives?(): string[]
   /** The moving entities of the world, besides the player's avatar. */
   entities(): Iterable<SurfaceEntity>
-  /** True while the speed is 0. */
-  paused(): boolean
-  /** Advance the simulation by one substep. */
-  stepSim(): void
-  diagnostics(): Omit<Diagnostics, 'tick'>
-  /** The building or character a fixture name selects, or null. */
-  findFixture(name: string): SelectionHit | null
-  markTrace(label: string): void
+  /** What the debug commands act on; a production build passes none. */
+  debugTools?: PlayerSurfaceDebugTools
   onOwnerChange?(owner: InputOwner): void
 }
 
@@ -203,6 +208,30 @@ export function createPlayerSurface(actions: CityActions, deps: PlayerSurfaceDep
     closeDialogue: () => apply({ type: 'closeDialogue' }),
   }
 
+  function debugRunner(tools: PlayerSurfaceDebugTools): PlayerSurface['debug'] {
+    return (name, args) =>
+      runDebug(
+        {
+          sandbox: deps.sandbox,
+          diagnostics: () => ({ ...tools.diagnostics(), tick }),
+          selectFixture: (fixture) => {
+            const hit = tools.findFixture(fixture)
+            if (hit) apply({ type: 'setSelected', hit })
+            return hit !== null
+          },
+          markTrace: (label) => tools.markTrace(label),
+          paused: () => tools.paused(),
+          stepPaused: () => {
+            step()
+            tools.stepSim()
+          },
+          tick: () => tick,
+        },
+        name,
+        args,
+      )
+  }
+
   return {
     tick: () => tick,
     step,
@@ -219,27 +248,11 @@ export function createPlayerSurface(actions: CityActions, deps: PlayerSurfaceDep
     focusLost: () => driver.focusLost(),
     disconnect: () => driver.disconnect(),
     describeActions,
-    debug: (name, args) =>
-      runDebug(
-        {
-          sandbox: deps.sandbox,
-          diagnostics: () => ({ ...deps.diagnostics(), tick }),
-          selectFixture: (fixture) => {
-            const hit = deps.findFixture(fixture)
-            if (hit) apply({ type: 'setSelected', hit })
-            return hit !== null
-          },
-          markTrace: deps.markTrace,
-          paused: deps.paused,
-          stepPaused: () => {
-            step()
-            deps.stepSim()
-          },
-          tick: () => tick,
-        },
-        name,
-        args,
-      ),
+    // spec: CITY-CONTROL-R004.4 -- the debug commands exist in a development build only.
+    debug:
+      import.meta.env?.DEV === true && deps.debugTools !== undefined
+        ? debugRunner(deps.debugTools)
+        : () => ({ ok: false, rejection: rejection('NOT_IN_THIS_BUILD') }),
     commandLog: () => log,
     replay(entries) {
       let applied = 0

@@ -16,6 +16,31 @@ import { REPO_ROOT } from '../support/kit'
 const bare = (text: string, name: string): boolean =>
   new RegExp(`(?:from|import)\\s*["']${name}(?:/[^"']*)?["']`).test(text)
 
+/** What a production build must not hold: a mark in the built text, and the tool it belongs to. */
+const DEVELOPMENT_TOOLS: readonly (readonly [string, string])[] = [
+  ['city-debug', 'the Debug section'],
+  ['createDebugSection', 'the Debug section'],
+  ["'F4'", 'the Debug key'],
+  ['"F4"', 'the Debug key'],
+  ['hud === "debug"', 'the hud=debug address'],
+  ['runDebug', 'the debug commands'],
+  ['selectFixture', 'the sandbox command selectFixture'],
+  ['markTrace', 'the sandbox command markTrace'],
+  ['stepPaused', 'the sandbox command stepPaused'],
+  ['city_debug', 'the browser model tools'],
+  ['registerDevTools', 'the browser model tools'],
+  ['window.__cityFidelity = handle', 'the fidelity handle'],
+  ['arboraCityHandle', 'the page handle'],
+]
+
+/** The modules that are development tools as a whole. */
+const DEVELOPMENT_MODULES = /(^|\/)(debug|debugCommands|devTools)\.js$/
+
+function developmentToolsIn(file: string, text: string): string[] {
+  const marks = DEVELOPMENT_TOOLS.filter(([mark]) => text.includes(mark)).map(([, tool]) => `${file}: ${tool}`)
+  return DEVELOPMENT_MODULES.test(file) ? [...marks, `${file}: a development module`] : marks
+}
+
 describe('the one build', () => {
   // spec: CITY-PACKAGE-R001.2
   it('engine_bundle_externalizes_three_and_embed_bundles_it', () => {
@@ -53,6 +78,18 @@ describe('the one build', () => {
     const packed = (JSON.parse(out) as { files: { path: string }[] }[])[0].files.map((f) => f.path)
     expect(packed).toContain('dist/engine/index.js')
     expect(packed.filter((path) => /(^|\/)(tests?|__tests__|__mocks__|fixtures)\/|\.(test|spec)\.|(^|\/)test-\d+\./.test(path))).toEqual([])
+  })
+
+  // spec: CITY-CONTROL-R004.4, CITY-PERF-R011.6
+  it('the_built_files_hold_no_development_tool', () => {
+    const dist = ensureBuilt()
+    const built = walk(dist).filter((f) => /\.(js|html)$/.test(f) && !f.startsWith('upstream/'))
+    expect(built.length).toBeGreaterThan(100)
+    const found = built.flatMap((file) => developmentToolsIn(file, readFileSync(join(dist, file), 'utf8')))
+    expect(found).toEqual([])
+    // The check sees each tool when a built file holds it.
+    for (const [mark] of DEVELOPMENT_TOOLS) expect(developmentToolsIn('planted.js', `const planted = ${mark}`), mark).not.toEqual([])
+    expect(developmentToolsIn('engine/core/debug.js', '')).not.toEqual([])
   })
 
   // spec: CITY-PACKAGE-R001.2

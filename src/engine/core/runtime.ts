@@ -773,26 +773,31 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       }
       for (const a of world.avatars) yield { key: a.avatarId, kind: 'presence' as const, x: a.position.x, z: a.position.z, state: 0 }
     },
-    paused: () => speed === 0,
-    stepSim: () => {
-      sim?.send({ type: 'step' })
-    },
-    diagnostics: () => {
-      const avgFps = renderer?.diagnostics?.().avgFps ?? 0
-      return {
-        frame: { lastMs: lastFrameMs, avgMs: avgFps > 0 ? 1000 / avgFps : 0 },
-        terrainQueue: 0,
-        assetQueue: pinsInFlight(),
-        eventCursor,
-      }
-    },
-    findFixture: (name) => {
-      if (Object.hasOwn(world.buildings, name)) return { kind: 'building', id: name }
-      return world.characters.some((c) => c.id === name) ? { kind: 'character', id: name } : null
-    },
-    markTrace: (label) => {
-      performance.mark(`arbora-city:${label}`)
-    },
+    debugTools:
+      import.meta.env?.DEV === true
+        ? {
+          paused: () => speed === 0,
+          stepSim: () => {
+            sim?.send({ type: 'step' })
+          },
+          diagnostics: () => {
+            const avgFps = renderer?.diagnostics?.().avgFps ?? 0
+            return {
+              frame: { lastMs: lastFrameMs, avgMs: avgFps > 0 ? 1000 / avgFps : 0 },
+              terrainQueue: 0,
+              assetQueue: pinsInFlight(),
+              eventCursor,
+            }
+          },
+          findFixture: (name) => {
+            if (Object.hasOwn(world.buildings, name)) return { kind: 'building', id: name }
+            return world.characters.some((c) => c.id === name) ? { kind: 'character', id: name } : null
+          },
+          markTrace: (label) => {
+            performance.mark(`arbora-city:${label}`)
+          },
+          }
+        : undefined,
     onOwnerChange: showOwner,
   })
   showOwner(surface.owner())

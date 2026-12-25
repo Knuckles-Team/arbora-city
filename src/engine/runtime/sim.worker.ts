@@ -340,8 +340,9 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
           stamp('clock', { speed: value > 0 ? value : 0 })
           return
         }
+        // The sandbox stepper: a development build only (CITY-CONTROL-R004.4).
         case 'step': {
-          runTick(Math.max(citySpeed, 1))
+          if (import.meta.env?.DEV === true) runTick(Math.max(citySpeed, 1))
           return
         }
         // spec: CITY-RUNTIME-R003.2 -- the save request answers the serialized state with its digest.

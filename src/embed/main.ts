@@ -110,7 +110,7 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<CityHandl
     startTime: demo ? timeOfDaySeconds(query.time) : undefined,
     // spec: CITY-RUNTIME-R002.7, CITY-PERF-R011.6
     record: query.passthrough.record === '1',
-    debugView: query.passthrough.hud === 'debug',
+    debugView: import.meta.env.DEV && query.passthrough.hud === 'debug',
     // spec: CITY-PERF-R007 -- F3 or `hud=perf` shows the performance HUD.
     perfView: query.passthrough.hud === 'perf',
   })

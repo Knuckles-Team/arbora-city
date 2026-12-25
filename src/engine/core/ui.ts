@@ -1139,7 +1139,7 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
     acc += dt
     if (acc > 0.25) {
       acc = 0
-      if (debugOpen && debugSection && options.debug) debugSection.update(options.debug())
+      debug?.refresh()
       if (perfOpen && perfSection && options.perf) perfSection.update(options.perf())
       updateTopBar()
       updatePopList()
@@ -1173,27 +1173,40 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
   if (options.perfOpen) void togglePerf()
 
   // spec: CITY-PERF-R011.6 -- F4 or `hud=debug` toggles the Debug section; its module loads on first open.
-  let debugOpen = false
-  let debugSection: { update(sample: DebugSample): void; setOpen(open: boolean): void; dispose(): void } | null = null
+  // Development builds only: a production build holds neither the key nor the module.
   let debugDisposed = false
-  async function toggleDebug(): Promise<void> {
-    if (!options.debug) return
-    debugOpen = !debugOpen
-    if (!debugSection) {
-      const { createDebugSection } = await import('./debug')
-      if (debugDisposed) return
-      debugSection = createDebugSection(options.hudRoot ?? document.body)
+  function debugPanel(): { refresh(): void; dispose(): void } {
+    let open = false
+    let section: { update(sample: DebugSample): void; setOpen(open: boolean): void; dispose(): void } | null = null
+    async function toggle(): Promise<void> {
+      if (!options.debug) return
+      open = !open
+      if (!section) {
+        const { createDebugSection } = await import('./debug')
+        if (debugDisposed) return
+        section = createDebugSection(options.hudRoot ?? document.body)
+      }
+      section.setOpen(open)
+      if (open) section.update(options.debug())
     }
-    debugSection.setOpen(debugOpen)
-    if (debugOpen) debugSection.update(options.debug())
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.code !== 'F4' || e.repeat) return
+      e.preventDefault()
+      void toggle()
+    }
+    document.addEventListener('keydown', onKey)
+    if (options.debugOpen) void toggle()
+    return {
+      refresh: () => {
+        if (open && section && options.debug) section.update(options.debug())
+      },
+      dispose: () => {
+        document.removeEventListener('keydown', onKey)
+        section?.dispose()
+      },
+    }
   }
-  const onDebugKey = (e: KeyboardEvent): void => {
-    if (e.code !== 'F4' || e.repeat) return
-    e.preventDefault()
-    void toggleDebug()
-  }
-  document.addEventListener('keydown', onDebugKey)
-  if (options.debugOpen) void toggleDebug()
+  const debug = import.meta.env?.DEV === true ? debugPanel() : null
 
   // ---- Bindings settings panel (CITY-AVATAR-R013) --------------------------
   // spec: CITY-AVATAR-R013 — the settings panel: every action with its
@@ -1343,10 +1356,9 @@ export function initUI(world: World, renderer: CityRenderer, actions: CityAction
     dispose: () => {
       unsub()
       document.removeEventListener('keydown', onModalKey)
-      document.removeEventListener('keydown', onDebugKey)
       document.removeEventListener('keydown', onPerfKey)
       debugDisposed = true
-      debugSection?.dispose()
+      debug?.dispose()
       perfSection?.dispose()
       cancelRebind()
       bindingsPanel?.remove()

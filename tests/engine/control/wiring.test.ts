@@ -82,6 +82,24 @@ describe('one player surface', () => {
     handle.dispose()
   })
 
+  // spec: CITY-CONTROL-R004.4
+  it('a_production_build_answers_every_debug_command_with_not_in_this_build', async () => {
+    vi.stubEnv('DEV', false)
+    try {
+      const handle = mountCity(container, { source: createDemoSource(7), kitBaseUrl: '/kit', seed: 7, sandbox: true, speed: 0 })
+      await ready(handle)
+      for (const name of ['diagnostics', 'selectFixture', 'markTrace', 'stepPaused']) {
+        expect(handle.debug(name), name).toMatchObject({ ok: false, rejection: { code: 'NOT_IN_THIS_BUILD' } })
+      }
+      document.dispatchEvent(new KeyboardEvent('keydown', { code: 'F4' }))
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(document.querySelector('.city-debug')).toBeNull()
+      handle.dispose()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
   // spec: CITY-CONTROL-R004.6
   it('the person keys, the visible toggle and the sandbox gate reach the surface', async () => {
     const handle = mountCity(container, { source: createDemoSource(7), kitBaseUrl: '/kit', seed: 7, speed: 0 })
