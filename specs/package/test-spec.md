@@ -137,6 +137,7 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-PACKAGE-R001.8` | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal |
 | `CITY-PACKAGE-R017` | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal |
 | `CITY-PACKAGE-R018` | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal |
+| `CITY-PACKAGE-R019` | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal |
 
 ## Row test entries
 
@@ -153,3 +154,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 - `CITY-PACKAGE-R001.8`: planned L4 `e2e/embed.browser.ts::late_host_boots_live`.
 - `CITY-PACKAGE-R017`: planned L2 `tests/package/suiteCoverage.test.ts::every_browser_config_has_a_runner`.
 - `CITY-PACKAGE-R018`: planned L2 `tests/package/notices.test.ts::every_shipped_binary_has_a_notice`.
+- `CITY-PACKAGE-R019`: planned L2 `tests/package/kitArtifact.test.ts::a_used_checkout_packs_no_test_pictures`.

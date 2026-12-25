@@ -120,3 +120,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
   - Outcome: A packed file without a notice for a shipped binary is refused.
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `tests/package/notices.test.ts::every_shipped_binary_has_a_notice` passes.
+- [ ] T065 [US1] CITY-PACKAGE-R019 The kit holds only tracked or generated files.
+  - Files: `scripts/kit-build.mjs` and `scripts/pack-kit.mjs`; test `tests/package/kitArtifact.test.ts`.
+  - Outcome: Its bytes list holds no file of an earlier test run.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `tests/package/kitArtifact.test.ts::a_used_checkout_packs_no_test_pictures` passes.
