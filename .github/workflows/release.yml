@@ -4,8 +4,9 @@ name: Release
 # every gate first, so a tag on a red commit publishes nothing. The token publishes the first release only;
 # every later release publishes by trusted publishing (PIPE-RELEASE-R033.2 to R033.4).
 #
-# The kit is built and attached to the GitHub release first (CITY-PACKAGE-R003.2): the npm package holds only a
-# pointer to it, so a package published before its kit could not give a host any asset.
+# The published bytes are the tested ones (CITY-PACKAGE-R003.2). The release of the tag is created with four files
+# made and tested before: the kit tarball, its lock, `kit.json` and `package.sha256`. The npm lane builds the
+# package again and publishes only when its bytes have that SHA-256.
 on:
   push:
     tags: ['v*']
@@ -19,7 +20,7 @@ jobs:
     timeout-minutes: 45
     permissions:
       actions: read
-      contents: write
+      contents: read
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ github.ref_name }}
@@ -42,21 +43,13 @@ jobs:
       - name: Look for the kit this tag already released
         id: released
         run: node scripts/released-kit.mjs
-      - if: steps.released.outputs.reuse != 'true'
-        run: corepack enable
-      - if: steps.released.outputs.reuse != 'true'
-        run: pnpm install --frozen-lockfile
-      # The validation renders the golden images.
-      - if: steps.released.outputs.reuse != 'true'
-        run: pnpm exec playwright install --with-deps chromium
-      - if: steps.released.outputs.reuse != 'true'
-        run: pnpm run release:kit
-      - name: Attach the kit to the release
+      # The published bytes are the tested ones: the release of the tag is made with its tested kit, and this
+      # workflow builds none. `gh release create <tag> --target <commit>` makes the tag and the files in one step.
+      - name: Refuse a tag without its tested kit
         if: steps.released.outputs.reuse != 'true'
         run: |
-          set -euo pipefail
-          gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes \
-            "build/arbora-city-kit-$version.tar.gz" build/kit/assets.lock.json dist/kit.json
+          echo "::error::TESTED_KIT_MISSING: the release of $TAG holds no tested kit. Nothing released."
+          exit 1
 
   npm:
     needs: kit
@@ -71,10 +64,14 @@ jobs:
       lint: pnpm run lint
       test: pnpm test
       build: pnpm run build
-      # The pointer comes from the release, and the package's own command fetches and checks the kit through it.
+      # The pointer and the digest come from the release. The package must pack to the tested bytes, and its own
+      # command fetches and checks the kit through the pointer.
       pre-publish: >-
         curl -fsSL --retry 5 --retry-all-errors -o dist/kit.json
         "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/kit.json"
+        && curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/package.sha256"
+        "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/package.sha256"
+        && node scripts/check-release-bytes.mjs "$RUNNER_TEMP/package.sha256"
         && node dist/bin/fetch-kit.js --out build/kit-published
       publish: true
     secrets:

@@ -134,6 +134,9 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-PACKAGE-R016.7` | CITY-PACKAGE-R016.7 (a wrong argument ends with its usage line) | CITY-PACKAGE-R016.7 (a browser that does not start ends with its message) | n/a: one command runs in one checkout | n/a: a cut run is started again | CITY-PACKAGE-R016.7 (the same command gives the same result) | CITY-PACKAGE-R016.7 (a run has a time limit) | n/a: the command reaches only its own checkout | n/a: no stored form changes |
 | `CITY-PACKAGE-R016.8` | CITY-PACKAGE-R016.8 (a wrong argument ends with its usage line) | CITY-PACKAGE-R016.8 (a browser that does not start ends with its message) | n/a: one command runs in one checkout | n/a: a cut run is started again | CITY-PACKAGE-R016.8 (the same command gives the same result) | CITY-PACKAGE-R016.8 (a run has a time limit) | n/a: the command reaches only its own checkout | n/a: no stored form changes |
 | `CITY-PACKAGE-R016.9` | CITY-PACKAGE-R016.9 (a wrong argument ends with its usage line) | CITY-PACKAGE-R016.9 (a browser that does not start ends with its message) | n/a: one command runs in one checkout | n/a: a cut run is started again | CITY-PACKAGE-R016.9 (the same command gives the same result) | CITY-PACKAGE-R016.9 (a run has a time limit) | n/a: the command reaches only its own checkout | n/a: no stored form changes |
+| `CITY-PACKAGE-R001.8` | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal |
+| `CITY-PACKAGE-R017` | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal |
+| `CITY-PACKAGE-R018` | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal | n/a: the row states no refusal |
 
 ## Row test entries
 
@@ -147,3 +150,6 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 - `CITY-PACKAGE-R016.7`: planned L4 `e2e/play.browser.ts::the_page_verbs_act_on_one_element`.
 - `CITY-PACKAGE-R016.8`: planned L1 `tests/engine/capture/settle.test.ts::settle_counts_reads_and_never_reads_the_clock`.
 - `CITY-PACKAGE-R016.9`: planned L2 `tests/package/devStop.test.ts::stops_only_this_checkouts_dev_server`.
+- `CITY-PACKAGE-R001.8`: planned L4 `e2e/embed.browser.ts::late_host_boots_live`.
+- `CITY-PACKAGE-R017`: planned L2 `tests/package/suiteCoverage.test.ts::every_browser_config_has_a_runner`.
+- `CITY-PACKAGE-R018`: planned L2 `tests/package/notices.test.ts::every_shipped_binary_has_a_notice`.

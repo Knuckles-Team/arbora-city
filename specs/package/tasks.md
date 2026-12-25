@@ -17,7 +17,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T011 [US2] CITY-PACKAGE-R002.4 Implement and bind the test for Extraction scaffolding leaves no trace.
 - [ ] T012 [US2] CITY-PACKAGE-R002 Prove the rollup through its child rows: The city moves out of overstory with its history (rollup).
 - [ ] T013 [US3] CITY-PACKAGE-R003.1 Implement and bind the test for The release workflow calls the shared npm lane on a tag.
-- [ ] T014 [US3] CITY-PACKAGE-R003.2 Implement and bind the test for The release builds and attaches a reproducible kit artifact.
+- [ ] T014 [US3] CITY-PACKAGE-R003.2 Implement and bind the test for The release publishes the tested kit and the tested package.
 - [ ] T015 [US3] CITY-PACKAGE-R003.3 Implement and bind the test for Hosts fetch and verify the kit at build time.
 - [ ] T016 [US3] CITY-PACKAGE-R003 Prove the rollup through its child rows: A tag publishes the package and the kit (rollup).
 - [ ] T017 [US5] CITY-PACKAGE-R004 Prove the rollup through its child rows: A local development path runs the city on the demo source with every scenario and a debug view (rollup).
@@ -105,3 +105,18 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
   - Outcome: The test must start one server here and one in another folder.
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `pytest tests/package/devStop.test.ts::stops_only_this_checkouts_dev_server -q`.
+- [ ] T062 [US1] CITY-PACKAGE-R001.8 A host that is announced late still boots live.
+  - Files: `src/embed/main.ts`; test `e2e/embed.browser.ts`.
+  - Outcome: The page reads LIVE.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `e2e/embed.browser.ts::late_host_boots_live` passes.
+- [ ] T063 [US1] CITY-PACKAGE-R017 Every browser suite runs somewhere that is recorded.
+  - Files: the workflows and `docs/develop.md`; test `tests/package/suiteCoverage.test.ts`.
+  - Outcome: No browser suite stays without a recorded run.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `tests/package/suiteCoverage.test.ts::every_browser_config_has_a_runner` passes.
+- [ ] T064 [US1] CITY-PACKAGE-R018 The package carries the notices of the third-party code it holds.
+  - Files: `scripts/copy-upstream.mjs` and `scripts/check-packed-kit.mjs`; test `tests/package/notices.test.ts`.
+  - Outcome: A packed file without a notice for a shipped binary is refused.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `tests/package/notices.test.ts::every_shipped_binary_has_a_notice` passes.
