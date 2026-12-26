@@ -70,6 +70,8 @@ The planet techniques and their sources are in [research.md](research.md). The p
 6. **State.** `WeatherMachine` (`R002.3`, 4 states, 8 edges) and `PhotoModeMachine` (`R003.1`, 3 states, 4 edges).
 7. **Environment.** The backend override is the query `?renderer=`; no environment variable exists.
 
+**Solid materials (`CITY-RENDER-R025`).** The live path is `emitBrickSplats` -> `groundMaterial` -> `solidLook`. The table of means and the TypeScript twin come first, then the fade by pixel width, the cost by tier, the wiring and the proof.
+
 ## Phase 2: Task approach
 
 Backend and materials first, then the scene builder and its proof, then sky, light cycle, weather, water and night lights, then photo mode.

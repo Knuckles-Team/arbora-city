@@ -43,6 +43,15 @@ A person checks a family by eye through the platform, never through a direct soc
 
 1. **Given** a reviewer with Arbora access, **When** they load the review skill, **Then** the skill drives the blender connector through `fleet.call`.
 
+### User Story 4 - The ground looks real without a large download (Priority: P2)
+
+A player starts on a phone and walks from a cliff through a wood into a street.
+
+**Acceptance Scenarios**:
+
+1. **Given** a first visit, **When** the scene opens, **Then** the first picture waits for no fine map, and a surface sharpens as the player comes near.
+2. **Given** a changed recipe, **When** a maintainer runs the kit build on a host without a GPU, **Then** the same maps come out twice, and a material that is too far from its reference is refused.
+
 ### Edge Cases
 
 - A Blender archive with a wrong SHA-256 stops the build before any family.
@@ -61,6 +70,7 @@ A person checks a family by eye through the platform, never through a direct soc
 - **FR-008**: The scene generators' manifest is tracked and verified, and kit suites run against a built kit instead of skipping. Rows: `CITY-KIT-R019`, `CITY-KIT-R020`, `CITY-KIT-R021`.
 - **FR-009**: meshoptimizer builds LOD chains and meshlets, a material tool bakes PBR maps, and the catalog effects are particle presets, each verified by `kit:validate`. Rows: `CITY-KIT-R022`, `CITY-KIT-R023`, `CITY-KIT-R025`.
 - **FR-010**: Hillside families. Rows: `CITY-KIT-R014.10`.
+- **FR-011**: Materials grow from recipes in the build, are measured against a scan and load in two steps. Rows: `CITY-KIT-R026`.
 
 ## Success Criteria
 
@@ -68,6 +78,7 @@ A person checks a family by eye through the platform, never through a direct soc
 - **SC-002**: Zero validator errors and zero warnings across the kit. Rows: `CITY-KIT-R011`.
 - **SC-003**: Zero GLB files are tracked. Rows: `CITY-KIT-R009`.
 - **SC-004**: Every recipe output passes its verifier section, and two bakes of one material graph are byte-identical. Rows: `CITY-KIT-R025`, `CITY-KIT-R023.2`.
+- **SC-005**: The small levels of all ground, bark and street materials take at most 1 MiB of the first download. Rows: `CITY-KIT-R026.12`.
 
 ## Assumptions
 

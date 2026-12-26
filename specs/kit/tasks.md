@@ -53,3 +53,18 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T051 [US2] CITY-KIT-R023 Prove the rollup through its child rows: Baked PBR materials come from committed material-tool graphs (rollup).
 - [ ] T054 [US1] CITY-KIT-R014.10 Implement and bind the test for Hillside families.
 - [x] T053 [US1] CITY-KIT-R001.1 Pin the published `@knuckles-team/arbora-design-tokens` package at its exact version. Add `scripts/design-tokens-check.mjs` and verify the `sceneColors` provenance against the package. Correct the two entries that claimed `--primary` while carrying the chart-1 value. Bind the test and the CI drift job.
+- [ ] T055 [US4] CITY-KIT-R026.1 Implement and bind the test for Model: a catalog material names one source, a graph or a growth recipe.
+- [ ] T056 [US4] CITY-KIT-R026.2 Implement and bind the test for Behavior: one growth engine of our own serves the build and the browser.
+- [ ] T057 [US4] CITY-KIT-R026.3 Implement and bind the test for Behavior: rock breaks along joints and then weathers.
+- [ ] T058 [US4] CITY-KIT-R026.4 Implement and bind the test for Behavior: bark splits as the trunk grows.
+- [ ] T059 [US4] CITY-KIT-R026.5 Implement and bind the test for Behavior: ground builds up by what falls on it.
+- [ ] T060 [US4] CITY-KIT-R026.6 Implement and bind the test for Behavior: laid stones and road surfaces keep whole courses.
+- [ ] T061 [US4] CITY-KIT-R026.7 Implement and bind the test for Behavior: a recipe grows into the same three maps as a graph, on a host without a GPU.
+- [ ] T062 [US4] CITY-KIT-R026.8 Implement and bind the test for Refusal: a wrong recipe or map fails the build and names the material.
+- [ ] T063 [US4] CITY-KIT-R026.9 Implement and bind the test for Behavior: a maintainer command fits a recipe to a reference scan.
+- [ ] T064 [US4] CITY-KIT-R026.10 Implement and bind the test for Evidence: a grown material is measured against a public-domain scan before it is used.
+- [ ] T065 [US4] CITY-KIT-R026.11 Implement and bind the test for Behavior: the first set covers the ground, the trees and the streets.
+- [ ] T066 [US4] CITY-KIT-R026.12 Implement and bind the test for Behavior: a material shows its small levels at once and loads the fine ones when they are seen.
+- [ ] T067 [US4] CITY-KIT-R026.13 Implement and bind the test for Trial: growing a material on the device is adopted only by measurement.
+- [ ] T068 [US4] CITY-KIT-R026.14 Implement and bind the test for Hot-path proof: a walk from rock to forest to street shows grown materials on both backends.
+- [ ] T069 [US4] CITY-KIT-R026 Prove the rollup through its child rows: Grown materials: a recipe replaces a stored picture in the build (rollup).

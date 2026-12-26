@@ -117,3 +117,9 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T109 [US7] CITY-RENDER-R022 Prove the rollup through its child rows: The sky of space is the catalog seen from here (rollup).
 - [ ] T929 [US7] CITY-RENDER-R023 Implement and bind the test for Entry shows heat, shock and thickening air around the ship.
 - [ ] T930 [US7] CITY-RENDER-R024 Implement and bind the test for The ground shows no repeated picture at any height.
+- [ ] T931 [US9] CITY-RENDER-R025.1 Implement and bind the test for Model: a solid material answers for a point inside a body.
+- [ ] T932 [US9] CITY-RENDER-R025.2 Implement and bind the test for Behavior: detail finer than a pixel fades to its mean and becomes roughness.
+- [ ] T933 [US9] CITY-RENDER-R025.3 Implement and bind the test for Behavior: the cost follows the profile and the phone keeps a simple form.
+- [ ] T934 [US9] CITY-RENDER-R025.4 Implement and bind the test for Wiring: a dig, a cave wall and a broken wall show their inside.
+- [ ] T935 [US9] CITY-RENDER-R025.5 Implement and bind the test for Hot-path proof: dig a shaft and see the same layers on every wall.
+- [ ] T936 [US9] CITY-RENDER-R025 Prove the rollup through its child rows: Solid materials: a cut shows what is inside (rollup).

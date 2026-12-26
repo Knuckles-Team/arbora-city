@@ -60,6 +60,8 @@
 - D-10: Caves have no ambient floor. The accessibility setting is the only way to lift the dark.
 - D-11: Bounce light takes one step on the charts. Hardware ray tracing is not in the browser interface.
 
+- D-12: The inside of a body is a function of the point and not a picture. It needs no memory, and two faces agree at their edge. The node function is our own, because raw shaders are not allowed.
+
 ## Alternatives
 
 - Per-thread renderer constructors. Rejected: one seam in the backend module serves both threads.

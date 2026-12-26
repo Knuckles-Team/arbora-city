@@ -59,11 +59,31 @@ Confidence: **run** for each row (a single run each, not a statistical sample). 
 - D-2: The legacy refusal texts normalise to the bare code shape; the codes stay verbatim.
 - D-3: The material refusal row names its six codes explicitly.
 
+- D-4: Ground, bark and street materials grow from recipes in the build. A recipe is some hundred bytes, needs no GPU host and gives as many variants as seeds.
+- D-5: The growth engine is our own code. The studied generator carries a licence that the runtime tier of constitution R-XIII does not allow, and it was eight days old. One engine of our own serves the build and, if the trial `CITY-KIT-R026.13` passes, the browser. Its code is neither copied nor translated.
+- D-6: Growth saves download and storage, not texture memory and not drawing time. The browser therefore still gets compressed maps, and `CITY-KIT-R026.12` loads them in two steps.
+- D-7: A grown material is not equal to a scan. The class `near` or `far` and the approval of a person decide where it may be used.
+
 ## Alternatives
 
 - Runtime screen-space occlusion. Rejected: occlusion bakes into vertex colours and the scene holds no pass.
 - Committed build artifacts. Rejected: generated kit files stay untracked and CI fails on them.
 - An interactive Blender session in the build. Rejected: the build is headless and no step opens a socket.
+
+- A generator of another project as a pinned build tool. Rejected: a second engine for the browser would follow, and both would have to agree.
+- Stored light directions for each texel. Rejected for now: 16 bytes for each texel against 2.5 for all maps of a material.
+- Tracing a paved scan into outlines. Rejected for now: it serves laid stones only, and `CITY-KIT-R026.6` grows them.
+
+## External sources for grown materials
+
+Read on 2026-12-26: the description, the method page, the comparison pictures and parts of the interfaces of a [public generator](https://github.com/xirtus/Matsynth/tree/5a34614fb7f1a9ef6c55a04848bae5c9c2a77e18) (MPL-2.0). Nothing was run, so its numbers are its own statements. It is a reference in the sense of constitution R-XIII.
+
+| Statement of the source | What follows here |
+|---|---|
+| Four surfaces take 92 KB of code and curves; the scans take 11.0 MB as JPEG at 1024 px | the idea of recipes; the code size counts in `CITY-KIT-R026.13` |
+| Four materials at 1024 px take about 2.8 s on four CPU cores | the limit of 5 s for each material on one core in `CITY-KIT-R026.2` |
+| The spectrum distance is 1.41 dB (mud), 2.06 dB (rock), 3.22 dB (bark) and 3.59 dB (forest floor) | the limits of 2 dB and 4 dB in `CITY-KIT-R026.10` |
+| At arm's length bark, grass and rock joints still look synthetic | the classes `near` and `far` |
 
 ## Review
 

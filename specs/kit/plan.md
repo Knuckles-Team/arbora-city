@@ -67,6 +67,8 @@ Unknown: whether the pinned material tool renders without a GPU. It does not; th
 6. **State.** `KitBuildMachine` (`R008`): `Pending` to `Building`, `Building` to `Validating` or `Failed`, `Validating` to `Passed` or `Failed`.
 7. **Environment.** Environment. The Blender cache directory is a command flag with the default `.cache/blender`. No environment variable exists.
 
+**Grown materials (`CITY-KIT-R026`).** The live path is `pnpm run kit:build` -> `growMaterials` -> the growth engine in `planet-engine/src/grow/` -> the encoder of `CITY-KIT-R023.3` -> `MaterialStream` -> `materialFor`. The order is recipe model, engine, the four generators, the build step, the comparison, the fit, the first set, loading in two steps, the proof. The trial on the device comes last and holds nothing up. The state machine of one streamed material is `Tail` to `Loading`, `Loading` to `Full` or `Failed`, `Failed` to `Loading`, and `Full` to `Tail`.
+
 ## Phase 2: Task approach
 
 Style first, then the kit library helpers, the build driver, the gates and the families by group.

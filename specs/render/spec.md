@@ -93,6 +93,15 @@ A player climbs from a hill to orbit. The ground, the horizon, the fog in the va
 1. **Given** a hill over a coast, **When** the camera climbs to orbit, **Then** no line shows where the far field starts.
 2. **Given** fog in a valley, **When** the camera flies through it, **Then** ground, trees and water fade in the fog by depth.
 
+### User Story 9 - Dig and see the inside (Priority: P2)
+
+A player digs a shaft and looks at its walls from close up.
+
+**Acceptance Scenarios**:
+
+1. **Given** a shaft through soil and rock, **When** the player looks at a corner, **Then** each layer meets on both walls.
+2. **Given** a broken brick wall, **When** the player looks at the break, **Then** brick and mortar show inside and no picture is stretched over it.
+
 ## Requirements
 
 - **FR-001**: One renderer chooses its backend once at startup, and every material is a node material. Rows: `CITY-RENDER-R001.1`, `CITY-RENDER-R001.2`, `CITY-RENDER-R001.3`.
@@ -115,6 +124,7 @@ A player climbs from a hill to orbit. The ground, the horizon, the fog in the va
 - **FR-018**: Stars, moons, rings and eclipses follow the catalog and the orbits. Rows: `CITY-RENDER-R022.1`–`CITY-RENDER-R022.6`.
 - **FR-019**: Entry shows heat, shock and thickening air around the ship. Rows: `CITY-RENDER-R023`.
 - **FR-020**: The ground shows no repeated picture at any height. Rows: `CITY-RENDER-R024`.
+- **FR-021**: A cut, dug or broken surface shows what is inside the body. Rows: `CITY-RENDER-R025`.
 
 ## Success Criteria
 
@@ -128,6 +138,7 @@ A player climbs from a hill to orbit. The ground, the horizon, the fog in the va
 - **SC-008**: A descent through a storm keeps clouds, shadows, rain and light in agreement and within the cloud share of the frame. Rows: `CITY-RENDER-R004.9`, `CITY-RENDER-R004.12`.
 - **SC-009**: A closed cave without a lamp is black, and a lamp lights it with one bounce. Rows: `CITY-RENDER-R021.1`, `CITY-RENDER-R021.2`.
 - **SC-010**: An eclipse covers the share of the sun that the two orbits give. Rows: `CITY-RENDER-R022.4`.
+- **SC-011**: The walls of a dug shaft show the same layers at every corner and use no texture memory. Rows: `CITY-RENDER-R025.1`, `CITY-RENDER-R025.5`.
 
 ## Assumptions
 
