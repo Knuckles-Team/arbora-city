@@ -105,3 +105,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
   - Outcome: The test must start one server here and one in another folder.
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `pytest tests/package/devStop.test.ts::stops_only_this_checkouts_dev_server -q`.
+- [ ] T062 [US1] CITY-PACKAGE-R017 One list names the functions of the game, and the embed page offers all of them.
+  - Files: new: `src/source/functions.json`, `src/embed/host.ts`, `src/embed/main.ts`, `src/source/transport.ts`, new: `e2e/embed-functions.browser.ts`.
+  - Outcome: The test must run the list through the engine and through the embed page.
+  - Refusal triggers: HOST_MISSING.
+  - Accept: `e2e/embed-functions.browser.ts::both ways in offer every function of the list`.
