@@ -81,6 +81,15 @@ A developer new to the stack runs one command to play the game on a local Arbora
 2. **Given** a running dev page, **When** an agent runs `node scripts/play.mjs observe`, **Then** it receives one JSON observation.
 3. **Given** a stored token near expiry, **When** the developer runs `pnpm dev:live`, **Then** the token refreshes and never reaches the page.
 
+### User Story 8 - A release gate proves the built page holds its budgets (Priority: P2)
+
+A maintainer cuts a release candidate and the gate measures the built page.
+
+**Acceptance Scenarios**:
+
+1. **Given** the built embed page, **When** the gate runs on each engine and width, **Then** frame time, draw calls and triangles hold at every reference camera and the page is not blank.
+2. **Given** a page that stays blank or a budget over its cap, **When** the gate runs, **Then** the release refuses with the measured number named.
+
 ### Edge Cases
 
 - A host without `three` fails at install with an unmet peer dependency.
@@ -90,6 +99,7 @@ A developer new to the stack runs one command to play the game on a local Arbora
 - A client at another protocol number is refused with `PROTOCOL_MISMATCH`.
 - A mod that holds code is refused and never read.
 - A window narrower than the control bar: the console clips the bar and the page holds no scroll.
+- A page that renders blank refuses `BLANK_CANVAS`; an engine that does not start refuses with its name.
 
 ## Requirements
 
@@ -113,6 +123,7 @@ A developer new to the stack runs one command to play the game on a local Arbora
 - **FR-018**: The handle gives a host the read context and the value queries its tools need. Rows: `CITY-PACKAGE-R011`, `CITY-PACKAGE-R012`.
 - **FR-019**: One registry names every upstream project with its tier, licence, pin and notice. Rows: `CITY-PACKAGE-R013`.
 - **FR-020**: The release offers the ground kernel to native hosts as one archive with a digest. Rows: `CITY-PACKAGE-R015`.
+- **FR-021**: The built web page holds its budgets across engines and widths, or the release refuses. Rows: `CITY-PACKAGE-R017`.
 
 ## Success Criteria
 
@@ -125,6 +136,7 @@ A developer new to the stack runs one command to play the game on a local Arbora
 - **SC-007**: `node scripts/next-rows.mjs --check` reports 0 problems on `specs/`. Rows: `CITY-PACKAGE-R008`.
 - **SC-008**: `pnpm dev:sandbox` reaches a local connector through the dev host with no credential in the page. Rows: `CITY-PACKAGE-R009.2`.
 - **SC-009**: An agent observes, commands and captures a running game with one command each. Rows: `CITY-PACKAGE-R009.4`.
+- **SC-010**: Every release candidate passes the web budget gate on every engine and width before it ships. Rows: `CITY-PACKAGE-R017`.
 
 ## Assumptions
 

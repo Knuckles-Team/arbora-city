@@ -68,12 +68,14 @@ Consequences: a shipped binary carries the notices of every project compiled int
 - D-1: The planned rows keep their specified clauses until the owning change lands.
 - D-2: The legacy refusal text of the registry row normalises to the bare code shape.
 - D-3: Constant names never appear as refusal codes.
+- D-4: The web budget gate measures the built artifact and not the dev server: a release ships the build, so the dev server's numbers never prove the artifact's budgets (`CITY-PACKAGE-R017`).
 
 ## Alternatives
 
 - Bundled `three` in the engine. Rejected: the engine externalises it as a peer dependency.
 - A wildcard export map. Rejected: each subpath is named and a tenth refuses.
 - An interactive kit driver in the repo. Rejected: the extraction scaffolding leaves no trace.
+- A budget gate on the dev server. Rejected: a release ships the built artifact, and the gate that proves it must open it the way CI builds it.
 
 ## Review
 
