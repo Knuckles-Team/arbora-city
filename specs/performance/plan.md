@@ -80,6 +80,8 @@ No unknowns. `BatchedMesh`, cascaded shadow nodes and timestamp queries ship in 
 
 Batching and instancing first, then chunks, LOD, worker, tiers, HUD, leaks, then the CI budgets. Then island terrain and the queue, pass timing and shadows, memory budgets, impostors and rings, then debug tooling. Telemetry follows the HUD: the frame ring first, then the slow sampler, the activity log and the report. The planet frame budgets and their bench (`CITY-PERF-R017`) follow the splat renderer rows of `CITY-RENDER-R019`. The share table, the timing method and the memory table of `CITY-PERF-R019` come before the systems that use them; the scenes, the governor and the GPU gate follow. The water family budgets and their bench (`CITY-PERF-R018`) follow the hydrology survey and the transient window of `CITY-PLANET-R016`.
 
+**Overrun honesty (`CITY-PERF-R021`).** The record path is the frame loop -> `build/bench/CITY-PERF-R021.json` -> the report of `CITY-PERF-R013.4`. The record is written per scene and per device class: the frame p95 against the share, the VRAM census against `CITY-PERF-R017.4` and the governor steps of `CITY-PERF-R019.2`. The record never softens a measured number. The state machine of one record is `Running` to `Recorded`, and `Recorded` to `Reported` when the maintainer report reads it.
+
 ## Complexity Tracking
 
 none
