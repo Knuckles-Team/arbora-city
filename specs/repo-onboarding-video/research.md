@@ -41,6 +41,7 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
   copy would drift from the skill that owns encoding; the render stays consumed by reference.
 - Alternative: a second video per feature family. Rejected: one video per repository is the
   explainer-video skill's model and keeps the onboarding surface single.
+- Alternative: record the game footage from the wall clock. Rejected: the wall clock drifts between machines and reruns, and the golden captures already proved the virtual clock and the pinned backend hold a capture comparable and repeatable.
 
 ## Review
 
@@ -53,3 +54,4 @@ Governing spec: [spec.md](spec.md). Rows: [requirements.md](requirements.md).
 
 - D-1: consume the explainer-video production skill and pipelines' hosting rule by reference instead of vendoring the render. Reason: a vendored copy would drift from the skill and the pipeline that own encoding and hosting.
 - D-2: one new family (`repo-onboarding-video`, id `CITY-VIDEO`) instead of a child row in an existing family. Reason: the existing families own subsystem behaviour; narration words and their hosting are not part of any of them.
+- D-3: the game-footage lane reuses the capture harness's virtual clock and pinned backend instead of a second recording mechanism. Reason: `CITY-CAPTURE-R002.2` and `CITY-CAPTURE-R002.4` already hold a capture comparable across machines and deterministic under one seed, and the frame-capture pattern of the open 3D skills is the same shape.

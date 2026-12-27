@@ -56,6 +56,8 @@ The family owns the repository's onboarding video: the words (one sentence per b
 
 tasks.md generates one task per row: the source commit and the test binding run first (producer first), then the hosting row's release procedure and embed. The source and the test are one parallel pair; the hosting task depends on the source task.
 
+**Game-footage recording lane (`CITY-VIDEO-R002`).** The lane path is the video release procedure -> `scripts/video-record.mjs` -> the virtual clock under one seed -> `build/video/<shot>.mp4` -> the release assets. The lane reuses the pinned-backend discipline of the golden captures (`CITY-CAPTURE-R002.2`, `CITY-CAPTURE-R002.4`) and commits no footage. The state machine of one shot is `Queued` to `Recording` to `Recorded`, and `Recording` to `Failed` on an encode error or a missing shot name.
+
 ## Complexity Tracking
 
 none
