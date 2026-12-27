@@ -1,4 +1,3 @@
-// spec: CITY-RENDER-R005.1
 /**
  * @file lights.ts
  * @description CITY-RENDER-R005.1: the light registry holds global, ambient

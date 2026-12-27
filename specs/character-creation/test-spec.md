@@ -38,6 +38,7 @@ Governing spec: [spec.md](spec.md).
 ## Quality and release proof
 
 `pnpm run typecheck`, `pnpm test -- tests/engine/character` and `pnpm run test:e2e -- character` pass. Every character mesh stays within 3000 triangles and every clip within 50 frames.
+- `CITY-CHARACTER-R014`: `e2e/scenes/traits.browser.ts::the_scene_plays_with_pointer_and_touch` (planned): the whole scene with pointer and touch.
 
 ## Failure modes
 
@@ -64,3 +65,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-CHARACTER-R011` | `CITY-CHARACTER-R011` (the 201st block entry refuses). | n/a: the step reads the sim state and no other dependency. | n/a: the step runs on the simulation thread and holds no shared state. | n/a: one tick commits one step and holds no partial state. | n/a: the step is deterministic over the same state. | `CITY-CHARACTER-R011` (the block list holds at most 200). | n/a: the step holds no data access and grants nothing. | n/a: the step holds no stored state. |
 | `CITY-CHARACTER-R012` | n/a: the capture renders the bust and accepts no input shape. | n/a: the suite mounts the demo at the seeded state. | n/a: the suite runs one page in one browser session. | n/a: a failed assertion fails the suite and the run stops. | n/a: the suite reruns the same seed and page. | n/a: the suite owns the run and the row sets no limit. | n/a: the suite reads the page and grants nothing. | n/a: the suite holds no stored state. |
 | `CITY-CHARACTER-R013` | n/a: the wiring reads the events and accepts no input shape. | n/a: the overlay joins the HUD machine it names. | n/a: the wiring runs inside one tick and holds no shared state. | n/a: one event moves one citizen per tick. | n/a: the wiring is a pass-through of the same events. | n/a: the wiring applies within one tick and sets no limit. | n/a: the wiring holds no data access and grants nothing. | n/a: the wiring holds no stored state. |
+| `CITY-CHARACTER-R014` | `CITY-CHARACTER-R014` (a conflicting pair is refused by name) | `CITY-CHARACTER-R014` (a character without saved traits has none) | `CITY-CHARACTER-R014` (two saves of one character keep the last) | `CITY-CHARACTER-R014` (a refused save leaves the old traits) | `CITY-CHARACTER-R014` (the same choice gives the same factors) | `CITY-CHARACTER-R014` (exactly three traits) | `CITY-CHARACTER-R014` (only the owner of the character changes them) | `CITY-CHARACTER-R014` (a character from before has no traits) |

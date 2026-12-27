@@ -34,3 +34,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T029 [US4] CITY-ARCH-R020.9 Bind the variant choice and the single-thread fallback of the threaded Jolt build.
 - [ ] T030 [US4] CITY-ARCH-R020.10 Bind the isolation headers and the unisolated fallback.
 - [ ] T028 [US4] CITY-ARCH-R020 Prove the rollup through its child rows: Upstream runtime engines load as pinned WebAssembly behind one seam (rollup).
+- [ ] T031 CITY-ARCH-R021 A player travels from space to a street and back and everything stays where it belongs.

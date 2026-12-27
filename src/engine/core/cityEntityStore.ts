@@ -12,7 +12,7 @@
  * This enables rendering 10,000+ characters, vehicles, and buildings
  * at 60 FPS with Medolla's optimized graph operations.
  */
-// spec: CITY-WORLD-R047, CITY-WORLD-R059
+// spec: CITY-WORLD-R059
 
 // ---------------------------------------------------------------------------
 // Types

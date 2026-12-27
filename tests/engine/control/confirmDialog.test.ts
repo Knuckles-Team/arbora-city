@@ -5,7 +5,6 @@
  * cancels; Run confirms once; the countdown at zero moves the machine to
  * Expired; a confirm dispatch reaches the same state as Run.
  */
-// spec: CITY-CONTROL-R001.2
 import { describe, expect, it, vi } from 'vitest'
 import { createArboraSource, type ArboraTransport } from '../../../src/source'
 import { createController, type CityController } from '../../../src/engine/control/controller'
@@ -42,7 +41,6 @@ const flush = async (): Promise<void> => {
 }
 
 describe('the confirm dialog', () => {
-  // spec: CITY-CONTROL-R001.2
   it('focus_starts_on_cancel_and_expiry_closes', async () => {
     vi.useFakeTimers()
     try {

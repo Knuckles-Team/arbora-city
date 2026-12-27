@@ -1,4 +1,3 @@
-// spec: CITY-RENDER-R012
 import { describe, expect, it } from 'vitest'
 import { clustersEnabled, createClusterCuller } from '../../../src/engine/render/clusters'
 import type { MeshletSidecar } from '../../../src/engine/kit/meshlets'

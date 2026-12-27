@@ -6,7 +6,6 @@
  * the 1.2 m jump, the eye at 1.75 m, the STAMINA_EMPTY refusal, and the
  * capsule stopping 0.3 m short of a wall.
  */
-// spec: CITY-AVATAR-R003
 import { beforeAll, expect, it } from 'vitest'
 import { createWalkController, STAMINA_EMPTY } from '../../../src/engine/avatar/walkController'
 import { createPhysicsWorld } from '../../../src/engine/physics/jolt/world'

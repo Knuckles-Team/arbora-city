@@ -1,4 +1,3 @@
-// spec: CITY-CONTROL-R005.1
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'

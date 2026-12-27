@@ -123,3 +123,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T934 [US9] CITY-RENDER-R025.4 Implement and bind the test for Wiring: a dig, a cave wall and a broken wall show their inside.
 - [ ] T935 [US9] CITY-RENDER-R025.5 Implement and bind the test for Hot-path proof: dig a shaft and see the same layers on every wall.
 - [ ] T936 [US9] CITY-RENDER-R025 Prove the rollup through its child rows: Solid materials: a cut shows what is inside (rollup).
+- [ ] T937 CITY-RENDER-R026 A player takes a photo of the city.
+- [ ] T938 CITY-RENDER-R027 A player sees the city lit at night.

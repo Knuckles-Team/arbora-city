@@ -7,7 +7,6 @@
  * update with 500 active buildings has p95 at or under 5 ms; a demoted
  * colony's call counter reads 0 per-building calls.
  */
-// spec: CITY-ARCH-R006
 import { describe, expect, it } from 'vitest'
 import {
   assertBalanced,
@@ -76,7 +75,6 @@ const runDay = (startDemoted: boolean): DayResult => {
 }
 
 describe('fixed rates and demotion', () => {
-  // spec: CITY-ARCH-R006
   it('due_by_sim_time_and_demoted_totals_match', () => {
     expect(CITY_UPDATE_HZ).toBe(10)
     expect(UPDATE_EVERY).toBe(2)

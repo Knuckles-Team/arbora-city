@@ -10,7 +10,6 @@
  * `standard` is never read. Caller chain: `inputSystem.poll()` ->
  * `readGamepad(settings)` in this file.
  */
-// spec: CITY-AVATAR-R020
 
 /** The gamepad stub the reader reads; the real `Gamepad` satisfies it. */
 interface PadLike {
@@ -68,13 +67,13 @@ export function readGamepad(settings: Partial<GamepadSettings> = {}, into?: Game
   read.active = false
   read.axes.length = 0
   read.buttons.length = 0
-  // spec: CITY-AVATAR-R020 — the `gamepadEnabled` setting false makes the
+  // the `gamepadEnabled` setting false makes the
   // reader return the empty state.
   if ((settings.enabled ?? DEFAULT_GAMEPAD_SETTINGS.enabled) === false) return read
   const deadZone = clampDeadZone(settings.deadZone ?? DEFAULT_GAMEPAD_SETTINGS.deadZone)
   if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return read
   const pads = navigator.getGamepads() as unknown as readonly (PadLike | null)[]
-  // spec: CITY-AVATAR-R020 — the first standard pad wins; a pad whose mapping
+  // the first standard pad wins; a pad whose mapping
   // is not standard is never read.
   let pad: PadLike | null = null
   for (const candidate of pads) {
@@ -85,7 +84,7 @@ export function readGamepad(settings: Partial<GamepadSettings> = {}, into?: Game
   }
   if (pad === null) return read
   read.active = true
-  // spec: CITY-AVATAR-R020 — the sticks use a radial dead zone of 0.15,
+  // the sticks use a radial dead zone of 0.15,
   // rescaled so the edge of the zone reads 0 and full deflection reads 1.
   const raw = pad.axes
   read.axes.length = raw.length
@@ -105,7 +104,7 @@ export function readGamepad(settings: Partial<GamepadSettings> = {}, into?: Game
       read.axes[pair + 1] = y * scale
     }
   }
-  // spec: CITY-AVATAR-R020 — the triggers read 0 to 1 with a 0.05 dead zone.
+  // the triggers read 0 to 1 with a 0.05 dead zone.
   const buttons = pad.buttons
   read.buttons.length = buttons.length
   for (let index = 0; index < buttons.length; index += 1) {

@@ -5,7 +5,6 @@
  * instances, places 10,000 entities within 30 s, and adding one entity at a
  * time moves only a bounded fraction of the placed city.
  */
-// spec: CITY-MAPPING-R005.3, CITY-MAPPING-R005.4
 import { describe, expect, it } from 'vitest'
 import { createGenerator } from '../../../src/engine/core/prng'
 import { placeEntities } from '../../../src/engine/mapping/placement'
@@ -60,7 +59,6 @@ const VOCABULARY = [
 ] as const
 
 describe('the city-facing placement entry', () => {
-  // spec: CITY-MAPPING-R005.3
   it('place_entities_gives_one_lot_each_within_the_exact_bound', () => {
     // Small instances whose explicit embeddings fill the grid span: the bbox
     // normalisation is the identity, so the brute force is the true optimum.
@@ -98,7 +96,6 @@ describe('the city-facing placement entry', () => {
     expect(() => placeEntities(seededTextEntities(101, 3, VOCABULARY, 4), { cols: 10, rows: 10 })).toThrow(/LOT_OVERFLOW/)
   })
 
-  // spec: CITY-MAPPING-R005.3
   it(
     'place_entities_finishes_ten_thousand_entities_within_budget',
     () => {
@@ -120,7 +117,6 @@ describe('the city-facing placement entry', () => {
     120_000,
   )
 
-  // spec: CITY-MAPPING-R005.4
   it('adding_one_entity_moves_only_a_bounded_fraction', () => {
     const cols = 16
     const rows = 16

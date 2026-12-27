@@ -199,7 +199,6 @@ export class PhotoModeMachine {
   }
 }
 
-// spec: CITY-RENDER-R003.2
 /**
  * The capture (CITY-RENDER-R003.2): one frame at scale 1 or 2 of the canvas,
  * the long side capped at 4096 px, read back from the render target and
@@ -244,7 +243,7 @@ export function captureSize(canvasWidth: number, canvasHeight: number, scale: nu
   return { width, height }
 }
 
-// spec: CITY-RENDER-R003.2 — the DEMO badge: a 33 by 17 block ten pixels from
+// the DEMO badge: a 33 by 17 block ten pixels from
 // the bottom-right corner, the glyphs white on the darkened frame.
 
 /** The margin between the badge and the bottom-right corner. */
@@ -303,7 +302,7 @@ function burnBadge(pixels: Uint8Array, width: number, height: number): void {
   }
 }
 
-// spec: CITY-RENDER-R003.2 — the PNG encoder: the signature, IHDR, one IDAT
+// the PNG encoder: the signature, IHDR, one IDAT
 // through the browser compression stream and IEND, each chunk CRC-stamped.
 
 /** The CRC32 table of the PNG chunks. */

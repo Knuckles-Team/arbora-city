@@ -6,7 +6,6 @@
  * LIGHT_NOT_FOUND; toggleAll(false) hides 100 lights and toggleAll(true)
  * restores their colours.
  */
-// spec: CITY-RENDER-R005.1
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import {
@@ -23,7 +22,6 @@ const countOf = (scene: THREE.Scene, kind: new (...args: never[]) => THREE.Objec
   scene.children.filter((child) => child instanceof kind).length
 
 describe('the light registry', () => {
-  // spec: CITY-RENDER-R005.1
   it('registry_ranges_ids_and_toggle', () => {
     const registry = new LightRegistry()
 

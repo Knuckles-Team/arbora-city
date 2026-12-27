@@ -6,7 +6,6 @@
  * a refresh preserves positions; stale and cross-subject heartbeats refuse;
  * fallback is visibly simulated; and the anonymous route has no write path.
  */
-// spec: CITY-WORLD-R047
 import { describe, expect, it, vi } from 'vitest'
 import {
   createCityStateClient,

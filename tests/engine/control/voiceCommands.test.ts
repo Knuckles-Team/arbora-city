@@ -1,4 +1,3 @@
-// spec: CITY-CONTROL-R005.2
 import { describe, it, expect, beforeEach } from 'vitest'
 import {
   addPhrase,

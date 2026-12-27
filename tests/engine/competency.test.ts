@@ -4,7 +4,6 @@
  * (CITY-WORLD-R045). Each question is answered by an assertion here or
  * in a named bound test, or it is a named playtest with an owner row.
  */
-// spec: CITY-WORLD-R045
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'

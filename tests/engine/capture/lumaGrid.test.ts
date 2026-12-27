@@ -1,4 +1,3 @@
-// spec: CITY-CAPTURE-R002.3
 import { describe, it, expect } from 'vitest'
 import { lumaGrid, LUMA_BYTES, LUMA_COLUMNS, LUMA_ROWS } from '../../../src/engine/capture/lumaGrid'
 

@@ -7,7 +7,6 @@
  * the decide request carries the shown digest; an own item has no Approve
  * button; an empty reason refuses before the source.
  */
-// spec: CITY-CONTROL-R002.2
 import { describe, expect, it, vi } from 'vitest'
 import { createArboraSource, createDemoSource, type ArboraTransport } from '../../../src/source'
 import { createController } from '../../../src/engine/control/controller'
@@ -65,7 +64,6 @@ const flush = async (): Promise<void> => {
 }
 
 describe('the approvals door', () => {
-  // spec: CITY-CONTROL-R002.2
   it('items_stand_at_their_building_and_decide_with_the_digest', async () => {
     vi.useFakeTimers()
     try {

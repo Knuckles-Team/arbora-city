@@ -8,7 +8,6 @@
  * linear-assignment solve per window that is applied only on strict improvement.
  * Pure: the only randomness is the seeded generator of `src/engine/core/prng.ts`.
  */
-// spec: CITY-MAPPING-R005.2
 import { createGenerator, DEFAULT_SEED } from '../core/prng'
 
 /** The lot grid: a `cols`×`rows` lattice of lots with an optional row-major mask of usable lots. */

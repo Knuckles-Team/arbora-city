@@ -1,4 +1,3 @@
-// spec: CITY-CONTROL-R005.1
 
 /**
  * Voice input (CITY-CONTROL-R005.1): the host supplies speech; the city keeps

@@ -1,4 +1,3 @@
-// spec: CITY-PERF-R005
 
 /**
  * World-generation client (CITY-PERF-R005): the main thread never calls

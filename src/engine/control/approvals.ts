@@ -1,4 +1,3 @@
-// spec: CITY-CONTROL-R002.2
 /**
  * @file approvals.ts
  * @description CITY-CONTROL-R002.2: approvals wait at a building's door and

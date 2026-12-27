@@ -5,7 +5,6 @@
  * Verifies: batch queries, entity retrieval, type filtering, proximity queries,
  * and entity counts with Medolla integration.
  */
-// spec: CITY-WORLD-R047
 import { describe, expect, it } from 'vitest'
 import { createCityEntityStore } from '../../src/engine/core/cityEntityStore'
 

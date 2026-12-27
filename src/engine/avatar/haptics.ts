@@ -6,7 +6,6 @@
  * at a time with a strictly stronger one replacing the current effect, muted
  * by the `vibration` setting and by reduced motion.
  */
-// spec: CITY-AVATAR-R021
 
 /** The effects the handle plays. */
 export type HapticKind = 'hit' | 'collision' | 'landing'

@@ -5,7 +5,6 @@
  * deterministic. The trait list and conflict idea come from the earlier
  * character prototype; the pairs, counts and numbers are the rows'.
  */
-// spec: CITY-CHARACTER-R005, CITY-CHARACTER-R006
 
 export const TRAITS = ['brave', 'cautious', 'creative', 'diligent', 'social', 'isolated', 'analytical', 'impulsive'] as const
 export type Trait = (typeof TRAITS)[number]

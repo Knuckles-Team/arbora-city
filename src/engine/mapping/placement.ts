@@ -6,7 +6,6 @@
  * the entity set by one entity and re-placing keeps the placed city within the
  * add-one stability budget (CITY-MAPPING-R005.4).
  */
-// spec: CITY-MAPPING-R005.3, CITY-MAPPING-R005.4
 import { embedEntity } from './embed'
 import { snapPoints } from './snap'
 

@@ -1,4 +1,3 @@
-// spec: CITY-RENDER-R002.5
 /**
  * @file nightLights.ts
  * @description Night streets use clustered lights. Street lamps, windows and

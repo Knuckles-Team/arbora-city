@@ -73,6 +73,7 @@ Governing spec: [spec.md](spec.md).
 ## Quality and release proof
 
 `pnpm test -- tests/engine/warp` covers every row and `pnpm run test:e2e -- warp` runs the served proof on a desktop and a mobile profile.
+- `CITY-WARP-R001`: `e2e/scenes/warp.browser.ts::the_scene_plays_with_pointer_and_touch` (planned): the whole scene with pointer and touch.
 
 ## Failure modes
 
@@ -124,3 +125,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-WARP-R011.4` | n/a: the step reads the sim state and accepts no input shape. | n/a: the step reads the sim state and no other dependency. | n/a: the step runs on the simulation thread and holds no shared state. | n/a: one tick commits one step and holds no partial state. | n/a: the step is deterministic over the same state. | `CITY-WARP-R011.4` (the transit takes 120 s and costs no fuel). | n/a: the step holds no data access and grants nothing. | n/a: the step holds no stored state. |
 | `CITY-WARP-R012.1` | n/a: the wiring reads the events and accepts no input shape. | `CITY-WARP-R012.1` (the step gives the render state a factor). | n/a: the wiring runs inside one tick and holds no shared state. | n/a: one event moves one citizen per tick. | n/a: the wiring is a pass-through of the same events. | n/a: the wiring applies within one tick and sets no limit. | n/a: the wiring holds no data access and grants nothing. | n/a: the wiring holds no stored state. |
 | `CITY-WARP-R012.2` | n/a: the suite runs the page and accepts no input shape. | n/a: the suite mounts the demo at the seeded state. | n/a: the suite runs one page in one browser session. | n/a: a failed assertion fails the suite and the run stops. | n/a: the suite reruns the same seed and page. | `CITY-WARP-R012.2` (the arrival frame has streak length 0). | n/a: the suite reads the page and grants nothing. | n/a: the suite holds no stored state. |
+| `CITY-WARP-R001` | `CITY-WARP-R001` (a factor below 1 is treated as no warp) | `CITY-WARP-R001` (without the pass the stars stay points) | `CITY-WARP-R001` (a turn during a change of factor keeps the heading) | `CITY-WARP-R001` (a lost graphics context redraws the stars) | `CITY-WARP-R001` (the same factor gives the same picture) | `CITY-WARP-R001` (streaks are capped by the profile table) | `CITY-WARP-R001` (the view shows no data) | `CITY-WARP-R001` (no stored form changes) |

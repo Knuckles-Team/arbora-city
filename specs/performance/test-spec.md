@@ -91,6 +91,7 @@ Governing spec: [spec.md](spec.md).
 ## Quality and release proof
 
 `pnpm test -- tests/engine/perf` and `pnpm run test:e2e -- perf` on the CI runner with software WebGL measure draw calls, triangles, geometry counts and heap. The 120 frames per second target is measured on integrated graphics by the fidelity harness `e2e/perf.browser.ts::frame_time_on_gpu`, which runs on a GPU runner and records p50 and p1 frame time.
+- `CITY-PERF-R020`: `e2e/scenes/streaming.browser.ts::the_scene_plays_with_pointer_and_touch` (planned): the whole scene with pointer and touch.
 
 ## Failure modes
 
@@ -164,3 +165,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-PERF-R019.10` | n/a: the call sites pass typed state. | n/a: every callee is a row in the dependency clause. | n/a: the calls run in one fixed order. | n/a: a failed callee refuses in its own row. | n/a: a second call reads the same state. | n/a: each callee states its own limit. | n/a: wiring grants nothing. | n/a: wiring stores nothing. |
 | `CITY-PERF-R019.11` | n/a: the suite passes fixed inputs. | n/a: the suite builds its own page and seed. | n/a: one run drives one page at a time. | n/a: a failed assertion fails the run. | n/a: a rerun starts from the same seed. | n/a: the suite bounds its own waits. | n/a: the suite uses the demo source. | n/a: the suite stores nothing. |
 | `CITY-PERF-R019.12` | `CITY-PERF-R019.12` (refuses `PERF_FRAME_ASSERTION_FAILED`). | `CITY-PERF-R019.12` (a missing record gives no state). | n/a: one bench runs at a time. | n/a: a stopped bench writes no record. | n/a: a rerun writes a new record. | `CITY-PERF-R019.12` (the stated cap). | n/a: the bench grants nothing. | n/a: a record names its own version. |
+| `CITY-PERF-R020` | `CITY-PERF-R020` (a request for a chunk outside the world is dropped) | `CITY-PERF-R020` (without a worker the world still shows) | `CITY-PERF-R020` (a cancelled request never draws) | `CITY-PERF-R020` (a failed worker is started again and its chunk asked again) | `CITY-PERF-R020` (the same seed gives the same ground) | `CITY-PERF-R020` (requests in flight are capped) | `CITY-PERF-R020` (loading grants no right) | `CITY-PERF-R020` (no stored form changes) |

@@ -120,7 +120,6 @@ const constraintFor = (j: Jolt, bone: number, joint: string): InstanceType<Jolt[
   return s
 }
 
-// spec: CITY-AVATAR-R024
 /** Build and add one ragdoll standing with its feet at `feet`, facing `yaw` radians about the vertical axis. */
 export const createRagdoll = (world: PhysicsWorld, id: ShapeId, feet: Vec3, yaw = 0): RagdollHandle => {
   const w = internals(world)

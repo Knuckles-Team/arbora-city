@@ -13,7 +13,6 @@
  * target clamps at 89π/180 before the ease. The state is written in place
  * and returned, so the per-frame path allocates nothing (CITY-ARCH-R017).
  */
-// spec: CITY-AVATAR-R017
 import type { InputSource } from '../inputSystem'
 
 /** The smoothing range's upper bound in seconds; 0 is the default, snappy. */

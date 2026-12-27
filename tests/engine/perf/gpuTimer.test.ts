@@ -5,7 +5,6 @@
  * `estimated` with neither. p50 and p99 ride a 120-frame ring read at most once a second, and no
  * frame awaits a query result.
  */
-// spec: CITY-PERF-R010.3
 import { describe, expect, it } from 'vitest'
 import { createGpuTimer, detectGpuTimerSurface, type TimerQueryGlLike, type TimestampDeviceLike } from '../../../src/engine/core/gpuTimer'
 
@@ -40,7 +39,6 @@ function stubGl(withExtension: boolean): TimerQueryGlLike {
 }
 
 describe('the GPU frame timer', () => {
-  // spec: CITY-PERF-R010.3
   it('queries_then_extension_then_estimate', async () => {
     // The adapter has the timestamp-query feature: the query surface reports pass times.
     let t = 0

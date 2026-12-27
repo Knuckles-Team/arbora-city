@@ -7,7 +7,6 @@
  * second, and a frame never blocks on a query result: `poll` pulls completed results without awaiting.
  * The render-loop wiring that calls this every frame and feeds the tier controller is CITY-PERF-R010.5.
  */
-// spec: CITY-PERF-R010.3
 
 /** The mechanism a frame's GPU time comes from; `estimated` is the CPU fallback. */
 export type GpuTimeSource = 'query' | 'extension' | 'estimated'

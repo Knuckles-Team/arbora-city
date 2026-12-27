@@ -1,4 +1,4 @@
-// spec: CITY-PERF-R012.4, CITY-PERF-R012.7
+// spec: CITY-PERF-R012.7
 /**
  * @file terrainRings.test.ts
  * @description CITY-PERF-R012.4 — far terrain rings. One far chunk built

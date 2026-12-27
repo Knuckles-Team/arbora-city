@@ -16,7 +16,7 @@
  * zones and the `gamepadEnabled` setting, and the connect and disconnect
  * events each raise one notice.
  */
-// spec: CITY-AVATAR-R006, CITY-AVATAR-R019, CITY-AVATAR-R020
+// spec: CITY-AVATAR-R006
 import { currentBindings, onBindingsChange, type ActionBinding, type BindingsTable } from './bindings'
 import { readGamepad, type GamepadRead, type GamepadSettings } from './gamepad'
 
@@ -96,7 +96,6 @@ export interface InputSystemOptions {
   canvas?: HTMLElement
   /** The look sensitivity in radian per pixel; the default is LOOK_SENSITIVITY. */
   lookSensitivity?: number
-  // spec: CITY-AVATAR-R020
   /** The gamepad reader's settings; absent means the reader's defaults. */
   gamepad?: Partial<GamepadSettings>
 }
@@ -132,7 +131,6 @@ const DEFAULT_KEY_BINDINGS: ReadonlyArray<readonly [InputAction, readonly string
   ['horn', ['KeyF']],
 ]
 
-// spec: CITY-AVATAR-R019
 /** The by-code index of a key binding list: E presses interact and yawRight, Space jump and throttle. */
 const byCode = (
   keys: readonly (readonly [InputAction, readonly string[]])[],
@@ -324,7 +322,7 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
   const heldKeys = new Set<string>()
   const heldMouseButtons = new Set<number>()
   const touches = new Map<number, TouchPoint>()
-  // spec: CITY-AVATAR-R019 — DOM events only write this pending buffer; poll() swaps it.
+  // DOM events only write this pending buffer; poll() swaps it.
   const pendingPressed = new Set<InputAction>()
   const pendingReleased = new Set<InputAction>()
   let pointerX = 0
@@ -339,7 +337,7 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
   let dragX = 0
   let dragY = 0
   let hadPad = false
-  // spec: CITY-AVATAR-R020 — the reader's settings and its reused read, and
+  // the reader's settings and its reused read, and
   // the disconnect the gamepaddisconnected event already announced.
   const gamepadSettings = options.gamepad ?? {}
   const gamepadRead: GamepadRead = { active: false, axes: [], buttons: [] }
@@ -474,7 +472,7 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
     }
   }
 
-  // spec: CITY-AVATAR-R020 — the connect and disconnect events each raise one
+  // the connect and disconnect events each raise one
   // notice; a pad whose mapping is not standard is ignored with one.
   const onGamepadConnected = (event: Event): void => {
     const pad = (event as Event & { gamepad?: { readonly mapping: string } }).gamepad
@@ -499,7 +497,6 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
   window.addEventListener('touchmove', onTouchMove)
   window.addEventListener('touchend', onTouchEnd)
   window.addEventListener('touchcancel', onTouchEnd)
-  // spec: CITY-AVATAR-R020
   window.addEventListener('gamepadconnected', onGamepadConnected)
   window.addEventListener('gamepaddisconnected', onGamepadDisconnected)
 
@@ -509,7 +506,7 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
     move.y = 0
     camera.x = 0
     camera.y = 0
-    // spec: CITY-AVATAR-R019 — the pending buffer swaps into the report, and
+    // the pending buffer swaps into the report, and
     // the pointer delta and wheel reset each poll.
     state.pressed.length = 0
     for (const action of pendingPressed) state.pressed.push(action)
@@ -528,7 +525,7 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
     state.mouseButtons.length = 0
     for (const button of heldMouseButtons) state.mouseButtons.push(button)
 
-    // spec: CITY-AVATAR-R020 — the reader picks the standard pad and applies
+    // the reader picks the standard pad and applies
     // the dead zones; the read is reused, so the poll never allocates.
     const read = readGamepad(gamepadSettings, gamepadRead)
     if (read.active) {
@@ -606,7 +603,6 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
     window.removeEventListener('touchmove', onTouchMove)
     window.removeEventListener('touchend', onTouchEnd)
     window.removeEventListener('touchcancel', onTouchEnd)
-    // spec: CITY-AVATAR-R020
     window.removeEventListener('gamepadconnected', onGamepadConnected)
     window.removeEventListener('gamepaddisconnected', onGamepadDisconnected)
     // spec: CITY-AVATAR-R012

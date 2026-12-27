@@ -6,7 +6,6 @@
  * from that pass. The WebGL2 backend has no compute: `createClusterCuller` returns null and the LOD nodes of
  * CITY-KIT-R005 are drawn as before.
  */
-// spec: CITY-RENDER-R012
 import * as THREE from 'three'
 import { IndirectStorageBufferAttribute, StorageBufferAttribute, type WebGPURenderer } from 'three/webgpu'
 import {

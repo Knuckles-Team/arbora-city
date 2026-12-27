@@ -2,7 +2,6 @@
  * @file ragdoll.test.ts
  * @description CITY-AVATAR-R024: the ragdoll machine, its joint limits, settling and the active cap.
  */
-// spec: CITY-AVATAR-R024
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createRagdollSystem, IllegalRagdollTransition, RagdollMachine, stepRagdoll, type RagdollEvent, type RagdollState } from '../../../src/engine/avatar/ragdoll'
 import { RAGDOLL_BONES, RAGDOLL_LAYOUT, RAGDOLL_LIMITS_DEG } from '../../../src/engine/physics/jolt/ragdoll'
@@ -41,7 +40,6 @@ const jointAngles = (q: Quat, joint: string): { swing: number; twist: number; hi
 }
 
 describe('ragdoll', () => {
-  // spec: CITY-AVATAR-R024
   it('edges_limits_settle_and_cap', () => {
     // 3 edges hold and the 6 other pairs raise.
     const allowed = new Set(['Inactive:Knockout', 'Active:Settle', 'Settled:Recover'])

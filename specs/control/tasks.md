@@ -38,3 +38,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T032 [US1] CITY-CONTROL-R005 Prove the rollup through its child rows: Voice commands issue the same player commands (rollup).
 - [ ] T033 [US1] CITY-CONTROL-R006 Implement and bind the test for Every host capability reaches the handle, and every host tool names a handle method.
 - [ ] T034 [US1] CITY-CONTROL-R007 Implement and bind the test for A person turns a goal into a run: goal, proposed plan, preview, confirm. Needs `agents.plan_propose` (`ARBORA-OPS-R947`).
+- [ ] T035 CITY-CONTROL-R008 A person decides in the city what waits for them.
+- [ ] T036 CITY-CONTROL-R009 A player talks to the characters of the city.

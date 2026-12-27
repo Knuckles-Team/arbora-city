@@ -5,7 +5,6 @@
  * digest; after Done the board rereads the list; no crane appears before the
  * `evolution_proposal` event arrives.
  */
-// spec: CITY-CONTROL-R002.3
 import { describe, expect, it, vi } from 'vitest'
 import { createArboraSource, type ArboraTransport } from '../../../src/source'
 import { createController, refusalText } from '../../../src/engine/control/controller'
@@ -50,7 +49,6 @@ const flush = async (): Promise<void> => {
 }
 
 describe('the planning office board', () => {
-  // spec: CITY-CONTROL-R002.3
   it('only_evaluated_proposals_are_decided_and_effects_wait_for_events', async () => {
     vi.useFakeTimers()
     try {

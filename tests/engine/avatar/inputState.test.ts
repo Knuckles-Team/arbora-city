@@ -4,7 +4,6 @@
  * frames still reports its edges once, a repeat adds none, blur releases
  * every held action, and the pointer delta and wheel reset each poll.
  */
-// spec: CITY-AVATAR-R019
 import { expect, it } from 'vitest'
 import { createInputSystem } from '../../../src/engine/avatar/inputSystem'
 

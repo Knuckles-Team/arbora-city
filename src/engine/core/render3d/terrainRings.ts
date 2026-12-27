@@ -19,7 +19,7 @@
  * from a single position buffer, so `update` allocates nothing, building a ring
  * only fills its heights (CITY-PERF-R012.7).
  */
-// spec: CITY-PERF-R012.4, CITY-PERF-R012.7
+// spec: CITY-PERF-R012.7
 import * as THREE from 'three'
 import {
   CHUNK_COUNT,

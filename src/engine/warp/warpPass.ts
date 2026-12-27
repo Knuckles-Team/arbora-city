@@ -6,7 +6,6 @@
  * factor tiers (1, 10, 100, 1000) come from the earlier warp prototype; every
  * number is the rows'.
  */
-// spec: CITY-WARP-R001.1, CITY-WARP-R001.2, CITY-WARP-R001.3, CITY-WARP-R001.4, CITY-WARP-R002.1, CITY-WARP-R002.2, CITY-WARP-R002.4
 
 export type WarpFactor = 1 | 10 | 100 | 1000
 

@@ -7,7 +7,6 @@
  * coordinate above 10000 m; the float32 spacing computed with `Math.fround`
  * at 2000, 10000, 20000 and 100000 m equals 0.12, 0.98, 1.95 and 7.8 mm.
  */
-// spec: CITY-ARCH-R002
 import { describe, expect, it } from 'vitest'
 import {
   float32Spacing,
@@ -38,7 +37,6 @@ const FRAMES: readonly Frame[] = [
 const OFFSET: WorldPosition = [0.01, -0.02, 0.005]
 
 describe('frame addresses', () => {
-  // spec: CITY-ARCH-R002
   it('antimeridian_centimetre_offsets_round_trip', () => {
     const frames = frameTable(FRAMES)
 

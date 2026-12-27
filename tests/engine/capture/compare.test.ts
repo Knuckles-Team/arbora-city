@@ -1,5 +1,4 @@
 // spec: CITY-CAPTURE-R003.1
-// spec: CITY-CAPTURE-R003.2
 import { execSync } from 'node:child_process'
 import { describe, it, expect } from 'vitest'
 import { readApproved, APPROVED_KEYS, compareGoldens, MEAN_THRESHOLD, MAX_THRESHOLD, type ApprovedGoldens } from '../../../e2e/capture/compare'

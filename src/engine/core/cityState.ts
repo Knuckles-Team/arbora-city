@@ -15,7 +15,6 @@
  * simulated fallback and never presents client-local movement as shared
  * live state.
  */
-// spec: CITY-WORLD-R047
 
 import { mulberry32, DEFAULT_SEED } from './prng'
 

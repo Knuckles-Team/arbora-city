@@ -4,7 +4,6 @@
  * culling pass draws at most 70% of the triangles of the same route without it and costs no frame time at the median;
  * the WebGL2 backend has no pass and draws LOD nodes only.
  */
-// spec: CITY-RENDER-R012
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

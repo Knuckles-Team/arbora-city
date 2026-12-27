@@ -7,7 +7,6 @@
  * gamepad axis of 0.5 turns at 0.5^1.6 · π rad/s, and lookStep returns
  * the same state object.
  */
-// spec: CITY-AVATAR-R017
 import { expect, it } from 'vitest'
 import {
   GAMEPAD_LOOK_POWER,

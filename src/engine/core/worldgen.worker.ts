@@ -1,4 +1,3 @@
-// spec: CITY-PERF-R005
 
 /**
  * World-generation worker (CITY-PERF-R005): the one place the world is

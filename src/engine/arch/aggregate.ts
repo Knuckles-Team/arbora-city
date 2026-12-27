@@ -1,4 +1,3 @@
-// spec: CITY-ARCH-R006
 /**
  * @file aggregate.ts
  * @description Simulation runs at fixed rates and demotes remote areas to

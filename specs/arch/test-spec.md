@@ -52,6 +52,7 @@ Governing spec: [spec.md](spec.md).
 ## Quality and release proof
 
 `pnpm test -- tests/engine/arch tests/package tests/server` covers `R001` to `R007` and `R011` to `R020`. `pnpm run test:e2e -- arch` runs the three acceptance rows on both renderer backends.
+- `CITY-ARCH-R021`: `e2e/scenes/scale.browser.ts::the_scene_plays_with_pointer_and_touch` (planned): the whole scene with pointer and touch.
 
 ## Failure modes
 
@@ -88,3 +89,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-ARCH-R020.8` | n/a: the suite runs the page and accepts no input shape. | n/a: the suite mounts the demo at the seeded state. | n/a: the suite runs one page in one browser session. | n/a: a failed assertion fails the suite and the run stops. | n/a: the suite reruns the same seed and page. | `CITY-ARCH-R020.8` (the phone scene stays within 6.0 ms). | n/a: the suite reads the page and grants nothing. | n/a: the suite holds no stored state. |
 | `CITY-ARCH-R020.9` | `CITY-ARCH-R020.9` (a not isolated page fetches the single-thread file). | n/a: the step reads the sim state and no other dependency. | n/a: the step runs on the simulation thread and holds no shared state. | n/a: one tick commits one step and holds no partial state. | n/a: the step is deterministic over the same state. | n/a: the step sets no limit and reads no clock of its own. | n/a: the step holds no data access and grants nothing. | n/a: the step holds no stored state. |
 | `CITY-ARCH-R020.10` | n/a: the wiring reads the events and accepts no input shape. | n/a: the wiring reads the modules it joins. | n/a: the wiring runs inside one tick and holds no shared state. | n/a: one event moves one citizen per tick. | n/a: the wiring is a pass-through of the same events. | n/a: the wiring applies within one tick and sets no limit. | `CITY-ARCH-R020.10` (the host serves a cross-origin isolated page). | n/a: the wiring holds no stored state. |
+| `CITY-ARCH-R021` | `CITY-ARCH-R021` (an address of an unknown frame is refused) | `CITY-ARCH-R021` (without the shared time orbits hold still) | `CITY-ARCH-R021` (an event that is due twice applies once) | `CITY-ARCH-R021` (a stopped catch-up resumes) | `CITY-ARCH-R021` (a restored town gives the same stock) | `CITY-ARCH-R021` (catch-up per frame is capped) | `CITY-ARCH-R021` (the source decides what a person sees) | `CITY-ARCH-R021` (a stored summary of an older form is read) |

@@ -1,4 +1,3 @@
-// spec: CITY-ARCH-R002
 /**
  * @file frames.ts
  * @description Large positions are addresses: a system and a frame plus

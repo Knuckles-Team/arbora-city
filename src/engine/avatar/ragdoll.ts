@@ -35,7 +35,6 @@ const EDGES: Readonly<Record<string, RagdollState>> = Object.freeze({
   'Settled:Recover': 'Inactive',
 })
 
-// spec: CITY-AVATAR-R024
 export class RagdollMachine {
   private current: RagdollState = 'Inactive'
   get state(): RagdollState {
@@ -88,7 +87,6 @@ export interface RagdollSystemOptions {
 
 const systems = new WeakMap<RagdollSystem, { world: PhysicsWorld; actors: Map<ShapeId, Actor>; maxActive: number }>()
 
-// spec: CITY-AVATAR-R024
 export const createRagdollSystem = (world: PhysicsWorld, options: RagdollSystemOptions = {}): RagdollSystem => {
   const actors = new Map<ShapeId, Actor>()
   const maxActive = options.maxActive ?? Infinity
@@ -140,7 +138,6 @@ export const createRagdollSystem = (world: PhysicsWorld, options: RagdollSystemO
   return system
 }
 
-// spec: CITY-AVATAR-R024
 /**
  * Advance the settle clocks of every active ragdoll by `dt` seconds. Call after `stepPhysics`. A ragdoll settles
  * when every bone has been under 0.1 m/s for 1.0 s, or after 5 s.

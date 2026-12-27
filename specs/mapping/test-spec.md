@@ -93,6 +93,7 @@ Governing spec: [spec.md](spec.md).
 ## Quality and release proof
 
 `pnpm test -- tests/engine/mapping` runs every row. `tests/engine/mapping.test.ts::no_connector_names_in_engine` scans `src/engine/` against the connector name list in `tests/fixtures/fleet-catalog.json` (planned; the owning change adds it) and fails on any match.
+- `CITY-MAPPING-R006`: `e2e/scenes/placement.browser.ts::the_scene_plays_with_pointer_and_touch` (planned): the whole scene with pointer and touch.
 
 ## Failure modes
 
@@ -178,6 +179,7 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-MAPPING-R005.3` | `CITY-MAPPING-R005.3` (overflow refuses LOT_OVERFLOW; a bad embedding refuses EMBEDDING_SHAPE). | n/a: the entry reads the embedder and the snap, both in-repo. | n/a: the entry runs on one thread and holds no shared state. | n/a: one call returns one whole result or refuses. | `CITY-MAPPING-R005.3` (the same input gives the same result). | `CITY-MAPPING-R005.3` (10,000 entities on a 100×100 grid place within 30 s). | n/a: the module holds no data access and grants nothing. | n/a: the entry holds no stored state. |
 | `CITY-MAPPING-R005.4` | n/a: the entry refuses bad input first (`CITY-MAPPING-R005.3`). | n/a: the row reads the placement entry and no other dependency. | n/a: each step runs on one thread and holds no shared state. | n/a: one step returns one whole assignment or refuses. | `CITY-MAPPING-R005.4` (the same grown input gives the same assignment). | `CITY-MAPPING-R005.4` (no step moves more than 50 of 200 existing entities and none moves more than 2 lots). | n/a: the row holds no data access and grants nothing. | n/a: the row holds no stored state. |
 | `CITY-MAPPING-R001.5` | CITY-MAPPING-R001.5 (an unknown class fails the test) | n/a: the class catalog is a file | n/a: the test only reads | n/a: nothing is written | n/a: the same files give the same answer | n/a: a bounded list | n/a: no rights are used | CITY-MAPPING-R001.5 (a new engine with a renamed class fails the test) |
+| `CITY-MAPPING-R006` | `CITY-MAPPING-R006` (a badly formed entity is refused) | `CITY-MAPPING-R006` (an empty source shows an empty district) | `CITY-MAPPING-R006` (a source that changes during a layout is laid out again) | `CITY-MAPPING-R006` (a refused layout keeps the old one) | `CITY-MAPPING-R006` (the same entities give the same lots) | `CITY-MAPPING-R006` (the lots of the grid bound the entities) | `CITY-MAPPING-R006` (only served entities are placed) | `CITY-MAPPING-R006` (a changed catalog version lays out again) |
 
 ## Row test entries
 

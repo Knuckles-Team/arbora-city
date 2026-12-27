@@ -4,7 +4,6 @@
  * random matrices, the snap matches the brute-force optimum on small grids,
  * and one seed gives one assignment honouring masks, surplus and overflow.
  */
-// spec: CITY-MAPPING-R005.2
 import { describe, expect, it } from 'vitest'
 import { createGenerator } from '../../../src/engine/core/prng'
 import { snapPoints, solveLinearAssignment } from '../../../src/engine/mapping/snap'
@@ -47,7 +46,6 @@ function allCells(cols: number, rows: number): (readonly [number, number])[] {
 }
 
 describe('the strided windowed snap', () => {
-  // spec: CITY-MAPPING-R005.2
   it('snap_reaches_the_exact_optimum_on_small_grids', () => {
     // The solver on 300 seeded random rectangular matrices.
     const matrixRng = createGenerator(1000)
@@ -133,7 +131,6 @@ describe('the strided windowed snap', () => {
     }
   })
 
-  // spec: CITY-MAPPING-R005.2
   it('snap_is_deterministic_and_honours_masks_and_surplus', () => {
     // One seed and input give one assignment.
     const detRng = createGenerator(21)

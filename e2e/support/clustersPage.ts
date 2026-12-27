@@ -4,7 +4,6 @@
  * engine's loader and its meshlet sidecar, walks a camera route from far to the street and around the building, and
  * reports the triangles drawn and the frame times with the pass and without it, on the chosen backend.
  */
-// spec: CITY-RENDER-R012
 import * as THREE from 'three'
 import { createRenderer } from '../../src/engine/render/backend'
 import { createClusterCuller, type ClusterCuller } from '../../src/engine/render/clusters'

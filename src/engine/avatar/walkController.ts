@@ -7,7 +7,6 @@
  * through the capsule controller of CITY-AVATAR-R009.2, so the walker
  * collides with building boxes and props with its 0.3 m radius.
  */
-// spec: CITY-AVATAR-R003
 import { createCharacter, destroyCharacter, moveCharacter } from '../physics/jolt/character'
 import type { CharacterHandle, PhysicsWorld, ShapeId, Vec3 } from '../physics/types'
 

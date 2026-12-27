@@ -4,7 +4,6 @@
  * at 0.575, the triggers read with a 0.05 dead zone, disabling returns the
  * empty state, and connect and disconnect events each raise one notice.
  */
-// spec: CITY-AVATAR-R020
 import { expect, it } from 'vitest'
 import {
   DEAD_ZONE_MAX,

@@ -4,7 +4,6 @@
  * 3000 lamps keep 1024 lights on `webgpu` and 8 on `webgl2`; tier `low`
  * keeps 0 dynamic lights; lights are off at noon.
  */
-// spec: CITY-RENDER-R002.5
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import {
@@ -39,7 +38,6 @@ const distSq = (light: NightLight, camera: readonly [number, number, number]): n
 }
 
 describe('night lights', () => {
-  // spec: CITY-RENDER-R002.5
   it('tiled_on_webgpu_nearest_eight_on_webgl2', () => {
     expect(TILE_PIXELS).toBe(32)
     expect(TILED_LIGHT_LIMIT).toBe(1024)

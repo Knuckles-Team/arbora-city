@@ -4,7 +4,7 @@
  * bounded free camera. CITY-RENDER-R003.2: a capture saves one PNG — the
  * size cap, the demo badge and the download name.
  */
-// spec: CITY-RENDER-R003.1, CITY-RENDER-R003.2
+// spec: CITY-RENDER-R003.1
 import { describe, expect, it } from 'vitest'
 import type { Camera, Scene } from 'three'
 import { CityClockMachine } from '../../../src/engine/runtime/clock'
@@ -120,7 +120,6 @@ describe('the photo mode machine', () => {
 })
 
 describe('the capture', () => {
-  // spec: CITY-RENDER-R003.2
   it('capture_size_cap_and_demo_badge', async () => {
     // Scale 2 of a 2560 px canvas gives 4096 px: the long side caps.
     expect(captureSize(2560, 1440, 2)).toEqual({ width: 4096, height: 2304 })

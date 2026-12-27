@@ -63,6 +63,10 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T057 [US2] CITY-AVATAR-R009.9 Implement and bind the test for The hand-written collision module is removed.
 - [ ] T058 [US2] CITY-AVATAR-R032 Implement and bind the test for A lamp in the hand turns on and off for everyone to see.
 - [ ] T059 [US1] CITY-AVATAR-R033 Hand over a vehicle.
+- [ ] T060 CITY-AVATAR-R034 A player walks through the streets and looks around.
+- [ ] T061 CITY-AVATAR-R035 A player plays with a gamepad and feels hits and landings.
+- [ ] T062 CITY-AVATAR-R036 A character that is knocked out falls and gets up again.
+- [ ] T063 CITY-AVATAR-R037 One touch scheme serves the whole city.
   - Files: new: `tests/engine/avatar/handoff.test.ts`.
   - Outcome: The test must enter a parked vehicle, one on its route and one that is locked, and leave the first.
   - Refusal triggers: VEHICLE_NOT_ENTERABLE, VEHICLE_DATA_LOCKED.

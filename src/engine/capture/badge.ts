@@ -1,4 +1,3 @@
-// spec: CITY-CAPTURE-R004.1
 
 /**
  * Demo badge (CITY-CAPTURE-R004.1): burn 'DEMO' into the canvas pixels.

@@ -1,4 +1,3 @@
-// spec: CITY-CAPTURE-R002.3
 
 /**
  * A luminance grid summarising a capture (CITY-CAPTURE-R002.3).

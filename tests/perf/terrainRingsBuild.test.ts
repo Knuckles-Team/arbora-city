@@ -9,7 +9,7 @@
  * (`pnpm run perf`, the `perf` CI job), never in the unit suite: a timing budget depends on the host. The budget comes from
  * the frame target, not from a measurement (see `research.md`).
  */
-// spec: CITY-PERF-R012.4, CITY-PERF-R012.7
+// spec: CITY-PERF-R012.7
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import { createTerrainRings } from '../../src/engine/core/render3d/terrainRings'

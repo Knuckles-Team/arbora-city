@@ -1,4 +1,3 @@
-// spec: CITY-CONTROL-R005.2
 
 /**
  * Voice commands: a phrase table maps speech to player commands

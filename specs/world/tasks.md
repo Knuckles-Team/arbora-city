@@ -37,7 +37,7 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [x] T060 CITY-WORLD-R040 The user edit layer: pins, regrowth, area reset. Touches `src/engine/core/editLayer.ts`.
 - [x] T063 CITY-WORLD-R043 Parity table: every city action has a web UI route. Touches `src/engine/core/parity.ts`.
 - [x] T064 CITY-WORLD-R044 Three kinds of people with honest provenance. Touches `src/engine/core/ecosystem.ts`.
-- [x] T065 CITY-WORLD-R045 Competency questions for the five fun pillars. Touches `src/engine/core/competency.ts`, `src/engine/core/sun.ts`.
+- [ ] T065 CITY-WORLD-R045 Competency questions for the five fun pillars. Touches `src/engine/core/competency.ts`, `src/engine/core/sun.ts`.
 - [x] T066 CITY-WORLD-R046 Original identity audit. Touches `tests/engine/identity.test.ts`.
 
 - [x] T069 CITY-WORLD-R031.1 Restore colour-managed 3D contrast and add rendered regression evidence. Touches `src/engine/core/render3d/trimSheet.ts`, `src/engine/core/render3d/scene.ts`, `src/engine/scene3d/pipeline.ts`, city tests. Bound: `colorManaged.test.ts` (8 tests).
@@ -167,7 +167,7 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [x] T182 [US5] CITY-WORLD-R053.1 Per-instance brake lights, scratch matrices, rain through the one particle system. Bound: `tests/engine/sceneInstances.test.ts::lights the brakes of the car at a stop line and no other`.
 - [x] T183 [US5] CITY-WORLD-R102.1 Tint once per change; remove the per-frame grey overwrite. Bound: `tests/engine/buildingHealth.test.ts::tints once as a multiplier on the archetype colour and never overwrites per frame`.
 - [x] T184 [US5] CITY-WORLD-R101.1 Clear the markers at the start of each economy tick; delete the dead ghost layer. Bound: `tests/engine/buildingHealth.test.ts::are rebuilt each economy tick, never accumulated`.
-- [x] T185 [US5] CITY-WORLD-R047.1 Contract-exact heartbeat, simulated_at snapshot, 503, polling client. Bound: `agent/overstory/__tests__/test_city_presence.py::test_the_heartbeat_sends_exactly_arboras_params`.
+- [ ] T185 [US5] CITY-WORLD-R047.1 Contract-exact heartbeat, simulated_at snapshot, 503, polling client. Bound: `agent/overstory/__tests__/test_city_presence.py::test_the_heartbeat_sends_exactly_arboras_params`.
 - [x] T187 [US5] CITY-WORLD-R048.8.1 Curve-aware clearance with spans from the network solver. Bound: `tests/engine/worldgen.test.ts::keeps a point off the real carriageway and lets one through where the chord ran`.
 
 ## Economy and city services (planned)
@@ -261,3 +261,4 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [ ] T950 [US10] CITY-WORLD-R138 Implement and bind the test for Hot-path proof: found the first town and enter its buildings.
 - [ ] T951 [US10] CITY-WORLD-R129.7 Implement and bind the test for Roads follow the hills and the river banks.
 - [ ] T952 [US10] CITY-WORLD-R139 Implement and bind the test for The list of core projects comes from the ecosystem catalog.
+- [ ] T953 CITY-WORLD-R140 A person sees the others who are in the same city.

@@ -1,4 +1,3 @@
-// spec: CITY-CONTROL-R002.3
 /**
  * @file proposals.ts
  * @description CITY-CONTROL-R002.3: the planning office decides evolution

@@ -509,7 +509,7 @@ describe('live mode routes and body (R047.1)', () => {
     clearAuth()
   })
 
-  // spec: CITY-WORLD-R047.1, CITY-SOURCE-R012
+  // spec: CITY-SOURCE-R012
   it('reads the snapshot through the source and fences the heartbeat with exactly the flat params', async () => {
     setAuth(true, 'me')
     const reads: number[] = []

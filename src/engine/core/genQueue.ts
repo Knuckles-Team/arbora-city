@@ -27,7 +27,6 @@
  * Determinism: the queue is a pure structure over the calls it receives;
  * nothing in it reads a clock, a timer or a random source.
  */
-// spec: CITY-PERF-R012.2
 
 import { CHUNK_SIZE } from './terrain'
 import type { ChunkMessage, ChunkResult } from './worldgen.worker'

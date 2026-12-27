@@ -5,7 +5,6 @@
  * the current effect, the setting and reduced motion muting every effect, and
  * a missing actuator a no-op while the touch seam carries the duration.
  */
-// spec: CITY-AVATAR-R021
 import { describe, expect, it, vi } from 'vitest'
 import { createHaptics, type HapticActuator, type HapticEffectOptions } from '../../../src/engine/avatar/haptics'
 

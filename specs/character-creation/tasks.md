@@ -24,3 +24,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T018 [US6] CITY-CHARACTER-R011 Implement and bind the test for Players can be blocked.
 - [ ] T019 [US6] CITY-CHARACTER-R012 Implement and bind the test for The profile portrait is captured from the preview.
 - [ ] T020 [US1] CITY-CHARACTER-R013 Implement and bind the test for The creator overlays the live world and never replaces it.
+- [ ] T021 CITY-CHARACTER-R014 A player gives a character three traits and sees them act.
