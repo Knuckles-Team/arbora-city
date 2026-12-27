@@ -258,6 +258,39 @@ Face-direction clustering is kept: the triangle rule holds (at most 70%). The fr
 - **ozz-animation (deferred).** Borrow nothing until `CITY-PERF-R015` fires. Its sampling and blending jobs on structure-of-arrays data are the reason it is the candidate.
   Measured on the lane host with the shared rig in the kit (`e2e/perf.browser.ts`, camera closed in so the rigs are drawn): 17 skinned characters on screen; mixer time p95 0.17 ms on `laptop` and 1.2 ms on `phone` at 4 times CPU throttle. Neither trigger of the row fires, so ozz-animation stays deferred.
 
+### External repo study verdicts (2026-12-27)
+
+The December 2026 study read 25 external repositories against the game; nothing was run, so every performance statement stays the source's own. Each tool carries one verdict here: **ADOPT** (a row owns it), **TRIAL** (a row owns it and adoption waits on a measured trial), **INSPIRE** (lessons only, no code), **REFERENCE** (pinned, never as code), **SKIP** (rejected, reason stated), **CONTEXT** (not a code repo). The rows below are the index of where each tool lands; `.config/upstream.json` owns the registry entries (`CITY-PACKAGE-R013`).
+
+| Tool | Licence | Verdict | Where it lands / what it lends |
+|---|---|---|---|
+| blender-skills | MIT | ADOPT | connector `CONN-BLENDER-CONNECTOR-CONTENT-R011`: the selected skills vendor with attribution and a digest lock; the export-pipelines re-import and asset-QA checks complement the kit gate |
+| mcp-for-blender | MIT ≤2.3.4 / GPL-3.0-or-later ≥2.4.0 | REFERENCE (wrapped) | connector `CONN-BLENDER-CONNECTOR-R024`: the licence cliff is recorded from the upstream's own licence files, the served era stays MIT (installed v2.0.0), and no upstream code or `guides/` crosses the stdio boundary |
+| TRELLIS.2 | MIT (code and weights) | ADOPT | `CITY-KIT-R027`: the generation stage with provenance extras and budget enforcement |
+| TripoSG | MIT (incl. weights) | ADOPT | `CITY-KIT-R027`: the cheap shape path; FlashVDM/diso and the non-commercial RMBG-1.4 stay disabled for commercial runs |
+| meshlab | GPL-3.0-only | ADOPT (tool tier) | `CITY-KIT-R028`: the cleanup stage, process-isolated, no linked code |
+| polyhavenassets | CC0 assets | ADOPT | `CITY-KIT-R029`: the CC0 import with manifest digests and catalogue attribution; a content source, never a registry entry |
+| mesh2motion-app | MIT code, CC0 assets | ADOPT | `CITY-AVATAR-R038`: the CC0 clip import under the clip contract |
+| kimodo | Apache-2.0 code | ADOPT (gated) | `CITY-AVATAR-R038`: the generation stage; a checkpoint is adopted only under a weights licence that allows commercial game use |
+| spark | MIT | TRIAL | `CITY-RENDER-R028` + registry reference: measured against the `CITY-PERF-R017.4` census and the `CITY-PERF-R019.1` shares; the first party stays until the trial passes |
+| three-geospatial | MIT | TRIAL + ADOPT (math) | `CITY-RENDER-R029` + registry reference: the atmosphere trial; `CITY-EARTH-R007` ports its WGS84 math with the pin |
+| 3DTilesRendererJS | Apache-2.0 | TRIAL | `CITY-EARTH-R006` + registry reference: the tileset layer on an injected, attributed source; Google Photorealistic 3D Tiles stay excluded by the row text |
+| open-3d-skills | MIT | ADOPT (patterns) | `CITY-VIDEO-R002` (frame-capture becomes the deterministic recording lane) and `CITY-PACKAGE-R017` (site-check becomes the web budget gate) |
+| Depth-Anything-3 | Apache-2.0 code; CC-BY-NC Giant/Large/Nested weights | INSPIRE (offline tool) | none: the offline depth-to-heightmap reference for planet and kit; the CC-BY-NC weights stay out |
+| infinigen | BSD-3-Clause | INSPIRE | none: the erosion and vegetation-placement algorithms are planet-engine research input, not rows |
+| Babylon.js | Apache-2.0 | INSPIRE (subsystems) | none: the procedural-textures and node-graph patterns for the kit material tooling; never as a runtime engine |
+| filament | Apache-2.0 | INSPIRE | none: the PBR docs for the material and lighting upgrade |
+| openmoonray | Apache-2.0 | REFERENCE | none: the golden-render path if `CITY-KIT-R025` demands it |
+| blosm | GPL-3.0-or-later; OSM data ODbL | INSPIRE (clean-room) | none: the OSM workflow as a clean-room real-city import reference; never linked, and the Google tiles are excluded by the `CITY-EARTH-R006` row text |
+| rapier | Apache-2.0 | SKIP | none: Jolt is the incumbent — patched WASM, benchmarked, determinism proven (`CITY-ARCH-R020`); rapier adds no capability the stack lacks |
+| three.quarks | MIT | SKIP | none: effects are particle presets by the Effekseer rejection (`CITY-RENDER-R009`); a VFX engine reopens a measured decision |
+| postprocessing | Zlib | INSPIRE only | none: `CITY-RENDER-R007`'s pipeline is first-party with bound tests; a dependency would replace tested code |
+| howler.js | MIT | SKIP | none: the game carries a custom audio stack (mixing, occlusion, echo, pause); howler is 2D sprite audio, in maintenance mode |
+| HunyuanWorld-1.0 | Tencent Community License | SKIP | none: the licence excludes EU/UK/KR, gates at 1M MAU and forbids training on outputs — non-compliant for a worldwide browser game |
+| vggt | custom (VGGT License v1) | SKIP | none: prefer Depth-Anything-3, whose Apache checkpoints carry cleaner terms |
+| dream-textures | GPL-3.0-only | SKIP | none: stale, GUI-bound, weakest fit in the set |
+| knuckles-team.github.io | n/a | CONTEXT | none: the ecosystem website, not a code repo |
+
 ## Rejected
 
 - A blended coordinate remap between scales: it produced out-of-range values and is replaced by addresses and local frames.
