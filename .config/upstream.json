@@ -13,6 +13,9 @@
     { "id": "ozz-animation", "name": "ozz-animation", "url": "https://github.com/guillaumeblanc/ozz-animation", "tier": "deferred", "kind": "runtime", "spdx": "MIT", "pin": "744eb9d99f606eda849acb0b1204f7a3dc20bca1", "notice": null },
     { "id": "terrain3d", "name": "Terrain3D", "url": "https://github.com/TokisanGames/Terrain3D", "tier": "reference", "kind": "runtime", "spdx": "MIT", "pin": "69699ff0e3b629230dd1a0d7e6e7dda84cca2d26", "notice": null },
     { "id": "godot-voxel", "name": "godot_voxel", "url": "https://github.com/Zylann/godot_voxel", "tier": "reference", "kind": "runtime", "spdx": "MIT", "pin": "4b29b07817230bfc28a542b17e7d39a7ef5fcb91", "notice": null },
-    { "id": "the-forge", "name": "The Forge", "url": "https://github.com/ConfettiFX/The-Forge", "tier": "reference", "kind": "runtime", "spdx": "Apache-2.0", "pin": "cd5046893faba2dc7869243873bf01f02a6f0df9", "notice": null }
+    { "id": "the-forge", "name": "The Forge", "url": "https://github.com/ConfettiFX/The-Forge", "tier": "reference", "kind": "runtime", "spdx": "Apache-2.0", "pin": "cd5046893faba2dc7869243873bf01f02a6f0df9", "notice": null },
+    { "id": "spark", "name": "spark", "url": "https://github.com/sparkjsdev/spark", "tier": "reference", "kind": "runtime", "spdx": "MIT", "pin": "6af54f082c6d11a39418e6ca50a17bccb45170c6", "notice": null },
+    { "id": "three-geospatial", "name": "three-geospatial", "url": "https://github.com/takram-design-engineering/three-geospatial", "tier": "reference", "kind": "runtime", "spdx": "MIT", "pin": "b012ad06d858fc035d88aacfd73f092f93c994e4", "notice": null },
+    { "id": "3dtiles-renderer", "name": "3DTilesRendererJS", "url": "https://github.com/NASA-AMMOS/3DTilesRendererJS", "tier": "reference", "kind": "runtime", "spdx": "Apache-2.0", "pin": "11d084ce0038a0a79fc86db747dd36e4086ed5ae", "notice": null }
   ]
 }

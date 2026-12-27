@@ -122,6 +122,9 @@ The owner reviewed the hand-written physics, navigation and asset steps against 
 | [Terrain3D](https://github.com/TokisanGames/Terrain3D) | Reference | MIT | Clipmap terrain design | none; see below |
 | [godot_voxel](https://github.com/Zylann/godot_voxel) | Reference | MIT | Chunked voxel streaming and destruction design | none; see below |
 | [The Forge](https://github.com/ConfettiFX/The-Forge) | Reference | Apache-2.0 | Renderer architecture; it has no web target | none; see below |
+| [spark](https://github.com/sparkjsdev/spark) | Reference | MIT (WORLD LABS TECHNOLOGIES) | Splat renderer candidate with paging, LOD and dynamic splats; the trial of `CITY-RENDER-R028` decides | `CITY-RENDER-R028` |
+| [three-geospatial](https://github.com/takram-design-engineering/three-geospatial) | Reference | MIT (Shota Matsuda, takram-design-engineering) | Precomputed scattering, tiling and geodetic math; the trial of `CITY-RENDER-R029` decides and `CITY-EARTH-R007` ports its WGS84 math | `CITY-RENDER-R029`, `CITY-EARTH-R007` |
+| [3DTilesRendererJS](https://github.com/NASA-AMMOS/3DTilesRendererJS) 0.5.5 | Reference | Apache-2.0 (California Institute of Technology) | 3D Tiles decode and draw pass; the candidate of `CITY-EARTH-R006` | `CITY-EARTH-R006` |
 
 ### Why the hand-written physics and navigation give way
 
