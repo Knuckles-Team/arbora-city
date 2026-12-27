@@ -71,3 +71,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
   - Outcome: The test must enter a parked vehicle, one on its route and one that is locked, and leave the first.
   - Refusal triggers: VEHICLE_NOT_ENTERABLE, VEHICLE_DATA_LOCKED.
   - Accept: `pytest tests/engine/avatar/handoff.test.ts::a_vehicle_has_one_driver -q`.
+- [ ] T064 [US7] CITY-AVATAR-R038 Implement and bind the test for Motion content enters the avatar through the clip contract.
