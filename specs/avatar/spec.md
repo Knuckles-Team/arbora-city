@@ -67,6 +67,15 @@ A person opens a profile and sees distance travelled, play time, derived ratios 
 1. **Given** 8 wins and 2 losses, **When** the profile opens, **Then** the win rate reads 0.8.
 2. **Given** a 300 m walk, **When** the coverage updates, **Then** 3 to 4 cells are marked visited.
 
+### User Story 7 - Motion arrives from a library or a generator and obeys the contract (Priority: P2)
+
+A maintainer imports a CC0 walk cycle and generates a wave clip for the avatar.
+
+**Acceptance Scenarios**:
+
+1. **Given** a committed clip manifest, **When** the import runs, **Then** every clip carries its author, its source and its licence, and a byte that differs from the manifest refuses.
+2. **Given** a generated or imported clip, **When** it enters the avatar, **Then** it conforms to the 22-bone, 50-frame contract with its `footstep` events, and a clip that breaks a clause refuses by name.
+
 ### Edge Cases
 
 - A transition request during a tween queues.
@@ -92,6 +101,7 @@ A person opens a profile and sees distance travelled, play time, derived ratios 
 - **FR-013**: Dodge roll and health regeneration as play actions on top of stamina. Rows: `CITY-AVATAR-R026`, `CITY-AVATAR-R027`.
 - **FR-014**: A statistics ledger with derived values, summaries and exploration coverage. Rows: `CITY-AVATAR-R028`, `CITY-AVATAR-R029`, `CITY-AVATAR-R030`, `CITY-AVATAR-R031`.
 - **FR-015**: A lamp in the hand turns on and off for everyone to see. Rows: `CITY-AVATAR-R032`.
+- **FR-016**: Motion content conformed to the clip contract enters the avatar by import or by a gated generation stage. Rows: `CITY-AVATAR-R038`.
 
 ## Success Criteria
 
@@ -102,6 +112,7 @@ A person opens a profile and sees distance travelled, play time, derived ratios 
 - **SC-005**: No joint passes its limit by more than 0.5 degrees at any step (settled poses within 0.01 degrees) and at most 4 ragdolls are active on a phone. Rows: `CITY-AVATAR-R024`.
 - **SC-006**: Derived statistics are computed from the counters and never saved. Rows: `CITY-AVATAR-R029`.
 - **SC-007**: Camera shake and field-of-view widening are zero with reduced motion. Rows: `CITY-AVATAR-R015`, `CITY-AVATAR-R016`.
+- **SC-008**: Every clip the avatar plays names its provenance and conforms to `CITY-AVATAR-R014.2`. Rows: `CITY-AVATAR-R038`.
 
 ## Assumptions
 

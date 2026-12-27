@@ -97,6 +97,8 @@ Input -> `inputSystem.poll` -> `avatar.send` -> `transition` -> `cameraRig.tween
 
 Animation, camera feel and look smoothing run on the render thread from interpolated poses, so they never alter the simulation. The kept spring modules under `src/game/physics/spring/` are the one spring law for suspension, the chase arm, ragdoll joints and camera roll. Stamina, health and statistics are plain numbers in `SimState`, so replay and saves cover them. The statistics ledger and derived values feed the profile of `CITY-CHARACTER` and the scoreboard of `CITY-HUD`.
 
+**Motion content (`CITY-AVATAR-R038`).** CC0 clips import through a committed manifest with digests; generated clips come from a gated generation stage whose checkpoint licence is checked before inference. Every clip is conformance-checked against the contract of `CITY-AVATAR-R014.2` before it enters the avatar: 22 bones, at most 50 frames, `footstep` events at normalised times. The state machine of one clip is `Imported` to `Conforming` or `Refused`, and `Conforming` to `Shipped`.
+
 ## Planetary settlement walking
 
 The planetary preview derives local wall colliders and a street-facing civic entrance from the saved settlement layout. The camera approaches the walking pose inside the existing body-fixed scene. Walking samples the same ground height as the streets, preserves metre units, and collides with the rendered wall shapes. Passing through the civic doorway changes the location label and keeps the exterior and interior in one scene. Manual movement, look, and atlas zoom are available through native browser inputs. The saved pose can restore within the same named development instance.
