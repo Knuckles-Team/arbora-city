@@ -55,6 +55,7 @@ Each project has one tier in `.config/upstream.json` (`CITY-PACKAGE-R013`). Reac
 | FastNoise2 node editor | Authoring tool | A terrain noise graph; `planet-engine` evaluates it in scalar Rust | `planet-engine/graphs/*.fn2` | `CITY-PLANET-R015` |
 | ozz-animation | Deferred | Never, until the trigger of `CITY-PERF-R015` fires; use the three.js mixer | none | `CITY-PERF-R015` |
 | Terrain3D, godot_voxel, The Forge | Reference | Never as code; read the lessons in `specs/arch/research.md` | none | none |
+| spark, three-geospatial, 3DTilesRendererJS | Reference | Never as code until a recorded trial adopts them (`CITY-RENDER-R028`, `CITY-RENDER-R029`, `CITY-EARTH-R006`); read the verdicts in `specs/arch/research.md` | none | `CITY-RENDER-R028`, `CITY-RENDER-R029`, `CITY-EARTH-R006`, `CITY-EARTH-R007` |
 
 The step-by-step recipes for the authoring tools are in [the kit skill](skills/arbora-city-kit/references/recipes.md).
 

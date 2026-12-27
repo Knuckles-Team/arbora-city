@@ -199,6 +199,9 @@ describe('the upstream registry', () => {
       'terrain3d:reference:MIT',
       'godot-voxel:reference:MIT',
       'the-forge:reference:Apache-2.0',
+      'spark:reference:MIT',
+      'three-geospatial:reference:MIT',
+      '3dtiles-renderer:reference:Apache-2.0',
     ])
     expect(real.registry.allowedSpdx).toEqual(['MIT', 'Zlib', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause'])
 
