@@ -102,6 +102,15 @@ A player digs a shaft and looks at its walls from close up.
 1. **Given** a shaft through soil and rock, **When** the player looks at a corner, **Then** each layer meets on both walls.
 2. **Given** a broken brick wall, **When** the player looks at the break, **Then** brick and mortar show inside and no picture is stretched over it.
 
+### User Story 10 - The renderer names its implementation by measurement (Priority: P2)
+
+A maintainer weighs a candidate renderer and a candidate atmosphere against the first party on the bench scenes.
+
+**Acceptance Scenarios**:
+
+1. **Given** the planet bench scene, **When** the splat trial runs with and without the candidate flag, **Then** both renderers record draw calls, VRAM and frame share, and the verdict names the implementation.
+2. **Given** one planet profile with air, **When** the atmosphere trial runs, **Then** the four tables and the cloud pass are measured against the design values, and the verdict names the implementation.
+
 ## Requirements
 
 - **FR-001**: One renderer chooses its backend once at startup, and every material is a node material. Rows: `CITY-RENDER-R001.1`, `CITY-RENDER-R001.2`, `CITY-RENDER-R001.3`.
@@ -125,6 +134,7 @@ A player digs a shaft and looks at its walls from close up.
 - **FR-019**: Entry shows heat, shock and thickening air around the ship. Rows: `CITY-RENDER-R023`.
 - **FR-020**: The ground shows no repeated picture at any height. Rows: `CITY-RENDER-R024`.
 - **FR-021**: A cut, dug or broken surface shows what is inside the body. Rows: `CITY-RENDER-R025`.
+- **FR-022**: A candidate renderer or atmosphere implementation is adopted only by a recorded trial. Rows: `CITY-RENDER-R028`, `CITY-RENDER-R029`.
 
 ## Success Criteria
 
@@ -139,6 +149,7 @@ A player digs a shaft and looks at its walls from close up.
 - **SC-009**: A closed cave without a lamp is black, and a lamp lights it with one bounce. Rows: `CITY-RENDER-R021.1`, `CITY-RENDER-R021.2`.
 - **SC-010**: An eclipse covers the share of the sun that the two orbits give. Rows: `CITY-RENDER-R022.4`.
 - **SC-011**: The walls of a dug shaft show the same layers at every corner and use no texture memory. Rows: `CITY-RENDER-R025.1`, `CITY-RENDER-R025.5`.
+- **SC-012**: Every adopted upstream renderer implementation carries measured numbers in `specs/arch/research.md`. Rows: `CITY-RENDER-R028`, `CITY-RENDER-R029`.
 
 ## Assumptions
 

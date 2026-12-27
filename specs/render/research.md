@@ -61,6 +61,8 @@
 - D-11: Bounce light takes one step on the charts. Hardware ray tracing is not in the browser interface.
 
 - D-12: The inside of a body is a function of the point and not a picture. It needs no memory, and two faces agree at their edge. The node function is our own, because raw shaders are not allowed.
+- D-13: A candidate renderer is adopted only by a recorded trial on the bench scenes: the numbers, the verdict and the rejection shape go into the upstream section, and the first party stays the default until the trial passes (`CITY-RENDER-R028`).
+- D-14: The atmosphere numbers are design values until their bench records confirm or correct them; a candidate implementation is measured against the same records and the same pins (`CITY-RENDER-R029`).
 
 ## Alternatives
 
@@ -86,8 +88,12 @@ Each source was looked up on 2026-12-21. The text of the first, the feature prop
 | Level of detail for splat scenes | [doi 10.1145/3658160](https://doi.org/10.1145/3658160) | `CITY-RENDER-R019.2` |
 | 64-bit atomic store, min and max for shaders | [feature proposal](https://raw.githubusercontent.com/gpuweb/gpuweb/main/proposals/atomic-64-min-max.md) | `CITY-RENDER-R019.3`, `CITY-RENDER-R019.6` |
 | Browser release notes for that feature | [release notes](https://developer.chrome.com/blog/new-in-webgpu-157-160) | `CITY-RENDER-R019.6` |
+| Splat renderer with paging, LOD and dynamic splats | [spark](https://github.com/sparkjsdev/spark) | `CITY-RENDER-R028` |
+| Precomputed scattering, tiling and geodetic math | [three-geospatial](https://github.com/takram-design-engineering/three-geospatial) | `CITY-RENDER-R029`, `CITY-EARTH-R007` |
 
 The first source reports 0.31 ms for its sky and air on an older desktop GPU at 1280 by 720. This supports the share of 0.5 ms and does not prove it.
+
+The two candidate sources were looked up on 2026-12-27: the README, the licence file and the package docs were read; nothing was run, so their numbers are their own statements.
 
 ## Review
 

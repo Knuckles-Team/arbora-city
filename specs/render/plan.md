@@ -72,6 +72,8 @@ The planet techniques and their sources are in [research.md](research.md). The p
 
 **Solid materials (`CITY-RENDER-R025`).** The live path is `emitBrickSplats` -> `groundMaterial` -> `solidLook`. The table of means and the TypeScript twin come first, then the fade by pixel width, the cost by tier, the wiring and the proof.
 
+**Renderer and atmosphere trials (`CITY-RENDER-R028`, `CITY-RENDER-R029`).** The trial path is the bench scene -> the candidate behind the flag -> the numbers into the upstream section of `specs/arch/research.md`. The first party stays the default until a trial passes; a failed trial records the rejection. The state machine of one trial is `Queued` to `Running`, `Running` to `Measured` or `Failed`, and `Measured` to `Adopted` or `Rejected`.
+
 ## Phase 2: Task approach
 
 Backend and materials first, then the scene builder and its proof, then sky, light cycle, weather, water and night lights, then photo mode.
