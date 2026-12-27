@@ -12,3 +12,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T007 [US2] CITY-EARTH-R004 degrade: refusal passthrough and injected-clock aging.
 - [ ] T008 [US3] CITY-EARTH-R005 The ethics proof: legend is the twenty classes, no Person token in the module graph.
 - [ ] T009 [P] [US1] CITY-EARTH-R001 Bound tests: tests/source/earthSource.test.ts and tests/engine/earth.test.ts.
+- [ ] T010 [US4] CITY-EARTH-R006 The tileset layer: injected source, attribution row, honest degradation, no vendor branch.
+- [ ] T011 [US4] CITY-EARTH-R007 The geodetic bridge: WGS84 round trip within 1 mm, hand-computed constants, pure math.

@@ -43,6 +43,15 @@ An operator asks for a box that crosses the antimeridian.
 
 1. **Given** a box whose west exceeds its east, **When** the globe math guards it, **Then** the refusal names the antimeridian limitation and no projection is computed.
 
+### User Story 4 - The real world draws over the globe (Priority: P2)
+
+An operator turns on the real-world layer of the earth view and places a served track on it.
+
+**Acceptance Scenarios**:
+
+1. **Given** a licensed tile source, **When** the earth view draws the tileset layer, **Then** the geometry draws over the globe with its attribution row, and a source without one refuses.
+2. **Given** a body-fixed point, **When** the bridge converts it, **Then** the WGS84 coordinates name the same place within 1 mm and the round trip holds.
+
 ### Edge Cases
 
 - A box whose west exceeds its east refuses; the antimeridian limitation is named in the refusal and no projection runs.
@@ -52,6 +61,8 @@ An operator asks for a box that crosses the antimeridian.
 - A version-drifted, missing-echo or non-string `estimateKind` envelope refuses at the seam with a named path.
 - A demo host has no world data: every world read refuses `WORLD_NOT_SERVED`.
 - An arbora without the world family refuses `UNKNOWN_OP` with its named reason.
+- A tile source without an attribution row refuses `TILE_ATTRIBUTION_MISSING`; a tile that fails to load draws nothing.
+- A geodetic round trip stays within 1 mm at the equator, the pole and a mid-latitude point.
 
 ## Requirements
 
@@ -60,11 +71,13 @@ An operator asks for a box that crosses the antimeridian.
 - **FR-003**: The globe renders what the envelopes report — markers, tracks, pulses, labels and the census legend — and nothing else. Rows: `CITY-EARTH-R003`.
 - **FR-004**: A failed or refused read degrades honestly and never fabricates. Rows: `CITY-EARTH-R004`.
 - **FR-005**: The globe never renders a person: people are not a query type, and the census is the `geospatial-v1` classes only. Rows: `CITY-EARTH-R005`.
+- **FR-006**: The real-world tileset layer draws over an injected, attributed tile source, and the geodetic bridge is pure pinned math. Rows: `CITY-EARTH-R006`, `CITY-EARTH-R007`.
 
 ## Success Criteria
 
 - **SC-001**: Every row has a passing bound test at the merged head. Rows: `CITY-EARTH-R001`..`CITY-EARTH-R005`.
 - **SC-002**: The engine bundle holds no fetch, no socket and no Arbora URL: the earth module graph is pure plus the source seam. Rows: `CITY-EARTH-R001`, `CITY-EARTH-R002`.
+- **SC-003**: No tile byte and no world fact is held by the engine: the tile layer rides the injected transport and the bridge is pure math. Rows: `CITY-EARTH-R006`, `CITY-EARTH-R007`.
 
 ## Assumptions
 
