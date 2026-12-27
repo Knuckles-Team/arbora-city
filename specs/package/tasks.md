@@ -105,3 +105,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
   - Outcome: The test must start one server here and one in another folder.
   - Refusal triggers: n/a: the row states no refusal.
   - Accept: `pytest tests/package/devStop.test.ts::stops_only_this_checkouts_dev_server -q`.
+- [ ] T062 [US8] CITY-PACKAGE-R017 Gate the built web page.
+  - Files: new: `e2e/webBudget.browser.ts`.
+  - Outcome: The test must open the built embed page on each engine and width, measure frame time, draw calls, triangles and blank canvas, and refuse with the measured number named.
+  - Refusal triggers: WEB_BUDGET_EXCEEDED, BLANK_CANVAS.
+  - Accept: `pytest e2e/webBudget.browser.ts::the_built_page_holds_its_budgets_on_each_engine -q`.

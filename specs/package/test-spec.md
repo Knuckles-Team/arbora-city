@@ -55,6 +55,7 @@ Governing spec: [spec.md](spec.md).
 | T-048 | `CITY-PACKAGE-R001.7` | Browser | The embed page served by `pnpm dev`; viewports 360 by 800, 1024 by 768 and 2560 by 1440. | `e2e/embed.browser.ts::embed_page_fills_the_window_at_phone_tablet_and_widescreen`: at 360 by 800 the canvas fills the viewport width; at 1024 by 768 and 2560 by 1440 the canvas fills the stage between the side panels; the document holds no horizontal scroll at every size. |  |
 | T-099 | `CITY-PACKAGE-R014` | Unit | `mkdocs.yml`, the Pages workflow and `pages/index.md`. | `tests/package/pages.test.ts::site_redirects_to_the_hub_project_page`: the workflow call and its one input hold. `::documentation_build_stands_alone`: the configuration names its theme and inherits nothing. |  |
 | T-100 | `CITY-PACKAGE-R015` | Unit | One tag packed twice, and one archive with a changed byte. | `tests/package/kernelArchive.test.ts::archive_is_reproducible_and_complete`: equal digests, a build from the archive, equal samples and `KERNEL_ARCHIVE_MISMATCH`. |  |
+| T-101 | `CITY-PACKAGE-R017` | Browser | The built `dist/embed/` served on a loopback port, on each engine and at each width of the device profiles, with one blank-canvas fixture. | `e2e/webBudget.browser.ts::the_built_page_holds_its_budgets_on_each_engine`: the draw and triangle budgets of `CITY-PERF-R008` hold at every reference camera on every engine and width; a blank page refuses `BLANK_CANVAS`; an exceeded budget refuses `WEB_BUDGET_EXCEEDED` naming the measured number. |  |
 
 ## Negative and boundary cases
 
@@ -134,6 +135,7 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-PACKAGE-R016.7` | CITY-PACKAGE-R016.7 (a wrong argument ends with its usage line) | CITY-PACKAGE-R016.7 (a browser that does not start ends with its message) | n/a: one command runs in one checkout | n/a: a cut run is started again | CITY-PACKAGE-R016.7 (the same command gives the same result) | CITY-PACKAGE-R016.7 (a run has a time limit) | n/a: the command reaches only its own checkout | n/a: no stored form changes |
 | `CITY-PACKAGE-R016.8` | CITY-PACKAGE-R016.8 (a wrong argument ends with its usage line) | CITY-PACKAGE-R016.8 (a browser that does not start ends with its message) | n/a: one command runs in one checkout | n/a: a cut run is started again | CITY-PACKAGE-R016.8 (the same command gives the same result) | CITY-PACKAGE-R016.8 (a run has a time limit) | n/a: the command reaches only its own checkout | n/a: no stored form changes |
 | `CITY-PACKAGE-R016.9` | CITY-PACKAGE-R016.9 (a wrong argument ends with its usage line) | CITY-PACKAGE-R016.9 (a browser that does not start ends with its message) | n/a: one command runs in one checkout | n/a: a cut run is started again | CITY-PACKAGE-R016.9 (the same command gives the same result) | CITY-PACKAGE-R016.9 (a run has a time limit) | n/a: the command reaches only its own checkout | n/a: no stored form changes |
+| `CITY-PACKAGE-R017` | CITY-PACKAGE-R017 (a blank page refuses `BLANK_CANVAS`) | CITY-PACKAGE-R017 (a build that did not run refuses with the missing artifact named) | n/a: one gate run owns one build | n/a: a gate run is whole or refuses; nothing is published half-way | CITY-PACKAGE-R017 (the same build re-measures the same numbers within the noise of the host) | CITY-PACKAGE-R017 (a gate run has a time limit) | n/a: the gate reaches only its own checkout | CITY-PACKAGE-R017 (a budget change re-measures every engine and width) |
 
 ## Row test entries
 
@@ -147,3 +149,4 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 - `CITY-PACKAGE-R016.7`: planned L4 `e2e/play.browser.ts::the_page_verbs_act_on_one_element`.
 - `CITY-PACKAGE-R016.8`: planned L1 `tests/engine/capture/settle.test.ts::settle_counts_reads_and_never_reads_the_clock`.
 - `CITY-PACKAGE-R016.9`: planned L2 `tests/package/devStop.test.ts::stops_only_this_checkouts_dev_server`.
+- `CITY-PACKAGE-R017`: planned L4 `e2e/webBudget.browser.ts::the_built_page_holds_its_budgets_on_each_engine`.

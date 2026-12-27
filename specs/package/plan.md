@@ -121,6 +121,8 @@ The economy rows `R069` to `R116` move to `CITY-WORLD` unchanged in meaning. In 
 
 Tasks follow `Depends:` order: the manifest first, then the extraction, then the mount API and the embed, then CI, then the release rows. The extraction rows run in one lane because they share one merge. The server image and bundle follow the session server entry point. Mods follow the data registries.
 
+**Web budget gate (`CITY-PACKAGE-R017`).** The gate path is the release procedure -> the built embed page -> the browser gate -> the measured numbers. The gate runs beside the kit validators of `CITY-KIT-R025`: the validators check the kit artifact, the gate checks the built page. The state machine of one gate run is `Built` to `Checked` or `Refused`, and `Refused` names the engine, the width and the measured number.
+
 ## Complexity Tracking
 
 none
