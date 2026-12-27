@@ -46,12 +46,21 @@ Findings that support the decisions in [plan.md](plan.md).
 - A placeholder for an empty or refused read. Rejected: fabrication is impossible by construction and a refusal renders its own reason.
 - A locally recomputed census legend. Rejected: the legend renders the served census and the parity test pins the classes.
 - A boolean staleness flag on aged items. Rejected: the bound test asserts `ageSeconds` per timed item and the host owns any horizon.
+- Cesium ion as the tile source. Rejected: one host token in the engine graph and a service dependency the demo source cannot serve; a self-hosted, attributed source keeps the seam honest.
+- Google Photorealistic 3D Tiles. Rejected: their terms do not allow this use, and the row text excludes them.
+- A runtime geodetic dependency on the candidate package. Rejected: the engine imports nothing from a package under a trial pin; the ported formulas carry the attribution.
 
 ## Decisions
 
 - D-1: Earth mode is a renderer over the city source; the package holds no world data of its own.
 - D-2: Staleness is an age, not a flag: `degrade` returns `ageSeconds` per timed item and the host owns the horizon.
 - D-3: The world-reads row stays specified until the served family lands; its clauses describe the specified behaviour.
+- D-4: The real-world layer is a renderer over an injected tile source: the engine holds no tile data, no tile URL and no vendor branch; the licence and the attribution are facts of the source, and the row text excludes the sources whose terms do not allow the use.
+- D-5: The geodetic bridge is ported math with an attributed revision pin, not a dependency: the engine imports nothing from `third_party/`, and the bridge stays renderer math outside the detmath rule of `CITY-ARCH-R015`.
+
+## External sources
+
+Read on 2026-12-27: the README, the licence file and the package docs of [3DTilesRendererJS](https://github.com/NASA-AMMOS/3DTilesRendererJS) (Apache-2.0) and the `core` package of [three-geospatial](https://github.com/takram-design-engineering/three-geospatial) (MIT). Nothing was run, so the numbers of the candidates are their own statements. Both are `reference` entries of `CITY-PACKAGE-R013` with their pinned revisions.
 
 ## Review
 

@@ -68,6 +68,8 @@ No unknowns: the envelope shapes are served and fixed by arbora (`ARBORA-WORLD-R
 6. **State.** None held: one read is `served` with a validated envelope, or `refused` with the served reason unchanged.
 7. **Environment.** No environment variable exists; the host injects the source.
 
+**Real-world layers (`CITY-EARTH-R006`, `CITY-EARTH-R007`).** The tile path is the host embed -> `tilesetLayer(source, view)` -> the injected transport -> the render data of `globeView`. The bridge path is `bodyToGeodetic(point, body)` -> the marker placement. The order is the bridge first, because the markers need it, then the tile layer with its attribution row. The state machine of one tile is `Queued` to `Loaded` or `Failed`, and a `Failed` tile draws nothing.
+
 ## Phase 2: Task approach
 
 Write the contract and the schemas first, bound by the seam tests. Then the pure math, the envelope-to-globe mapping and the degradation story. The ethics parity holds by construction: the module graph imports nothing but types.
