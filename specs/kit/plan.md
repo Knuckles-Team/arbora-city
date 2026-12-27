@@ -69,6 +69,8 @@ Unknown: whether the pinned material tool renders without a GPU. It does not; th
 
 **Grown materials (`CITY-KIT-R026`).** The live path is `pnpm run kit:build` -> `growMaterials` -> the growth engine in `planet-engine/src/grow/` -> the encoder of `CITY-KIT-R023.3` -> `MaterialStream` -> `materialFor`. The order is recipe model, engine, the four generators, the build step, the comparison, the fit, the first set, loading in two steps, the proof. The trial on the device comes last and holds nothing up. The state machine of one streamed material is `Tail` to `Loading`, `Loading` to `Full` or `Failed`, `Failed` to `Loading`, and `Full` to `Tail`.
 
+**Generated, cleaned and imported assets (`CITY-KIT-R027` to `CITY-KIT-R029`).** The generation path is `pnpm run kit:generate` -> the pinned generator -> `kit/validate.py::check_provenance` -> the catalogue. The cleanup stage sits between the stage modules and `kit/compress.mjs` inside `kit/build.py`, and a mesh within its budget passes through unchanged. The import path is `pnpm run kit:import` -> the manifest check -> the catalogue of `CITY-KIT-R014`. The state machine of one generated asset is `Requested` to `Generating`, `Generating` to `Cleaning` or `Failed`, `Cleaning` to `Validating` or `Failed`, and `Validating` to `Passed` or `Failed`.
+
 ## Phase 2: Task approach
 
 Style first, then the kit library helpers, the build driver, the gates and the families by group.

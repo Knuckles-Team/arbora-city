@@ -68,3 +68,6 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T067 [US4] CITY-KIT-R026.13 Implement and bind the test for Trial: growing a material on the device is adopted only by measurement.
 - [ ] T068 [US4] CITY-KIT-R026.14 Implement and bind the test for Hot-path proof: a walk from rock to forest to street shows grown materials on both backends.
 - [ ] T069 [US4] CITY-KIT-R026 Prove the rollup through its child rows: Grown materials: a recipe replaces a stored picture in the build (rollup).
+- [ ] T070 [US5] CITY-KIT-R027 Implement and bind the test for Generated geometry enters the kit through one stage that carries its provenance.
+- [ ] T071 [US5] CITY-KIT-R028 Implement and bind the test for A cleanup stage repairs and decimates a mesh before the compress step.
+- [ ] T072 [US5] CITY-KIT-R029 Implement and bind the test for CC0 assets import with their attribution and their digest.
