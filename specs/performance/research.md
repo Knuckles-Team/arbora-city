@@ -281,6 +281,7 @@ of the bench reports against them.
 - D-6: A result that was not measured never counts as a pass.
 - D-7: The governor lowers looks and never play. Two players with different devices must see the same threats.
 - D-8: The device class is chosen once at start by features, limits and memory, never by the name of a device.
+- D-9: An overrun is a record, not an alarm: the measured number is written per scene and per device class, the report reads it, and no design value is restated in the record (`CITY-PERF-R021`).
 
 ## Alternatives
 
@@ -291,6 +292,7 @@ of the bench reports against them.
 - One frame number without shares. Rejected: no one could tell which system broke it.
 - Timing by the clock of the page around a submit. Rejected: it measures the queue and not the work.
 - A planet view with half the features on phones. Rejected: the memory of a page on a phone does not hold the ground store, and the native app does it better.
+- Softening an overrun number in the record. Rejected: the record exists so the overrun stays visible; a softened number hides the budget it measures.
 
 ## External sources
 
@@ -298,6 +300,8 @@ of the bench reports against them.
 |---|---|---|
 | Rounding of GPU timestamps to 100 microseconds and the developer flag | [browser developer features](https://developer.chrome.com/docs/web-platform/webgpu/developer-features) | `CITY-PERF-R019.5` |
 | Cost of table-based sky and air on a desktop GPU | [doi 10.1111/cgf.14050](https://doi.org/10.1111/cgf.14050) | `CITY-PERF-R019.1` |
+
+The overrun record of `CITY-PERF-R021` holds measured values only: no external source is cited, and the numbers of a run belong to that run.
 
 ## Review
 

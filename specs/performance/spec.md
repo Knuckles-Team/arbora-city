@@ -60,6 +60,15 @@ A player falls from orbit into a storm over a forest and sees no long frame. A p
 3. **Given** a scene above its share, **When** the governor reacts, **Then** one visible detail steps down and play stays equal for all players.
 4. **Given** a phone, **When** the player opens the planet, **Then** a still globe, a plain reason and the button of the app show.
 
+### User Story 6 - An overrun is recorded, never hidden (Priority: P2)
+
+A maintainer reads the bench record of a scene that ran above its share.
+
+**Acceptance Scenarios**:
+
+1. **Given** a scene over its share, **When** the run ends, **Then** the record holds the measured p95, the share and the governor steps, and the number is not softened.
+2. **Given** a scene under its share, **When** the run ends, **Then** the record holds no overrun and the report reads the record.
+
 ### Edge Cases
 
 - A slow device steps down one tier at most every 10 s.
@@ -86,6 +95,7 @@ A player falls from orbit into a storm over a forest and sees no long frame. A p
 - **FR-012**: The water family holds its budgets on the planet reference GPU host: the survey and basin-recompute latencies, the transient-simulation pass at the high tier, and the water overhead over a dry frame with the planet frame budgets still holding. Rows: `CITY-PERF-R018`, `CITY-PERF-R018.1`, `CITY-PERF-R018.2`, `CITY-PERF-R018.3`, `CITY-PERF-R018.4`.
 - **FR-013**: Every planet system has a share, a stress ceiling, a bench scene and a gate; a governor, a memory table and a class table cover all devices. Rows: `CITY-PERF-R019.1`–`CITY-PERF-R019.11`.
 - **FR-014**: The laptop class holds 60 frames per second on a planet and reports its number. Rows: `CITY-PERF-R019.12`.
+- **FR-015**: A budget the engine overruns is recorded with its measured number and reported, never hidden. Rows: `CITY-PERF-R021`.
 
 ## Success Criteria
 
@@ -100,6 +110,7 @@ A player falls from orbit into a storm over a forest and sees no long frame. A p
 - **SC-009**: A fall from orbit has no frame longer than 33 ms. Rows: `CITY-PERF-R019.3`.
 - **SC-010**: All GPU memory of the planet view stays within 3200 MiB on `desktop` and 1536 MiB on `laptop`. Rows: `CITY-PERF-R017.4`, `CITY-PERF-R019.6`.
 - **SC-011**: Every device opens a planet page with a working next step. Rows: `CITY-PERF-R019.7`.
+- **SC-012**: Every overrun the engine takes is visible in `build/bench/CITY-PERF-R021.json` and in the report. Rows: `CITY-PERF-R021`.
 
 ## Assumptions
 

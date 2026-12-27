@@ -80,3 +80,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T074 [US5] CITY-PERF-R019 Prove the rollup through its child rows: One budget table covers every planet system (rollup).
 - [ ] T075 [US5] CITY-PERF-R019.12 Implement and bind the test for The laptop class holds 60 frames per second on a planet and reports its number.
 - [ ] T076 CITY-PERF-R020 A player walks and flies without stutter while the world loads.
+- [ ] T077 [US6] CITY-PERF-R021 Implement and bind the test for A budget the engine overruns is recorded and reported, never hidden.
