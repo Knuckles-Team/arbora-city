@@ -331,6 +331,52 @@ def government_office(K):
     return o
 
 
+# spec: CITY-KIT-R014.1 — infrastructure and civic families of the row
+def passport_office(K):
+    """A small office block with a glazed entry, a sign band and a side awning."""
+    o = [K.box("block", 10.0, 7.0, 4.6, mat=K.get_mat("brick"))]
+    o.append(K.box("roof-band", 10.4, 7.4, 0.35, z=4.6, mat=K.get_mat("charcoal")))
+    o.append(K.box("entry-glass", 3.0, 0.15, 2.6, y=-3.52,
+                   mat=K.get_mat_glass("glass_cool")))
+    o.append(K.box("sign", 4.2, 0.14, 0.6, y=-3.56, z=3.4, mat=K.get_mat("white")))
+    for x in (-3.4, 3.4):
+        o.append(K.box("win", 2.2, 0.14, 1.6, x=x, y=-3.52, z=1.4,
+                       mat=K.get_mat_glass("glass_dark")))
+    o.append(K.box("canopy", 3.8, 1.2, 0.15, y=-4.0, z=2.8,
+                   mat=K.get_mat("stone_pale")))
+    return o
+
+
+def planning_office(K):
+    """An office on a plinth with a colonnade entry and a sign band."""
+    o = [K.box("plinth", 12.6, 9.2, 0.5, mat=K.get_mat("stone_pale"))]
+    o.append(K.box("block", 12.0, 8.0, 6.2, z=0.5, mat=K.get_mat("plaster_warm")))
+    o.append(K.box("roof", 12.4, 8.4, 0.4, z=6.7, mat=K.get_mat("stone_pale")))
+    for x in (-1.5, 1.5):
+        o.append(K.cyl("col", 0.3, 3.2, verts=8, x=x, y=-4.15, z=0.5,
+                       mat=K.get_mat("white")))
+    o.append(K.box("door-glass", 2.4, 0.15, 2.6, y=-4.02, z=0.5,
+                   mat=K.get_mat_glass("glass_cool")))
+    o.append(K.box("sign", 3.6, 0.14, 0.55, y=-4.06, z=4.4,
+                   mat=K.get_mat("blue_paint")))
+    return o
+
+
+def tv_tower(K):
+    """A tapered shaft from a podium, an observation pod and an antenna."""
+    o = [K.box("podium", 9.0, 9.0, 3.5, mat=K.get_mat("stone_pale"))]
+    o.append(K.box("podium-door", 1.8, 0.15, 2.4, y=-4.52, mat=K.get_mat("charcoal")))
+    o.append(K.cyl("shaft", 2.0, 26.0, verts=12, z=3.5, r2=1.1,
+                   mat=K.get_mat("stone_pale")))
+    o.append(K.cyl("pod", 3.2, 2.8, verts=12, z=24.0, r2=2.6,
+                   mat=K.get_mat("white")))
+    o.append(K.cyl("pod-glass", 3.25, 1.2, verts=12, z=25.0,
+                   mat=K.get_mat_glass("glass_cool")))
+    o.append(K.cyl("antenna", 0.14, 9.0, verts=6, z=29.5,
+                   mat=K.get_mat_metal("metal")))
+    return o
+
+
 SPECS = [
     ("prop.fountain-bowl", fountain_bowl, "prop", (2.6, 2.6, 1.6)),
     ("prop.fountain-plaza", fountain_plaza, "prop", (7.0, 7.0, 3.2)),
@@ -347,6 +393,9 @@ SPECS = [
     ("building.library", library, "building", (20.4, 18.4, 8.9)),
     ("building.government-office", government_office, "building",
      (20.4, 20.4, 11.4)),
+    ("building.passport-office", passport_office, "building", (10.9, 8.6, 5.3)),
+    ("building.planning-office", planning_office, "building", (13.2, 9.8, 7.5)),
+    ("building.tv-tower", tv_tower, "building", (9.6, 9.6, 39.0)),
 ]
 
 

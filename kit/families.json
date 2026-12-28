@@ -1,0 +1,898 @@
+{
+ "arch.awning": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.balcony": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.bay-corner": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.bay-curtain": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.bay-roller": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.bay-solid": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.bay-storefront": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.bay-window": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.cornice-band": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.exterior-stair": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.plinth": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.portal": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.roof-flat": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.roof-pitch": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.rooftop-plant": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "arch.setback-adapter": {
+  "stage": "stage05_arch",
+  "category": "building-small"
+ },
+ "building.airport-terminal": {
+  "stage": "stage09_infrastructure",
+  "category": "building-large"
+ },
+ "building.apartment-rowhouse": {
+  "stage": "stage06_buildings",
+  "category": "building-small"
+ },
+ "building.arcade": {
+  "stage": "stage10_commerce",
+  "category": "building-small"
+ },
+ "building.bus-station": {
+  "stage": "stage09_infrastructure",
+  "category": "building-large"
+ },
+ "building.cargo-rail-depot": {
+  "stage": "stage09_infrastructure",
+  "category": "building-large"
+ },
+ "building.carnival-bigtop": {
+  "stage": "stage10_commerce",
+  "category": "building-large"
+ },
+ "building.city-hall": {
+  "stage": "stage15_civic",
+  "category": "building-large"
+ },
+ "building.civic-center": {
+  "stage": "stage17_public",
+  "category": "building-large"
+ },
+ "building.clinic": {
+  "stage": "stage06_buildings",
+  "category": "building-small"
+ },
+ "building.clothing-store": {
+  "stage": "stage10_commerce",
+  "category": "building-small"
+ },
+ "building.coal-plant": {
+  "stage": "stage09_infrastructure",
+  "category": "building-large"
+ },
+ "building.cooling-tower": {
+  "stage": "stage09_infrastructure",
+  "category": "building-small"
+ },
+ "building.courthouse": {
+  "stage": "stage15_civic",
+  "category": "building-large"
+ },
+ "building.datacenter": {
+  "stage": "stage11_industry",
+  "category": "building-large"
+ },
+ "building.energy-plant": {
+  "stage": "stage09_infrastructure",
+  "category": "building-large"
+ },
+ "building.farm-barn": {
+  "stage": "stage11_industry",
+  "category": "building-small"
+ },
+ "building.farm-house": {
+  "stage": "stage11_industry",
+  "category": "building-small"
+ },
+ "building.farmers-market": {
+  "stage": "stage11_industry",
+  "category": "building-large"
+ },
+ "building.fast-food": {
+  "stage": "stage10_commerce",
+  "category": "building-large"
+ },
+ "building.firehouse": {
+  "stage": "stage09_infrastructure",
+  "category": "building-small"
+ },
+ "building.fuel-station": {
+  "stage": "stage06_buildings",
+  "category": "building-small"
+ },
+ "building.funeral-home": {
+  "stage": "stage09_infrastructure",
+  "category": "building-small"
+ },
+ "building.furniture-store": {
+  "stage": "stage10_commerce",
+  "category": "building-small"
+ },
+ "building.garage": {
+  "stage": "stage06_buildings",
+  "category": "building-small"
+ },
+ "building.government-office": {
+  "stage": "stage17_public",
+  "category": "building-large"
+ },
+ "building.grocery": {
+  "stage": "stage06_buildings",
+  "category": "building-small"
+ },
+ "building.hospital": {
+  "stage": "stage09_infrastructure",
+  "category": "building-large"
+ },
+ "building.hotel": {
+  "stage": "stage06_buildings",
+  "category": "building-small"
+ },
+ "building.house-detached": {
+  "stage": "stage06_buildings",
+  "category": "building-small"
+ },
+ "building.house-suburban": {
+  "stage": "stage11_industry",
+  "category": "building-small"
+ },
+ "building.landfill": {
+  "stage": "stage15_civic",
+  "category": "building-large"
+ },
+ "building.library": {
+  "stage": "stage17_public",
+  "category": "building-large"
+ },
+ "building.mall": {
+  "stage": "stage10_commerce",
+  "category": "building-large"
+ },
+ "building.movie-theater": {
+  "stage": "stage10_commerce",
+  "category": "building-large"
+ },
+ "building.nuclear-plant": {
+  "stage": "stage09_infrastructure",
+  "category": "building-large"
+ },
+ "building.office-campus": {
+  "stage": "stage11_industry",
+  "category": "building-large"
+ },
+ "building.office-tower": {
+  "stage": "stage06_buildings",
+  "category": "building-small"
+ },
+ "building.oil-gas-plant": {
+  "stage": "stage11_industry",
+  "category": "building-large"
+ },
+ "building.ore-plant": {
+  "stage": "stage11_industry",
+  "category": "building-large"
+ },
+ "building.passport-office": {
+  "stage": "stage17_public",
+  "category": "building-small"
+ },
+ "building.pier-carnival": {
+  "stage": "stage10_commerce",
+  "category": "building-large"
+ },
+ "building.planning-office": {
+  "stage": "stage17_public",
+  "category": "building-small"
+ },
+ "building.police-station": {
+  "stage": "stage09_infrastructure",
+  "category": "building-small"
+ },
+ "building.post-office": {
+  "stage": "stage17_public",
+  "category": "building-large"
+ },
+ "building.radio-station": {
+  "stage": "stage09_infrastructure",
+  "category": "skyscraper"
+ },
+ "building.restaurant-row": {
+  "stage": "stage10_commerce",
+  "category": "building-small"
+ },
+ "building.school": {
+  "stage": "stage15_civic",
+  "category": "building-large"
+ },
+ "building.school-community-college": {
+  "stage": "stage16_parks_edu",
+  "category": "building-large"
+ },
+ "building.school-daycare": {
+  "stage": "stage16_parks_edu",
+  "category": "building-large"
+ },
+ "building.school-high": {
+  "stage": "stage16_parks_edu",
+  "category": "building-large"
+ },
+ "building.school-middle": {
+  "stage": "stage16_parks_edu",
+  "category": "building-large"
+ },
+ "building.security-station": {
+  "stage": "stage06_buildings",
+  "category": "building-small"
+ },
+ "building.shipyard": {
+  "stage": "stage09_infrastructure",
+  "category": "building-large"
+ },
+ "building.shop-bakery": {
+  "stage": "stage06_buildings",
+  "category": "building-small"
+ },
+ "building.shop-mechanic": {
+  "stage": "stage06_buildings",
+  "category": "building-small"
+ },
+ "building.skyscraper-podium": {
+  "stage": "stage11_industry",
+  "category": "skyscraper"
+ },
+ "building.skyscraper-setback": {
+  "stage": "stage11_industry",
+  "category": "skyscraper"
+ },
+ "building.skyscraper-slab": {
+  "stage": "stage11_industry",
+  "category": "skyscraper"
+ },
+ "building.skyscraper-tapered": {
+  "stage": "stage11_industry",
+  "category": "skyscraper"
+ },
+ "building.skyscraper-twin": {
+  "stage": "stage11_industry",
+  "category": "skyscraper"
+ },
+ "building.stadium": {
+  "stage": "stage10_commerce",
+  "category": "building-large"
+ },
+ "building.substation": {
+  "stage": "stage15_civic",
+  "category": "building-small"
+ },
+ "building.theme-park": {
+  "stage": "stage10_commerce",
+  "category": "building-large"
+ },
+ "building.toll-plaza": {
+  "stage": "stage09_infrastructure",
+  "category": "building-small"
+ },
+ "building.train-station": {
+  "stage": "stage09_infrastructure",
+  "category": "building-large"
+ },
+ "building.train-yard": {
+  "stage": "stage09_infrastructure",
+  "category": "building-large"
+ },
+ "building.treasury": {
+  "stage": "stage15_civic",
+  "category": "building-large"
+ },
+ "building.tv-tower": {
+  "stage": "stage17_public",
+  "category": "skyscraper"
+ },
+ "building.university": {
+  "stage": "stage15_civic",
+  "category": "building-large"
+ },
+ "building.warehouse": {
+  "stage": "stage11_industry",
+  "category": "building-large"
+ },
+ "building.waste-recycling": {
+  "stage": "stage15_civic",
+  "category": "building-large"
+ },
+ "building.water-works": {
+  "stage": "stage09_infrastructure",
+  "category": "building-small"
+ },
+ "building.waterfront-pavilion": {
+  "stage": "stage06_buildings",
+  "category": "building-small"
+ },
+ "fauna.dog": {
+  "stage": "stage18_fauna",
+  "category": "prop"
+ },
+ "fauna.fish": {
+  "stage": "stage18_fauna",
+  "category": "prop"
+ },
+ "fauna.seagull": {
+  "stage": "stage18_fauna",
+  "category": "prop"
+ },
+ "interior.cafe": {
+  "stage": "stage07_interiors",
+  "category": "interior"
+ },
+ "interior.civic": {
+  "stage": "stage07_interiors",
+  "category": "interior"
+ },
+ "interior.clinic": {
+  "stage": "stage07_interiors",
+  "category": "interior"
+ },
+ "interior.dining-table": {
+  "stage": "stage07_interiors",
+  "category": "interior"
+ },
+ "interior.floor-tile-4": {
+  "stage": "stage07_interiors",
+  "category": "interior"
+ },
+ "interior.garage": {
+  "stage": "stage07_interiors",
+  "category": "interior"
+ },
+ "interior.grocery": {
+  "stage": "stage07_interiors",
+  "category": "interior"
+ },
+ "interior.patient-bed": {
+  "stage": "stage07_interiors",
+  "category": "interior"
+ },
+ "interior.reception-desk": {
+  "stage": "stage07_interiors",
+  "category": "interior"
+ },
+ "interior.restaurant": {
+  "stage": "stage07_interiors",
+  "category": "interior"
+ },
+ "interior.shelf-stock": {
+  "stage": "stage07_interiors",
+  "category": "interior"
+ },
+ "interior.workbench": {
+  "stage": "stage07_interiors",
+  "category": "interior"
+ },
+ "landscape.broadleaf": {
+  "stage": "stage03_landscape",
+  "category": "landscape"
+ },
+ "landscape.conifer": {
+  "stage": "stage03_landscape",
+  "category": "landscape"
+ },
+ "landscape.flower-cluster": {
+  "stage": "stage03_landscape",
+  "category": "landscape"
+ },
+ "landscape.mining-site": {
+  "stage": "stage11_industry",
+  "category": "building-large"
+ },
+ "landscape.orchard-row": {
+  "stage": "stage11_industry",
+  "category": "nature"
+ },
+ "landscape.palm": {
+  "stage": "stage03_landscape",
+  "category": "landscape"
+ },
+ "landscape.park-child": {
+  "stage": "stage16_parks_edu",
+  "category": "building-large"
+ },
+ "landscape.park-dog": {
+  "stage": "stage16_parks_edu",
+  "category": "building-large"
+ },
+ "landscape.park-nature": {
+  "stage": "stage16_parks_edu",
+  "category": "building-large"
+ },
+ "landscape.park-skate": {
+  "stage": "stage16_parks_edu",
+  "category": "building-large"
+ },
+ "landscape.park-standard": {
+  "stage": "stage16_parks_edu",
+  "category": "building-large"
+ },
+ "landscape.recreational-lake": {
+  "stage": "stage12_wild",
+  "category": "building-large"
+ },
+ "landscape.reef-rocks": {
+  "stage": "stage03_landscape",
+  "category": "landscape"
+ },
+ "landscape.rural-plot": {
+  "stage": "stage11_industry",
+  "category": "nature"
+ },
+ "landscape.sand-dune": {
+  "stage": "stage03_landscape",
+  "category": "landscape"
+ },
+ "landscape.shrub": {
+  "stage": "stage03_landscape",
+  "category": "landscape"
+ },
+ "landscape.wild-desert": {
+  "stage": "stage12_wild",
+  "category": "building-large"
+ },
+ "landscape.wild-forest": {
+  "stage": "stage12_wild",
+  "category": "building-large"
+ },
+ "landscape.wild-jungle": {
+  "stage": "stage12_wild",
+  "category": "building-large"
+ },
+ "landscape.wild-lake": {
+  "stage": "stage12_wild",
+  "category": "building-large"
+ },
+ "landscape.wild-river": {
+  "stage": "stage12_wild",
+  "category": "building-large"
+ },
+ "marine.buoy": {
+  "stage": "stage08_marine",
+  "category": "vehicle"
+ },
+ "marine.cargo-ship": {
+  "stage": "stage08_marine",
+  "category": "vehicle"
+ },
+ "marine.fishing-boat": {
+  "stage": "stage08_marine",
+  "category": "vehicle"
+ },
+ "marine.kayak": {
+  "stage": "stage08_marine",
+  "category": "vehicle"
+ },
+ "marine.pwc": {
+  "stage": "stage08_marine",
+  "category": "vehicle"
+ },
+ "marine.yacht": {
+  "stage": "stage08_marine",
+  "category": "vehicle"
+ },
+ "prop.bench": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.bicycle-parked": {
+  "stage": "stage15_civic",
+  "category": "prop"
+ },
+ "prop.billboard": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.bin": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.bollard": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.cafe-patio": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.construction-crane": {
+  "stage": "stage15_civic",
+  "category": "prop"
+ },
+ "prop.construction-zone": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.fountain": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.fountain-bowl": {
+  "stage": "stage17_public",
+  "category": "prop"
+ },
+ "prop.fountain-column": {
+  "stage": "stage17_public",
+  "category": "prop"
+ },
+ "prop.fountain-garden": {
+  "stage": "stage17_public",
+  "category": "prop"
+ },
+ "prop.fountain-plaza": {
+  "stage": "stage17_public",
+  "category": "prop"
+ },
+ "prop.fountain-wall": {
+  "stage": "stage17_public",
+  "category": "prop"
+ },
+ "prop.hydrant": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.market-stall": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.monument-arch": {
+  "stage": "stage17_public",
+  "category": "prop"
+ },
+ "prop.monument-obelisk": {
+  "stage": "stage17_public",
+  "category": "prop"
+ },
+ "prop.monument-war": {
+  "stage": "stage17_public",
+  "category": "prop"
+ },
+ "prop.parking-meter": {
+  "stage": "stage15_civic",
+  "category": "prop"
+ },
+ "prop.planter": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.playground-set": {
+  "stage": "stage15_civic",
+  "category": "prop"
+ },
+ "prop.postbox": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.recreation": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.scaffold-section": {
+  "stage": "stage15_civic",
+  "category": "prop"
+ },
+ "prop.seagull": {
+  "stage": "stage15_civic",
+  "category": "prop"
+ },
+ "prop.shelter": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.statue-figure": {
+  "stage": "stage17_public",
+  "category": "prop"
+ },
+ "prop.statue-memorial": {
+  "stage": "stage17_public",
+  "category": "prop"
+ },
+ "prop.stop-sign": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.streetlamp": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.traffic-signal": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.utility-box": {
+  "stage": "stage15_civic",
+  "category": "prop"
+ },
+ "prop.utility-pole": {
+  "stage": "stage15_civic",
+  "category": "prop"
+ },
+ "prop.vending-machine": {
+  "stage": "stage15_civic",
+  "category": "prop"
+ },
+ "prop.yield-sign": {
+  "stage": "stage14_roads",
+  "category": "prop"
+ },
+ "road.abutment-support": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.asymmetric-32": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.bend-90": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.boardwalk-pier": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.boulevard-tree": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.bridge-deck": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.country-2": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.cross-junction": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.crosswalk": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.curb-return": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.dirt-road": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.end-cap": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.flyover-ramp": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.highway-4": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.highway-6": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.highway-8": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.interchange-double": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.manhole-drain": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.one-way-2": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.parapet-guardrail": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.parking-edge": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.paving-repair": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.planted-verge": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.plaza-tile": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.quay-bank": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.rail-track": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.ramp-tactile": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.roundabout": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.runway": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.sidewalk-corner": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.sidewalk-straight-10": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.straight-10": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.t-junction": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "road.toll-portal": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.viaduct-elevated": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.width-transition": {
+  "stage": "stage01_roads",
+  "category": "road"
+ },
+ "vehicle.ambulance": {
+  "stage": "stage04_vehicles",
+  "category": "vehicle"
+ },
+ "vehicle.bicycle": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.bus": {
+  "stage": "stage04_vehicles",
+  "category": "vehicle"
+ },
+ "vehicle.fire-truck": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.hatchback": {
+  "stage": "stage04_vehicles",
+  "category": "vehicle"
+ },
+ "vehicle.hearse": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.motorcycle": {
+  "stage": "stage04_vehicles",
+  "category": "vehicle"
+ },
+ "vehicle.patrol": {
+  "stage": "stage04_vehicles",
+  "category": "vehicle"
+ },
+ "vehicle.plane-large": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.plane-medium": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.plane-small": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.police-helicopter": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.police-suv": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.police-van": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.sedan": {
+  "stage": "stage04_vehicles",
+  "category": "vehicle"
+ },
+ "vehicle.taxi": {
+  "stage": "stage04_vehicles",
+  "category": "vehicle"
+ },
+ "vehicle.train-cargo": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.train-passenger": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.truck": {
+  "stage": "stage04_vehicles",
+  "category": "vehicle"
+ },
+ "vehicle.truck-garbage": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.van": {
+  "stage": "stage04_vehicles",
+  "category": "vehicle"
+ }
+}
