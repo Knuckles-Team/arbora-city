@@ -1,3 +1,4 @@
+// spec: CITY-ARCH-R006
 /**
  * @file aggregate.test.ts
  * @description CITY-ARCH-R006: simulation runs at fixed rates and demotes
