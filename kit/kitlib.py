@@ -317,9 +317,51 @@ def ensure_outdir(category):
     return d
 
 
-def export_glb(obj, path, category):
+# spec: CITY-KIT-R002 -- the module grid and the named sockets: the socket
+# kinds a kit piece can carry, and the 0.5 m grid every socket sits on.
+SOCKET_KINDS = (
+    "door", "road_in", "road_out", "stack_top", "stack_bottom",
+    "wall_l", "wall_r", "sign", "seat", "vehicle_spawn", "npc_spawn", "furniture",
+)
+
+
+def _grid_half(v):
+    """The nearest multiple of 0.5 m (the socket grid of CITY-KIT-R002)."""
+    return round(v * 2.0) / 2.0
+
+
+def add_socket(parent, kind, direction, x=0.0, y=0.0, z=0.0, index=1):
+    """One named socket empty under `parent` (CITY-KIT-R002).
+
+    The empty is named for its kind and index — `socket`, a dot, the kind, a
+    dot, the index — and carries `socket = {kind, dir}` as a custom property,
+    so the exporter writes it as a glTF node with `extras.socket`. The
+    direction arrives in the Blender frame (Z up) and is stored in the glTF
+    frame (Y up) the exported node carries, because the exporter transforms
+    node transforms but never the extras. The position is kept in world space
+    whatever the parent transform is. Returns the empty.
+    """
+    if kind not in SOCKET_KINDS:
+        raise ValueError("SOCKET_KIND_UNKNOWN: " + kind)
+    empty = bpy.data.objects.new("%s.%s.%d" % ("socket", kind, index), None)
+    empty.empty_display_type = "PLAIN_AXES"
+    empty.empty_display_size = 0.25
+    empty.location = (float(x), float(y), float(z))
+    dx, dy, dz = (float(v) for v in direction)
+    empty["socket"] = {"kind": kind, "dir": [dx, dz, -dy]}
+    empty.parent = parent
+    bpy.context.scene.collection.objects.link(empty)
+    bpy.context.view_layer.update()
+    empty.matrix_parent_inverse = parent.matrix_world.inverted()
+    return empty
+
+
+def export_glb(obj, path, category, sockets=()):
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
+    # spec: CITY-KIT-R002 -- the socket empties leave with their piece.
+    for empty in sockets:
+        empty.select_set(True)
     bpy.context.view_layer.objects.active = obj
     ensure_outdir(category)
     bpy.ops.export_scene.gltf(
@@ -389,8 +431,21 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None, material
                 qa.append(f"oversize {ext[i]:.1f}>{lim:.1f}m")
     obj.name = fid + ".lod0"  # CITY-KIT-R005: the exported node is the LOD0 level
     obj.data.name = fid + ".lod0"
+    # spec: CITY-KIT-R002 -- the sockets the piece places: a building family
+    # gets a door socket on the grid at its front, a tower family its stack
+    # sockets. Every socket sits on the 0.5 m grid.
+    sockets = []
+    mins = [min(v[i] for v in bb) for i in (0, 1, 2)]
+    maxs = [max(v[i] for v in bb) for i in (0, 1, 2)]
+    cx = _grid_half((mins[0] + maxs[0]) / 2.0)
+    cy = _grid_half((mins[1] + maxs[1]) / 2.0)
+    if fid.startswith("building."):
+        sockets.append(add_socket(obj, "door", (0.0, -1.0, 0.0), x=cx, y=_grid_half(mins[1]), z=0.0, index=1))
+    if fid.startswith("tower."):
+        sockets.append(add_socket(obj, "stack_bottom", (0.0, 0.0, -1.0), x=cx, y=cy, z=math.floor(mins[2] * 2.0) / 2.0, index=1))
+        sockets.append(add_socket(obj, "stack_top", (0.0, 0.0, 1.0), x=cx, y=cy, z=math.floor(maxs[2] * 2.0) / 2.0, index=1))
     path = os.path.join(outdir or ensure_outdir(category), fid + ".glb")
-    export_glb(obj, path, category)
+    export_glb(obj, path, category, sockets)
     size = os.path.getsize(path)
     report = {
         "id": fid,
@@ -403,7 +458,15 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None, material
         "path": path,
         "qa": qa,
         "material": material,
+        "sockets": [
+            # The report carries the glTF frame (Y up) the exported node has:
+            # (x, y, z) in Blender becomes (x, z, -y) in the kit.
+            {"kind": s["socket"]["kind"], "dir": list(s["socket"]["dir"]), "position": [s.location[0], s.location[2], -s.location[1]]}
+            for s in sockets
+        ],
     }
+    for s in sockets:
+        bpy.data.objects.remove(s, do_unlink=True)
     return report, obj
 
 
