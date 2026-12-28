@@ -1,3 +1,4 @@
+// spec: CITY-WORLD-R119.13
 import { describe, it, expect } from 'vitest';
 import { DrainageManager, DrainState } from '../../../src/game/city/city/drainage/drainage.js';
 
