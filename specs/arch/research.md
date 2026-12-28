@@ -260,7 +260,7 @@ Face-direction clustering is kept: the triangle rule holds (at most 70%). The fr
 
 ### External repo study verdicts (2026-12-27)
 
-The December 2026 study read 25 external repositories against the game; nothing was run, so every performance statement stays the source's own. Each tool carries one verdict here: **ADOPT** (a row owns it), **TRIAL** (a row owns it and adoption waits on a measured trial), **INSPIRE** (lessons only, no code), **REFERENCE** (pinned, never as code), **SKIP** (rejected, reason stated), **CONTEXT** (not a code repo). The rows below are the index of where each tool lands; `.config/upstream.json` owns the registry entries (`CITY-PACKAGE-R013`).
+The December 2026 study read 25 external repositories against the game; nothing was run, so every performance statement stays the source's own. Each tool carries one verdict here: **ADOPT** (a row owns it), **TRIAL** (a row owns it and adoption waits on a measured trial), **INSPIRE** (lessons only, no code), **REFERENCE** (pinned, never as code), **SKIP** (rejected, reason stated), **CONTEXT** (not a code repo). Generated and fetched artifacts — generated GLBs, CC0 assets and motion clips — are produced on the GPU runner of `CITY-PERF-R019.9` and consumed by the builds through fetch-by-digest against committed manifests, the pattern of `CITY-KIT-R023.2`; no tool artifact is committed and no build host needs a GPU to ship them. The rows below are the index of where each tool lands; `.config/upstream.json` owns the registry entries (`CITY-PACKAGE-R013`).
 
 | Tool | Licence | Verdict | Where it lands / what it lends |
 |---|---|---|---|
