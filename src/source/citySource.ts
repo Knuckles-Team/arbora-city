@@ -283,6 +283,50 @@ export interface PlanetEditTrimReceipt {
   trimmed: number
 }
 
+/** The actions one grant of a session allows (CITY-SOURCE-R014.3). */
+export type PlanetGrantAction = 'append' | 'snapshotWrite' | 'trim'
+
+/**
+ * The terms the owner previews for one grant (CITY-SOURCE-R014.3). The
+ * largest brush is at most 32 m, the rate at most 10 edits per second for
+ * one player, and the end at most 30 days away.
+ */
+export interface PlanetGrantTerms {
+  /** The session server or the player alone; an opaque id, never a name. */
+  writer: string
+  actions: readonly PlanetGrantAction[]
+  /** The largest brush the grant covers, in metres. */
+  maxBrushM: number
+  /** The edit rate of one player, in edits per second. */
+  editsPerS: number
+  /** The end of the grant, in milliseconds since the epoch. */
+  endsAt: number
+}
+
+/**
+ * The grant preview: the six facts the owner confirms — the world, the
+ * writer, the allowed actions, the largest brush, the edit rate and the end
+ * (CITY-SOURCE-R014.3). The confirm carries the plan reference.
+ */
+export interface PlanetGrantPreview {
+  worldId: string
+  writer: string
+  actions: readonly PlanetGrantAction[]
+  maxBrushM: number
+  editsPerS: number
+  endsAt: number
+  /** The plan reference its confirm carries. */
+  planRef: string
+}
+
+/** The end receipt of one grant (CITY-SOURCE-R014.3). */
+export interface PlanetGrantEndReceipt {
+  /** The state of the grant after the end. */
+  state: string
+  /** The moment the grant ended, in milliseconds since the epoch. */
+  endedAt: number
+}
+
 export type { AvatarHeartbeat } from '../engine/core/types'
 
 /** One tool the host lists for one server. */
@@ -412,6 +456,13 @@ export interface CitySource {
   putPlanetSnapshots(ref: PlanetRef, records: readonly PlanetSnapshotRecord[]): Promise<PlanetSnapshotPutReceipt>
   /** Move folded entries out of the log into its history. */
   trimPlanetEdits(ref: PlanetRef, seqs: readonly number[]): Promise<PlanetEditTrimReceipt>
+  // spec: CITY-SOURCE-R014.3 -- the owner actions the grant rides on. The
+  // grant opens through the preview and the confirm of CITY-SOURCE-R008;
+  // the end needs no preview, because it only takes a right away.
+  /** Previews one grant of one world; its confirm opens it. */
+  openPlanetGrant(ref: PlanetRef, terms: PlanetGrantTerms): Promise<PlanetGrantPreview>
+  /** Ends one grant at once and without a preview. */
+  endPlanetGrant(ref: PlanetRef, grantId: string): Promise<PlanetGrantEndReceipt>
   /** Release the source's resources. */
   close(): void
 }

@@ -660,3 +660,16 @@ export async function verifyPlanetDigests(
     }
   }
 }
+
+// spec: CITY-SOURCE-R014.3 -- the grant lifecycle (ARBORA-FLEET-R160.4).
+/** The result of the confirmed grant open: the grant id and its end. */
+export const planetGrantOpenResultWireSchema = z.object({
+  grant_id: z.string().max(64),
+  ends_at: z.number(),
+})
+
+/** The result of the grant end: the state and the moment. */
+export const planetGrantEndResultWireSchema = z.object({
+  state: z.string().max(40),
+  ended_at: z.number(),
+})

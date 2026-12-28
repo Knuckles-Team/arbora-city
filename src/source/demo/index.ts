@@ -86,6 +86,8 @@ export function createDemoSource(
     planetSnapshots: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'planetSnapshots'),
     putPlanetSnapshots: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'putPlanetSnapshots'),
     trimPlanetEdits: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'trimPlanetEdits'),
+    openPlanetGrant: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'openPlanetGrant'),
+    endPlanetGrant: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'endPlanetGrant'),
     close: () => undefined,
   }
 }

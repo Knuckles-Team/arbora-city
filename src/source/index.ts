@@ -32,6 +32,10 @@ export type {
   PlanetSnapshotRead,
   PlanetSnapshotPutReceipt,
   PlanetEditTrimReceipt,
+  PlanetGrantAction,
+  PlanetGrantTerms,
+  PlanetGrantPreview,
+  PlanetGrantEndReceipt,
 } from './citySource'
 export type { AvatarHeartbeat } from './citySource'
 export { planetEditsSupported } from './citySource'

@@ -167,5 +167,13 @@
   {
     "op": "fleet.city.planet.edits.trim",
     "verb": "write"
+  },
+  {
+    "op": "fleet.city.planet.grant.open",
+    "verb": "write"
+  },
+  {
+    "op": "fleet.city.planet.grant.end",
+    "verb": "write"
   }
 ]

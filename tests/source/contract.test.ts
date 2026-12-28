@@ -52,6 +52,8 @@ const METHODS: [key: keyof CitySource, args: unknown[]][] = [
   ['planetSnapshots', [TEST_PLANET_REF, ['0123456789abcdef0123456789abcdef']]],
   ['putPlanetSnapshots', [TEST_PLANET_REF, []]],
   ['trimPlanetEdits', [TEST_PLANET_REF, [1]]],
+  ['openPlanetGrant', [TEST_PLANET_REF, { writer: 'contract-writer', actions: ['append'], maxBrushM: 16, editsPerS: 1, endsAt: Date.now() + 60_000 }]],
+  ['endPlanetGrant', [TEST_PLANET_REF, 'contract-grant']],
 ]
 
 /**

@@ -6,7 +6,7 @@
  * source adds no fact. Parse failures refuse with `SourceError`
  * `{ code: 'SCHEMA_MISMATCH', op, issues }`.
  */
-import type { CitySource, WriteOutcome, HeartbeatReceipt, ToolList, ToolItem, ApprovalList, ApprovalItem, ApprovalFilter, ApprovalDecision, ProposalList, ProposalItem, ProposalDecision, SourceCapabilities, PlanetRef, PlanetEditEntry, PlanetEditAppend, PlanetEditAppendReceipt, PlanetEditRead, PlanetPolicyRead, PlanetSnapshotRecord, PlanetSnapshotRead, PlanetSnapshotPutReceipt, PlanetEditTrimReceipt } from './citySource'
+import type { CitySource, WriteOutcome, HeartbeatReceipt, ToolList, ToolItem, ApprovalList, ApprovalItem, ApprovalFilter, ApprovalDecision, ProposalList, ProposalItem, ProposalDecision, SourceCapabilities, PlanetRef, PlanetEditEntry, PlanetEditAppend, PlanetEditAppendReceipt, PlanetEditRead, PlanetPolicyRead, PlanetSnapshotRecord, PlanetSnapshotRead, PlanetSnapshotPutReceipt, PlanetEditTrimReceipt, PlanetGrantAction, PlanetGrantTerms, PlanetGrantPreview, PlanetGrantEndReceipt } from './citySource'
 import {
   parseResult,
   layoutOverrideSchema,
@@ -29,6 +29,8 @@ import {
   planetSnapshotRecordWireSchema,
   planetSnapshotPutResultWireSchema,
   planetEditTrimResultWireSchema,
+  planetGrantOpenResultWireSchema,
+  planetGrantEndResultWireSchema,
   verifyPlanetDigests,
 } from './schemas'
 import type { FleetServer } from '../engine/core/ecosystem'
@@ -161,6 +163,43 @@ function chunkBy<T>(items: readonly T[], maxCount: number, sizeOf: (item: T) => 
   return chunks
 }
 
+// spec: CITY-SOURCE-R014.3 -- one confirmed grant covers the edits of a
+// session: the largest brush is at most 32 m, the rate at most 10 edits per
+// second for one player, and the end at most 30 days away.
+/** The largest brush one grant carries, in metres. */
+const MAX_GRANT_BRUSH_M = 32
+/** The largest edit rate one grant carries, in edits per second. */
+const MAX_GRANT_EDITS_PER_S = 10
+/** The longest window one grant carries, in milliseconds: 30 days. */
+const MAX_GRANT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000
+
+/** The wire names of the grant actions (ARBORA-FLEET-R160.4). */
+const GRANT_ACTIONS_TO_WIRE: Record<PlanetGrantAction, string> = { append: 'append', snapshotWrite: 'snapshot_write', trim: 'trim' }
+/** The engine names of the grant actions, from the wire. */
+const GRANT_ACTIONS_FROM_WIRE: Record<string, PlanetGrantAction> = { append: 'append', snapshot_write: 'snapshotWrite', trim: 'trim' }
+
+/**
+ * The brush of one entry in metres (CITY-SOURCE-R014.3): the widest extent
+ * the operation carries — the diameter of a dig or a flatten, the wide side
+ * of a tunnel, the diameter of a crater. The sizes are integers in
+ * millimetres on the wire (CITY-PLANET-R019.5).
+ */
+export function brushMeters(entry: PlanetEditEntry): number {
+  const num = (value: unknown): number => (typeof value === 'number' ? value : 0)
+  const params = entry.params
+  let mm = 0
+  if (entry.op === 'dig' || entry.op === 'flatten') mm = 2 * num(params.radius)
+  else if (entry.op === 'tunnel') mm = Math.max(num(params.width), num(params.height))
+  else if (entry.op === 'crater') mm = num(params.diameter)
+  return mm / 1000
+}
+
+/** Whether one failed call is the store refusing a stale sequence. */
+function isSeqConflict(err: unknown): boolean {
+  if (!(err instanceof SourceError)) return false
+  return err.code === 'EDIT_SEQ_CONFLICT' || (err instanceof TransportError && err.refusal === 'EDIT_SEQ_CONFLICT')
+}
+
 // spec: CITY-SOURCE-R008
 /**
  * The platform's two plan refusals. A write that meets one rejects with a
@@ -228,6 +267,47 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
     const held = planetRevisions.get(key)
     planetRevisions.set(key, revision)
     if (held !== undefined && held !== revision) planetReseed.add(key)
+  }
+
+  // spec: CITY-SOURCE-R014.3 -- the open grant of each world and the grants
+  // this source ended: an append, a snapshot write and a trim run without a
+  // preview and carry the grant id, and an ended grant covers no call.
+  const openGrants = new Map<string, { grantId: string; endsAt: number; terms?: PlanetGrantTerms }>()
+  const endedGrants = new Set<string>()
+  /** The open grant of one world that covers one action, or the refusal. */
+  const grantFor = (ref: PlanetRef, action: PlanetGrantAction, op: string): { grantId: string; terms?: PlanetGrantTerms } => {
+    const held = openGrants.get(ref.worldId)
+    if (held === undefined || endedGrants.has(held.grantId)) {
+      throw new SourceError('PLANET_GRANT_REQUIRED', `no open grant covers ${op} on ${ref.worldId}`, op)
+    }
+    if (held.terms !== undefined && !held.terms.actions.includes(action)) {
+      throw new SourceError('PLANET_GRANT_REQUIRED', `the grant of ${op} on ${ref.worldId} does not allow the action`, op)
+    }
+    return held
+  }
+
+  // spec: CITY-SOURCE-R014.3 -- the edit read the conflict path loads: the
+  // entries the writer misses, behind the sequence it last stored.
+  const readPlanetEdits = async (ref: PlanetRef, afterSeq: number, limit: number): Promise<PlanetEditRead> => {
+    const op = 'fleet.city.planet.edits'
+    if (!Number.isInteger(limit) || limit < 1 || limit > 1000) {
+      throw new SourceError('PAYLOAD_INVALID', `the planet edit limit ${limit} is outside 1..1000`, op)
+    }
+    // A new world revision voided the cursor the caller carries, so the
+    // read starts again at 0.
+    const reseed = planetReseed.delete(refKey(ref))
+    const wire = parseResult(
+      planetEditReadWireSchema,
+      await planetCall(op, { ...refWire(ref), after_seq: reseed ? 0 : afterSeq, limit }),
+      op,
+    )
+    rememberRevision(ref, wire.world_revision)
+    return {
+      entries: wire.entries.map(toEntry),
+      nextAfterSeq: wire.next_after_seq,
+      endSeq: wire.end_seq,
+      worldRevision: wire.world_revision,
+    }
   }
 
   // spec: CITY-SOURCE-R014.2 -- a host that does not serve an operation gives
@@ -375,6 +455,24 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
       if (held.op === 'fleet.city.edit_layer.put' && settled.status === 'done') {
         editLayer = storedLayer(settled.value, held.params.edits as EditLayer['edits'])
       }
+      // spec: CITY-SOURCE-R014.3 -- the confirmed grant is remembered with
+      // the terms it was previewed under: every write of the world then
+      // carries its id, and the brush of the grant bounds the entries.
+      if (held.op === 'fleet.city.planet.grant.open' && settled.status === 'done') {
+        const wire = parseResult(planetGrantOpenResultWireSchema, settled.value, held.op)
+        openGrants.set(String(held.params.world_id), {
+          grantId: wire.grant_id,
+          endsAt: wire.ends_at,
+          terms: {
+            writer: String(held.params.writer),
+            actions: (held.params.actions as string[]).map((action) => GRANT_ACTIONS_FROM_WIRE[action]),
+            maxBrushM: Number(held.params.max_brush_m),
+            editsPerS: Number(held.params.edits_per_s),
+            endsAt: Number(held.params.ends_at),
+          },
+        })
+        return { status: 'done', value: { grantId: wire.grant_id, endsAt: wire.ends_at } }
+      }
       return settled
     },
     close(): void {
@@ -466,6 +564,11 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
       const op = 'fleet.city.planet.policy'
       const wire = parseResult(planetPolicyWireSchema, await planetCall(op, refWire(ref)), op)
       rememberRevision(ref, wire.world_revision)
+      // spec: CITY-SOURCE-R014.3 -- the policy carries the open grant of the
+      // caller: the writes of the world then carry its id.
+      if (wire.grant !== null && wire.grant !== undefined) {
+        openGrants.set(ref.worldId, { grantId: wire.grant.grant_id, endsAt: wire.grant.ends_at })
+      }
       return {
         worldRevision: wire.world_revision,
         policy: {
@@ -483,45 +586,74 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
       }
     },
     async planetEdits(ref: PlanetRef, afterSeq: number, limit: number): Promise<PlanetEditRead> {
-      const op = 'fleet.city.planet.edits'
-      if (!Number.isInteger(limit) || limit < 1 || limit > 1000) {
-        throw new SourceError('PAYLOAD_INVALID', `the planet edit limit ${limit} is outside 1..1000`, op)
-      }
-      // A new world revision voided the cursor the caller carries, so the
-      // read starts again at 0.
-      const reseed = planetReseed.delete(refKey(ref))
-      const wire = parseResult(
-        planetEditReadWireSchema,
-        await planetCall(op, { ...refWire(ref), after_seq: reseed ? 0 : afterSeq, limit }),
-        op,
-      )
-      rememberRevision(ref, wire.world_revision)
-      return {
-        entries: wire.entries.map(toEntry),
-        nextAfterSeq: wire.next_after_seq,
-        endSeq: wire.end_seq,
-        worldRevision: wire.world_revision,
-      }
+      return readPlanetEdits(ref, afterSeq, limit)
     },
     async appendPlanetEdits(ref: PlanetRef, put: PlanetEditAppend): Promise<PlanetEditAppendReceipt> {
       const op = 'fleet.city.planet.edits.append'
       if (put.entries.length < 1) {
         throw new SourceError('PAYLOAD_INVALID', 'a planet edit append holds at least one entry', op)
       }
-      // The append runs without a plan: the confirmed grant of R014.3 covers
-      // it. Each call continues behind the sequence the call before stored.
+      // spec: CITY-SOURCE-R014.3 -- the append runs without a plan: the open
+      // grant of the world covers it and carries its id into every call. A
+      // brush above 32 m always needs an approval; a smaller brush above the
+      // grant exceeds it.
+      const grant = grantFor(ref, 'append', op)
+      for (const entry of put.entries) {
+        const brush = brushMeters(entry)
+        if (brush > MAX_GRANT_BRUSH_M) {
+          throw new SourceError('PLANET_APPROVAL_REQUIRED', `the brush of ${brush} m is above 32 m and needs an approval`, op)
+        }
+        if (grant.terms !== undefined && brush > grant.terms.maxBrushM) {
+          throw new SourceError('PLANET_GRANT_EXCEEDED', `the brush of ${brush} m is above the ${grant.terms.maxBrushM} m of the grant`, op)
+        }
+      }
+      // The append names the expected sequence, and the store refuses another
+      // one, so a second writer cannot fork the log. After the refusal the
+      // writer loads the entries it misses, drops the ones already stored by
+      // their client id, and puts the others behind them with new numbers.
       let expected = put.expectedSeq
       let lastSeq = put.expectedSeq
-      for (const chunk of chunkBy(put.entries, APPEND_MAX_ENTRIES, entryBytes, APPEND_MAX_BYTES)) {
-        const wire = parseResult(
-          planetEditAppendResultWireSchema,
-          await planetCall(op, { ...refWire(ref), expected_seq: expected, entries: chunk.map(toWireEntry) }),
-          op,
-        )
-        expected = wire.last_seq
-        lastSeq = wire.last_seq
+      let queue = [...put.entries]
+      let renumberFrom: number | undefined
+      let retried = false
+      for (;;) {
+        let conflicted = false
+        let sent = 0
+        for (const chunk of chunkBy(queue, APPEND_MAX_ENTRIES, entryBytes, APPEND_MAX_BYTES)) {
+          const from = renumberFrom
+          const numbered = from === undefined ? chunk : chunk.map((entry, index) => ({ ...entry, seq: from + sent + index + 1 }))
+          try {
+            const wire = parseResult(
+              planetEditAppendResultWireSchema,
+              await planetCall(
+                op,
+                { ...refWire(ref), grant_id: grant.grantId, expected_seq: expected, entries: numbered.map((entry) => toWireEntry({ ...entry, grantId: entry.grantId ?? grant.grantId })) },
+              ),
+              op,
+            )
+            expected = wire.last_seq
+            lastSeq = wire.last_seq
+            sent += chunk.length
+          } catch (err) {
+            if (!isSeqConflict(err)) throw err
+            conflicted = true
+            break
+          }
+        }
+        if (!conflicted) return { lastSeq }
+        if (retried) {
+          // A second conflict stops the writer and tells the person: none of
+          // the unsent entries is dropped in silence, they stay with the caller.
+          throw new SourceError('EDIT_SEQ_CONFLICT', `the log moved again: ${queue.length - sent} entries were not stored and stay with the writer`, op)
+        }
+        retried = true
+        const read = await readPlanetEdits(ref, expected, 1000)
+        const missed = new Set(read.entries.map((entry) => entry.clientId))
+        queue = queue.slice(sent).filter((entry) => !missed.has(entry.clientId))
+        if (queue.length === 0) return { lastSeq: read.endSeq }
+        expected = read.endSeq
+        renumberFrom = read.endSeq
       }
-      return { lastSeq }
     },
     async planetSnapshots(ref: PlanetRef, keys: readonly string[]): Promise<PlanetSnapshotRead> {
       const op = 'fleet.city.planet.snapshots'
@@ -548,14 +680,16 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
       if (records.length < 1) {
         throw new SourceError('PAYLOAD_INVALID', 'a planet snapshot write holds at least one record', op)
       }
-      // The write runs without a plan: the confirmed grant of R014.3 covers
-      // it. Each call holds at most 64 bricks or 4 MiB.
+      // spec: CITY-SOURCE-R014.3 -- the write runs without a plan: the open
+      // grant of the world covers it and carries its id. Each call holds at
+      // most 64 bricks or 4 MiB.
+      const grant = grantFor(ref, 'snapshotWrite', op)
       let stored = 0
       let kept = 0
       for (const group of chunkBy(records, SNAPSHOT_MAX_BRICKS, (record) => record.bytesB64.length, SNAPSHOT_MAX_BYTES)) {
         const wire = parseResult(
           planetSnapshotPutResultWireSchema,
-          await planetCall(op, { ...refWire(ref), records: group.map(toWireRecord) }),
+          await planetCall(op, { ...refWire(ref), grant_id: grant.grantId, records: group.map(toWireRecord) }),
           op,
         )
         stored += wire.stored
@@ -568,9 +702,62 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
       if (seqs.length < 1 || seqs.length > TRIM_MAX_SEQS) {
         throw new SourceError('PAYLOAD_INVALID', `a planet edit trim holds 1..${TRIM_MAX_SEQS} sequence numbers`, op)
       }
-      // The trim runs without a plan: the confirmed grant of R014.3 covers it.
-      const wire = parseResult(planetEditTrimResultWireSchema, await planetCall(op, { ...refWire(ref), seqs }), op)
+      // spec: CITY-SOURCE-R014.3 -- the trim runs without a plan: the open
+      // grant of the world covers it and carries its id.
+      const grant = grantFor(ref, 'trim', op)
+      const wire = parseResult(planetEditTrimResultWireSchema, await planetCall(op, { ...refWire(ref), grant_id: grant.grantId, seqs }), op)
       return { trimmed: wire.trimmed }
+    },
+    // spec: CITY-SOURCE-R014.3 -- the grant lifecycle: the owner previews and
+    // confirms one grant when the world is shared, and ends it at once.
+    async openPlanetGrant(ref: PlanetRef, terms: PlanetGrantTerms): Promise<PlanetGrantPreview> {
+      const op = 'fleet.city.planet.grant.open'
+      if (!(terms.maxBrushM > 0) || terms.maxBrushM > MAX_GRANT_BRUSH_M) {
+        throw new SourceError('INVALID_ARGUMENT', `the grant brush ${terms.maxBrushM} m is outside 1..32 m`, op)
+      }
+      if (!(terms.editsPerS > 0) || terms.editsPerS > MAX_GRANT_EDITS_PER_S) {
+        throw new SourceError('INVALID_ARGUMENT', `the grant rate ${terms.editsPerS} per second is outside 1..10`, op)
+      }
+      if (terms.actions.length < 1) {
+        throw new SourceError('INVALID_ARGUMENT', 'a grant allows at least one action', op)
+      }
+      const now = Date.now()
+      if (terms.endsAt <= now || terms.endsAt > now + MAX_GRANT_WINDOW_MS) {
+        throw new SourceError('INVALID_ARGUMENT', 'the grant ends outside the 30-day window', op)
+      }
+      // The grant opens through the preview and the confirm of CITY-SOURCE-
+      // R008: the first call previews, the confirm executes.
+      const outcome = await write(op, {
+        world_id: ref.worldId,
+        writer: terms.writer,
+        actions: terms.actions.map((action) => GRANT_ACTIONS_TO_WIRE[action]),
+        max_brush_m: terms.maxBrushM,
+        edits_per_s: terms.editsPerS,
+        ends_at: terms.endsAt,
+      })
+      if (outcome.status !== 'preview') {
+        throw new SourceError('PLAN_MISSING', `the grant open ${op} returned no plan_ref`, op)
+      }
+      return {
+        worldId: ref.worldId,
+        writer: terms.writer,
+        actions: terms.actions,
+        maxBrushM: terms.maxBrushM,
+        editsPerS: terms.editsPerS,
+        endsAt: terms.endsAt,
+        planRef: outcome.planRef,
+      }
+    },
+    async endPlanetGrant(ref: PlanetRef, grantId: string): Promise<PlanetGrantEndReceipt> {
+      const op = 'fleet.city.planet.grant.end'
+      // The end needs no plan: it only takes a right away, so the call
+      // carries `execute: true` on its first call.
+      const raw = await planetCall(op, { world_id: ref.worldId, grant_id: grantId, execute: true })
+      const wire = parseResult(planetGrantEndResultWireSchema, raw, op)
+      endedGrants.add(grantId)
+      const held = openGrants.get(ref.worldId)
+      if (held !== undefined && held.grantId === grantId) openGrants.delete(ref.worldId)
+      return { state: wire.state, endedAt: wire.ended_at }
     },
   }
 }
