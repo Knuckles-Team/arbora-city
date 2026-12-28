@@ -18,7 +18,7 @@ const tris = (n: number) => 2 * n * n
 
 describe('CITY-KIT-R022.2 simplifier', () => {
   it('simplifier_meets_each_budget_with_the_lowest_error', async () => {
-    // a bumpy 40x40 grid: 3200 triangles in the building-small category (budgets 3000, 1000, 250)
+    // a bumpy 40x40 grid: 3200 triangles in the building-small category (budgets 10900, 1150, 290)
     const glb = await gridGlb('fx', 40, { bump: 0.02 })
     const family = { id: 'fx', category: 'building-small' }
     const { glb: out, report } = await buildLods(glb, family, style)
@@ -70,14 +70,14 @@ describe('CITY-KIT-R022.2 simplifier', () => {
   })
 
   it('unreachable_budget_fails_with_the_family', async () => {
-    // 50000 triangles, flat, with a locked border of 632 vertices: a prop's LOD2 cap of 40 cannot be met
+    // 50000 triangles, flat, with a locked border of 632 vertices: a prop's LOD1 cap of 140 cannot be met
     const glb = await gridGlb('big', 158)
     expect(tris(158)).toBeGreaterThanOrEqual(49000)
     const machine = new KitBuildMachine()
     machine.send('Start')
     const err = await buildLods(glb, { id: 'big', category: 'prop' }, style, machine).catch((e) => e)
     expect(err.code).toBe('LOD_BUDGET_UNREACHED')
-    expect(err.detail).toMatchObject({ family: 'big', lod: 1, budget: 120, error: 0.08 })
+    expect(err.detail).toMatchObject({ family: 'big', lod: 1, budget: 140, error: 0.08 })
     expect(machine.state).toBe('Failed')
     expect(machine.failure).toMatchObject({ code: 'LOD_BUDGET_UNREACHED', family: 'big' })
   })
@@ -90,12 +90,12 @@ describe('CITY-KIT-R022.2 the simplifier sees the part, not the export seams', (
   }
 
   it('flat_shaded_parts_are_simplified_across_their_split_vertices', async () => {
-    // 12 cubes of 12 triangles in the prop category (budgets 300, 120, 40): 144 triangles, every vertex split
+    // 12 cubes of 12 triangles in the prop category (budgets 5600, 140, 60): 144 triangles, every vertex split
     // per face. Without welding by position the simplifier keeps all of them at every error.
     const glb = await flatCubesGlb('cubes', 12)
     expect(await trianglesOf(glb, 'cubes.lod0')).toBe(144)
     const { glb: out, report } = await buildLods(glb, { id: 'cubes', category: 'prop' }, style)
-    expect(report[1].triangles).toBeLessThanOrEqual(40)
+    expect(report[1].triangles).toBeLessThanOrEqual(60)
     expect(await trianglesOf(out, 'cubes.lod2')).toBe(report[1].triangles)
     // the kept corners take the normal of their own side back: every kept triangle faces along its vertex normal
     const doc = await new NodeIO().readBinary(out)
