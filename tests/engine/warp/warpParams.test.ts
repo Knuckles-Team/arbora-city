@@ -1,3 +1,6 @@
+// spec: CITY-WARP-R002.4
+// spec: CITY-WARP-R002.2
+// spec: CITY-WARP-R002.1
 import { describe, expect, it } from 'vitest'
 import {
   beginDeceleration, blueShiftFor, createConvergenceTracker, decelerate, streakLength, warpProfile,
