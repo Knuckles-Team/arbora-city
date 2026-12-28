@@ -1,3 +1,5 @@
+// spec: CITY-NPC-R016.3
+// spec: CITY-NPC-R016.1
 // CITY-NPC-R016.1
 // CITY-NPC-R016.2
 // CITY-NPC-R016.3
