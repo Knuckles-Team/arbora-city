@@ -64,7 +64,7 @@ Confidence: **run** for each row (a single run each, not a statistical sample). 
 - D-6: Growth saves download and storage, not texture memory and not drawing time. The browser therefore still gets compressed maps, and `CITY-KIT-R026.12` loads them in two steps.
 - D-7: A grown material is not equal to a scan. The class `near` or `far` and the approval of a person decide where it may be used.
 - D-8: Generated geometry enters through one offline stage with the generator's provenance. Inference is not byte-reproducible, so the stage records the digests of its inputs and outputs, and `CITY-KIT-R008` scopes its byte-identity claim to the Blender stages.
-- D-9: Mesh cleanup runs MeshLab as a separate process. The GPL-3.0-only licence stays out of the build graph: no linked code and no tool byte in `dist/` (`CITY-PACKAGE-R013`), and a mesh within its budget passes through unchanged so the builds stay byte-identical.
+- D-9: Mesh cleanup runs PyMeshLab, the scripted form of MeshLab, in a process and an environment of its own. One script imports it, and no tool byte is in `dist/` (`CITY-PACKAGE-R013`), and a mesh within its budget passes through unchanged so the builds stay byte-identical.
 - D-10: A CC0 archive is a content source, not a code upstream. The committed manifest and the catalogue rows carry the attribution and the digests; `CITY-PACKAGE-R013` holds no entry for content.
 
 ## Alternatives
@@ -77,7 +77,9 @@ Confidence: **run** for each row (a single run each, not a statistical sample). 
 - Stored light directions for each texel. Rejected: 16 bytes for each texel against 2.5 for all maps of a material.
 - Tracing a paved scan into outlines. Rejected: it serves laid stones only, and `CITY-KIT-R026.6` grows them.
 - Generating assets in the browser at runtime. Rejected: a phone has no GPU headroom for inference and the result is not reproducible.
-- Linking MeshLab as a library. Rejected: GPL-3.0-only code must not enter the build graph; the separate process keeps the boundary.
+- Importing PyMeshLab into the build itself. Rejected: GPL-3.0 code stays outside the build graph; one script in a process of its own keeps the boundary.
+- The command `meshlabserver`. Rejected: the current MeshLab source no longer holds it.
+- TRELLIS.2 as the generator. Rejected on 2026-12-28: its texture and export path needs `nvdiffrast` and `nvdiffrec`, whose licences allow non-commercial use only (their section 3.3).
 - Committing fetched CC0 files. Rejected: fetched and generated artifacts stay untracked; the manifest holds the digests and the fetch is reproducible.
 
 ## External sources for grown materials
@@ -93,7 +95,7 @@ Read on 2026-12-26: the description, the method page, the comparison pictures an
 
 ## External sources for generated and imported assets
 
-Read on 2026-12-27: the README, the licence file and the interface docs of [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) (MIT), [TripoSG](https://github.com/TripoSG/TripoSG) (MIT), [MeshLab](https://github.com/cnr-isti-vclab/meshlab) (GPL-3.0-only) and the [Poly Haven](https://polyhaven.com) archive (CC0-1.0 assets). Nothing was run, so the face caps and the budgets are the sources' own statements. The generators and MeshLab are candidates in the sense of constitution R-XIII: each becomes a tool-tier entry of `CITY-PACKAGE-R013` with a lock file when its stage lands. Poly Haven is a content source and holds no registry entry.
+Read on 2026-12-27 and corrected on 2026-12-28: the README, the licence file and the interface docs of [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) (MIT, with two required components that allow non-commercial use only), [TripoSG](https://github.com/VAST-AI-Research/TripoSG) (MIT; its optional `diso` allows non-commercial use only, and its face reduction uses PyMeshLab), [PyMeshLab](https://github.com/cnr-isti-vclab/PyMeshLab) (GPL-3.0) and the [Poly Haven](https://polyhaven.com) archive (CC0-1.0 assets). Nothing was run, so the face caps and the budgets are the sources' own statements. TripoSG and PyMeshLab are candidates in the sense of constitution R-XIII: each becomes a tool-tier entry of `CITY-PACKAGE-R013` with a lock file when its stage lands. Poly Haven is a content source and holds no registry entry.
 
 ## Review
 

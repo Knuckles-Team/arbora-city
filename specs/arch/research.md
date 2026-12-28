@@ -265,10 +265,10 @@ The December 2026 study read 25 external repositories against the game; nothing 
 | Tool | Licence | Verdict | Where it lands / what it lends |
 |---|---|---|---|
 | blender-skills | MIT | ADOPT | connector `CONN-BLENDER-CONNECTOR-CONTENT-R011`: the selected skills vendor with attribution and a digest lock; the export-pipelines re-import and asset-QA checks complement the kit gate |
-| mcp-for-blender | MIT ≤2.3.4 / GPL-3.0-or-later ≥2.4.0 | REFERENCE (wrapped) | connector `CONN-BLENDER-CONNECTOR-R024`: the licence cliff is recorded from the upstream's own licence files, the served era stays MIT (installed v2.0.0), and no upstream code or `guides/` crosses the stdio boundary |
-| TRELLIS.2 | MIT (code and weights) | ADOPT | `CITY-KIT-R027`: the generation stage with provenance extras and budget enforcement |
-| TripoSG | MIT (incl. weights) | ADOPT | `CITY-KIT-R027`: the cheap shape path; FlashVDM/diso and the non-commercial RMBG-1.4 stay disabled for commercial runs |
-| meshlab | GPL-3.0-only | ADOPT (tool tier) | `CITY-KIT-R028`: the cleanup stage, process-isolated, no linked code |
+| mcp-for-blender | MIT ≤2.4.0 / GPL-3.0-or-later ≥2.4.1 | REFERENCE (wrapped) | connector `CONN-BLENDER-CONNECTOR-R024`: the licence cliff is recorded from the upstream's own licence files, the served era stays MIT (installed v2.0.0), and no upstream code or `guides/` crosses the stdio boundary |
+| TRELLIS.2 | MIT (code and weights); its required `nvdiffrast` and `nvdiffrec` allow non-commercial use only | REFERENCE | `CITY-KIT-R027` names why it is not the generator |
+| TripoSG | MIT (incl. weights) | ADOPT | `CITY-KIT-R027`: the generation stage with provenance extras and budget enforcement; FlashVDM/diso and the non-commercial RMBG-1.4 stay disabled for commercial runs |
+| PyMeshLab | GPL-3.0 | ADOPT (tool tier) | `CITY-KIT-R028`: the cleanup stage, one script in a process of its own |
 | polyhavenassets | CC0 assets | ADOPT | `CITY-KIT-R029`: the CC0 import with manifest digests and catalogue attribution; a content source, never a registry entry |
 | mesh2motion-app | MIT code, CC0 assets | ADOPT | `CITY-AVATAR-R038`: the CC0 clip import under the clip contract |
 | kimodo | Apache-2.0 code | ADOPT (gated) | `CITY-AVATAR-R038`: the generation stage; a checkpoint is adopted only under a weights licence that allows commercial game use |
