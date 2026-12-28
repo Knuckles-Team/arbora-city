@@ -115,3 +115,45 @@ describe.skipIf(!kitAvailable)('CITY-KIT-R014.1 infrastructure and civic familie
     }
   }, 300_000)
 })
+
+/** The 9 family ids of the row: three shipped landscape ids and six new nature families. */
+const R014_2_FAMILIES = [
+  'landscape.wild-lake', 'landscape.wild-river', 'landscape.sand-dune',
+  'nature.forest-conifer', 'nature.forest-broadleaf', 'nature.desert-rock',
+  'nature.cactus', 'nature.jungle-tree', 'nature.jungle-undergrowth',
+]
+
+// spec: CITY-KIT-R014.2
+describe.skipIf(!kitAvailable)('CITY-KIT-R014.2 wilderness families', () => {
+  it('families_r014_2', async () => {
+    const { dir } = await builtKit()
+    const catalog = JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8'))
+    type Fam = { file: string; category: string; bounds: [number[], number[]]; triangles: number[] }
+    const byId = new Map<string, Fam>(catalog.families.map((f: { id: string } & Fam) => [f.id, f]))
+    const registry = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/families.json', import.meta.url)), 'utf8')) as Record<string, { stage: string; category: string }>
+    const style = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/style/style.json', import.meta.url)), 'utf8')) as { budgets: Record<string, number[]> }
+    for (const id of R014_2_FAMILIES) {
+      const fam = byId.get(id)
+      expect(fam, `the catalog lists ${id}`).toBeDefined()
+      expect(existsSync(join(dir, fam!.file))).toBe(true)
+      expect(registry[id], `the registry names ${id}`).toBeDefined()
+      expect(registry[id].stage).toMatch(/^stage\d\d_/)
+      expect(registry[id].category).toBe(fam!.category)
+      // the budget table derives the category from the measured bounds
+      const [lo, hi] = fam!.bounds
+      const w = hi[0] - lo[0]
+      const d = hi[2] - lo[2]
+      const derived = id.startsWith('landscape.')
+        ? (Math.max(w, d) >= 20 ? 'building-large' : 'nature')
+        : 'nature'
+      expect(fam!.category, `${id} follows the budget table`).toBe(derived)
+      if (id.startsWith('nature.')) expect(Math.max(w, d), `${id} stays under the 20 m side`).toBeLessThan(20)
+      // every LOD stays inside the category budget
+      const caps = style.budgets[fam!.category]
+      expect(caps, `the budget table names ${fam!.category}`).toBeDefined()
+      fam!.triangles.forEach((count, level) => {
+        expect(count, `${id} LOD${level} triangles`).toBeLessThanOrEqual(caps[level])
+      })
+    }
+  }, 300_000)
+})

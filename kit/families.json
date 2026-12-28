@@ -523,6 +523,30 @@
   "stage": "stage08_marine",
   "category": "vehicle"
  },
+ "nature.cactus": {
+  "stage": "stage12_wild",
+  "category": "nature"
+ },
+ "nature.desert-rock": {
+  "stage": "stage12_wild",
+  "category": "nature"
+ },
+ "nature.forest-broadleaf": {
+  "stage": "stage12_wild",
+  "category": "nature"
+ },
+ "nature.forest-conifer": {
+  "stage": "stage12_wild",
+  "category": "nature"
+ },
+ "nature.jungle-tree": {
+  "stage": "stage12_wild",
+  "category": "nature"
+ },
+ "nature.jungle-undergrowth": {
+  "stage": "stage12_wild",
+  "category": "nature"
+ },
  "prop.bench": {
   "stage": "stage02_props",
   "category": "prop"

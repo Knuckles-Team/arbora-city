@@ -62,7 +62,7 @@ describe('readSockets of the kit piece', () => {
 })
 
 describe.skipIf(!kitAvailable)('CITY-KIT-R002 sockets of the built kit', () => {
-  // The gate reads a freshly built kit: the full pipeline of 224 families,
+  // The gate reads a freshly built kit: the full pipeline of 230 families,
   // which runs long by design (CITY-KIT-R021).
   it(
     'every_building_has_a_door_socket_on_the_grid',
