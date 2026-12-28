@@ -1,3 +1,4 @@
+// spec: CITY-CAPTURE-R003.2
 // spec: CITY-CAPTURE-R003.1
 import { execSync } from 'node:child_process'
 import { describe, it, expect } from 'vitest'

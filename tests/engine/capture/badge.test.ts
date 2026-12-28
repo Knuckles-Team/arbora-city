@@ -1,3 +1,4 @@
+// spec: CITY-CAPTURE-R004.1
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   burnBadge,
