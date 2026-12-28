@@ -1,3 +1,4 @@
+// spec: CITY-NPC-R003.4
 // GAME-AI-PERCEPTION-T1004
 // T-1004: Check line of sight — LOS determined
 

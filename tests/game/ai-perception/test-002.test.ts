@@ -1,3 +1,4 @@
+// spec: CITY-NPC-R003.2
 // GAME-AI-PERCEPTION-T1002
 // T-1002: Detect player auditorily — Player detected
 

@@ -1,3 +1,4 @@
+// spec: CITY-NPC-R003.5
 // GAME-AI-PERCEPTION-T1005
 // T-1005: Apply fog of war — Fog applied
 
