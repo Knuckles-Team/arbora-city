@@ -339,7 +339,7 @@ SPECS = [
     ("building.clothing-store", clothing_store, "building", (11.0, 10.0, 8.0)),
     ("building.furniture-store", furniture_store, "building", (18.0, 12.0, 9.5)),
     ("building.fast-food", fast_food, "building", (23.0, 15.5, 9.6)),
-    ("building.pier-carnival", pier_carnival, "building", (15.5, 22.0, 17.6)),
+    ("building.pier-carnival", pier_carnival, "building", (15.5, 17.6, 17.6)),
     ("building.carnival-bigtop", carnival_bigtop, "building", (21.5, 22.0, 12.0)),
     ("building.theme-park", theme_park, "building", (27.5, 22.0, 17.0)),
     ("building.stadium", stadium, "building", (33.5, 28.0, 14.0)),

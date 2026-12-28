@@ -76,13 +76,16 @@ def sand_dune(K):
 
 
 SPECS = [
-    ("landscape.broadleaf", broadleaf, "landscape"),
-    ("landscape.palm", palm, "landscape"),
-    ("landscape.conifer", conifer, "landscape"),
-    ("landscape.shrub", shrub, "landscape"),
-    ("landscape.flower-cluster", flower_cluster, "landscape"),
-    ("landscape.reef-rocks", reef_rocks, "landscape"),
-    ("landscape.sand-dune", sand_dune, "landscape"),
+    # spec: CITY-KIT-R014.1 -- the declared bounds bracket each family's measured extent (the size guard) and
+    # let kit/families.py derive the budget category without a build: every one is under the 20 m side
+    # threshold, so the landscape group maps each of them to the `nature` budget.
+    ("landscape.broadleaf", broadleaf, "landscape", (3.1, 4.5, 2.1)),
+    ("landscape.palm", palm, "landscape", (2.7, 4.2, 2.3)),
+    ("landscape.conifer", conifer, "landscape", (2.1, 4.0, 2.1)),
+    ("landscape.shrub", shrub, "landscape", (1.2, 0.9, 0.7)),
+    ("landscape.flower-cluster", flower_cluster, "landscape", (1.3, 0.9, 0.7)),
+    ("landscape.reef-rocks", reef_rocks, "landscape", (3.1, 1.2, 3.1)),
+    ("landscape.sand-dune", sand_dune, "landscape", (4.1, 1.6, 4.1)),
 ]
 
 

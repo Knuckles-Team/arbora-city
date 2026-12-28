@@ -225,7 +225,7 @@
  },
  "building.pier-carnival": {
   "stage": "stage10_commerce",
-  "category": "building-large"
+  "category": "building-small"
  },
  "building.planning-office": {
   "stage": "stage17_public",
@@ -417,15 +417,15 @@
  },
  "landscape.broadleaf": {
   "stage": "stage03_landscape",
-  "category": "landscape"
+  "category": "nature"
  },
  "landscape.conifer": {
   "stage": "stage03_landscape",
-  "category": "landscape"
+  "category": "nature"
  },
  "landscape.flower-cluster": {
   "stage": "stage03_landscape",
-  "category": "landscape"
+  "category": "nature"
  },
  "landscape.mining-site": {
   "stage": "stage11_industry",
@@ -437,7 +437,7 @@
  },
  "landscape.palm": {
   "stage": "stage03_landscape",
-  "category": "landscape"
+  "category": "nature"
  },
  "landscape.park-child": {
   "stage": "stage16_parks_edu",
@@ -465,7 +465,7 @@
  },
  "landscape.reef-rocks": {
   "stage": "stage03_landscape",
-  "category": "landscape"
+  "category": "nature"
  },
  "landscape.rural-plot": {
   "stage": "stage11_industry",
@@ -473,11 +473,11 @@
  },
  "landscape.sand-dune": {
   "stage": "stage03_landscape",
-  "category": "landscape"
+  "category": "nature"
  },
  "landscape.shrub": {
   "stage": "stage03_landscape",
-  "category": "landscape"
+  "category": "nature"
  },
  "landscape.wild-desert": {
   "stage": "stage12_wild",

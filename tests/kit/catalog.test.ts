@@ -103,4 +103,15 @@ describe.skipIf(!kitAvailable)('CITY-KIT-R014.1 infrastructure and civic familie
       })
     }
   }, 300_000)
+  it('registry_covers_every_family_with_its_derived_category', async () => {
+    const { dir } = await builtKit()
+    const catalog = JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8'))
+    type Fam = { id: string; category: string }
+    const registry = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/families.json', import.meta.url)), 'utf8')) as Record<string, { stage: string; category: string }>
+    expect(Object.keys(registry).sort()).toEqual(catalog.families.map((f: Fam) => f.id).sort())
+    for (const fam of catalog.families as Fam[]) {
+      expect(registry[fam.id], `the registry names ${fam.id}`).toBeDefined()
+      expect(registry[fam.id].category, `${fam.id} category matches the build`).toBe(fam.category)
+    }
+  }, 300_000)
 })
