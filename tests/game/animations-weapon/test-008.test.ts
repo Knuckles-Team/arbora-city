@@ -1,3 +1,4 @@
+// spec: CITY-COMBAT-R010.8
 // GAME-ANIMATIONS-WEAPON-T1008 — Test: Blend reload per weapon
 // T-1008: Blend reload per weapon
 
