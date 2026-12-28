@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDemoSource } from '../../src/source/demo/index'
 import { createArboraSource } from '../../src/source/arbora'
-import type { CitySource, CellRange } from '../../src/source/citySource'
+import type { CitySource, CellRange, PlanetRef } from '../../src/source/citySource'
 import { SourceError } from '../../src/source/errors'
 import { toolItemSchema, approvalItemSchema, proposalItemSchema, toolListSchema, approvalListSchema } from '../../src/source/schemas'
 import type { ArboraTransport } from '../../src/source/transport'
@@ -20,6 +20,8 @@ const TEST_HEARTBEAT: AvatarHeartbeat = {
 }
 
 const TEST_RANGE: CellRange = { x0: 0, z0: 0, x1: 1, z1: 1 }
+
+const TEST_PLANET_REF: PlanetRef = { worldId: 'contract-test-world', bodyId: 'contract-test-body', recipeVersion: 'contract-test-recipe' }
 
 /** Every method of the interface with the arguments it takes, in spec order. */
 const METHODS: [key: keyof CitySource, args: unknown[]][] = [
@@ -44,6 +46,12 @@ const METHODS: [key: keyof CitySource, args: unknown[]][] = [
   ['decideApproval', ['contract-test-approval', { decision: 'granted', planDigest: 'contract-test-digest', reason: 'contract-test-reason' }]],
   ['proposals', []],
   ['decideProposal', ['contract-test-proposal', { decision: 'approve', proposalDigest: 'contract-test-digest', reason: 'contract-test-reason' }]],
+  ['planetPolicy', [TEST_PLANET_REF]],
+  ['planetEdits', [TEST_PLANET_REF, 0, 10]],
+  ['appendPlanetEdits', [TEST_PLANET_REF, { expectedSeq: 0, entries: [] }]],
+  ['planetSnapshots', [TEST_PLANET_REF, ['0123456789abcdef0123456789abcdef']]],
+  ['putPlanetSnapshots', [TEST_PLANET_REF, []]],
+  ['trimPlanetEdits', [TEST_PLANET_REF, [1]]],
 ]
 
 /**
@@ -66,7 +74,7 @@ describe('arbora_and_demo_sources_satisfy_one_interface', () => {
     const arbora: CitySource = createArboraSource(TRANSPORT)
     expect(demo.kind).toBe('demo')
     expect(arbora.kind).toBe('arbora')
-    expect(demo.capabilities).toEqual({ heartbeat: false, edits: false, dispatch: false, control: false })
+    expect(demo.capabilities).toEqual({ heartbeat: false, edits: false, dispatch: false, control: false, planetEdits: false })
   })
 
   it('demo: every method resolves or rejects with SourceError', async () => {

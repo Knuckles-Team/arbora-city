@@ -189,7 +189,9 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
 
   return {
     kind: 'arbora',
-    capabilities: { heartbeat: false, edits: true, dispatch: false, control: options.signedInUser ?? false },
+    // spec: CITY-SOURCE-R014.1 -- the planet edit capability is off until the
+    // six listed operations of CITY-SOURCE-R014.2 carry the edits.
+    capabilities: { heartbeat: false, edits: true, dispatch: false, control: options.signedInUser ?? false, planetEdits: false },
     async fleet(): Promise<FleetServer[]> {
       const servers: FleetServer[] = []
       let cursor: string | undefined
@@ -316,5 +318,14 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
       // spec: CITY-SOURCE-R010.3 — every control write asks Arbora for a plan.
       return write('evolution.proposals.decide', params, { requirePlan: true })
     },
+    // spec: CITY-SOURCE-R014.1 -- the six planet edit methods. The capability
+    // is off until CITY-SOURCE-R014.2 lists the operations, so every call
+    // refuses with PLANET_EDITS_UNSUPPORTED before the transport is reached.
+    planetPolicy: () => Promise.reject(new SourceError('PLANET_EDITS_UNSUPPORTED', 'the Arbora source has no planet edit operations yet', 'planetPolicy')),
+    planetEdits: () => Promise.reject(new SourceError('PLANET_EDITS_UNSUPPORTED', 'the Arbora source has no planet edit operations yet', 'planetEdits')),
+    appendPlanetEdits: () => Promise.reject(new SourceError('PLANET_EDITS_UNSUPPORTED', 'the Arbora source has no planet edit operations yet', 'appendPlanetEdits')),
+    planetSnapshots: () => Promise.reject(new SourceError('PLANET_EDITS_UNSUPPORTED', 'the Arbora source has no planet edit operations yet', 'planetSnapshots')),
+    putPlanetSnapshots: () => Promise.reject(new SourceError('PLANET_EDITS_UNSUPPORTED', 'the Arbora source has no planet edit operations yet', 'putPlanetSnapshots')),
+    trimPlanetEdits: () => Promise.reject(new SourceError('PLANET_EDITS_UNSUPPORTED', 'the Arbora source has no planet edit operations yet', 'trimPlanetEdits')),
   }
 }
