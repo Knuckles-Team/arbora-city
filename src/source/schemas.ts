@@ -543,3 +543,120 @@ export const toolPageWireSchema = z.object({
   tools: z.array(toolItemSchema).max(100),
   next_cursor: z.string().min(1).nullish(),
 })
+
+// ---- The planet edits (CITY-SOURCE-R014.2) ─────────────────────────────────
+// spec: CITY-SOURCE-R014.2
+/** The world edit policy on the wire; the names are snake case there (CITY-PLANET-R019.9). */
+export const planetEditPolicyWireSchema = z.object({
+  mode: z.enum(['open', 'claims', 'locked']),
+  /** The role that holds the `terraform` right. */
+  terraform: z.string(),
+  free_build: z.boolean(),
+  player_fire: z.boolean(),
+})
+
+/** The open grant of one session on the wire (ARBORA-FLEET-R160.4). */
+export const planetGrantWireSchema = z.object({
+  grant_id: z.string().max(64),
+  /** Expiry of the grant, in milliseconds since the epoch. */
+  ends_at: z.number(),
+})
+
+/** The policy read on the wire: the edit policy and the rights of the caller (ARBORA-FLEET-R160.1). */
+export const planetPolicyWireSchema = z.object({
+  world_id: z.string(),
+  world_revision: z.number().int(),
+  policy: planetEditPolicyWireSchema,
+  free_build: z.boolean(),
+  player_fire: z.boolean(),
+  /** The bodies the world holds. */
+  bodies: z.array(z.string()),
+  recipe_version: z.string(),
+  rights: z.array(z.string()),
+  grant: planetGrantWireSchema.nullable().optional(),
+})
+
+/** A brick key: 32 lowercase hexadecimal digits. */
+const brickKeySchema = z.string().regex(/^[0-9a-f]{32}$/)
+
+/** One entry of the planet edit log on the wire (CITY-PLANET-R019.5, table "Edit entry"). */
+export const planetEditEntryWireSchema = z.object({
+  seq: z.number().int().min(1),
+  client_id: z.string().max(36),
+  kind: z.literal('edit'),
+  op: z.enum(['dig', 'tunnel', 'fill', 'deposit', 'flatten', 'grade', 'crater', 'smooth', 'paint']),
+  params: z.record(z.string(), z.unknown()),
+  /** The two corner bricks. */
+  bounds: z.tuple([brickKeySchema, brickKeySchema]),
+  edit_level: z.number().int().min(0).max(39),
+  actor: z.string().max(64),
+  tick: z.number().int(),
+  grant_id: z.string().max(64).optional(),
+  approval_id: z.string().max(64).optional(),
+})
+
+/** One page of the edit log on the wire: at most 1000 entries (ARBORA-FLEET-R160.2). */
+export const planetEditReadWireSchema = z.object({
+  entries: z.array(planetEditEntryWireSchema).max(1000),
+  next_after_seq: z.number().int(),
+  end_seq: z.number().int(),
+  world_revision: z.number().int(),
+})
+
+/** The append receipt on the wire: the last stored sequence (ARBORA-FLEET-R160.2). */
+export const planetEditAppendResultWireSchema = z.object({
+  last_seq: z.number().int(),
+})
+
+/** One snapshot record on the wire: the bytes travel as base64 with a digest (ARBORA-FLEET-R160.3). */
+export const planetSnapshotRecordWireSchema = z.object({
+  brick_key: brickKeySchema,
+  last_seq: z.number().int(),
+  digest: z.string().length(64),
+  bytes_b64: z.string(),
+})
+
+/** The snapshot read on the wire: at most 64 bricks (ARBORA-FLEET-R160.3). */
+export const planetSnapshotReadWireSchema = z.object({
+  records: z.array(planetSnapshotRecordWireSchema).max(64),
+  next_cursor: z.string().optional(),
+  world_revision: z.number().int(),
+})
+
+/** The snapshot write receipt on the wire: what was stored and what was kept. */
+export const planetSnapshotPutResultWireSchema = z.object({
+  stored: z.number().int(),
+  kept: z.number().int(),
+})
+
+/** The trim receipt on the wire: the entries moved out of the log. */
+export const planetEditTrimResultWireSchema = z.object({
+  trimmed: z.number().int(),
+})
+
+/**
+ * Verify that every snapshot record's bytes hash to their digest (CITY-SOURCE-
+ * R014.2). A record whose bytes do not match their digest, or whose bytes are
+ * not base64, rejects with `PAYLOAD_INVALID`. The caller passes the records the
+ * wire schema already parsed.
+ */
+export async function verifyPlanetDigests(
+  records: readonly z.infer<typeof planetSnapshotRecordWireSchema>[],
+  op: string,
+): Promise<void> {
+  for (const record of records) {
+    let bytes: Uint8Array<ArrayBuffer>
+    try {
+      const decoded = atob(record.bytes_b64)
+      bytes = new Uint8Array(decoded.length)
+      for (let i = 0; i < decoded.length; i += 1) bytes[i] = decoded.charCodeAt(i)
+    } catch {
+      throw new SourceError('PAYLOAD_INVALID', `${op}: the snapshot bytes of brick ${record.brick_key} are not base64`, op)
+    }
+    const hash = await globalThis.crypto.subtle.digest('SHA-256', bytes)
+    const hex = Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('')
+    if (hex !== record.digest) {
+      throw new SourceError('PAYLOAD_INVALID', `${op}: the bytes of brick ${record.brick_key} do not hash to their digest`, op)
+    }
+  }
+}

@@ -6,7 +6,7 @@
  * source adds no fact. Parse failures refuse with `SourceError`
  * `{ code: 'SCHEMA_MISMATCH', op, issues }`.
  */
-import type { CitySource, WriteOutcome, HeartbeatReceipt, ToolList, ToolItem, ApprovalList, ApprovalItem, ApprovalFilter, ApprovalDecision, ProposalList, ProposalItem, ProposalDecision } from './citySource'
+import type { CitySource, WriteOutcome, HeartbeatReceipt, ToolList, ToolItem, ApprovalList, ApprovalItem, ApprovalFilter, ApprovalDecision, ProposalList, ProposalItem, ProposalDecision, SourceCapabilities, PlanetRef, PlanetEditEntry, PlanetEditAppend, PlanetEditAppendReceipt, PlanetEditRead, PlanetPolicyRead, PlanetSnapshotRecord, PlanetSnapshotRead, PlanetSnapshotPutReceipt, PlanetEditTrimReceipt } from './citySource'
 import {
   parseResult,
   layoutOverrideSchema,
@@ -21,6 +21,15 @@ import {
   approvalItemSchema,
   proposalListWireSchema,
   proposalListSchema,
+  planetPolicyWireSchema,
+  planetEditEntryWireSchema,
+  planetEditReadWireSchema,
+  planetEditAppendResultWireSchema,
+  planetSnapshotReadWireSchema,
+  planetSnapshotRecordWireSchema,
+  planetSnapshotPutResultWireSchema,
+  planetEditTrimResultWireSchema,
+  verifyPlanetDigests,
 } from './schemas'
 import type { FleetServer } from '../engine/core/ecosystem'
 import type { LayoutOverride } from '../engine/core/layoutEdit'
@@ -52,6 +61,104 @@ function assertListed(op: string): void {
 export function invokeListed(op: string, params: Record<string, unknown>, transport: ArboraTransport): Promise<unknown> {
   assertListed(op)
   return transport.invoke(op, params)
+}
+
+// spec: CITY-SOURCE-R014.2 -- the six listed operations carry the edits:
+// a page holds at most 1000 entries or 1 MiB, an append at most 256 entries
+// or 256 KiB, a snapshot call at most 64 bricks or 4 MiB, and a trim at most
+// 4096 sequence numbers.
+/** The most entries one append call carries. */
+const APPEND_MAX_ENTRIES = 256
+/** The most bytes one append call carries. */
+const APPEND_MAX_BYTES = 256 * 1024
+/** The most bricks one snapshot call carries. */
+const SNAPSHOT_MAX_BRICKS = 64
+/** The most bytes one snapshot write call carries. */
+const SNAPSHOT_MAX_BYTES = 4 * 1024 * 1024
+/** The most sequence numbers one trim call carries. */
+const TRIM_MAX_SEQS = 4096
+
+/** The key one shared planet is tracked by: world, body and recipe version. */
+function refKey(ref: PlanetRef): string {
+  return `${ref.worldId}\u0000${ref.bodyId}\u0000${ref.recipeVersion}`
+}
+
+/** The ref as the wire carries it: the names are snake case there. */
+function refWire(ref: PlanetRef): Record<string, unknown> {
+  return { world_id: ref.worldId, body_id: ref.bodyId, recipe_version: ref.recipeVersion }
+}
+
+/** One edit entry as the wire carries it. */
+function toWireEntry(entry: PlanetEditEntry): Record<string, unknown> {
+  const wire: Record<string, unknown> = {
+    seq: entry.seq,
+    client_id: entry.clientId,
+    kind: entry.kind,
+    op: entry.op,
+    params: entry.params,
+    bounds: entry.bounds,
+    edit_level: entry.editLevel,
+    actor: entry.actor,
+    tick: entry.tick,
+  }
+  if (entry.grantId !== undefined) wire.grant_id = entry.grantId
+  if (entry.approvalId !== undefined) wire.approval_id = entry.approvalId
+  return wire
+}
+
+/** One edit entry as the city carries it. */
+function toEntry(wire: z.infer<typeof planetEditEntryWireSchema>): PlanetEditEntry {
+  const entry: PlanetEditEntry = {
+    seq: wire.seq,
+    clientId: wire.client_id,
+    kind: 'edit',
+    op: wire.op,
+    params: wire.params,
+    bounds: wire.bounds,
+    editLevel: wire.edit_level,
+    actor: wire.actor,
+    tick: wire.tick,
+  }
+  if (wire.grant_id !== undefined) entry.grantId = wire.grant_id
+  if (wire.approval_id !== undefined) entry.approvalId = wire.approval_id
+  return entry
+}
+
+/** One snapshot record as the wire carries it. */
+function toWireRecord(record: PlanetSnapshotRecord): Record<string, unknown> {
+  return { brick_key: record.brickKey, last_seq: record.lastSeq, digest: record.digest, bytes_b64: record.bytesB64 }
+}
+
+/** One snapshot record as the city carries it. */
+function toRecord(wire: z.infer<typeof planetSnapshotRecordWireSchema>): PlanetSnapshotRecord {
+  return { brickKey: wire.brick_key, lastSeq: wire.last_seq, digest: wire.digest, bytesB64: wire.bytes_b64 }
+}
+
+/** The wire size of one edit entry, in UTF-8 bytes. */
+function entryBytes(entry: PlanetEditEntry): number {
+  return new TextEncoder().encode(JSON.stringify(toWireEntry(entry))).length
+}
+
+/**
+ * Split items into calls of at most `maxCount` items and at most `maxBytes`
+ * bytes, keeping the order. A chunk never splits an item across calls.
+ */
+function chunkBy<T>(items: readonly T[], maxCount: number, sizeOf: (item: T) => number, maxBytes: number): T[][] {
+  const chunks: T[][] = [[]]
+  let count = 0
+  let bytes = 0
+  for (const item of items) {
+    const size = sizeOf(item)
+    if (count > 0 && (count >= maxCount || bytes + size > maxBytes)) {
+      chunks.push([])
+      count = 0
+      bytes = 0
+    }
+    chunks[chunks.length - 1].push(item)
+    count += 1
+    bytes += size
+  }
+  return chunks
 }
 
 // spec: CITY-SOURCE-R008
@@ -102,6 +209,40 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
   const pending = new Map<string, { op: string; params: Record<string, unknown> }>()
   // spec: CITY-SOURCE-R013 -- the edit layer a save is based on: the last one the source read or stored.
   let editLayer: EditLayer | null = null
+  // spec: CITY-SOURCE-R014.2 -- the capability starts on: the six methods ride
+  // the six listed operations, and a host that does not serve one turns it off.
+  const capabilities: SourceCapabilities = {
+    heartbeat: false,
+    edits: true,
+    dispatch: false,
+    control: options.signedInUser ?? false,
+    planetEdits: true,
+  }
+  // spec: CITY-SOURCE-R014.2 -- the last world revision each planet read
+  // reported; a new value means a reset, a restore or a new policy, and the
+  // next edit read then starts again at 0.
+  const planetRevisions = new Map<string, number>()
+  const planetReseed = new Set<string>()
+  const rememberRevision = (ref: PlanetRef, revision: number): void => {
+    const key = refKey(ref)
+    const held = planetRevisions.get(key)
+    planetRevisions.set(key, revision)
+    if (held !== undefined && held !== revision) planetReseed.add(key)
+  }
+
+  // spec: CITY-SOURCE-R014.2 -- a host that does not serve an operation gives
+  // OP_UNKNOWN, and the capability turns false.
+  const planetCall = async (op: string, params: Record<string, unknown>): Promise<unknown> => {
+    try {
+      return await call(op, params)
+    } catch (err) {
+      if (err instanceof TransportError && err.refusal === 'OP_UNKNOWN') {
+        capabilities.planetEdits = false
+        throw new SourceError('OP_UNKNOWN', `the host does not serve ${op}`, op)
+      }
+      throw err
+    }
+  }
 
   const call = async (op: string, params: Record<string, unknown>): Promise<unknown> => {
     // spec: CITY-SOURCE-R001.3 -- the closed list refuses an absent op before
@@ -189,9 +330,7 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
 
   return {
     kind: 'arbora',
-    // spec: CITY-SOURCE-R014.1 -- the planet edit capability is off until the
-    // six listed operations of CITY-SOURCE-R014.2 carry the edits.
-    capabilities: { heartbeat: false, edits: true, dispatch: false, control: options.signedInUser ?? false, planetEdits: false },
+    capabilities,
     async fleet(): Promise<FleetServer[]> {
       const servers: FleetServer[] = []
       let cursor: string | undefined
@@ -318,14 +457,120 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
       // spec: CITY-SOURCE-R010.3 — every control write asks Arbora for a plan.
       return write('evolution.proposals.decide', params, { requirePlan: true })
     },
-    // spec: CITY-SOURCE-R014.1 -- the six planet edit methods. The capability
-    // is off until CITY-SOURCE-R014.2 lists the operations, so every call
-    // refuses with PLANET_EDITS_UNSUPPORTED before the transport is reached.
-    planetPolicy: () => Promise.reject(new SourceError('PLANET_EDITS_UNSUPPORTED', 'the Arbora source has no planet edit operations yet', 'planetPolicy')),
-    planetEdits: () => Promise.reject(new SourceError('PLANET_EDITS_UNSUPPORTED', 'the Arbora source has no planet edit operations yet', 'planetEdits')),
-    appendPlanetEdits: () => Promise.reject(new SourceError('PLANET_EDITS_UNSUPPORTED', 'the Arbora source has no planet edit operations yet', 'appendPlanetEdits')),
-    planetSnapshots: () => Promise.reject(new SourceError('PLANET_EDITS_UNSUPPORTED', 'the Arbora source has no planet edit operations yet', 'planetSnapshots')),
-    putPlanetSnapshots: () => Promise.reject(new SourceError('PLANET_EDITS_UNSUPPORTED', 'the Arbora source has no planet edit operations yet', 'putPlanetSnapshots')),
-    trimPlanetEdits: () => Promise.reject(new SourceError('PLANET_EDITS_UNSUPPORTED', 'the Arbora source has no planet edit operations yet', 'trimPlanetEdits')),
+    // spec: CITY-SOURCE-R014.2 -- the six planet edit methods ride the six
+    // listed operations; each read returns the world revision, an append is
+    // split into calls of at most 256 entries or 256 KiB, snapshot bytes are
+    // verified against their digest, and a host that does not serve an
+    // operation turns the capability off.
+    async planetPolicy(ref: PlanetRef): Promise<PlanetPolicyRead> {
+      const op = 'fleet.city.planet.policy'
+      const wire = parseResult(planetPolicyWireSchema, await planetCall(op, refWire(ref)), op)
+      rememberRevision(ref, wire.world_revision)
+      return {
+        worldRevision: wire.world_revision,
+        policy: {
+          mode: wire.policy.mode,
+          terraform: wire.policy.terraform,
+          freeBuild: wire.policy.free_build,
+          playerFire: wire.policy.player_fire,
+        },
+        freeBuild: wire.free_build,
+        playerFire: wire.player_fire,
+        bodies: wire.bodies,
+        recipeVersion: wire.recipe_version,
+        rights: wire.rights,
+        grant: wire.grant ? { grantId: wire.grant.grant_id, endsAt: wire.grant.ends_at } : null,
+      }
+    },
+    async planetEdits(ref: PlanetRef, afterSeq: number, limit: number): Promise<PlanetEditRead> {
+      const op = 'fleet.city.planet.edits'
+      if (!Number.isInteger(limit) || limit < 1 || limit > 1000) {
+        throw new SourceError('PAYLOAD_INVALID', `the planet edit limit ${limit} is outside 1..1000`, op)
+      }
+      // A new world revision voided the cursor the caller carries, so the
+      // read starts again at 0.
+      const reseed = planetReseed.delete(refKey(ref))
+      const wire = parseResult(
+        planetEditReadWireSchema,
+        await planetCall(op, { ...refWire(ref), after_seq: reseed ? 0 : afterSeq, limit }),
+        op,
+      )
+      rememberRevision(ref, wire.world_revision)
+      return {
+        entries: wire.entries.map(toEntry),
+        nextAfterSeq: wire.next_after_seq,
+        endSeq: wire.end_seq,
+        worldRevision: wire.world_revision,
+      }
+    },
+    async appendPlanetEdits(ref: PlanetRef, put: PlanetEditAppend): Promise<PlanetEditAppendReceipt> {
+      const op = 'fleet.city.planet.edits.append'
+      if (put.entries.length < 1) {
+        throw new SourceError('PAYLOAD_INVALID', 'a planet edit append holds at least one entry', op)
+      }
+      // The append runs without a plan: the confirmed grant of R014.3 covers
+      // it. Each call continues behind the sequence the call before stored.
+      let expected = put.expectedSeq
+      let lastSeq = put.expectedSeq
+      for (const chunk of chunkBy(put.entries, APPEND_MAX_ENTRIES, entryBytes, APPEND_MAX_BYTES)) {
+        const wire = parseResult(
+          planetEditAppendResultWireSchema,
+          await planetCall(op, { ...refWire(ref), expected_seq: expected, entries: chunk.map(toWireEntry) }),
+          op,
+        )
+        expected = wire.last_seq
+        lastSeq = wire.last_seq
+      }
+      return { lastSeq }
+    },
+    async planetSnapshots(ref: PlanetRef, keys: readonly string[]): Promise<PlanetSnapshotRead> {
+      const op = 'fleet.city.planet.snapshots'
+      if (keys.length < 1) {
+        throw new SourceError('PAYLOAD_INVALID', 'a planet snapshot read holds at least one brick key', op)
+      }
+      const records: PlanetSnapshotRecord[] = []
+      let worldRevision = 0
+      let nextCursor: string | undefined
+      for (const group of chunkBy(keys, SNAPSHOT_MAX_BRICKS, () => 0, Number.POSITIVE_INFINITY)) {
+        const wire = parseResult(planetSnapshotReadWireSchema, await planetCall(op, { ...refWire(ref), brick_keys: group }), op)
+        await verifyPlanetDigests(wire.records, op)
+        records.push(...wire.records.map(toRecord))
+        worldRevision = wire.world_revision
+        nextCursor = wire.next_cursor
+        rememberRevision(ref, wire.world_revision)
+      }
+      const read: PlanetSnapshotRead = { records, worldRevision }
+      if (nextCursor !== undefined) read.nextCursor = nextCursor
+      return read
+    },
+    async putPlanetSnapshots(ref: PlanetRef, records: readonly PlanetSnapshotRecord[]): Promise<PlanetSnapshotPutReceipt> {
+      const op = 'fleet.city.planet.snapshots.put'
+      if (records.length < 1) {
+        throw new SourceError('PAYLOAD_INVALID', 'a planet snapshot write holds at least one record', op)
+      }
+      // The write runs without a plan: the confirmed grant of R014.3 covers
+      // it. Each call holds at most 64 bricks or 4 MiB.
+      let stored = 0
+      let kept = 0
+      for (const group of chunkBy(records, SNAPSHOT_MAX_BRICKS, (record) => record.bytesB64.length, SNAPSHOT_MAX_BYTES)) {
+        const wire = parseResult(
+          planetSnapshotPutResultWireSchema,
+          await planetCall(op, { ...refWire(ref), records: group.map(toWireRecord) }),
+          op,
+        )
+        stored += wire.stored
+        kept += wire.kept
+      }
+      return { stored, kept }
+    },
+    async trimPlanetEdits(ref: PlanetRef, seqs: readonly number[]): Promise<PlanetEditTrimReceipt> {
+      const op = 'fleet.city.planet.edits.trim'
+      if (seqs.length < 1 || seqs.length > TRIM_MAX_SEQS) {
+        throw new SourceError('PAYLOAD_INVALID', `a planet edit trim holds 1..${TRIM_MAX_SEQS} sequence numbers`, op)
+      }
+      // The trim runs without a plan: the confirmed grant of R014.3 covers it.
+      const wire = parseResult(planetEditTrimResultWireSchema, await planetCall(op, { ...refWire(ref), seqs }), op)
+      return { trimmed: wire.trimmed }
+    },
   }
 }
