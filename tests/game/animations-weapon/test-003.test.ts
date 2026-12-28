@@ -1,3 +1,4 @@
+// spec: CITY-COMBAT-R010.3
 // GAME-ANIMATIONS-WEAPON-T1003 — Test: Weapon fire
 // T-1003: Play weapon fire
 

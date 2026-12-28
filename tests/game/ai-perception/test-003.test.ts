@@ -1,3 +1,4 @@
+// spec: CITY-NPC-R003.3
 // GAME-AI-PERCEPTION-T1003
 // T-1003: Set perception range — Range set
 

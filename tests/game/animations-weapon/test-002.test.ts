@@ -1,3 +1,4 @@
+// spec: CITY-COMBAT-R010.2
 // GAME-ANIMATIONS-WEAPON-T1002 — Test: Weapon draw
 // T-1002: Play weapon draw
 

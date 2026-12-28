@@ -381,6 +381,47 @@ def seagull(K):
     return o
 
 
+# spec: CITY-KIT-R014.1 — infrastructure and civic families of the row
+def treasury(K):
+    """A columned vault hall with a pediment and a low dome over the rotunda."""
+    o = [K.box("steps", 22.0, 14.5, 0.6, mat=K.get_mat("stone_pale"))]
+    o.append(K.box("hall", 21.0, 12.0, 8.0, z=0.6, mat=K.get_mat("plaster_warm")))
+    o.append(K.box("cornice", 21.8, 12.8, 0.5, z=8.6, mat=K.get_mat("stone_pale")))
+    for x in (-8.4, -5.6, -2.8, 2.8, 5.6, 8.4):
+        o.append(K.cyl("col", 0.45, 6.4, verts=10, x=x, y=-6.6, z=0.6,
+                       mat=K.get_mat("white")))
+    o.append(K.box("pediment", 9.0, 1.2, 1.8, y=-6.6, z=7.0,
+                   mat=K.get_mat("stone_pale")))
+    o.append(K.box("door", 2.2, 0.15, 3.4, y=-6.02, z=0.6, mat=K.get_mat("charcoal")))
+    o.append(K.cyl("dome", 4.2, 2.6, verts=14, z=9.1, r2=1.6,
+                   mat=K.get_mat_metal("metal_dark")))
+    for x in (-7.0, -4.2, 4.2, 7.0):
+        o.append(K.box("win", 1.6, 0.14, 2.2, x=x, y=-6.02, z=2.2,
+                       mat=K.get_mat_glass("glass_cool")))
+    return o
+
+
+def landfill(K):
+    """A capped waste mound on a lined pad with a tiphead face and bag rows."""
+    o = [K.box("pad", 24.0, 18.0, 0.4, mat=K.get_mat("asphalt"))]
+    o.append(K.cyl("mound", 8.5, 5.5, verts=12, x=-2.0, y=1.0, z=0.4, r2=3.0,
+                   mat=K.get_mat("grass")))
+    o.append(K.cyl("cap", 3.0, 0.5, verts=12, x=-2.0, y=1.0, z=5.9,
+                   mat=K.get_mat("stone_pale")))
+    o.append(K.box("tip-face", 6.0, 4.0, 2.6, x=8.0, y=-4.0, z=0.4,
+                   mat=K.get_mat("charcoal")))
+    for (x, y) in ((4.0, 5.5), (5.6, 4.6), (7.2, 5.8), (9.0, 4.9), (10.4, 6.2)):
+        o.append(K.box("bag", 1.2, 1.0, 0.9, x=x, y=y, z=0.4, mat=K.get_mat("charcoal")))
+    for x in (-11.4, 11.4):
+        for y in (-8.4, 8.4):
+            o.append(K.box("fence-post", 0.2, 0.2, 1.6, x=x, y=y,
+                           mat=K.get_mat_metal("metal")))
+    for y in (-8.4, 8.4):
+        o.append(K.box("fence-rail", 23.0, 0.1, 0.12, y=y, z=1.3,
+                       mat=K.get_mat_metal("metal")))
+    return o
+
+
 SPECS = [
     ("building.city-hall", city_hall, "building", (24.2, 18.6, 13.2)),
     ("building.courthouse", courthouse, "building", (22.2, 16.2, 11.5)),
@@ -397,6 +438,8 @@ SPECS = [
     ("prop.scaffold-section", scaffold_section, "prop", (4.6, 4.6, 6.2)),
     ("prop.construction-crane", construction_crane, "prop", (4.5, 17.5, 18.5)),
     ("prop.seagull", seagull, "prop", (1.0, 1.1, 1.0)),
+    ("building.treasury", treasury, "building", (22.6, 15.2, 12.0)),
+    ("building.landfill", landfill, "building", (24.6, 18.6, 6.8)),
 ]
 
 

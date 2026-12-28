@@ -1,0 +1,8 @@
+{
+  "id": "mod-a",
+  "version": "1.0.0",
+  "engine": { "min": "0.0.1", "max": "0.2.0" },
+  "dependencies": [],
+  "files": [{ "path": "data/items.json", "sha256": "09a6e6002d4010cb894f753408c10816445ced635c99500c5170f4992c78f273" }],
+  "extensions": [{ "table": "items" }]
+}

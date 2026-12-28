@@ -1,12 +1,14 @@
 /**
  * @file profiles.ts
- * @description CITY-ARCH-R016 and CITY-PERF-R014.1: the three device profiles and every budget they carry,
- * including the upstream engine budgets. `selectProfile(env)` picks one from the device; the host option and the
- * `?profile=` query override it.
+ * @description CITY-ARCH-R016 and CITY-PERF-R014.1: the four device profiles and one test profile carry every
+ * budget, including the upstream engine budgets. `selectProfile(env)` picks one from the device; the host option
+ * and the `?profile=` query override it.
  */
 // spec: CITY-ARCH-R016
 // spec: CITY-PERF-R014.1
-export type ProfileName = 'phone' | 'laptop' | 'desktop' | 'software'
+import { ADAPTER_TIMEOUT_MS, browserEnv } from '../render/backend'
+
+export type ProfileName = 'phone' | 'phone-native' | 'laptop' | 'desktop' | 'software'
 export type QualityTier = 'low' | 'medium' | 'high'
 
 /** The upstream engine budgets of one profile (CITY-PERF-R014.1). */
@@ -62,6 +64,24 @@ export const PROFILES: Readonly<Record<ProfileName, Profile>> = deep({
     tier: 'low',
     upstream: { wasmBrotliKiB: 1536, startMs: 600, wasmMemoryMiB: 96, physicsTickMs: 6.0, crowdTickMs: 4.0, crowdAgents: 500, navTileBuildMs: 1000 },
   },
+  // The native-host profile: a 2022-or-later phone whose host web view offers WebGPU and serves the page
+  // cross-origin isolated (the Understory phone surface). The numbers are declared and unmeasured until the
+  // perf lane runs them on such a phone; WebKit runs no threaded build, so an iPhone holds the city budget on
+  // the single-thread path of CITY-ARCH-R020.9.
+  'phone-native': {
+    name: 'phone-native',
+    backend: 'webgpu',
+    frameMs: { percentile: 95, value: 16.7 },
+    drawCalls: 300,
+    visibleTriangles: 600_000,
+    heapMiB: 320,
+    gpuMiB: 384,
+    initialDownloadMiB: 12,
+    renderScale: 1,
+    msaa: true,
+    tier: 'medium',
+    upstream: { wasmBrotliKiB: 1536, startMs: 400, wasmMemoryMiB: 128, physicsTickMs: 2.5, crowdTickMs: 3.0, crowdAgents: 1000, navTileBuildMs: 500 },
+  },
   laptop: {
     name: 'laptop',
     backend: 'webgl2',
@@ -73,7 +93,7 @@ export const PROFILES: Readonly<Record<ProfileName, Profile>> = deep({
     renderScale: 1,
     msaa: true,
     tier: 'medium',
-    upstream: { wasmBrotliKiB: 1536, startMs: 250, wasmMemoryMiB: 160, physicsTickMs: 2.0, crowdTickMs: 3.0, crowdAgents: 2000, navTileBuildMs: 250 },
+    upstream: { wasmBrotliKiB: 1536, startMs: 250, wasmMemoryMiB: 160, physicsTickMs: 2.0, crowdTickMs: 3.0, crowdAgents: 1400, navTileBuildMs: 250 },
   },
   desktop: {
     name: 'desktop',
@@ -101,7 +121,7 @@ export const PROFILES: Readonly<Record<ProfileName, Profile>> = deep({
     renderScale: 1,
     msaa: false,
     tier: 'medium',
-    upstream: { wasmBrotliKiB: 1536, startMs: 250, wasmMemoryMiB: 160, physicsTickMs: 2.0, crowdTickMs: 3.0, crowdAgents: 2000, navTileBuildMs: 250 },
+    upstream: { wasmBrotliKiB: 1536, startMs: 250, wasmMemoryMiB: 160, physicsTickMs: 2.0, crowdTickMs: 3.0, crowdAgents: 1400, navTileBuildMs: 250 },
   },
 } satisfies Record<ProfileName, Profile>)
 
@@ -113,6 +133,10 @@ export interface ProfileEnv {
   shorterSideCssPx: number
   /** The adapter's `maxTextureDimension2D`. */
   maxTextureDimension2D: number
+  /** The page is cross-origin isolated (`crossOriginIsolated`). */
+  crossOriginIsolated: boolean
+  /** A WebGPU adapter answered the page's `requestAdapter` (see `probeWebgpuAdapter`). */
+  webgpuAdapter: boolean
   /** The GL renderer string names a software rasteriser (SwiftShader, llvmpipe); the CI browsers do. */
   softwareRenderer?: boolean
   /** `MountOptions.profile`. */
@@ -121,24 +145,50 @@ export interface ProfileEnv {
   search?: string
 }
 
-const isProfile = (v: unknown): v is ProfileName => v === 'phone' || v === 'laptop' || v === 'desktop' || v === 'software'
+const isProfile = (v: unknown): v is ProfileName =>
+  v === 'phone' || v === 'phone-native' || v === 'laptop' || v === 'desktop' || v === 'software'
 
-/** The profile of a device: the option or `?profile=` first, then `phone`, `desktop`, else `laptop`. */
+/** The profile of a device: the option or `?profile=` first, then `phone-native`, `phone`, `desktop`, else `laptop`. */
 export function selectProfile(env: ProfileEnv): Profile {
   const asked = new URLSearchParams(env.search ?? '').get('profile')
   if (isProfile(asked)) return PROFILES[asked]
   if (env.option && isProfile(env.option)) return PROFILES[env.option]
   if (env.softwareRenderer) return PROFILES.software
-  if (env.coarsePointer && env.shorterSideCssPx <= 1024) return PROFILES.phone
+  if (env.coarsePointer && env.shorterSideCssPx <= 1024) {
+    // The native-host profile: a phone whose host web view offers WebGPU on a cross-origin isolated page.
+    if (env.crossOriginIsolated && env.webgpuAdapter) return PROFILES['phone-native']
+    return PROFILES.phone
+  }
   if (!env.coarsePointer && env.maxTextureDimension2D >= 16384) return PROFILES.desktop
   return PROFILES.laptop
 }
 
+/**
+ * True when the page's WebGPU adapter answers: `requestAdapter` resolves to an adapter within the adapter
+ * timeout (CITY-ARCH-R016's `phone-native` condition). A missing API, a refusal or a hung adapter answers
+ * "no", and the device keeps the `phone` profile.
+ */
+export async function probeWebgpuAdapter(): Promise<boolean> {
+  const gpu = browserEnv.gpu
+  if (!gpu) return false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), ADAPTER_TIMEOUT_MS)
+  })
+  try {
+    return (await Promise.race([gpu.requestAdapter().catch(() => null), timeout])) !== null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 const ORDER: readonly QualityTier[] = ['low', 'medium', 'high']
 
-/** The highest tier the tier controller may use: on `phone` it never rises above `low`. */
+/** The highest tier the tier controller may use: `low` on `phone`, `medium` on `phone-native`, else the top. */
 export function tierCeiling(profile: Profile): QualityTier {
-  return profile.name === 'phone' ? 'low' : ORDER[ORDER.length - 1]
+  if (profile.name === 'phone') return 'low'
+  if (profile.name === 'phone-native') return 'medium'
+  return ORDER[ORDER.length - 1]
 }
 
 /**

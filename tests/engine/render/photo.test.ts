@@ -1,3 +1,4 @@
+// spec: CITY-RENDER-R003.2
 /**
  * @file photo.test.ts
  * @description CITY-RENDER-R003.1: photo mode is an explicit machine with a

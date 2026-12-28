@@ -1,3 +1,4 @@
+// spec: CITY-NPC-R003.1
 // GAME-AI-PERCEPTION-T1001
 // T-1001: Detect player visually — Player detected
 

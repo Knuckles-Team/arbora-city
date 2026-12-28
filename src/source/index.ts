@@ -19,8 +19,26 @@ export type {
   HeartbeatReceipt,
   EditLayerPut,
   AskAnswer,
+  PlanetRef,
+  PlanetEditPolicy,
+  PlanetGrant,
+  PlanetPolicyRead,
+  PlanetEditOp,
+  PlanetEditEntry,
+  PlanetEditRead,
+  PlanetEditAppend,
+  PlanetEditAppendReceipt,
+  PlanetSnapshotRecord,
+  PlanetSnapshotRead,
+  PlanetSnapshotPutReceipt,
+  PlanetEditTrimReceipt,
+  PlanetGrantAction,
+  PlanetGrantTerms,
+  PlanetGrantPreview,
+  PlanetGrantEndReceipt,
 } from './citySource'
 export type { AvatarHeartbeat } from './citySource'
+export { planetEditsSupported } from './citySource'
 export { createDemoSource, type DemoSourceOptions, type ScenarioDocument } from './demo/index'
 export {
   servedRead,

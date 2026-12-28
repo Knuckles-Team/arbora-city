@@ -1,3 +1,4 @@
+// spec: CITY-PERF-R012.4
 /**
  * @file terrainRingsBuild.test.ts
  * @description CITY-PERF-R012.4, CITY-PERF-R012.7: one `terrainRings.update(camera)` call stays within its share of the

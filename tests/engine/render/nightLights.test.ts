@@ -1,3 +1,4 @@
+// spec: CITY-RENDER-R002.5
 /**
  * @file nightLights.test.ts
  * @description CITY-RENDER-R002.5: night streets use clustered lights.

@@ -79,7 +79,7 @@ Confidence: **run** for each row (a single run each, not a statistical sample). 
 - Generating assets in the browser at runtime. Rejected: a phone has no GPU headroom for inference and the result is not reproducible.
 - Importing PyMeshLab into the build itself. Rejected: GPL-3.0 code stays outside the build graph; one script in a process of its own keeps the boundary.
 - The command `meshlabserver`. Rejected: the current MeshLab source no longer holds it.
-- TRELLIS.2 as the generator. Rejected on 2026-12-28: its texture and export path needs `nvdiffrast` and `nvdiffrec`, whose licences allow non-commercial use only (their section 3.3).
+- TRELLIS.2 as the generator. Rejected: its texture and export path needs `nvdiffrast` and `nvdiffrec`, whose licences allow non-commercial use only (their section 3.3).
 - Committing fetched CC0 files. Rejected: fetched and generated artifacts stay untracked; the manifest holds the digests and the fetch is reproducible.
 
 ## External sources for grown materials

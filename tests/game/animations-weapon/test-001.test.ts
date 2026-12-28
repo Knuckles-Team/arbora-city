@@ -1,3 +1,4 @@
+// spec: CITY-COMBAT-R010.1
 // GAME-ANIMATIONS-WEAPON-T1001 — Test: Weapon sway
 // T-1001: Animate weapon idle sway
 

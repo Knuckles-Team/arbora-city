@@ -1,3 +1,4 @@
+// spec: CITY-MAPPING-R005.2
 /**
  * @file snap.test.ts
  * @description CITY-MAPPING-R005.2: the window solver matches brute force on

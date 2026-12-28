@@ -29,7 +29,7 @@ import { renderWeather, type WeatherView } from '../../render/weather'
 // spec: CITY-ACCESS-R001.1
 import type { MotionPolicy } from '../../access/motion'
 import { PrecipitationType } from '../../../game/weather/weather/precipitation/precipitation'
-import { applyRasterScale, detectSoftwareRenderer, selectProfile, type Profile } from '../../arch/profiles'
+import { applyRasterScale, detectSoftwareRenderer, probeWebgpuAdapter, selectProfile, type Profile } from '../../arch/profiles'
 import {
   createScenePipeline,
   type PipelineComposer,
@@ -1064,10 +1064,13 @@ export async function createCityScene(container: HTMLElement, world: World, opts
   // throws `BACKEND_UNAVAILABLE` and the page mounts the schematic. Multisampling follows the device profile (ARCH-R016).
   const canvas = document.createElement('canvas')
   const search = typeof location === 'undefined' ? '' : location.search
+  const webgpuAdapter = await probeWebgpuAdapter()
   const profile = selectProfile({
     coarsePointer: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches,
     shorterSideCssPx: typeof screen === 'undefined' ? 1080 : Math.min(screen.width, screen.height),
     maxTextureDimension2D: 8192,
+    crossOriginIsolated: globalThis.crossOriginIsolated === true,
+    webgpuAdapter,
     softwareRenderer: detectSoftwareRenderer(),
     search,
   })

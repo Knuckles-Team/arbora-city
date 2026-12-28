@@ -1,3 +1,5 @@
+// spec: CITY-CHARACTER-R006
+// spec: CITY-CHARACTER-R005
 import { describe, expect, it } from 'vitest'
 import { pickTraits, traitModifier } from '../../../src/engine/character/traits.js'
 import { mulberry32 } from '../../../src/engine/core/prng.js'

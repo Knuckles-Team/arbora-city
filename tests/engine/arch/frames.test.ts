@@ -1,3 +1,4 @@
+// spec: CITY-ARCH-R002
 /**
  * @file frames.test.ts
  * @description CITY-ARCH-R002: large positions are addresses, never float32

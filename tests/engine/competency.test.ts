@@ -1,3 +1,4 @@
+// spec: CITY-WORLD-R045
 /**
  * @file competency.test.ts
  * @description The competency questions for the five fun pillars

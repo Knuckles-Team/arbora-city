@@ -1,3 +1,6 @@
+// spec: CITY-MAPPING-R005.4
+// spec: CITY-MAPPING-R005.3
+// spec: CITY-MAPPING-R005
 /**
  * @file placement.test.ts
  * @description CITY-MAPPING-R005.3 and CITY-MAPPING-R005.4: the city-facing

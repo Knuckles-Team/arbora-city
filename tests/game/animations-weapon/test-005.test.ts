@@ -1,3 +1,4 @@
+// spec: CITY-COMBAT-R010.5
 // GAME-ANIMATIONS-WEAPON-T1005 — Test: Weapon ready
 // T-1005: Play weapon ready
 

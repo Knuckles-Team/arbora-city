@@ -1,3 +1,4 @@
+// spec: CITY-COMBAT-R010.6
 // GAME-ANIMATIONS-WEAPON-T1006 — Test: Weapon holster
 // T-1006: Play weapon holster
 

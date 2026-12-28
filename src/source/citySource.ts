@@ -43,6 +43,11 @@ export interface SourceCapabilities {
   dispatch: boolean
   /** `true` when the host declares a signed-in user; false for the demo source (CITY-SOURCE-R010.1). */
   control: boolean
+  /**
+   * `true` only when all six planet edit methods work (CITY-SOURCE-R014.1);
+   * a source without it keeps edits in the local save only.
+   */
+  planetEdits: boolean
 }
 
 /** The outcome of one write: a preview that awaits a confirm, or the stored value. */
@@ -152,6 +157,174 @@ export type EditLayerPut = LayoutOverride
 /** The answer of one free-form question. */
 export interface AskAnswer {
   answer: string
+}
+
+// spec: CITY-SOURCE-R014.1
+/** The reference of one shared planet: the world, the body and the terrain recipe version. */
+export interface PlanetRef {
+  worldId: string
+  bodyId: string
+  recipeVersion: string
+}
+
+/** The world edit policy (`open`, `claims` or `locked`), CITY-PLANET-R019.9. */
+export interface PlanetEditPolicy {
+  mode: 'open' | 'claims' | 'locked'
+  /** The role that holds the `terraform` right. */
+  terraform: string
+  freeBuild: boolean
+  playerFire: boolean
+}
+
+/** The open grant of one session (ARBORA-FLEET-R160.4). */
+export interface PlanetGrant {
+  grantId: string
+  /** Expiry of the grant, in milliseconds since the epoch. */
+  endsAt: number
+}
+
+/** The policy read: the edit policy and the rights of the caller (ARBORA-FLEET-R160.1). */
+export interface PlanetPolicyRead {
+  worldRevision: number
+  policy: PlanetEditPolicy
+  freeBuild: boolean
+  playerFire: boolean
+  /** The bodies the world holds. */
+  bodies: readonly string[]
+  recipeVersion: string
+  /** The rights of the caller; `terraform` is one of them (CITY-PLANET-R019.9). */
+  rights: readonly string[]
+  /** The open grant that covers the caller, when one does. */
+  grant?: PlanetGrant | null
+}
+
+/** The operation names of the edit log (CITY-PLANET-R019.5, table "Edit entry"). */
+export type PlanetEditOp = 'dig' | 'tunnel' | 'fill' | 'deposit' | 'flatten' | 'grade' | 'crater' | 'smooth' | 'paint'
+
+/**
+ * One entry of the planet edit log (CITY-PLANET-R019.5, table "Edit entry").
+ * On the wire each name is snake case; the city side carries camel case.
+ */
+export interface PlanetEditEntry {
+  /** The place in the one order of the log; an integer from 1. */
+  seq: number
+  /** The id the client gave the edit; at most 36 characters. */
+  clientId: string
+  /** The schema of the entry; always `edit`. */
+  kind: 'edit'
+  /** The operation. */
+  op: PlanetEditOp
+  /** The parameters of the operation; positions and sizes are integers in millimetres. */
+  params: Record<string, unknown>
+  /** The two corner bricks; each a 32-lowercase-hexadecimal brick key. */
+  bounds: readonly [string, string]
+  /** The brick level of the edit; an integer from 0 to 39. */
+  editLevel: number
+  /** The opaque player id; at most 64 characters. */
+  actor: string
+  /** The time of the edit in simulation ticks. */
+  tick: number
+  /** The grant of the session; at most 64 characters. Arbora adds it. */
+  grantId?: string
+  /** The approval of a brush above 32 m; at most 64 characters. */
+  approvalId?: string
+}
+
+/** One ordered page of the edit log (ARBORA-FLEET-R160.2). */
+export interface PlanetEditRead {
+  entries: readonly PlanetEditEntry[]
+  /** The cursor the next read continues after. */
+  nextAfterSeq: number
+  /** The last sequence the log holds. */
+  endSeq: number
+  worldRevision: number
+}
+
+/** The append the writer sends behind the sequence it last read. */
+export interface PlanetEditAppend {
+  expectedSeq: number
+  /** From 1 to 256 entries (ARBORA-FLEET-R160.2). */
+  entries: readonly PlanetEditEntry[]
+}
+
+/** The append receipt: the last stored sequence. */
+export interface PlanetEditAppendReceipt {
+  lastSeq: number
+}
+
+/** One snapshot record of one brick (ARBORA-FLEET-R160.3). */
+export interface PlanetSnapshotRecord {
+  /** A 32-lowercase-hexadecimal brick key. */
+  brickKey: string
+  /** The last sequence the snapshot covers. */
+  lastSeq: number
+  /** The digest of the snapshot bytes. */
+  digest: string
+  /** The snapshot bytes as base64. */
+  bytesB64: string
+}
+
+/** The snapshot read: the records of the brick keys (ARBORA-FLEET-R160.3). */
+export interface PlanetSnapshotRead {
+  records: readonly PlanetSnapshotRecord[]
+  /** The cursor the next page continues after, when the source holds one. */
+  nextCursor?: string
+  worldRevision: number
+}
+
+/** The snapshot write receipt: what was stored and what was kept. */
+export interface PlanetSnapshotPutReceipt {
+  stored: number
+  kept: number
+}
+
+/** The trim receipt: the entries moved out of the log into its history. */
+export interface PlanetEditTrimReceipt {
+  trimmed: number
+}
+
+/** The actions one grant of a session allows (CITY-SOURCE-R014.3). */
+export type PlanetGrantAction = 'append' | 'snapshotWrite' | 'trim'
+
+/**
+ * The terms the owner previews for one grant (CITY-SOURCE-R014.3). The
+ * largest brush is at most 32 m, the rate at most 10 edits per second for
+ * one player, and the end at most 30 days away.
+ */
+export interface PlanetGrantTerms {
+  /** The session server or the player alone; an opaque id, never a name. */
+  writer: string
+  actions: readonly PlanetGrantAction[]
+  /** The largest brush the grant covers, in metres. */
+  maxBrushM: number
+  /** The edit rate of one player, in edits per second. */
+  editsPerS: number
+  /** The end of the grant, in milliseconds since the epoch. */
+  endsAt: number
+}
+
+/**
+ * The grant preview: the six facts the owner confirms — the world, the
+ * writer, the allowed actions, the largest brush, the edit rate and the end
+ * (CITY-SOURCE-R014.3). The confirm carries the plan reference.
+ */
+export interface PlanetGrantPreview {
+  worldId: string
+  writer: string
+  actions: readonly PlanetGrantAction[]
+  maxBrushM: number
+  editsPerS: number
+  endsAt: number
+  /** The plan reference its confirm carries. */
+  planRef: string
+}
+
+/** The end receipt of one grant (CITY-SOURCE-R014.3). */
+export interface PlanetGrantEndReceipt {
+  /** The state of the grant after the end. */
+  state: string
+  /** The moment the grant ended, in milliseconds since the epoch. */
+  endedAt: number
 }
 
 export type { AvatarHeartbeat } from '../engine/core/types'
@@ -267,6 +440,51 @@ export interface CitySource {
   proposals(): Promise<ProposalList>
   /** Decide one proposal; a preview waits for `confirm`. */
   decideProposal(id: string, decision: ProposalDecision): Promise<WriteOutcome>
+  // spec: CITY-SOURCE-R014.1 -- the six planet edit methods. The capability
+  // `planetEdits` is true only when all six work; a source without it keeps
+  // edits in the local save only, and a call without the capability rejects
+  // with `PLANET_EDITS_UNSUPPORTED`.
+  /** The edit policy and the rights of the caller for one shared planet. */
+  planetPolicy(ref: PlanetRef): Promise<PlanetPolicyRead>
+  /** The edit log after a sequence, in order, with the next cursor. */
+  planetEdits(ref: PlanetRef, afterSeq: number, limit: number): Promise<PlanetEditRead>
+  /** Append entries behind an expected sequence; returns the last stored sequence. */
+  appendPlanetEdits(ref: PlanetRef, put: PlanetEditAppend): Promise<PlanetEditAppendReceipt>
+  /** The snapshot records of the brick keys. */
+  planetSnapshots(ref: PlanetRef, keys: readonly string[]): Promise<PlanetSnapshotRead>
+  /** Store snapshot records. */
+  putPlanetSnapshots(ref: PlanetRef, records: readonly PlanetSnapshotRecord[]): Promise<PlanetSnapshotPutReceipt>
+  /** Move folded entries out of the log into its history. */
+  trimPlanetEdits(ref: PlanetRef, seqs: readonly number[]): Promise<PlanetEditTrimReceipt>
+  // spec: CITY-SOURCE-R014.3 -- the owner actions the grant rides on. The
+  // grant opens through the preview and the confirm of CITY-SOURCE-R008;
+  // the end needs no preview, because it only takes a right away.
+  /** Previews one grant of one world; its confirm opens it. */
+  openPlanetGrant(ref: PlanetRef, terms: PlanetGrantTerms): Promise<PlanetGrantPreview>
+  /** Ends one grant at once and without a preview. */
+  endPlanetGrant(ref: PlanetRef, grantId: string): Promise<PlanetGrantEndReceipt>
   /** Release the source's resources. */
   close(): void
+}
+
+/** The six planet edit method names, in the order the interface carries them. */
+const PLANET_EDIT_METHODS = [
+  'planetPolicy',
+  'planetEdits',
+  'appendPlanetEdits',
+  'planetSnapshots',
+  'putPlanetSnapshots',
+  'trimPlanetEdits',
+] as const satisfies readonly (keyof CitySource)[]
+
+/**
+ * The `planetEdits` capability of one candidate source (CITY-SOURCE-R014.1):
+ * true only when the source reports the capability and carries all six planet
+ * edit methods. A source with five methods reports it false.
+ */
+export function planetEditsSupported(source: unknown): boolean {
+  if (source === null || typeof source !== 'object') return false
+  const candidate = source as { capabilities?: SourceCapabilities } & Partial<Record<(typeof PLANET_EDIT_METHODS)[number], unknown>>
+  if (candidate.capabilities?.planetEdits !== true) return false
+  return PLANET_EDIT_METHODS.every((name) => typeof candidate[name] === 'function')
 }

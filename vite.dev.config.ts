@@ -101,6 +101,8 @@ export default defineConfig({
     serveDir('/city-kit/upstream', resolve(ROOT, 'dist/upstream')),
     serveDir('/city-kit', resolve(ROOT, process.env.CITY_KIT_OUT ?? 'build/kit')),
     serveDir('/scenarios', resolve(ROOT, 'scenarios')),
+    // The fixture mods the hot-path proof loads under ?mods=1 (CITY-PACKAGE-R007.5).
+    serveDir('/mods', resolve(ROOT, 'e2e/fixtures/mods')),
     devHostScript(),
   ],
   // A dependency the first page does not import is found only when a later page needs it, and Vite then re-optimizes and

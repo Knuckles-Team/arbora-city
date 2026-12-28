@@ -1,3 +1,4 @@
+// spec: CITY-MAPPING-R004.1
 /**
  * @file coverage.test.ts
  * @description CITY-MAPPING-R004.1: the coverage manifest derives from the catalog.

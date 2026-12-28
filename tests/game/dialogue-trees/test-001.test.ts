@@ -1,3 +1,4 @@
+// spec: CITY-NPC-R008.1
 // CITY-NPC-R008.1 — Test: Define tree
 // T-1001: Dialogue tree created
 

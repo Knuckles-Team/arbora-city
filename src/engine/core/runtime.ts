@@ -28,7 +28,7 @@ import { init3D } from './render3d'
 import { createShell, labelSource, type CityShell } from './shell'
 import { eventTail, LAG_FRAMES, NumberRing, percentile, samplePerf, tickRate } from './perf'
 import { AGENT_STATES, resetSim, world, type RecordedAction } from './sim'
-import type { CityActions, CityRenderDiagnostics, CityRenderer, DebugSample, DebugSelection, EngineNumbers, PerfSample, SelectionHit } from './types'
+import type { CityActions, CityRenderDiagnostics, CityRenderer, DebugMod, DebugMods, DebugSample, DebugSelection, EngineNumbers, PerfSample, SelectionHit } from './types'
 import { initUI, type CityUi } from './ui'
 import { createNpcDialogueManager } from './npcDialogue'
 import { answerQuery, type CityQuery, type QueryManager } from './queries'
@@ -38,7 +38,7 @@ import { loadCatalog } from '../mapping/catalog'
 import { roleFor, type ConnectorClassEntry, type RoleResult } from '../mapping/roles'
 import { exportBugReport } from '../runtime/bugReport'
 import type { InputLogEntry, InputLogHeader } from '../runtime/inputLog'
-import { selectProfile, type ProfileName } from '../arch/profiles'
+import { probeWebgpuAdapter, selectProfile, type ProfileName } from '../arch/profiles'
 import type { DigestRecord } from '../runtime/replay'
 import type { EngineRefusal, SimMessage } from '../runtime/messages'
 import { startSim, type SimClient, type SimInit } from '../runtime/simClient'
@@ -356,16 +356,12 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
 
   // spec: CITY-RUNTIME-R002.2, CITY-RUNTIME-R002.5 -- the session's fixed numbers and the digests of this run.
   const record = options.record ?? false
-  // spec: CITY-PERF-R014.3 -- the crowd cap is read from the profile once, here, and fixed for the session: it goes
-  // into the input log header and the worker's init. The tier controller changes render work only and never this.
-  const profile = selectProfile({
-    coarsePointer: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches,
-    shorterSideCssPx: typeof screen === 'undefined' ? 1080 : Math.min(screen.width, screen.height),
-    maxTextureDimension2D: 8192,
-    option: options.profile,
-    search: typeof location === 'undefined' ? '' : location.search,
-  })
-  const header: InputLogHeader = { profile: profile.name, crowdAgents: profile.upstream.crowdAgents }
+  // spec: CITY-PERF-R014.3, CITY-ARCH-R016 -- the profile of this session is chosen once, in boot(): the
+  // `phone-native` condition asks whether a WebGPU adapter answered, and that answer is async. The crowd cap
+  // goes into the input log header and the worker's init from there; the tier controller changes render work
+  // only and never this. The header is the session's; boot() replaces it before any reader can run
+  // (downloadReport is guarded by the sim, which boot() sets after the assignment).
+  let header!: InputLogHeader
   let bootStart: { timeOfDayS: number; speed: number; layout: LayoutOverride | null } = { timeOfDayS: 0, speed, layout: null }
   // spec: CITY-RUNTIME-R001.1, CITY-RUNTIME-R002.5, CITY-ARCH-R020.6 -- the simulation worker owns the city world.
   // Every state-changing call below is one command to it; the worker logs it at its own tick, posts a digest every
@@ -840,6 +836,19 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       snapshotTransport: snapshotTransportKind,
     })
   }
+  // spec: CITY-PACKAGE-R007.5 -- the Debug section's mods: the loaded mods in dependency order,
+  // then the failures by id, and the row ids of the merged items table.
+  function modsSample(): DebugMods {
+    if (!modsResult) return { entries: [], items: [] }
+    const entries: DebugMod[] = modsResult.loaded.map((m) => ({ id: m.id, status: 'Loaded', refusal: null }))
+    const failures: DebugMod[] = []
+    for (const [id, status] of Object.entries(modsResult.statuses)) {
+      if (status.kind === 'Failed') failures.push({ id, status: 'Failed', refusal: status.code })
+    }
+    failures.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    return { entries: [...entries, ...failures], items: [...modsResult.tables.items.keys()] }
+  }
+
   function debugSample(): DebugSample {
     const diag = renderer?.diagnostics?.() ?? EMPTY_PERF
     const lags = lagRing.values()
@@ -851,6 +860,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       workerLag: { p50: percentile(lags, 50), p95: percentile(lags, 95) },
       eventLog: eventTail(applied),
       selection: selectionMapping(),
+      mods: modsSample(),
     }
   }
 
@@ -914,6 +924,19 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
   window.addEventListener('blur', onBlur)
 
   async function boot(): Promise<void> {
+    // spec: CITY-ARCH-R016 -- the profile is picked once per session, here: the `phone-native` condition needs
+    // the WebGPU adapter's answer, which is async, and the header and the worker init below are built in this boot.
+    const webgpuAdapter = await probeWebgpuAdapter()
+    const profile = selectProfile({
+      coarsePointer: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches,
+      shorterSideCssPx: typeof screen === 'undefined' ? 1080 : Math.min(screen.width, screen.height),
+      maxTextureDimension2D: 8192,
+      crossOriginIsolated: globalThis.crossOriginIsolated === true,
+      webgpuAdapter,
+      option: options.profile,
+      search: typeof location === 'undefined' ? '' : location.search,
+    })
+    header = { profile: profile.name, crowdAgents: profile.upstream.crowdAgents }
     let fleet = FLEET_SNAPSHOT
     let layoutDoc: LayoutOverride | null = null
     try {

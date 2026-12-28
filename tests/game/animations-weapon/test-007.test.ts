@@ -1,3 +1,4 @@
+// spec: CITY-COMBAT-R010.7
 // GAME-ANIMATIONS-WEAPON-T1007 — Test: Fire sync with muzzle
 // T-1007: Sync fire with muzzle
 

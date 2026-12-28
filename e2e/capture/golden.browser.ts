@@ -1,3 +1,5 @@
+// spec: CITY-CAPTURE-R003
+// spec: CITY-CAPTURE-R002
 /**
  * @file golden.browser.ts
  * @description The golden capture suite: CITY-CAPTURE-R002.2 writes the eight

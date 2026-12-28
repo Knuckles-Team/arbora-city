@@ -1,3 +1,5 @@
+// spec: CITY-PLANET-R002.1
+// spec: CITY-PLANET-R001.1
 // spec: CITY-COSMOS-R014
 import { generateGalaxy } from '../../../src/engine/galaxy/catalog.js'
 import { Mesh, Vector3 } from 'three'

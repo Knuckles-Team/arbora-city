@@ -1,3 +1,4 @@
+// spec: CITY-NPC-R002.1
 // GAME-AI-BEHAVIOR-TREE-T1001
 // T-1001: Define behavior tree — Tree defined
 

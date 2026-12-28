@@ -1,3 +1,5 @@
+// spec: CITY-WORLD-R119.9
+// spec: CITY-WORLD-R119.11
 import { describe, it, expect } from 'vitest';
 import { WaterSystemManager } from '../../../src/game/city/city/water/water.js';
 

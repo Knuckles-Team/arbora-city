@@ -1,3 +1,4 @@
+// spec: CITY-AVATAR-R024
 /**
  * @file ragdoll.test.ts
  * @description CITY-AVATAR-R024: the ragdoll machine, its joint limits, settling and the active cap.

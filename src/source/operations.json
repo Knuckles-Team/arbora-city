@@ -143,5 +143,37 @@
   {
     "op": "evolution.proposals.decide",
     "verb": "write"
+  },
+  {
+    "op": "fleet.city.planet.policy",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.city.planet.edits",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.city.planet.snapshots",
+    "verb": "ask"
+  },
+  {
+    "op": "fleet.city.planet.edits.append",
+    "verb": "write"
+  },
+  {
+    "op": "fleet.city.planet.snapshots.put",
+    "verb": "write"
+  },
+  {
+    "op": "fleet.city.planet.edits.trim",
+    "verb": "write"
+  },
+  {
+    "op": "fleet.city.planet.grant.open",
+    "verb": "write"
+  },
+  {
+    "op": "fleet.city.planet.grant.end",
+    "verb": "write"
   }
 ]

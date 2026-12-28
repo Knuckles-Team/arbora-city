@@ -1,3 +1,4 @@
+// spec: CITY-PERF-R010.3
 /**
  * @file gpuTimer.test.ts
  * @description CITY-PERF-R010.3: the GPU frame time comes from timestamp queries when the adapter has

@@ -1,3 +1,7 @@
+// spec: CITY-WARP-R001.4
+// spec: CITY-WARP-R001.3
+// spec: CITY-WARP-R001.2
+// spec: CITY-WARP-R001.1
 import { describe, expect, it } from 'vitest'
 import { warpProfile } from '../../../src/engine/warp/warpPass.js'
 

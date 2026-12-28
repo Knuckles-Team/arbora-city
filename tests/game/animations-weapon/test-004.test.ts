@@ -1,3 +1,4 @@
+// spec: CITY-COMBAT-R010.4
 // GAME-ANIMATIONS-WEAPON-T1004 — Test: Weapon reload
 // T-1004: Play weapon reload
 

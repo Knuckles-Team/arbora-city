@@ -75,7 +75,7 @@ export interface PhysicsSettings {
 
 /**
  * `maxBodies` is 4096 on `phone` and 16384 otherwise. `workerThreads` is what the profile asks of the threaded module
- * (CITY-ARCH-R020.9): 2 on `laptop` and `desktop`, none on `phone`. 2 is the count that meets the
+ * (CITY-ARCH-R020.9): 2 on `laptop`, `desktop` and `phone-native`, none on `phone`. 2 is the count that meets the
  * `city` scene budget: the bench measures 1.5 to 1.8 ms at 2 job threads and 2.0 to 3.0 ms at 4, where the
  * hand-off between threads costs more than a 75-body scene gains. The loader honours it only in an isolated page.
  */

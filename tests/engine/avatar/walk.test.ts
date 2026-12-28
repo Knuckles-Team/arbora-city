@@ -1,3 +1,4 @@
+// spec: CITY-AVATAR-R003
 /**
  * @file walk.test.ts
  * @description CITY-AVATAR-R003: the street-level walker — 6 m/s and a

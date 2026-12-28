@@ -433,6 +433,71 @@ def coal_plant(K):
     return o
 
 
+# spec: CITY-KIT-R014.1 — infrastructure and civic families of the row
+def cargo_rail_depot(K):
+    """A loading shed on a platform under a gantry, with dock doors and crates."""
+    o = [K.box("platform", 26.0, 16.0, 0.7, mat=K.get_mat("paving"))]
+    o.append(K.box("shed", 23.0, 12.0, 6.5, y=1.5, z=0.7, mat=K.get_mat("brick")))
+    o.append(K.box("shed-roof", 24.0, 13.0, 0.5, y=1.5, z=7.2, mat=K.get_mat("charcoal")))
+    for x in (-10.5, 0.0, 10.5):
+        o.append(K.box("gantry-col", 0.5, 0.5, 8.0, x=x, y=-6.8, z=0.7,
+                       mat=K.get_mat_metal("steel")))
+    o.append(K.box("gantry-beam", 22.0, 0.6, 0.6, y=-6.8, z=8.7,
+                   mat=K.get_mat_metal("steel")))
+    for x in (-7.0, 0.0, 7.0):
+        o.append(K.box("dock-door", 3.6, 0.15, 4.2, x=x, y=-4.42, z=0.7,
+                       mat=K.get_mat("charcoal")))
+    for (x, y) in ((-8.0, -6.0), (-6.4, -6.2), (5.0, -5.8), (6.6, -6.1)):
+        o.append(K.box("crate", 1.4, 1.4, 1.3, x=x, y=y, z=0.7, mat=K.get_mat("timber")))
+    return o
+
+
+def radio_station(K):
+    """An equipment hut under a tapered mast with platform rings and an antenna."""
+    o = [K.box("hut", 7.0, 5.5, 3.4, x=-4.5, mat=K.get_mat("plaster_warm"))]
+    o.append(K.box("hut-roof", 7.6, 6.1, 0.3, x=-4.5, z=3.4, mat=K.get_mat("charcoal")))
+    o.append(K.box("hut-door", 1.1, 0.12, 2.2, x=-4.5, y=-2.78, mat=K.get_mat("charcoal")))
+    o.append(K.cyl("mast", 1.1, 30.0, verts=10, x=3.5, r2=0.45,
+                   mat=K.get_mat_metal("metal")))
+    for z in (9.0, 18.0, 27.0):
+        r = 1.1 - 0.65 * (z / 30.0)
+        o.append(K.cyl("ring", r + 0.55, 0.25, verts=10, x=3.5, z=z,
+                       mat=K.get_mat_metal("metal_dark")))
+    o.append(K.cyl("antenna", 0.12, 6.0, verts=6, x=3.5, z=30.0,
+                   mat=K.get_mat_metal("metal")))
+    return o
+
+
+def toll_plaza(K):
+    """Three booths under a canopy slab on posts, with an approach apron."""
+    o = [K.box("apron", 13.0, 6.5, 0.25, mat=K.get_mat("asphalt"))]
+    for x in (-4.0, 0.0, 4.0):
+        o.append(K.box("booth", 1.8, 1.8, 2.7, x=x, y=-1.2, z=0.25,
+                       mat=K.get_mat("white")))
+        o.append(K.box("booth-glass", 1.5, 1.5, 0.9, x=x, y=-1.2, z=2.0,
+                       mat=K.get_mat_glass("glass_cool")))
+        o.append(K.box("booth-roof", 2.1, 2.1, 0.2, x=x, y=-1.2, z=2.95,
+                       mat=K.get_mat("charcoal")))
+    o.append(K.box("canopy", 12.0, 4.6, 0.35, y=1.2, z=3.6,
+                   mat=K.get_mat("stone_pale")))
+    for x in (-5.4, 5.4):
+        o.append(K.box("post", 0.4, 0.4, 3.6, x=x, y=1.2, mat=K.get_mat_metal("steel")))
+    o.append(K.box("sign", 3.2, 0.14, 0.8, y=1.2, z=4.0, mat=K.get_mat("taxi_yellow")))
+    return o
+
+
+def cooling_tower(K):
+    """A tapered shell on a basin ring with a flared throat and rim."""
+    o = [K.cyl("basin", 7.4, 0.9, verts=16, mat=K.get_mat("stone_pale"))]
+    o.append(K.cyl("shell", 6.2, 19.0, verts=16, z=0.9, r2=3.4,
+                   mat=K.get_mat("brick")))
+    o.append(K.cyl("throat", 3.4, 2.2, verts=16, z=19.9, r2=3.9,
+                   mat=K.get_mat("brick")))
+    o.append(K.cyl("rim", 4.1, 0.4, verts=16, z=22.1,
+                   mat=K.get_mat_metal("metal_dark")))
+    return o
+
+
 SPECS = [
     ("building.police-station", police_station, "building", (13.2, 9.9, 14.0)),
     ("building.firehouse", firehouse, "building", (15.0, 11.2, 10.0)),
@@ -447,6 +512,10 @@ SPECS = [
     ("building.train-yard", train_yard, "building", (25.0, 17.0, 6.0)),
     ("building.nuclear-plant", nuclear_plant, "building", (25.0, 15.0, 9.0)),
     ("building.coal-plant", coal_plant, "building", (23.0, 15.0, 14.5)),
+    ("building.cargo-rail-depot", cargo_rail_depot, "building", (26.5, 16.5, 9.6)),
+    ("building.radio-station", radio_station, "building", (13.8, 7.0, 36.5)),
+    ("building.toll-plaza", toll_plaza, "building", (13.5, 7.2, 5.2)),
+    ("building.cooling-tower", cooling_tower, "building", (15.4, 15.4, 22.9)),
 ]
 
 

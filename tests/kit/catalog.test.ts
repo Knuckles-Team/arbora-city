@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { builtKit, kitAvailable } from '../support/builtKit'
 
@@ -52,5 +53,65 @@ describe.skipIf(!kitAvailable)('CITY-KIT-R016 catalog', () => {
     }
 
     expect(lock.map((l) => l.file).sort()).toEqual(kitFiles(dir))
+  }, 300_000)
+})
+
+/** The 35 family ids of the row, in the order the row lists them. */
+const R014_1_FAMILIES = [
+  'building.police-station', 'building.firehouse', 'building.hospital', 'building.energy-plant',
+  'building.nuclear-plant', 'building.coal-plant', 'building.water-works', 'building.funeral-home',
+  'building.train-station', 'building.bus-station', 'building.airport-terminal', 'building.cargo-rail-depot',
+  'building.shipyard', 'building.train-yard', 'building.farm-barn', 'building.farm-house',
+  'building.farmers-market', 'landscape.orchard-row', 'building.house-suburban', 'landscape.rural-plot',
+  'building.city-hall', 'building.courthouse', 'building.treasury', 'building.passport-office',
+  'building.post-office', 'building.radio-station', 'building.tv-tower', 'building.library',
+  'building.school', 'building.university', 'building.planning-office', 'building.toll-plaza',
+  'building.cooling-tower', 'building.landfill', 'building.datacenter',
+]
+
+// spec: CITY-KIT-R014.1
+describe.skipIf(!kitAvailable)('CITY-KIT-R014.1 infrastructure and civic families', () => {
+  it('families_r014_1', async () => {
+    const { dir } = await builtKit()
+    const catalog = JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8'))
+    type Fam = { id: string; file: string; category: string; bounds: [number[], number[]]; triangles: number[] }
+    const byId = new Map<string, Fam>(catalog.families.map((f: Fam) => [f.id, f]))
+    const readJson = (rel: string) => JSON.parse(readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8'))
+    const registry = readJson('../../kit/families.json') as Record<string, { stage: string; category: string }>
+    const style = readJson('../../kit/style/style.json') as { budgets: Record<string, number[]> }
+    for (const id of R014_1_FAMILIES) {
+      const fam = byId.get(id)
+      expect(fam, `the catalog lists ${id}`).toBeDefined()
+      expect(existsSync(join(dir, fam!.file))).toBe(true)
+      expect(registry[id], `the registry names ${id}`).toBeDefined()
+      expect(registry[id].stage).toMatch(/^stage\d\d_/)
+      expect(registry[id].category).toBe(fam!.category)
+      // the budget table derives the category from the measured bounds
+      const [lo, hi] = fam!.bounds
+      const w = hi[0] - lo[0]
+      const h = hi[1] - lo[1]
+      const d = hi[2] - lo[2]
+      const derived = id.startsWith('landscape.')
+        ? 'nature'
+        : h >= 30 ? 'skyscraper' : Math.max(w, d) >= 20 ? 'building-large' : 'building-small'
+      expect(fam!.category, `${id} follows the budget table`).toBe(derived)
+      // every LOD stays inside the category budget
+      const caps = style.budgets[fam!.category]
+      expect(caps, `the budget table names ${fam!.category}`).toBeDefined()
+      fam!.triangles.forEach((count, level) => {
+        expect(count, `${id} LOD${level} triangles`).toBeLessThanOrEqual(caps[level])
+      })
+    }
+  }, 300_000)
+  it('registry_covers_every_family_with_its_derived_category', async () => {
+    const { dir } = await builtKit()
+    const catalog = JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8'))
+    type Fam = { id: string; category: string }
+    const registry = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/families.json', import.meta.url)), 'utf8')) as Record<string, { stage: string; category: string }>
+    expect(Object.keys(registry).sort()).toEqual(catalog.families.map((f: Fam) => f.id).sort())
+    for (const fam of catalog.families as Fam[]) {
+      expect(registry[fam.id], `the registry names ${fam.id}`).toBeDefined()
+      expect(registry[fam.id].category, `${fam.id} category matches the build`).toBe(fam.category)
+    }
   }, 300_000)
 })

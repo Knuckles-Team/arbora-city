@@ -1,3 +1,4 @@
+// spec: CITY-CONTROL-R001.2
 /**
  * @file confirmDialog.test.ts
  * @description CITY-CONTROL-R001.2: one confirm dialog shows the plan and

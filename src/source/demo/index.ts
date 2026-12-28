@@ -51,7 +51,7 @@ export function createDemoSource(
     seed,
     // spec: CITY-PACKAGE-R004.3
     scenario,
-    capabilities: { heartbeat: false, edits: false, dispatch: false, control: false },
+    capabilities: { heartbeat: false, edits: false, dispatch: false, control: false, planetEdits: false },
     classes: () => Promise.resolve(DEMO_FLEET_CLASSES),
     fleet: () => Promise.resolve(FLEET_SNAPSHOT),
     layout: () => Promise.resolve(null),
@@ -77,6 +77,17 @@ export function createDemoSource(
     proposals: () => Promise.resolve([] as ProposalList),
     decideProposal: (_id: string, _decision: ProposalDecision) =>
       refuse('DEMO_NO_ACTIONS', 'the demo source takes no proposal decision', 'decideProposal'),
+    // spec: CITY-SOURCE-R014.1 -- planet edits: the demo source keeps its
+    // store in the local save only once CITY-SOURCE-R014.4 lands it, so the
+    // capability is off and every call refuses here.
+    planetPolicy: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'planetPolicy'),
+    planetEdits: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'planetEdits'),
+    appendPlanetEdits: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'appendPlanetEdits'),
+    planetSnapshots: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'planetSnapshots'),
+    putPlanetSnapshots: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'putPlanetSnapshots'),
+    trimPlanetEdits: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'trimPlanetEdits'),
+    openPlanetGrant: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'openPlanetGrant'),
+    endPlanetGrant: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'endPlanetGrant'),
     close: () => undefined,
   }
 }
