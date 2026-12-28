@@ -4,7 +4,7 @@
  * serves the embed page, `openCity` loads any scenario, and the hot-path proof
  * reads the debug view and replays a recorded run.
  */
-// spec: CITY-PACKAGE-R004, CITY-PACKAGE-R004.4, CITY-PACKAGE-R004.5
+// spec: CITY-PACKAGE-R004, CITY-PACKAGE-R004.4, CITY-PACKAGE-R004.5, CITY-PACKAGE-R007.5
 import { existsSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -71,4 +71,32 @@ test('dev_server_serves_a_scenario_with_the_debug_view', async ({ page }) => {
   } finally {
     rmSync(bundlePath, { force: true })
   }
+})
+
+// spec: CITY-PACKAGE-R007.5
+test('two_mods_load_in_order_and_a_bad_one_is_refused', async ({ page }) => {
+  // The dev page serves the three fixture mods under ?mods=1; the mount loads them before the first frame.
+  const handle = await openCity(page, { extra: { mods: '1' } })
+  await expect
+    .poll(async () => (await handle.getDebug()).mods.entries.length, { timeout: 60_000 })
+    .toBe(3)
+  const debug = await handle.getDebug()
+  // Two Loaded mods in dependency order (mod-b depends on mod-a, so mod-a loads first),
+  // and one Failed with MOD_EXECUTABLE: the mod carries a .js file.
+  expect(debug.mods.entries).toEqual([
+    { id: 'mod-a', status: 'Loaded', refusal: null },
+    { id: 'mod-b', status: 'Loaded', refusal: null },
+    { id: 'mod-bad', status: 'Failed', refusal: 'MOD_EXECUTABLE' },
+  ])
+  // The merged items appear in the inventory; the refused mod merges nothing.
+  expect(debug.mods.items).toEqual(['item-a1', 'item-b1'])
+
+  // The debug view lists them.
+  await page.keyboard.press('F4')
+  const debugSection = page.locator('[data-hud-section="debug"]')
+  await expect(debugSection).toBeVisible()
+  await expect(debugSection).toContainText('mod-a Loaded')
+  await expect(debugSection).toContainText('mod-b Loaded')
+  await expect(debugSection).toContainText('mod-bad Failed (MOD_EXECUTABLE)')
+  await expect(debugSection).toContainText('Merged items: item-a1, item-b1')
 })

@@ -712,6 +712,21 @@ export interface DebugSelection {
   driverStreams: string[]
 }
 
+/** One mod's line in the Debug section (CITY-PACKAGE-R007.5). */
+export interface DebugMod {
+  id: string
+  status: 'Found' | 'Validated' | 'Loaded' | 'Failed'
+  /** The refusal code of a failed mod; null otherwise. */
+  refusal: string | null
+}
+/** The mods loaded at boot and the items they merged (CITY-PACKAGE-R007.5). */
+export interface DebugMods {
+  /** The loaded mods in dependency order, then the failures by id. */
+  entries: DebugMod[]
+  /** The row ids of the merged items table: the inventory the mods extended. */
+  items: string[]
+}
+
 /** What the Debug section shows, and what `CityHandle.getDebug()` returns. */
 export interface DebugSample {
   frameP50Ms: number
@@ -724,4 +739,6 @@ export interface DebugSample {
   /** The last 20 applied events, newest first. */
   eventLog: DebugEvent[]
   selection: DebugSelection | null
+  /** The mods loaded at boot and the merged items (CITY-PACKAGE-R007.5). */
+  mods: DebugMods
 }

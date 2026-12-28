@@ -25,9 +25,9 @@ export interface EmbedQuery {
   passthrough: Partial<Record<(typeof PASSTHROUGH)[number], string>>
 }
 
-// spec: CITY-PACKAGE-R004.2
+// spec: CITY-PACKAGE-R004.2, CITY-PACKAGE-R007.5
 const OWNED = ['seed', 'scenario', 'speed', 'time', 'quality', 'source'] as const
-const PASSTHROUGH = ['hud', 'renderer', 'record', 'replay', 'sandbox', 'profile'] as const
+const PASSTHROUGH = ['hud', 'renderer', 'record', 'replay', 'sandbox', 'profile', 'mods'] as const
 /** The parameters the platform owns when the source is the host. */
 const DEMO_ONLY = ['scenario', 'seed', 'speed', 'time'] as const
 

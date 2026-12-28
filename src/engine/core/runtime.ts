@@ -28,7 +28,7 @@ import { init3D } from './render3d'
 import { createShell, labelSource, type CityShell } from './shell'
 import { eventTail, LAG_FRAMES, NumberRing, percentile, samplePerf, tickRate } from './perf'
 import { AGENT_STATES, resetSim, world, type RecordedAction } from './sim'
-import type { CityActions, CityRenderDiagnostics, CityRenderer, DebugSample, DebugSelection, EngineNumbers, PerfSample, SelectionHit } from './types'
+import type { CityActions, CityRenderDiagnostics, CityRenderer, DebugMod, DebugMods, DebugSample, DebugSelection, EngineNumbers, PerfSample, SelectionHit } from './types'
 import { initUI, type CityUi } from './ui'
 import { createNpcDialogueManager } from './npcDialogue'
 import { answerQuery, type CityQuery, type QueryManager } from './queries'
@@ -840,6 +840,19 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       snapshotTransport: snapshotTransportKind,
     })
   }
+  // spec: CITY-PACKAGE-R007.5 -- the Debug section's mods: the loaded mods in dependency order,
+  // then the failures by id, and the row ids of the merged items table.
+  function modsSample(): DebugMods {
+    if (!modsResult) return { entries: [], items: [] }
+    const entries: DebugMod[] = modsResult.loaded.map((m) => ({ id: m.id, status: 'Loaded', refusal: null }))
+    const failures: DebugMod[] = []
+    for (const [id, status] of Object.entries(modsResult.statuses)) {
+      if (status.kind === 'Failed') failures.push({ id, status: 'Failed', refusal: status.code })
+    }
+    failures.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    return { entries: [...entries, ...failures], items: [...modsResult.tables.items.keys()] }
+  }
+
   function debugSample(): DebugSample {
     const diag = renderer?.diagnostics?.() ?? EMPTY_PERF
     const lags = lagRing.values()
@@ -851,6 +864,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
       workerLag: { p50: percentile(lags, 50), p95: percentile(lags, 95) },
       eventLog: eventTail(applied),
       selection: selectionMapping(),
+      mods: modsSample(),
     }
   }
 

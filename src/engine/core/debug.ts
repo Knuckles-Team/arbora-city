@@ -17,6 +17,10 @@ export function debugLines(sample: DebugSample): string[] {
     `Triangles: ${sample.triangles}`,
     `Tick rate: ${fixed(sample.tickRate)} /s`,
     `Worker lag: p50 ${fixed(sample.workerLag.p50)} ms, p95 ${fixed(sample.workerLag.p95)} ms`,
+    // spec: CITY-PACKAGE-R007.5 -- the mods and the merged items the inventory shows.
+    'Mods:',
+    ...sample.mods.entries.map((m) => `  ${m.id} ${m.status}${m.refusal ? ` (${m.refusal})` : ''}`),
+    `Merged items: ${sample.mods.items.join(', ') || 'none'}`,
     'Event log:',
   ]
   for (const e of sample.eventLog) {

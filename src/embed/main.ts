@@ -1,10 +1,12 @@
 /** Browser entry for the host-backed city and the standalone demo. */
 import { mountCity, type CityHandle } from '../engine/index'
 import { isCitySandbox } from '../engine/core/sandbox'
+import { PACKAGE_VERSION } from '../engine/runtime/version'
 import { createArboraSource, createDemoSource, type CitySource, type ScenarioDocument } from '../source/index'
 import { registerDevTools } from './devTools'
 import { EmbedQueryError } from './errors'
 import { readHost, type EmbedHost } from './host'
+import { prepareDevMods } from './modsReader'
 import { parseEmbedQuery, timeOfDaySeconds, type EmbedQuery } from './query'
 import { startReplay } from './replayRun'
 import { loadScenario } from './scenarioLoader'
@@ -97,12 +99,19 @@ export async function boot(overrides: Partial<BootDeps> = {}): Promise<CityHandl
   }
 
   const demo = source.kind === 'demo'
+  // spec: CITY-PACKAGE-R007.5 -- the dev page serves the three fixture mods under ?mods=1;
+  // the mount loads them before the first frame (CITY-PACKAGE-R007.4).
+  const devMods = query.passthrough.mods === '1' ? await prepareDevMods() : null
+  const mods = devMods
+    ? { dir: '/mods', packageVersion: PACKAGE_VERSION, reader: devMods.reader, rows: devMods.rows }
+    : undefined
   // The local sandbox (a dev build on a loopback host, `?sandbox=1`) may start paused (CITY-CONTROL-R004.4).
   const sandbox = isCitySandbox(query.passthrough.sandbox)
   const handle = deps.mountCity(container, {
     sandbox,
     speed: sandbox && query.speed === 0 ? 0 : undefined,
     source,
+    mods,
     kitBaseUrl: host?.kitBaseUrl ?? new URL('./city-kit', window.location.href).pathname,
     reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     seed: query.seed,
