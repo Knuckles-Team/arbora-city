@@ -5,7 +5,7 @@
 // spec: CITY-KIT-R022.2
 // spec: CITY-KIT-R022.5
 // spec: CITY-KIT-R005
-import { NodeIO } from '@gltf-transform/core'
+import { NodeIO, type Node } from '@gltf-transform/core'
 import { MeshoptSimplifier } from 'meshoptimizer'
 import { describe, expect, it } from 'vitest'
 import { KitBuildMachine } from '../../kit/buildMachine.mjs'
@@ -149,8 +149,20 @@ describe('CITY-KIT-R005 every family ships its levels', () => {
       const id = f.split('/')[1].replace('.glb', '')
       const category = categoryOf.get(id)!
       const doc = await new NodeIO().registerExtensions((await import('@gltf-transform/extensions')).ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': (await import('meshoptimizer')).MeshoptDecoder }).readBinary(readFileSync(join(dir, f)))
-      const tri = (n: string) =>
-        doc.getRoot().listNodes().find((x) => x.getName() === n)?.getMesh()?.listPrimitives().reduce((a, p) => a + p.getIndices()!.getCount() / 3, 0)
+      // quantize splits a level's mesh onto child nodes, so the count walks the
+      // whole subtree under the level's node, not only its own mesh
+      const tri = (n: string) => {
+        const root = doc.getRoot().listNodes().find((x) => x.getName() === n)
+        if (!root) return undefined
+        let t = 0
+        const walk = (node: Node): void => {
+          const mesh = node.getMesh()
+          if (mesh) for (const p of mesh.listPrimitives()) t += p.getIndices()!.getCount() / 3
+          for (const c of node.listChildren()) walk(c)
+        }
+        walk(root)
+        return t
+      }
       const levels = category === 'interior' ? 2 : 3
       const counts = Array.from({ length: levels }, (_, l) => tri(`${id}.lod${l}`))
       for (const c of counts) expect(c, f).toBeGreaterThan(0)
