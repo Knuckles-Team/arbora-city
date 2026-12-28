@@ -1,3 +1,4 @@
+// spec: CITY-WORLD-R047
 /**
  * @file cityState.test.ts
  * @description Tests for the city-state client (CITY-WORLD-R047).

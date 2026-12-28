@@ -1,3 +1,4 @@
+// spec: CITY-WORLD-R047.1
 /**
  * @file avatarPresence.test.ts
  * @description Avatar presence system tests (CITY-SOURCE-R007).

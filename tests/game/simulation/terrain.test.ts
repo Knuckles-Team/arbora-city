@@ -1,3 +1,4 @@
+// spec: CITY-WORLD-R118
 import { describe, it, expect } from 'vitest';
 import { createTileMapData } from '../../../src/game/types/tile';
 import { generateTerrain } from '../../../src/game/simulation/terrain';
