@@ -1063,6 +1063,9 @@ export interface ZoneSpawnRecipe {
   program: readonly CatalogFamilyRef[]
 }
 
+// The tier recipes below describe the built kit: each dimension is the family's measured
+// catalog bound, which the bevel of CITY-KIT-R003 rounds by about a millimetre at a ridge
+// or a sloped face, so they carry the measured decimals rather than the design numbers.
 export const CITY_CENTRE_PROGRAM: readonly CatalogFamilyRef[] = [
   { id: 'building.skyscraper-slab', w: 15.0, d: 12.0, h: 34.75 },
   { id: 'building.skyscraper-setback', w: 22, d: 18, h: 51.65 },
@@ -1081,8 +1084,8 @@ export const CITY_CENTRE_PROGRAM: readonly CatalogFamilyRef[] = [
   { id: 'building.stadium', w: 33.5, d: 28.0, h: 13.8 },
   { id: 'building.train-station', w: 24.6, d: 17.8, h: 12.2 },
   { id: 'building.apartment-rowhouse', w: 4.135, d: 5.03, h: 11.15 },
-  { id: 'building.arcade', w: 12.6, d: 11.98, h: 6.75 },
-  { id: 'building.restaurant-row', w: 16.6, d: 13.95, h: 6.45 },
+  { id: 'building.arcade', w: 12.6, d: 11.978, h: 6.75 },
+  { id: 'building.restaurant-row', w: 16.6, d: 13.9461, h: 6.45 },
 ]
 
 export const SUBURBAN_PROGRAM: readonly CatalogFamilyRef[] = [
@@ -1096,27 +1099,27 @@ export const SUBURBAN_PROGRAM: readonly CatalogFamilyRef[] = [
   { id: 'building.clinic', w: 8.05, d: 4.925, h: 7.85 },
   { id: 'building.library', w: 20, d: 18, h: 8.75 },
   { id: 'building.post-office', w: 20, d: 14, h: 7.95 },
-  { id: 'building.shop-bakery', w: 4.185, d: 5.422, h: 4.55 },
+  { id: 'building.shop-bakery', w: 4.185, d: 5.4142, h: 4.55 },
   { id: 'building.movie-theater', w: 20.6, d: 15.9, h: 13.9 },
   { id: 'building.police-station', w: 12.6, d: 9.8, h: 13.3 },
-  { id: 'building.firehouse', w: 14.6, d: 11.12, h: 9.3 },
+  { id: 'building.firehouse', w: 14.6, d: 11.1185, h: 9.3 },
   { id: 'building.apartment-rowhouse', w: 4.135, d: 5.03, h: 11.15 },
 ]
 
 export const RURAL_PROGRAM: readonly CatalogFamilyRef[] = [
-  { id: 'building.farm-barn', w: 18.232, d: 12.0, h: 9.2 },
-  { id: 'building.farm-house', w: 14.0, d: 11.1, h: 8.346 },
+  { id: 'building.farm-barn', w: 18.229, d: 12.0, h: 9.2 },
+  { id: 'building.farm-house', w: 14.0, d: 11.1, h: 8.345 },
   { id: 'building.fuel-station', w: 11.2, d: 8.3, h: 4.82 },
-  { id: 'building.warehouse', w: 28, d: 20, h: 8.065 },
+  { id: 'building.warehouse', w: 28, d: 20, h: 8.0634 },
   { id: 'building.garage', w: 10.05, d: 6.825, h: 6.3 },
   { id: 'building.coal-plant', w: 22.6, d: 14.6, h: 12.4 },
   { id: 'building.energy-plant', w: 24.6, d: 14.6, h: 14.4 },
   { id: 'building.nuclear-plant', w: 24.6, d: 14.75, h: 8.0 },
-  { id: 'building.oil-gas-plant', w: 28, d: 24, h: 14.1 },
+  { id: 'building.oil-gas-plant', w: 28, d: 24, h: 14.0786 },
   { id: 'building.ore-plant', w: 26, d: 22, h: 9.5 },
   { id: 'building.shipyard', w: 24.6, d: 16.6, h: 9.3 },
   { id: 'building.substation', w: 18, d: 12.12, h: 3.05 },
-  { id: 'building.water-works', w: 18.6, d: 12.6, h: 7.0 },
+  { id: 'building.water-works', w: 18.6, d: 12.6, h: 6.9931 },
   { id: 'building.waste-recycling', w: 20, d: 14, h: 5.15 },
 ]
 
