@@ -18,7 +18,7 @@ import { rollMap, type MapState } from './map-selection.js'
 import { viewTransition, type View } from './district-scenery.js'
 import * as THREE from 'three'
 import { WebGPURenderer } from 'three/webgpu'
-import { detectSoftwareRenderer, selectProfile } from '../engine/arch/profiles.js'
+import { detectSoftwareRenderer, probeWebgpuAdapter, selectProfile } from '../engine/arch/profiles.js'
 import { createSettlement, getSettlementLayout, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
 // spec: CITY-WORLD-R122
 import { objectives, order, prices, Refusal, transition, type Order } from '../engine/planet/first-settlement.js'
@@ -60,7 +60,8 @@ if (params.get('terrain') === NATIVE_RECIPE) {
   }
 }
 // Device profile: multisampling and the nearby-water effects follow it (CITY-ARCH-R016, CITY-PLANET-R002.6).
-const profile = selectProfile({ coarsePointer: matchMedia('(pointer: coarse)').matches, shorterSideCssPx: Math.min(screen.width, screen.height), maxTextureDimension2D: 8192, softwareRenderer: detectSoftwareRenderer(), search: location.search })
+const webgpuAdapter = await probeWebgpuAdapter()
+const profile = selectProfile({ coarsePointer: matchMedia('(pointer: coarse)').matches, shorterSideCssPx: Math.min(screen.width, screen.height), maxTextureDimension2D: 8192, crossOriginIsolated: globalThis.crossOriginIsolated === true, webgpuAdapter, softwareRenderer: detectSoftwareRenderer(), search: location.search })
 const water = waterFeaturesFor(profile.tier)
 canvas.dataset.profile = profile.name
 const galaxy = createGalaxyLayer(seed)

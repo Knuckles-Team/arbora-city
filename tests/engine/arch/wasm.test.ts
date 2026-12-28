@@ -12,6 +12,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { unbindJolt } from '../../../src/engine/physics/jolt/world'
 import { startJolt } from '../../support/jolt'
 import { callKernel, configureWasm, KernelUnavailableError, loadKernel, resetWasmForTests } from '../../../src/engine/arch/wasm'
+import { PHYSICS_SETTINGS } from '../../../src/engine/physics/types'
 
 /** `(module (memory (export "memory") 1) (func (export "run") (param i32 i32 i32)))`. */
 const KERNEL = new Uint8Array([
@@ -81,4 +82,11 @@ describe('the variant choice of loadUpstream', () => {
     expect(isolated.instance.threads).toBe(4)
     expect(isolated.fetched.filter((p) => p.endsWith('.wasm'))).toEqual(['/kit/upstream/jolt/jolt-physics.multithread.wasm.wasm'])
   }, 60_000)
+  // spec: CITY-ARCH-R020.9
+  it('the_profile_thread_split', () => {
+    // 2 on `laptop`, `desktop` and `phone-native`, 0 on `phone`: the worker asks the phone entry only for the
+    // `phone` profile, so every other profile rides the default entry's 2 job threads.
+    expect(PHYSICS_SETTINGS.default.workerThreads).toBe(2)
+    expect(PHYSICS_SETTINGS.phone.workerThreads).toBe(0)
+  })
 })
