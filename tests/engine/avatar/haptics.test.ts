@@ -1,3 +1,4 @@
+// spec: CITY-AVATAR-R021
 /**
  * @file haptics.test.ts
  * @description CITY-AVATAR-R021: vibration feedback is bounded and optional —

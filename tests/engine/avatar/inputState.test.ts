@@ -1,3 +1,4 @@
+// spec: CITY-AVATAR-R019
 /**
  * @file inputState.test.ts
  * @description CITY-AVATAR-R019: a key tapped and released between two

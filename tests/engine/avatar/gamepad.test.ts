@@ -1,3 +1,4 @@
+// spec: CITY-AVATAR-R020
 /**
  * @file gamepad.test.ts
  * @description CITY-AVATAR-R020: the stick dead zone reads 0 at 0.1 and 0.5
