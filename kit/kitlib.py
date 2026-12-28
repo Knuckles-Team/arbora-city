@@ -15,6 +15,7 @@ the bottom face; ico/torus z is the centre.
 """
 import bmesh
 import math
+import numpy as np
 import os
 import sys
 
@@ -395,6 +396,220 @@ def _union_ext(objs):
             round(max(zs) - min(zs), 3))
 
 
+# spec: CITY-KIT-R003 -- the bevel of the kit: one Bevel modifier per object,
+# its width and its segments following the material class of the style.
+def apply_bevel(obj, material_class):
+    """The one Bevel modifier of one object (CITY-KIT-R003).
+
+    The width and the segments come from the material class entry of the
+    style; the limit is the 30 degree angle and the normals harden at the
+    bevel. A class of zero width carries no modifier and records 0/0.
+    Returns the record the build report carries.
+    """
+    entry = _STYLE["materialClasses"][material_class]
+    width = float(entry["bevelWidthM"])
+    segments = int(entry["bevelSegments"])
+    if width > 0.0:
+        mod = obj.modifiers.new(name="bevel", type="BEVEL")
+        mod.width = width
+        mod.segments = segments
+        mod.limit_method = "ANGLE"
+        mod.angle_limit = math.radians(30.0)
+        # harden_normals fills the bevel's corner normals through an
+        # order-dependent C++ pass: the same mesh evaluates to different
+        # normals run to run, which flips the exporter's vertex merge and
+        # breaks the byte-identical builds of CITY-KIT-R008. The modifier is
+        # applied without it and _snap rebuilds the same hardened look in pure
+        # Python from the snapped geometry, so two builds write identical
+        # normals (CITY-KIT-R008).
+        mod.harden_normals = False
+        bpy.context.view_layer.objects.active = obj
+        obj.select_set(True)
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        _snap(obj)
+    return {"materialClass": material_class, "width": entry["bevelWidthM"], "segments": segments}
+
+
+def _snap(obj, grid=1e-5):
+    """Round the bevelled mesh onto a fixed grid and rebuild its normals
+    (CITY-KIT-R008).
+
+    The bevel evaluates new corner positions in mesh evaluation order, so a
+    permutation of faces between runs leaves last-bit differences behind. The
+    exporter merges vertices on exact bit equality over (position, normal,
+    color) rows, so that noise flips merge decisions and the vertex counts
+    wobble run to run. Snapping the positions to a 10 um grid removes the
+    positional noise; _canonicalize rebuilds the mesh so the stored face and
+    corner order cannot differ between runs; the hardened normals are then
+    rebuilt from the canonical geometry in pure Python, because the bevel's
+    own normal pass is order-dependent and cannot be snapped into agreement
+    (its wobble is larger than any grid that stays invisible).
+    """
+    me = obj.data
+    for v in me.vertices:
+        v.co = (
+            round(v.co.x / grid) * grid,
+            round(v.co.y / grid) * grid,
+            round(v.co.z / grid) * grid,
+        )
+    obj.data = _canonicalize(me)
+    _split_normals(obj.data)
+
+
+# spec: CITY-KIT-R008 -- the applied bevel stores some faces with an
+# order-dependent corner rotation and face order; the exporter's index buffer
+# follows the stored order, so two builds write different index buffers over
+# identical geometry. This rebuilds the mesh canonically: every face's corners
+# start at its lowest vertex index and the faces are sorted, with the
+# per-corner UV and colour data rotated along with their corners.
+def _canonicalize(me):
+    """Rebuild `me`'s content into a new mesh in canonical order."""
+    nloops = len(me.loops)
+    uv_snap = []
+    for layer in me.uv_layers:
+        arr = np.empty(nloops * 2, dtype=np.float32)
+        layer.data.foreach_get("uv", arr)
+        uv_snap.append((layer.name, arr))
+    col_snap = []
+    for layer in me.color_attributes:
+        if layer.domain != "CORNER":
+            continue
+        arr = np.empty(nloops * 4, dtype=np.float32)
+        layer.data.foreach_get("color", arr)
+        col_snap.append((layer.name, layer.data_type, arr))
+    faces = []
+    for p in me.polygons:
+        vs = list(p.vertices)
+        first = vs.index(min(vs))
+        faces.append(vs[first:] + vs[:first])
+    order = sorted(range(len(faces)), key=lambda i: tuple(faces[i]))
+    faces = [faces[i] for i in order]
+    perm_list = []
+    for old_i in order:
+        p = me.polygons[old_i]
+        vs = list(p.vertices)
+        t = len(vs)
+        first = vs.index(min(vs))
+        for j in range(t):
+            perm_list.append(p.loop_start + (first + j) % t)
+    perm = np.asarray(perm_list, dtype=np.int64)
+    new = bpy.data.meshes.new(me.name)
+    new.from_pydata([tuple(v.co) for v in me.vertices], [], faces)
+    for m in me.materials:
+        new.materials.append(m)
+    new.update()
+    for new_i, old_i in enumerate(order):
+        src = me.polygons[old_i]
+        dst = new.polygons[new_i]
+        dst.material_index = src.material_index
+        dst.use_smooth = src.use_smooth
+    for name, arr in uv_snap:
+        layer = new.uv_layers.new(name=name)
+        out = np.empty(nloops * 2, dtype=np.float32)
+        out[:] = arr.reshape(nloops, 2)[perm].reshape(-1)
+        layer.data.foreach_set("uv", out)
+    for name, data_type, arr in col_snap:
+        layer = new.color_attributes.new(name=name, type=data_type, domain="CORNER")
+        out = np.empty(nloops * 4, dtype=np.float32)
+        out[:] = arr.reshape(nloops, 4)[perm].reshape(-1)
+        layer.data.foreach_set("color", out)
+    new.update()
+    return new
+
+
+# spec: CITY-KIT-R008 -- the bevel's harden_normals fills custom corner
+# normals through an order-dependent C++ path; this rebuilds the same intent
+# (smooth within a surface, hard across a sharp edge) deterministically.
+_SHARP_COS = math.cos(math.radians(30.0))
+
+
+def _split_normals(me):
+    """Set deterministic split normals on one mesh (CITY-KIT-R008).
+
+    Face normals come from the snapped vertices with Newell's method; faces
+    joined by an edge whose dihedral angle is at most 30 degrees share a
+    smoothing group (union-find), and each corner averages the face normals of
+    the group's faces that meet that corner. Pure Python over a fixed iteration
+    order, so two builds write identical normals.
+    """
+    nf = len(me.polygons)
+    fn = [Vector((0.0, 0.0, 0.0)) for _ in range(nf)]
+    for poly in me.polygons:
+        vs = list(poly.vertices)
+        m = len(vs)
+        # Start the Newell cycle at the lowest vertex index: the stored
+        # winding may be any rotation of the same cycle, and the float
+        # summation order must not depend on which rotation Blender kept.
+        first = vs.index(min(vs))
+        if first:
+            vs = vs[first:] + vs[:first]
+        n = fn[poly.index]
+        for i in range(m):
+            a = me.vertices[vs[i]].co
+            b = me.vertices[vs[(i + 1) % m]].co
+            n.x += (a.y - b.y) * (a.z + b.z)
+            n.y += (a.z - b.z) * (a.x + b.x)
+            n.z += (a.x - b.x) * (a.y + b.y)
+        if n.length_squared > 0.0:
+            n.normalize()
+    edge_faces = {}
+    for poly in me.polygons:
+        for ek in poly.edge_keys:
+            edge_faces.setdefault(ek, []).append(poly.index)
+    parent = list(range(nf))
+
+    def find(x):
+        root = x
+        while parent[root] != root:
+            root = parent[root]
+        while parent[x] != root:
+            parent[x], x = root, parent[x]
+        return root
+
+    for ek in sorted(edge_faces):
+        faces = edge_faces[ek]
+        if len(faces) != 2:
+            continue
+        a, b = faces
+        if fn[a].length_squared == 0.0 or fn[b].length_squared == 0.0:
+            continue
+        if fn[a].dot(fn[b]) >= _SHARP_COS:
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[rb] = ra
+    gv_rows = {}
+    for poly in me.polygons:
+        root = find(poly.index)
+        n = fn[poly.index]
+        row = (n.x, n.y, n.z)
+        for vi in poly.vertices:
+            gv_rows.setdefault((root, vi), []).append(row)
+    gv = {}
+    for key in sorted(gv_rows):
+        rows = sorted(gv_rows[key])
+        acc = Vector((0.0, 0.0, 0.0))
+        for x, y, z in rows:
+            acc.x += x
+            acc.y += y
+            acc.z += z
+        if acc.length_squared > 0.0:
+            acc.normalize()
+        gv[key] = acc
+    loop_poly = {}
+    for poly in me.polygons:
+        start = poly.loop_start
+        for k in range(poly.loop_total):
+            loop_poly[start + k] = poly.index
+    out = []
+    for li, loop in enumerate(me.loops):
+        acc = gv.get((find(loop_poly[li]), loop.vertex_index))
+        if acc is not None and acc.length_squared > 0.0:
+            out.append((acc.x, acc.y, acc.z))
+        else:
+            out.append((0.0, 0.0, 1.0))
+    me.normals_split_custom_set(out)
+
+
 def family(fid, build_fn, category, lib=None, outdir=None, expect=None, material=None):
     """Build one family: assemble, pivot, export, report. Returns (report, obj).
     Builders receive the kitlib module as their single argument.
@@ -416,6 +631,11 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None, material
         bpy.ops.mesh.select_all(action="SELECT")
         bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.02)
         bpy.ops.object.mode_set(mode="OBJECT")
+    # spec: CITY-KIT-R008 -- join and triangulate store the loops in an order
+    # that varies run to run, and the bake writes the AO layer in the stored
+    # order, so the baked colours wobble before any bevel runs. Canonicalise
+    # the mesh first: the bake then sees the same input in every build.
+    obj.data = _canonicalize(obj.data)
     bake_ao_to_vertex_colors(obj)
     tri = tri_count(obj)
     nmat = len(obj.data.materials)
@@ -444,6 +664,18 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None, material
     if fid.startswith("tower."):
         sockets.append(add_socket(obj, "stack_bottom", (0.0, 0.0, -1.0), x=cx, y=cy, z=math.floor(mins[2] * 2.0) / 2.0, index=1))
         sockets.append(add_socket(obj, "stack_top", (0.0, 0.0, 1.0), x=cx, y=cy, z=math.floor(maxs[2] * 2.0) / 2.0, index=1))
+    # spec: CITY-KIT-R003 -- the bevel of the piece: the class of the
+    # dominant material slot (the slot with the most faces) pins the width
+    # and the segments of the one Bevel modifier the object carries.
+    bevel = None
+    if obj.data.materials:
+        counts = [0] * len(obj.data.materials)
+        for poly in obj.data.polygons:
+            counts[poly.material_index] += 1
+        dominant = max(range(len(counts)), key=lambda i: counts[i])
+        dominant_mat = obj.data.materials[dominant]
+        if dominant_mat is not None and dominant_mat.name in _CLASS_OF:
+            bevel = apply_bevel(obj, _CLASS_OF[dominant_mat.name])
     path = os.path.join(outdir or ensure_outdir(category), fid + ".glb")
     export_glb(obj, path, category, sockets)
     size = os.path.getsize(path)
@@ -464,6 +696,7 @@ def family(fid, build_fn, category, lib=None, outdir=None, expect=None, material
             {"kind": s["socket"]["kind"], "dir": list(s["socket"]["dir"]), "position": [s.location[0], s.location[2], -s.location[1]]}
             for s in sockets
         ],
+        "bevel": bevel,
     }
     for s in sockets:
         bpy.data.objects.remove(s, do_unlink=True)

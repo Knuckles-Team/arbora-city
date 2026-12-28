@@ -102,7 +102,7 @@ export async function runKitBuild({ out, families = 'all', blender, style = JSON
     report.steps.push('export')
     const built = exportFamilies(await blenderBinary(blender), out, families)
     for (const f of built) {
-      report.families[f.id] = { category: f.category, file: f.file, steps: ['export'], ...(f.material ? { material: f.material } : {}), sockets: f.sockets ?? [] }
+      report.families[f.id] = { category: f.category, file: f.file, steps: ['export'], ...(f.material ? { material: f.material } : {}), sockets: f.sockets ?? [], bevel: f.bevel ?? null }
       const path = join(out, f.file)
       writeFileSync(path, await canonicalize(readFileSync(path)))
     }
