@@ -11,9 +11,10 @@
 
 pub mod bark;
 pub mod field;
+pub mod ground;
 pub mod rock;
 
-use field::{cell_noise, gradient_noise, mean, relax_pass};
+use field::{cell_noise, mean, relax_pass};
 
 /// The surface a recipe grows. The names follow the closed recipe value
 /// table of CITY-KIT-R026.1.
@@ -168,6 +169,14 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
         _ => None,
     };
 
+    // spec: CITY-KIT-R026.5
+    // The ground surface, grown by its own model when the recipe names
+    // ground.
+    let ground = match recipe.values {
+        Values::Ground(v) => Some(ground::grow(&v, recipe.seed, size_px, period)),
+        _ => None,
+    };
+
     // The surface fields, in metres, tileable at the recipe's size.
     for y in 0..n {
         let py = y as f32 / size_px as f32 * period;
@@ -220,17 +229,29 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
                         - 0.004 * bs.flake[i]
                         + 0.0015 * bs.plate_age[i];
                 }
-                Values::Ground(v) => {
-                    // Grain at the recipe's grain size, cover and rot as
-                    // patches of cell noise.
-                    let cells = (period / v.grain_size_m.max(0.0005)).round().min(512.0).max(1.0) as i64;
-                    let grain = gradient_noise(recipe.seed, px, py, period, cells, cells);
-                    let cover = cell_noise(recipe.seed ^ 0x1B, px, py, period, 5);
-                    let rot = cell_noise(recipe.seed ^ 0x62, px, py, period, 7);
-                    piece[i] = if cover > 1.0 - v.cover_share { 2 } else if rot > 1.0 - v.rot_share { 1 } else { 0 };
-                    age[i] = v.rot_share * (0.5 + 0.5 * grain);
-                    wet[i] = (1.0 - cover).max(0.0) * 0.5 + rot * v.rot_share * 0.5;
-                    height[i] = 0.01 * grain + 0.004 * (cover - 0.5);
+                // spec: CITY-KIT-R026.5
+                Values::Ground(_) => {
+                    // The ground surface, grown by its own model: the bed
+                    // with its grain size spread, the pieces resting on
+                    // what lies there, the grass patches and the water in
+                    // the low places. The layer stack takes its piece, age
+                    // and wetness from it.
+                    let gs = ground.as_ref().expect("the ground surface");
+                    let id = gs.piece_id[i];
+                    piece[i] = if id >= 0 {
+                        1
+                    } else if gs.grass[i] > 0.25 {
+                        2
+                    } else {
+                        0
+                    };
+                    age[i] = if id >= 0 {
+                        gs.pieces[id as usize].age
+                    } else {
+                        gs.water[i] * 0.3
+                    };
+                    wet[i] = gs.water[i];
+                    height[i] = gs.height[i];
                 }
                 Values::Masonry(v) => {
                     // Courses of whole stones: an integer number of courses
@@ -282,7 +303,12 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
         };
         let c = match piece[i] {
             1 => mid,
-            2 => stain,
+            // spec: CITY-KIT-R026.5
+            // Grass tints toward the piece colour.
+            2 => match recipe.values {
+                Values::Ground(_) => mid,
+                _ => stain,
+            },
             _ => base,
         };
         // Age stains the surface toward the stain colour; wetness and the
@@ -293,9 +319,24 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
             Values::Rock(_) => 0.25 * wet[i] + 0.2 * rock.as_ref().expect("the rock surface").joint[i],
             _ => 0.25 * wet[i],
         };
+        // spec: CITY-KIT-R026.5
+        // The shade of the piece: an older piece is darker, on the ground
+        // only.
+        let piece_shade = match recipe.values {
+            Values::Ground(_) => {
+                let gs = ground.as_ref().expect("the ground surface");
+                let id = gs.piece_id[i];
+                if id >= 0 {
+                    gs.pieces[id as usize].shade
+                } else {
+                    1.0
+                }
+            }
+            _ => 1.0,
+        };
         for k in 0..3 {
             let dried = c[k] as f32 + (stain[k] as f32 - c[k] as f32) * a;
-            let wetted = dried * (1.0 - shade);
+            let wetted = dried * (1.0 - shade) * piece_shade;
             albedo[i * 3 + k] = wetted.round().clamp(0.0, 255.0) as u8;
         }
         let rough = match recipe.values {
@@ -314,7 +355,19 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
                 let plate = if v.smooth_species == 1 { 0.5 } else { 0.65 };
                 plate + 0.45 * bs.crack[i]
             }
-            Values::Ground(_) => 0.95,
+            // spec: CITY-KIT-R026.5
+            Values::Ground(_) => {
+                // The bed is rough, the pieces a little smoother and the
+                // grass the smoothest.
+                let gs = ground.as_ref().expect("the ground surface");
+                if gs.piece_id[i] >= 0 {
+                    0.9
+                } else if gs.grass[i] > 0.25 {
+                    0.8
+                } else {
+                    0.95
+                }
+            }
             Values::Masonry(_) => 0.8,
         };
         roughness[i] = (rough - 0.3 * wet[i] - 0.05 * age[i]).clamp(0.05, 1.0);
