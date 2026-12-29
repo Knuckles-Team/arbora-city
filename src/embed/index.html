@@ -14,6 +14,10 @@
 </head>
 <body>
   <div id="city"></div>
+  <!-- spec: CITY-PACKAGE-R001.5 -- the pre-load entry: a classic script whose
+       listener is in place during document parse, ahead of every module. The
+       embed build emits it as ./host-buffer.js. -->
+  <script src="./host-buffer.ts"></script>
   <script type="module" src="./main.ts"></script>
 </body>
 </html>
