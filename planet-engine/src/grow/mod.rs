@@ -9,6 +9,7 @@
 //! wall-clock dependence, a bounded relaxation that refuses a recipe that
 //! never ends with `MATERIAL_GROW_TIMEOUT`.
 
+pub mod bark;
 pub mod field;
 pub mod rock;
 
@@ -160,6 +161,13 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
         _ => None,
     };
 
+    // spec: CITY-KIT-R026.4
+    // The bark surface, grown by its own model when the recipe names bark.
+    let bark = match recipe.values {
+        Values::Bark(v) => Some(bark::grow(&v, recipe.seed, size_px, period)),
+        _ => None,
+    };
+
     // The surface fields, in metres, tileable at the recipe's size.
     for y in 0..n {
         let py = y as f32 / size_px as f32 * period;
@@ -190,18 +198,27 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
                         + 0.003 * rs.grain[i]
                         + 0.002 * block * (rs.fracture_roughness[i] - 0.6);
                 }
-                Values::Bark(v) => {
-                    // Cracks run along the girth: cell noise stretched over
-                    // the girth, its share of the surface cracking.
-                    let cells = (period / v.girth_m.max(0.02)).round().max(1.0) as i64;
-                    let crack = 1.0 - cell_noise(recipe.seed, px, py, period, cells * 4);
-                    let crack = (crack * (1.0 + v.crack_share) - (1.0 - v.crack_share) * 0.5).max(0.0).min(1.0);
-                    let smooth = if v.smooth_species == 1 { 0.3 } else { 1.0 };
-                    piece[i] = if crack > 0.5 { 1 } else { 0 };
-                    age[i] = crack * smooth;
-                    wet[i] = crack;
-                    let grain = gradient_noise(recipe.seed ^ 0x31, px, py, period, 32, 8);
-                    height[i] = -0.02 * crack * smooth + 0.0015 * grain;
+                // spec: CITY-KIT-R026.4
+                Values::Bark(_) => {
+                    // The bark surface, grown by its own model: the strain
+                    // of the growing girth opens cracks along the trunk,
+                    // the open cracks relieve their neighbours, old plates
+                    // lift and flake. The layer stack takes its piece, age
+                    // and wetness from it.
+                    let bs = bark.as_ref().expect("the bark surface");
+                    piece[i] = if bs.crack[i] > 0.55 {
+                        1
+                    } else if bs.flake[i] > 0.4 {
+                        2
+                    } else {
+                        0
+                    };
+                    age[i] = bs.plate_age[i];
+                    wet[i] = bs.crack[i];
+                    height[i] = -0.025 * bs.crack[i]
+                        + 0.02 * bs.lift[i]
+                        - 0.004 * bs.flake[i]
+                        + 0.0015 * bs.plate_age[i];
                 }
                 Values::Ground(v) => {
                     // Grain at the recipe's grain size, cover and rot as
@@ -289,7 +306,14 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
                 let rs = rock.as_ref().expect("the rock surface");
                 rs.fracture_roughness[i] * (1.0 - rs.joint[i]) + 0.9 * rs.joint[i]
             }
-            Values::Bark(v) => if v.smooth_species == 1 { 0.6 } else { 0.9 },
+            Values::Bark(v) => {
+                // spec: CITY-KIT-R026.4
+                // The crack faces are rougher than the plates, and the
+                // plates keep the species' own smoothness.
+                let bs = bark.as_ref().expect("the bark surface");
+                let plate = if v.smooth_species == 1 { 0.5 } else { 0.65 };
+                plate + 0.45 * bs.crack[i]
+            }
             Values::Ground(_) => 0.95,
             Values::Masonry(_) => 0.8,
         };
