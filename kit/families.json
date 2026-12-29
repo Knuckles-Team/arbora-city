@@ -923,6 +923,26 @@
   "stage": "stage01_roads",
   "category": "road"
  },
+ "shore.cliff": {
+  "stage": "stage03_landscape",
+  "category": "nature"
+ },
+ "shore.delta": {
+  "stage": "stage03_landscape",
+  "category": "nature"
+ },
+ "shore.harbour-wall": {
+  "stage": "stage03_landscape",
+  "category": "nature"
+ },
+ "shore.pier": {
+  "stage": "stage03_landscape",
+  "category": "nature"
+ },
+ "shore.rocky-coast": {
+  "stage": "stage03_landscape",
+  "category": "nature"
+ },
  "vehicle.ambulance": {
   "stage": "stage04_vehicles",
   "category": "vehicle"
