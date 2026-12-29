@@ -19,7 +19,7 @@ interface StyleClass {
 }
 
 describe.skipIf(!kitAvailable)('CITY-KIT-R003 bevels of the built kit', () => {
-  // The gate reads a freshly built kit: the full pipeline of 249 families,
+  // The gate reads a freshly built kit: the full pipeline of 252 families,
   // which runs long by design (CITY-KIT-R021).
   it(
     'every_object_has_its_class_bevel',

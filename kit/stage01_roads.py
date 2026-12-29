@@ -173,6 +173,36 @@ def bridge_deck(K):
     return o
 
 
+def drawbridge(K):
+    # a bascule drawbridge shown closed: fixed approaches at both ends,
+    # two leaves meeting at midspan, side towers and counterweights
+    o = []
+    for s in (-1, 1):
+        o.append(K.box("approach", W, 2.2, 0.25, y=s * 3.9,
+                       mat=K.get_mat("stone_pale")))
+        o.append(K.box("approach-deck", W, 2.2, 0.12, y=s * 3.9, z=0.25,
+                       mat=K.get_mat("asphalt")))
+        o.append(K.box("leaf", W - 0.2, 2.8, 0.25, y=s * 1.4,
+                       mat=K.get_mat("metal_dark")))
+        o.append(K.box("leaf-deck", W, 2.8, 0.12, y=s * 1.4, z=0.25,
+                       mat=K.get_mat("asphalt")))
+        o.append(K.box("joint", W, 0.06, 0.16, y=s * 2.8, z=0.25,
+                       mat=K.get_mat("metal_dark")))
+        o.append(K.box("parapet", 0.08, 2.8, 0.5, x=s * 2.02, y=s * 1.4,
+                       z=0.37, mat=K.get_mat_metal("metal")))
+    # the leaves meet at the seam
+    o.append(K.box("seam", W, 0.08, 0.02, z=0.37, mat=K.get_mat("metal_dark")))
+    # towers with counterweights hung behind them
+    for s in (-1, 1):
+        o.append(K.box("tower", 0.4, 0.6, 2.6, x=s * 2.35, y=1.4,
+                      mat=K.get_mat("stone_pale")))
+        o.append(K.box("tower-cap", 0.55, 0.75, 0.12, x=s * 2.35, y=1.4,
+                       z=2.6, mat=K.get_mat("metal_dark")))
+        o.append(K.box("counterweight", 0.35, 0.8, 1.0, x=s * 2.35, y=2.6,
+                       z=0.4, mat=K.get_mat("metal_dark")))
+    return o
+
+
 def parapet_guardrail(K):
     o = [K.box("base", LEN, 0.3, 0.2, mat=K.get_mat("stone_pale"))]
     for h in (0.55, 0.75):
@@ -241,6 +271,7 @@ SPECS = [
     ("road.ramp-tactile", ramp_tactile, "road"),
     ("road.planted-verge", planted_verge, "road"),
     ("road.bridge-deck", bridge_deck, "road"),
+    ("road.drawbridge", drawbridge, "road"),
     ("road.parapet-guardrail", parapet_guardrail, "road"),
     ("road.abutment-support", abutment_support, "road"),
     ("road.quay-bank", quay_bank, "road"),

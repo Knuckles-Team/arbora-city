@@ -392,3 +392,59 @@ describe.skipIf(!kitAvailable)('CITY-KIT-R014.6 vehicle and boat families', () =
     }
   }, 300_000)
 })
+
+const R014_7_AS_IS = [
+  'road.bridge-deck', 'road.straight-10', 'road.bend-90', 'road.t-junction',
+  'road.cross-junction', 'road.end-cap', 'road.width-transition',
+  'road.flyover-ramp',
+]
+const R014_7_REPOINTED: Record<string, string> = {
+  'road.bridge-pier': 'road.abutment-support',
+  'road.overpass': 'road.viaduct-elevated',
+  'road.interchange-stack-level': 'road.interchange-double',
+  'road.toll-booth': 'road.toll-portal',
+  'road.tree-median': 'road.boulevard-tree',
+  'rail.track': 'road.rail-track',
+}
+const R014_7_BUILT: Array<[string, string]> = [
+  ['road.drawbridge', 'road'],
+  ['road.tunnel-portal', 'road'],
+  ['rail.platform', 'road'],
+]
+
+// spec: CITY-KIT-R014.7
+describe.skipIf(!kitAvailable)('CITY-KIT-R014.7 road families', () => {
+  it('families_r014_7', async () => {
+    const { dir } = await builtKit()
+    const catalog = JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8'))
+    type Fam = { file: string; category: string; bounds: [number[], number[]]; triangles: number[] }
+    const byId = new Map<string, Fam>(catalog.families.map((f: { id: string } & Fam) => [f.id, f]))
+    const registry = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/families.json', import.meta.url)), 'utf8')) as Record<string, { stage: string; category: string }>
+    const style = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/style/style.json', import.meta.url)), 'utf8')) as { budgets: Record<string, number[]> }
+    // the shipped ids — as-is and repointed — resolve to catalog families
+    for (const id of [...R014_7_AS_IS, ...Object.keys(R014_7_REPOINTED)]) {
+      const shipped = R014_7_REPOINTED[id] ?? id
+      const fam = byId.get(shipped)
+      expect(fam, `the catalog lists ${shipped} for the row's ${id}`).toBeDefined()
+      expect(existsSync(join(dir, fam!.file))).toBe(true)
+      expect(registry[shipped], `the registry names ${shipped}`).toBeDefined()
+      expect(registry[shipped].category, `${shipped} category matches the build`).toBe(fam!.category)
+      expect(fam!.category, `${shipped} is a road`).toBe('road')
+    }
+    // the built ids carry the road category and the LOD caps
+    for (const [id, category] of R014_7_BUILT) {
+      const fam = byId.get(id)
+      expect(fam, `the catalog lists ${id}`).toBeDefined()
+      expect(existsSync(join(dir, fam!.file))).toBe(true)
+      expect(registry[id], `the registry names ${id}`).toBeDefined()
+      expect(registry[id].stage).toMatch(/^stage\d\d_/)
+      expect(registry[id].category).toBe(fam!.category)
+      expect(fam!.category).toBe(category)
+      const caps = style.budgets[fam!.category]
+      expect(caps, `the budget table names ${fam!.category}`).toBeDefined()
+      fam!.triangles.forEach((count, level) => {
+        expect(count, `${id} LOD${level} triangles`).toBeLessThanOrEqual(caps[level])
+      })
+    }
+  }, 300_000)
+})

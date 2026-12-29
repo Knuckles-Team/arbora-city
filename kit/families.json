@@ -743,6 +743,10 @@
   "stage": "stage14_roads",
   "category": "prop"
  },
+ "rail.platform": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
  "road.abutment-support": {
   "stage": "stage01_roads",
   "category": "road"
@@ -785,6 +789,10 @@
  },
  "road.dirt-road": {
   "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.drawbridge": {
+  "stage": "stage01_roads",
   "category": "road"
  },
  "road.end-cap": {
@@ -876,6 +884,10 @@
   "category": "road"
  },
  "road.toll-portal": {
+  "stage": "stage14_roads",
+  "category": "road"
+ },
+ "road.tunnel-portal": {
   "stage": "stage14_roads",
   "category": "road"
  },
