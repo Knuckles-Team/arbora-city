@@ -8,10 +8,14 @@
  * CITY-RENDER-R001.4: both backends render the reference cameras alike — the webgpu and webgl2 renders of the
  * 4 cameras of `e2e/cameras.json` at seed 42, the world clock held at noon, differ in fewer than 2% of pixels
  * at a per-pixel threshold of 0.1.
+ * CITY-RENDER-R008.5: a street thins with distance without a pop — the browser walks the camera from 10 m to
+ * 800 m and back past a street of LOD buildings: each building shows all 4 levels in order, no frame between
+ * levels differs by more than 3% of pixels, and the triangle count at 800 m is under 10% of the count at 10 m.
  */
 // spec: CITY-RENDER-R009.6
 // spec: CITY-RENDER-R001.5
 // spec: CITY-RENDER-R001.4
+// spec: CITY-RENDER-R008.5
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -118,4 +122,42 @@ test.describe('both backends render the reference cameras', () => {
       expect(fraction, `${cam.name}: webgl2 against webgpu`).toBeLessThan(0.02)
     }
   })
+})
+
+// spec: CITY-RENDER-R008.5
+test('lod_walk_has_no_pop', async ({ page }) => {
+  test.setTimeout(900_000)
+  // T-055's fixture: the embed page at seed 42. The walk itself is the page-side harness of
+  // `e2e/support/lodWalkPage.ts`, which drives the landed LOD modules of R008.1 to R008.4.
+  await openCity(page, { seed: 42, source: 'demo', quality: 'high', extra: { renderer: 'webgl2' } })
+  const run = (await page.evaluate(`(async () => {
+    const m = await import('/@fs${ROOT}/e2e/support/lodWalkPage.ts')
+    return await m.runLodWalk()
+  })()`)) as {
+    buildings: { id: string; levels: number[] }[]
+    trianglesAt10m: number
+    trianglesAt800m: number
+    framePairs: number
+    worstFrameDiff: number
+  }
+  // Each building shows all 4 levels in order: its recorded level changes visit every level, and
+  // consecutive changes differ by exactly one level — no level is ever skipped.
+  expect(run.buildings.length, 'the walk covers the street').toBe(5)
+  for (const b of run.buildings) {
+    expect(new Set(b.levels), `${b.id} shows every level`).toEqual(new Set([0, 1, 2, 3]))
+    for (let i = 1; i < b.levels.length; i++) {
+      expect(Math.abs(b.levels[i] - b.levels[i - 1]), `${b.id} changes one level at a time`).toBe(1)
+    }
+  }
+  // No frame between levels differs by more than 3 percent of pixels: across each level change the
+  // camera is held while the 250 ms cross-fade steps, and every pair of captured frames differs in
+  // at most 3% of pixels.
+  expect(run.framePairs, 'frames were compared across the level changes').toBeGreaterThan(0)
+  expect(run.worstFrameDiff, 'the cross-fade never pops').toBeLessThanOrEqual(0.03)
+  // The triangle count at 800 m is under 10 percent of the count at 10 m: the street thins with distance.
+  expect(run.trianglesAt10m, 'the near street draws triangles').toBeGreaterThan(0)
+  expect(
+    run.trianglesAt800m,
+    `triangle count at 800 m (${run.trianglesAt800m}) under 10% of the count at 10 m (${run.trianglesAt10m})`,
+  ).toBeLessThan(run.trianglesAt10m * 0.1)
 })
