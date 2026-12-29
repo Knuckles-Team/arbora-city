@@ -1,0 +1,491 @@
+// spec: CITY-KIT-R026.2
+//! One growth engine of our own serves the build and the browser:
+//! `grow(recipe, sizePx)` returns height, albedo, normal, roughness and
+//! occlusion for one material recipe, over tileable fields in metres. The
+//! arithmetic is addition, multiplication, division and square root only,
+//! with our own polynomials for the rest, and every random number comes
+//! from the seed and the place, so a native build and the WebAssembly
+//! build give equal bytes. One thread owns one material: no spawning, no
+//! wall-clock dependence, a bounded relaxation that refuses a recipe that
+//! never ends with `MATERIAL_GROW_TIMEOUT`.
+
+pub mod field;
+
+use field::{cell_noise, gradient_noise, mean, relax_pass};
+
+/// The surface a recipe grows. The names follow the closed recipe value
+/// table of CITY-KIT-R026.1.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Generator {
+    Rock,
+    Bark,
+    Ground,
+    Masonry,
+}
+
+/// The closed values of one generator, the same names the recipe table of
+/// CITY-KIT-R026.1 closes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Values {
+    Rock(RockValues),
+    Bark(BarkValues),
+    Ground(GroundValues),
+    Masonry(MasonryValues),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RockValues {
+    pub base_color: [u8; 3],
+    pub joint_color: [u8; 3],
+    pub stain_color: [u8; 3],
+    pub joint_direction_deg: f32,
+    pub joint_spacing_m: f32,
+    pub joint_spread_deg: f32,
+    pub weathering: f32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BarkValues {
+    pub bark_color: [u8; 3],
+    pub crack_color: [u8; 3],
+    pub girth_m: f32,
+    pub crack_share: f32,
+    pub smooth_species: u8,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GroundValues {
+    pub bed_color: [u8; 3],
+    pub piece_color: [u8; 3],
+    pub grain_size_m: f32,
+    pub cover_share: f32,
+    pub rot_share: f32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MasonryValues {
+    pub stone_color: [u8; 3],
+    pub joint_color: [u8; 3],
+    pub filling_color: [u8; 3],
+    pub course_width_m: f32,
+    pub course_height_m: f32,
+    pub width_spread: f32,
+    pub wear: f32,
+}
+
+/// One material recipe: its generator, its seed, the real size it covers
+/// and its closed values.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GrowRecipe {
+    pub generator: Generator,
+    pub seed: u32,
+    pub size_m: f32,
+    pub values: Values,
+}
+
+/// The grown maps: one per texel of a `size_px` by `size_px` surface.
+pub struct GrowMaps {
+    pub size_px: u32,
+    /// Height above the surface datum, in metres.
+    pub height: Vec<f32>,
+    /// Albedo, three bytes per texel, sRGB.
+    pub albedo: Vec<u8>,
+    /// Tangent-space normal, three bytes per texel.
+    pub normal: Vec<u8>,
+    pub roughness: Vec<f32>,
+    pub occlusion: Vec<f32>,
+}
+
+/// What growth refuses. `MATERIAL_GROW_TIMEOUT`: the recipe never ends, so
+/// the engine refuses it rather than run forever.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GrowError {
+    MaterialGrowTimeout,
+}
+
+/// The relaxation budget: a bounded number of passes, a pure function of
+/// nothing but the engine's own patience. A recipe that never ends reaches
+/// the cap and is refused.
+const MAX_PASSES: usize = 1024;
+/// The wetness has settled below this mean.
+const SETTLED: f32 = 0.0001;
+
+/// The canonical rock recipe of the kit, the committed
+/// `kit/materials/rock-face.recipe.json`.
+pub fn rock_face_recipe() -> GrowRecipe {
+    GrowRecipe {
+        generator: Generator::Rock,
+        seed: 20_261_229,
+        size_m: 2.0,
+        values: Values::Rock(RockValues {
+            base_color: [0x8a, 0x80, 0x78],
+            joint_color: [0x5c, 0x55, 0x4e],
+            stain_color: [0x6e, 0x67, 0x5d],
+            joint_direction_deg: 35.0,
+            joint_spacing_m: 1.4,
+            joint_spread_deg: 22.0,
+            weathering: 0.55,
+        }),
+    }
+}
+
+/// Grow one material: the layer stack where every texel knows its piece,
+/// its age and its wetness, and the five maps that stack paints.
+pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
+    let n = size_px as usize;
+    let period = recipe.size_m;
+
+    // The layer stack: per texel its piece (0 base, 1 joint, 2 stain), its
+    // age and its wetness.
+    let mut piece = vec![0u8; n * n];
+    let mut age = vec![0.0f32; n * n];
+    let mut wet = vec![0.0f32; n * n];
+    let mut height = vec![0.0f32; n * n];
+
+    // The evaporation rate: the generator's own drying value. A recipe with
+    // no evaporation never ends -- nothing dries, the wetness never
+    // settles -- and is refused.
+    let evaporation = match recipe.values {
+        Values::Rock(v) => v.weathering,
+        Values::Bark(v) => v.crack_share,
+        Values::Ground(v) => v.rot_share,
+        Values::Masonry(v) => v.wear,
+    };
+
+    // The surface fields, in metres, tileable at the recipe's size.
+    for y in 0..n {
+        let py = y as f32 / size_px as f32 * period;
+        for x in 0..n {
+            let px = x as f32 / size_px as f32 * period;
+            let i = y * n + x;
+            match recipe.values {
+                Values::Rock(v) => {
+                    // Joints: ridges of a tileable field, their spacing from
+                    // the recipe, their spread wobbling a second field, the
+                    // direction choosing the lattice orientation.
+                    let spacing = v.joint_spacing_m.max(0.05);
+                    let cells = (period / spacing).round().max(1.0) as i64;
+                    let wobble =
+                        gradient_noise(recipe.seed ^ 0x51_0C_4D, px, py, period, cells, cells)
+                            * (v.joint_spread_deg / 90.0)
+                            * 0.5;
+                    let ridge_value = ridge_with_wobble(recipe.seed, px, py, period, cells, wobble);
+                    let joint = (ridge_value * (0.6 + 0.4 * v.weathering)).min(1.0);
+                    piece[i] = if joint > 0.55 {
+                        1
+                    } else if cell_noise(recipe.seed ^ 0x2F_6C, px, py, period, 6) > 0.72 {
+                        2
+                    } else {
+                        0
+                    };
+                    age[i] = v.weathering * (0.5 + 0.5 * (gradient_noise(recipe.seed, px, py, period, 4, 4) * 0.5 + 0.5));
+                    wet[i] = joint;
+                    let grain = gradient_noise(recipe.seed ^ 0x77, px, py, period, 64, 64);
+                    height[i] = -0.03 * joint + 0.002 * grain;
+                }
+                Values::Bark(v) => {
+                    // Cracks run along the girth: cell noise stretched over
+                    // the girth, its share of the surface cracking.
+                    let cells = (period / v.girth_m.max(0.02)).round().max(1.0) as i64;
+                    let crack = 1.0 - cell_noise(recipe.seed, px, py, period, cells * 4);
+                    let crack = (crack * (1.0 + v.crack_share) - (1.0 - v.crack_share) * 0.5).max(0.0).min(1.0);
+                    let smooth = if v.smooth_species == 1 { 0.3 } else { 1.0 };
+                    piece[i] = if crack > 0.5 { 1 } else { 0 };
+                    age[i] = crack * smooth;
+                    wet[i] = crack;
+                    let grain = gradient_noise(recipe.seed ^ 0x31, px, py, period, 32, 8);
+                    height[i] = -0.02 * crack * smooth + 0.0015 * grain;
+                }
+                Values::Ground(v) => {
+                    // Grain at the recipe's grain size, cover and rot as
+                    // patches of cell noise.
+                    let cells = (period / v.grain_size_m.max(0.0005)).round().min(512.0).max(1.0) as i64;
+                    let grain = gradient_noise(recipe.seed, px, py, period, cells, cells);
+                    let cover = cell_noise(recipe.seed ^ 0x1B, px, py, period, 5);
+                    let rot = cell_noise(recipe.seed ^ 0x62, px, py, period, 7);
+                    piece[i] = if cover > 1.0 - v.cover_share { 2 } else if rot > 1.0 - v.rot_share { 1 } else { 0 };
+                    age[i] = v.rot_share * (0.5 + 0.5 * grain);
+                    wet[i] = (1.0 - cover).max(0.0) * 0.5 + rot * v.rot_share * 0.5;
+                    height[i] = 0.01 * grain + 0.004 * (cover - 0.5);
+                }
+                Values::Masonry(v) => {
+                    // Courses of whole stones: an integer number of courses
+                    // over the size, staggered by the width spread.
+                    let course_h = (period / v.course_height_m.max(0.01)).round().max(1.0) as i64;
+                    let course_w = (period / v.course_width_m.max(0.01)).round().max(1.0) as i64;
+                    let course = (py / period * course_h as f32).floor() as i64;
+                    let stagger = ((course % 2) as f32) * 0.5 * (v.width_spread.max(0.0).min(1.0));
+                    // Fractional parts by floor, never float remainder: the
+                    // arithmetic stays addition, multiplication, division
+                    // and square root.
+                    let u = px / period * course_w as f32 + stagger;
+                    let u = u - course_w as f32 * (u / course_w as f32).floor();
+                    let bed = py / period * course_h as f32;
+                    let bed_joint = (bed - bed.floor()).min(1.0 - (bed - bed.floor()));
+                    let head_joint = (u - u.floor()).min(1.0 - (u - u.floor()));
+                    let joint = (1.0 - bed_joint.min(head_joint) * 8.0).max(0.0).min(1.0);
+                    piece[i] = if joint > 0.5 {
+                        1
+                    } else if cell_noise(recipe.seed ^ 0x44, px, py, period, 8) > 0.75 {
+                        2
+                    } else {
+                        0
+                    };
+                    age[i] = v.wear * (0.5 + 0.5 * (u / course_w as f32));
+                    wet[i] = joint * (1.0 - v.wear * 0.5);
+                    height[i] = -0.025 * joint + 0.001 * (1.0 - v.wear);
+                }
+            }
+        }
+    }
+
+    // The relaxation: wetness diffuses and evaporates. A recipe that never
+    // ends -- nothing dries -- never settles and is refused.
+    if !relax(&mut wet, n, evaporation) {
+        return Err(GrowError::MaterialGrowTimeout);
+    }
+
+    // The five maps the stack paints.
+    let mut albedo = vec![0u8; n * n * 3];
+    let mut roughness = vec![0.0f32; n * n];
+    let mut occlusion = vec![0.0f32; n * n];
+    for i in 0..n * n {
+        let (base, mid, stain) = match recipe.values {
+            Values::Rock(v) => (v.base_color, v.joint_color, v.stain_color),
+            Values::Bark(v) => (v.bark_color, v.crack_color, v.bark_color),
+            Values::Ground(v) => (v.bed_color, v.piece_color, v.bed_color),
+            Values::Masonry(v) => (v.stone_color, v.joint_color, v.filling_color),
+        };
+        let c = match piece[i] {
+            1 => mid,
+            2 => stain,
+            _ => base,
+        };
+        // Age stains the surface toward the stain colour; wetness darkens.
+        let a = age[i] * 0.5;
+        for k in 0..3 {
+            let dried = c[k] as f32 + (stain[k] as f32 - c[k] as f32) * a;
+            let wetted = dried * (1.0 - 0.25 * wet[i]);
+            albedo[i * 3 + k] = wetted.round().clamp(0.0, 255.0) as u8;
+        }
+        let rough = match recipe.values {
+            Values::Rock(_) => 0.85,
+            Values::Bark(v) => if v.smooth_species == 1 { 0.6 } else { 0.9 },
+            Values::Ground(_) => 0.95,
+            Values::Masonry(_) => 0.8,
+        };
+        roughness[i] = (rough - 0.3 * wet[i] - 0.05 * age[i]).clamp(0.05, 1.0);
+        // Occlusion from the cavity around the texel.
+        let mut surround = 0.0f32;
+        let cy = i / n;
+        let cx = i % n;
+        for dy in -1..=1 {
+            for dx in -1..=1 {
+                let yy = (cy as i64 + dy).rem_euclid(n as i64) as usize;
+                let xx = (cx as i64 + dx).rem_euclid(n as i64) as usize;
+                surround += height[yy * n + xx];
+            }
+        }
+        surround /= 9.0;
+        occlusion[i] = (1.0 - 6.0 * (surround - height[i]).max(0.0)).clamp(0.0, 1.0);
+    }
+
+    // The normal map: central differences of the height over the wrapped
+    // surface, encoded to bytes.
+    let mut normal = vec![0u8; n * n * 3];
+    let texel = period / size_px as f32;
+    for y in 0..n {
+        for x in 0..n {
+            let i = y * n + x;
+            let xl = if x == 0 { n - 1 } else { x - 1 };
+            let xr = if x == n - 1 { 0 } else { x + 1 };
+            let yu = if y == 0 { n - 1 } else { y - 1 };
+            let yd = if y == n - 1 { 0 } else { y + 1 };
+            let dzdx = (height[y * n + xr] - height[y * n + xl]) / (2.0 * texel);
+            let dzdy = (height[yd * n + x] - height[yu * n + x]) / (2.0 * texel);
+            let len = (dzdx * dzdx + dzdy * dzdy + 1.0).sqrt();
+            normal[i * 3] = ((-dzdx / len * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
+            normal[i * 3 + 1] = ((-dzdy / len * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
+            normal[i * 3 + 2] = ((1.0 / len * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
+        }
+    }
+
+    Ok(GrowMaps {
+        size_px,
+        height,
+        albedo,
+        normal,
+        roughness,
+        occlusion,
+    })
+}
+
+/// One relaxation pass with a wobbled ridge: the joint field of the rock,
+/// its ridge wobbling by the spread noise.
+fn ridge_with_wobble(seed: u32, x: f32, y: f32, period: f32, cells: i64, wobble: f32) -> f32 {
+    let n = gradient_noise(seed, x + wobble, y - wobble, period, cells, cells);
+    let d = n / 0.35;
+    let t = if d < 0.0 { -d } else { d };
+    if t >= 1.0 {
+        0.0
+    } else {
+        1.0 - t * t * (3.0 - 2.0 * t)
+    }
+}
+
+/// Relax the wetness until it settles: bounded passes, a pure function of
+/// the field and the evaporation rate. False when the recipe never ends.
+fn relax(wet: &mut [f32], n: usize, evaporation: f32) -> bool {
+    if evaporation <= 0.0 {
+        return false;
+    }
+    for pass in 0..MAX_PASSES {
+        relax_pass(wet, n, evaporation);
+        if pass % 8 == 7 && mean(wet) < SETTLED {
+            return true;
+        }
+    }
+    false
+}
+
+/// The grown maps as one byte buffer: height (f32 LE), albedo, normal,
+/// roughness (f32 LE), occlusion (f32 LE). The one layout the native and
+/// the WebAssembly builds hash.
+pub fn map_bytes(maps: &GrowMaps) -> Vec<u8> {
+    let n = maps.size_px as usize;
+    let mut bytes = Vec::with_capacity(n * n * 18);
+    for &v in &maps.height {
+        bytes.extend_from_slice(&v.to_le_bytes());
+    }
+    bytes.extend_from_slice(&maps.albedo);
+    bytes.extend_from_slice(&maps.normal);
+    for &v in &maps.roughness {
+        bytes.extend_from_slice(&v.to_le_bytes());
+    }
+    for &v in &maps.occlusion {
+        bytes.extend_from_slice(&v.to_le_bytes());
+    }
+    bytes
+}
+
+/// The C ABI the Node harness grows through: the canonical rock recipe at
+/// `size_px`, the maps written to `out` (18 bytes per texel). Zero on
+/// success, negative on `MATERIAL_GROW_TIMEOUT`.
+///
+/// spec: CITY-KIT-R026.2
+#[unsafe(no_mangle)]
+pub extern "C" fn grow_canonical_rock(seed: u32, size_px: u32, out: *mut u8) -> i32 {
+    let mut recipe = rock_face_recipe();
+    recipe.seed = seed;
+    match grow(&recipe, size_px) {
+        Ok(maps) => {
+            let bytes = map_bytes(&maps);
+            unsafe {
+                std::ptr::copy_nonoverlapping(bytes.as_ptr(), out, bytes.len());
+            }
+            0
+        }
+        Err(_) => -1,
+    }
+}
+
+// spec: CITY-KIT-R026.2
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sha2::{Digest, Sha256};
+
+    /// The golden digest of the canonical rock recipe at 256 px, produced
+    /// from the WebAssembly build of this crate under Node. The native run
+    /// must equal it: both builds give equal bytes.
+    const GOLDEN_ROCK_256: &str =
+        "29b51aeef8e62d2ee38cd703b4c8be50096b6332bca8b295a0b4a7b61e118d85";
+
+    fn digest(bytes: &[u8]) -> String {
+        let mut hasher = Sha256::new();
+        hasher.update(bytes);
+        hasher.finalize().iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    /// Every field tiles: the seam is bit-identical, the field at zero
+    /// equals the field at the period, on both axes.
+    fn assert_tiles(period: f32) {
+        let cells = 7i64;
+        for k in 0..=8 {
+            let t = k as f32 / 8.0 * period;
+            assert_eq!(
+                field::gradient_noise(9, 0.0, t, period, cells, cells),
+                field::gradient_noise(9, period, t, period, cells, cells),
+                "gradient noise tiles on the x seam at {t}"
+            );
+            assert_eq!(
+                field::gradient_noise(9, t, 0.0, period, cells, cells),
+                field::gradient_noise(9, t, period, period, cells, cells),
+                "gradient noise tiles on the y seam at {t}"
+            );
+            assert_eq!(
+                field::cell_noise(9, 0.0, t, period, cells),
+                field::cell_noise(9, period, t, period, cells),
+                "cell noise tiles on the x seam at {t}"
+            );
+            assert_eq!(
+                field::cell_noise(9, t, 0.0, period, cells),
+                field::cell_noise(9, t, period, period, cells),
+                "cell noise tiles on the y seam at {t}"
+            );
+            assert_eq!(
+                field::ridge(9, 0.0, t, period, cells, cells, 0.3),
+                field::ridge(9, period, t, period, cells, cells, 0.3),
+                "the ridge tiles on the x seam at {t}"
+            );
+        }
+    }
+
+    #[test]
+    fn native_and_wasm_bytes_agree_and_tile() {
+        let recipe = rock_face_recipe();
+
+        // Both builds give equal bytes: the golden digest below came from
+        // the WebAssembly build of this crate under Node, and the native
+        // run must equal it.
+        let maps = grow(&recipe, 256).expect("the canonical recipe grows");
+        let bytes = map_bytes(&maps);
+        assert_eq!(bytes.len(), 256 * 256 * 18);
+        assert_eq!(digest(&bytes), GOLDEN_ROCK_256, "native bytes equal the wasm golden");
+
+        // Equal input gives equal bytes: a second native run repeats it.
+        let again = grow(&recipe, 256).expect("the canonical recipe grows again");
+        assert_eq!(digest(&map_bytes(&again)), GOLDEN_ROCK_256);
+
+        // Two seeds differ.
+        let mut other = recipe;
+        other.seed += 1;
+        let shifted = grow(&other, 256).expect("the shifted recipe grows");
+        assert_ne!(digest(&map_bytes(&shifted)), GOLDEN_ROCK_256);
+
+        // Each map tiles: the fields that feed it tile at the recipe's
+        // size, bit-identically at the seam.
+        assert_tiles(recipe.size_m);
+
+        // A recipe that never ends refuses MATERIAL_GROW_TIMEOUT: with no
+        // weathering nothing dries, the wetness never settles.
+        let stuck = GrowRecipe {
+            values: Values::Rock(RockValues {
+                weathering: 0.0,
+                ..rock_face_recipe_values()
+            }),
+            ..recipe
+        };
+        assert!(
+            matches!(grow(&stuck, 64), Err(GrowError::MaterialGrowTimeout)),
+            "a recipe that never ends refuses MATERIAL_GROW_TIMEOUT"
+        );
+    }
+
+    fn rock_face_recipe_values() -> RockValues {
+        match rock_face_recipe().values {
+            Values::Rock(v) => v,
+            _ => unreachable!(),
+        }
+    }
+}

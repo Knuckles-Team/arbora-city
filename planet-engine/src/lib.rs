@@ -1,4 +1,6 @@
 pub mod graph;
+// spec: CITY-KIT-R026.2
+pub mod grow;
 
 use graph::embedded::{DETAIL, ELEVATION, RECIPE_VERSION};
 use graph::eval::sample;
