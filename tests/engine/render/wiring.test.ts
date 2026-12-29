@@ -4,15 +4,24 @@
  * renders it once; rain from precipitation draws in the same pass as sparks; a dry frame spawns no rain.
  * CITY-RENDER-R001.3: the renderer is created once per render thread through the one backend seam, the
  * `init3D` facade calls the one scene builder, and no `WebGLRenderer` constructor remains in the engine.
+ * CITY-RENDER-R008.4: chunk loading and the frame loop use the LOD switch — loading a chunk registers every
+ * instance with its class, and one frame calls `switchLod` once per visible object.
  */
 // spec: CITY-RENDER-R009.5
 // spec: CITY-RENDER-R001.3
+// spec: CITY-RENDER-R008.4
 import { globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { PerspectiveCamera } from 'three'
+import { BoxGeometry, Matrix4, MeshStandardMaterial, PerspectiveCamera } from 'three'
 import { describe, expect, it, vi } from 'vitest'
 import { createParticleSystem } from '../../../src/game/rendering/particles/system'
 import { PrecipitationType } from '../../../src/game/weather/weather/precipitation/precipitation'
+import { getLODDefinition, getLodClass, lodLevels, resetLodClasses } from '../../../src/game/rendering/lod/define'
+import { clearFades, fadeLod, isFading } from '../../../src/game/rendering/lod/fade'
+import { switchLOD } from '../../../src/game/rendering/lod/switch'
+import { chunkInstanceIds, chunkLodInstances, loadChunk, type Chunk } from '../../../src/engine/core/chunks'
+import { switchVisibleLods } from '../../../src/engine/core/render3d'
+import type { ChunkPiece } from '../../../src/engine/core/render3d/batching'
 import { createParticleRenderer } from '../../../src/engine/render/particles'
 import { createParticleFrame } from '../../../src/engine/render/particleFrame'
 import { REPO_ROOT } from '../../support/kit'
@@ -104,5 +113,86 @@ describe('the render wiring', () => {
     // No raw WebGLRenderer constructor remains anywhere in the engine.
     const offenders = globSync('src/engine/**/*.ts', { cwd: REPO_ROOT }).filter((f) => /new\s+(THREE\.)?WebGLRenderer\s*\(/.test(read(f)))
     expect(offenders).toEqual([])
+  })
+})
+
+describe('CITY-RENDER-R008.4 chunks register lod and frames switch', () => {
+  it('chunks_register_lod_and_frames_switch', () => {
+    // The two classes the chunk uses start unregistered.
+    resetLodClasses()
+    expect(getLodClass('masonry')).toBeNull()
+    expect(getLodClass('foliage')).toBeNull()
+
+    // A chunk of four pieces over two material classes, standing at 10,
+    // 20, 60 and 120 metres from the camera's home.
+    const geometry = new BoxGeometry(1, 1, 1)
+    const at = (x: number, z: number): Matrix4 => new Matrix4().makeTranslation(x, 0, z)
+    const pieces: ChunkPiece[] = [
+      { geometry, matrix: at(10, 0), materialClass: 'masonry' },
+      { geometry, matrix: at(20, 0), materialClass: 'masonry' },
+      { geometry, matrix: at(0, 60), materialClass: 'foliage' },
+      { geometry, matrix: at(0, 120), materialClass: 'foliage' },
+    ]
+    const chunk: Chunk = { id: 11, pieces }
+    const material = new MeshStandardMaterial()
+    const meshes = loadChunk(chunk, () => material)
+    expect(meshes).toHaveLength(2)
+
+    // Loading a chunk registers every instance with its class: the class
+    // with its four levels, the instance with its definition and its spot.
+    for (const piece of pieces) {
+      expect(getLodClass(piece.materialClass)).not.toBeNull()
+      expect(lodLevels(piece.materialClass).map((l) => l.mesh)).toEqual(['full', 'reduced', 'simple', 'billboard'])
+    }
+    const ids = chunkInstanceIds(chunk)
+    for (let i = 0; i < ids.length; i++) {
+      const instance = chunkLodInstances.get(ids[i])
+      expect(instance, `${ids[i]} is registered`).toBeDefined()
+      expect(instance!.materialClass).toBe(pieces[i].materialClass)
+      expect(instance!.x).toBe(pieces[i].matrix.elements[12])
+      const def = getLODDefinition(ids[i])
+      expect(def, `${ids[i]} holds a definition`).not.toBeNull()
+      expect(def!.levels).toHaveLength(4)
+    }
+
+    // A second load of the same chunk registers nothing twice.
+    loadChunk(chunk, () => material)
+    expect(chunkLodInstances.size).toBe(4)
+
+    // One frame calls switchLod once per visible object.
+    clearFades()
+    const calls: Array<{ objectId: string; distance: number }> = []
+    const faded: string[] = []
+    const camera = { position: { x: 0, y: 0, z: 0 } }
+    const countSwitch = (objectId: string, distance: number) => {
+      calls.push({ objectId, distance })
+      return switchLOD(objectId, distance)
+    }
+    const countFade = (objectId: string) => {
+      faded.push(objectId)
+      fadeLod(objectId)
+    }
+    switchVisibleLods(camera, countSwitch, countFade)
+    expect(calls).toHaveLength(4)
+    // Each instance switches exactly once, by its own distance.
+    expect(new Set(calls.map((c) => c.objectId)).size).toBe(4)
+    expect(calls[0]).toEqual({ objectId: ids[0], distance: 10 })
+    expect(calls[2].distance).toBe(60)
+    // The first frame sees every object for the first time: each fades in,
+    // and the fade is the one LOD fade.
+    expect(faded).toEqual(ids)
+    expect(isFading(ids[0])).toBe(true)
+
+    // The next frame with the camera unmoved switches each once more and
+    // fades nothing: no level changed.
+    calls.length = 0
+    faded.length = 0
+    switchVisibleLods(camera, countSwitch, countFade)
+    expect(calls).toHaveLength(4)
+    expect(faded).toHaveLength(0)
+
+    // The frame loop itself uses the switch: every frame calls it.
+    const source = readFileSync(join(REPO_ROOT, 'src/engine/core/render3d.ts'), 'utf8')
+    expect(source).toContain('switchVisibleLods(camera)')
   })
 })

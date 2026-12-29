@@ -34,12 +34,41 @@ import { collectLabelCandidates, createLabelLayer } from './render3d/labelLayer'
 import { createPicking } from './render3d/picking'
 import { createFirstPersonCamera, type CameraMode } from './render3d/firstPerson'
 import { createEnterableBuildingSystem } from './enterBuildings'
+import { chunkLodInstances } from './chunks'
+import { fadeLod } from '../../game/rendering/lod/fade'
+import { switchLOD } from '../../game/rendering/lod/switch'
 import type { CityRenderer, SelectionHit } from './types'
 
 type World = typeof simWorld
 
 /** No-op fallback for the context-loss callback when the page does not provide one. */
 const noopContextLost = (): void => undefined
+
+// spec: CITY-RENDER-R008.4 -- the frame half of the LOD wiring: the frame
+// loop uses the one LOD switch. One frame calls switchLod once per visible
+// object — every instance a loaded chunk registered (chunks.ts) — by its
+// distance from the camera, and an object whose level changed fades into
+// place, so a switch never pops (CITY-RENDER-R008). The defaults are the
+// one LOD switch and fade; the parameters let a test count the calls.
+const levelByInstance = new Map<string, number>()
+
+export function switchVisibleLods(
+  camera: { position: { x: number; y: number; z: number } },
+  switchLod: (objectId: string, distance: number) => { activeLevel: number } = switchLOD,
+  fade = fadeLod,
+): void {
+  for (const instance of chunkLodInstances.values()) {
+    const dx = instance.x - camera.position.x
+    const dy = instance.y - camera.position.y
+    const dz = instance.z - camera.position.z
+    const state = switchLod(instance.objectId, Math.sqrt(dx * dx + dy * dy + dz * dz))
+    const prev = levelByInstance.get(instance.objectId)
+    if (prev === undefined || state.activeLevel !== prev) {
+      levelByInstance.set(instance.objectId, state.activeLevel)
+      fade(instance.objectId)
+    }
+  }
+}
 
 export async function init3D(
   container: HTMLElement,
@@ -275,6 +304,10 @@ export async function init3D(
     }
     // The shared pipeline owns the frame: the composer renders, and the
     // measured frame time drives the tier (p95 drop, R012.1).
+    // spec: CITY-RENDER-R008.4 -- the frame loop uses the one LOD switch:
+    // every loaded instance switches once by its distance from the camera,
+    // and a level that changed fades into place.
+    switchVisibleLods(camera)
     syncCasterLayers(scene)
     updateSceneMatrices(scene)
     pipeline.renderFrame()

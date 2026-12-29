@@ -8,6 +8,7 @@
 // spec: CITY-PERF-R001, CITY-PERF-R003
 import * as THREE from 'three'
 import type { QualityTier } from '../arch/profiles'
+import { defineStandardLOD, getLodClass, registerLodClass } from '../../game/rendering/lod/define'
 import { batchChunk, type ChunkPiece } from './render3d/batching'
 import { CHUNK_SIZE } from './terrain'
 
@@ -17,12 +18,50 @@ export interface Chunk {
   pieces: readonly ChunkPiece[]
 }
 
+// spec: CITY-RENDER-R008.4 -- the LOD wiring's load half: `loadChunk`
+// registers each instance with its class, so the frame loop's one LOD
+// switch (CITY-RENDER-R008.4, render3d.ts) has every instance to switch.
+/** One loaded instance the frame switches: its id, its material class and where it stands. */
+export interface ChunkLodInstance {
+  objectId: string
+  materialClass: string
+  x: number
+  y: number
+  z: number
+}
+
+/**
+ * The registry `loadChunk` fills and the frame loop reads: one entry per
+ * loaded instance, keyed by the instance id. The frame iterates it without
+ * allocating (CITY-ARCH-R017); reloading a chunk overwrites its entries.
+ */
+export const chunkLodInstances = new Map<string, ChunkLodInstance>()
+
+/** The ids one chunk's pieces register under, in piece order. */
+export function chunkInstanceIds(chunk: Chunk): string[] {
+  return chunk.pieces.map((_, i) => `chunk-${chunk.id}-piece-${i}`)
+}
+
 /**
  * Load one chunk: batch its static pieces into one `THREE.BatchedMesh` per
  * material set. The returned meshes are the chunk's draw objects for its
  * static pieces — a chunk adds one draw call per material set it uses.
+ *
+ * spec: CITY-RENDER-R008.4 — before the meshes exist, every instance
+ * registers with its class: the class once through `registerLodClass`
+ * (additive — a class already registered stays as it is), the instance
+ * with its definition and its spot in the registry.
  */
 export function loadChunk(chunk: Chunk, materialFor: (materialClass: string) => THREE.Material): THREE.BatchedMesh[] {
+  const ids = chunkInstanceIds(chunk)
+  for (let i = 0; i < chunk.pieces.length; i++) {
+    const piece = chunk.pieces[i]
+    if (!getLodClass(piece.materialClass)) registerLodClass(piece.materialClass)
+    const id = ids[i]
+    defineStandardLOD(id)
+    const e = piece.matrix.elements
+    chunkLodInstances.set(id, { objectId: id, materialClass: piece.materialClass, x: e[12], y: e[13], z: e[14] })
+  }
   return batchChunk(chunk.pieces, materialFor)
 }
 
