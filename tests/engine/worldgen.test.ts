@@ -10,7 +10,7 @@ import {
   generateWorld,
   spawnZoneBuildings,
   tierRecipeFor,
-  islandSurfaceHeight,
+  renderedGroundHeight,
   SEA_LEVEL_M,
   generateRegionalTiles,
   generateRoadsideMassing,
@@ -162,7 +162,7 @@ describe('deterministic world generation', () => {
       ...Array.from({ length: 78 }, (_, i) => ({ id: `site-${i}`, w: 5.6, d: 5.6 })),
     ]
     const sites = generateFrontageSites(graph, seed, requests)
-    expect(sites.length).toBe(103)
+    expect(sites.length).toBe(98)
     for (const otherSeed of [1, 7, 48, 100]) {
       const otherSites = generateFrontageSites(generateIslandRoads(otherSeed, []), otherSeed, requests)
       expect(otherSites.slice(0, landmarks.length).map((site) => site.id)).toEqual(landmarks.map((site) => site.id))
@@ -194,7 +194,7 @@ describe('deterministic world generation', () => {
     })
     for (const plant of plants) {
       expect(isDryFootprint({ ...plant, w: 4.4, d: 4.4 }, 0, 48)).toBe(true)
-      expect(islandSurfaceHeight(plant.x, plant.z, 48)).toBeGreaterThan(SEA_LEVEL_M + 0.1)
+      expect(renderedGroundHeight(plant.x, plant.z, 48)).toBeGreaterThan(SEA_LEVEL_M + 0.1)
       expect(rectsOverlap({ ...plant, w: 4.4, d: 4.4 }, obstacle, 0.5)).toBe(false)
       expect(clearsRoad(plant.x, plant.z, roads, 2.5)).toBe(true)
     }
@@ -384,7 +384,11 @@ describe('deterministic world generation', () => {
     expect(isRegionalWater(plot.x, plot.z)).toBe(false)
     expect(isDryFootprint(plot)).toBe(false)
     expect(isDryFootprint({ x: 25, z: 0, w: 28, d: 4 })).toBe(false)
-    expect(isDryFootprint({ x: 25, z: 0, w: 28, d: 4 }, Math.PI / 2)).toBe(true)
+    // spec: CITY-KIT-R017 -- the dry check reads the rendered surface, so
+    // the rotated form is refused too: its rendered ground dips below the
+    // freeboard at the water's edge even though the analytic corners are
+    // dry, which is exactly the float-or-sink case the row removes.
+    expect(isDryFootprint({ x: 25, z: 0, w: 28, d: 4 }, Math.PI / 2)).toBe(false)
   })
 
   it('creates a deterministic regional recipe with a continuous waterfront and varied districts', () => {
