@@ -82,3 +82,54 @@ export function chunkBreaches(cost: ChunkCost): string[] {
 export function programBreaches(count: number): string[] {
   return count > BUDGETS.programs ? ['programs'] : []
 }
+
+// spec: CITY-PERF-R019.1 -- the planet frame's shares: one share per pass,
+// the shares add up to the frame target, and 4K upscaled doubles each.
+/** The pass names of the planet frame: every one carries a share of the frame. */
+export const PLANET_PASSES = [
+  'ground-generation',
+  'ground-splats-light',
+  'far-field',
+  'air',
+  'clouds',
+  'plants',
+  'water-drawing',
+  'water-window',
+  'city-people-animals',
+  'small-layers',
+  'upscaler-interface',
+] as const
+
+/**
+ * The planet frame's shares at 1440 output lines, in ms (CITY-PERF-R019.1):
+ * the reference scene of the river valley at dusk. They sum to the 8.33 ms
+ * frame target, margin included.
+ */
+const PLANET_SHARES_1440_MS: Readonly<Record<string, number>> = {
+  'ground-generation': 0.8,
+  'ground-splats-light': 2.4,
+  'far-field': 0.3,
+  air: 0.5,
+  clouds: 1.0,
+  plants: 1.3,
+  'water-drawing': 0.4,
+  'water-window': 0.4,
+  'city-people-animals': 0.6,
+  'small-layers': 0.1,
+  'upscaler-interface': 0.3,
+  margin: 0.23,
+}
+
+/**
+ * The shares of one frame at the given output lines: the 1440 table, or each
+ * share doubled at 4K upscaled (the `laptop` profile doubles too, at 1920 by
+ * 1080). Every planet pass carries one share, and the shares fit the frame —
+ * they sum to the target: 8.33 ms at 1440, 16.67 ms at 4K. Pure: the same
+ * input gives the same table.
+ */
+export function planetSharesMs(lines: 1440 | 2160): Record<string, number> {
+  const scale = lines === 2160 ? 2 : 1
+  const out: Record<string, number> = {}
+  for (const [name, ms] of Object.entries(PLANET_SHARES_1440_MS)) out[name] = ms * scale
+  return out
+}
