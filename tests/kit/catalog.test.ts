@@ -4,7 +4,7 @@
  */
 // spec: CITY-KIT-R016
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -533,5 +533,58 @@ describe.skipIf(!kitAvailable)('CITY-KIT-R014.9 shoreline families', () => {
         expect(count, `${id} LOD${level} triangles`).toBeLessThanOrEqual(caps[level])
       })
     }
+  }, 300_000)
+})
+
+const R014_10 = [
+  'hill.retaining-wall', 'hill.terrace-step', 'hill.stilt-post',
+  'hill.stilt-deck', 'hill.stepped-base', 'hill.outdoor-stair',
+  'hill.cable-car-cabin', 'hill.cable-car-pylon', 'hill.cable-car-station',
+]
+
+// spec: CITY-KIT-R014.10
+describe.skipIf(!kitAvailable)('CITY-KIT-R014.10 hillside families', () => {
+  it('families_r014_10', async () => {
+    const { dir } = await builtKit()
+    const catalog = JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8'))
+    type Fam = { file: string; category: string; bounds: [number[], number[]]; triangles: number[] }
+    const byId = new Map<string, Fam>(catalog.families.map((f: { id: string } & Fam) => [f.id, f]))
+    const registry = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/families.json', import.meta.url)), 'utf8')) as Record<string, { stage: string; category: string }>
+    const style = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/style/style.json', import.meta.url)), 'utf8')) as { budgets: Record<string, number[]> }
+    const measured: Record<string, unknown> = { courseM: 0.5, families: {} }
+    for (const id of R014_10) {
+      const fam = byId.get(id)
+      expect(fam, `the catalog lists ${id}`).toBeDefined()
+      expect(existsSync(join(dir, fam!.file))).toBe(true)
+      expect(registry[id], `the registry names ${id}`).toBeDefined()
+      expect(registry[id].stage).toMatch(/^stage\d\d_/)
+      expect(registry[id].category).toBe(fam!.category)
+      expect(fam!.category).toBe('nature')
+      const caps = style.budgets[fam!.category]
+      expect(caps, `the budget table names ${fam!.category}`).toBeDefined()
+      fam!.triangles.forEach((count, level) => {
+        expect(count, `${id} LOD${level} triangles`).toBeLessThanOrEqual(caps[level])
+      })
+      const lo = fam!.bounds[0], hi = fam!.bounds[1]
+      ;(measured.families as Record<string, number[]>)[id] = hi.map((v, i) => Math.round((v - lo[i]) * 100) / 100)
+    }
+    // the 0.5 m course: wall and post heights above ground are exact
+    // multiples of the course, so stacked copies meet without a gap
+    const wall = byId.get('hill.retaining-wall')!
+    const post = byId.get('hill.stilt-post')!
+    const wallAbove = wall.bounds[1][1] - wall.bounds[0][1] - 0.5
+    const postAbove = post.bounds[1][1] - post.bounds[0][1] - 0.5
+    const wallGap = Math.abs(wallAbove % 0.5)
+    const postGap = Math.abs(postAbove % 0.5)
+    expect(wallAbove, 'the wall stands 6 m above ground').toBeCloseTo(6, 3)
+    expect(postAbove, 'the post stands 8 m above ground').toBeCloseTo(8, 3)
+    const gap = Math.max(wallGap, postGap)
+    expect(gap, 'a wall and a post assemble without a gap above 1 cm').toBeLessThanOrEqual(0.01)
+    measured.wallAboveGroundM = Math.round(wallAbove * 1000) / 1000
+    measured.postAboveGroundM = Math.round(postAbove * 1000) / 1000
+    measured.stackGapM = Math.round(gap * 1000000) / 1000000
+    const benchPath = fileURLToPath(new URL('../../build/bench/CITY-KIT-R014.10.json', import.meta.url))
+    mkdirSync(fileURLToPath(new URL('../../build/bench', import.meta.url)), { recursive: true })
+    writeFileSync(benchPath, JSON.stringify(measured, null, 2) + '\n')
   }, 300_000)
 })

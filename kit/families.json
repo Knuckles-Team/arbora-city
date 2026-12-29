@@ -411,6 +411,42 @@
   "stage": "stage03_landscape",
   "category": "nature"
  },
+ "hill.cable-car-cabin": {
+  "stage": "stage09_infrastructure",
+  "category": "nature"
+ },
+ "hill.cable-car-pylon": {
+  "stage": "stage09_infrastructure",
+  "category": "nature"
+ },
+ "hill.cable-car-station": {
+  "stage": "stage09_infrastructure",
+  "category": "nature"
+ },
+ "hill.outdoor-stair": {
+  "stage": "stage09_infrastructure",
+  "category": "nature"
+ },
+ "hill.retaining-wall": {
+  "stage": "stage09_infrastructure",
+  "category": "nature"
+ },
+ "hill.stepped-base": {
+  "stage": "stage09_infrastructure",
+  "category": "nature"
+ },
+ "hill.stilt-deck": {
+  "stage": "stage09_infrastructure",
+  "category": "nature"
+ },
+ "hill.stilt-post": {
+  "stage": "stage09_infrastructure",
+  "category": "nature"
+ },
+ "hill.terrace-step": {
+  "stage": "stage09_infrastructure",
+  "category": "nature"
+ },
  "interior.cafe": {
   "stage": "stage07_interiors",
   "category": "interior"
