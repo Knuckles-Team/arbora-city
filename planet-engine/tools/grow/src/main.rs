@@ -185,6 +185,7 @@ fn parse_recipe(text: &str) -> Result<GrowRecipe, String> {
                 course_width_m: num("courseWidthM")?,
                 course_height_m: num("courseHeightM")?,
                 width_spread: num("widthSpread")?,
+                stone_share: num("stoneShare")?,
                 wear: num("wear")?,
             }),
         },

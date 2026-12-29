@@ -63,6 +63,7 @@ export const GENERATOR_VALUES = {
     courseWidthM: [0.1, 4],
     courseHeightM: [0.05, 1],
     widthSpread: [0, 1],
+    stoneShare: [0, 1],
     wear: [0, 1],
   },
 }

@@ -12,9 +12,10 @@
 pub mod bark;
 pub mod field;
 pub mod ground;
+pub mod masonry;
 pub mod rock;
 
-use field::{cell_noise, mean, relax_pass};
+use field::{mean, relax_pass};
 
 /// The surface a recipe grows. The names follow the closed recipe value
 /// table of CITY-KIT-R026.1.
@@ -73,6 +74,10 @@ pub struct MasonryValues {
     pub course_width_m: f32,
     pub course_height_m: f32,
     pub width_spread: f32,
+    /// The share of the bond's area the stones hold: at 1 they stand at
+    /// their full width, below 1 they narrow and the joints widen, and
+    /// at 0 there are no stones and the bond is asphalt.
+    pub stone_share: f32,
     pub wear: f32,
 }
 
@@ -177,11 +182,17 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
         _ => None,
     };
 
+    // spec: CITY-KIT-R026.6
+    // The masonry surface, grown by its own model when the recipe names
+    // masonry.
+    let masonry = match recipe.values {
+        Values::Masonry(v) => Some(masonry::grow(&v, recipe.seed, size_px, period)),
+        _ => None,
+    };
+
     // The surface fields, in metres, tileable at the recipe's size.
     for y in 0..n {
-        let py = y as f32 / size_px as f32 * period;
         for x in 0..n {
-            let px = x as f32 / size_px as f32 * period;
             let i = y * n + x;
             match recipe.values {
                 // spec: CITY-KIT-R026.3
@@ -253,32 +264,31 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
                     wet[i] = gs.water[i];
                     height[i] = gs.height[i];
                 }
+                // spec: CITY-KIT-R026.6
                 Values::Masonry(v) => {
-                    // Courses of whole stones: an integer number of courses
-                    // over the size, staggered by the width spread.
-                    let course_h = (period / v.course_height_m.max(0.01)).round().max(1.0) as i64;
-                    let course_w = (period / v.course_width_m.max(0.01)).round().max(1.0) as i64;
-                    let course = (py / period * course_h as f32).floor() as i64;
-                    let stagger = ((course % 2) as f32) * 0.5 * (v.width_spread.max(0.0).min(1.0));
-                    // Fractional parts by floor, never float remainder: the
-                    // arithmetic stays addition, multiplication, division
-                    // and square root.
-                    let u = px / period * course_w as f32 + stagger;
-                    let u = u - course_w as f32 * (u / course_w as f32).floor();
-                    let bed = py / period * course_h as f32;
-                    let bed_joint = (bed - bed.floor()).min(1.0 - (bed - bed.floor()));
-                    let head_joint = (u - u.floor()).min(1.0 - (u - u.floor()));
-                    let joint = (1.0 - bed_joint.min(head_joint) * 8.0).max(0.0).min(1.0);
-                    piece[i] = if joint > 0.5 {
-                        1
-                    } else if cell_noise(recipe.seed ^ 0x44, px, py, period, 8) > 0.75 {
+                    // The masonry surface, grown by its own model: the
+                    // bond of whole courses, the stones with their own
+                    // tilt, crown, chips and tone, the joints that wear
+                    // out first and the asphalt when the recipe holds
+                    // no stones. The layer stack takes its piece, age
+                    // and wetness from it, and the height is the
+                    // surface as it formed.
+                    let ms = masonry.as_ref().expect("the masonry surface");
+                    let id = ms.stone_id[i];
+                    piece[i] = if id >= 0 {
+                        0
+                    } else if ms.aggregate[i] > 0.45 {
                         2
                     } else {
-                        0
+                        1
                     };
-                    age[i] = v.wear * (0.5 + 0.5 * (u / course_w as f32));
-                    wet[i] = joint * (1.0 - v.wear * 0.5);
-                    height[i] = -0.025 * joint + 0.001 * (1.0 - v.wear);
+                    age[i] = if id >= 0 { v.wear * 0.6 } else { v.wear };
+                    wet[i] = if id >= 0 {
+                        0.05
+                    } else {
+                        0.6 * (1.0 - 0.5 * v.wear)
+                    };
+                    height[i] = ms.height[i];
                 }
             }
         }
@@ -332,6 +342,17 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
                     1.0
                 }
             }
+            // spec: CITY-KIT-R026.6
+            // The tone of the stone: every stone keeps its own.
+            Values::Masonry(_) => {
+                let ms = masonry.as_ref().expect("the masonry surface");
+                let id = ms.stone_id[i];
+                if id >= 0 {
+                    ms.stones[id as usize].tone
+                } else {
+                    1.0
+                }
+            }
             _ => 1.0,
         };
         for k in 0..3 {
@@ -368,7 +389,19 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
                     0.95
                 }
             }
-            Values::Masonry(_) => 0.8,
+            // spec: CITY-KIT-R026.6
+            Values::Masonry(_) => {
+                // The stone is worn smooth by use, the joint and the
+                // bared aggregate rougher.
+                let ms = masonry.as_ref().expect("the masonry surface");
+                if ms.stone_id[i] >= 0 {
+                    0.7
+                } else if ms.aggregate[i] > 0.45 {
+                    0.9
+                } else {
+                    0.85
+                }
+            }
         };
         roughness[i] = (rough - 0.3 * wet[i] - 0.05 * age[i]).clamp(0.05, 1.0);
         // Occlusion from the cavity around the texel.
