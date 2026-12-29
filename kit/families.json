@@ -891,6 +891,10 @@
   "stage": "stage04_vehicles",
   "category": "vehicle"
  },
+ "vehicle.armoured-van": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
  "vehicle.bicycle": {
   "stage": "stage13_fleet",
   "category": "vehicle"
@@ -908,6 +912,10 @@
   "category": "vehicle"
  },
  "vehicle.hearse": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.helicopter": {
   "stage": "stage13_fleet",
   "category": "vehicle"
  },
@@ -947,6 +955,14 @@
   "stage": "stage04_vehicles",
   "category": "vehicle"
  },
+ "vehicle.subway-car": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.suv": {
+  "stage": "stage04_vehicles",
+  "category": "vehicle"
+ },
  "vehicle.taxi": {
   "stage": "stage04_vehicles",
   "category": "vehicle"
@@ -955,7 +971,15 @@
   "stage": "stage13_fleet",
   "category": "vehicle"
  },
+ "vehicle.train-cargo-loco": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
  "vehicle.train-passenger": {
+  "stage": "stage13_fleet",
+  "category": "vehicle"
+ },
+ "vehicle.train-passenger-loco": {
   "stage": "stage13_fleet",
   "category": "vehicle"
  },

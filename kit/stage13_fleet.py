@@ -75,6 +75,39 @@ def police_van(K):
     return o
 
 
+def armoured_van(K):
+    o = [K.box("body", 1.9, 5.2, 1.7, z=0.22, bevel=0.06, mat=K.get_mat("charcoal"))]
+    # narrow vision blocks only — the body stays windowless
+    o.append(K.box("vision-block", 1.4, 0.1, 0.35, y=2.55, z=1.2,
+                   mat=K.get_mat_glass("glass_dark")))
+    for s in (-1, 1):
+        o.append(K.box("vision-side", 0.08, 0.5, 0.3, x=s * 0.96, y=2.2, z=1.2,
+                       mat=K.get_mat_glass("glass_dark")))
+    # reinforcement ribs along the flanks
+    for yy in (-1.9, -0.65, 0.65, 1.9):
+        o.append(K.box("rib", 1.94, 0.12, 1.7, y=yy, z=0.22, mat=K.get_mat("metal_dark")))
+    # split rear doors with vertical lock bars
+    o.append(K.box("door-l", 0.86, 0.1, 1.5, x=-0.47, y=-2.62, z=0.3,
+                   mat=K.get_mat("metal_dark")))
+    o.append(K.box("door-r", 0.86, 0.1, 1.5, x=0.47, y=-2.62, z=0.3,
+                   mat=K.get_mat("metal_dark")))
+    for x in (-0.47, 0.47):
+        o.append(K.cyl("lock-bar", 0.035, 1.4, verts=6, x=x, y=-2.7, z=0.35,
+                       mat=K.get_mat_metal("metal")))
+    o.append(K.box("roof-hatch", 0.7, 0.7, 0.09, z=1.92, mat=K.get_mat("metal_dark")))
+    o.append(K.box("bumper-f", 1.95, 0.14, 0.3, y=2.62, z=0.25, mat=K.get_mat("charcoal")))
+    o.append(K.box("bumper-r", 1.95, 0.14, 0.3, y=-2.62, z=0.25, mat=K.get_mat("charcoal")))
+    for x in (-0.72, 0.72):
+        o.append(K.box("head", 0.28, 0.08, 0.14, x=x, y=2.6, z=0.5,
+                       mat=K.get_mat("window_warm")))
+        o.append(K.box("tail", 0.24, 0.08, 0.12, x=x, y=-2.6, z=0.5,
+                       mat=K.get_mat("red_paint")))
+    for x in (-0.88, 0.88):
+        for s in (-1, 1):
+            o.extend(wheel(K, x, s * 1.9, r=0.38, w=0.3))
+    return o
+
+
 def police_suv(K):
     zb, hb = 0.16, 0.75
     o = [K.box("body", 1.85, 4.6, hb, z=zb, bevel=0.07, mat=K.get_mat("white"))]
@@ -125,6 +158,42 @@ def police_helicopter(K):
                    mat=K.get_mat("police_blue")))
     o.append(K.box("lightbar-r", 0.2, 0.21, 0.11, x=0.4, y=1.75, z=2.3,
                    mat=K.get_mat("red_paint")))
+    return o
+
+
+def helicopter(K):
+    # the utility helicopter: mango paint, cargo hook under the cabin, no
+    # police markings — the airframe conventions of police_helicopter
+    o = [K.box("fuselage", 1.6, 3.2, 1.5, x=0.4, z=1.5, bevel=0.15,
+               mat=K.get_mat("mango"))]
+    o.append(K.box("nose-glass", 1.3, 0.9, 0.9, x=0.4, y=1.35, z=1.45,
+                   mat=K.get_mat_glass("glass_dark")))
+    o.append(K.box("tail-boom", 0.5, 3.4, 0.5, x=-1.8, z=1.7, mat=K.get_mat("mango")))
+    o.append(K.box("tail-fin", 0.08, 0.9, 0.7, x=-3.3, z=1.95, mat=K.get_mat("mango")))
+    for ang in (0.0, math.radians(70)):
+        o.append(K.box("tail-blade", 0.05, 1.3, 0.05, x=-3.45, z=2.0,
+                       rot=(0, 0, ang), mat=K.get_mat("charcoal")))
+    # main rotor
+    o.append(K.cyl("rotor-hub", 0.12, 0.2, verts=8, x=0.4, z=2.4,
+                   mat=K.get_mat("charcoal")))
+    for ang in (0.0, math.radians(90)):
+        o.append(K.box("rotor-blade", 5.2, 0.22, 0.05, x=0.4, z=2.45,
+                       rot=(0, 0, ang), mat=K.get_mat("charcoal")))
+    # engine deck and exhaust
+    o.append(K.box("engine-deck", 1.0, 1.2, 0.3, x=0.4, y=-0.6, z=2.35,
+                  mat=K.get_mat("metal_dark")))
+    # cargo hook on a winch arm under the cabin
+    o.append(K.box("hook-arm", 0.12, 0.12, 0.5, x=0.4, z=1.0,
+                   mat=K.get_mat_metal("metal")))
+    o.append(K.box("hook", 0.2, 0.15, 0.25, x=0.4, z=0.75, mat=K.get_mat("charcoal")))
+    # skids
+    for x in (-0.4, 1.2):
+        o.append(K.box("skid", 0.12, 3.0, 0.1, x=x, z=0.05, mat=K.get_mat("charcoal")))
+        for y in (-0.9, 0.9):
+            o.append(K.box("skid-leg", 0.08, 0.08, 0.55, x=x, y=y, z=0.1,
+                           mat=K.get_mat("charcoal")))
+    # rescue stripe
+    o.append(K.box("stripe", 1.62, 3.2, 0.25, x=0.4, z=1.25, mat=K.get_mat("white")))
     return o
 
 
@@ -226,6 +295,84 @@ def train_passenger(K):
     return o
 
 
+def subway_car(K):
+    # the metro car: three double-leaf doors a side, flush plug doors, a
+    # destination sign and roof A/C pods over the train_passenger car body
+    o = [K.box("car", 2.8, 13.5, 2.8, z=0.9, bevel=0.08, mat=K.get_mat("offwhite"))]
+    o.append(K.box("roof", 2.6, 13.1, 0.25, z=3.7, mat=K.get_mat("metal_dark")))
+    o.append(K.box("stripe", 2.82, 13.5, 0.35, z=1.0, mat=K.get_mat("bus_green")))
+    for s in (-1, 1):
+        for yy in (-4.2, 0.0, 4.2):
+            o.append(K.box("door", 0.08, 1.25, 2.0, x=s * 1.42, y=yy, z=1.0,
+                           mat=K.get_mat("metal_dark")))
+            o.append(K.box("door-glass", 0.09, 1.0, 0.7, x=s * 1.42, y=yy, z=1.9,
+                           mat=K.get_mat_glass("glass_dark")))
+        for yy in (-2.1, 2.1):
+            o.append(K.box("window", 0.08, 1.6, 0.9, x=s * 1.42, y=yy, z=2.2,
+                          mat=K.get_mat_glass("glass_dark")))
+    o.append(K.box("sign", 0.9, 0.1, 0.3, y=6.78, z=2.9, mat=K.get_mat("charcoal")))
+    for yy in (-3.5, 3.5):
+        o.append(K.box("ac-pod", 1.2, 1.6, 0.3, y=yy, z=3.95,
+                       mat=K.get_mat_metal("metal")))
+    o += _bogies(K, -4.6, 4.6)
+    for s in (-1, 1):
+        o.append(K.box("coupler", 0.5, 0.5, 0.5, y=s * 6.9, z=1.1,
+                       mat=K.get_mat("charcoal")))
+    return o
+
+
+def train_cargo_loco(K):
+    # the diesel loco: long hood, rear cab, nose, exhaust and radiator over
+    # two bogies — the train_cargo wagon's tow vehicle
+    o = [K.box("frame", 2.9, 12.5, 0.5, z=0.6, mat=K.get_mat("metal_dark"))]
+    o.append(K.box("hood", 2.5, 7.5, 2.0, y=-1.8, z=1.1, bevel=0.06,
+                   mat=K.get_mat_metal("steel")))
+    o.append(K.box("cab", 2.7, 2.8, 2.6, y=4.2, z=1.1, bevel=0.06,
+                   mat=K.get_mat_metal("steel")))
+    o.append(K.box("cab-glass", 2.3, 0.1, 0.8, y=5.62, z=2.5,
+                   mat=K.get_mat_glass("glass_dark")))
+    for s in (-1, 1):
+        o.append(K.box("cab-side-glass", 0.08, 1.6, 0.7, x=s * 1.37, y=4.4, z=2.5,
+                       mat=K.get_mat_glass("glass_dark")))
+    o.append(K.box("nose", 2.3, 1.2, 1.6, y=6.1, z=1.1, mat=K.get_mat("metal_dark")))
+    o.append(K.cyl("exhaust", 0.18, 0.9, verts=8, y=-1.0, z=3.1,
+                   mat=K.get_mat("charcoal")))
+    o.append(K.box("radiator", 2.6, 0.4, 1.8, y=-5.9, z=1.1,
+                   mat=K.get_mat("metal_dark")))
+    o.append(K.box("stripe", 2.54, 7.5, 0.3, y=-1.8, z=1.6, mat=K.get_mat("mango")))
+    o += _bogies(K, -4.2, 4.2)
+    for s in (-1, 1):
+        o.append(K.box("coupler", 0.5, 0.5, 0.5, y=s * 6.4, z=0.9,
+                       mat=K.get_mat("charcoal")))
+    return o
+
+
+def train_passenger_loco(K):
+    # the electric loco: full-length body with cabs at both ends, a roof
+    # pantograph and the train_passenger car's turquoise-and-cream paint
+    o = [K.box("body", 2.8, 15.0, 2.9, z=0.9, bevel=0.08, mat=K.get_mat("turquoise"))]
+    o.append(K.box("roof", 2.6, 14.6, 0.3, z=3.8, mat=K.get_mat("cream")))
+    o.append(K.box("stripe", 2.82, 15.0, 0.4, z=1.9, mat=K.get_mat("cream")))
+    for s in (-1, 1):
+        o.append(K.box("cab-glass", 2.2, 0.1, 0.8, y=s * 7.52, z=2.6,
+                       mat=K.get_mat_glass("glass_dark")))
+        o.append(K.box("cab-side-glass", 0.08, 1.4, 0.7, x=s * 1.42, y=s * 6.4, z=2.6,
+                       mat=K.get_mat_glass("glass_dark")))
+    # pantograph: base, two angled arms, contact shoe
+    o.append(K.box("panto-base", 0.8, 1.2, 0.15, y=-3.0, z=4.1,
+                   mat=K.get_mat("charcoal")))
+    for x in (-0.3, 0.3):
+        o.append(K.box("panto-arm", 0.08, 0.08, 1.3, x=x, y=-3.0, z=4.25,
+                       rot=(math.radians(-30), 0, 0), mat=K.get_mat_metal("metal")))
+    o.append(K.box("panto-shoe", 1.4, 0.15, 0.08, y=-3.65, z=5.35,
+                   mat=K.get_mat("charcoal")))
+    o += _bogies(K, -5.2, 5.2)
+    for s in (-1, 1):
+        o.append(K.box("coupler", 0.5, 0.5, 0.5, y=s * 7.75, z=1.1,
+                       mat=K.get_mat("charcoal")))
+    return o
+
+
 # --------------------------------------------------------------------------
 # Aircraft (nose to +Y, gear on z=0)
 # --------------------------------------------------------------------------
@@ -291,13 +438,18 @@ def plane_large(K):
 SPECS = [
     ("vehicle.fire-truck", fire_truck, "vehicle", (3.5, 7.3, 3.4)),
     ("vehicle.police-van", police_van, "vehicle", (2.1, 5.3, 2.0)),
+    ("vehicle.armoured-van", armoured_van, "vehicle", (2.2, 5.5, 2.1)),
     ("vehicle.police-suv", police_suv, "vehicle", (2.1, 5.0, 2.1)),
     ("vehicle.police-helicopter", police_helicopter, "vehicle", (7.2, 5.3, 3.0)),
+    ("vehicle.helicopter", helicopter, "vehicle", (7.2, 5.3, 3.05)),
     ("vehicle.hearse", hearse, "vehicle", (2.0, 5.7, 2.2)),
     ("vehicle.truck-garbage", truck_garbage, "vehicle", (2.5, 7.3, 3.7)),
     ("vehicle.bicycle", bicycle, "vehicle", (0.8, 2.2, 1.0)),
     ("vehicle.train-cargo", train_cargo, "vehicle", (3.1, 15.1, 3.6)),
     ("vehicle.train-passenger", train_passenger, "vehicle", (2.9, 15.1, 4.1)),
+    ("vehicle.subway-car", subway_car, "vehicle", (3.0, 14.4, 4.3)),
+    ("vehicle.train-cargo-loco", train_cargo_loco, "vehicle", (3.0, 13.45, 4.1)),
+    ("vehicle.train-passenger-loco", train_passenger_loco, "vehicle", (3.0, 16.1, 5.55)),
     ("vehicle.plane-small", plane_small, "vehicle", (6.6, 4.9, 1.9)),
     ("vehicle.plane-medium", plane_medium, "vehicle", (18.3, 17.0, 3.4)),
     ("vehicle.plane-large", plane_large, "vehicle", (26.3, 22.5, 4.6)),

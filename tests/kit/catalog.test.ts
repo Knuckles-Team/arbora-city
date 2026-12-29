@@ -328,3 +328,67 @@ describe.skipIf(!kitAvailable)('CITY-KIT-R014.5 skyscraper families', () => {
     }
   }, 300_000)
 })
+
+const R014_6_AS_IS = [
+  'vehicle.ambulance', 'vehicle.fire-truck', 'vehicle.police-suv',
+  'vehicle.police-helicopter', 'vehicle.van', 'vehicle.sedan',
+  'vehicle.hearse', 'vehicle.taxi', 'vehicle.bus',
+  'vehicle.plane-small', 'vehicle.plane-medium', 'vehicle.plane-large',
+]
+const R014_6_REPOINTED: Record<string, string> = {
+  'vehicle.police-car': 'vehicle.patrol',
+  'vehicle.delivery-van': 'vehicle.van',
+  'vehicle.train-cargo-wagon': 'vehicle.train-cargo',
+  'vehicle.train-passenger-car': 'vehicle.train-passenger',
+  'boat.fishing': 'marine.fishing-boat',
+  'boat.cargo': 'marine.cargo-ship',
+  'boat.container-ship': 'marine.cargo-ship',
+  'boat.yacht': 'marine.yacht',
+  'boat.kayak': 'marine.kayak',
+  'boat.jetski': 'marine.pwc',
+}
+const R014_6_BUILT: Array<[string, string]> = [
+  ['vehicle.suv', 'vehicle'],
+  ['vehicle.helicopter', 'vehicle'],
+  ['vehicle.armoured-van', 'vehicle'],
+  ['vehicle.subway-car', 'vehicle'],
+  ['vehicle.train-cargo-loco', 'vehicle'],
+  ['vehicle.train-passenger-loco', 'vehicle'],
+]
+
+// spec: CITY-KIT-R014.6
+describe.skipIf(!kitAvailable)('CITY-KIT-R014.6 vehicle and boat families', () => {
+  it('families_r014_6', async () => {
+    const { dir } = await builtKit()
+    const catalog = JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8'))
+    type Fam = { file: string; category: string; bounds: [number[], number[]]; triangles: number[] }
+    const byId = new Map<string, Fam>(catalog.families.map((f: { id: string } & Fam) => [f.id, f]))
+    const registry = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/families.json', import.meta.url)), 'utf8')) as Record<string, { stage: string; category: string }>
+    const style = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/style/style.json', import.meta.url)), 'utf8')) as { budgets: Record<string, number[]> }
+    // the shipped ids — as-is and repointed — resolve to catalog families
+    for (const id of [...R014_6_AS_IS, ...Object.keys(R014_6_REPOINTED)]) {
+      const shipped = R014_6_REPOINTED[id] ?? id
+      const fam = byId.get(shipped)
+      expect(fam, `the catalog lists ${shipped} for the row's ${id}`).toBeDefined()
+      expect(existsSync(join(dir, fam!.file))).toBe(true)
+      expect(registry[shipped], `the registry names ${shipped}`).toBeDefined()
+      expect(registry[shipped].category, `${shipped} category matches the build`).toBe(fam!.category)
+      expect(fam!.category, `${shipped} is a vehicle`).toBe('vehicle')
+    }
+    // the built ids carry the vehicle category and the LOD caps
+    for (const [id, category] of R014_6_BUILT) {
+      const fam = byId.get(id)
+      expect(fam, `the catalog lists ${id}`).toBeDefined()
+      expect(existsSync(join(dir, fam!.file))).toBe(true)
+      expect(registry[id], `the registry names ${id}`).toBeDefined()
+      expect(registry[id].stage).toMatch(/^stage\d\d_/)
+      expect(registry[id].category).toBe(fam!.category)
+      expect(fam!.category).toBe(category)
+      const caps = style.budgets[fam!.category]
+      expect(caps, `the budget table names ${fam!.category}`).toBeDefined()
+      fam!.triangles.forEach((count, level) => {
+        expect(count, `${id} LOD${level} triangles`).toBeLessThanOrEqual(caps[level])
+      })
+    }
+  }, 300_000)
+})
