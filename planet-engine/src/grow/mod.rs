@@ -10,6 +10,7 @@
 //! never ends with `MATERIAL_GROW_TIMEOUT`.
 
 pub mod field;
+pub mod rock;
 
 use field::{cell_noise, gradient_noise, mean, relax_pass};
 
@@ -152,6 +153,13 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
         Values::Masonry(v) => v.wear,
     };
 
+    // spec: CITY-KIT-R026.3
+    // The rock surface, grown by its own model when the recipe names rock.
+    let rock = match recipe.values {
+        Values::Rock(v) => Some(rock::grow(&v, recipe.seed, size_px, period, v.weathering)),
+        _ => None,
+    };
+
     // The surface fields, in metres, tileable at the recipe's size.
     for y in 0..n {
         let py = y as f32 / size_px as f32 * period;
@@ -159,29 +167,28 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
             let px = x as f32 / size_px as f32 * period;
             let i = y * n + x;
             match recipe.values {
-                Values::Rock(v) => {
-                    // Joints: ridges of a tileable field, their spacing from
-                    // the recipe, their spread wobbling a second field, the
-                    // direction choosing the lattice orientation.
-                    let spacing = v.joint_spacing_m.max(0.05);
-                    let cells = (period / spacing).round().max(1.0) as i64;
-                    let wobble =
-                        gradient_noise(recipe.seed ^ 0x51_0C_4D, px, py, period, cells, cells)
-                            * (v.joint_spread_deg / 90.0)
-                            * 0.5;
-                    let ridge_value = ridge_with_wobble(recipe.seed, px, py, period, cells, wobble);
-                    let joint = (ridge_value * (0.6 + 0.4 * v.weathering)).min(1.0);
-                    piece[i] = if joint > 0.55 {
+                // spec: CITY-KIT-R026.3
+                Values::Rock(_) => {
+                    // The rock surface, grown by its own model: the joint
+                    // families cut the face, the younger end at the older,
+                    // the blocks tilt and fracture, the edges age, the
+                    // joints collect grains and the stains run down. The
+                    // layer stack takes its piece, age and wetness from it,
+                    // and the height is the surface as it formed.
+                    let rs = rock.as_ref().expect("the rock surface");
+                    piece[i] = if rs.joint[i] > 0.55 {
                         1
-                    } else if cell_noise(recipe.seed ^ 0x2F_6C, px, py, period, 6) > 0.72 {
+                    } else if rs.stain[i] > 0.45 {
                         2
                     } else {
                         0
                     };
-                    age[i] = v.weathering * (0.5 + 0.5 * (gradient_noise(recipe.seed, px, py, period, 4, 4) * 0.5 + 0.5));
-                    wet[i] = joint;
-                    let grain = gradient_noise(recipe.seed ^ 0x77, px, py, period, 64, 64);
-                    height[i] = -0.03 * joint + 0.002 * grain;
+                    age[i] = rs.age[i];
+                    wet[i] = rs.wetness[i];
+                    let block = 1.0 - rs.joint[i];
+                    height[i] = -0.035 * rs.joint[i]
+                        + 0.003 * rs.grain[i]
+                        + 0.002 * block * (rs.fracture_roughness[i] - 0.6);
                 }
                 Values::Bark(v) => {
                     // Cracks run along the girth: cell noise stretched over
@@ -261,15 +268,27 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
             2 => stain,
             _ => base,
         };
-        // Age stains the surface toward the stain colour; wetness darkens.
+        // Age stains the surface toward the stain colour; wetness and the
+        // depth in the joint darken it.
+        // spec: CITY-KIT-R026.3
         let a = age[i] * 0.5;
+        let shade = match recipe.values {
+            Values::Rock(_) => 0.25 * wet[i] + 0.2 * rock.as_ref().expect("the rock surface").joint[i],
+            _ => 0.25 * wet[i],
+        };
         for k in 0..3 {
             let dried = c[k] as f32 + (stain[k] as f32 - c[k] as f32) * a;
-            let wetted = dried * (1.0 - 0.25 * wet[i]);
+            let wetted = dried * (1.0 - shade);
             albedo[i * 3 + k] = wetted.round().clamp(0.0, 255.0) as u8;
         }
         let rough = match recipe.values {
-            Values::Rock(_) => 0.85,
+            // spec: CITY-KIT-R026.3
+            Values::Rock(_) => {
+                // The fracture surface: the power law of the block faces,
+                // the joint faces rougher.
+                let rs = rock.as_ref().expect("the rock surface");
+                rs.fracture_roughness[i] * (1.0 - rs.joint[i]) + 0.9 * rs.joint[i]
+            }
             Values::Bark(v) => if v.smooth_species == 1 { 0.6 } else { 0.9 },
             Values::Ground(_) => 0.95,
             Values::Masonry(_) => 0.8,
@@ -318,19 +337,6 @@ pub fn grow(recipe: &GrowRecipe, size_px: u32) -> Result<GrowMaps, GrowError> {
         roughness,
         occlusion,
     })
-}
-
-/// One relaxation pass with a wobbled ridge: the joint field of the rock,
-/// its ridge wobbling by the spread noise.
-fn ridge_with_wobble(seed: u32, x: f32, y: f32, period: f32, cells: i64, wobble: f32) -> f32 {
-    let n = gradient_noise(seed, x + wobble, y - wobble, period, cells, cells);
-    let d = n / 0.35;
-    let t = if d < 0.0 { -d } else { d };
-    if t >= 1.0 {
-        0.0
-    } else {
-        1.0 - t * t * (3.0 - 2.0 * t)
-    }
 }
 
 /// Relax the wetness until it settles: bounded passes, a pure function of
@@ -398,8 +404,11 @@ mod tests {
     /// The golden digest of the canonical rock recipe at 256 px, produced
     /// from the WebAssembly build of this crate under Node. The native run
     /// must equal it: both builds give equal bytes.
+    // spec: CITY-KIT-R026.3
+    // Re-pinned when the rock model grew its own file and the bytes
+    // changed; the direction is still wasm to native.
     const GOLDEN_ROCK_256: &str =
-        "29b51aeef8e62d2ee38cd703b4c8be50096b6332bca8b295a0b4a7b61e118d85";
+        "5e7903302a32a241824a6f8244a0c6387d319348e3256662d7f4bb42b3aa0017";
 
     fn digest(bytes: &[u8]) -> String {
         let mut hasher = Sha256::new();
