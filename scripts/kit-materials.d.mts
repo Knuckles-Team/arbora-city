@@ -36,6 +36,7 @@ export function fetchMaterialMaps(opts: {
   out: string
   machine?: KitBuildMachine
   ids?: string[]
+  sizePx?: number
   fetchImpl?: (url: string) => Promise<{ ok: boolean; arrayBuffer(): Promise<ArrayBuffer> }>
   manifestPath?: string
 }): Promise<Record<string, Record<string, string>>>

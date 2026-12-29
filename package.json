@@ -59,6 +59,7 @@
     "kit:build": "node scripts/kit-build.mjs",
     "kit:import": "node scripts/kit-import.mjs",
     "kit:bake-materials": "node scripts/kit-bake-materials.mjs",
+    "kit:grow-materials": "node scripts/kit-grow-materials.mjs",
     "kit:validate": "python3 -I kit/validate.py build/kit",
     "kit:scene-check": "node scripts/scene-assets.mjs --check",
     "prepublishOnly": "node scripts/check-packed-kit.mjs",

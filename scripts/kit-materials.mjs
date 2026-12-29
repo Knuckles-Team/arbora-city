@@ -12,6 +12,7 @@
 // spec: CITY-KIT-R023.1
 // spec: CITY-KIT-R023.2
 // spec: CITY-KIT-R023.4
+// spec: CITY-KIT-R026.7
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -21,6 +22,7 @@ import { parseArgs } from 'node:util'
 import { KitBuildMachine } from '../kit/buildMachine.mjs'
 import { KitError } from '../kit/lod.mjs'
 import { pngSize } from '../kit/png.mjs'
+import { growMaterials } from './kit-grow-materials.mjs'
 import { fetchPinned, ROOT, sha256Of } from './kit-tools.mjs'
 
 export const MAPS = ['albedo', 'normal', 'orm']
@@ -254,11 +256,14 @@ export async function bakeMaterials({ root = ROOT, out, machine = new KitBuildMa
 
 /**
  * The maps `kit:build` uses: fetched from the pinned `kit/material-maps.json` and verified by digest (CITY-KIT-R023.2).
- * It never renders. Refusals (each sends `Fail`): `MATERIAL_MAPS_UNPINNED` { id }, `MATERIAL_MAP_MISSING` { id, map, url },
- * `MATERIAL_MAP_DIGEST` { id, map, expected, actual }, `MATERIAL_SIZE_MISMATCH` { id, map, width, height }.
+ * It never renders. A requested recipe material grows on this host with our own engine instead (CITY-KIT-R026.7):
+ * nothing is uploaded or downloaded, and the grown maps answer to their `grown: true` pin. Without `ids` the fetch
+ * path serves the graphs only, as it always has. Refusals (each sends `Fail`): `MATERIAL_MAPS_UNPINNED` { id },
+ * `MATERIAL_MAP_MISSING` { id, map, url }, `MATERIAL_MAP_DIGEST` { id, map, expected, actual },
+ * `MATERIAL_SIZE_MISMATCH` { id, map, width, height }, and the refusals of `growMaterials`.
  * Returns `{ <id>: { albedo, normal, orm } }` of files under `<out>/materials/raw/<id>/`.
  */
-export async function fetchMaterialMaps({ root = ROOT, out, machine = new KitBuildMachine(), ids, fetchImpl = fetch, manifestPath = join(root, 'kit', 'material-maps.json') } = {}) {
+export async function fetchMaterialMaps({ root = ROOT, out, machine = new KitBuildMachine(), ids, sizePx, fetchImpl = fetch, manifestPath = join(root, 'kit', 'material-maps.json') } = {}) {
   const fail = (code, detail) => {
     if (machine.state === 'Building') machine.send('Fail', { code, ...detail })
     throw new KitError(code, detail)
@@ -266,7 +271,16 @@ export async function fetchMaterialMaps({ root = ROOT, out, machine = new KitBui
   if (machine.state === 'Pending') machine.send('Start')
   const pinned = JSON.parse(readFileSync(manifestPath, 'utf8')).maps
   const result = {}
-  for (const m of loadMaterials(root).filter((x) => !ids || ids.includes(x.id))) {
+  // spec: CITY-KIT-R026.7 -- the build grows a bound recipe material with
+  // our own engine on this host: the same three maps as a graph, through
+  // the one encode path of CITY-KIT-R023.3, with no second path.
+  const wanted = ids ? readMaterialCatalog(root).filter((x) => ids.includes(x.id)) : loadMaterials(root)
+  for (const m of wanted) {
+    if (m.recipe !== undefined) {
+      const grown = growMaterials({ root, out, sizePx, recipes: [join(root, 'kit', 'materials', m.recipe)], manifestPath })
+      result[m.id] = grown[m.id].files
+      continue
+    }
     const entries = pinned.filter((e) => e.id === m.id)
     if (entries.length === 0) fail('MATERIAL_MAPS_UNPINNED', { id: m.id })
     const dir = join(out, 'materials', 'raw', m.id)

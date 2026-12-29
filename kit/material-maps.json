@@ -25,6 +25,30 @@
       "url": "https://github.com/Knuckles-Team/arbora-city/releases/download/kit-materials-1/masonry-brick-floor_orm.png",
       "sha256": "d59f4c995ddd24c5c90ee6913c8efb531d6367888b240524f5107a1cce859cda",
       "bytes": 367032
+    },
+    {
+      "id": "rock-face",
+      "map": "albedo",
+      "file": "rock-face_albedo.png",
+      "grown": true,
+      "sha256": "5fcd2a6f658fe8ba41d159406bec50cb065a9b8bd83a6fb88f930724301045fe",
+      "bytes": 3147060
+    },
+    {
+      "id": "rock-face",
+      "map": "normal",
+      "file": "rock-face_normal.png",
+      "grown": true,
+      "sha256": "a6f8aa38bf76eba35b81c099b3da4393a049ad3ddec3e004e12220fe191fa11b",
+      "bytes": 3147060
+    },
+    {
+      "id": "rock-face",
+      "map": "orm",
+      "file": "rock-face_orm.png",
+      "grown": true,
+      "sha256": "c0ff5ff8f1ea2d5ca098ff3ac60200a39c71de784b22bf5a01d2d06101b820d8",
+      "bytes": 3147060
     }
   ]
 }
