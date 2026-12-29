@@ -294,6 +294,9 @@ function replaceArray<T>(target: T[], source: readonly T[]): void {
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
 /** The shortest-path blend of two angles. */
+// spec: CITY-RUNTIME-R001.4 -- the interpolation primitives: the
+// shortest-path angle blend and the placement distance above which a move
+// is not blended.
 const lerpAngle = (a: number, b: number, t: number): number => {
   let d = (b - a) % (Math.PI * 2)
   if (d > Math.PI) d -= Math.PI * 2
@@ -495,6 +498,8 @@ export function createWorldMirror(): WorldMirror {
       void mutable
       return { full: delta.full, roadGraph: roadChanged, tick: delta.tick, scenarioState: delta.scenarioState, effects: delta.effects !== undefined }
     },
+    // spec: CITY-RUNTIME-R001.4 -- the frame places every record between
+    // the two newest snapshots; the render shows the world one tick behind.
     interpolate(nowMs) {
       const alpha = Math.min(1, Math.max(0, (nowMs - arrivedMs) / TICK_MS))
       if (world.characters.length > 0) {
