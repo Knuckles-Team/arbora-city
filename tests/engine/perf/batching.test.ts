@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { loadChunk, type Chunk } from '../../../src/engine/core/chunks'
-import { batchChunk, type ChunkPiece } from '../../../src/engine/core/render3d/batching'
+import { batchChunk, instanceRepeats, type ChunkPiece } from '../../../src/engine/core/render3d/batching'
 import { REPO_ROOT } from '../../support/kit'
 
 // The material sets of the chunk: five material classes of the kit style.
@@ -90,5 +90,62 @@ describe('CITY-PERF-R001 chunk batching', () => {
     const direct = batchChunk(pieces, materialFor)
     expect(direct).toHaveLength(5)
     expect(direct.reduce((n, m) => n + m.instanceCount, 0)).toBe(120)
+  })
+
+  // spec: CITY-PERF-R002
+  it('repeats_become_instances', () => {
+    // A chunk with 40 trees of one family over its two LODs (24 near, 16
+    // far), 12 cars of one family, and 7 props of a family below the
+    // threshold of 8.
+    const treeNear = new THREE.BoxGeometry(1, 3, 1)
+    const treeFar = new THREE.BoxGeometry(0.6, 2, 0.6)
+    const car = new THREE.BoxGeometry(1.5, 0.4, 0.7)
+    const prop = new THREE.BoxGeometry(0.3, 0.3, 0.3)
+    const pieces: ChunkPiece[] = []
+    const spot = (i: number): THREE.Matrix4 => new THREE.Matrix4().makeTranslation(i, 0, 0)
+    for (let i = 0; i < 24; i++) pieces.push({ geometry: treeNear, matrix: spot(i), materialClass: 'foliage' })
+    for (let i = 0; i < 16; i++) pieces.push({ geometry: treeFar, matrix: spot(100 + i), materialClass: 'foliage' })
+    for (let i = 0; i < 12; i++) pieces.push({ geometry: car, matrix: spot(200 + i), materialClass: 'vehicle_body' })
+    for (let i = 0; i < 7; i++) pieces.push({ geometry: prop, matrix: spot(300 + i), materialClass: 'metal' })
+
+    const materials = new Map<string, THREE.Material>()
+    const materialFor = (materialClass: string): THREE.Material => {
+      let m = materials.get(materialClass)
+      if (!m) {
+        m = new THREE.MeshStandardMaterial()
+        m.name = materialClass
+        materials.set(materialClass, m)
+      }
+      return m
+    }
+
+    // The trees add 1 draw call per visible LOD — two LODs, two instance
+    // meshes — and the cars 1 per visible LOD. The 7 props stay below the
+    // threshold of 8 and draw no instance mesh.
+    const meshes = instanceRepeats(pieces, materialFor)
+    expect(meshes).toHaveLength(3)
+    for (const m of meshes) expect(m).toBeInstanceOf(THREE.InstancedMesh)
+    const byGeometry = new Map(meshes.map((m) => [m.geometry, m]))
+    expect(byGeometry.get(treeNear)!.count).toBe(24)
+    expect(byGeometry.get(treeFar)!.count).toBe(16)
+    expect(byGeometry.get(car)!.count).toBe(12)
+    expect(byGeometry.has(prop)).toBe(false)
+
+    // Every piece keeps its own transform inside its instance mesh: the
+    // 16th near tree stands at (15, 0, 0).
+    const near = byGeometry.get(treeNear)!
+    const m4 = new THREE.Matrix4().fromArray(near.instanceMatrix.array, 15 * 16)
+    expect([m4.elements[12], m4.elements[13], m4.elements[14]]).toEqual([15, 0, 0])
+
+    // A vehicle that moves updates its instance matrix and never its own
+    // mesh: the count and the mesh list do not change, the matrix does.
+    const cars = byGeometry.get(car)!
+    expect(instanceRepeats(pieces, materialFor)).toHaveLength(3)
+    cars.setMatrixAt(0, new THREE.Matrix4().makeTranslation(999, 0, 0))
+    cars.instanceMatrix.needsUpdate = true
+    const moved = new THREE.Matrix4().fromArray(cars.instanceMatrix.array, 0)
+    expect([moved.elements[12], moved.elements[13], moved.elements[14]]).toEqual([999, 0, 0])
+    expect(cars.count).toBe(12)
+    expect(instanceRepeats(pieces, materialFor)).toHaveLength(3)
   })
 })

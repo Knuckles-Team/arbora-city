@@ -16,6 +16,38 @@ export interface ChunkPiece {
   materialClass: string
 }
 
+/** A family placed this many times or more in one chunk renders as one instance mesh per LOD. */
+const REPEAT_MIN = 8
+
+/**
+ * Instance the repeated pieces of one chunk: a family placed `REPEAT_MIN`
+ * times or more renders as one `THREE.InstancedMesh` per LOD, every piece
+ * an instance keeping its own matrix; a family below the threshold draws
+ * no instance mesh. A vehicle or character that moves updates its instance
+ * matrix through `setMatrixAt` and never its own mesh.
+ */
+export function instanceRepeats(
+  pieces: readonly ChunkPiece[],
+  materialFor: (materialClass: string) => THREE.Material,
+): THREE.InstancedMesh[] {
+  const byGeometry = new Map<THREE.BufferGeometry, ChunkPiece[]>()
+  for (const p of pieces) {
+    const list = byGeometry.get(p.geometry)
+    if (list) list.push(p)
+    else byGeometry.set(p.geometry, [p])
+  }
+  const meshes: THREE.InstancedMesh[] = []
+  for (const [geometry, list] of byGeometry) {
+    if (list.length < REPEAT_MIN) continue
+    const mesh = new THREE.InstancedMesh(geometry, materialFor(list[0].materialClass), list.length)
+    for (let i = 0; i < list.length; i++) mesh.setMatrixAt(i, list[i].matrix)
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.frustumCulled = false
+    meshes.push(mesh)
+  }
+  return meshes
+}
+
 /**
  * Batch one chunk's static pieces: one `THREE.BatchedMesh` per material set,
  * one geometry slot per family LOD, every piece an instance of its slot.
