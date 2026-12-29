@@ -182,6 +182,24 @@ const R014_3_BUILT: Array<[string, string]> = [
   ['building.heritage-museum', 'building-small'],
   ['ground.cemetery', 'nature'],
 ]
+const R014_4_AS_IS = ['building.warehouse']
+const R014_4_REPOINTED: Record<string, string> = {
+  'building.ore-processing': 'building.ore-plant',
+  'building.mine-head': 'landscape.mining-site',
+  'building.data-centre': 'building.datacenter',
+  'building.office-low': 'building.office-campus',
+  'building.office-mid': 'building.office-tower',
+  'building.gas-refinery': 'building.oil-gas-plant',
+}
+const R014_4_BUILT: Array<[string, string]> = [
+  ['building.oil-rig', 'building-large'],
+  ['building.factory', 'building-large'],
+  ['building.storage-silo', 'building-large'],
+  ['building.reservoir', 'building-large'],
+  ['building.port-crane', 'building-large'],
+  ['prop.mine-cart', 'prop'],
+  ['prop.pumpjack', 'prop'],
+]
 
 // spec: CITY-KIT-R014.3
 describe.skipIf(!kitAvailable)('CITY-KIT-R014.3 commercial and leisure families', () => {
@@ -215,6 +233,49 @@ describe.skipIf(!kitAvailable)('CITY-KIT-R014.3 commercial and leisure families'
       const d = hi[2] - lo[2]
       const derived = id === 'ground.cemetery'
         ? 'nature'
+        : Math.max(w, d) >= 20 ? 'building-large' : 'building-small'
+      expect(fam!.category, `${id} follows the budget table`).toBe(derived)
+      const caps = style.budgets[fam!.category]
+      expect(caps, `the budget table names ${fam!.category}`).toBeDefined()
+      fam!.triangles.forEach((count, level) => {
+        expect(count, `${id} LOD${level} triangles`).toBeLessThanOrEqual(caps[level])
+      })
+    }
+  }, 300_000)
+})
+
+// spec: CITY-KIT-R014.4
+describe.skipIf(!kitAvailable)('CITY-KIT-R014.4 industry and office families', () => {
+  it('families_r014_4', async () => {
+    const { dir } = await builtKit()
+    const catalog = JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8'))
+    type Fam = { file: string; category: string; bounds: [number[], number[]]; triangles: number[] }
+    const byId = new Map<string, Fam>(catalog.families.map((f: { id: string } & Fam) => [f.id, f]))
+    const registry = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/families.json', import.meta.url)), 'utf8')) as Record<string, { stage: string; category: string }>
+    const style = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/style/style.json', import.meta.url)), 'utf8')) as { budgets: Record<string, number[]> }
+    // the shipped ids — as-is and repointed — resolve to catalog families
+    for (const id of [...R014_4_AS_IS, ...Object.keys(R014_4_REPOINTED)]) {
+      const shipped = R014_4_REPOINTED[id] ?? id
+      const fam = byId.get(shipped)
+      expect(fam, `the catalog lists ${shipped} for the row's ${id}`).toBeDefined()
+      expect(existsSync(join(dir, fam!.file))).toBe(true)
+      expect(registry[shipped], `the registry names ${shipped}`).toBeDefined()
+      expect(registry[shipped].category, `${shipped} category matches the build`).toBe(fam!.category)
+    }
+    // the built ids carry the category the budget table derives and the LOD caps
+    for (const [id, category] of R014_4_BUILT) {
+      const fam = byId.get(id)
+      expect(fam, `the catalog lists ${id}`).toBeDefined()
+      expect(existsSync(join(dir, fam!.file))).toBe(true)
+      expect(registry[id], `the registry names ${id}`).toBeDefined()
+      expect(registry[id].stage).toMatch(/^stage\d\d_/)
+      expect(registry[id].category).toBe(fam!.category)
+      expect(fam!.category).toBe(category)
+      const [lo, hi] = fam!.bounds
+      const w = hi[0] - lo[0]
+      const d = hi[2] - lo[2]
+      const derived = id.startsWith('prop.')
+        ? 'prop'
         : Math.max(w, d) >= 20 ? 'building-large' : 'building-small'
       expect(fam!.category, `${id} follows the budget table`).toBe(derived)
       const caps = style.budgets[fam!.category]

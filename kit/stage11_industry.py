@@ -461,6 +461,101 @@ def rural_plot(K):
     return o
 
 
+def oil_rig(K):
+    o = [K.box("pad", 22.0, 20.0, 0.3, mat=K.get_mat("paving"))]
+    # substructure: raised deck on four legs
+    o.append(K.box("deck", 8.0, 8.0, 0.6, x=-3.0, z=3.0, mat=K.get_mat("timber_dark")))
+    for (lx, ly) in [(-6.6, -3.6), (-6.6, 3.6), (0.6, -3.6), (0.6, 3.6)]:
+        o.append(K.box("leg", 0.5, 0.5, 2.7, x=lx, y=ly, z=0.3, mat=K.get_mat("timber_dark")))
+    # derrick: four legs converging on a crown block, drill line within
+    for (sx, sy) in [(-1, -1), (-1, 1), (1, -1), (1, 1)]:
+        o.append(K.box("derrick-leg", 0.4, 0.4, 14.0, x=-3.0 + sx * 2.4, y=sy * 2.4, z=3.6,
+                       rot=(math.radians(-9 * sy), math.radians(9 * sx), 0), mat=K.get_mat_metal("metal")))
+    o.append(K.box("crown", 3.2, 3.2, 0.8, x=-3.0, z=17.2, mat=K.get_mat("metal_dark")))
+    o.append(K.cyl("drill-line", 0.06, 12.6, verts=6, x=-3.0, z=4.6, mat=K.get_mat("charcoal")))
+    o.append(K.box("traveling-block", 1.0, 1.0, 1.6, x=-3.0, z=10.0, mat=K.get_mat_metal("metal")))
+    o.append(K.cyl("bop", 1.1, 2.2, verts=10, x=-3.0, z=3.6, mat=K.get_mat("metal_dark")))
+    # keeper house, storage tank, flare stack
+    o.append(K.box("house", 5.0, 4.0, 3.0, x=7.0, y=-6.0, z=0.3, mat=K.get_mat("cream")))
+    o.append(K.box("house-roof", 5.4, 4.4, 0.3, x=7.0, y=-6.0, z=3.3, mat=K.get_mat("charcoal")))
+    o.append(K.cyl("tank", 1.6, 3.4, verts=12, x=7.5, y=5.0, z=0.3, mat=K.get_mat("offwhite")))
+    o.append(K.cyl("flare", 0.3, 9.0, verts=8, x=9.5, y=8.0, z=0.3, mat=K.get_mat_metal("metal")))
+    o.append(K.cone("flare-tip", 0.4, 0.6, verts=8, x=9.5, y=8.0, z=9.3, mat=K.get_mat("charcoal")))
+    return o
+
+
+def factory(K):
+    o = [K.box("yard", 26.0, 20.0, 0.3, mat=K.get_mat("paving"))]
+    # main hall with a sawtooth north-light roof
+    o.append(K.box("hall", 18.0, 12.0, 6.0, x=-2.0, y=1.0, z=0.3, mat=K.get_mat("cream")))
+    for i in range(4):
+        ty = -3.5 + i * 3.0
+        o.append(K.box(f"sawtooth-glass{i}", 17.6, 0.3, 2.2, x=-2.0, y=ty, z=6.3,
+                       rot=(math.radians(-30), 0, 0), mat=K.get_mat_glass("glass_cool")))
+        o.append(K.box(f"sawtooth-top{i}", 17.6, 3.1, 0.2, x=-2.0, y=ty + 1.4, z=7.3,
+                       mat=K.get_mat("metal_dark")))
+    # chimney with band, boiler annex, loading bay
+    o.append(K.cyl("chimney", 1.0, 14.0, verts=12, x=10.0, y=7.0, z=0.3, mat=K.get_mat("brick")))
+    o.append(K.cyl("chimney-band", 1.1, 0.6, verts=12, x=10.0, y=7.0, z=12.0, mat=K.get_mat("charcoal")))
+    o.append(K.box("boiler", 6.0, 5.0, 4.0, x=9.0, y=-5.0, z=0.3, mat=K.get_mat("stone_pale")))
+    o.append(K.box("bay", 8.0, 3.0, 3.5, x=-6.0, y=-7.5, z=0.3, mat=K.get_mat("offwhite")))
+    o.append(K.box("bay-door", 3.0, 0.2, 2.6, x=-6.0, y=-9.05, z=0.3, mat=K.get_mat("metal_dark")))
+    return o
+
+
+def storage_silo(K):
+    o = [K.box("pad", 22.0, 20.0, 0.3, mat=K.get_mat("paving"))]
+    for i, sx in enumerate((-7.5, -2.5, 2.5, 7.5)):
+        o.append(K.cyl(f"silo{i}", 2.2, 12.0, verts=16, x=sx, y=2.0, z=0.3, mat=K.get_mat("offwhite")))
+        o.append(K.cone(f"silo-cap{i}", 2.3, 1.6, verts=16, x=sx, y=2.0, z=12.3, mat=K.get_mat("metal_dark")))
+        o.append(K.cyl(f"silo-band{i}", 2.26, 0.5, verts=16, x=sx, y=2.0, z=8.0, mat=K.get_mat("steel")))
+    # headhouse between the silos and the inclined conveyor to their tops
+    o.append(K.box("headhouse", 6.0, 5.0, 9.0, x=0.0, y=-5.5, z=0.3, mat=K.get_mat("stone_pale")))
+    o.append(K.box("conveyor", 1.2, 14.0, 0.5, x=0.0, y=-1.0, z=9.5,
+                   rot=(math.radians(-18), 0, 0), mat=K.get_mat_metal("metal")))
+    return o
+
+
+def reservoir(K):
+    o = [K.box("berm", 24.0, 18.0, 0.6, mat=K.get_mat("sand"))]
+    # rim walls, water surface, baffles, pump house, inlet pipe
+    o.append(K.box("rim-n", 24.0, 0.8, 1.6, y=8.6, z=0.6, mat=K.get_mat("stone_pale")))
+    o.append(K.box("rim-s", 24.0, 0.8, 1.6, y=-8.6, z=0.6, mat=K.get_mat("stone_pale")))
+    o.append(K.box("rim-e", 0.8, 18.0, 1.6, x=11.6, z=0.6, mat=K.get_mat("stone_pale")))
+    o.append(K.box("rim-w", 0.8, 18.0, 1.6, x=-11.6, z=0.6, mat=K.get_mat("stone_pale")))
+    o.append(K.box("water", 21.6, 15.6, 0.3, z=0.9, mat=K.get_mat_glass("sea")))
+    o.append(K.box("baffle", 0.4, 10.0, 1.2, x=-4.0, z=0.9, mat=K.get_mat("paving")))
+    o.append(K.box("pumphouse", 4.0, 3.0, 2.6, x=9.0, y=-6.5, z=0.6, mat=K.get_mat("cream")))
+    o.append(K.cyl("inlet", 0.4, 6.0, verts=8, x=-10.0, y=6.0, z=1.2,
+                   rot=(0, math.radians(90), 0), mat=K.get_mat_metal("metal")))
+    return o
+
+
+def port_crane(K):
+    o = [K.box("quay", 22.0, 20.0, 0.4, mat=K.get_mat("paving"))]
+    # quay rails, portal A-legs, cross beam, machinery house
+    o.append(K.box("rail-n", 20.0, 0.3, 0.2, y=3.0, z=0.4, mat=K.get_mat_metal("metal")))
+    o.append(K.box("rail-s", 20.0, 0.3, 0.2, y=-3.0, z=0.4, mat=K.get_mat_metal("metal")))
+    for sy in (-3.0, 3.0):
+        o.append(K.box("leg-a", 0.6, 0.6, 10.0, x=-4.0, y=sy, z=0.4,
+                       rot=(0, 0, math.radians(-8)), mat=K.get_mat_metal("metal")))
+        o.append(K.box("leg-b", 0.6, 0.6, 10.0, x=-1.0, y=sy, z=0.4,
+                       rot=(0, 0, math.radians(8)), mat=K.get_mat_metal("metal")))
+    o.append(K.box("crossbeam", 5.0, 7.0, 1.0, x=-2.5, z=10.4, mat=K.get_mat_metal("metal")))
+    o.append(K.box("machinery", 4.0, 4.0, 3.0, x=-5.5, z=11.4, mat=K.get_mat("offwhite")))
+    # outward boom, trolley, cable, spreader
+    o.append(K.box("boom", 14.0, 1.2, 0.8, x=5.0, z=11.6,
+                   rot=(0, 0, math.radians(6)), mat=K.get_mat("amb_red")))
+    o.append(K.box("trolley", 1.4, 1.6, 0.8, x=8.0, z=10.6, mat=K.get_mat("charcoal")))
+    o.append(K.cyl("cable", 0.05, 6.0, verts=6, x=8.0, z=4.6, mat=K.get_mat("charcoal")))
+    o.append(K.box("spreader", 3.0, 1.4, 0.4, x=8.0, z=4.2, mat=K.get_mat("mango")))
+    # container rows on the quay
+    for i, (cx, cy) in enumerate([(6.0, -6.0), (6.0, -3.5), (9.0, -6.0), (9.0, -3.5)]):
+        o.append(K.box(f"container{i}", 6.0, 2.4, 2.5, x=cx, y=cy, z=0.4,
+                       mat=K.get_mat(["coral", "bus_green", "blue_paint"][i % 3])))
+    return o
+
+
 SPECS = [
     ("building.skyscraper-slab", skyscraper_slab, "building", (15.5, 12.5, 35.5)),
     ("building.skyscraper-setback", skyscraper_setback, "building", (22.5, 18.5, 52.5)),
@@ -473,6 +568,11 @@ SPECS = [
     ("building.datacenter", datacenter, "building", (27.5, 20.5, 7.5)),
     ("building.office-campus", office_campus, "building", (31.5, 25.5, 14.5)),
     ("building.warehouse", warehouse, "building", (28.5, 20.5, 9.5)),
+    ("building.oil-rig", oil_rig, "building", (23.0, 21.0, 19.0)),
+    ("building.factory", factory, "building", (27.0, 21.0, 15.5)),
+    ("building.storage-silo", storage_silo, "building", (23.0, 21.0, 15.0)),
+    ("building.reservoir", reservoir, "building", (25.5, 19.0, 4.7)),
+    ("building.port-crane", port_crane, "building", (23.1, 21.0, 14.5)),
     ("building.farm-barn", farm_barn, "building", (18.5, 12.5, 9.5)),
     ("building.farm-house", farm_house, "building", (14.5, 11.5, 8.5)),
     ("building.farmers-market", farmers_market, "building", (20.5, 16.5, 7.0)),

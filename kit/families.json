@@ -131,6 +131,10 @@
   "stage": "stage09_infrastructure",
   "category": "building-large"
  },
+ "building.factory": {
+  "stage": "stage11_industry",
+  "category": "building-large"
+ },
  "building.farm-barn": {
   "stage": "stage11_industry",
   "category": "building-small"
@@ -231,6 +235,10 @@
   "stage": "stage11_industry",
   "category": "building-large"
  },
+ "building.oil-rig": {
+  "stage": "stage11_industry",
+  "category": "building-large"
+ },
  "building.ore-plant": {
   "stage": "stage11_industry",
   "category": "building-large"
@@ -251,6 +259,10 @@
   "stage": "stage09_infrastructure",
   "category": "building-small"
  },
+ "building.port-crane": {
+  "stage": "stage11_industry",
+  "category": "building-large"
+ },
  "building.post-office": {
   "stage": "stage17_public",
   "category": "building-large"
@@ -258,6 +270,10 @@
  "building.radio-station": {
   "stage": "stage09_infrastructure",
   "category": "skyscraper"
+ },
+ "building.reservoir": {
+  "stage": "stage11_industry",
+  "category": "building-large"
  },
  "building.restaurant-row": {
   "stage": "stage10_commerce",
@@ -326,6 +342,10 @@
  "building.stock-exchange": {
   "stage": "stage10_commerce",
   "category": "building-small"
+ },
+ "building.storage-silo": {
+  "stage": "stage11_industry",
+  "category": "building-large"
  },
  "building.substation": {
   "stage": "stage15_civic",
@@ -635,6 +655,10 @@
   "stage": "stage02_props",
   "category": "prop"
  },
+ "prop.mine-cart": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
  "prop.monument-arch": {
   "stage": "stage17_public",
   "category": "prop"
@@ -660,6 +684,10 @@
   "category": "prop"
  },
  "prop.postbox": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.pumpjack": {
   "stage": "stage02_props",
   "category": "prop"
  },
