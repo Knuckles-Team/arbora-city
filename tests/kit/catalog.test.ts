@@ -286,3 +286,45 @@ describe.skipIf(!kitAvailable)('CITY-KIT-R014.4 industry and office families', (
     }
   }, 300_000)
 })
+
+const R014_5_BUILT: Array<[string, string]> = [
+  ['building.skyscraper-slab', 'skyscraper'],
+  ['building.skyscraper-setback', 'skyscraper'],
+  ['building.skyscraper-tapered', 'skyscraper'],
+  ['building.skyscraper-podium', 'skyscraper'],
+  ['building.skyscraper-twin', 'skyscraper'],
+]
+
+// spec: CITY-KIT-R014.5
+describe.skipIf(!kitAvailable)('CITY-KIT-R014.5 skyscraper families', () => {
+  it('families_r014_5', async () => {
+    const { dir } = await builtKit()
+    const catalog = JSON.parse(readFileSync(join(dir, 'catalog.json'), 'utf8'))
+    type Fam = { file: string; category: string; bounds: [number[], number[]]; triangles: number[] }
+    const byId = new Map<string, Fam>(catalog.families.map((f: { id: string } & Fam) => [f.id, f]))
+    const registry = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/families.json', import.meta.url)), 'utf8')) as Record<string, { stage: string; category: string }>
+    const style = JSON.parse(readFileSync(fileURLToPath(new URL('../../kit/style/style.json', import.meta.url)), 'utf8')) as { budgets: Record<string, number[]> }
+    for (const [id, category] of R014_5_BUILT) {
+      const fam = byId.get(id)
+      expect(fam, `the catalog lists ${id}`).toBeDefined()
+      expect(existsSync(join(dir, fam!.file))).toBe(true)
+      expect(registry[id], `the registry names ${id}`).toBeDefined()
+      expect(registry[id].stage).toMatch(/^stage\d\d_/)
+      expect(registry[id].category).toBe(fam!.category)
+      expect(fam!.category).toBe(category)
+      const [lo, hi] = fam!.bounds
+      const w = hi[0] - lo[0]
+      const h = hi[1] - lo[1]
+      const d = hi[2] - lo[2]
+      // the budget table's thresholds: skyscraper at 30 m and over, else
+      // building-large beyond 20 m a side, else building-small
+      const derived = h >= 30 ? 'skyscraper' : Math.max(w, d) >= 20 ? 'building-large' : 'building-small'
+      expect(fam!.category, `${id} follows the budget table`).toBe(derived)
+      const caps = style.budgets[fam!.category]
+      expect(caps, `the budget table names ${fam!.category}`).toBeDefined()
+      fam!.triangles.forEach((count, level) => {
+        expect(count, `${id} LOD${level} triangles`).toBeLessThanOrEqual(caps[level])
+      })
+    }
+  }, 300_000)
+})
