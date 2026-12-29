@@ -75,6 +75,10 @@
   "stage": "stage10_commerce",
   "category": "building-small"
  },
+ "building.bank": {
+  "stage": "stage10_commerce",
+  "category": "building-small"
+ },
  "building.bus-station": {
   "stage": "stage09_infrastructure",
   "category": "building-large"
@@ -105,6 +109,10 @@
  },
  "building.coal-plant": {
   "stage": "stage09_infrastructure",
+  "category": "building-large"
+ },
+ "building.concert-hall": {
+  "stage": "stage10_commerce",
   "category": "building-large"
  },
  "building.cooling-tower": {
@@ -165,6 +173,14 @@
  },
  "building.grocery": {
   "stage": "stage06_buildings",
+  "category": "building-small"
+ },
+ "building.gym": {
+  "stage": "stage10_commerce",
+  "category": "building-small"
+ },
+ "building.heritage-museum": {
+  "stage": "stage10_commerce",
   "category": "building-small"
  },
  "building.hospital": {
@@ -307,6 +323,10 @@
   "stage": "stage10_commerce",
   "category": "building-large"
  },
+ "building.stock-exchange": {
+  "stage": "stage10_commerce",
+  "category": "building-small"
+ },
  "building.substation": {
   "stage": "stage15_civic",
   "category": "building-small"
@@ -366,6 +386,10 @@
  "fauna.seagull": {
   "stage": "stage18_fauna",
   "category": "prop"
+ },
+ "ground.cemetery": {
+  "stage": "stage03_landscape",
+  "category": "nature"
  },
  "interior.cafe": {
   "stage": "stage07_interiors",

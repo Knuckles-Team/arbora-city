@@ -87,8 +87,8 @@ describe.skipIf(!kitBuilt)('kit_only (R063)', () => {
   })
 
   it('catalog, lock and disk stay in integrity at the full family count', () => {
-    expect(catalog, 'kit family count').toHaveLength(230)
-    expect(diskFamilyFiles().size, 'family GLBs on disk').toBe(230)
+    expect(catalog, 'kit family count').toHaveLength(236)
+    expect(diskFamilyFiles().size, 'family GLBs on disk').toBe(236)
   })
 
   it('the load-layer gate admits only kit families and the exempt pins', () => {

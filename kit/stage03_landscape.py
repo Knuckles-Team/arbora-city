@@ -75,6 +75,35 @@ def sand_dune(K):
     return o
 
 
+# spec: CITY-KIT-R014.3 — the row's `ground.cemetery` id; the landscape group is
+# the only one that maps to a budget category, and under 20 m a side it is `nature`.
+def cemetery(K):
+    """A small cemetery: a lawn, a central path, headstones, crosses, two conifers."""
+    o = [K.box("lawn", 13.0, 10.0, 0.25, mat=K.get_mat("grass"))]
+    o.append(K.box("path", 1.8, 10.0, 0.06, z=0.25, mat=K.get_mat("paving")))
+    for s in (-1, 1):
+        for i in range(4):
+            x = s * (2.2 + (i % 2) * 2.6)
+            y = -3.6 + (i // 2) * 4.2 + (1.0 if s > 0 else 0.0)
+            # slab headstones: the rounded-cap variant pushed the family past the
+            # nature LOD0 triangle cap once the masonry bevel ran
+            o.append(K.box("stone", 0.8, 0.18, 1.0, x=x, y=y, z=0.25,
+                           mat=K.get_mat("stone_pale")))
+    for (x, y) in [(-5.2, 3.8), (5.2, 3.8)]:
+        o.append(K.box("cross-upright", 0.16, 0.16, 1.5, x=x, y=y, z=0.25,
+                       mat=K.get_mat("stone_pale")))
+        o.append(K.box("cross-arm", 0.7, 0.16, 0.16, x=x, y=y, z=1.15,
+                       mat=K.get_mat("stone_pale")))
+    for x in (-4.5, 4.5):
+        o.append(K.cyl("trunk", 0.15, 1.0, verts=6, x=x, y=4.2, z=0.25,
+                       mat=K.get_mat("palm_trunk")))
+        o.append(K.cone("tier", 1.1, 1.6, verts=8, x=x, y=4.2, z=1.0,
+                       mat=K.get_mat("leaf_dark")))
+        o.append(K.cone("tier2", 0.75, 1.2, verts=8, x=x, y=4.2, z=2.0,
+                       mat=K.get_mat("leaf_dark")))
+    return o
+
+
 SPECS = [
     # spec: CITY-KIT-R014.1 -- the declared bounds bracket each family's measured extent (the size guard) and
     # let kit/families.py derive the budget category without a build: every one is under the 20 m side
@@ -86,6 +115,7 @@ SPECS = [
     ("landscape.flower-cluster", flower_cluster, "landscape", (1.3, 0.9, 0.7)),
     ("landscape.reef-rocks", reef_rocks, "landscape", (3.1, 1.2, 3.1)),
     ("landscape.sand-dune", sand_dune, "landscape", (4.1, 1.6, 4.1)),
+    ("ground.cemetery", cemetery, "landscape", (13.25, 10.5, 3.4)),
 ]
 
 
