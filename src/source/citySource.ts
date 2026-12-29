@@ -327,6 +327,61 @@ export interface PlanetGrantEndReceipt {
   endedAt: number
 }
 
+// spec: CITY-SOURCE-R014.7
+/**
+ * The new shared world the owner creates (ARBORA-FLEET-R160.6). Arbora owns
+ * the values of `visibility` and every wire field; the city side carries
+ * the names of CITY-PLANET-R019.5 and the policy of CITY-PLANET-R019.9.
+ */
+export interface PlanetWorldCreate {
+  worldId: string
+  policy: PlanetEditPolicy
+  /** The visibility of the world; Arbora owns its values. */
+  visibility: string
+  /** The bodies the world holds. */
+  bodies: readonly string[]
+  recipeVersion: string
+  /** The members the world admits; opaque ids, never names. */
+  members: readonly string[]
+  freeBuild?: boolean
+  playerFire?: boolean
+}
+
+/**
+ * One of the five world changes — the tagged union of ARBORA-FLEET-R160.6.
+ * Every form carries the world revision the player saw; another revision
+ * refuses `WORLD_CHANGED` and the client reads the policy again. The delete
+ * form carries the typed id of the world: the person types it before a
+ * delete, it must be the id of the ref, and it never rides the wire.
+ */
+export type PlanetWorldChange =
+  | { change: 'policy'; expectedRevision: number; policy?: PlanetEditPolicy; visibility?: string; freeBuild?: boolean; playerFire?: boolean; members?: readonly string[] }
+  | { change: 'recipe'; expectedRevision: number; recipeVersion: string }
+  | { change: 'restore'; expectedRevision: number; bodyId: string; toSeq: number }
+  | { change: 'reset'; expectedRevision: number }
+  | { change: 'delete'; expectedRevision: number; typedWorldId: string }
+
+/** The receipt of the confirmed world create (ARBORA-FLEET-R160.6). */
+export interface PlanetWorldCreateReceipt {
+  worldId: string
+}
+
+/** The receipt of the confirmed world change (ARBORA-FLEET-R160.6). */
+export interface PlanetWorldChangeReceipt {
+  /** The tag of the change that ran. */
+  change: 'policy' | 'recipe' | 'restore' | 'reset' | 'delete'
+  /** The count of entries that leave the view. */
+  hiddenEntries: number
+}
+
+/** The approval of one brush above 32 m (ARBORA-FLEET-R160.5). */
+export interface PlanetBrushApproval {
+  /** The id the approved entry carries; it works once. */
+  approvalId: string
+  /** The expiry, in milliseconds since the epoch; the approval ends after 10 minutes. */
+  expiresAt: number
+}
+
 export type { AvatarHeartbeat } from '../engine/core/types'
 
 /** One tool the host lists for one server. */
@@ -463,6 +518,15 @@ export interface CitySource {
   openPlanetGrant(ref: PlanetRef, terms: PlanetGrantTerms): Promise<PlanetGrantPreview>
   /** Ends one grant at once and without a preview. */
   endPlanetGrant(ref: PlanetRef, grantId: string): Promise<PlanetGrantEndReceipt>
+  // spec: CITY-SOURCE-R014.7 -- the owner actions and the large brushes.
+  // Each world change and each large brush has its own preview and its own
+  // confirm, whatever grant is open; the grant never covers them.
+  /** Previews a new shared world; its confirm creates it. */
+  createPlanetWorld(world: PlanetWorldCreate): Promise<WriteOutcome>
+  /** Previews one of the five world changes; its confirm runs it. */
+  changePlanetWorld(ref: PlanetRef, change: PlanetWorldChange): Promise<WriteOutcome>
+  /** Previews the approval of one brush above 32 m; its confirm grants it. */
+  approvePlanetBrush(ref: PlanetRef, entry: PlanetEditEntry): Promise<WriteOutcome>
   /** Release the source's resources. */
   close(): void
 }

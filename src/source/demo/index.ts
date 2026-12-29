@@ -88,6 +88,12 @@ export function createDemoSource(
     trimPlanetEdits: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'trimPlanetEdits'),
     openPlanetGrant: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'openPlanetGrant'),
     endPlanetGrant: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'endPlanetGrant'),
+    // spec: CITY-SOURCE-R014.7 -- the owner actions and the large brushes
+    // join the same store: they refuse with it until CITY-SOURCE-R014.4
+    // lands the demo store.
+    createPlanetWorld: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'createPlanetWorld'),
+    changePlanetWorld: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'changePlanetWorld'),
+    approvePlanetBrush: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'approvePlanetBrush'),
     close: () => undefined,
   }
 }

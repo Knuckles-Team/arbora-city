@@ -6,7 +6,7 @@
  * source adds no fact. Parse failures refuse with `SourceError`
  * `{ code: 'SCHEMA_MISMATCH', op, issues }`.
  */
-import type { CitySource, WriteOutcome, HeartbeatReceipt, ToolList, ToolItem, ApprovalList, ApprovalItem, ApprovalFilter, ApprovalDecision, ProposalList, ProposalItem, ProposalDecision, SourceCapabilities, PlanetRef, PlanetEditEntry, PlanetEditAppend, PlanetEditAppendReceipt, PlanetEditRead, PlanetPolicyRead, PlanetSnapshotRecord, PlanetSnapshotRead, PlanetSnapshotPutReceipt, PlanetEditTrimReceipt, PlanetGrantAction, PlanetGrantTerms, PlanetGrantPreview, PlanetGrantEndReceipt } from './citySource'
+import type { CitySource, WriteOutcome, HeartbeatReceipt, ToolList, ToolItem, ApprovalList, ApprovalItem, ApprovalFilter, ApprovalDecision, ProposalList, ProposalItem, ProposalDecision, SourceCapabilities, PlanetRef, PlanetEditEntry, PlanetEditAppend, PlanetEditAppendReceipt, PlanetEditRead, PlanetPolicyRead, PlanetSnapshotRecord, PlanetSnapshotRead, PlanetSnapshotPutReceipt, PlanetEditTrimReceipt, PlanetGrantAction, PlanetGrantTerms, PlanetGrantPreview, PlanetGrantEndReceipt, PlanetWorldCreate, PlanetWorldChange, PlanetWorldCreateReceipt, PlanetWorldChangeReceipt, PlanetBrushApproval } from './citySource'
 import {
   parseResult,
   layoutOverrideSchema,
@@ -31,6 +31,11 @@ import {
   planetEditTrimResultWireSchema,
   planetGrantOpenResultWireSchema,
   planetGrantEndResultWireSchema,
+  planetWorldCreateResultWireSchema,
+  planetWorldChangeResultWireSchema,
+  planetBrushApproveResultWireSchema,
+  planetWorldCreateInputSchema,
+  planetWorldChangeInputSchema,
   verifyPlanetDigests,
 } from './schemas'
 import type { FleetServer } from '../engine/core/ecosystem'
@@ -223,6 +228,61 @@ function asPlanRefusal(err: unknown, op: string): unknown {
   return err
 }
 
+// spec: CITY-SOURCE-R014.7 -- the planet refusals of the family contract
+// (planet-operations.md, "Refusal codes"). They arrive as the transport's
+// refusal label and leave as a `SourceError` of the same code, so the
+// engine sees one typed refusal, never a bare transport error.
+const PLANET_REFUSAL_CODES: readonly string[] = [
+  'PLANET_GRANT_REQUIRED',
+  'PLANET_GRANT_EXCEEDED',
+  'PLANET_APPROVAL_REQUIRED',
+  'PLANET_RIGHT_REQUIRED',
+  'PLANET_OWNER_REQUIRED',
+  'PLANET_TRIM_UNCOVERED',
+  'WORLD_CHANGED',
+  'EDIT_SEQ_CONFLICT',
+  'PLANET_LOG_FULL',
+  'PLANET_RESTORE_UNAVAILABLE',
+  'PLANET_WORLD_STATE_ILLEGAL',
+  'CONFIRMATION_REQUIRED',
+  'INVALID_ARGUMENT',
+  'NOT_FOUND',
+]
+
+/** Map one planet refusal onto the typed refusal of its code; else pass through. */
+function asPlanetRefusal(err: unknown, op: string): unknown {
+  if (err instanceof TransportError && typeof err.refusal === 'string' && PLANET_REFUSAL_CODES.includes(err.refusal)) {
+    return new SourceError(err.refusal, err.message, op)
+  }
+  return err
+}
+
+/**
+ * One JSON value in a stable order, so the same content always fingerprints
+ * the same whatever the insertion order of its keys was.
+ */
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item)).join(',')}]`
+  if (value !== null && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`).join(',')}}`
+  }
+  return value === undefined ? 'null' : JSON.stringify(value)
+}
+
+/**
+ * The identity an approval binds to (CITY-SOURCE-R014.7): one wire entry
+ * without its place fields — the sequence, the grant and the approval
+ * itself. The approval of one brush covers exactly this entry.
+ */
+function entryFingerprint(wire: Record<string, unknown>): string {
+  const rest: Record<string, unknown> = { ...wire }
+  delete rest.seq
+  delete rest.grant_id
+  delete rest.approval_id
+  return canonicalJson(rest)
+}
+
 /** What `createArboraSource` accepts besides the transport. */
 export interface ArboraSourceOptions {
   /** The timeout of one call in milliseconds (default 5000). */
@@ -274,6 +334,11 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
   // preview and carry the grant id, and an ended grant covers no call.
   const openGrants = new Map<string, { grantId: string; endsAt: number; terms?: PlanetGrantTerms }>()
   const endedGrants = new Set<string>()
+  // spec: CITY-SOURCE-R014.7 -- the approvals of large brushes: each covers
+  // exactly one entry, works once and ends at its expiry. A confirmed
+  // approval plan waits in `brushPlans` until its confirm settles it.
+  const brushApprovals = new Map<string, { worldId: string; fingerprint: string; expiresAt: number; spent: boolean }>()
+  const brushPlans = new Map<string, { worldId: string; entry: Record<string, unknown> }>()
   /** The open grant of one world that covers one action, or the refusal. */
   const grantFor = (ref: PlanetRef, action: PlanetGrantAction, op: string): { grantId: string; terms?: PlanetGrantTerms } => {
     const held = openGrants.get(ref.worldId)
@@ -320,7 +385,9 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
         capabilities.planetEdits = false
         throw new SourceError('OP_UNKNOWN', `the host does not serve ${op}`, op)
       }
-      throw err
+      // spec: CITY-SOURCE-R014.7 -- the planet refusals leave as a typed
+      // SourceError of their own code.
+      throw asPlanetRefusal(err, op)
     }
   }
 
@@ -360,12 +427,15 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
   /**
    * One write call: the plan refusals surface as a `SourceError` of their
    * own code; every other error passes through `call`'s mapping.
+   *
+   * spec: CITY-SOURCE-R014.7 — the planet refusals of the owner actions and
+   * the large brushes surface with their own code as well.
    */
   const writeCall = async (op: string, params: Record<string, unknown>): Promise<unknown> => {
     try {
       return await call(op, params)
     } catch (err) {
-      throw asPlanRefusal(err, op)
+      throw asPlanetRefusal(asPlanRefusal(err, op), op)
     }
   }
 
@@ -473,10 +543,49 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
         })
         return { status: 'done', value: { grantId: wire.grant_id, endsAt: wire.ends_at } }
       }
+      // spec: CITY-SOURCE-R014.7 -- the confirmed owner actions answer with
+      // their own receipt.
+      if (held.op === 'fleet.city.planet.world.create' && settled.status === 'done') {
+        const wire = parseResult(planetWorldCreateResultWireSchema, settled.value, held.op)
+        const receipt: PlanetWorldCreateReceipt = { worldId: wire.world_id }
+        return { status: 'done', value: receipt }
+      }
+      // spec: CITY-SOURCE-R014.7 -- delete, reset, recipe and restore end
+      // the open grant of the world in the same step: the source forgets it,
+      // so no call of the world rides it again. A policy change keeps it.
+      if (held.op === 'fleet.city.planet.world.change' && settled.status === 'done') {
+        const wire = parseResult(planetWorldChangeResultWireSchema, settled.value, held.op)
+        if (wire.change !== 'policy') {
+          const worldId = String(held.params.world_id)
+          const open = openGrants.get(worldId)
+          if (open !== undefined) {
+            endedGrants.add(open.grantId)
+            openGrants.delete(worldId)
+          }
+        }
+        const receipt: PlanetWorldChangeReceipt = { change: wire.change, hiddenEntries: wire.hidden_entries }
+        return { status: 'done', value: receipt }
+      }
+      if (held.op === 'fleet.city.planet.brush.approve' && settled.status === 'done') {
+        const wire = parseResult(planetBrushApproveResultWireSchema, settled.value, held.op)
+        const plan = brushPlans.get(planRef)
+        if (plan !== undefined) {
+          brushApprovals.set(wire.approval_id, {
+            worldId: plan.worldId,
+            fingerprint: entryFingerprint(plan.entry),
+            expiresAt: wire.expires_at,
+            spent: false,
+          })
+        }
+        const receipt: PlanetBrushApproval = { approvalId: wire.approval_id, expiresAt: wire.expires_at }
+        return { status: 'done', value: receipt }
+      }
       return settled
     },
     close(): void {
       pending.clear()
+      brushPlans.clear()
+      brushApprovals.clear()
     },
     // The rows that own these reads — the closed operation list (R001.3),
     // presence (R007), events (R004), the run loop (R009) and the
@@ -597,14 +706,40 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
       // grant of the world covers it and carries its id into every call. A
       // brush above 32 m always needs an approval; a smaller brush above the
       // grant exceeds it.
+      //
+      // spec: CITY-SOURCE-R014.7 -- an entry that carries an approval id
+      // rides the approval instead: it must be one this source confirmed,
+      // for this world, for exactly this entry, unspent and unexpired. The
+      // approval is the gate for a brush above 32 m, whatever grant is open.
       const grant = grantFor(ref, 'append', op)
+      const approvalsUsed: string[] = []
+      const spendApprovals = (): void => {
+        for (const id of approvalsUsed) {
+          const approval = brushApprovals.get(id)
+          if (approval !== undefined) approval.spent = true
+        }
+      }
       for (const entry of put.entries) {
         const brush = brushMeters(entry)
-        if (brush > MAX_GRANT_BRUSH_M) {
-          throw new SourceError('PLANET_APPROVAL_REQUIRED', `the brush of ${brush} m is above 32 m and needs an approval`, op)
-        }
-        if (grant.terms !== undefined && brush > grant.terms.maxBrushM) {
-          throw new SourceError('PLANET_GRANT_EXCEEDED', `the brush of ${brush} m is above the ${grant.terms.maxBrushM} m of the grant`, op)
+        if (entry.approvalId !== undefined) {
+          const approval = brushApprovals.get(entry.approvalId)
+          if (
+            approval === undefined ||
+            approval.worldId !== ref.worldId ||
+            approval.spent ||
+            approval.expiresAt <= Date.now() ||
+            approval.fingerprint !== entryFingerprint(toWireEntry(entry))
+          ) {
+            throw new SourceError('PLANET_APPROVAL_REQUIRED', `the approval ${entry.approvalId} does not cover the brush of ${brush} m of this entry`, op)
+          }
+          approvalsUsed.push(entry.approvalId)
+        } else {
+          if (brush > MAX_GRANT_BRUSH_M) {
+            throw new SourceError('PLANET_APPROVAL_REQUIRED', `the brush of ${brush} m is above 32 m and needs an approval`, op)
+          }
+          if (grant.terms !== undefined && brush > grant.terms.maxBrushM) {
+            throw new SourceError('PLANET_GRANT_EXCEEDED', `the brush of ${brush} m is above the ${grant.terms.maxBrushM} m of the grant`, op)
+          }
         }
       }
       // The append names the expected sequence, and the store refuses another
@@ -640,7 +775,11 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
             break
           }
         }
-        if (!conflicted) return { lastSeq }
+        if (!conflicted) {
+          // The append stored its entries: the approvals it carried are spent.
+          spendApprovals()
+          return { lastSeq }
+        }
         if (retried) {
           // A second conflict stops the writer and tells the person: none of
           // the unsent entries is dropped in silence, they stay with the caller.
@@ -650,7 +789,10 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
         const read = await readPlanetEdits(ref, expected, 1000)
         const missed = new Set(read.entries.map((entry) => entry.clientId))
         queue = queue.slice(sent).filter((entry) => !missed.has(entry.clientId))
-        if (queue.length === 0) return { lastSeq: read.endSeq }
+        if (queue.length === 0) {
+          spendApprovals()
+          return { lastSeq: read.endSeq }
+        }
         expected = read.endSeq
         renumberFrom = read.endSeq
       }
@@ -758,6 +900,106 @@ export function createArboraSource(transport: ArboraTransport, options: ArboraSo
       const held = openGrants.get(ref.worldId)
       if (held !== undefined && held.grantId === grantId) openGrants.delete(ref.worldId)
       return { state: wire.state, endedAt: wire.ended_at }
+    },
+    // spec: CITY-SOURCE-R014.7 -- the owner actions and the large brushes:
+    // each world change and each large brush has its own preview and its own
+    // confirm, whatever grant is open. The grant never covers them.
+    async createPlanetWorld(world: PlanetWorldCreate): Promise<WriteOutcome> {
+      const op = 'fleet.city.planet.world.create'
+      const parsed = planetWorldCreateInputSchema.safeParse(world)
+      if (!parsed.success) {
+        throw new SourceError('INVALID_ARGUMENT', `${op}: ${parsed.error.issues[0]?.message ?? 'the world create does not hold its shape'}`, op)
+      }
+      const data = parsed.data
+      const params: Record<string, unknown> = {
+        world_id: data.worldId,
+        policy: { mode: data.policy.mode, terraform: data.policy.terraform, free_build: data.policy.freeBuild, player_fire: data.policy.playerFire },
+        visibility: data.visibility,
+        bodies: data.bodies,
+        recipe_version: data.recipeVersion,
+        members: data.members,
+        ...(data.freeBuild !== undefined ? { free_build: data.freeBuild } : {}),
+        ...(data.playerFire !== undefined ? { player_fire: data.playerFire } : {}),
+      }
+      const outcome = await write(op, params)
+      if (outcome.status !== 'preview') {
+        throw new SourceError('PLAN_MISSING', `the world create ${op} returned no plan_ref`, op)
+      }
+      return outcome
+    },
+    async changePlanetWorld(ref: PlanetRef, change: PlanetWorldChange): Promise<WriteOutcome> {
+      const op = 'fleet.city.planet.world.change'
+      const parsed = planetWorldChangeInputSchema.safeParse(change)
+      if (!parsed.success) {
+        throw new SourceError('INVALID_ARGUMENT', `${op}: ${parsed.error.issues[0]?.message ?? 'the world change does not hold its shape'}`, op)
+      }
+      const data = parsed.data
+      // A policy change holds one or more of its optional fields.
+      if (
+        data.change === 'policy' &&
+        data.policy === undefined &&
+        data.visibility === undefined &&
+        data.freeBuild === undefined &&
+        data.playerFire === undefined &&
+        data.members === undefined
+      ) {
+        throw new SourceError('INVALID_ARGUMENT', `${op}: a policy change holds at least one of its fields`, op)
+      }
+      // The person types the id of the world before a delete; it must be the
+      // id of the ref, and it never rides the wire.
+      if (data.change === 'delete' && data.typedWorldId !== ref.worldId) {
+        throw new SourceError('INVALID_ARGUMENT', `${op}: the delete needs the typed id of the world`, op)
+      }
+      const params: Record<string, unknown> = { world_id: ref.worldId, expected_revision: data.expectedRevision }
+      switch (data.change) {
+        case 'policy': {
+          params.change = 'policy'
+          if (data.policy !== undefined) {
+            params.policy = { mode: data.policy.mode, terraform: data.policy.terraform, free_build: data.policy.freeBuild, player_fire: data.policy.playerFire }
+          }
+          if (data.visibility !== undefined) params.visibility = data.visibility
+          if (data.freeBuild !== undefined) params.free_build = data.freeBuild
+          if (data.playerFire !== undefined) params.player_fire = data.playerFire
+          if (data.members !== undefined) params.members = data.members
+          break
+        }
+        case 'recipe':
+          params.change = 'recipe'
+          params.recipe_version = data.recipeVersion
+          break
+        case 'restore':
+          params.change = 'restore'
+          params.body_id = data.bodyId
+          params.to_seq = data.toSeq
+          break
+        case 'reset':
+          params.change = 'reset'
+          break
+        case 'delete':
+          params.change = 'delete'
+          break
+      }
+      const outcome = await write(op, params)
+      if (outcome.status !== 'preview') {
+        throw new SourceError('PLAN_MISSING', `the world change ${op} returned no plan_ref`, op)
+      }
+      return outcome
+    },
+    async approvePlanetBrush(ref: PlanetRef, entry: PlanetEditEntry): Promise<WriteOutcome> {
+      const op = 'fleet.city.planet.brush.approve'
+      // The entry rides the wire as it is; the entry schema validates it
+      // before it leaves, and the approval binds to exactly that entry.
+      const wireEntry = parseResult(planetEditEntryWireSchema, toWireEntry(entry), op)
+      const brush = brushMeters(entry)
+      if (brush <= MAX_GRANT_BRUSH_M) {
+        throw new SourceError('INVALID_ARGUMENT', `${op}: the brush of ${brush} m does not need an approval; only brushes above 32 m do`, op)
+      }
+      const outcome = await write(op, { ...refWire(ref), entry: wireEntry })
+      if (outcome.status !== 'preview') {
+        throw new SourceError('PLAN_MISSING', `the brush approval ${op} returned no plan_ref`, op)
+      }
+      brushPlans.set(outcome.planRef, { worldId: ref.worldId, entry: wireEntry })
+      return outcome
     },
   }
 }

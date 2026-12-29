@@ -175,5 +175,17 @@
   {
     "op": "fleet.city.planet.grant.end",
     "verb": "write"
+  },
+  {
+    "op": "fleet.city.planet.world.create",
+    "verb": "write"
+  },
+  {
+    "op": "fleet.city.planet.world.change",
+    "verb": "write"
+  },
+  {
+    "op": "fleet.city.planet.brush.approve",
+    "verb": "write"
   }
 ]
