@@ -148,3 +148,44 @@ export function animationTrigger(profile: string, sample: Pick<PerfSample, 'anim
   if (sample.animationMs <= limit.animationMs && sample.skinnedVisible <= limit.skinnedVisible) return null
   return `ANIMATION_REVISIT ${JSON.stringify({ profile, animationMs: sample.animationMs, skinnedVisible: sample.skinnedVisible, limit })}`
 }
+
+// spec: CITY-PERF-R009 -- the leak monitor: after each chunk unload the
+// renderer's counters answer to the sum expected for the loaded chunks
+// plus the fixed scene, and a difference names the kept geometry.
+/** The counts of one leak check: what the renderer holds, and what the loaded chunks plus the fixed scene expect. */
+export interface LeakCounts {
+  geometries: number
+  textures: number
+}
+
+/** The `perf.leak` handle event's payload: the counts and the difference. */
+export interface PerfLeakEvent {
+  geometries: number
+  textures: number
+  expectedGeometries: number
+  expectedTextures: number
+  geometryDelta: number
+  textureDelta: number
+}
+
+/**
+ * After each chunk unload, compare what the renderer holds with the sum
+ * expected for the loaded chunks plus the fixed scene: a difference emits
+ * the handle event `perf.leak` with the counts and logs one warning. Pure:
+ * the caller supplies the counts and the emitter, and the same input gives
+ * the same output.
+ */
+export function checkLeaks(observed: LeakCounts, expected: LeakCounts, emit: (event: 'perf.leak', payload: PerfLeakEvent) => void): void {
+  const geometryDelta = observed.geometries - expected.geometries
+  const textureDelta = observed.textures - expected.textures
+  if (geometryDelta === 0 && textureDelta === 0) return
+  emit('perf.leak', {
+    geometries: observed.geometries,
+    textures: observed.textures,
+    expectedGeometries: expected.geometries,
+    expectedTextures: expected.textures,
+    geometryDelta,
+    textureDelta,
+  })
+  console.warn(`perf.leak: geometries ${observed.geometries} (expected ${expected.geometries}), textures ${observed.textures} (expected ${expected.textures})`)
+}
