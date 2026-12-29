@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "aarfontein-dusk-hdri",
+      "kind": "hdri",
+      "author": "Dario Barresi",
+      "source": "Poly Haven",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/aarfontein_dusk_2k.hdr",
+      "file": "env/aarfontein_dusk_2k.hdr",
+      "sha256": "bb79f4621a1d1f1ac237d6d2a303009e27f8ab24dd1459c6c738a270e9b21db6",
+      "bytes": 6291436,
+      "licence": "CC0-1.0"
+    },
+    {
+      "id": "aerial-asphalt-01-diffuse",
+      "kind": "texture",
+      "author": "Rob Tuytel",
+      "source": "Poly Haven",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_asphalt_01/aerial_asphalt_01_diff_1k.jpg",
+      "file": "textures/aerial_asphalt_01_diff_1k.jpg",
+      "sha256": "28bfd71288b364f825e0feb750e487410422d80bf3c31d32da01cae3bf085b58",
+      "bytes": 635143,
+      "licence": "CC0-1.0"
+    },
+    {
+      "id": "barrel-01-prop",
+      "kind": "prop",
+      "author": "Jorge Camacho",
+      "source": "Poly Haven",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/Barrel_01/Barrel_01_1k.fbx",
+      "file": "props/Barrel_01_1k.fbx",
+      "sha256": "556ddbad76c46be47efe8923f560f65ed6c46c14218d0b0163ddc3cc922db9d9",
+      "bytes": 97052,
+      "licence": "CC0-1.0"
+    }
+  ]
+}

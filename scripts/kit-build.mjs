@@ -25,6 +25,7 @@ import { encodeMaterials, readMaps, toktxBinary } from '../kit/materials.mjs'
 import { buildMeshlets } from '../kit/meshlets.mjs'
 import { buildCivilians } from '../kit/civilians.mjs'
 import { fetchMaterialMaps } from './kit-materials.mjs'
+import { fetchImportedAssets } from './kit-import.mjs'
 
 export { ROOT, cacheDir, sha256Of, fetchPinned }
 
@@ -134,6 +135,13 @@ export async function runKitBuild({ out, families = 'all', blender, style = JSON
     }
     report.sources = await placeSources(out)
     if (families === 'all') report.generated = await buildCivilians(out) // CITY-WORLD-R049: the pack is a kit output, not a family
+    // spec: CITY-KIT-R029
+    // The imported CC0 assets fetch by their url with their sha256 and
+    // bytes before the catalogue step, and make no request for a file
+    // already present with the right digest; they are kit outputs, not
+    // families.
+    const imported = await fetchImportedAssets({ out, machine })
+    report.generated = [...(report.generated ?? []), ...imported]
     report.steps.push('catalog')
     save()
     const cat = spawnSync('python3', ['-I', join(ROOT, 'kit', 'catalog.py'), out], { encoding: 'utf8' })
