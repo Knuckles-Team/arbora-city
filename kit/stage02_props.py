@@ -215,10 +215,97 @@ def pumpjack(K):
     return o
 
 
+def lane_arrow_decal(K):
+    # a straight-ahead lane arrow painted flat on the road; the left,
+    # right, straight and combined variants are compositional
+    o = [K.box("shaft", 0.16, 1.3, 0.02, y=-0.1, z=0.005,
+               mat=K.get_mat("white"))]
+    for s in (-1, 1):
+        o.append(K.box("head", 0.14, 0.45, 0.02, x=s * 0.15, y=0.55, z=0.005,
+                       rot=(0, 0, math.radians(45 * s)),
+                       mat=K.get_mat("white")))
+    o.append(K.box("tip", 0.14, 0.18, 0.02, y=0.78, z=0.005,
+                   mat=K.get_mat("white")))
+    return o
+
+
+def crosswalk_decal(K):
+    # zebra bars for a crosswalk decal: the road.crosswalk tile's bar
+    # layout, laid flat on the road surface
+    o = []
+    for x in (-1.5, -0.75, 0.0, 0.75, 1.5):
+        o.append(K.box("bar", 0.5, 2.2, 0.02, x=x, z=0.005,
+                       mat=K.get_mat("white")))
+    return o
+
+
+def lane_divider(K):
+    # a short raised divider segment marking a lane split: base, ridge
+    # and two reflectors
+    o = [K.box("base", 0.3, 2.0, 0.06, mat=K.get_mat("charcoal"))]
+    o.append(K.box("ridge", 0.12, 2.0, 0.1, z=0.06, mat=K.get_mat("mango")))
+    for y in (-0.7, 0.7):
+        o.append(K.box("reflector", 0.13, 0.12, 0.03, y=y, z=0.13,
+                       mat=K.get_mat("window_warm")))
+    return o
+
+
+def overhead_lane_sign(K):
+    # a gantry over the roadway: two posts on feet, a beam and three
+    # lane-use panels
+    o = []
+    for s in (-1, 1):
+        o.append(K.box("post-foot", 0.5, 0.5, 0.12, x=s * 3.2,
+                       mat=K.get_mat("stone_pale")))
+        o.append(K.box("post", 0.18, 0.18, 4.6, x=s * 3.2, z=0.12,
+                       mat=K.get_mat_metal("metal_dark")))
+    o.append(K.box("beam", 6.6, 0.3, 0.3, z=4.6,
+                   mat=K.get_mat_metal("metal_dark")))
+    for x in (-2.0, 0.0, 2.0):
+        o.append(K.box("panel", 1.3, 0.12, 0.9, x=x, z=3.5,
+                       mat=K.get_mat("leaf")))
+        o.append(K.box("panel-arrow", 0.12, 0.13, 0.4, x=x, z=3.7,
+                       mat=K.get_mat("white")))
+    return o
+
+
+def speed_sign(K):
+    # a speed limit sign: pole, round white disc with a red rim
+    o = [K.box("base", 0.3, 0.3, 0.08, mat=K.get_mat("metal_dark"))]
+    o.append(K.cyl("pole", 0.045, 2.2, verts=8, z=0.08,
+                   mat=K.get_mat_metal("metal")))
+    o.append(K.cyl("rim", 0.35, 0.05, verts=10, z=2.4,
+                  rot=(math.radians(90), 0, 0), mat=K.get_mat("red_paint")))
+    o.append(K.cyl("face", 0.28, 0.05, verts=10, y=0.03, z=2.4,
+                  rot=(math.radians(90), 0, 0), mat=K.get_mat("white")))
+    return o
+
+
+def one_way_sign(K):
+    # a one-way sign: pole, square shield and a horizontal white arrow
+    o = [K.box("base", 0.3, 0.3, 0.08, mat=K.get_mat("metal_dark"))]
+    o.append(K.cyl("pole", 0.045, 2.0, verts=8, z=0.08,
+                   mat=K.get_mat_metal("metal")))
+    o.append(K.box("shield", 0.55, 0.06, 0.45, z=2.1, mat=K.get_mat("charcoal")))
+    o.append(K.box("arrow-shaft", 0.3, 0.02, 0.07, y=0.04, z=2.28,
+                   mat=K.get_mat("white")))
+    for s in (-1, 1):
+        o.append(K.box("arrow-head", 0.12, 0.02, 0.05, x=0.16, y=0.04,
+                       z=2.28 + s * 0.045, rot=(0, math.radians(45 * s), 0),
+                       mat=K.get_mat("white")))
+    return o
+
+
 SPECS = [
     ("prop.streetlamp", streetlamp, "prop"),
     ("prop.traffic-signal", traffic_signal, "prop"),
     ("prop.stop-sign", stop_sign, "prop"),
+    ("prop.lane-arrow-decal", lane_arrow_decal, "prop"),
+    ("prop.crosswalk-decal", crosswalk_decal, "prop"),
+    ("prop.lane-divider", lane_divider, "prop"),
+    ("prop.overhead-lane-sign", overhead_lane_sign, "prop"),
+    ("prop.speed-sign", speed_sign, "prop"),
+    ("prop.one-way-sign", one_way_sign, "prop"),
     ("prop.shelter", shelter, "prop"),
     ("prop.bench", bench, "prop"),
     ("prop.bin", bin, "prop"),

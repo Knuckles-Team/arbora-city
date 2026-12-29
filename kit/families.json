@@ -623,6 +623,10 @@
   "stage": "stage02_props",
   "category": "prop"
  },
+ "prop.crosswalk-decal": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
  "prop.fountain": {
   "stage": "stage02_props",
   "category": "prop"
@@ -651,6 +655,14 @@
   "stage": "stage02_props",
   "category": "prop"
  },
+ "prop.lane-arrow-decal": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.lane-divider": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
  "prop.market-stall": {
   "stage": "stage02_props",
   "category": "prop"
@@ -669,6 +681,14 @@
  },
  "prop.monument-war": {
   "stage": "stage17_public",
+  "category": "prop"
+ },
+ "prop.one-way-sign": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.overhead-lane-sign": {
+  "stage": "stage02_props",
   "category": "prop"
  },
  "prop.parking-meter": {
@@ -704,6 +724,10 @@
   "category": "prop"
  },
  "prop.shelter": {
+  "stage": "stage02_props",
+  "category": "prop"
+ },
+ "prop.speed-sign": {
   "stage": "stage02_props",
   "category": "prop"
  },
