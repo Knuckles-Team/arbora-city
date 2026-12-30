@@ -1,155 +1,58 @@
-// CITY-RENDER-R005.4 — Reflection type selection
-// CITY-RENDER-R005.4 — Reflection quality level
-// CITY-RENDER-R005.4 — Cube map generation for reflections
+// spec: CITY-RENDER-R005.4
+/**
+ * @file reflections.ts
+ * @description CITY-RENDER-R005.4: reflections come from one environment
+ * probe. The reflection type is none or probe; a probe is a cube map of
+ * the sky, terrain and nearby buildings at LOD2 (the bake in
+ * `src/engine/render/probe.ts`), and every node material samples this one
+ * probe. No planar or screen-space reflection is added. `updateProbe` is
+ * the caller chain's step — `frameEnvironment` -> `updateProbe(sky,
+ * weather)` -> the environment map of every node material — and it holds
+ * no shared state: the caller supplies the state, the sky and the
+ * weather, and the same input gives the same output. The frame wiring
+ * lands with the row that owns `frameEnvironment`.
+ */
+import {
+  REBAKE_MINUTES,
+  SUN_REBAKE_DEG,
+  bakeFace,
+  createProbe,
+  sunMovedDeg,
+  type ProbeState,
+  type ProbeSun,
+} from '../../../engine/core/probe';
 
-/** Reflection type. */
+/** The reflection type: none or probe. */
 export const ReflectionType = {
   None: 'none',
-  ScreenSpace: 'screen_space',
-  Cubemap: 'cubemap',
-  Mixed: 'mixed',
+  Probe: 'probe',
 } as const;
 export type ReflectionType = (typeof ReflectionType)[keyof typeof ReflectionType];
 
-/** Reflection quality. */
-export const ReflectionQuality = {
-  Low: 'low',
-  Medium: 'medium',
-  High: 'high',
-  Ultra: 'ultra',
-} as const;
-export type ReflectionQuality = (typeof ReflectionQuality)[keyof typeof ReflectionQuality];
-
-/** Reflection settings. */
-export interface ReflectionSettings {
-  type: ReflectionType;
-  quality: ReflectionQuality;
-  resolution: number;
-  /** Distance at which reflections are disabled. */
-  maxDistance: number;
-  /** Whether reflections are enabled. */
-  enabled: boolean;
+/**
+ * Set the reflection type: the type accepts none or probe and refuses
+ * any other string — a refusal returns null and the setting stands.
+ */
+export function setReflectionType(next: string): ReflectionType | null {
+  if (next !== ReflectionType.None && next !== ReflectionType.Probe) return null;
+  return next;
 }
 
-/** Cube map data for reflections. */
-export interface CubeMapData {
-  /** Cube map face resolutions. */
-  faceSize: number;
-  /** Face 0: +X (right) */
-  face0: Uint8Array;
-  /** Face 1: -X (left) */
-  face1: Uint8Array;
-  /** Face 2: +Y (top) */
-  face2: Uint8Array;
-  /** Face 3: -Y (bottom) */
-  face3: Uint8Array;
-  /** Face 4: +Z (front) */
-  face4: Uint8Array;
-  /** Face 5: -Z (back) */
-  face5: Uint8Array;
-}
-
-/** Reflection manager. */
-export class ReflectionManager {
-  private settings: ReflectionSettings = {
-    type: ReflectionType.Mixed,
-    quality: ReflectionQuality.Medium,
-    resolution: 256,
-    maxDistance: 100,
-    enabled: true,
-  };
-
-  private cubeMap: CubeMapData | null = null;
-
-  /**
-   * Set the reflection type.
-   */
-  setType(type: ReflectionType): void {
-    this.settings.type = type;
+/**
+ * One frame of the environment probe: a baking probe renders one more
+ * face of its bake; a baked probe stands until the sun moves more than
+ * 5 degrees, the weather type changes, or 60 game minutes pass — then a
+ * new bake begins and renders its first face this frame. Pure: the same
+ * input gives the same output, and the input state stands.
+ */
+export function updateProbe(sky: ProbeSun, weather: string, state: ProbeState, gameMinutes: number): ProbeState {
+  if (state.phase === 'baked') {
+    const stale =
+      sunMovedDeg(state.sun, sky) > SUN_REBAKE_DEG ||
+      weather !== state.weather ||
+      gameMinutes - state.sinceMinute >= REBAKE_MINUTES;
+    if (!stale) return state;
+    return bakeFace(createProbe(state.tier, sky, weather, gameMinutes));
   }
-
-  /**
-   * Set the reflection quality level.
-   */
-  setQuality(quality: ReflectionQuality): void {
-    this.settings.quality = quality;
-
-    // Adjust resolution based on quality
-    switch (quality) {
-      case ReflectionQuality.Low:
-        this.settings.resolution = 128;
-        break;
-      case ReflectionQuality.Medium:
-        this.settings.resolution = 256;
-        break;
-      case ReflectionQuality.High:
-        this.settings.resolution = 512;
-        break;
-      case ReflectionQuality.Ultra:
-        this.settings.resolution = 1024;
-        break;
-    }
-  }
-
-  /**
-   * Generate a cube map for reflections.
-   */
-  generateCubeMap(): CubeMapData {
-    const size = this.settings.resolution;
-    const cubeMap: CubeMapData = {
-      faceSize: size,
-      face0: new Uint8Array(size * size * 4), // +X
-      face1: new Uint8Array(size * size * 4), // -X
-      face2: new Uint8Array(size * size * 4), // +Y
-      face3: new Uint8Array(size * size * 4), // -Y
-      face4: new Uint8Array(size * size * 4), // +Z
-      face5: new Uint8Array(size * size * 4), // -Z
-    };
-
-    // Generate simple sky-like cubemap data
-    const intensity = this.settings.quality === ReflectionQuality.Low ? 10 : 50;
-    for (let face = 0; face < 6; face++) {
-      const data = [cubeMap.face0, cubeMap.face1, cubeMap.face2, cubeMap.face3, cubeMap.face4, cubeMap.face5][face];
-      for (let i = 0; i < data.length; i += 4) {
-        // Simple gradient: blue sky on top, darker on bottom
-        const y = Math.floor((i / 4) / size);
-        const skyFactor = 1 - y / size;
-        data[i] = 30 + intensity * skyFactor;     // R
-        data[i + 1] = 80 + 100 * skyFactor;       // G
-        data[i + 2] = 200 + 55 * skyFactor;       // B
-        data[i + 3] = 255;                        // A
-      }
-    }
-
-    this.cubeMap = cubeMap;
-    return cubeMap;
-  }
-
-  /**
-   * Check if reflections are enabled.
-   */
-  isEnabled(): boolean {
-    return this.settings.enabled;
-  }
-
-  /**
-   * Enable or disable reflections.
-   */
-  setEnabled(enabled: boolean): void {
-    this.settings.enabled = enabled;
-  }
-
-  /**
-   * Get current settings.
-   */
-  getSettings(): ReflectionSettings {
-    return this.settings;
-  }
-
-  /**
-   * Get the current cube map.
-   */
-  getCubeMap(): CubeMapData | null {
-    return this.cubeMap;
-  }
+  return bakeFace(state);
 }

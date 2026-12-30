@@ -1,9 +1,3 @@
-// GAME-ENVIRONMENT-REFLECTIONS — Reflections system public API
+// spec: CITY-RENDER-R005.4 — Reflections system public API
 
-export {
-  ReflectionManager,
-  ReflectionType,
-  ReflectionQuality,
-  type ReflectionSettings,
-  type CubeMapData,
-} from './reflections.js';
+export { ReflectionType, setReflectionType, updateProbe } from './reflections.js';
