@@ -80,7 +80,9 @@ describe('arbora_and_demo_sources_satisfy_one_interface', () => {
     const arbora: CitySource = createArboraSource(TRANSPORT)
     expect(demo.kind).toBe('demo')
     expect(arbora.kind).toBe('arbora')
-    expect(demo.capabilities).toEqual({ heartbeat: false, edits: false, dispatch: false, control: false, planetEdits: false })
+    // spec: CITY-SOURCE-R014.4 -- the demo source keeps its planet edits in
+    // the local save: all six edit methods work and the capability is on.
+    expect(demo.capabilities).toEqual({ heartbeat: false, edits: false, dispatch: false, control: false, planetEdits: true })
   })
 
   it('demo: every method resolves or rejects with SourceError', async () => {
