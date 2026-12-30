@@ -13,7 +13,7 @@
  * exactly which passes each tier enables (R012.1's `passes_per_tier` bar).
  */
 import * as THREE from 'three'
-import { TIERS, selectTier, type TierName } from './tiers'
+import { TIERS, selectTier, type TierName } from '../core/render3d/tiers'
 import { passTimer } from '../core/passTimer'
 
 /**
