@@ -2,13 +2,14 @@
 /**
  * @file planetEdits.ts
  * @description CITY-SOURCE-R014.4: the demo source's planet edit store —
- * the six edit methods of the interface over the local save in the
- * database of the browser. It checks the sequence like the real one: the
+ * the six edit methods of the interface over the local save behind the
+ * injected backend. It checks the sequence like the real one: the
  * append names the expected sequence and the store refuses another one
  * with `EDIT_SEQ_CONFLICT`, and a repeated batch with the same entries
  * returns the stored sequence. The local save writes a batch in one step;
- * the edits survive a reload. Without that storage they last as long as
- * the page, and the page says so once. It is always labelled as demo. No
+ * the injected backend is what makes the edits survive a reload. Without
+ * a backend they last as long as the page, and the page says so once — the
+ * store keeps no database of its own. It is always labelled as demo. No
  * network code: the store reads and writes the local save and nothing
  * else.
  *
@@ -35,7 +36,7 @@ import type {
 import { SourceError } from '../errors'
 
 /**
- * The local save's edit store backend: the browser database or a
+ * The local save's edit store backend: an injected surface or a
  * stand-in. The store loads the log once and writes every batch back in
  * one step.
  */
@@ -65,9 +66,8 @@ export interface DemoEditLog {
 /** The store's options: the local save's backend and the page's one notice. */
 export interface DemoPlanetEditsOptions {
   /**
-   * The local save's backend; `null` keeps the edits in memory. When the
-   * option is absent the store takes the browser database, and a page
-   * without it falls back to memory.
+   * The local save's backend; absent or `null` keeps the edits in memory
+   * for this page, and the page says so once.
    */
   backend?: DemoEditBackend | null
   /** The one notice the page shows when the store has no local save. */
@@ -95,12 +95,11 @@ const TRIM_MAX_SEQS = 4096
 
 /**
  * Create the demo edit store. The backend is the option when one is
- * given, else the browser database when the page has one; without either
- * the edits live in memory for this page and the page says so once. The
- * same options give the same store.
+ * given; without one the edits live in memory for this page and the page
+ * says so once. The same options give the same store.
  */
 export async function demoPlanetEdits(options: DemoPlanetEditsOptions = {}): Promise<DemoPlanetEdits> {
-  const backend = options.backend !== undefined ? options.backend : browserBackend()
+  const backend = options.backend !== undefined ? options.backend : null
   if (backend === null) options.notice?.(NO_SAVE_NOTICE)
   const loaded = backend === null ? null : await backend.load()
   let log: DemoEditLog = loaded ?? { label: 'demo', worldRevision: 1, lastSeq: 0, entries: [], history: [], snapshots: [] }
@@ -195,63 +194,4 @@ export async function demoPlanetEdits(options: DemoPlanetEditsOptions = {}): Pro
     },
   }
   return store
-}
-
-// The browser database is reached only through the guard below, so a page
-// without it — and the node test — keeps the edits in memory.
-
-/** The demo save's database name in the browser. */
-const DB_NAME = 'arbora-city-demo-edits'
-/** The demo save's object store name in the browser. */
-const STORE_NAME = 'planet-edits'
-/** The demo save's database version. */
-const DB_VERSION = 1
-/** The one record the store holds: the demo edit log. */
-const LOG_KEY = 'log'
-
-/**
- * The browser database backend, or null when the page has no IndexedDB:
- * the node test and a private page fall back to memory.
- */
-function browserBackend(): DemoEditBackend | null {
-  if (typeof indexedDB === 'undefined') return null
-  const factory = indexedDB
-  const open = (): Promise<IDBDatabase> =>
-    new Promise((resolve, reject) => {
-      const request = factory.open(DB_NAME, DB_VERSION)
-      request.onerror = () => reject(request.error ?? new Error('the demo save database refused to open'))
-      request.onsuccess = () => resolve(request.result)
-      request.onupgradeneeded = (event) => {
-        const database = (event.target as IDBOpenDBRequest).result as IDBDatabase
-        if (!database.objectStoreNames.contains(STORE_NAME)) database.createObjectStore(STORE_NAME)
-      }
-    })
-  return {
-    load: async (): Promise<DemoEditLog | null> => {
-      const database = await open()
-      try {
-        return await new Promise<DemoEditLog | null>((resolve, reject) => {
-          const request = database.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(LOG_KEY)
-          request.onsuccess = () => resolve((request.result as DemoEditLog | undefined) ?? null)
-          request.onerror = () => reject(request.error ?? new Error('the demo save read failed'))
-        })
-      } finally {
-        database.close()
-      }
-    },
-    save: async (log: DemoEditLog): Promise<void> => {
-      const database = await open()
-      try {
-        await new Promise<void>((resolve, reject) => {
-          const transaction = database.transaction(STORE_NAME, 'readwrite')
-          transaction.objectStore(STORE_NAME).put(log, LOG_KEY)
-          transaction.oncomplete = () => resolve()
-          transaction.onerror = () => reject(transaction.error ?? new Error('the demo save write failed'))
-          transaction.onabort = () => reject(transaction.error ?? new Error('the demo save write aborted'))
-        })
-      } finally {
-        database.close()
-      }
-    },
-  }
 }

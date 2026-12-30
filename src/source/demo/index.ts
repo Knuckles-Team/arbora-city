@@ -2,13 +2,14 @@
 /**
  * @file index.ts
  * @description The demo source: the bundled fleet snapshot, labelled `demo`.
- * It holds no network code: the planet edits go to the local save through
+ * It holds no network code: the planet edits go to the one save store through
  * the demo store (CITY-SOURCE-R014.4) and every other write refuses a
  * `SourceError`, never a silently invented answer. The rows that own a chunk,
  * a machine, a work read, a run view, an event stream, a presence snapshot or
  * a heartbeat are not landed yet — those methods refuse, too.
  */
 import { FLEET_SNAPSHOT } from '../../engine/core/ecosystem'
+import { readWorldRecord, worldSaveKey, writeWorldRecord } from '../../engine/runtime/save'
 import type {
   ApprovalDecision,
   ApprovalFilter,
@@ -25,10 +26,32 @@ import type { Scenario } from '../scenario'
 import { SourceError } from '../errors'
 import { DEMO_FLEET_CLASSES } from './fleetClasses'
 import { resolveScenarioRoles } from '../scenarioRoles'
-import { demoPlanetEdits, type DemoPlanetEdits, type DemoPlanetEditsOptions } from './planetEdits'
+import { demoPlanetEdits, type DemoEditBackend, type DemoEditLog, type DemoPlanetEdits, type DemoPlanetEditsOptions } from './planetEdits'
 
 /** A parsed scenario document (CITY-SOURCE-R011.1). */
 export type ScenarioDocument = Scenario
+
+// spec: CITY-SOURCE-R014.4 -- the edit log's home is the one save store
+// (CITY-WORLD-R122): keyed by the source's world identity, the demo source
+// keeps its edits in the local save like every other world record. A damaged
+// log is no save: the store starts fresh.
+function saveStoreBackend(seed: number): DemoEditBackend {
+  const key = worldSaveKey('', String(seed), 'planet-edits')
+  return {
+    async load(): Promise<DemoEditLog | null> {
+      const raw = readWorldRecord(key)
+      if (raw === null) return null
+      try {
+        return JSON.parse(raw) as DemoEditLog
+      } catch {
+        return null
+      }
+    },
+    async save(log: DemoEditLog): Promise<void> {
+      writeWorldRecord(key, JSON.stringify(log))
+    },
+  }
+}
 
 export interface DemoSourceOptions {
   /** The parsed scenario the page loaded, or none. */
@@ -60,7 +83,13 @@ export function createDemoSource(
   // the first planet call needs it: the source is built synchronously and
   // the store is made once, so the page's one notice shows once.
   let editsPromise: Promise<DemoPlanetEdits> | null = null
-  const edits = (): Promise<DemoPlanetEdits> => (editsPromise ??= demoPlanetEdits(options.planetEdits))
+  const edits = (): Promise<DemoPlanetEdits> => {
+    const given = options.planetEdits
+    return (editsPromise ??= demoPlanetEdits({
+      ...given,
+      backend: given?.backend !== undefined ? given.backend : saveStoreBackend(seed),
+    }))
+  }
   return {
     kind: 'demo',
     seed,

@@ -23,6 +23,7 @@ import { createSettlement, getSettlementLayout, parseSettlement, recommendSettle
 // spec: CITY-WORLD-R122
 import { objectives, order, prices, Refusal, transition, type Order } from '../engine/planet/first-settlement.js'
 import { dayOf, GOVERNOR_DAY_REAL_S } from '../engine/core/clock.js'
+import { readWorldRecord, worldSaveKey, writeWorldRecord } from '../engine/runtime/save.js'
 import { settlementCapacity } from '../engine/planet/settlement-economy.js'
 import { waterFeaturesFor } from '../engine/planet/surface-water.js'
 import { createWorldNavigation } from '../engine/planet/navigation.js'
@@ -43,7 +44,7 @@ const formatKm = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 const params = new URLSearchParams(location.search)
 const rawSeed = params.get('seed')
 const instance = params.get('instance') ?? ''
-const savePrefix = /^[a-zA-Z0-9_-]{1,48}$/.test(instance) ? `arbora-world:${instance}:` : 'arbora-world:'
+const saveInstance = /^[a-zA-Z0-9_-]{1,48}$/.test(instance) ? instance : ''
 // Every world names its seed (CITY-PACKAGE-R004.2): the page refuses without one.
 const parsedSeed = rawSeed !== null && /^\d{1,10}$/.test(rawSeed) && Number(rawSeed) <= 0xffffffff ? Number(rawSeed) : null
 if (parsedSeed === null) {
@@ -270,12 +271,8 @@ async function run() {
     area.dispatchEvent(new Event('change'))
   },schedule)
   function loadSurvey() {
-    let raw: string | null = null
-    try {
-      raw = localStorage.getItem(`${savePrefix}${system.world.home.id}`)
-    } catch {
-      // Browser policies may disable storage for private play sessions.
-    }
+    // Browser policies may disable storage for private play sessions; a refused read is no save.
+    const raw = readWorldRecord(worldSaveKey(saveInstance, system.world.home.id))
     settlement = parseSettlement(system.world, raw)
     syncClock()
     surveyDirection = settlement?.direction ?? system.world.site.direction
@@ -287,12 +284,7 @@ async function run() {
   }
 
   function saveSettlement(record: Settlement) {
-    try {
-      localStorage.setItem(`${savePrefix}${record.planetId}`, JSON.stringify(record))
-      return true
-    } catch {
-      return false
-    }
+    return writeWorldRecord(worldSaveKey(saveInstance, record.planetId), JSON.stringify(record))
   }
 
   function refreshSurvey() {
@@ -380,7 +372,7 @@ async function run() {
   let lastTime = 0
   const pointers = new Map<number, { x: number; y: number }>()
   let gesture: 'idle' | 'tap' | 'drag' | 'pinch' = 'idle'
-  const walk = createPreviewWalk(canvas, savePrefix, schedule)
+  const walk = createPreviewWalk(canvas, saveInstance, schedule)
 
   function schedule() {
     if (requested) return
