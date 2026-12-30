@@ -5,7 +5,7 @@ const baseURL = 'http://127.0.0.1:5187'
 export default defineConfig({
   testDir: '.',
   testMatch: ['universe-preview.browser.ts', 'embed-source.browser.ts', 'planet.browser.ts'],
-  workers: 2,
+  workers: 1,
   use: {
     baseURL,
     launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },

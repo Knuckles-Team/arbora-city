@@ -8,7 +8,7 @@ test('mounts through the injected Arbora transport when live is requested', asyn
     Object.assign(window, {
       embedTestOps: ops,
       arboraCityHost: {
-        kitBaseUrl: '/test-kit',
+        kitBaseUrl: '/build/kit',
         transport: {
           async invoke(op: string) {
             ops.push(op)

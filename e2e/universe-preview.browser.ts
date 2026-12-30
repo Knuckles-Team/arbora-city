@@ -176,6 +176,9 @@ test('finds the galactic center and selects a second system without leaving the 
 })
 
 test('founds a settlement on spherical terrain and reloads its lights and location', async ({ page }) => {
+  // The full flow — survey, found, ground band, a day, night lighting, a reload and two zooms — is animated;
+  // under a software GL backend the frames it needs do not fit the default timeout.
+  test.setTimeout(120_000)
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {
