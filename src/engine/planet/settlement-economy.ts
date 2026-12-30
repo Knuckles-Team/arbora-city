@@ -9,6 +9,7 @@ export const cashReserve = 60
 const priorities = new Uint8Array(PROJECTS.length)
 
 export interface SettlementEconomy {
+  /** The game day (owned by `core/clock.ts`); the economy tick reads it, never advances it. */
   day: number
   population: number
   food: number
@@ -48,7 +49,7 @@ export function settlementCapacity(builds: readonly Construction[], works: reado
 
 const fraction = (value: number) => Math.max(0, Math.min(1, value))
 
-/** The model ranks projects. This tick owns spending, food, jobs, and lot availability. */
+/** The model ranks projects. This tick owns spending, food, jobs, and lot availability; the day belongs to the clock (`core/clock.ts`). */
 export function tickSettlementEconomy(state: SettlementEconomy, policy: GovernorPolicy, works: readonly string[] = []): SettlementEconomy {
   const capacity = settlementCapacity(state.builds, works)
   const employed = Math.min(state.population, capacity.jobs)
@@ -87,5 +88,5 @@ export function tickSettlementEconomy(state: SettlementEconomy, policy: Governor
   const nextCapacity = settlementCapacity(builds, works)
   const population = food >= state.population && nextCapacity.housing > state.population &&
       nextCapacity.jobs + 5 > state.population ? state.population + 1 : state.population
-  return { day: state.day + 1, food, treasury, population, builds, lastDecision }
+  return { day: state.day, food, treasury, population, builds, lastDecision }
 }

@@ -22,6 +22,7 @@ import { detectSoftwareRenderer, probeWebgpuAdapter, selectProfile } from '../en
 import { createSettlement, getSettlementLayout, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
 // spec: CITY-WORLD-R122
 import { objectives, order, prices, Refusal, transition, type Order } from '../engine/planet/first-settlement.js'
+import { dayOf, GOVERNOR_DAY_REAL_S } from '../engine/core/clock.js'
 import { settlementCapacity } from '../engine/planet/settlement-economy.js'
 import { waterFeaturesFor } from '../engine/planet/surface-water.js'
 import { createWorldNavigation } from '../engine/planet/navigation.js'
@@ -221,7 +222,7 @@ async function run() {
 
   function syncClock() {
     window.clearInterval(governorTimer)
-    if (settlement?.council === 'governor') governorTimer = window.setInterval(() => act('tick'), 1600)
+    if (settlement?.council === 'governor') governorTimer = window.setInterval(() => act('tick'), GOVERNOR_DAY_REAL_S * 1000)
   }
 
   const area = document.querySelector<HTMLSelectElement>('#region')!
@@ -310,7 +311,7 @@ async function run() {
     if (settlement) {
       const economy = settlement.economy
       const region = system.district?.region ?? 'temperate'
-      climate = forecast(seed ^ selected.index, economy.day, region, climateMode)
+      climate = forecast(seed ^ selected.index, dayOf(settlement), region, climateMode)
       forecastLabel.textContent = region + ' · ' + climate.season + ' · ' + climate.weather
       canvas.dataset.season = climate.season
       canvas.dataset.weather = climate.weather
