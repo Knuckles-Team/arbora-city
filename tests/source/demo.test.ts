@@ -22,7 +22,11 @@ describe('the demo source', () => {
   it('every_demo_element_is_labelled', async () => {
     const source = createDemoSource(7, { scenario: outage })
     expect(source.kind).toBe('demo')
-    expect(Object.values(source.capabilities).every((c) => c === false)).toBe(true)
+    // spec: CITY-SOURCE-R014.4 -- the demo source keeps its planet edits in
+    // the local save: the planetEdits capability is on, every other stays off.
+    const { planetEdits: planetEditsOn, ...restCapabilities } = source.capabilities
+    expect(planetEditsOn).toBe(true)
+    expect(Object.values(restCapabilities).every((c) => c === false)).toBe(true)
 
     // A demo run: every message carries the buildings, characters, vehicles and feed entries of the run, and says what they are.
     const city = await startHeadlessCity({ seed: 7, startTimeS: 22 * 3600, speed: 4, scenario: outage, classes: DEMO_FLEET_CLASSES })

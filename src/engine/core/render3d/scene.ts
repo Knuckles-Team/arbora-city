@@ -50,6 +50,8 @@ import {
   isRegionalWater,
   regionalBiome,
   regionalTerrainHeight,
+  renderedGroundHeight,
+  seatFootprint,
   SEA_LEVEL_M,
   type RegionalMassing,
 } from '../worldgen'
@@ -407,24 +409,9 @@ export function buildCityCore(
   // primitive, not a catalog family — the audit accepts it under this tag.
   tagExempt(ground, 'terrain')
   scene.add(ground)
-  // Match the rendered triangle surface when anchoring distant vegetation.
-  // The analytic height field can differ substantially between the 12.5 m
-  // terrain vertices, especially at the edge of the water mask.
-  function visibleGroundHeight(x: number, z: number): number {
-    const cells = 72
-    const step = GROUND_SIZE / cells
-    const gridX = (x + GROUND_SIZE / 2) / step
-    const gridZ = (z + GROUND_SIZE / 2) / step
-    const ix = Math.max(0, Math.min(cells - 1, Math.floor(gridX)))
-    const iz = Math.max(0, Math.min(cells - 1, Math.floor(gridZ)))
-    const u = gridX - ix
-    const v = gridZ - iz
-    const a = terrainPos.getY(iz * (cells + 1) + ix)
-    const b = terrainPos.getY((iz + 1) * (cells + 1) + ix)
-    const c = terrainPos.getY((iz + 1) * (cells + 1) + ix + 1)
-    const d = terrainPos.getY(iz * (cells + 1) + ix + 1)
-    return u + v <= 1 ? a * (1 - u - v) + b * v + d * u : c * (u + v - 1) + b * (1 - u) + d * (1 - v)
-  }
+  // spec: CITY-KIT-R017 -- the duplicate local ground-height function is
+  // deleted; every anchor reads the single placement surface,
+  // renderedGroundHeight, from worldgen.
 
   // ---- Distant terrain --------------------------------------------------------
   // The same deterministic heightfield drives the entire landscape.  Do not
@@ -489,8 +476,8 @@ export function buildCityCore(
     for (let i = 0; i <= segments; i++) {
       const x = access.roadX + (dx * i) / segments
       const z = access.roadZ + (dz * i) / segments
-      approachPositions.push(x + px, visibleGroundHeight(x + px, z + pz) + 0.04, z + pz)
-      approachPositions.push(x - px, visibleGroundHeight(x - px, z - pz) + 0.04, z - pz)
+      approachPositions.push(x + px, renderedGroundHeight(x + px, z + pz) + 0.04, z + pz)
+      approachPositions.push(x - px, renderedGroundHeight(x - px, z - pz) + 0.04, z - pz)
       if (i < segments) {
         const index = base + i * 2
         approachIndices.push(index, index + 2, index + 1, index + 1, index + 2, index + 3)
@@ -536,11 +523,24 @@ export function buildCityCore(
     const mesh = new THREE.InstancedMesh(regionalGeo, material, members.length)
     const setbacks = new THREE.InstancedMesh(setbackGeo, material, members.length)
     const roofs = new THREE.InstancedMesh(roofGeo, roofMaterial, members.length)
+    // spec: CITY-KIT-R017 -- one plinth instance per building in the
+    // facade batch, with the setback material: plan footprint plus 0.2 m
+    // a side, bottom lowY - 0.1, top highY + 0.15.
+    const plinths = new THREE.InstancedMesh(setbackGeo, material, members.length)
+    plinths.name = 'plinths'
     members.forEach((building, index) => {
-      const ground = regionalTerrainHeight(building.x, building.z)
+      const seat = seatFootprint(
+        { x: building.x, z: building.z, w: building.w, d: building.d }, building.yaw ?? 0)
+      const plinthBottom = seat.lowY - 0.1
+      const plinthTop = seat.highY + 0.15
+      const ground = plinthTop
       const lowerH = building.h * 0.7
       const upperH = building.h - lowerH
       regionalTransform.rotation.y = building.yaw ?? 0
+      regionalTransform.position.set(building.x, (plinthBottom + plinthTop) / 2, building.z)
+      regionalTransform.scale.set(building.w + 0.4, plinthTop - plinthBottom, building.d + 0.4)
+      regionalTransform.updateMatrix()
+      plinths.setMatrixAt(index, regionalTransform.matrix)
       regionalTransform.position.set(building.x, ground + lowerH / 2, building.z)
       regionalTransform.scale.set(building.w, lowerH, building.d)
       regionalTransform.updateMatrix()
@@ -554,14 +554,17 @@ export function buildCityCore(
       regionalTransform.updateMatrix()
       roofs.setMatrixAt(index, regionalTransform.matrix)
     })
-    mesh.instanceMatrix.needsUpdate = setbacks.instanceMatrix.needsUpdate = roofs.instanceMatrix.needsUpdate = true
+    mesh.instanceMatrix.needsUpdate = setbacks.instanceMatrix.needsUpdate =
+      roofs.instanceMatrix.needsUpdate = plinths.instanceMatrix.needsUpdate = true
     mesh.computeBoundingSphere()
     setbacks.computeBoundingSphere()
     roofs.computeBoundingSphere()
+    plinths.computeBoundingSphere()
     mesh.userData.marker = 'regional-massing'
     setbacks.userData.marker = 'regional-massing-detail'
     roofs.userData.marker = 'regional-massing-detail'
-    scene.add(mesh, setbacks, roofs)
+    plinths.userData.marker = 'regional-massing-detail'
+    scene.add(mesh, setbacks, roofs, plinths)
   }
 
   // ---- Roads (one merged geometry + one instanced crosswalk, R032) ---------
@@ -615,7 +618,7 @@ export function buildCityCore(
     snow: '#8ca7a8',
   }
   regionalPlants.forEach((plant, index) => {
-    const ground = visibleGroundHeight(plant.x, plant.z)
+    const ground = renderedGroundHeight(plant.x, plant.z)
     regionalPlantTransform.position.set(plant.x, ground + 1.7 * plant.scale, plant.z)
     regionalPlantTransform.rotation.y = index * 1.91
     regionalPlantTransform.scale.set(plant.scale, plant.scale, plant.scale)
@@ -796,6 +799,7 @@ export function buildCityCore(
   const houses = layoutWorld?.homes ?? HOUSES
   const houseWallParts: BatchPart[] = []
   const houseCoreParts: BatchPart[] = []
+  const housePlinthParts: BatchPart[] = []
   const coreGeometries = new Map<number, THREE.BoxGeometry>()
   const houseMatrix = new THREE.Matrix4()
   houses.forEach((h, i) => {
@@ -816,16 +820,29 @@ export function buildCityCore(
       remapUVs(coreGeo, 0.02, 0.26, 0.98, 0.49)
       coreGeometries.set(floorHeight, coreGeo)
     }
-    const ground = visibleGroundHeight(h.x, h.z)
+    // spec: CITY-KIT-R017 -- the house seats on its plinth: plan footprint
+    // plus 0.2 m a side, bottom lowY - 0.1, top highY + 0.15, the body
+    // starting at the plinth top.
+    const seat = seatFootprint({ x: h.x, z: h.z, w: 4, d: 4 }, 0)
+    const plinthBottom = seat.lowY - 0.1
+    const plinthTop = seat.highY + 0.15
+    const ground = plinthTop
     houseWallParts.push({ geometry: house.geometry, matrix: houseMatrix.clone().makeTranslation(h.x, ground, h.z), color: wallHex, owner: i })
     houseCoreParts.push({ geometry: coreGeo, matrix: houseMatrix.clone().makeTranslation(h.x, ground + (floorHeight - 0.1) / 2, h.z), color: wallHex, owner: i })
+    housePlinthParts.push({
+      geometry: new THREE.BoxGeometry(4.4, plinthTop - plinthBottom, 4.4),
+      matrix: houseMatrix.clone().makeTranslation(h.x, (plinthBottom + plinthTop) / 2, h.z),
+      color: wallHex,
+      owner: i,
+    })
   })
   const houseWallsOff = houseTemplate
   const houseWallsOn = houseTemplate.clone()
   houseWallsOn.emissiveIntensity = 1.4
   const houseWalls = batchLitPair(houseWallParts, houseWallsOff, houseWallsOn)
   const houseCores = batchParts(houseCoreParts, houseCoreMat)
-  scene.add(houseWalls.off.mesh, houseWalls.on.mesh, houseCores.mesh)
+  const housePlinths = batchParts(housePlinthParts, houseCoreMat)
+  scene.add(houseWalls.off.mesh, houseWalls.on.mesh, houseCores.mesh, housePlinths.mesh)
   const houseLights = { count: houses.length, setLit: (index: number, lit: boolean): void => houseWalls.setLit(index, lit) }
 
   const propMat = new THREE.MeshStandardMaterial({ map: trimTex, roughness: 0.95 })
@@ -877,7 +894,7 @@ export function buildCityCore(
     for (const child of roadsideGroup.children) if (child instanceof THREE.InstancedMesh || child instanceof THREE.BatchedMesh) child.dispose()
     roadsideGroup.clear()
     const props = generateRoadsideProps(graph, CITY_WORLD_SEED, roadsideObstacles).filter(
-      (prop) => visibleGroundHeight(prop.x, prop.z) > SEA_LEVEL_M + 0.1,
+      (prop) => renderedGroundHeight(prop.x, prop.z) > SEA_LEVEL_M + 0.1,
     )
     // spec: CITY-PERF-R016.3 -- the bus shelters are one batch (a roof, a bench and two posts per shelter), the shelter
     // being the owner of its four instances.
@@ -887,7 +904,7 @@ export function buildCityCore(
     props
       .filter((prop) => prop.kind === 'shelter')
       .forEach((stop, owner) => {
-        shelterAt.position.set(stop.x, visibleGroundHeight(stop.x, stop.z), stop.z)
+        shelterAt.position.set(stop.x, renderedGroundHeight(stop.x, stop.z), stop.z)
         shelterAt.rotation.set(0, stop.rotation, 0)
         shelterAt.updateMatrix()
         const place = (geometry: THREE.BufferGeometry, x: number, y: number, z: number): void => {
@@ -904,7 +921,7 @@ export function buildCityCore(
     if (positions.length) {
       const hydrants = new THREE.InstancedMesh(hydrantGeo, hydrantMat, positions.length)
       positions.forEach(({ x, z }, i) => {
-        civicTransform.position.set(x, visibleGroundHeight(x, z) + 0.27, z)
+        civicTransform.position.set(x, renderedGroundHeight(x, z) + 0.27, z)
         civicTransform.rotation.set(0, 0, 0)
         civicTransform.updateMatrix()
         hydrants.setMatrixAt(i, civicTransform.matrix)
@@ -922,7 +939,7 @@ export function buildCityCore(
       // surface, not an authored PBR one.
       glows.userData.marker = 'streetlight-glow'
       lamps.forEach((lamp, i) => {
-        const y = visibleGroundHeight(lamp.x, lamp.z)
+        const y = renderedGroundHeight(lamp.x, lamp.z)
         civicTransform.position.set(lamp.x, y, lamp.z)
         civicTransform.rotation.set(0, lamp.rotation, 0)
         civicTransform.updateMatrix()
@@ -978,7 +995,7 @@ export function buildCityCore(
   return {
     houseLights,
     houses,
-    groundHeight: visibleGroundHeight,
+    groundHeight: renderedGroundHeight,
     lampGlowMaterial,
     watercraft,
     aircraft,

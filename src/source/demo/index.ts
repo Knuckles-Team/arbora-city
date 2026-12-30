@@ -1,11 +1,12 @@
-// spec: CITY-SOURCE-R001.1, CITY-SOURCE-R011.2
+// spec: CITY-SOURCE-R001.1, CITY-SOURCE-R011.2, CITY-SOURCE-R014.4
 /**
  * @file index.ts
  * @description The demo source: the bundled fleet snapshot, labelled `demo`.
- * It holds no network code and accepts no write. The rows that own a chunk, a
- * machine, a work read, a run view, an event stream, a presence snapshot or a
- * heartbeat are not landed yet — those methods refuse `SourceError`, never a
- * silently invented answer.
+ * It holds no network code: the planet edits go to the local save through
+ * the demo store (CITY-SOURCE-R014.4) and every other write refuses a
+ * `SourceError`, never a silently invented answer. The rows that own a chunk,
+ * a machine, a work read, a run view, an event stream, a presence snapshot or
+ * a heartbeat are not landed yet — those methods refuse, too.
  */
 import { FLEET_SNAPSHOT } from '../../engine/core/ecosystem'
 import type {
@@ -13,6 +14,9 @@ import type {
   ApprovalFilter,
   ApprovalList,
   CitySource,
+  PlanetEditAppend,
+  PlanetRef,
+  PlanetSnapshotRecord,
   ProposalDecision,
   ProposalList,
   ToolList,
@@ -21,6 +25,7 @@ import type { Scenario } from '../scenario'
 import { SourceError } from '../errors'
 import { DEMO_FLEET_CLASSES } from './fleetClasses'
 import { resolveScenarioRoles } from '../scenarioRoles'
+import { demoPlanetEdits, type DemoPlanetEdits, type DemoPlanetEditsOptions } from './planetEdits'
 
 /** A parsed scenario document (CITY-SOURCE-R011.1). */
 export type ScenarioDocument = Scenario
@@ -28,6 +33,10 @@ export type ScenarioDocument = Scenario
 export interface DemoSourceOptions {
   /** The parsed scenario the page loaded, or none. */
   scenario?: ScenarioDocument | null
+  // spec: CITY-SOURCE-R014.4 -- the demo planet edit store: the local
+  // save's backend and the one notice the page shows when the store has no
+  // local save.
+  planetEdits?: DemoPlanetEditsOptions
 }
 
 function refuse(code: string, message: string, op: string): Promise<never> {
@@ -46,12 +55,19 @@ export function createDemoSource(
   const scenario = options.scenario ?? null
   // spec: CITY-SOURCE-R011.2 -- the simulation worker plays the scenario; the source only refuses one it cannot cast.
   if (scenario) resolveScenarioRoles(scenario, DEMO_FLEET_CLASSES)
+  // spec: CITY-SOURCE-R014.4 -- the edit store loads the local save when
+  // the first planet call needs it: the source is built synchronously and
+  // the store is made once, so the page's one notice shows once.
+  let editsPromise: Promise<DemoPlanetEdits> | null = null
+  const edits = (): Promise<DemoPlanetEdits> => (editsPromise ??= demoPlanetEdits(options.planetEdits))
   return {
     kind: 'demo',
     seed,
     // spec: CITY-PACKAGE-R004.3
     scenario,
-    capabilities: { heartbeat: false, edits: false, dispatch: false, control: false, planetEdits: false },
+    // spec: CITY-SOURCE-R014.4 -- all six planet edit methods work over the
+    // local save, so the capability is on.
+    capabilities: { heartbeat: false, edits: false, dispatch: false, control: false, planetEdits: true },
     classes: () => Promise.resolve(DEMO_FLEET_CLASSES),
     fleet: () => Promise.resolve(FLEET_SNAPSHOT),
     layout: () => Promise.resolve(null),
@@ -77,17 +93,26 @@ export function createDemoSource(
     proposals: () => Promise.resolve([] as ProposalList),
     decideProposal: (_id: string, _decision: ProposalDecision) =>
       refuse('DEMO_NO_ACTIONS', 'the demo source takes no proposal decision', 'decideProposal'),
-    // spec: CITY-SOURCE-R014.1 -- planet edits: the demo source keeps its
-    // store in the local save only once CITY-SOURCE-R014.4 lands it, so the
-    // capability is off and every call refuses here.
-    planetPolicy: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'planetPolicy'),
-    planetEdits: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'planetEdits'),
-    appendPlanetEdits: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'appendPlanetEdits'),
-    planetSnapshots: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'planetSnapshots'),
-    putPlanetSnapshots: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'putPlanetSnapshots'),
-    trimPlanetEdits: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'trimPlanetEdits'),
-    openPlanetGrant: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'openPlanetGrant'),
-    endPlanetGrant: () => refuse('PLANET_EDITS_UNSUPPORTED', 'the demo source has no planet edit store yet', 'endPlanetGrant'),
+    // spec: CITY-SOURCE-R014.4 -- planet edits: the demo source keeps its
+    // edits in the local save through the demo store; the six edit methods
+    // work without a host and the capability is on.
+    planetPolicy: (ref: PlanetRef) => edits().then((store) => store.planetPolicy(ref)),
+    planetEdits: (ref: PlanetRef, afterSeq: number, limit: number) => edits().then((store) => store.planetEdits(ref, afterSeq, limit)),
+    appendPlanetEdits: (ref: PlanetRef, put: PlanetEditAppend) => edits().then((store) => store.appendPlanetEdits(ref, put)),
+    planetSnapshots: (ref: PlanetRef, keys: readonly string[]) => edits().then((store) => store.planetSnapshots(ref, keys)),
+    putPlanetSnapshots: (ref: PlanetRef, records: readonly PlanetSnapshotRecord[]) => edits().then((store) => store.putPlanetSnapshots(ref, records)),
+    trimPlanetEdits: (ref: PlanetRef, seqs: readonly number[]) => edits().then((store) => store.trimPlanetEdits(ref, seqs)),
+    // spec: CITY-SOURCE-R014.3 -- the grant rides the host's preview and
+    // confirm over the shared worlds; the demo planet is the player's alone
+    // and no grant covers a single player, so these refuse.
+    openPlanetGrant: () => refuse('DEMO_NO_ACTIONS', 'the demo planet is the player alone; no grant covers a single player', 'openPlanetGrant'),
+    endPlanetGrant: () => refuse('DEMO_NO_ACTIONS', 'the demo planet is the player alone; no grant covers a single player', 'endPlanetGrant'),
+    // spec: CITY-SOURCE-R014.7 -- the owner actions and the brush approvals
+    // are the host's preview flow over the shared worlds; the demo planet is
+    // local, the player is its owner and its world is open, so these refuse.
+    createPlanetWorld: () => refuse('DEMO_NO_ACTIONS', 'the demo planet is local; the world owner actions are the host preview flow', 'createPlanetWorld'),
+    changePlanetWorld: () => refuse('DEMO_NO_ACTIONS', 'the demo planet is local; the world owner actions are the host preview flow', 'changePlanetWorld'),
+    approvePlanetBrush: () => refuse('DEMO_NO_ACTIONS', 'the demo planet is open to its player; a brush needs no approval', 'approvePlanetBrush'),
     close: () => undefined,
   }
 }

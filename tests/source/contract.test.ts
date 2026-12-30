@@ -54,6 +54,10 @@ const METHODS: [key: keyof CitySource, args: unknown[]][] = [
   ['trimPlanetEdits', [TEST_PLANET_REF, [1]]],
   ['openPlanetGrant', [TEST_PLANET_REF, { writer: 'contract-writer', actions: ['append'], maxBrushM: 16, editsPerS: 1, endsAt: Date.now() + 60_000 }]],
   ['endPlanetGrant', [TEST_PLANET_REF, 'contract-grant']],
+  // spec: CITY-SOURCE-R014.7 -- the owner actions and the large brushes.
+  ['createPlanetWorld', [{ worldId: 'contract-test-world', policy: { mode: 'locked', terraform: 'builder', freeBuild: false, playerFire: false }, visibility: 'shared', bodies: ['contract-test-body'], recipeVersion: 'contract-test-recipe', members: ['contract-player'] }]],
+  ['changePlanetWorld', [TEST_PLANET_REF, { change: 'reset', expectedRevision: 1 }]],
+  ['approvePlanetBrush', [TEST_PLANET_REF, { seq: 1, clientId: 'contract-client', kind: 'edit', op: 'dig', params: { shape: 'sphere', centre: [0, 0, 0], radius: 20000 }, bounds: ['0123456789abcdef0123456789abcdef', '0123456789abcdef0123456789abcdef'], editLevel: 3, actor: 'contract-actor', tick: 10 }]],
 ]
 
 /**
@@ -76,7 +80,9 @@ describe('arbora_and_demo_sources_satisfy_one_interface', () => {
     const arbora: CitySource = createArboraSource(TRANSPORT)
     expect(demo.kind).toBe('demo')
     expect(arbora.kind).toBe('arbora')
-    expect(demo.capabilities).toEqual({ heartbeat: false, edits: false, dispatch: false, control: false, planetEdits: false })
+    // spec: CITY-SOURCE-R014.4 -- the demo source keeps its planet edits in
+    // the local save: all six edit methods work and the capability is on.
+    expect(demo.capabilities).toEqual({ heartbeat: false, edits: false, dispatch: false, control: false, planetEdits: true })
   })
 
   it('demo: every method resolves or rejects with SourceError', async () => {

@@ -8,7 +8,7 @@
  * to the measured selection at the top). The debug view (R028.1) reports
  * the monitor's measured figures, so the budget is auditable, not assumed.
  */
-import type { TierName } from '../scene3d/tiers'
+import type { TierName } from './render3d/tiers'
 
 /** The extended frame budget: 120 FPS average target, 60 FPS floor. */
 export const FPS_BUDGET = { targetFps: 120, floorFps: 60 } as const

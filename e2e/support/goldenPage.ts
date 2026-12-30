@@ -9,7 +9,7 @@ import * as THREE from 'three'
 import { WebGPURenderer } from 'three/webgpu'
 import { createKitLoader, loadFamily } from '../../src/engine/kit/load'
 import { kitStyle } from '../../src/engine/kit/style'
-import { TIERS } from '../../src/engine/scene3d/tiers'
+import { TIERS } from '../../src/engine/core/render3d/tiers'
 
 export interface CameraSpec {
   id: string

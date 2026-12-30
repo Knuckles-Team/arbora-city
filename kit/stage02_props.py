@@ -176,10 +176,136 @@ def postbox(K):
     return o
 
 
+def mine_cart(K):
+    o = []
+    # rail segment: sleepers under two rails
+    for i in range(5):
+        o.append(K.box(f"sleeper{i}", 0.3, 1.6, 0.08, x=-1.6 + i * 0.8, z=0.0, mat=K.get_mat("timber_dark")))
+    for ry in (-0.5, 0.5):
+        o.append(K.box("rail", 4.0, 0.12, 0.12, y=ry, z=0.08, mat=K.get_mat_metal("metal")))
+    # cart body, tail, wheels, ore load
+    o.append(K.box("cart-body", 1.6, 1.0, 0.7, z=0.5, mat=K.get_mat("metal_dark")))
+    o.append(K.box("cart-tail", 0.5, 0.8, 0.5, x=-0.9, z=0.6,
+                  rot=(0, 0, math.radians(-12)), mat=K.get_mat("metal_dark")))
+    for (wx, wy) in [(-0.55, -0.55), (-0.55, 0.55), (0.55, -0.55), (0.55, 0.55)]:
+        o.append(K.cyl("wheel", 0.22, 0.12, verts=10, x=wx, y=wy, z=0.2,
+                      rot=(math.radians(90), 0, 0), mat=K.get_mat("charcoal")))
+    o.append(K.box("ore", 1.2, 0.7, 0.3, z=1.2, mat=K.get_mat("stone_pale")))
+    return o
+
+
+def pumpjack(K):
+    o = [K.box("pad", 3.0, 2.0, 0.2, mat=K.get_mat("paving"))]
+    # samson post (A-frame), walking beam, horsehead, bridle cable
+    o.append(K.box("post-a", 0.35, 0.35, 2.8, y=-0.5, z=0.2,
+                  rot=(math.radians(-12), 0, 0), mat=K.get_mat_metal("metal")))
+    o.append(K.box("post-b", 0.35, 0.35, 2.8, y=0.5, z=0.2,
+                  rot=(math.radians(12), 0, 0), mat=K.get_mat_metal("metal")))
+    o.append(K.box("beam", 3.4, 0.4, 0.4, z=2.9,
+                  rot=(0, 0, math.radians(-6)), mat=K.get_mat("amb_red")))
+    o.append(K.box("horsehead", 0.5, 0.5, 1.2, x=1.7, z=2.4,
+                  rot=(0, 0, math.radians(-20)), mat=K.get_mat("amb_red")))
+    o.append(K.cyl("cable", 0.04, 2.2, verts=6, x=1.9, z=0.4, mat=K.get_mat("charcoal")))
+    # crank, counterweight, motor house
+    o.append(K.cyl("crank", 0.5, 0.3, verts=12, x=-1.2, y=0.8, z=1.0,
+                  rot=(math.radians(90), 0, 0), mat=K.get_mat_metal("metal")))
+    o.append(K.box("counterweight", 0.5, 0.3, 0.9, x=-1.5, y=0.8, z=0.6,
+                  rot=(0, 0, math.radians(30)), mat=K.get_mat("charcoal")))
+    o.append(K.box("motor", 0.8, 0.6, 0.7, x=-1.2, y=-0.6, z=0.2, mat=K.get_mat("cream")))
+    return o
+
+
+def lane_arrow_decal(K):
+    # a straight-ahead lane arrow painted flat on the road; the left,
+    # right, straight and combined variants are compositional
+    o = [K.box("shaft", 0.16, 1.3, 0.02, y=-0.1, z=0.005,
+               mat=K.get_mat("white"))]
+    for s in (-1, 1):
+        o.append(K.box("head", 0.14, 0.45, 0.02, x=s * 0.15, y=0.55, z=0.005,
+                       rot=(0, 0, math.radians(45 * s)),
+                       mat=K.get_mat("white")))
+    o.append(K.box("tip", 0.14, 0.18, 0.02, y=0.78, z=0.005,
+                   mat=K.get_mat("white")))
+    return o
+
+
+def crosswalk_decal(K):
+    # zebra bars for a crosswalk decal: the road.crosswalk tile's bar
+    # layout, laid flat on the road surface
+    o = []
+    for x in (-1.5, -0.75, 0.0, 0.75, 1.5):
+        o.append(K.box("bar", 0.5, 2.2, 0.02, x=x, z=0.005,
+                       mat=K.get_mat("white")))
+    return o
+
+
+def lane_divider(K):
+    # a short raised divider segment marking a lane split: base, ridge
+    # and two reflectors
+    o = [K.box("base", 0.3, 2.0, 0.06, mat=K.get_mat("charcoal"))]
+    o.append(K.box("ridge", 0.12, 2.0, 0.1, z=0.06, mat=K.get_mat("mango")))
+    for y in (-0.7, 0.7):
+        o.append(K.box("reflector", 0.13, 0.12, 0.03, y=y, z=0.13,
+                       mat=K.get_mat("window_warm")))
+    return o
+
+
+def overhead_lane_sign(K):
+    # a gantry over the roadway: two posts on feet, a beam and three
+    # lane-use panels
+    o = []
+    for s in (-1, 1):
+        o.append(K.box("post-foot", 0.5, 0.5, 0.12, x=s * 3.2,
+                       mat=K.get_mat("stone_pale")))
+        o.append(K.box("post", 0.18, 0.18, 4.6, x=s * 3.2, z=0.12,
+                       mat=K.get_mat_metal("metal_dark")))
+    o.append(K.box("beam", 6.6, 0.3, 0.3, z=4.6,
+                   mat=K.get_mat_metal("metal_dark")))
+    for x in (-2.0, 0.0, 2.0):
+        o.append(K.box("panel", 1.3, 0.12, 0.9, x=x, z=3.5,
+                       mat=K.get_mat("leaf")))
+        o.append(K.box("panel-arrow", 0.12, 0.13, 0.4, x=x, z=3.7,
+                       mat=K.get_mat("white")))
+    return o
+
+
+def speed_sign(K):
+    # a speed limit sign: pole, round white disc with a red rim
+    o = [K.box("base", 0.3, 0.3, 0.08, mat=K.get_mat("metal_dark"))]
+    o.append(K.cyl("pole", 0.045, 2.2, verts=8, z=0.08,
+                   mat=K.get_mat_metal("metal")))
+    o.append(K.cyl("rim", 0.35, 0.05, verts=10, z=2.4,
+                  rot=(math.radians(90), 0, 0), mat=K.get_mat("red_paint")))
+    o.append(K.cyl("face", 0.28, 0.05, verts=10, y=0.03, z=2.4,
+                  rot=(math.radians(90), 0, 0), mat=K.get_mat("white")))
+    return o
+
+
+def one_way_sign(K):
+    # a one-way sign: pole, square shield and a horizontal white arrow
+    o = [K.box("base", 0.3, 0.3, 0.08, mat=K.get_mat("metal_dark"))]
+    o.append(K.cyl("pole", 0.045, 2.0, verts=8, z=0.08,
+                   mat=K.get_mat_metal("metal")))
+    o.append(K.box("shield", 0.55, 0.06, 0.45, z=2.1, mat=K.get_mat("charcoal")))
+    o.append(K.box("arrow-shaft", 0.3, 0.02, 0.07, y=0.04, z=2.28,
+                   mat=K.get_mat("white")))
+    for s in (-1, 1):
+        o.append(K.box("arrow-head", 0.12, 0.02, 0.05, x=0.16, y=0.04,
+                       z=2.28 + s * 0.045, rot=(0, math.radians(45 * s), 0),
+                       mat=K.get_mat("white")))
+    return o
+
+
 SPECS = [
     ("prop.streetlamp", streetlamp, "prop"),
     ("prop.traffic-signal", traffic_signal, "prop"),
     ("prop.stop-sign", stop_sign, "prop"),
+    ("prop.lane-arrow-decal", lane_arrow_decal, "prop"),
+    ("prop.crosswalk-decal", crosswalk_decal, "prop"),
+    ("prop.lane-divider", lane_divider, "prop"),
+    ("prop.overhead-lane-sign", overhead_lane_sign, "prop"),
+    ("prop.speed-sign", speed_sign, "prop"),
+    ("prop.one-way-sign", one_way_sign, "prop"),
     ("prop.shelter", shelter, "prop"),
     ("prop.bench", bench, "prop"),
     ("prop.bin", bin, "prop"),
@@ -190,6 +316,8 @@ SPECS = [
     ("prop.cafe-patio", cafe_patio, "prop"),
     ("prop.fountain", fountain, "prop"),
     ("prop.planter", planter, "prop"),
+    ("prop.mine-cart", mine_cart, "prop"),
+    ("prop.pumpjack", pumpjack, "prop"),
     ("prop.recreation", recreation, "prop"),
     ("prop.construction-zone", construction_zone, "prop"),
     ("prop.postbox", postbox, "prop"),

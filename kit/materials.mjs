@@ -1,9 +1,11 @@
 /**
  * Encode baked maps to KTX2 with the pinned `toktx`, write `maps.lock.json`, and attach the maps to a
- * bound family's material with `KHR_texture_basisu` (CITY-KIT-R023.3, R023.5).
+ * bound family's material with `KHR_texture_basisu` (CITY-KIT-R023.3, R023.5). The maps are the one path of
+ * the kit: baked graphs and grown recipes alike (CITY-KIT-R026.7) — a grown map has no second path.
  */
 // spec: CITY-KIT-R023.3
 // spec: CITY-KIT-R023.5
+// spec: CITY-KIT-R026.7
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'

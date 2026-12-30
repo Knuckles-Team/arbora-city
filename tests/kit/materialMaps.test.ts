@@ -58,7 +58,9 @@ describe('CITY-KIT-R023.2 the build fetches pinned maps and never renders', () =
     expect(manifest.version).toBe(1)
     for (const e of manifest.maps) {
       expect(e.sha256).toMatch(/^[0-9a-f]{64}$/)
-      expect(e.url).toMatch(/^https:\/\/github\.com\/Knuckles-Team\/arbora-city\/releases\/download\//)
+      // spec: CITY-KIT-R026.7 -- a grown map is pinned with `grown: true` and no url: nothing is uploaded or downloaded.
+      if (e.grown === true) expect(e.url).toBeUndefined()
+      else expect(e.url).toMatch(/^https:\/\/github\.com\/Knuckles-Team\/arbora-city\/releases\/download\//)
     }
   })
 })

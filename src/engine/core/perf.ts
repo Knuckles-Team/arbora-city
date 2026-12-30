@@ -7,8 +7,11 @@
  * Fixed typed-array rings, so pushing allocates nothing per frame or per tick.
  */
 // spec: CITY-PERF-R011.6, CITY-PERF-R007
+import type { QualityTier } from '../arch/profiles'
+import { memoryBudgetMB } from './budgets'
 import type { SourceEvent } from './effects'
 import { GROWTH_RULES } from './growth'
+import type { ShadowTierConfig } from './render3d/shadows'
 import type { CityRenderDiagnostics, DebugEvent, EngineNumbers, PerfSample } from './types'
 
 /** A fixed ring of numbers. */
@@ -147,4 +150,137 @@ export function animationTrigger(profile: string, sample: Pick<PerfSample, 'anim
   const limit = profile === 'phone' ? ANIMATION_TRIGGER.phone : ANIMATION_TRIGGER.laptop
   if (sample.animationMs <= limit.animationMs && sample.skinnedVisible <= limit.skinnedVisible) return null
   return `ANIMATION_REVISIT ${JSON.stringify({ profile, animationMs: sample.animationMs, skinnedVisible: sample.skinnedVisible, limit })}`
+}
+
+// spec: CITY-PERF-R009 -- the leak monitor: after each chunk unload the
+// renderer's counters answer to the sum expected for the loaded chunks
+// plus the fixed scene, and a difference names the kept geometry.
+/** The counts of one leak check: what the renderer holds, and what the loaded chunks plus the fixed scene expect. */
+export interface LeakCounts {
+  geometries: number
+  textures: number
+}
+
+/** The `perf.leak` handle event's payload: the counts and the difference. */
+export interface PerfLeakEvent {
+  geometries: number
+  textures: number
+  expectedGeometries: number
+  expectedTextures: number
+  geometryDelta: number
+  textureDelta: number
+}
+
+/**
+ * After each chunk unload, compare what the renderer holds with the sum
+ * expected for the loaded chunks plus the fixed scene: a difference emits
+ * the handle event `perf.leak` with the counts and logs one warning. Pure:
+ * the caller supplies the counts and the emitter, and the same input gives
+ * the same output.
+ */
+export function checkLeaks(observed: LeakCounts, expected: LeakCounts, emit: (event: 'perf.leak', payload: PerfLeakEvent) => void): void {
+  const geometryDelta = observed.geometries - expected.geometries
+  const textureDelta = observed.textures - expected.textures
+  if (geometryDelta === 0 && textureDelta === 0) return
+  emit('perf.leak', {
+    geometries: observed.geometries,
+    textures: observed.textures,
+    expectedGeometries: expected.geometries,
+    expectedTextures: expected.textures,
+    geometryDelta,
+    textureDelta,
+  })
+  console.warn(`perf.leak: geometries ${observed.geometries} (expected ${expected.geometries}), textures ${observed.textures} (expected ${expected.textures})`)
+}
+
+// spec: CITY-PERF-R010.4 -- the memory check: over a tier's GPU budget the
+// chunk load radius shrinks by 1 (at least to 1) and one `perf.memory`
+// reports the measured and the budget values; under 80% of the budget for
+// 30 s the radius grows back by 1, never past its base.
+/** The `perf.memory` handle event's payload: the measured and the budget values. */
+export interface PerfMemoryEvent {
+  /** The measured GPU memory in MB: the sum of the byte sizes of the live geometries and textures. */
+  measuredMB: number
+  /** The tier's GPU budget in MB. */
+  budgetMB: number
+  /** The chunk load radius the check left standing. */
+  radius: number
+}
+
+/** Bytes per texel a depth target counts at when its format is unknown (R010.4). */
+const DEPTH_BYTES_PER_TEXEL = 4
+
+/** The fraction of the budget under which the radius grows back (R010.4). */
+const UNDER_BUDGET_FRACTION = 0.8
+
+/** The ms the measured memory must stay under 80% of the budget to grow back (R010.4). */
+const GROW_BACK_MS = 30_000
+
+/**
+ * The memory a depth target occupies, in MB: width x height x bytes per
+ * texel. A format that is unknown counts 4 bytes per texel (R010.4), so
+ * the shadow maps of R010.2 — 0 cascades at `low`, 2 x 1024 square at
+ * `medium`, 3 x 2048 square at `high` — read 0, 8 and 48 MB.
+ */
+export function depthTargetMB(widthPx: number, heightPx: number, bytesPerTexel: number | null = null): number {
+  const bytes = bytesPerTexel ?? DEPTH_BYTES_PER_TEXEL
+  return (widthPx * heightPx * bytes) / (1024 * 1024)
+}
+
+/** The memory the shadow maps of CITY-PERF-R010.2 occupy: one depth target per cascade (R010.4). */
+export function shadowMemoryMB(shadows: ShadowTierConfig): number {
+  return shadows.cascades * depthTargetMB(shadows.mapSizePx, shadows.mapSizePx)
+}
+
+/**
+ * The chunk load radius state the memory check adjusts: the radius it
+ * stands at, the base radius it grows back to (the tier's base of
+ * CITY-PERF-R003), and the ms the measured memory first fell under 80% of
+ * the budget. The state is a value: one check returns the state after it,
+ * and the caller holds the state it reads.
+ */
+export interface MemoryRadiusState {
+  /** The chunk load radius the check stands at. */
+  readonly radius: number
+  /** The radius the state opened at; the growth never passes it. */
+  readonly baseRadius: number
+  /** The ms the measured memory first fell under 80% of the budget; null when it did not or no longer does. */
+  readonly underSinceMs: number | null
+}
+
+/** The radius state at the tier's base radius (R003: 2, 3 and 4). */
+export function createMemoryRadiusState(baseRadius: number): MemoryRadiusState {
+  return { radius: baseRadius, baseRadius, underSinceMs: null }
+}
+
+/**
+ * One memory check (CITY-PERF-R010.4): over the tier's GPU budget the
+ * radius shrinks by 1 — at least to 1 — and one `perf.memory` reports the
+ * measured and the budget values; under 80% of the budget for 30 s the
+ * radius grows back by 1, never past its base. Between the two the radius
+ * stands and the under-budget evidence restarts. Pure: the caller supplies
+ * the state, the measured megabytes and the emitter, and the same input
+ * gives the same output.
+ */
+export function checkMemory(
+  state: MemoryRadiusState,
+  tier: QualityTier,
+  measuredMB: number,
+  nowMs: number,
+  emit: (event: 'perf.memory', payload: PerfMemoryEvent) => void,
+): MemoryRadiusState {
+  const budgetMB = memoryBudgetMB[tier].gpu
+  if (measuredMB > budgetMB) {
+    const radius = Math.max(1, state.radius - 1)
+    emit('perf.memory', { measuredMB, budgetMB, radius })
+    return { radius, baseRadius: state.baseRadius, underSinceMs: null }
+  }
+  if (measuredMB < budgetMB * UNDER_BUDGET_FRACTION) {
+    const underSinceMs = state.underSinceMs ?? nowMs
+    if (nowMs - underSinceMs >= GROW_BACK_MS) {
+      return { radius: Math.min(state.baseRadius, state.radius + 1), baseRadius: state.baseRadius, underSinceMs: null }
+    }
+    return { ...state, underSinceMs }
+  }
+  return { ...state, underSinceMs: null }
 }

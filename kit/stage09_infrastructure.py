@@ -498,7 +498,124 @@ def cooling_tower(K):
     return o
 
 
+def retaining_wall(K):
+    # 0.5 m courses: twelve courses above ground plus one below, the
+    # bottom course ending under z=0 as the row demands
+    o = []
+    for i in range(13):
+        o.append(K.box(f"course-{i}", 4.0, 0.5, 0.5, z=-0.5 + 0.5 * i,
+                       mat=K.get_mat("stone_pale" if i % 2 else "paving")))
+    return o
+
+
+def terrace_step(K):
+    # three treads stepping back, the lowest below ground
+    o = [K.box("tread-0", 4.0, 3.0, 0.5, z=-0.5, mat=K.get_mat("stone_pale"))]
+    o.append(K.box("tread-1", 4.0, 2.0, 0.5, y=0.5, z=0.0,
+                   mat=K.get_mat("paving")))
+    o.append(K.box("tread-2", 4.0, 1.0, 0.5, y=1.0, z=0.5,
+                   mat=K.get_mat("stone_pale")))
+    return o
+
+
+def stilt_post(K):
+    # a post to 8 m above ground on half-metre courses, footing below
+    o = [K.box("post", 0.4, 0.4, 8.5, z=-0.5, mat=K.get_mat("timber_dark"))]
+    o.append(K.box("brace", 0.3, 0.3, 1.2, x=0.35, z=6.8,
+                  rot=(0, math.radians(-30), 0), mat=K.get_mat("timber_dark")))
+    o.append(K.box("footing", 0.7, 0.7, 0.3, z=-0.5,
+                   mat=K.get_mat("stone_pale")))
+    return o
+
+
+def stilt_deck(K):
+    # a deck slab carried on four stilt posts that reach below ground
+    o = []
+    for x in (-1.7, 1.7):
+        for y in (-1.2, 1.2):
+            o.append(K.box("post", 0.3, 0.3, 3.5, x=x, y=y, z=-0.5,
+                           mat=K.get_mat("timber_dark")))
+    o.append(K.box("deck", 4.0, 3.0, 0.15, z=3.0,
+                   mat=K.get_mat("timber_dark")))
+    o.append(K.box("rail", 4.0, 0.08, 0.6, y=1.46, z=3.15,
+                   mat=K.get_mat("timber_dark")))
+    return o
+
+
+def stepped_base(K):
+    # stacked courses stepping back, the lowest below ground
+    o = [K.box("base-0", 4.0, 4.0, 0.5, z=-0.5, mat=K.get_mat("stone_pale"))]
+    o.append(K.box("base-1", 3.0, 3.0, 0.5, z=0.0, mat=K.get_mat("paving")))
+    o.append(K.box("base-2", 2.0, 2.0, 0.5, z=0.5,
+                   mat=K.get_mat("stone_pale")))
+    return o
+
+
+def outdoor_stair(K):
+    # a flight of 0.5 m risers; the last (lowest) step ends below ground
+    o = []
+    for i in range(8):
+        o.append(K.box(f"step-{i}", 1.5, 0.35, 0.5 * (i + 1) + 0.5,
+                       y=-1.4 + 0.35 * i, z=-0.5,
+                       mat=K.get_mat("paving" if i % 2 else "stone_pale")))
+    return o
+
+
+def cable_car_cabin(K):
+    # a cabin body with a window band, roof and hanger arm to the cable
+    o = [K.box("body", 2.2, 2.6, 2.4, z=0.6, mat=K.get_mat("red_paint"))]
+    o.append(K.box("window-band", 2.24, 2.0, 0.8, z=1.6,
+                   mat=K.get_mat_glass("glass_dark")))
+    o.append(K.box("roof", 2.3, 2.7, 0.15, z=3.0, mat=K.get_mat("metal_dark")))
+    o.append(K.box("hanger", 0.12, 0.12, 0.8, z=3.15,
+                   mat=K.get_mat_metal("metal")))
+    o.append(K.box("grip", 0.5, 0.15, 0.12, z=3.9,
+                   mat=K.get_mat_metal("metal_dark")))
+    return o
+
+
+def cable_car_pylon(K):
+    # an A-frame pylon: two legs on courses below ground, a cross-arm
+    # with cable saddles on top
+    o = []
+    for s in (-1, 1):
+        o.append(K.box("leg", 0.3, 0.3, 8.0, x=s * 1.2, z=-0.5,
+                       mat=K.get_mat_metal("metal_dark")))
+    o.append(K.box("cross-arm", 3.0, 0.3, 0.3, z=7.5,
+                   mat=K.get_mat_metal("metal_dark")))
+    for s in (-1, 1):
+        o.append(K.box("saddle", 0.2, 0.4, 0.2, x=s * 1.2, z=7.8,
+                       mat=K.get_mat("charcoal")))
+    return o
+
+
+def cable_car_station(K):
+    # a station: platform on courses below ground, roof on posts and a
+    # dock frame for the cabin
+    o = [K.box("platform", 6.0, 4.0, 1.0, z=-0.5,
+                mat=K.get_mat("paving"))]
+    for x in (-2.6, 2.6):
+        for y in (-1.6, 1.6):
+            o.append(K.box("post", 0.2, 0.2, 3.0, x=x, y=y, z=0.5,
+                          mat=K.get_mat_metal("metal_dark")))
+    o.append(K.box("roof", 6.5, 4.5, 0.2, z=3.5, mat=K.get_mat("metal")))
+    o.append(K.box("dock-bar", 0.15, 4.0, 0.15, x=3.4, z=3.0,
+                  mat=K.get_mat_metal("metal_dark")))
+    o.append(K.box("dock-post", 0.2, 0.2, 3.5, x=3.4, y=1.9, z=-0.5,
+                   mat=K.get_mat_metal("metal_dark")))
+    return o
+
+
 SPECS = [
+    ("hill.retaining-wall", retaining_wall, "landscape", (4.2, 0.7, 6.7)),
+    ("hill.terrace-step", terrace_step, "landscape", (4.2, 3.2, 1.7)),
+    ("hill.stilt-post", stilt_post, "landscape", (1.3, 0.8, 8.7)),
+    ("hill.stilt-deck", stilt_deck, "landscape", (4.2, 3.2, 4.4)),
+    ("hill.stepped-base", stepped_base, "landscape", (4.2, 4.2, 1.7)),
+    ("hill.outdoor-stair", outdoor_stair, "landscape", (1.7, 3.0, 4.7)),
+    ("hill.cable-car-cabin", cable_car_cabin, "landscape", (2.4, 2.8, 4.0)),
+    ("hill.cable-car-pylon", cable_car_pylon, "landscape", (3.2, 0.6, 8.5)),
+    ("hill.cable-car-station", cable_car_station, "landscape", (7.2, 4.7, 4.4)),
     ("building.police-station", police_station, "building", (13.2, 9.9, 14.0)),
     ("building.firehouse", firehouse, "building", (15.0, 11.2, 10.0)),
     ("building.hospital", hospital, "building", (21.0, 15.8, 16.0)),

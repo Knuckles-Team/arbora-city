@@ -1,0 +1,14 @@
+{
+  "generator": "rock",
+  "seed": 20261229,
+  "sizeM": 2,
+  "values": {
+    "baseColor": "#8a8078",
+    "jointColor": "#5c554e",
+    "stainColor": "#6e675d",
+    "jointDirectionDeg": 35,
+    "jointSpacingM": 1.4,
+    "jointSpreadDeg": 22,
+    "weathering": 0.55
+  }
+}

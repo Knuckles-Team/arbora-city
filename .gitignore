@@ -9,6 +9,7 @@ node_modules/
 *.tsbuildinfo
 /planet-engine/target/
 /planet-engine/tools/fn2-reference/target/
+/planet-engine/tools/grow/target/
 test-results/
 playwright-report/
 

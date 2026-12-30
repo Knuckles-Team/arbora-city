@@ -673,3 +673,99 @@ export const planetGrantEndResultWireSchema = z.object({
   state: z.string().max(40),
   ended_at: z.number(),
 })
+
+// spec: CITY-SOURCE-R014.7 -- the owner actions and the large brushes
+// (ARBORA-FLEET-R160.5 and ARBORA-FLEET-R160.6).
+/** The result of the confirmed world create: the world id. */
+export const planetWorldCreateResultWireSchema = z.object({
+  world_id: z.string().min(1),
+})
+
+/** The result of the confirmed world change: the tag and the hidden count. */
+export const planetWorldChangeResultWireSchema = z.object({
+  change: z.enum(['policy', 'recipe', 'restore', 'reset', 'delete']),
+  hidden_entries: z.number().int().min(0),
+})
+
+/** The result of the confirmed brush approval: the id and its expiry. */
+export const planetBrushApproveResultWireSchema = z.object({
+  approval_id: z.string().min(1).max(64),
+  /** Expiry of the approval, in milliseconds since the epoch. */
+  expires_at: z.number(),
+})
+
+/** The edit policy as the city carries it, for the create and change inputs. */
+export const planetPolicyInputSchema = z
+  .object({
+    mode: z.enum(['open', 'claims', 'locked']),
+    terraform: z.string().min(1),
+    freeBuild: z.boolean(),
+    playerFire: z.boolean(),
+  })
+  .strict()
+
+/**
+ * The closed world-create input (CITY-SOURCE-R014.7): the world, its policy,
+ * visibility, bodies, recipe version and members, with the two optional
+ * rules. `strict` refuses an unknown field.
+ */
+export const planetWorldCreateInputSchema = z
+  .object({
+    worldId: z.string().min(1),
+    policy: planetPolicyInputSchema,
+    visibility: z.string().min(1),
+    bodies: z.array(z.string().min(1)).min(1),
+    recipeVersion: z.string().min(1),
+    members: z.array(z.string().min(1)),
+    freeBuild: z.boolean().optional(),
+    playerFire: z.boolean().optional(),
+  })
+  .strict()
+
+/**
+ * The closed world-change input (CITY-SOURCE-R014.7): the tagged union of
+ * ARBORA-FLEET-R160.6. Each form is `strict`, so an unknown field refuses.
+ * A `policy` change holds one or more of its optional fields (the row
+ * checks the non-empty case); the other forms carry exactly their fields.
+ */
+export const planetWorldChangeInputSchema = z.discriminatedUnion('change', [
+  z
+    .object({
+      change: z.literal('policy'),
+      expectedRevision: z.number().int(),
+      policy: planetPolicyInputSchema.optional(),
+      visibility: z.string().min(1).optional(),
+      freeBuild: z.boolean().optional(),
+      playerFire: z.boolean().optional(),
+      members: z.array(z.string().min(1)).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      change: z.literal('recipe'),
+      expectedRevision: z.number().int(),
+      recipeVersion: z.string().min(1),
+    })
+    .strict(),
+  z
+    .object({
+      change: z.literal('restore'),
+      expectedRevision: z.number().int(),
+      bodyId: z.string().min(1),
+      toSeq: z.number().int().min(0),
+    })
+    .strict(),
+  z
+    .object({
+      change: z.literal('reset'),
+      expectedRevision: z.number().int(),
+    })
+    .strict(),
+  z
+    .object({
+      change: z.literal('delete'),
+      expectedRevision: z.number().int(),
+      typedWorldId: z.string().min(1),
+    })
+    .strict(),
+])

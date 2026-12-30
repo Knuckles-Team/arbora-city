@@ -93,7 +93,10 @@ export function cityWorldSeed(search: string, sandbox: boolean): number {
 
 export const CITY_WORLD_SEED = cityWorldSeed(pageSearch(), isCitySandbox())
 export const SEA_LEVEL_M = -0.18
-const FOUNDATION_FREEBOARD_M = 0.12
+export const FOUNDATION_FREEBOARD_M = 0.12
+// spec: CITY-KIT-R017 -- a seated footprint whose rise exceeds this fails
+// as a terrain-slope issue; the plinth seats the body below it.
+export const MAX_PLINTH_RISE_M = 2.5
 
 /**
  * The playable world has one finite landmass.  Keep this definition shared
@@ -203,8 +206,10 @@ export function isRegionalWater(x: number, z: number, seed = CITY_WORLD_SEED, se
   return Math.abs(x - riverCentreAt(z)) < RIVER_HALF_WIDTH + setback
 }
 
-/** Height of the same triangulated ground mesh used by the renderer. */
-export function islandSurfaceHeight(x: number, z: number, seed = CITY_WORLD_SEED): number {
+/** spec: CITY-KIT-R017 -- the only height for placement: the same
+ * triangulated ground mesh the renderer draws (PlaneGeometry over
+ * GROUND_SIZE with 72 cells, rotated flat, water vertices at -1.25). */
+export function renderedGroundHeight(x: number, z: number, seed = CITY_WORLD_SEED): number {
   const cells = 72,
     size = 900,
     step = size / cells
@@ -256,7 +261,7 @@ export function generateRegionalPlants(
       const px = x + (rand() - 0.5) * 15,
         pz = z + (rand() - 0.5) * 15
       const footprint = { x: px, z: pz, w: 4.4, d: 4.4 }
-      if (!isDryFootprint(footprint, 0, seed) || islandSurfaceHeight(px, pz, seed) <= SEA_LEVEL_M + 0.1) continue
+      if (!isDryFootprint(footprint, 0, seed) || renderedGroundHeight(px, pz, seed) <= SEA_LEVEL_M + 0.1) continue
       if (!clearsRoad(px, pz, roads, 2.5)) continue
       if (obstacles.some((obstacle) => rectsOverlap(footprint, obstacle, 0.5))) continue
       if (
@@ -286,11 +291,40 @@ export function isDryFootprint(rect: WorldRect, yaw = 0, seed = CITY_WORLD_SEED)
       const v = rect.d * (iz / nz - 0.5)
       const x = rect.x + u * cos + v * sin
       const z = rect.z - u * sin + v * cos
-      if (isRegionalWater(x, z, seed, 1) || regionalTerrainHeight(x, z, seed) < SEA_LEVEL_M + FOUNDATION_FREEBOARD_M)
+      // spec: CITY-KIT-R017 -- the dry check samples the rendered surface,
+      // never the analytic height field between its vertices.
+      if (isRegionalWater(x, z, seed, 1) || renderedGroundHeight(x, z, seed) < SEA_LEVEL_M + FOUNDATION_FREEBOARD_M)
         return false
     }
   }
   return true
+}
+
+/** spec: CITY-KIT-R017 -- the lowest and highest rendered ground over the
+ * same samples the dry check takes; the plinth seats a body between them. */
+export interface FootprintSeat {
+  lowY: number
+  highY: number
+}
+export function seatFootprint(rect: WorldRect, yaw = 0, seed = CITY_WORLD_SEED): FootprintSeat {
+  const nx = Math.max(1, Math.ceil(rect.w))
+  const nz = Math.max(1, Math.ceil(rect.d))
+  const sin = Math.sin(yaw)
+  const cos = Math.cos(yaw)
+  let lowY = Infinity
+  let highY = -Infinity
+  for (let ix = 0; ix <= nx; ix++) {
+    for (let iz = 0; iz <= nz; iz++) {
+      const u = rect.w * (ix / nx - 0.5)
+      const v = rect.d * (iz / nz - 0.5)
+      const x = rect.x + u * cos + v * sin
+      const z = rect.z - u * sin + v * cos
+      const y = renderedGroundHeight(x, z, seed)
+      if (y < lowY) lowY = y
+      if (y > highY) highY = y
+    }
+  }
+  return { lowY, highY }
 }
 
 /** Approximate grade using the same terrain recipe the renderer displaces. */
@@ -977,6 +1011,12 @@ export function validateGeneratedLayout(
     }
     if (options.maxSlope !== undefined && terrainSlope(parcel.x, parcel.z, options.seed) > options.maxSlope) {
       issues.push({ kind: 'terrain-slope', ids: [parcel.id, 'terrain-grade'] })
+    }
+    // spec: CITY-KIT-R017 -- a footprint whose seated rise exceeds the
+    // plinth limit fails as a terrain-slope issue.
+    const seat = seatFootprint(parcel, 0, options.seed)
+    if (seat.highY - seat.lowY > MAX_PLINTH_RISE_M) {
+      issues.push({ kind: 'terrain-slope', ids: [parcel.id, 'plinth-rise'] })
     }
   }
   for (let i = 0; i < roads.length; i++) {

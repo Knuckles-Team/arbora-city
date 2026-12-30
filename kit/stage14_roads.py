@@ -114,6 +114,38 @@ def toll_portal(K):
     return o
 
 
+def tunnel_portal(K):
+    # the hill tunnel mouth: a portal wall with a tall opening, the grass
+    # hill behind it, flanking retaining walls and a small head house
+    o = [K.box("road", 4.0, LEN, T, mat=K.get_mat("asphalt"))]
+    for y in (-3.5, 0.5):
+        o.append(K.box("dash", 0.12, 1.5, 0.012, y=y, z=T,
+                       mat=K.get_mat("white")))
+    # portal wall: piers and lintel leave a 5.0 x 3.4 opening over the road
+    for s in (-1, 1):
+        o.append(K.box("pier", 3.5, 1.0, 4.6, x=s * 4.25, y=1.0,
+                      mat=K.get_mat("stone_pale")))
+    o.append(K.box("lintel", 5.0, 1.0, 1.2, y=1.0, z=3.4,
+                   mat=K.get_mat("stone_pale")))
+    # the dark mouth reads through the opening; the hill closes behind it
+    o.append(K.box("mouth", 5.0, 0.06, 3.4, y=0.47, mat=K.get_mat("charcoal")))
+    o.append(K.box("hill", 13.0, 4.0, 5.4, y=-1.5, mat=K.get_mat("grass")))
+    o.append(K.box("hill-crown", 13.4, 4.4, 0.3, y=-1.5, z=5.4,
+                  mat=K.get_mat("leaf")))
+    # trim around the opening and the head house on top
+    o.append(K.box("trim", 5.4, 0.12, 0.2, y=1.52, z=3.4,
+                   mat=K.get_mat("metal_dark")))
+    o.append(K.box("head-house", 2.4, 1.4, 1.2, y=1.0, z=4.6,
+                   mat=K.get_mat("offwhite")))
+    o.append(K.box("head-house-roof", 2.6, 1.6, 0.1, y=1.0, z=5.8,
+                   mat=K.get_mat("metal_dark")))
+    # retaining walls flanking the approach
+    for s in (-1, 1):
+        o.append(K.box("retaining", 0.5, 3.6, 1.5, x=s * 3.05, y=3.2,
+                      mat=K.get_mat("stone_pale")))
+    return o
+
+
 def country_2(K):
     w = 7.0
     o = [K.box("verge-l", w / 2 + 1.5, LEN, 0.08, x=-(w / 2 + 0.75), mat=K.get_mat("grass"))]
@@ -247,6 +279,34 @@ def rail_track(K):
     return o
 
 
+def rail_platform(K):
+    # the platform beside road.rail-track: raised deck, safety line,
+    # canopy on posts, benches and end steps
+    o = [K.box("deck", 2.4, LEN, 0.55, x=3.35, mat=K.get_mat("paving"))]
+    o.append(K.box("safety-line", 0.2, LEN, 0.02, x=2.35, z=0.55,
+                   mat=K.get_mat("white")))
+    o.append(K.box("coping", 0.12, LEN, 0.06, x=4.49, z=0.55,
+                   mat=K.get_mat("stone_pale")))
+    # canopy: four posts and a slab over the middle of the platform
+    for x in (2.5, 4.2):
+        for y in (-2.0, 2.0):
+            o.append(K.box("post", 0.12, 0.12, 2.2, x=x, y=y, z=0.55,
+                           mat=K.get_mat_metal("metal_dark")))
+    o.append(K.box("canopy", 2.8, 6.5, 0.12, x=3.35, z=2.75,
+                   mat=K.get_mat("metal")))
+    # benches facing the track
+    for y in (-1.2, 1.2):
+        o.append(K.box("bench", 0.5, 1.3, 0.45, x=4.0, y=y, z=0.55,
+                       mat=K.get_mat("timber_dark")))
+    # steps down at both ends
+    for s in (-1, 1):
+        o.append(K.box("step-hi", 2.4, 0.4, 0.37, x=3.35, y=s * 5.2,
+                      mat=K.get_mat("paving")))
+        o.append(K.box("step-lo", 2.4, 0.4, 0.18, x=3.35, y=s * 5.6,
+                       mat=K.get_mat("paving")))
+    return o
+
+
 def runway(K):
     w = 24.0
     o = [K.box("surface", w, 30.0, T, mat=K.get_mat("asphalt"))]
@@ -329,6 +389,7 @@ SPECS = [
     ("road.highway-6", highway_6, "road", (21.2, 10.2, 0.2)),
     ("road.highway-8", highway_8, "road", (27.2, 10.2, 1.1)),
     ("road.toll-portal", toll_portal, "road", (15.2, 10.2, 4.0)),
+    ("road.tunnel-portal", tunnel_portal, "road", (13.6, 10.2, 6.1)),
     ("road.country-2", country_2, "road", (13.6, 10.2, 0.2)),
     ("road.dirt-road", dirt_road, "road", (8.2, 10.2, 0.2)),
     ("road.one-way-2", one_way_2, "road", (9.2, 10.2, 0.2)),
@@ -338,6 +399,7 @@ SPECS = [
     ("road.flyover-ramp", flyover_ramp, "road", (14.7, 14.7, 4.2)),
     ("road.interchange-double", interchange_double, "road", (20.3, 20.3, 4.5)),
     ("road.rail-track", rail_track, "road", (4.2, 10.2, 0.35)),
+    ("rail.platform", rail_platform, "road", (3.0, 11.8, 3.1)),
     ("road.runway", runway, "road", (24.2, 30.2, 0.3)),
     ("road.roundabout", roundabout, "road", (20.2, 20.2, 1.8)),
     ("road.plaza-tile", plaza_tile, "road", (10.2, 10.2, 3.9)),

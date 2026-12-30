@@ -331,6 +331,109 @@ def stadium(K):
     return o
 
 
+# spec: CITY-KIT-R014.3 — the commercial and leisure families of the row
+def bank(K):
+    """A classical bank: a stone hall under a columned portico, low dome, forecourt."""
+    o = [K.box("forecourt", 15.0, 11.0, 0.2, mat=K.get_mat("paving"))]
+    o.append(K.box("step", 7.0, 1.6, 0.3, y=-4.6, z=0.2, mat=K.get_mat("stone_pale")))
+    o.append(K.box("hall", 13.0, 9.0, 5.6, z=0.2, mat=K.get_mat("stone_pale")))
+    for i in range(5):
+        o.append(K.cyl("column", 0.45, 4.6, verts=8, x=-4.8 + i * 2.4, y=-4.9,
+                       z=0.5, mat=K.get_mat("offwhite")))
+    o.append(K.box("entablature", 13.6, 9.6, 0.9, z=5.8, mat=K.get_mat("offwhite")))
+    o.append(K.box("parapet", 13.8, 9.8, 0.5, z=6.7, mat=K.get_mat("stone_pale")))
+    o.append(K.cyl("drum", 2.2, 0.8, verts=12, z=7.2, mat=K.get_mat("offwhite")))
+    o.append(K.cone("dome", 2.3, 1.8, verts=12, z=8.0, mat=K.get_mat("terracotta")))
+    o.append(K.cyl("finial", 0.08, 1.0, verts=6, z=9.8, mat=K.get_mat_metal("metal")))
+    o.append(K.box("door", 2.2, 0.15, 3.0, y=-4.55, z=0.5, mat=K.get_mat("timber_dark")))
+    for s in (-1, 1):
+        for i in range(3):
+            o.append(K.box("win", 1.2, 0.12, 1.8, x=-3.6 + i * 3.6, y=s * 4.55,
+                           z=1.6, mat=K.get_mat_glass("glass_dark")))
+    return o
+
+
+def stock_exchange(K):
+    """A modern exchange: a colonnaded stone podium, a glazed hall above, roof sign."""
+    o = [K.box("plaza", 17.0, 13.0, 0.2, mat=K.get_mat("paving"))]
+    o.append(K.box("podium", 15.0, 11.0, 4.2, z=0.2, mat=K.get_mat("stone_pale")))
+    for i in range(4):
+        o.append(K.cyl("column", 0.4, 3.6, verts=8, x=-4.5 + i * 3.0, y=-5.9,
+                       z=0.2, mat=K.get_mat("offwhite")))
+    o.append(K.box("hall", 13.0, 9.0, 5.0, z=4.4, mat=K.get_mat_glass("glass_cool")))
+    for i in range(5):
+        o.append(K.box("mullion", 0.15, 9.2, 5.0, x=-5.2 + i * 2.6, z=4.4,
+                       mat=K.get_mat_metal("metal_dark")))
+    o.append(K.box("roof-slab", 14.0, 10.0, 0.4, z=9.4, mat=K.get_mat("charcoal")))
+    o.append(K.box("sign", 6.0, 0.2, 1.2, z=9.8, mat=K.get_mat("mango")))
+    for x in (-6.5, 6.5):
+        o.append(K.cyl("flagpole", 0.07, 2.4, verts=6, x=x, y=-5.5, z=0.2,
+                       mat=K.get_mat_metal("metal")))
+        o.append(K.box("flag", 0.8, 0.05, 0.5, x=x + 0.4, y=-5.5, z=2.0,
+                       mat=K.get_mat("coral")))
+    o.append(K.box("door", 3.0, 0.15, 2.6, y=-5.55, z=0.2, mat=K.get_mat_glass("glass_dark")))
+    o.append(K.box("canopy", 4.0, 1.4, 0.12, y=-6.2, z=2.9, mat=K.get_mat_metal("metal_dark")))
+    return o
+
+
+def gym(K):
+    """A fitness warehouse: a coloured shell, a glazed band, canopy entry, roof plant."""
+    o = [K.box("lot", 13.0, 10.0, 0.2, mat=K.get_mat("asphalt"))]
+    o.append(K.box("shell", 12.0, 9.0, 4.4, z=0.2, mat=K.get_mat("turquoise")))
+    o.append(K.box("roof", 12.6, 9.6, 0.3, z=4.6, mat=K.get_mat("charcoal")))
+    o.append(K.box("glass-band", 9.0, 0.12, 1.8, y=-4.55, z=1.4,
+                   mat=K.get_mat_glass("glass_dark")))
+    o.append(K.box("door", 2.0, 0.15, 2.4, x=-3.0, y=-4.55, z=0.2,
+                   mat=K.get_mat_glass("glass_dark")))
+    o.append(K.box("canopy", 3.0, 1.2, 0.12, x=-3.0, y=-5.1, z=2.7, mat=K.get_mat("mango")))
+    o.append(K.box("sign", 0.2, 1.6, 2.2, x=6.3, y=-3.0, z=3.0, mat=K.get_mat("coral")))
+    o.append(K.box("hvac", 1.6, 1.2, 0.7, x=3.5, y=2.0, z=4.9, mat=K.get_mat_metal("metal_dark")))
+    return o
+
+
+def concert_hall(K):
+    """A concert hall: a plaster hall under a barrel vault, glazed foyer, lit marquee."""
+    o = [K.box("plaza", 22.0, 16.0, 0.2, mat=K.get_mat("paving"))]
+    o.append(K.box("hall", 16.0, 12.0, 6.5, z=0.2, mat=K.get_mat("plaster_warm")))
+    # the vault: a cylinder whose axis lies along Y at the hall top (z 0.5 puts its
+    # centre at 6.7, the hall top), so its upper half reads as a barrel roof and
+    # the lower half stays buried in the hall
+    o.append(K.cyl("vault", 4.0, 12.4, verts=14, z=0.5, rot=(math.pi / 2, 0, 0),
+                   mat=K.get_mat("terracotta")))
+    o.append(K.box("foyer", 8.0, 3.0, 4.5, y=-7.0, z=0.2, mat=K.get_mat_glass("glass_cool")))
+    o.append(K.box("marquee", 6.0, 2.0, 0.15, y=-8.0, z=3.0, mat=K.get_mat("coral")))
+    o.append(K.box("marquee-lip", 6.0, 0.12, 0.5, y=-8.95, z=2.6, mat=K.get_mat("mango")))
+    o.append(K.box("fin", 0.4, 2.0, 8.5, x=9.5, y=-6.0, z=0.2, mat=K.get_mat("charcoal")))
+    o.append(K.box("fin-sign", 0.5, 1.6, 1.0, x=9.5, y=-6.0, z=7.0, mat=K.get_mat("mango")))
+    for s in (-1, 1):
+        for i in range(4):
+            o.append(K.box("win", 0.12, 1.6, 2.4, x=s * 8.05, y=-4.5 + i * 3.0,
+                           z=1.6, mat=K.get_mat_glass("glass_dark")))
+    return o
+
+
+def heritage_museum(K):
+    """A heritage museum: a brick hall under a pyramid roof, dormers, chimney."""
+    o = [K.box("grounds", 14.0, 11.0, 0.2, mat=K.get_mat("paving"))]
+    o.append(K.box("hall", 12.0, 9.0, 5.0, z=0.2, mat=K.get_mat("brick")))
+    # a four-sided cone turned a quarter turn lays its square base over the hall
+    o.append(K.cone("roof", 9.2, 3.2, verts=4, z=5.2, rot=(0, 0, math.pi / 4),
+                    mat=K.get_mat("terracotta")))
+    for x in (-3.0, 3.0):
+        o.append(K.box("dormer", 1.4, 1.4, 1.2, x=x, y=-2.5, z=6.0,
+                       mat=K.get_mat("plaster_warm")))
+        o.append(K.box("dormer-cap", 1.6, 1.6, 0.15, x=x, y=-2.5, z=7.2,
+                       mat=K.get_mat("terracotta")))
+    o.append(K.box("chimney", 1.0, 1.0, 2.4, x=4.5, y=2.5, z=6.5, mat=K.get_mat("brick")))
+    o.append(K.box("door", 2.0, 0.15, 2.8, y=-4.55, z=0.2, mat=K.get_mat("timber_dark")))
+    o.append(K.box("door-hood", 2.8, 1.0, 0.2, y=-4.9, z=3.0, mat=K.get_mat("stone_pale")))
+    for s in (-1, 1):
+        for i in range(3):
+            o.append(K.box("win", 1.1, 0.12, 1.6, x=-3.2 + i * 3.2, y=s * 4.55,
+                           z=1.4, mat=K.get_mat_glass("glass_dark")))
+    return o
+
+
 SPECS = [
     ("building.movie-theater", movie_theater, "building", (21.5, 16.0, 14.5)),
     ("building.arcade", arcade, "building", (13.0, 12.0, 7.0)),
@@ -343,6 +446,14 @@ SPECS = [
     ("building.carnival-bigtop", carnival_bigtop, "building", (21.5, 22.0, 12.0)),
     ("building.theme-park", theme_park, "building", (27.5, 22.0, 17.0)),
     ("building.stadium", stadium, "building", (33.5, 28.0, 14.0)),
+    # spec: CITY-KIT-R014.3 — the declared bounds bracket each measured extent; the
+    # budget table derives the category from them (concert-hall runs past 20 m a
+    # side and is building-large, the rest stay under it and are building-small).
+    ("building.bank", bank, "building", (15.25, 11.25, 11.0)),
+    ("building.stock-exchange", stock_exchange, "building", (17.25, 13.65, 11.25)),
+    ("building.gym", gym, "building", (13.25, 10.95, 5.8)),
+    ("building.concert-hall", concert_hall, "building", (22.25, 17.25, 10.9)),
+    ("building.heritage-museum", heritage_museum, "building", (14.25, 13.25, 9.1)),
 ]
 
 

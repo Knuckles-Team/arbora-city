@@ -12,6 +12,7 @@
 // spec: CITY-KIT-R023.1
 // spec: CITY-KIT-R023.2
 // spec: CITY-KIT-R023.4
+// spec: CITY-KIT-R026.7
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -21,24 +22,125 @@ import { parseArgs } from 'node:util'
 import { KitBuildMachine } from '../kit/buildMachine.mjs'
 import { KitError } from '../kit/lod.mjs'
 import { pngSize } from '../kit/png.mjs'
+import { growMaterials } from './kit-grow-materials.mjs'
 import { fetchPinned, ROOT, sha256Of } from './kit-tools.mjs'
 
 export const MAPS = ['albedo', 'normal', 'orm']
 const SIZES = [512, 1024]
 
-/** Read and check `kit/materials/materials.json` under `root`; refuse `BAD_ARGUMENT`. */
-export function loadMaterials(root = ROOT) {
+// spec: CITY-KIT-R026.1 -- the closed recipe value table. A bound of
+// 'color' is a #rrggbb string; a [min, max] pair is an inclusive number
+// range, a third element demanding a whole number. The names follow the
+// behaviour rows CITY-KIT-R026.3 to CITY-KIT-R026.6 and the fit of
+// CITY-KIT-R026.9, which changes numbers only among them: the grow of
+// CITY-KIT-R026.2 consumes exactly these names.
+export const GENERATOR_VALUES = {
+  rock: {
+    baseColor: 'color',
+    jointColor: 'color',
+    stainColor: 'color',
+    jointDirectionDeg: [0, 180],
+    jointSpacingM: [0.2, 8],
+    jointSpreadDeg: [0, 90],
+    weathering: [0, 1],
+  },
+  bark: {
+    barkColor: 'color',
+    crackColor: 'color',
+    girthM: [0.05, 2],
+    crackShare: [0, 1],
+    smoothSpecies: [0, 1, true],
+  },
+  ground: {
+    bedColor: 'color',
+    pieceColor: 'color',
+    grainSizeM: [0.001, 0.5],
+    coverShare: [0, 1],
+    rotShare: [0, 1],
+  },
+  masonry: {
+    stoneColor: 'color',
+    jointColor: 'color',
+    fillingColor: 'color',
+    courseWidthM: [0.1, 4],
+    courseHeightM: [0.05, 1],
+    widthSpread: [0, 1],
+    stoneShare: [0, 1],
+    wear: [0, 1],
+  },
+}
+export const VIEW_CLASSES = ['near', 'far']
+const GENERATORS = Object.keys(GENERATOR_VALUES)
+
+/**
+ * Read and check `kit/materials/materials.json` under `root`: the one
+ * reader of the catalog (CITY-KIT-R026.1). Every entry names one source —
+ * `ptex` or `recipe`, never both and never none — and holds one view class.
+ * A recipe entry points at `kit/materials/<id>.recipe.json`,
+ * `{ generator, seed, sizeM, values }`, with the closed value table above.
+ * Refusals: `MATERIAL_SOURCE_AMBIGUOUS` { id, sources }, `MATERIAL_RECIPE_INVALID`
+ * { id, field } and the `BAD_ARGUMENT` checks of CITY-KIT-R023.1.
+ */
+export function readMaterialCatalog(root = ROOT) {
   const style = JSON.parse(readFileSync(join(root, 'kit', 'style', 'style.json'), 'utf8'))
   const { materials } = JSON.parse(readFileSync(join(root, 'kit', 'materials', 'materials.json'), 'utf8'))
   for (const m of materials) {
-    if (!SIZES.includes(m.sizePx)) throw new KitError('BAD_ARGUMENT', { id: m.id, sizePx: m.sizePx })
-    if (!style.materialClasses[m.materialClass]) throw new KitError('BAD_ARGUMENT', { id: m.id, materialClass: m.materialClass })
-    if (!existsSync(join(root, 'kit', 'materials', m.ptex))) throw new KitError('BAD_ARGUMENT', { id: m.id, ptex: m.ptex })
+    const sources = []
+    if (m.ptex !== undefined && m.ptex !== null) sources.push('ptex')
+    if (m.recipe !== undefined && m.recipe !== null) sources.push('recipe')
+    if (sources.length !== 1) throw new KitError('MATERIAL_SOURCE_AMBIGUOUS', { id: m.id, sources })
+    if (sources[0] === 'recipe') {
+      if (!VIEW_CLASSES.includes(m.viewClass)) throw new KitError('MATERIAL_RECIPE_INVALID', { id: m.id, field: 'viewClass' })
+      if (m.groundClass !== undefined && (typeof m.groundClass !== 'string' || !m.groundClass))
+        throw new KitError('MATERIAL_RECIPE_INVALID', { id: m.id, field: 'groundClass' })
+      if (!existsSync(join(root, 'kit', 'materials', m.recipe))) throw new KitError('BAD_ARGUMENT', { id: m.id, recipe: m.recipe })
+      const r = JSON.parse(readFileSync(join(root, 'kit', 'materials', m.recipe), 'utf8'))
+      if (!GENERATORS.includes(r.generator)) throw new KitError('MATERIAL_RECIPE_INVALID', { id: m.id, field: 'generator' })
+      if (typeof r.sizeM !== 'number' || !Number.isFinite(r.sizeM) || r.sizeM < 0.5 || r.sizeM > 4)
+        throw new KitError('MATERIAL_RECIPE_INVALID', { id: m.id, field: 'sizeM' })
+      if (typeof r.seed !== 'number' || !Number.isFinite(r.seed))
+        throw new KitError('MATERIAL_RECIPE_INVALID', { id: m.id, field: 'seed' })
+      const table = GENERATOR_VALUES[r.generator]
+      const values = r.values ?? {}
+      for (const name of Object.keys(table)) {
+        if (!(name in values)) throw new KitError('MATERIAL_RECIPE_INVALID', { id: m.id, field: name })
+      }
+      for (const [name, v] of Object.entries(values)) {
+        if (!(name in table)) throw new KitError('MATERIAL_RECIPE_INVALID', { id: m.id, field: name })
+        const bound = table[name]
+        if (bound === 'color') {
+          if (typeof v !== 'string' || !/^#[0-9a-f]{6}$/.test(v)) throw new KitError('MATERIAL_RECIPE_INVALID', { id: m.id, field: name })
+        } else if (
+          typeof v !== 'number' ||
+          !Number.isFinite(v) ||
+          v < bound[0] ||
+          v > bound[1] ||
+          (bound[2] === true && !Number.isInteger(v))
+        )
+          throw new KitError('MATERIAL_RECIPE_INVALID', { id: m.id, field: name })
+      }
+    } else {
+      if (!SIZES.includes(m.sizePx)) throw new KitError('BAD_ARGUMENT', { id: m.id, sizePx: m.sizePx })
+      if (!style.materialClasses[m.materialClass]) throw new KitError('BAD_ARGUMENT', { id: m.id, materialClass: m.materialClass })
+      if (!existsSync(join(root, 'kit', 'materials', m.ptex))) throw new KitError('BAD_ARGUMENT', { id: m.id, ptex: m.ptex })
+      if (m.viewClass !== undefined && !VIEW_CLASSES.includes(m.viewClass))
+        throw new KitError('BAD_ARGUMENT', { id: m.id, field: 'viewClass' })
+    }
   }
+  // The cap counts both kinds of source: maxMaterials every entry, the
+  // texture-MiB sum the fetched ptex maps only — a grown entry has no
+  // pinned maps until CITY-KIT-R026.7 pins them.
   const cap = style.budgets.materials
-  const mib = textureMiB(materials)
-  if (materials.length > cap.maxMaterials || mib > cap.textureMiB.laptop) throw new KitError('BAD_ARGUMENT', { count: materials.length, textureMiB: mib, cap })
+  const mib = textureMiB(materials.filter((m) => m.ptex !== undefined))
+  if (materials.length > cap.maxMaterials || mib > cap.textureMiB.laptop)
+    throw new KitError('BAD_ARGUMENT', { count: materials.length, textureMiB: mib, cap })
   return materials
+}
+
+/** The ptex catalog (CITY-KIT-R023.1): readMaterialCatalog serves the
+ * fetched graphs only — the fetch and bake paths never grow a recipe. */
+export function loadMaterials(root = ROOT) {
+  return readMaterialCatalog(root).filter((m) => m.ptex !== undefined)
 }
 
 /** GPU texture memory of the catalog at `laptop`: three 1 byte per pixel maps with mips (4/3). */
@@ -154,11 +256,14 @@ export async function bakeMaterials({ root = ROOT, out, machine = new KitBuildMa
 
 /**
  * The maps `kit:build` uses: fetched from the pinned `kit/material-maps.json` and verified by digest (CITY-KIT-R023.2).
- * It never renders. Refusals (each sends `Fail`): `MATERIAL_MAPS_UNPINNED` { id }, `MATERIAL_MAP_MISSING` { id, map, url },
- * `MATERIAL_MAP_DIGEST` { id, map, expected, actual }, `MATERIAL_SIZE_MISMATCH` { id, map, width, height }.
+ * It never renders. A requested recipe material grows on this host with our own engine instead (CITY-KIT-R026.7):
+ * nothing is uploaded or downloaded, and the grown maps answer to their `grown: true` pin. Without `ids` the fetch
+ * path serves the graphs only, as it always has. Refusals (each sends `Fail`): `MATERIAL_MAPS_UNPINNED` { id },
+ * `MATERIAL_MAP_MISSING` { id, map, url }, `MATERIAL_MAP_DIGEST` { id, map, expected, actual },
+ * `MATERIAL_SIZE_MISMATCH` { id, map, width, height }, and the refusals of `growMaterials`.
  * Returns `{ <id>: { albedo, normal, orm } }` of files under `<out>/materials/raw/<id>/`.
  */
-export async function fetchMaterialMaps({ root = ROOT, out, machine = new KitBuildMachine(), ids, fetchImpl = fetch, manifestPath = join(root, 'kit', 'material-maps.json') } = {}) {
+export async function fetchMaterialMaps({ root = ROOT, out, machine = new KitBuildMachine(), ids, sizePx, fetchImpl = fetch, manifestPath = join(root, 'kit', 'material-maps.json') } = {}) {
   const fail = (code, detail) => {
     if (machine.state === 'Building') machine.send('Fail', { code, ...detail })
     throw new KitError(code, detail)
@@ -166,7 +271,16 @@ export async function fetchMaterialMaps({ root = ROOT, out, machine = new KitBui
   if (machine.state === 'Pending') machine.send('Start')
   const pinned = JSON.parse(readFileSync(manifestPath, 'utf8')).maps
   const result = {}
-  for (const m of loadMaterials(root).filter((x) => !ids || ids.includes(x.id))) {
+  // spec: CITY-KIT-R026.7 -- the build grows a bound recipe material with
+  // our own engine on this host: the same three maps as a graph, through
+  // the one encode path of CITY-KIT-R023.3, with no second path.
+  const wanted = ids ? readMaterialCatalog(root).filter((x) => ids.includes(x.id)) : loadMaterials(root)
+  for (const m of wanted) {
+    if (m.recipe !== undefined) {
+      const grown = growMaterials({ root, out, sizePx, recipes: [join(root, 'kit', 'materials', m.recipe)], manifestPath })
+      result[m.id] = grown[m.id].files
+      continue
+    }
     const entries = pinned.filter((e) => e.id === m.id)
     if (entries.length === 0) fail('MATERIAL_MAPS_UNPINNED', { id: m.id })
     const dir = join(out, 'materials', 'raw', m.id)

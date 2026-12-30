@@ -36,6 +36,11 @@ export type {
   PlanetGrantTerms,
   PlanetGrantPreview,
   PlanetGrantEndReceipt,
+  PlanetWorldCreate,
+  PlanetWorldChange,
+  PlanetWorldCreateReceipt,
+  PlanetWorldChangeReceipt,
+  PlanetBrushApproval,
 } from './citySource'
 export type { AvatarHeartbeat } from './citySource'
 export { planetEditsSupported } from './citySource'

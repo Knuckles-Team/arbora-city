@@ -195,6 +195,73 @@ def recreational_lake(K):
     return o
 
 
+# spec: CITY-KIT-R014.2 — the wilderness families of the row
+def forest_conifer(K):
+    """A conifer-only grove: a grass pad under scattered conifers, no broadleaf."""
+    o = [K.box("ground", 15.0, 15.0, 0.3, mat=K.get_mat("grass"))]
+    spots = [(-5.5, -5.0, 1.1), (-1.5, -6.0, 0.9), (3.0, -5.5, 1.2), (6.0, -2.0, 1.0),
+             (-6.0, -0.5, 1.15), (-2.5, 1.5, 1.0), (1.5, 0.5, 1.2), (5.0, 2.5, 0.95),
+             (-4.0, 5.0, 1.05), (0.5, 5.5, 1.1)]
+    for (x, y, s) in spots:
+        o += _tree(K, x, y, "conifer", s=s)
+    return o
+
+
+def forest_broadleaf(K):
+    """A broadleaf-only grove: a grass pad under scattered broadleaf crowns."""
+    o = [K.box("ground", 15.0, 15.0, 0.3, mat=K.get_mat("grass"))]
+    spots = [(-5.0, -5.5, 1.0), (-1.0, -4.5, 1.15), (3.5, -5.0, 0.95), (6.0, -1.0, 1.1),
+             (-6.0, 0.0, 1.05), (-2.0, 2.0, 1.2), (2.0, 1.0, 1.0), (5.5, 3.0, 1.1), (-3.5, 5.5, 0.9)]
+    for (x, y, s) in spots:
+        o += _tree(K, x, y, "broadleaf", s=s)
+    return o
+
+
+def desert_rocks(K):
+    """A sand pad with a scatter of weathered rocks and pebbles."""
+    o = [K.box("sand", 8.0, 8.0, 0.3, mat=K.get_mat("sand"))]
+    for (x, y, s, mat) in [(-2.5, -2.0, 1.2, "stone_pale"), (1.0, -3.0, 0.9, "sand"),
+                           (3.0, 0.5, 1.35, "stone_pale"), (-3.0, 2.0, 1.0, "sand"),
+                           (0.0, 3.0, 0.8, "stone_pale"), (2.5, 3.0, 0.6, "sand")]:
+        o += _rock(K, x, y, s=s, mat=mat)
+    return o
+
+
+def cacti(K):
+    """Three saguaro cacti on a sand pad: a trunk and one elbow arm each."""
+    o = [K.box("sand", 6.0, 6.0, 0.3, mat=K.get_mat("sand"))]
+    for (x, y, h) in [(-1.8, -1.2, 3.4), (1.6, 0.8, 2.6), (0.2, -2.2, 1.8)]:
+        o.append(K.cyl("trunk", 0.32, h, verts=8, x=x, y=y, z=0.3, mat=K.get_mat("leaf")))
+        o.append(K.cyl("arm-h", 0.2, 0.6, verts=6, x=x + 0.45, y=y, z=0.3 + h * 0.5,
+                       mat=K.get_mat("leaf"), rot=(0, math.pi / 2, 0)))
+        o.append(K.cyl("arm-tip", 0.18, h * 0.35, verts=6, x=x + 0.7, y=y,
+                       z=0.3 + h * 0.5, mat=K.get_mat("leaf")))
+    return o
+
+
+def jungle_trees(K):
+    """A dense jungle cluster: one palm, two broadleaf and the shrubs beneath."""
+    o = [K.box("ground", 10.0, 10.0, 0.3, mat=K.get_mat("leaf_dark"))]
+    o += _tree(K, -2.5, -2.0, "palm", s=1.1)
+    o += _tree(K, 2.5, 1.5, "broadleaf", s=1.15)
+    o += _tree(K, 0.5, 3.5, "broadleaf", s=0.9)
+    for (x, y) in [(-3.5, 2.0), (-0.5, -0.5), (3.5, -3.0), (-3.0, -4.0), (4.0, 4.0)]:
+        o += _shrub(K, x, y, s=0.8)
+    return o
+
+
+def jungle_undergrowth(K):
+    """A floor of undergrowth: shrubs and tilted fern fronds on a leaf pad."""
+    o = [K.box("floor", 10.0, 10.0, 0.25, mat=K.get_mat("leaf_dark"))]
+    for (x, y, s) in [(-3.5, -3.0, 1.0), (-1.0, -4.0, 0.8), (2.0, -3.5, 1.1), (4.0, -1.0, 0.9),
+                      (-4.0, 0.5, 1.05), (-1.5, 1.0, 0.85), (1.5, 0.0, 1.0), (3.5, 2.5, 0.9), (-2.5, 4.0, 1.0)]:
+        o += _shrub(K, x, y, s=s)
+    for (x, y, ang) in [(0.0, -2.0, 0.4), (2.5, 1.5, 1.6), (-3.0, 2.5, 2.8), (1.0, 3.5, 0.9)]:
+        o.append(K.cone("fern", 0.5, 1.1, verts=4, x=x, y=y, z=0.25, rot=(0.5, 0, ang),
+                       mat=K.get_mat("leaf")))
+    return o
+
+
 SPECS = [
     ("landscape.wild-forest", wild_forest, "landscape", (24.5, 20.5, 7.5)),
     ("landscape.wild-lake", wild_lake, "landscape", (22.5, 22.5, 6.5)),
@@ -202,6 +269,14 @@ SPECS = [
     ("landscape.wild-desert", wild_desert, "landscape", (24.5, 20.5, 2.5)),
     ("landscape.wild-jungle", wild_jungle, "landscape", (24.5, 20.5, 10.5)),
     ("landscape.recreational-lake", recreational_lake, "landscape", (26.5, 28.0, 9.5)),
+    # spec: CITY-KIT-R014.2 — the six wilderness families of the row; each stays
+    # under the 20 m side threshold, so the landscape group maps it to `nature`.
+    ("nature.forest-conifer", forest_conifer, "landscape", (15.5, 15.25, 6.0)),
+    ("nature.forest-broadleaf", forest_broadleaf, "landscape", (15.75, 15.25, 6.1)),
+    ("nature.desert-rock", desert_rocks, "landscape", (8.25, 8.25, 2.4)),
+    ("nature.cactus", cacti, "landscape", (6.25, 6.25, 4.0)),
+    ("nature.jungle-tree", jungle_trees, "landscape", (10.25, 10.25, 7.8)),
+    ("nature.jungle-undergrowth", jungle_undergrowth, "landscape", (10.25, 10.25, 1.9)),
 ]
 
 

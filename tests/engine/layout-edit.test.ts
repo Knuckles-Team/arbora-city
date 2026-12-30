@@ -38,6 +38,23 @@ afterEach(() => {
 })
 
 describe('layout-edit (R032)', () => {
+  // spec: CITY-KIT-R017 -- "free" now means the move validates on the
+  // rendered surface: the dry check samples renderedGroundHeight, so a plot
+  // whose corners or door strip dip below the freeboard is no longer a plot
+  // a building can move onto. The helper picks a free plot that stays dry
+  // under the rendered surface at the quarter turns the edits use (180 and
+  // 270 re-sample the same rectangle).
+  function freeDryPlot(buildingId: string): number {
+    const graph = world.roadGraph
+    expect(graph).not.toBeNull()
+    const candidates = world.plots.flatMap((p, i) => (!p.buildingId && !p.reservedId && !p.construction ? [i] : []))
+    const plot = candidates.find((i) =>
+      ([0, 90] as const).every((deg) => validateEdit({ kind: 'move-building', buildingId, plot: i, rotation: deg }, world, graph!).ok),
+    )
+    expect(plot, 'a free plot that stays dry under the rendered surface exists').toBeDefined()
+    return plot!
+  }
+
   /** A connector building on a served plot, and a free plot beside the district. */
   function fixture(): { buildingId: string; fromPlot: number; freePlot: number } {
     const connectors = Object.values(world.buildings).filter((b) => b.category === 'connector')
@@ -45,9 +62,9 @@ describe('layout-edit (R032)', () => {
     const b = connectors[0]
     const fromPlot = world.plots.findIndex((p) => p.buildingId === b.id)
     expect(fromPlot).toBeGreaterThanOrEqual(0)
-    // A free plot: no building, no reservation, no construction.
-    const freePlot = world.plots.findIndex((p) => !p.buildingId && !p.reservedId && !p.construction)
-    expect(freePlot).toBeGreaterThanOrEqual(0)
+    // A free plot: no building, no reservation, no construction, and dry
+    // under the rendered surface at the quarter turns the edits use.
+    const freePlot = freeDryPlot(b.id)
     return { buildingId: b.id, fromPlot, freePlot }
   }
 
@@ -245,7 +262,7 @@ describe('layout-edit (R032)', () => {
 
     // The same document with the building moved: a character bound to it
     // re-joins the new door.
-    const freePlot = world.plots.findIndex((p) => !p.buildingId && !p.reservedId && !p.construction)
+    const freePlot = freeDryPlot(buildingId)
     const doc = nextDocument(
       emptyLayoutOverride(),
       { kind: 'move-building', buildingId, plot: freePlot, rotation: 0 },

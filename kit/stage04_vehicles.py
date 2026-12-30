@@ -70,6 +70,41 @@ def taxi(K):
                roof_sign=True)
 
 
+def suv(K):
+    zb, hb = 0.16, 0.75
+    o = [K.box("body", 1.85, 4.6, hb, z=zb, bevel=0.07, mat=K.get_mat("bus_green"))]
+    o.append(K.box("cabin", 1.6, 2.9, 0.62, x=0.2, z=zb + hb, bevel=0.05,
+                   mat=K.get_mat("bus_green")))
+    zc = zb + hb
+    for (yy, ww) in ((2.0, 0.1), (-1.65, 0.1)):
+        o.append(K.box("glass", 1.45, ww, 0.5, x=0.2, y=yy, z=zc + 0.05,
+                       mat=K.get_mat_glass("glass_dark")))
+    for s in (-1, 1):
+        o.append(K.box("glass-s", 0.08, 2.4, 0.48, x=0.2, y=s * 0.82, z=zc + 0.05,
+                       mat=K.get_mat_glass("glass_dark")))
+    # roof rails and side steps — the SUV stance over the sedan family
+    ztop = zc + 0.62
+    for x in (-0.25, 0.65):
+        o.append(K.box("roof-rail", 0.07, 2.5, 0.07, x=x, z=ztop,
+                       mat=K.get_mat_metal("metal")))
+    for s in (-1, 1):
+        o.append(K.box("side-step", 0.14, 1.8, 0.07, x=s * 0.98, z=0.14,
+                       mat=K.get_mat_metal("metal_dark")))
+    o.append(K.box("bumper-f", 1.9, 0.14, 0.26, y=2.32, z=zb,
+                   mat=K.get_mat("charcoal")))
+    o.append(K.box("bumper-r", 1.9, 0.14, 0.26, y=-2.32, z=zb,
+                   mat=K.get_mat("charcoal")))
+    for x in (-0.62, 0.62):
+        o.append(K.box("head", 0.3, 0.08, 0.14, x=x, y=2.3, z=0.5,
+                       mat=K.get_mat("window_warm")))
+        o.append(K.box("tail", 0.28, 0.08, 0.12, x=x, y=-2.3, z=0.5,
+                       mat=K.get_mat("red_paint")))
+    for x in (-0.85, 0.85):
+        for s in (-1, 1):
+            o.extend(wheel(K, x, s * 1.55, r=0.36, w=0.28))
+    return o
+
+
 def van(K):
     o = [K.box("body", 1.8, 5.0, 1.55, z=0.25, bevel=0.06, mat=K.get_mat("cream"))]
     o.append(K.box("cab-glass", 1.5, 0.1, 0.7, y=2.3, z=0.95,
@@ -175,6 +210,7 @@ SPECS = [
     ("vehicle.hatchback", hatchback, "vehicle", (2.0, 4.2, 2.0)),
     ("vehicle.sedan", sedan, "vehicle", (2.0, 4.8, 2.0)),
     ("vehicle.taxi", taxi, "vehicle", (2.0, 4.3, 2.1)),
+    ("vehicle.suv", suv, "vehicle", (2.2, 4.9, 1.7)),
     ("vehicle.van", van, "vehicle", (2.1, 5.3, 2.0)),
     ("vehicle.truck", truck, "vehicle", (2.5, 7.2, 3.5)),
     ("vehicle.bus", bus, "vehicle", (2.8, 10.4, 3.2)),

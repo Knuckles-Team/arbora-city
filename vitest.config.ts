@@ -45,7 +45,9 @@ export default defineConfig({
         test: { ...common, name: 'docs', environment: 'node', include: ['tests/docs/**/*.test.ts'] },
       },
       {
-        test: { ...common, name: 'kit', environment: 'node', include: ['tests/kit/**/*.test.ts'] },
+        // The kit suite grows materials through the Rust engine (CITY-KIT-R026.7): a fresh host builds the tool
+        // on the first growth, so the project carries the long timeout the embed project carries.
+        test: { ...common, name: 'kit', environment: 'node', include: ['tests/kit/**/*.test.ts'], testTimeout: 180_000 },
       },
       {
         test: { ...common, name: 'package', environment: 'node', include: ['tests/package/**/*.test.ts'], testTimeout: 120_000 },

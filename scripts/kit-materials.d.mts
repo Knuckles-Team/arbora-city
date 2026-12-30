@@ -6,8 +6,18 @@ export interface MaterialEntry {
   materialClass: string
   sizePx: number
   maps: string[]
+  viewClass?: string
 }
+/** spec: CITY-KIT-R026.1 -- a grown entry: one recipe source, one view class. */
+export interface RecipeMaterialEntry {
+  id: string
+  recipe: string
+  viewClass: string
+  groundClass?: string
+}
+export type CatalogEntry = MaterialEntry | RecipeMaterialEntry
 export const MAPS: string[]
+export function readMaterialCatalog(root?: string): CatalogEntry[]
 export function loadMaterials(root?: string): MaterialEntry[]
 export function textureMiB(materials: MaterialEntry[]): number
 export function materialMakerBinary(root?: string): Promise<string>
@@ -26,6 +36,7 @@ export function fetchMaterialMaps(opts: {
   out: string
   machine?: KitBuildMachine
   ids?: string[]
+  sizePx?: number
   fetchImpl?: (url: string) => Promise<{ ok: boolean; arrayBuffer(): Promise<ArrayBuffer> }>
   manifestPath?: string
 }): Promise<Record<string, Record<string, string>>>
