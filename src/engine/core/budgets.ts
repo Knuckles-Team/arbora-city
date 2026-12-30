@@ -133,3 +133,13 @@ export function planetSharesMs(lines: 1440 | 2160): Record<string, number> {
   for (const [name, ms] of Object.entries(PLANET_SHARES_1440_MS)) out[name] = ms * scale
   return out
 }
+
+// spec: CITY-PERF-R010.4 -- the memory budgets per tier: GPU memory (the
+// sum of the byte sizes of live geometries and textures, which checkLeaks
+// counts) and the JS heap, in MB. Over a budget the chunk load radius
+// shrinks by 1 (`checkMemory`, CITY-PERF-R010.4).
+export const memoryBudgetMB = {
+  low: { gpu: 256, heap: 256 },
+  medium: { gpu: 512, heap: 384 },
+  high: { gpu: 1024, heap: 512 },
+} as const
