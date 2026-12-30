@@ -17,7 +17,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 /** Serve `bundle` from `scenarios/` for the dev server, open the replay page and return its final state text. */
 async function replayPage(page: Page, name: string, bundle: unknown): Promise<void> {
   writeFileSync(join(ROOT, 'scenarios', name), JSON.stringify(bundle))
-  await page.goto(`/?source=demo&replay=${encodeURIComponent(`scenarios/${name}`)}`)
+  await page.goto(`/?source=demo&seed=7&replay=${encodeURIComponent(`scenarios/${name}`)}`)
   await expect(page.locator('.city-replay .badge')).toHaveText('REPLAY')
 }
 

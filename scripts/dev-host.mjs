@@ -313,7 +313,9 @@ export async function startDevSession({ arboraUrl, token, query = {} }) {
   }
   const address = vite.httpServer?.address()
   const vitePort = typeof address === 'object' && address ? address.port : 5173
-  const search = new URLSearchParams({ source: 'host', ...query }).toString()
+  // Every mount names its world seed (CITY-PACKAGE-R004.2); the dev launchers
+  // name the fixture seed until the host contract carries a world identity.
+  const search = new URLSearchParams({ source: 'host', seed: '42', ...query }).toString()
   return {
     page: `http://127.0.0.1:${vitePort}/?${search}`,
     devHost,

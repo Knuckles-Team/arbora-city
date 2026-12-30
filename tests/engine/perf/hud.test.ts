@@ -67,7 +67,7 @@ describe('the performance HUD', () => {
 
   // spec: CITY-PERF-R007
   it('hud_and_handle_report_the_same_sample', async () => {
-    const handle = mountCity(container, { source: createDemoSource(42), kitBaseUrl: '/city-kit', perfView: true })
+    const handle = mountCity(container, { source: createDemoSource(42), kitBaseUrl: '/city-kit', seed: 42, perfView: true })
     await vi.waitFor(() => expect(handle.getState().status).toBe('ready'), { timeout: 60_000 })
     // 3 s of 60 Hz frames through the frame pump
     let now = 1000

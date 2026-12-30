@@ -93,7 +93,7 @@ test('walks from a founded settlement street into city hall and restores the pos
 
 test('pinch changes distance in the same scene', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'touch', 'Uses two touch points in a touch browser context')
-  await page.goto('/universe-preview/')
+  await page.goto('/universe-preview/?seed=42')
   const canvas = page.getByRole('img', { name: 'Procedural world preview' })
   await expect(canvas).toHaveAttribute('data-scale-band', 'System')
   const initial = await cameraDistance(canvas)

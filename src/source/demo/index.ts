@@ -44,12 +44,13 @@ function refuse(code: string, message: string, op: string): Promise<never> {
 }
 
 /**
- * Create the demo source. The seed is kept for the generators that read it.
+ * Create the demo source. The seed is kept for the generators that read it;
+ * every mount names its world seed, so the source takes one (CITY-PACKAGE-R004.2).
  * A role subject no demo connector serves refuses `SCENARIO_ROLE_ABSENT` here;
  * the worker plays the scenario from tick 0 (CITY-SOURCE-R011.2).
  */
 export function createDemoSource(
-  seed = 42,
+  seed: number,
   options: DemoSourceOptions = {},
 ): CitySource & { readonly seed: number; readonly scenario: ScenarioDocument | null } {
   const scenario = options.scenario ?? null

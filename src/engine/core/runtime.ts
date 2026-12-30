@@ -83,7 +83,8 @@ export interface MountOptions {
   /** The directory the host serves the verified kit from. */
   kitBaseUrl: string
   quality?: CityQuality
-  seed?: number
+  /** The seed of the world this mount runs. Required: every mount names its world seed (CITY-PACKAGE-R001.4, CITY-PACKAGE-R004.2). */
+  seed: number
   reducedMotion?: boolean
   /** The in-game time of day the city starts at, in seconds since midnight (CITY-PACKAGE-R004.3). */
   startTime?: number
@@ -298,7 +299,7 @@ async function verifyAssets(): Promise<void> {
 export function createCityRuntime(container: HTMLElement, options: MountOptions): CityHandle {
   const { source } = options
   const quality = options.quality ?? 'auto'
-  const seed = options.seed ?? 42
+  const seed = options.seed
   // spec: CITY-ACCESS-R001.1 — the one motion policy resolves once at mount:
   // the query, the mount option and the R001.6 setting (until R001.7 wires it)
   // all feed it, and every moving presentation reads it.

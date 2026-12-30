@@ -43,9 +43,13 @@ const params = new URLSearchParams(location.search)
 const rawSeed = params.get('seed')
 const instance = params.get('instance') ?? ''
 const savePrefix = /^[a-zA-Z0-9_-]{1,48}$/.test(instance) ? `arbora-world:${instance}:` : 'arbora-world:'
-const seed = rawSeed !== null && /^\d{1,10}$/.test(rawSeed) && Number(rawSeed) <= 0xffffffff
-  ? Number(rawSeed)
-  : 42
+// Every world names its seed (CITY-PACKAGE-R004.2): the page refuses without one.
+const parsedSeed = rawSeed !== null && /^\d{1,10}$/.test(rawSeed) && Number(rawSeed) <= 0xffffffff ? Number(rawSeed) : null
+if (parsedSeed === null) {
+  status.textContent = 'This world needs a seed: open the page with ?seed=<an integer from 0 to 4294967295>.'
+  throw new Error('universe-preview: a world seed is required')
+}
+const seed = parsedSeed
 let nativeElevation: NativeElevation | undefined
 if (params.get('terrain') === NATIVE_RECIPE) {
   status.textContent = 'Loading planetary terrain…'

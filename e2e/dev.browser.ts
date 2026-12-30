@@ -20,13 +20,13 @@ test('open_city_loads_each_bundled_scenario_by_id', async ({ page }) => {
   // Fifteen page boots on a loaded host.
   test.setTimeout(420_000)
   // An unknown id fails with SCENARIO_NOT_FOUND and mounts no city.
-  await expect(openCity(page, { scenario: 'no-such-scenario' })).rejects.toThrow(/^SCENARIO_NOT_FOUND/)
+  await expect(openCity(page, { seed: 7, scenario: 'no-such-scenario' })).rejects.toThrow(/^SCENARIO_NOT_FOUND/)
   expect(await page.locator('#city canvas').count()).toBe(0)
 
   expect(BUNDLED_SCENARIO_IDS).toHaveLength(14)
   expect(BUNDLED_SCENARIO_IDS.filter((id) => !existsSync(scenarioFile(id)))).toEqual([])
   for (const id of BUNDLED_SCENARIO_IDS) {
-    const handle = await openCity(page, { scenario: id })
+    const handle = await openCity(page, { seed: 7, scenario: id })
     expect((await handle.getState()).scenario.id).toBe(id)
   }
 })
@@ -66,7 +66,7 @@ test('dev_server_serves_a_scenario_with_the_debug_view', async ({ page }) => {
   const bundlePath = join(ROOT, 'scenarios', `.replay-${Date.now()}.json`)
   await download.saveAs(bundlePath)
   try {
-    await page.goto(`/?replay=${encodeURIComponent(`scenarios/${bundlePath.split('/').pop()}`)}`)
+    await page.goto(`/?seed=7&replay=${encodeURIComponent(`scenarios/${bundlePath.split('/').pop()}`)}`)
     await expect(page.getByText('Matched', { exact: true })).toBeVisible({ timeout: 120_000 })
   } finally {
     rmSync(bundlePath, { force: true })
@@ -76,7 +76,7 @@ test('dev_server_serves_a_scenario_with_the_debug_view', async ({ page }) => {
 // spec: CITY-PACKAGE-R007.5
 test('two_mods_load_in_order_and_a_bad_one_is_refused', async ({ page }) => {
   // The dev page serves the three fixture mods under ?mods=1; the mount loads them before the first frame.
-  const handle = await openCity(page, { extra: { mods: '1' } })
+  const handle = await openCity(page, { seed: 7, extra: { mods: '1' } })
   await expect
     .poll(async () => (await handle.getDebug()).mods.entries.length, { timeout: 60_000 })
     .toBe(3)

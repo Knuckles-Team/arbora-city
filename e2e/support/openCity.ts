@@ -9,7 +9,8 @@
 import type { Page } from '@playwright/test'
 
 export interface OpenCityOptions {
-  seed?: number
+  /** The world seed every mount names (CITY-PACKAGE-R004.2); the suites mount fixtures. */
+  seed: number
   scenario?: string
   speed?: 1 | 2 | 4
   time?: string
@@ -23,9 +24,9 @@ export interface OpenCityOptions {
 export type CityHandleProxy = Record<string, (...args: unknown[]) => Promise<any>>
 
 /** The embed URL for `opts`, relative to the dev server's base URL. */
-export function embedUrl(opts: OpenCityOptions = {}): string {
+export function embedUrl(opts: OpenCityOptions): string {
   const params = new URLSearchParams()
-  if (opts.seed !== undefined) params.set('seed', String(opts.seed))
+  params.set('seed', String(opts.seed))
   if (opts.scenario !== undefined) params.set('scenario', opts.scenario)
   if (opts.speed !== undefined) params.set('speed', String(opts.speed))
   if (opts.time !== undefined) params.set('time', opts.time)
@@ -40,7 +41,7 @@ export function embedUrl(opts: OpenCityOptions = {}): string {
  * Open the city and wait for its first `state` event. A refused page throws an
  * error whose message starts with the refusal code, e.g. `SCENARIO_NOT_FOUND`.
  */
-export async function openCity(page: Page, opts: OpenCityOptions = {}): Promise<CityHandleProxy> {
+export async function openCity(page: Page, opts: OpenCityOptions): Promise<CityHandleProxy> {
   await page.goto(embedUrl(opts))
   await page.waitForFunction(
     () => Boolean((window as any).arboraCityHandle) || Boolean(document.querySelector('#city > [role=alert][data-code]')),

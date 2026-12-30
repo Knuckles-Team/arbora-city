@@ -46,10 +46,13 @@ describe('player settings', () => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...VALID, clockFormat: '99h' }))
     expect(loadSettings()).toEqual({ ...VALID, clockFormat: '24h' })
 
-    // A URL parameter wins without writing.
+    // A URL parameter wins without writing. Every page query names its seed
+    // (CITY-PACKAGE-R004.2); a seedless query refuses the page, and the
+    // settings simply keep the stored values.
     saveSettings(VALID)
     const before = localStorage.getItem(SETTINGS_KEY)
-    const overridden = loadSettings('?speed=4&quality=low')
+    expect(loadSettings('?speed=4&quality=low').speed).toBe(VALID.speed)
+    const overridden = loadSettings('?seed=1&speed=4&quality=low')
     expect(overridden.speed).toBe(4)
     expect(overridden.quality).toBe('low')
     // The stored fields the URL does not carry stay.
