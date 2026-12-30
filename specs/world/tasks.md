@@ -262,3 +262,4 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [ ] T951 [US10] CITY-WORLD-R129.7 Implement and bind the test for Roads follow the hills and the river banks.
 - [ ] T952 [US10] CITY-WORLD-R139 Implement and bind the test for The list of core projects comes from the ecosystem catalog.
 - [ ] T953 CITY-WORLD-R140 A person sees the others who are in the same city.
+- [ ] T954 CITY-WORLD-R141 One terrain service for the spine world.
