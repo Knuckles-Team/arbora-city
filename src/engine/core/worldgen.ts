@@ -5,7 +5,6 @@
  * building may occupy a place.
  */
 import { mulberry32 } from '../scene3d/generators/rng'
-import { isCitySandbox, pageSearch } from './sandbox'
 import { childId, recipeId } from '../arch/ids'
 import { sampleRoadCurve, type RoadGraph } from '../scene3d/roads'
 
@@ -83,15 +82,6 @@ export interface RegionalMassing {
   zone: Exclude<RegionalZone, 'waterfront'>
 }
 
-/** The world seed is part of the city recipe, never a call to Math.random. */
-export function cityWorldSeed(search: string, sandbox: boolean): number {
-  const value = new URLSearchParams(search).get('seed')
-  if (!sandbox || value === null || !/^\d{1,10}$/.test(value)) return 20261120
-  const seed = Number(value)
-  return seed <= 0xffffffff ? seed : 20261120
-}
-
-export const CITY_WORLD_SEED = cityWorldSeed(pageSearch(), isCitySandbox())
 export const SEA_LEVEL_M = -0.18
 export const FOUNDATION_FREEBOARD_M = 0.12
 // spec: CITY-KIT-R017 -- a seated footprint whose rise exceeds this fails
@@ -106,13 +96,13 @@ export const MAX_PLINTH_RISE_M = 2.5
 const ISLAND_CENTRE_X = -12
 const ISLAND_CENTRE_Z = -18
 
-function islandRadii(theta: number, seed = CITY_WORLD_SEED) {
+function islandRadii(theta: number, seed: number) {
   const coastNoise = Math.sin(theta * 5 + seed * 0.00003) * 13 + Math.sin(theta * 9 - seed * 0.00001) * 7
   return { x: 390 + coastNoise, z: 330 + coastNoise * 0.72 }
 }
 
 /** Returns a point on the deterministic coastline, inset (+) or offshore (-). */
-export function islandCoastPoint(theta: number, inset = 0, seed = CITY_WORLD_SEED) {
+export function islandCoastPoint(theta: number, seed: number, inset = 0) {
   const radii = islandRadii(theta, seed)
   return {
     x: ISLAND_CENTRE_X + Math.cos(theta) * Math.max(1, radii.x - inset),
@@ -121,7 +111,7 @@ export function islandCoastPoint(theta: number, inset = 0, seed = CITY_WORLD_SEE
 }
 
 /** Approximate metres from a point to the coast; negative values are sea. */
-export function islandShoreDistance(x: number, z: number, seed = CITY_WORLD_SEED): number {
+export function islandShoreDistance(x: number, z: number, seed: number): number {
   const theta = Math.atan2(z - ISLAND_CENTRE_Z, x - ISLAND_CENTRE_X)
   const radii = islandRadii(theta, seed)
   const radialRatio = Math.hypot((x - ISLAND_CENTRE_X) / radii.x, (z - ISLAND_CENTRE_Z) / radii.z)
@@ -129,14 +119,14 @@ export function islandShoreDistance(x: number, z: number, seed = CITY_WORLD_SEED
 }
 
 /** Smooth, deterministic terrain height in metres for a ground coordinate. */
-export function terrainHeight(x: number, z: number, seed = CITY_WORLD_SEED): number {
+export function terrainHeight(x: number, z: number, seed: number): number {
   const broad = Math.sin((x + seed * 0.01) * 0.021) * Math.cos((z - seed * 0.007) * 0.018)
   const detail = Math.sin(x * 0.11 + z * 0.07 + seed) * 0.18
   return broad * 2.6 + detail
 }
 
 /** Smoothly preserves a flat, serviceable civic basin while the regional map rises around it. */
-export function regionalTerrainHeight(x: number, z: number, seed = CITY_WORLD_SEED): number {
+export function regionalTerrainHeight(x: number, z: number, seed: number): number {
   const distance = Math.max(Math.abs(x), Math.abs(z))
   if (distance <= 95) return 0
   const t = Math.max(0, Math.min(1, (distance - 95) / 115))
@@ -179,7 +169,7 @@ export function regionalBiome(x: number, z: number): RegionalBiome {
  * plane with an arbitrary ocean edge. A restrained coastline perturbation
  * keeps the silhouette natural while preserving a broad, buildable basin.
  */
-export function isIslandLand(x: number, z: number, seed = CITY_WORLD_SEED): boolean {
+export function isIslandLand(x: number, z: number, seed: number): boolean {
   return islandShoreDistance(x, z, seed) > 0
 }
 
@@ -191,7 +181,7 @@ export function riverCentreAt(z: number): number {
 export const RIVER_HALF_WIDTH = 8
 
 /** The coast and river corridor reserved by the regional recipe. */
-export function isRegionalWater(x: number, z: number, seed = CITY_WORLD_SEED, setback = 0): boolean {
+export function isRegionalWater(x: number, z: number, seed: number, setback = 0): boolean {
   if (islandShoreDistance(x, z, seed) <= setback) return true
   // The serviced basin opens onto a *local* curving bay.  The former
   // full-width strip severed the southern half of the island and made the
@@ -209,7 +199,7 @@ export function isRegionalWater(x: number, z: number, seed = CITY_WORLD_SEED, se
 /** spec: CITY-KIT-R017 -- the only height for placement: the same
  * triangulated ground mesh the renderer draws (PlaneGeometry over
  * GROUND_SIZE with 72 cells, rotated flat, water vertices at -1.25). */
-export function renderedGroundHeight(x: number, z: number, seed = CITY_WORLD_SEED): number {
+export function renderedGroundHeight(x: number, z: number, seed: number): number {
   const cells = 72,
     size = 900,
     step = size / cells
@@ -261,7 +251,7 @@ export function generateRegionalPlants(
       const px = x + (rand() - 0.5) * 15,
         pz = z + (rand() - 0.5) * 15
       const footprint = { x: px, z: pz, w: 4.4, d: 4.4 }
-      if (!isDryFootprint(footprint, 0, seed) || renderedGroundHeight(px, pz, seed) <= SEA_LEVEL_M + 0.1) continue
+      if (!isDryFootprint(footprint, seed, 0) || renderedGroundHeight(px, pz, seed) <= SEA_LEVEL_M + 0.1) continue
       if (!clearsRoad(px, pz, roads, 2.5)) continue
       if (obstacles.some((obstacle) => rectsOverlap(footprint, obstacle, 0.5))) continue
       if (
@@ -278,7 +268,7 @@ export function generateRegionalPlants(
 }
 
 /** Survey the rotated foundation in bounded cells, with clearance at each sample. */
-export function isDryFootprint(rect: WorldRect, yaw = 0, seed = CITY_WORLD_SEED): boolean {
+export function isDryFootprint(rect: WorldRect, seed: number, yaw = 0): boolean {
   if (![rect.x, rect.z, rect.w, rect.d, yaw].every(Number.isFinite) || rect.w <= 0 || rect.d <= 0) return false
   const nx = Math.max(1, Math.ceil(rect.w))
   const nz = Math.max(1, Math.ceil(rect.d))
@@ -306,7 +296,7 @@ export interface FootprintSeat {
   lowY: number
   highY: number
 }
-export function seatFootprint(rect: WorldRect, yaw = 0, seed = CITY_WORLD_SEED): FootprintSeat {
+export function seatFootprint(rect: WorldRect, seed: number, yaw = 0): FootprintSeat {
   const nx = Math.max(1, Math.ceil(rect.w))
   const nz = Math.max(1, Math.ceil(rect.d))
   const sin = Math.sin(yaw)
@@ -328,7 +318,7 @@ export function seatFootprint(rect: WorldRect, yaw = 0, seed = CITY_WORLD_SEED):
 }
 
 /** Approximate grade using the same terrain recipe the renderer displaces. */
-export function terrainSlope(x: number, z: number, seed = CITY_WORLD_SEED): number {
+export function terrainSlope(x: number, z: number, seed: number): number {
   const step = 1
   const dx = (regionalTerrainHeight(x + step, z, seed) - regionalTerrainHeight(x - step, z, seed)) / (2 * step)
   const dz = (regionalTerrainHeight(x, z + step, seed) - regionalTerrainHeight(x, z - step, seed)) / (2 * step)
@@ -341,7 +331,7 @@ export function terrainSlope(x: number, z: number, seed = CITY_WORLD_SEED): numb
  * water corridor before any parcel or road assets are emitted.  Keeping this
  * deterministic is what makes collision validation useful across clients.
  */
-export function generateRegionalTiles(seed = CITY_WORLD_SEED, tileSize = 96): RegionalTile[] {
+export function generateRegionalTiles(seed: number, tileSize = 96): RegionalTile[] {
   const rand = mulberry32(seed)
   const tiles: RegionalTile[] = []
   for (let tz = -4; tz <= 4; tz++) {
@@ -382,7 +372,7 @@ export function generateRegionalTiles(seed = CITY_WORLD_SEED, tileSize = 96): Re
  * or spending hundreds of draw calls on off-screen simulation buildings.
  */
 export function generateRegionalMassing(
-  seed = CITY_WORLD_SEED,
+  seed: number,
   tileSize = 96,
   roads: readonly { x1: number; z1: number; x2: number; z2: number; width: number }[] = [],
 ): RegionalMassing[] {
@@ -398,7 +388,7 @@ export function generateRegionalMassing(
     }
   }
   const fits = (building: RegionalMassing): boolean =>
-    isDryFootprint(building, building.yaw, seed) &&
+    isDryFootprint(building, seed, building.yaw) &&
     out.every((other) => !rectsOverlap(bounds(building), bounds(other), 1))
   // The civic skyline belongs just across the river from the factual
   // connector basin.  These are regional, non-interactive volumes—not fake
@@ -667,7 +657,7 @@ export function generateFrontageSites(
       const x = point.x + nx * offset
       const z = point.z + nz * offset
       const footprint = { x, z, w: request.w, d: request.d }
-      if (!isDryFootprint(footprint, 0, seed) || !clearsRoad(x, z, spans, radius + 0.5)) continue
+      if (!isDryFootprint(footprint, seed, 0) || !clearsRoad(x, z, spans, radius + 0.5)) continue
       if (sites.some((other) => rectsOverlap(footprint, other, 1))) continue
       if (
         sites.some((other) => {
@@ -706,7 +696,7 @@ export function generateFrontageSites(
         const px = point.x + (entranceX - point.x) * t
         const pz = point.z + (entranceZ - point.z) * t
         if (
-          !isDryFootprint({ x: px, z: pz, w: 1, d: 1 }, 0, seed) ||
+          !isDryFootprint({ x: px, z: pz, w: 1, d: 1 }, seed, 0) ||
           !clearsRoad(px, pz, otherRoads, 0.5) ||
           sites.some((other) => rectsOverlap({ x: px, z: pz, w: 1, d: 1 }, other, 0.5))
         ) {
@@ -766,7 +756,7 @@ export function generateRoadsideProps(
       const x = point.x - (point.tangentZ / length) * offset * side
       const z = point.z + (point.tangentX / length) * offset * side
       const footprint = { x, z, w: radius * 2, d: radius * 2 }
-      if (!isDryFootprint(footprint, 0, seed) || !clearsRoad(x, z, roads, radius + 0.2)) continue
+      if (!isDryFootprint(footprint, seed, 0) || !clearsRoad(x, z, roads, radius + 0.2)) continue
       if (obstacles.some((box) => rectsOverlap(footprint, box, 0.5))) continue
       if (
         out.some(
@@ -830,7 +820,7 @@ export function generateIslandRoads(seed: number, obstacles: readonly WorldRect[
       const x = origin.x + (target.x - origin.x) * t
       const z = origin.z + (target.z - origin.z) * t
       if (
-        !isDryFootprint({ x, z, w: 5, d: 5 }, 0, seed) ||
+        !isDryFootprint({ x, z, w: 5, d: 5 }, seed, 0) ||
         obstacles.some((box) => Math.abs(x - box.x) < box.w / 2 + 3 && Math.abs(z - box.z) < box.d / 2 + 3)
       ) {
         valid = false
@@ -909,7 +899,7 @@ export function generateRoadsideMassing(
       }
       const radius = Math.hypot(width, depth) / 2
       const bounds = { x: building.x, z: building.z, w: radius * 2, d: radius * 2 }
-      if (!isDryFootprint(building, building.yaw, seed)) continue
+      if (!isDryFootprint(building, seed, building.yaw)) continue
       if (!clearsRoad(building.x, building.z, roads, radius + 0.75)) continue
       if (obstacles.some((other) => rectsOverlap(bounds, other, 0.75))) continue
       if (buildings.some((other) => other.access && approachIntersects(other.access, bounds))) continue
@@ -934,8 +924,8 @@ export function generateRoadsideMassing(
         if (
           !isDryFootprint(
             { x: roadX + nx * offset * side * t, z: roadZ + nz * offset * side * t, w: 1, d: 1 },
-            0,
             seed,
+            0,
           )
         ) {
           dryApproach = false
@@ -985,8 +975,8 @@ export function clearPropPositions(
 export function validateGeneratedLayout(
   parcels: readonly (WorldRect & { id: string })[],
   roads: readonly GeneratedRoad[],
+  options: { seed: number; maxSlope?: number; excludeWater?: boolean },
   clearance = 0.75,
-  options: { maxSlope?: number; excludeWater?: boolean; seed?: number } = {},
 ): LayoutIssue[] {
   const issues: LayoutIssue[] = []
   for (let i = 0; i < parcels.length; i++) {
@@ -1006,7 +996,7 @@ export function validateGeneratedLayout(
         issues.push({ kind: 'road-clearance', ids: [parcel.id, road.id] })
       }
     }
-    if (options.excludeWater && !isDryFootprint(parcel, 0, options.seed)) {
+    if (options.excludeWater && !isDryFootprint(parcel, options.seed, 0)) {
       issues.push({ kind: 'water-exclusion', ids: [parcel.id, 'regional-water'] })
     }
     if (options.maxSlope !== undefined && terrainSlope(parcel.x, parcel.z, options.seed) > options.maxSlope) {
@@ -1014,7 +1004,7 @@ export function validateGeneratedLayout(
     }
     // spec: CITY-KIT-R017 -- a footprint whose seated rise exceeds the
     // plinth limit fails as a terrain-slope issue.
-    const seat = seatFootprint(parcel, 0, options.seed)
+    const seat = seatFootprint(parcel, options.seed, 0)
     if (seat.highY - seat.lowY > MAX_PLINTH_RISE_M) {
       issues.push({ kind: 'terrain-slope', ids: [parcel.id, 'plinth-rise'] })
     }
@@ -1214,7 +1204,7 @@ export interface ZoneBuildingSpawn {
  * from the generation (the distance field), not from hand-drawn lines.
  */
 export function spawnZoneBuildings(
-  seed = CITY_WORLD_SEED,
+  seed: number,
   roads: readonly { x1: number; z1: number; x2: number; z2: number; width: number }[] = [],
   existing: readonly WorldRect[] = [],
 ): ZoneBuildingSpawn[] {
@@ -1231,7 +1221,7 @@ export function spawnZoneBuildings(
         const yaw = rand() * Math.PI
         const x = tile.x + (rand() - 0.5) * 60
         const z = tile.z + (rand() - 0.5) * 60
-        if (!isDryFootprint({ x, z, w: family.w, d: family.d }, yaw, seed)) continue
+        if (!isDryFootprint({ x, z, w: family.w, d: family.d }, seed, yaw)) continue
         if (roads.length > 0 && !footprintClearsRoads({ x, z, w: family.w, d: family.d }, yaw, roads, 2.0)) continue
         const cos = Math.abs(Math.cos(yaw))
         const sin = Math.abs(Math.sin(yaw))
@@ -1269,7 +1259,7 @@ export function spawnZoneBuildings(
  * manifest bit-for-bit; a different seed yields a different but equally
  * complete world.
  */
-export function generateWorld(seed = CITY_WORLD_SEED): WorldManifest {
+export function generateWorld(seed: number): WorldManifest {
   // The recipe id: every generated placement carries an id that is a pure
   // function of this parent, its child type and a stable index
   // (CITY-ARCH-R001).
@@ -1278,7 +1268,7 @@ export function generateWorld(seed = CITY_WORLD_SEED): WorldManifest {
   // the hydrology (the water tiles).
   const coastline = Array.from({ length: 72 }, (_, i) => {
     const theta = (i / 72) * Math.PI * 2
-    const point = islandCoastPoint(theta, 0, seed)
+    const point = islandCoastPoint(theta, seed, 0)
     return { theta, x: point.x, z: point.z }
   })
   const biomes: WorldManifest['environment']['biomes'] = []
@@ -1497,7 +1487,7 @@ export function auditManifest(seed: number, manifest: WorldManifest): ManifestAu
       }
     }
     // Mapped water is never covered by dry infrastructure.
-    if (a.p.kind !== 'road' && !isDryFootprint(a.p, a.p.yaw ?? 0, seed)) {
+    if (a.p.kind !== 'road' && !isDryFootprint(a.p, seed, a.p.yaw ?? 0)) {
       issues.push({ kind: 'wet-footprint', ids: [a.p.id, 'regional-water'] })
     }
   }
@@ -1510,7 +1500,7 @@ export function auditManifest(seed: number, manifest: WorldManifest): ManifestAu
       const t = i / steps
       const x = (p.x1 ?? p.x) + ((p.x2 ?? p.x) - (p.x1 ?? p.x)) * t
       const z = (p.z1 ?? p.z) + ((p.z2 ?? p.z) - (p.z1 ?? p.z)) * t
-      if (!isDryFootprint({ x, z, w: p.d, d: p.d }, 0, seed)) {
+      if (!isDryFootprint({ x, z, w: p.d, d: p.d }, seed, 0)) {
         issues.push({ kind: 'wet-footprint', ids: [p.id, 'regional-water'] })
         break
       }

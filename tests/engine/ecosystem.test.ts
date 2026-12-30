@@ -33,6 +33,10 @@ import { BUILDING_POS, PLOTS } from '../../src/engine/core/layout'
 import { initSim, resetSim, world } from '../../src/engine/core/sim'
 import { PUBLIC_DIR, kitBuilt } from '../support/kit'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so every boot reads the same world.
+const SEED = 20261120
+
 describe('fleet snapshot (SIMULATED source, 2026-11-15 capture)', () => {
   it('carries the full registered catalog: 7 served, 67 registered-unpublished', () => {
     const served = FLEET_SNAPSHOT.filter((s) => s.packStatus === 'served')
@@ -275,7 +279,7 @@ describe('roster (R005/R033)', () => {
 describe('three_kinds', () => {
   it('gives every character exactly one kind and honest provenance (R044)', () => {
     resetSim()
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     try {
       expect(world.characters).toHaveLength(ROSTER.length)
       for (const c of world.characters) {

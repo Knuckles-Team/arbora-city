@@ -59,7 +59,7 @@ export function createReplay(
   let reached: DigestRecord[] = []
   const apply = (entry: InputLogEntry): void => {
     if (entry.kind === 'input') {
-      applyCityInput(entry.payload.action)
+      applyCityInput(entry.payload.action, seed)
       if (entry.payload.action.type === 'control') inputs.push(entry.payload.action)
     } else if (entry.kind === 'events') for (const event of entry.payload.events) applyEvent(event)
     else {

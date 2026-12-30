@@ -79,9 +79,11 @@ export async function init3D(
     onContextLost?: () => void
     /** Called when a lost context is restored; the page resumes this renderer (R015). */
     onContextRestored?: () => void
+    /** The mounted world's seed: every generator of the scene samples it. */
+    seed: number
   },
 ): Promise<CityRenderer> {
-  const { onSelect, onContextLost, onContextRestored } = opts
+  const { onSelect, onContextLost, onContextRestored, seed } = opts
   const loader = createKitLoader() // meshopt-capable (CITY-KIT-R010)
 
   // Pinned GLBs are served only from the startup-verified byte cache, so
@@ -124,6 +126,7 @@ export async function init3D(
   const sceneCore = await createCityScene(container, world, {
     onContextLost: onContextLost ?? noopContextLost,
     onContextRestored,
+    seed,
   })
   const { scene, renderer, camera, controls, pipeline } = sceneCore
   // spec: CITY-PERF-R016.1 -- the scene walks its matrices once per frame, not once per nested render call.

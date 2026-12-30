@@ -10,6 +10,10 @@ import { createBuildings, healthTint } from '../../src/engine/core/render3d/buil
 import { buildCityCore, isMesh } from '../../src/engine/core/render3d/scene'
 import { initSim, resetSim, world } from '../../src/engine/core/sim'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so every boot reads the same world.
+const SEED = 20261120
+
 function wallMaterials(scene: THREE.Scene): THREE.MeshStandardMaterial[] {
   const out: THREE.MeshStandardMaterial[] = []
   scene.traverse((o) => {
@@ -25,9 +29,9 @@ describe('wall tint (R102.1)', () => {
   // spec: CITY-WORLD-R102.1
   it('tints once as a multiplier on the archetype colour and never overwrites per frame', () => {
     resetSim()
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const scene = new THREE.Scene()
-    buildCityCore(scene)
+    buildCityCore(scene, SEED)
     const api = createBuildings(scene, world, null)
     api.syncBuildings()
     const walls = wallMaterials(scene)
@@ -60,7 +64,7 @@ describe('demand markers (R101.1)', () => {
   // spec: CITY-WORLD-R101.1
   it('are rebuilt each economy tick, never accumulated', () => {
     resetSim()
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     demandMarkers.push({ plotIndex: -1, zoneType: 'residential', demand: 9 })
     tickEconomy()
     expect(demandMarkers.some((marker) => marker.plotIndex === -1)).toBe(false)

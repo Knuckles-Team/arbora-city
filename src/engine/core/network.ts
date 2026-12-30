@@ -9,7 +9,6 @@
 import { mulberry32 } from '../scene3d/generators/rng'
 import type { RoadGraph } from '../scene3d/roads'
 import {
-  CITY_WORLD_SEED,
   generateIslandRoads,
   generateRegionalTiles,
   islandCoastPoint,
@@ -108,7 +107,7 @@ export function completeRoadCoverage(graph: RoadGraph, seed: number): RoadGraph 
       spans.push({ x1: a.x, z1: a.z, x2: b.x, z2: b.z, width: segment.width, curve: segment.curve, id: segment.id })
     }
     const dryAt = (x: number, z: number): boolean =>
-      isDryFootprint({ x, z, w: 5, d: 5 }, 0, seed) &&
+      isDryFootprint({ x, z, w: 5, d: 5 }, seed, 0) &&
       spans.every((span) => {
         const dx = span.x2 - span.x1
         const dz = span.z2 - span.z1
@@ -146,7 +145,7 @@ export function completeRoadCoverage(graph: RoadGraph, seed: number): RoadGraph 
  * navigable water routes over the seeded hydrology and the walking paths
  * cut off the physical network.
  */
-export function generateNetwork(seed = CITY_WORLD_SEED): NetworkManifest {
+export function generateNetwork(seed: number): NetworkManifest {
   const roadGraph = completeRoadCoverage(generateIslandRoads(seed, []), seed)
   const nodes: Record<string, NetworkNode> = {}
   const edges: NetworkEdge[] = []
@@ -215,7 +214,7 @@ export function generateNetwork(seed = CITY_WORLD_SEED): NetworkManifest {
   for (let i = 0; i < RAIL_STEPS; i += 8) {
     const point = railPoints[i]
     // Stations stand on dry terrain, with access to the nearest road node.
-    if (!isDryFootprint({ x: point.x, z: point.z, w: 10, d: 6 }, 0, seed)) continue
+    if (!isDryFootprint({ x: point.x, z: point.z, w: 10, d: 6 }, seed, 0)) continue
     const access = nodeDistance(roadGraph, point.x, point.z)
     stations.push({
       id: `rail-station:${i}`,
@@ -260,7 +259,7 @@ export function generateNetwork(seed = CITY_WORLD_SEED): NetworkManifest {
   }
   for (let i = 0; i < chordPoints.length; i += 3) {
     const point = chordPoints[i]
-    if (!isDryFootprint({ x: point.x, z: point.z, w: 10, d: 6 }, 0, seed)) continue
+    if (!isDryFootprint({ x: point.x, z: point.z, w: 10, d: 6 }, seed, 0)) continue
     const access = nodeDistance(roadGraph, point.x, point.z)
     stations.push({
       id: `rail-chord-station:${i}`,
@@ -310,7 +309,7 @@ export function generateNetwork(seed = CITY_WORLD_SEED): NetworkManifest {
   const COAST_STEPS = 48
   for (let i = 0; i < COAST_STEPS; i++) {
     const theta = (i / COAST_STEPS) * Math.PI * 2
-    const point = islandCoastPoint(theta, -14, seed)
+    const point = islandCoastPoint(theta, seed, -14)
     if (!isRegionalWater(point.x, point.z, seed)) continue
     coastPoints.push(point)
   }
@@ -339,7 +338,7 @@ export function generateNetwork(seed = CITY_WORLD_SEED): NetworkManifest {
   const portSeed = mulberry32(seed ^ 0x707274)
   const portZ = Math.round((portSeed() - 0.5) * 80)
   const portX = riverCentreAt(portZ) - 11
-  if (isDryFootprint({ x: portX, z: portZ, w: 4, d: 4 }, 0, seed) && isRegionalWater(portX + 4, portZ, seed)) {
+  if (isDryFootprint({ x: portX, z: portZ, w: 4, d: 4 }, seed, 0) && isRegionalWater(portX + 4, portZ, seed)) {
     const access = nodeDistance(roadGraph, portX, portZ)
     stations.push({
       id: 'port:river',
@@ -360,8 +359,8 @@ export function generateNetwork(seed = CITY_WORLD_SEED): NetworkManifest {
     const nx = (-(b.z - a.z) / length) * 2.5
     const nz = ((b.x - a.x) / length) * 2.5
     if (
-      !isDryFootprint({ x: a.x + nx, z: a.z + nz, w: 1, d: 1 }, 0, seed) ||
-      !isDryFootprint({ x: b.x + nx, z: b.z + nz, w: 1, d: 1 }, 0, seed)
+      !isDryFootprint({ x: a.x + nx, z: a.z + nz, w: 1, d: 1 }, seed, 0) ||
+      !isDryFootprint({ x: b.x + nx, z: b.z + nz, w: 1, d: 1 }, seed, 0)
     )
       continue
     const idA = `walk:${segment.id}:a`
@@ -432,7 +431,7 @@ export function findDrySpot(x: number, z: number, seed: number, maxRadius = 24):
     for (const { dx, dz } of dirs) {
       const px = x + dx * r
       const pz = z + dz * r
-      if (isDryFootprint({ x: px, z: pz, w: 4, d: 4 }, 0, seed)) return { x: px, z: pz }
+      if (isDryFootprint({ x: px, z: pz, w: 4, d: 4 }, seed, 0)) return { x: px, z: pz }
     }
   }
   return null
@@ -453,5 +452,5 @@ export function networkServiceDistance(network: NetworkManifest, x: number, z: n
 
 /** A point on dry land for placement checks (R060 level-awareness). */
 export function isDryPlacement(rect: WorldRect, seed: number): boolean {
-  return isDryFootprint(rect, 0, seed)
+  return isDryFootprint(rect, seed, 0)
 }

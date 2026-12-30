@@ -10,10 +10,14 @@ import * as Economy from '../../src/engine/core/economy'
 import { PLOTS } from '../../src/engine/core/layout'
 import { initSim, resetSim, world } from '../../src/engine/core/sim'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so every boot reads the same world.
+const SEED = 20261120
+
 beforeEach(() => {
   Economy.clearEconomy()
   resetSim()
-  initSim(fleetToConnectors(FLEET_SNAPSHOT))
+  initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
   Economy.initEconomy()
 })
 

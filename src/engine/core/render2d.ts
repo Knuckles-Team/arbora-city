@@ -70,9 +70,9 @@ export function supportsWebGL(): boolean {
 export function init2D(
   container: HTMLElement,
   world: typeof simWorld,
-  opts: { onSelect: (hit: SelectionHit | null) => void },
+  opts: { onSelect: (hit: SelectionHit | null) => void; seed: number },
 ): CityRenderer {
-  const { onSelect } = opts
+  const { onSelect, seed } = opts
   const canvas = document.createElement('canvas')
   canvas.style.width = '100%'
   canvas.style.height = '100%'
@@ -141,7 +141,7 @@ export function init2D(
     const cellSize = GROUND_SIZE / terrainCells
     for (let z = 0; z < terrainCells; z++) {
       for (let x = 0; x < terrainCells; x++) {
-        if (isRegionalWater(WORLD.x0 + (x + 0.5) * cellSize, WORLD.z0 + (z + 0.5) * cellSize))
+        if (isRegionalWater(WORLD.x0 + (x + 0.5) * cellSize, WORLD.z0 + (z + 0.5) * cellSize, seed))
           terrainContext.fillRect(x, z, 1, 1)
       }
     }

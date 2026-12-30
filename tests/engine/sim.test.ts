@@ -16,7 +16,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FLEET_SNAPSHOT, connectorsByDomain, fleetToConnectors, type ConnectorDef } from '../../src/engine/core/ecosystem'
 import { EVENT_TYPES, bus, setTimeSource } from '../../src/engine/core/events'
 import { inWater } from '../../src/engine/core/layout'
-import { DEFAULT_SEED } from '../../src/engine/core/prng'
 import { REPLAY_DEFAULT_DURATION_GAME_S, replayRun } from '../../src/engine/core/replay'
 import {
   AGENT_STATES,
@@ -40,6 +39,11 @@ import {
 } from '../../src/engine/core/sim'
 import { stepCity } from '../../src/engine/runtime/cityRun'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under. The run's PRNG and every generator read this one seed, so a live
+// run and its replay agree state for state.
+const SEED = 20261120
+
 const STEP = 1 / 30 // real (wall) seconds per tick
 let wall = 0 // wall seconds ticked so far
 
@@ -54,7 +58,7 @@ beforeEach(() => {
   bus.reset()
   resetSim()
   wall = 0
-  setSimRandom(DEFAULT_SEED)
+  setSimRandom(SEED)
   setTimeSource(() => world.clock)
 })
 
@@ -63,7 +67,7 @@ afterEach(() => {
 })
 
 function boot(): void {
-  initSim(fleetToConnectors(FLEET_SNAPSHOT))
+  initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
 }
 
 function positions(): [number, number][] {
@@ -158,7 +162,7 @@ describe('boot state (R005/R002/R004)', () => {
     bus.subscribe((e) => {
       if (e.type === 'task.queued') queued.push(e.detail ?? '')
     })
-    initSim([...base, ...extra]) // 82 connectors
+    initSim([...base, ...extra], SEED) // 82 connectors
     // The district is exactly full; the surplus is world state, not a drop.
     expect(world.plots.filter((p) => p.buildingId ?? p.reservedId)).toHaveLength(78)
     expect(world.overflow).toHaveLength(4)
@@ -454,7 +458,7 @@ describe('day/night cycle (R009) — SC-005 full day at 4x', () => {
     expect(slept.size).toBeGreaterThanOrEqual(15)
     expect(woke.size).toBeGreaterThanOrEqual(15)
     // Nobody left the walkable ground; budgets stayed in range.
-    expect(world.characters.filter((c) => inWater(c.pos.x, c.pos.z))).toHaveLength(0)
+    expect(world.characters.filter((c) => inWater(c.pos.x, c.pos.z, SEED))).toHaveLength(0)
     expect(world.characters.every((c) => c.context >= 0 && c.context <= 100)).toBe(true)
     // The whole day emitted only declared vocabulary.
     for (const type of types) expect(EVENT_TYPES).toContain(type)
@@ -492,8 +496,8 @@ describe('seeded PRNG (R014)', () => {
       pos: c.pos,
     }))
     resetSim()
-    setSimRandom(DEFAULT_SEED)
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    setSimRandom(SEED)
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const b = world.characters.map((c) => ({
       id: c.id,
       context: c.context,
@@ -534,8 +538,8 @@ describe('replay (R029)', () => {
     dispatchTask()
     const actions = world.actions.slice()
     bus.reset()
-    const a = replayRun(actions)
-    const b = replayRun(actions)
+    const a = replayRun(actions, { seed: SEED })
+    const b = replayRun(actions, { seed: SEED })
     expect(a.events.length).toBeGreaterThan(0)
     expect(a.events.some((e) => e.type === 'task.assigned')).toBe(true)
     expect(sig(a.events)).toEqual(sig(b.events))
@@ -553,9 +557,9 @@ describe('replay (R029)', () => {
       states: world.characters.map((c) => [c.id, c.state] as [string, string]),
       absGameS: world.absGameS,
     })
-    replayRun(actions, { durationGameS: until, dtGame: 5 })
+    replayRun(actions, { seed: SEED, durationGameS: until, dtGame: 5 })
     const s1 = snapshot()
-    replayRun(actions, { durationGameS: until, dtGame: 5 })
+    replayRun(actions, { seed: SEED, durationGameS: until, dtGame: 5 })
     expect(snapshot()).toEqual(s1)
   })
 
@@ -645,7 +649,7 @@ describe('speed and clock semantics (R012)', () => {
       expect(wall).toBeGreaterThan(25)
       expect(wall).toBeLessThan(35)
       // Nobody left the walkable ground; budgets stayed in range.
-      expect(world.characters.filter((c) => inWater(c.pos.x, c.pos.z))).toHaveLength(0)
+      expect(world.characters.filter((c) => inWater(c.pos.x, c.pos.z, SEED))).toHaveLength(0)
       expect(world.characters.every((c) => c.context >= 0 && c.context <= 100)).toBe(true)
       // The whole day emitted only declared vocabulary.
       for (const type of types) expect(EVENT_TYPES).toContain(type)
@@ -709,7 +713,7 @@ describe('speed and clock semantics (R012)', () => {
     // The replay operates purely on in-game timestamps, so the speed the
     // live run displayed at cannot change the result: same seed, same
     // recorded actions, same fixed sub-step schedule.
-    replayRun(actions, { durationGameS: 600, dtGame: SIM_SUBSTEP_GAME_S })
+    replayRun(actions, { seed: SEED, durationGameS: 600, dtGame: SIM_SUBSTEP_GAME_S })
     expect(world.day).toBe(live.day)
     expect(world.clock).toBe(live.clock)
     expect(world.characters.map((c) => c.state)).toEqual(live.states)

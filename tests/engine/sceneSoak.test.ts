@@ -14,6 +14,10 @@ import { buildCityCore } from '../../src/engine/core/render3d/scene'
 import { initSim, resetSim, world } from '../../src/engine/core/sim'
 import { generateIslandRoads, isRegionalWater, SEA_LEVEL_M } from '../../src/engine/core/worldgen'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so every boot reads the same world.
+const SEED = 20261120
+
 beforeAll(() => {
   const original = HTMLCanvasElement.prototype.getContext
   HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, contextId: string, options?: unknown) {
@@ -47,7 +51,7 @@ describe('city scene steady state', () => {
 
   it('rebuilds roadside props when the generated road graph changes', () => {
     const scene = new THREE.Scene()
-    const core = buildCityCore(scene, generateIslandRoads(42, []))
+    const core = buildCityCore(scene, SEED, generateIslandRoads(42, []))
     const props = scene.getObjectByName('generated-roadside-props') as THREE.Group
     const oldChildren = [...props.children]
     expect(oldChildren.length).toBeGreaterThan(0)
@@ -60,7 +64,7 @@ describe('city scene steady state', () => {
   // spec: CITY-WORLD-R048.9.1
   it('places regional vegetation above the visible water surface', () => {
     const scene = new THREE.Scene()
-    const core = buildCityCore(scene)
+    const core = buildCityCore(scene, SEED)
     const trunks = scene.getObjectByName('regional-vegetation-trunks') as THREE.InstancedMesh
     expect(trunks.count).toBeGreaterThan(0)
     const matrix = new THREE.Matrix4()
@@ -70,7 +74,7 @@ describe('city scene steady state', () => {
     for (let i = 0; i < trunks.count; i++) {
       trunks.getMatrixAt(i, matrix)
       matrix.decompose(position, rotation, scale)
-      expect(isRegionalWater(position.x, position.z)).toBe(false)
+      expect(isRegionalWater(position.x, position.z, SEED)).toBe(false)
       expect(position.y - 1.7 * scale.y).toBeGreaterThan(SEA_LEVEL_M)
     }
     core.roads.dispose()
@@ -78,9 +82,9 @@ describe('city scene steady state', () => {
 
   // spec: CITY-WORLD-R048.9.1
   it('renders exactly the vegetation positions held in the shared world', () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const scene = new THREE.Scene()
-    const core = buildCityCore(scene, world.roadGraph ?? undefined, world)
+    const core = buildCityCore(scene, SEED, world.roadGraph ?? undefined, world)
     const trunks = scene.getObjectByName('regional-vegetation-trunks') as THREE.InstancedMesh
     expect(trunks.count).toBe(world.regionalPlants.length)
     const matrix = new THREE.Matrix4()
@@ -96,7 +100,7 @@ describe('city scene steady state', () => {
 
   // spec: CITY-WORLD-R032
   it('closes the sampled traffic path before its distance wraps', () => {
-    const core = buildCityCore(new THREE.Scene())
+    const core = buildCityCore(new THREE.Scene(), SEED)
     for (const route of core.traffic.routes) {
       expect(route.points.length).toBeGreaterThan(2)
       expect(route.points.at(-1)).toEqual(route.points[0])
@@ -123,7 +127,7 @@ describe('city scene steady state', () => {
 
   // spec: CITY-WORLD-R048.6.1
   it('anchors a memory pulse to the current vault and removes it after the effect ends', () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const scene = new THREE.Scene()
     const vault = world.buildings.medulla
     vault.x = 36
@@ -139,7 +143,7 @@ describe('city scene steady state', () => {
 
   // spec: CITY-WORLD-R048.6.1
   it('preserves shared marker assets when a construction rig is removed', () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const scene = new THREE.Scene()
     const geometry = new THREE.BoxGeometry()
     const material = new THREE.MeshBasicMaterial()
@@ -161,9 +165,9 @@ describe('city scene steady state', () => {
 
   // spec: CITY-WORLD-R048.6.1
   it('holds scene-object and texture references steady through ten minutes of idle demo frames', () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const scene = new THREE.Scene()
-    buildCityCore(scene)
+    buildCityCore(scene, SEED)
     const buildings = createBuildings(scene, world, null)
     buildings.syncBuildings()
     buildings.update(1 / 60, 0)

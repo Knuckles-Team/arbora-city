@@ -9,11 +9,15 @@ import { describe, expect, it } from 'vitest'
 import { auditParity } from '../../src/engine/core/viewParity'
 import { world, initSim } from '../../src/engine/core/sim'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so every boot reads the same world.
+const SEED = 20261120
+
 /** Build a minimal world fixture for the parity audit. */
 function buildFixture() {
   // Re-initialise the world so the graph, buildings, characters and
   // regional massing are populated (initSim builds the derived layout).
-  initSim([])
+  initSim([], SEED)
   return world
 }
 

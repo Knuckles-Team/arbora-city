@@ -14,6 +14,10 @@ import { REDUCED_MOTION, CinematicMachine, type CinematicPath } from '../../../s
 import { RAIN_STREAKS, rainStreaks, renderWeather, type WeatherSinks, type WeatherView } from '../../../src/engine/render/weather'
 import { startHeadlessCity } from '../../support/headlessCity'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so the rig's coast queries read the fixture world.
+const SEED = 20261120
+
 const QUERY = '(prefers-reduced-motion: reduce)'
 
 /** Replace window.matchMedia so the reduced-motion query matches or not. */
@@ -60,7 +64,7 @@ async function digestPass(calm: boolean): Promise<string[]> {
   const city = await startHeadlessCity({ seed: 42, startTimeS: 8 * 3600, speed: 1 })
   if (calm) {
     const policy = motionPolicy({ mountOption: true })
-    const rig = createCameraRig(poseAt(0, 0), policy)
+    const rig = createCameraRig(poseAt(0, 0), SEED, policy)
     const { sinks } = recordingSinks()
     const rain: WeatherView = { state: 'Rain', from: 'Rain', alpha: 1 }
     rig.tweenTo(poseAt(30, 0), 1000)
@@ -97,7 +101,7 @@ describe('CITY-ACCESS-R001.1', () => {
 
     // A mode change fades in 0.2 s: the requested 1000 ms tween runs 200 ms
     // in total — half out, half in — the pose landing at the swap.
-    const rig = createCameraRig(poseAt(0, 0), policy)
+    const rig = createCameraRig(poseAt(0, 0), SEED, policy)
     let swaps = 0
     rig.tweenTo(poseAt(30, 0), 1000, { onSwap: () => {
       swaps += 1
@@ -111,7 +115,7 @@ describe('CITY-ACCESS-R001.1', () => {
     expect(rig.fade).toBe(1)
     // Without a policy the rig keeps CITY-AVATAR-R002: the 1000 ms move
     // tween runs 1000 ms and never fades.
-    const plain = createCameraRig(poseAt(0, 0))
+    const plain = createCameraRig(poseAt(0, 0), SEED)
     plain.tweenTo(poseAt(30, 0), 1000)
     plain.update(999)
     expect(plain.tweening).toBe(true)
