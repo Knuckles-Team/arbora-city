@@ -31,7 +31,7 @@ disconnected player still gets the playable city).
 
 | System | Where | Evidence | Call |
 | --- | --- | --- | --- |
-| Embed world + sim | `src/engine/core/*` (worldgen, layout, network, cityState, economy, governor, growth, …), runtime `src/engine/runtime/*` | `worldgen.ts` fixed river curve; `layout.ts` plot grid; seed default 42 in `query.ts:58` | **Merge** — replaced by the planet path's ground and settlement; the fixed-curve river and the plot grid do not survive. |
+| Embed world + sim | `src/engine/core/*` (worldgen, layout, network, cityState, economy, governor, growth, …), runtime `src/engine/runtime/*` | `worldgen.ts` fixed river curve; `layout.ts` plot grid; seed required in `query.ts:63` (no default) | **Merge** — replaced by the planet path's ground and settlement; the fixed-curve river and the plot grid do not survive. |
 | Planet world + settlement | `src/engine/planet/*` | World identity already seed + recipe: `${recipe}/${seed}/system/${i}` → `/planet/${j}` → `/site/0` (`starter-world.ts:34-89`); settlement records carry `version` (`settlement.ts:81`) | **Keep** — the spine's identity and ground. |
 | Settlement layout v1 | `src/engine/planet/settlement.ts:41-52` | `foundingParcels`: a fixed table of **10 parcels** (anchors, widths, floors), only version-1 saves use it | **Merge** — replaced by the city build order (score water/grade/access → arterials → blocks → parcels → kit-footprint buildings), per the design notes. |
 | Demo planet edits | `src/source/demo/planetEdits.ts` | The store's browser IndexedDB backend is archived; the demo source keeps its edit log in the one save store, keyed by the source's world identity (`demo/index.ts` `saveStoreBackend`) | **Archived** (step 3c) — the edit log lives in `arbora-city.world:*` like every other world record. |
@@ -55,10 +55,12 @@ disconnected player still gets the playable city).
   edits' IndexedDB and the archived `src/game` saves are out; the R004
   slots/backup modules stay unwired.
 - **Two world identity formats**: the planet path's seed+recipe address chain
-  vs the embed's bare numeric seed (default 42 in the query parser).
+  vs the embed's bare numeric seed — every mount names its seed now (the
+  query refuses a missing seed), so the split is the address format alone.
 - **One clock module, two tempos** (`core/clock.ts` is the city's one clock: the embed reads its injectable epoch seam for provisioning tickets, the spine's campaign day is owned by its game-day seam; the embed's real-time tick loop keeps its own tempo until the embed is demoted).
-- **One seed fixture** (42) used by three runners (`playtest:planet`,
-  `playtest:headless`, the query default) — a fixture, not a world.
+- **One seed fixture** (42) used by the dev launchers (`playtest:planet`,
+  `playtest:headless`'s CLI default) and the e2e mounts — a fixture, not a
+  world; no query default remains.
 
 ## 4. Gaps this inventory exposes
 
