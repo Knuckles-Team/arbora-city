@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { clearPins, pinBytes, pinnedBytes } from '../../src/engine/core/assets'
 import { assetsLockSchema, KIT_LICENCE_ALLOWLIST, kitLockSchema } from '../../src/source/schemas'
-import { KIT_DIR, kitBuilt, readKitLock, type KitLockEntry } from '../support/kit'
+import { KIT_DIR, REPO_ROOT, kitBuilt, readKitLock, type KitLockEntry } from '../support/kit'
 
 let lock: KitLockEntry[]
 
@@ -29,10 +29,11 @@ afterAll(() => {
 })
 
 describe.skipIf(!kitBuilt)('lockfile (R013)', () => {
-  it('lists the shared rig as the one imported source; every other file is the kit\'s own or the civilian pack', () => {
+  it('lists the shared rig and the CC0 manifest as the imported sources; every other file is the kit\'s own or the civilian pack', () => {
+    const cc0 = JSON.parse(readFileSync(join(REPO_ROOT, 'kit', 'cc0-manifest.json'), 'utf8')) as { assets: { file: string }[] }
     const imported = lock.filter((f) => f.source !== undefined && f.source !== 'civilian-pack')
-    expect(imported.map((f) => f.file)).toEqual(['characters/robot-expressive.glb'])
-    expect(lock.length).toBeGreaterThan(215) // one file per family plus the rig, material maps and meshlets
+    expect(imported.map((f) => f.file).sort()).toEqual(['characters/robot-expressive.glb', ...cc0.assets.map((a) => a.file)].sort())
+    expect(lock.length).toBeGreaterThan(215) // one file per family plus the rig, material maps, meshlets and the CC0 imports
   })
 
   it('every imported source carries a licence inside the allowlist (R013 gate)', () => {
