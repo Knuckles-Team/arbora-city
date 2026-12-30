@@ -9,7 +9,9 @@
 import * as THREE from 'three'
 import type { QualityTier } from '../arch/profiles'
 import { defineStandardLOD, getLodClass, registerLodClass } from '../../game/rendering/lod/define'
+import type { GenQueue } from './genQueue'
 import { batchChunk, type ChunkPiece } from './render3d/batching'
+import type { TerrainRings } from './render3d/terrainRings'
 import { CHUNK_SIZE } from './terrain'
 
 /** One chunk: its id and the static kit pieces that stand inside it. */
@@ -82,6 +84,21 @@ export interface ChunkStream {
   unload(cx: number, cz: number, hold: ChunkHold): void
 }
 
+// spec: CITY-PERF-R012.5 -- the far-field seams the chunk wiring routes
+// through. The caller owns every seam: the queue with its worker
+// (CITY-PERF-R012.2), the ring layer with its scene (CITY-PERF-R012.4),
+// and the impostors with the world's far buildings and its baked record
+// (CITY-PERF-R012.3).
+/** The far-field seams `updateChunks` routes through (CITY-PERF-R012.5). */
+export interface ChunkWiring {
+  /** The generation queue: a chunk entering the load radius is requested through it — the worldgen worker generates it, the main thread never does. */
+  genQueue: Pick<GenQueue, 'request' | 'cancelBeyondRadius'>
+  /** The far terrain rings: synced with the camera when a chunk crosses the radius, so the chunks outside the load radius draw as rings. */
+  terrainRings: Pick<TerrainRings, 'update'>
+  /** The far impostors: driven with the camera when a chunk crosses the radius; the caller wires it to the impostor frame update with the world's far buildings and the baked record. */
+  impostors: (camera: { x: number; z: number }) => void
+}
+
 /** The load radius in chunks at each quality tier. */
 const LOAD_RADIUS: Record<QualityTier, number> = { low: 2, medium: 3, high: 4 }
 
@@ -95,17 +112,23 @@ const keyOf = (cx: number, cz: number): number => (cx + 32768) * KEY_SPAN + (cz 
  * load radius, and unload and dispose every loaded chunk beyond the radius
  * plus one. The loaded set stays inside the disk of radius plus one — at
  * tier medium at most 49 chunks — and an unloaded chunk leaves no geometry.
+ * With a wiring (CITY-PERF-R012.5) the far field follows the camera: a
+ * chunk entering the disk is requested through the generation queue — the
+ * worker generates it, the main thread never does — and a chunk crossing
+ * the radius moves to the ring and impostor sets without main-thread work.
  */
 export function updateChunks(
   camera: { x: number; z: number },
   tier: QualityTier,
   stream: ChunkStream,
   loaded: Map<number, ChunkHold>,
+  wiring: ChunkWiring | null = null,
 ): void {
   const radius = LOAD_RADIUS[tier]
   const ccx = Math.floor(camera.x / CHUNK_SIZE)
   const ccz = Math.floor(camera.z / CHUNK_SIZE)
   const band = radius + 1
+  let crossed = 0
   for (const [key, hold] of loaded) {
     const cx = Math.floor(key / KEY_SPAN) - 32768
     const cz = (key % KEY_SPAN) - 32768
@@ -114,6 +137,7 @@ export function updateChunks(
     if (dx * dx + dz * dz > band * band) {
       loaded.delete(key)
       stream.unload(cx, cz, hold)
+      crossed += 1
     }
   }
   for (let cx = ccx - radius; cx <= ccx + radius; cx++) {
@@ -122,7 +146,23 @@ export function updateChunks(
       const dz = cz - ccz
       if (dx * dx + dz * dz > radius * radius) continue
       const key = keyOf(cx, cz)
-      if (!loaded.has(key)) loaded.set(key, stream.load(cx, cz))
+      if (!loaded.has(key)) {
+        // spec: CITY-PERF-R012.5 -- a chunk entering the load radius is
+        // requested through the queue: the worldgen worker generates it,
+        // the main thread never does. The queue deduplicates, so a chunk
+        // already requested is never queued twice.
+        if (wiring) wiring.genQueue.request(cx, cz)
+        loaded.set(key, stream.load(cx, cz))
+      }
     }
+  }
+  // spec: CITY-PERF-R012.5 -- a chunk crossed the radius: it moves to the
+  // ring and impostor sets without main-thread work. The queue prunes
+  // every live request beyond the radius plus one, the rings sync with
+  // the camera, and the impostors take the far buildings.
+  if (wiring && crossed > 0) {
+    wiring.genQueue.cancelBeyondRadius()
+    wiring.terrainRings.update(camera)
+    wiring.impostors(camera)
   }
 }
