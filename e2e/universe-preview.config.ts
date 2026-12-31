@@ -16,7 +16,9 @@ export default defineConfig({
   },
   webServer: {
     command: 'pnpm exec vite --host 127.0.0.1 --port 5187 --strictPort',
-    url: baseURL,
+    // The server's job is to serve the spine page: `/` is no longer a page of its own, so the
+    // readiness probe points at the page the lane actually plays.
+    url: `${baseURL}/universe-preview/`,
     reuseExistingServer: !process.env.CI,
     cwd: new URL('..', import.meta.url).pathname,
   },
