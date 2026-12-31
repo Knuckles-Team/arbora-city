@@ -20,6 +20,7 @@ import type { RoadGraph } from '../scene3d/roads'
 import { ensurePinned } from './assets'
 import { allowedAssetPath, tagExempt } from './provenance'
 import { FrameBudgetMonitor, initialLadderState, stepQualityLadder, type FrameBudgetView } from './frameBudget'
+import { createGovernorState, governorStep } from './governor'
 import { passTimer } from './passTimer'
 import type { TierName } from './render3d/tiers'
 import type { world as simWorld } from './sim'
@@ -243,6 +244,10 @@ export async function init3D(
   // quality ladder preserves the 60 FPS floor over it.
   const budgetMonitor = new FrameBudgetMonitor()
   let ladder = initialLadderState(pipeline.tier)
+  // spec: CITY-PERF-R019.2 -- the quality governor: the frame loop feeds it
+  // the frame's GPU time; its fixed steps lower one thing each and never
+  // touch the simulation, the split rule or the tier ladder beside it.
+  const governor = createGovernorState()
   let activeOverride: TierName | null = null
   let lastFrameNow: number | null = null
   // The fidelity hold (R012.9): while set, every frame renders at the same
@@ -314,7 +319,15 @@ export async function init3D(
     syncCasterLayers(scene)
     updateSceneMatrices(scene)
     pipeline.renderFrame()
-    pipeline.endFrame(performance.now() - frameStart)
+    const nowMs = performance.now()
+    const frameMs = nowMs - frameStart
+    pipeline.endFrame(frameMs)
+    // spec: CITY-PERF-R019.2 -- the governor reads the GPU time of the last
+    // 30 frames. A device without GPU timers uses the raw frame interval,
+    // the measurement the loop already takes; the GPU timer wiring that
+    // feeds a query reading is CITY-PERF-R010.5. The tier ladder keeps its
+    // own p95 beside it and the two never step on each other.
+    governorStep(governor, frameMs, nowMs)
     // The adaptive quality ladder steps on the measured budget (R065): a
     // sustained floor breach drops one tier, sustained target attainment
     // promotes one — and at the top the override is released back to the
