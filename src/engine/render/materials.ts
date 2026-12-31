@@ -16,11 +16,13 @@ import type { KitStyle, Swatch } from '../kit/style'
 /** The night level of the light cycle (`CITY-RENDER-R002.2` writes it): 0 by day, 1 at night. */
 export const nightLevel = uniform(0)
 
-/** The three maps of a catalog material (`CITY-KIT-R023`). */
+/** The maps of a catalog material: three baked maps (`CITY-KIT-R023`) and the optional relief height channel (`CITY-KIT-R030.2`). */
 export interface CatalogMaps {
   albedo: Texture
   normal: Texture
   orm: Texture
+  /** The relief height channel the kit bakes from its recipes; absent means the material stays flat (`CITY-KIT-R030.2`). */
+  height?: Texture
 }
 
 export interface MaterialSet {
@@ -81,6 +83,8 @@ export function createMaterials(style: KitStyle): MaterialSet {
         m.aoNode = orm.r
         m.roughnessNode = orm.g
         m.metalnessNode = orm.b
+        // CITY-KIT-R030.2: the relief branch reads the catalog height channel; with no channel the material stays flat.
+        m.userData.reliefHeight = maps.height ?? null
         catalog.set(id, m)
       }
       return m
