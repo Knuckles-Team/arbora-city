@@ -1,5 +1,6 @@
 // spec: CITY-KIT-R030.1
 // spec: CITY-KIT-R030.2
+// spec: CITY-KIT-R030.3
 /**
  * @file pom.test.ts
  * @description CITY-KIT-R030.1 and CITY-KIT-R030.2: the relief march offsets the sample at the first height
@@ -10,7 +11,7 @@ import { vec2 } from 'three/tsl'
 import { describe, expect, it } from 'vitest'
 import { kitStyle } from '../../src/engine/kit/style'
 import { createMaterials } from '../../src/engine/render/materials'
-import { POM_MAX_STEPS, reliefAoFromHeight, reliefMarch, reliefNormalFromHeight, reliefOffsetUv } from '../../src/engine/render/pom'
+import { POM_MAX_STEPS, RELIEF_DEPTHS, reliefAoFromHeight, reliefDepthFor, reliefDepthForTier, reliefMarch, reliefNormalFromHeight, reliefOffsetUv } from '../../src/engine/render/pom'
 
 /** A brick height field: 1 on the brick faces, 0.3 in the mortar grooves. */
 const brick = (u: number, v: number): number => {
@@ -61,6 +62,46 @@ describe('CITY-KIT-R030.1 relief march', () => {
     expect(offsetUv).toBeTruthy()
     expect(reliefNormalFromHeight(height, offsetUv, base, 1)).toBeTruthy()
     expect(reliefAoFromHeight(height, offsetUv, base)).toBeTruthy()
+  })
+})
+
+describe('CITY-KIT-R030.3 relief depth per class', () => {
+  it('each_class_shows_its_own_relief', () => {
+    // the carved classes carry their own depth from their class
+    for (const cls of ['rock', 'brick', 'ground']) {
+      expect(reliefDepthFor(cls), cls).toBeGreaterThan(0)
+      expect(reliefDepthFor(cls), cls).toBe(RELIEF_DEPTHS[cls])
+    }
+
+    // the smooth classes stay flat
+    for (const cls of ['plaster', 'water', 'glass']) {
+      expect(reliefDepthFor(cls), cls).toBe(0)
+    }
+
+    // an unknown class clamps to flat
+    expect(reliefDepthFor('not-a-class')).toBe(0)
+
+    // the same class gives the same depth
+    expect(reliefDepthFor('brick')).toBe(reliefDepthFor('brick'))
+
+    // the clamp holds at a grazing angle: each class depth bounds its own offset
+    for (const cls of ['rock', 'brick', 'ground']) {
+      const depth = reliefDepthFor(cls)
+      const s = reliefMarch({ x: 8, y: 8 }, brick, depth)
+      expect(Math.hypot(s.du, s.dv), cls).toBeLessThanOrEqual(depth + 1e-9)
+    }
+
+    // the tier gate: the low tier lowers the relief, the reduced-motion setting drops it
+    expect(reliefDepthForTier('rock', 'high', false)).toBe(reliefDepthFor('rock'))
+    expect(reliefDepthForTier('rock', 'medium', false)).toBe(reliefDepthFor('rock'))
+    expect(reliefDepthForTier('rock', 'low', false)).toBeGreaterThan(0)
+    expect(reliefDepthForTier('rock', 'low', false)).toBeLessThan(reliefDepthFor('rock'))
+    expect(reliefDepthForTier('rock', 'high', true)).toBe(0)
+    expect(reliefDepthForTier('rock', 'low', true)).toBe(0)
+
+    // a flat class stays flat at every tier and setting
+    expect(reliefDepthForTier('plaster', 'high', false)).toBe(0)
+    expect(reliefDepthForTier('water', 'low', true)).toBe(0)
   })
 })
 

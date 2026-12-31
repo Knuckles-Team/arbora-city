@@ -6,12 +6,39 @@
  * POM_MAX_STEPS steps and the offset is clamped to the relief depth.
  */
 // spec: CITY-KIT-R030.1
+// spec: CITY-KIT-R030.3
 import { type Texture } from 'three'
 import { type Node } from 'three/webgpu'
 import { float, length, max, min, mix, mul, normalize, oneMinus, step, sub, texture, uv, vec2, vec3 } from 'three/tsl'
+import type { TierName } from '../core/render3d/tiers'
 
 /** The march takes at most this many steps (CITY-KIT-R030.1). */
 export const POM_MAX_STEPS = 16
+
+/**
+ * The relief depth of a carved material class (CITY-KIT-R030.3): the slab depth the march offsets within,
+ * per class. The smooth classes — plaster, water, glass — are absent from the table and stay flat.
+ */
+export const RELIEF_DEPTHS: Readonly<Record<string, number>> = {
+  rock: 0.15,
+  brick: 0.08,
+  ground: 0.12,
+}
+
+/** The depth of a material class: a carved class carries its own depth, a smooth or unknown class clamps to flat. */
+export function reliefDepthFor(materialClass: string): number {
+  return RELIEF_DEPTHS[materialClass] ?? 0
+}
+
+/**
+ * The tier gate (CITY-KIT-R030.3): the low tier lowers the relief to half its depth and the
+ * reduced-motion setting drops it to flat. The pipeline tier is the gate's input.
+ */
+export function reliefDepthForTier(materialClass: string, tier: TierName, reducedMotion: boolean): number {
+  if (reducedMotion) return 0
+  const depth = reliefDepthFor(materialClass)
+  return tier === 'low' ? depth * 0.5 : depth
+}
 
 /** The offset of one relief sample: the displacement from the base UV at the first height crossing. */
 export interface ReliefSample {
