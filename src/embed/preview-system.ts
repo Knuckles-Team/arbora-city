@@ -7,6 +7,8 @@ import { createDrainage } from './preview-drainage.js'
 import * as THREE from 'three'
 import { LIGHT_YEAR_M } from '../engine/galaxy/catalog.js'
 import { createTerrainService, type TerrainService } from '../engine/planet/terrain-service.js'
+// spec: CITY-PLANET-R020.1
+import { LEAF_CELL_M, planetScale } from '../engine/planet/planetScale.js'
 import { waterFeaturesFor, type WaterFeatures } from '../engine/planet/surface-water.js'
 import type { NativeElevation } from '../engine/planet/starter-world.js'
 import { type BodyVector, type Settlement } from '../engine/planet/settlement.js'
@@ -58,6 +60,9 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
   // spec: CITY-WORLD-R141
   const ground = createTerrainService({ seed, index, nativeElevation, water })
   const world = ground.world
+  // spec: CITY-PLANET-R020.1: the home body's brick-tree scale — the level count, the exact root edge and the
+  // world-constant leaf the recipe stores.
+  const homeScale = planetScale(world.home.radiusM, LEAF_CELL_M)
   const terrain = ground.mesh
   let survey = makeSurvey(ground, world.site.direction)
   let settlement: ReturnType<typeof createSettlementLayer> | undefined
@@ -167,5 +172,5 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
   }
 
   // spec: CITY-RENDER-R018
-  return { profiles, drainage, get district() { return settlement }, world, group, radius, homeCentre, terrain, update, dispose, setSurvey, setSettlement }
+  return { profiles, drainage, get district() { return settlement }, world, homeScale, group, radius, homeCentre, terrain, update, dispose, setSurvey, setSettlement }
 }
