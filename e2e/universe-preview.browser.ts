@@ -43,6 +43,27 @@ test('zooms through system, spherical planet and ground on the same canvas', asy
   expect(errors).toEqual([])
 })
 
+test('the_spine_canvas_fills_the_viewport_and_panels_overlay', async ({ page }) => {
+  // spec: CITY-HUD-R032 — the world-preview spine pins the viewport-fill contract: a fixed, edge-to-edge
+  // canvas that the overlay panels float above, on every lane project.
+  await page.goto('/universe-preview/?seed=42')
+  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  await expect(canvas).toBeVisible()
+  const viewport = page.viewportSize()!
+  const box = (await canvas.boundingBox())!
+  expect(box.x).toBe(0)
+  expect(box.y).toBe(0)
+  expect(Math.abs(box.width - viewport.width)).toBeLessThan(1)
+  expect(Math.abs(box.height - viewport.height)).toBeLessThan(1)
+  const header = page.locator('header')
+  await expect(header).toBeVisible()
+  const headerBox = (await header.boundingBox())!
+  expect(headerBox.x).toBeGreaterThanOrEqual(box.x)
+  expect(headerBox.y).toBeGreaterThanOrEqual(box.y)
+  expect(headerBox.x + headerBox.width).toBeLessThanOrEqual(box.x + box.width)
+  expect(headerBox.y + headerBox.height).toBeLessThanOrEqual(box.y + box.height)
+})
+
 test('walks from a founded settlement street into city hall and restores the pose', async ({ page, context }, info) => {
   test.setTimeout(150_000)
   await page.goto('/universe-preview/?seed=42&instance=street-playtest')
