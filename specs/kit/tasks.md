@@ -71,3 +71,16 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T070 [US5] CITY-KIT-R027 Implement and bind the test for Generated geometry enters the kit through one stage that carries its provenance.
 - [ ] T071 [US5] CITY-KIT-R028 Implement and bind the test for A cleanup stage repairs and decimates a mesh before the compress step.
 - [ ] T072 [US5] CITY-KIT-R029 Implement and bind the test for CC0 assets import with their attribution and their digest.
+- [ ] T073 [US1] CITY-KIT-R030.1 build the relief march: the view-direction offset at the first height crossing.
+- [ ] T074 [US1] CITY-KIT-R030.2 build the height source: the catalog height channel and the baked heightmaps.
+- [ ] T075 [US1] CITY-KIT-R030.3 build the class table: the relief depths, the slope clamp and the tier gate.
+- [ ] T076 [US1] CITY-KIT-R030.4 wire the relief branch into the material catalog.
+- [ ] T077 [US1] CITY-KIT-R030.5 build the hot-path suite: the sliding camera and the brick wall.
+- [ ] T078 [US1] CITY-KIT-R031.1 build the layout stage: the image segmentation into 10 m blocks.
+- [ ] T079 [US1] CITY-KIT-R031.2 build the detail stage: the block expansion from the layout.
+- [ ] T080 [US1] CITY-KIT-R031.3 build the extension and edit handling: the dirty blocks and the local rebuild.
+- [ ] T081 [US1] CITY-KIT-R031.4 build the output stage: the relightable mesh and the splat paths.
+- [ ] T082 [US1] CITY-KIT-R031.5 build the provenance record: the generator, checkpoint, prompt and seed.
+- [ ] T083 [US1] CITY-KIT-R031.6 build the map reader: the top-down map into the same layout record.
+- [ ] T084 [US1] CITY-KIT-R031.7 wire the generation stage into the kit build entry.
+- [ ] T085 [US1] CITY-KIT-R031.8 build the hot-path suite: one image, one world, the same digests.

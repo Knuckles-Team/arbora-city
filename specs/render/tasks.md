@@ -127,3 +127,14 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T938 CITY-RENDER-R027 A player sees the city lit at night.
 - [ ] T939 [US10] CITY-RENDER-R028 Implement and bind the test for The splat renderer names its implementation by measurement.
 - [ ] T940 [US10] CITY-RENDER-R029 Implement and bind the test for The atmosphere and the clouds name their implementation by measurement.
+- [ ] T941 [US1] CITY-RENDER-R030.1 build the warp pass: the depth and camera reprojection of the last presented frame.
+- [ ] T942 [US1] CITY-RENDER-R030.2 build the disocclusion fill: the depth-aware neighbourhood sample and the stale-pixel mark.
+- [ ] T943 [US1] CITY-RENDER-R030.3 build the avatar layer: the cut, slide and drop-back decisions.
+- [ ] T944 [US1] CITY-RENDER-R030.4 build the gates: photo mode, reduced motion and the low tier.
+- [ ] T945 [US1] CITY-RENDER-R030.5 wire the warp pass into the scene pipeline frame loop.
+- [ ] T946 [US1] CITY-RENDER-R030.6 build the hot-path suite: the fast turn, the holes and the avatars.
+- [ ] T947 [US1] CITY-RENDER-R031.1 build the signed-distance branch: the seeded field and the sphere-tracing march.
+- [ ] T948 [US1] CITY-RENDER-R031.2 build the smooth blending: the smooth minimum over the field set.
+- [ ] T949 [US1] CITY-RENDER-R031.3 build the field shading: the gradient normals and the contact occlusion.
+- [ ] T950 [US1] CITY-RENDER-R031.4 wire the signed-distance branch into the material catalog.
+- [ ] T951 [US1] CITY-RENDER-R031.5 build the hot-path suite: the carved face and the moving sun.
