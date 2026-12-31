@@ -50,12 +50,12 @@ function assertLevelAware(network: NetworkManifest, seed: number): void {
   // stand on dry terrain, and every water edge runs over water.
   for (const node of Object.values(network.nodes)) {
     if (node.level === NETWORK_LEVELS.ground || node.level === NETWORK_LEVELS.walk) {
-      expect(isDryFootprint({ x: node.x, z: node.z, w: 1, d: 1 }, 0, seed), `node ${node.id} is dry`).toBe(true)
+      expect(isDryFootprint({ x: node.x, z: node.z, w: 1, d: 1 }, seed, 0), `node ${node.id} is dry`).toBe(true)
     }
   }
   for (const station of network.stations) {
     expect(
-      isDryFootprint({ x: station.x, z: station.z, w: 4, d: 4 }, 0, seed),
+      isDryFootprint({ x: station.x, z: station.z, w: 4, d: 4 }, seed, 0),
       `station ${station.id} is on dry terrain`,
     ).toBe(true)
   }

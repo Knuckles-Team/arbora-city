@@ -43,6 +43,12 @@ function wrapPi(angle: number): number {
 
 /** The planning camera: one ground target, one orbit around it, clamped at every seam. */
 export class PlanningCamera {
+  private readonly seed: number
+
+  constructor(seed: number) {
+    this.seed = seed
+  }
+
   private targetXM = ANCHOR_X
   private targetZM = ANCHOR_Z
   private distance = INITIAL_DISTANCE_M
@@ -109,14 +115,14 @@ export class PlanningCamera {
 
   /** The target stays on the island: an offshore request bisects back to the coast. */
   private clampToCoast(): void {
-    if (islandShoreDistance(this.targetXM, this.targetZM) >= 0) return
+    if (islandShoreDistance(this.targetXM, this.targetZM, this.seed) >= 0) return
     let lo = 0
     let hi = 1
     for (let step = 0; step < CLAMP_STEPS; step += 1) {
       const mid = (lo + hi) / 2
       const mx = ANCHOR_X + (this.targetXM - ANCHOR_X) * mid
       const mz = ANCHOR_Z + (this.targetZM - ANCHOR_Z) * mid
-      if (islandShoreDistance(mx, mz) >= 0) lo = mid
+      if (islandShoreDistance(mx, mz, this.seed) >= 0) lo = mid
       else hi = mid
     }
     this.targetXM = ANCHOR_X + (this.targetXM - ANCHOR_X) * lo

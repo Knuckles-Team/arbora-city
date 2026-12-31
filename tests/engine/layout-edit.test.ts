@@ -26,10 +26,15 @@ import {
 } from '../../src/engine/core/layoutEdit'
 import { applyLayoutEdit, initSim, rerouteCharacters, resetSim, world } from '../../src/engine/core/sim'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so every validation and application call reads the same
+// world the simulation booted with.
+const SEED = 20261120
+
 beforeEach(() => {
   bus.reset()
   resetSim()
-  initSim(fleetToConnectors(FLEET_SNAPSHOT))
+  initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
 })
 
 afterEach(() => {
@@ -49,7 +54,7 @@ describe('layout-edit (R032)', () => {
     expect(graph).not.toBeNull()
     const candidates = world.plots.flatMap((p, i) => (!p.buildingId && !p.reservedId && !p.construction ? [i] : []))
     const plot = candidates.find((i) =>
-      ([0, 90] as const).every((deg) => validateEdit({ kind: 'move-building', buildingId, plot: i, rotation: deg }, world, graph!).ok),
+      ([0, 90] as const).every((deg) => validateEdit({ kind: 'move-building', buildingId, plot: i, rotation: deg }, world, graph!, SEED).ok),
     )
     expect(plot, 'a free plot that stays dry under the rendered surface exists').toBeDefined()
     return plot!
@@ -71,12 +76,12 @@ describe('layout-edit (R032)', () => {
   // spec: CITY-WORLD-R048.9.1
   it('rejects a bank-straddling connector in both interactive and saved layouts', () => {
     const { buildingId, freePlot } = fixture()
-    const graph = derivedRoadGraph()
+    const graph = derivedRoadGraph(SEED)
     Object.assign(world.plots[freePlot], { x: 33, z: 0 })
     const edit = { kind: 'move-building', buildingId, plot: freePlot, rotation: 0 } as const
-    expect(validateEdit(edit, world, graph)).toEqual({ ok: false, reason: 'building-hits-water' })
+    expect(validateEdit(edit, world, graph, SEED)).toEqual({ ok: false, reason: 'building-hits-water' })
     const doc = nextDocument(emptyLayoutOverride(), edit, world)
-    expect(validateDocument(doc, world, graph)).toMatchObject({
+    expect(validateDocument(doc, world, graph, SEED)).toMatchObject({
       ok: false,
       reasons: [expect.stringContaining('foundation or entrance intersects water')],
     })
@@ -88,7 +93,7 @@ describe('layout-edit (R032)', () => {
     expect(graph).not.toBeNull()
 
     // 1. Validate a move of a district building onto a free plot.
-    const move = validateEdit({ kind: 'move-building', buildingId, plot: freePlot, rotation: 90 }, world, graph!)
+    const move = validateEdit({ kind: 'move-building', buildingId, plot: freePlot, rotation: 90 }, world, graph!, SEED)
     expect(move).toEqual({ ok: true })
 
     // 2. Draw a diagonal road between two non-adjacent grid nodes.
@@ -96,7 +101,7 @@ describe('layout-edit (R032)', () => {
     const to = 'n1:1'
     expect(graph!.nodes[from]).toBeDefined()
     expect(graph!.nodes[to]).toBeDefined()
-    const road = validateEdit({ kind: 'add-road', from, to }, world, graph!)
+    const road = validateEdit({ kind: 'add-road', from, to }, world, graph!, SEED)
     expect(road).toEqual({ ok: true })
 
     // 3. The document accumulates as final state (the bound test's chain).
@@ -113,11 +118,11 @@ describe('layout-edit (R032)', () => {
     expect(doc.styles).toEqual([{ domain: 'data', archetype: 'studio' }])
 
     // 4. The document validates whole (boot / second-viewer path).
-    const verdict = validateDocument(doc, world, derivedRoadGraph())
+    const verdict = validateDocument(doc, world, derivedRoadGraph(SEED), SEED)
     expect(verdict).toEqual({ ok: true, reasons: [] })
 
     // 5. Viewer A applies the document to the live world.
-    applyLayoutEdit(doc)
+    applyLayoutEdit(doc, SEED)
     const a = world.buildings[buildingId]
     expect(world.plots[freePlot].buildingId).toBe(buildingId)
     expect(world.plots[world.plots.findIndex((p) => p.buildingId === buildingId)].buildingId).toBe(buildingId)
@@ -130,9 +135,9 @@ describe('layout-edit (R032)', () => {
 
     // 6. Viewer B: a fresh world over the same fleet, the same document.
     resetSim()
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const docB = structuredClone(doc)
-    applyDocument(world, docB)
+    applyDocument(world, docB, SEED)
     const graphB = world.roadGraph!
     const layoutB = serializeLayout(world, graphB)
     expect(layoutB).toEqual(layoutA)
@@ -146,7 +151,7 @@ describe('layout-edit (R032)', () => {
     const graph = world.roadGraph!
     // This diagonal crosses the first connector parcel centred at (-25, -55)
     // rather than following an existing grid segment.
-    const verdict = validateEdit({ kind: 'add-road', from: 'n5:0', to: 'n6:1' }, world, graph)
+    const verdict = validateEdit({ kind: 'add-road', from: 'n5:0', to: 'n6:1' }, world, graph, SEED)
     expect(verdict).toEqual({ ok: false, reason: 'road-hits-building' })
   })
 
@@ -166,15 +171,15 @@ describe('layout-edit (R032)', () => {
         s3: { id: 's3', from: 'c', to: 'd', curve: 0.4, width: 2.6 },
       },
     }
-    const middle = validateEdit({ kind: 'remove-road', segmentId: 's2' }, world, line)
+    const middle = validateEdit({ kind: 'remove-road', segmentId: 's2' }, world, line, SEED)
     expect(middle.ok).toBe(false)
     expect(middle.reason).toBe('disconnects-graph')
     expect(REFUSAL_TEXT['disconnects-graph']).toMatch(/disconnect/)
-    const end = validateEdit({ kind: 'remove-road', segmentId: 's1' }, world, line)
+    const end = validateEdit({ kind: 'remove-road', segmentId: 's1' }, world, line, SEED)
     expect(end.ok).toBe(false)
     expect(end.reason).toBe('disconnects-graph')
     // An unknown segment is refused on its own terms.
-    const ghost = validateEdit({ kind: 'remove-road', segmentId: 's9' }, world, line)
+    const ghost = validateEdit({ kind: 'remove-road', segmentId: 's9' }, world, line, SEED)
     expect(ghost.reason).toBe('unknown-segment')
   })
 
@@ -183,7 +188,7 @@ describe('layout-edit (R032)', () => {
     expect(graph).not.toBeNull()
     const seg = Object.values(graph!.segments)[0]
     expect(seg).toBeDefined()
-    const verdict = validateEdit({ kind: 'add-road', from: seg!.from, to: seg!.to }, world, graph!)
+    const verdict = validateEdit({ kind: 'add-road', from: seg!.from, to: seg!.to }, world, graph!, SEED)
     expect(verdict.ok).toBe(false)
     expect(verdict.reason).toBe('overlaps-existing-segment')
   })
@@ -195,14 +200,14 @@ describe('layout-edit (R032)', () => {
     const other = world.plots.find((p) => p.buildingId && p.buildingId !== buildingId && !p.construction)
     expect(other).toBeDefined()
     const occupiedPlot = world.plots.indexOf(other!)
-    expect(validateEdit({ kind: 'move-building', buildingId, plot: occupiedPlot }, world, graph).reason).toBe(
+    expect(validateEdit({ kind: 'move-building', buildingId, plot: occupiedPlot }, world, graph, SEED).reason).toBe(
       'plot-occupied',
     )
     // Reserved: a registered connector's named plot.
     const reserved = world.plots.find((p) => p.reservedId && p.reservedId !== buildingId)
     if (reserved) {
       expect(
-        validateEdit({ kind: 'move-building', buildingId, plot: world.plots.indexOf(reserved) }, world, graph).reason,
+        validateEdit({ kind: 'move-building', buildingId, plot: world.plots.indexOf(reserved) }, world, graph, SEED).reason,
       ).toBe('plot-reserved')
     }
     // Illegal rotation.
@@ -210,11 +215,12 @@ describe('layout-edit (R032)', () => {
       { kind: 'move-building', buildingId, plot: fixture().freePlot, rotation: 45 as 0 },
       world,
       graph,
+      SEED,
     )
     expect(bad.ok).toBe(false)
     expect(bad.reason).toBe('invalid-rotation')
     // Core landmarks are not movable.
-    const core = validateEdit({ kind: 'move-building', buildingId: 'arbora', plot: 0 }, world, graph)
+    const core = validateEdit({ kind: 'move-building', buildingId: 'arbora', plot: 0 }, world, graph, SEED)
     expect(core.reason).toBe('not-movable')
   })
 
@@ -225,13 +231,13 @@ describe('layout-edit (R032)', () => {
       { kind: 'district-style', domain: 'data', archetype: 'docks' },
       world,
     )
-    applyLayoutEdit(doc)
+    applyLayoutEdit(doc, SEED)
     expect(world.plots[freePlot].buildingId).toBe(buildingId)
     expect(world.districtStyles.data).toBe('docks')
 
     const resetDoc = nextDocument(doc, { kind: 'reset' }, world)
     expect(resetDoc).toEqual(emptyLayoutOverride())
-    applyLayoutEdit(resetDoc)
+    applyLayoutEdit(resetDoc, SEED)
 
     const b = world.buildings[buildingId]
     expect(world.plots[fromPlot].buildingId).toBe(buildingId)
@@ -239,7 +245,7 @@ describe('layout-edit (R032)', () => {
     expect(world.districtStyles.data).toBeUndefined()
     expect(world.layoutDoc).toEqual(emptyLayoutOverride())
     // The road graph is the derived grid again.
-    expect(world.roadGraph!.segments).toEqual(derivedRoadGraph().segments)
+    expect(world.roadGraph!.segments).toEqual(derivedRoadGraph(SEED).segments)
   })
 
   it('a moving character re-routes on the new graph and re-joins a moved door', () => {
@@ -268,7 +274,7 @@ describe('layout-edit (R032)', () => {
       { kind: 'move-building', buildingId, plot: freePlot, rotation: 0 },
       world,
     )
-    expect(validateEdit({ kind: 'move-building', buildingId, plot: freePlot, rotation: 0 }, world, graph).ok).toBe(
+    expect(validateEdit({ kind: 'move-building', buildingId, plot: freePlot, rotation: 0 }, world, graph, SEED).ok).toBe(
       true,
     )
     const task = {
@@ -281,7 +287,7 @@ describe('layout-edit (R032)', () => {
     }
     ch.task = task as unknown as (typeof world.characters)[number]['task']
     ch.state = 'traveling'
-    applyLayoutEdit(doc)
+    applyLayoutEdit(doc, SEED)
     const b = world.buildings[buildingId]
     expect(b.door).not.toBeNull()
     // A re-pathed walker re-aims at the new door (its path walks the live graph).
@@ -296,20 +302,21 @@ describe('layout-edit (R032)', () => {
       world,
     )
     expect(
-      validateEdit({ kind: 'district-style', domain: 'media', archetype: 'studio' }, world, world.roadGraph!).ok,
+      validateEdit({ kind: 'district-style', domain: 'media', archetype: 'studio' }, world, world.roadGraph!, SEED).ok,
     ).toBe(true)
-    applyLayoutEdit(doc)
+    applyLayoutEdit(doc, SEED)
     expect(world.districtStyles.media).toBe('studio')
   })
 
   it('an unknown domain or archetype is refused with the operator wording', () => {
     const graph = world.roadGraph!
-    const d1 = validateEdit({ kind: 'district-style', domain: 'nonsense', archetype: 'studio' }, world, graph)
+    const d1 = validateEdit({ kind: 'district-style', domain: 'nonsense', archetype: 'studio' }, world, graph, SEED)
     expect(d1.reason).toBe('unknown-domain')
     const d2 = validateEdit(
       { kind: 'district-style', domain: 'media', archetype: 'castle' as 'gateway' },
       world,
       graph,
+      SEED,
     )
     expect(d2.reason).toBe('unknown-archetype')
     expect(REFUSAL_TEXT['unknown-domain']).toBeTruthy()

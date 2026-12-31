@@ -8,6 +8,10 @@
 import { expect, it } from 'vitest'
 import { createCameraRig, type CameraPose } from '../../../src/engine/avatar/cameraRig'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so the rig's coast queries read the fixture world.
+const SEED = 20261120
+
 /** A pose at (x, y, z) metres, yawed `yawDeg` about the up axis. */
 function pose(x: number, y: number, z: number, yawDeg: number): CameraPose {
   const yaw = (yawDeg * Math.PI) / 180
@@ -30,7 +34,7 @@ const PEAK = 1.5
 
 /** Samples one move tween at 120 Hz; every jump stays under the speed bound. */
 function sampleMove(from: CameraPose, to: CameraPose, durationMs: number): void {
-  const rig = createCameraRig(from)
+  const rig = createCameraRig(from, SEED)
   rig.tweenTo(to, durationMs)
   const total = distance(from.position, to.position)
   const turn = angleBetween(from.quaternion, to.quaternion)
@@ -75,7 +79,7 @@ it('tweens_are_continuous_and_queue', () => {
   // Into or out of Interior: a 0.3 s fade out, the scene swap, a 0.3 s fade
   // in — the pose changes only at the swap, under a fully faded screen.
   for (const [from, to] of [[street, interior], [interior, firstPerson]] as const) {
-    const rig = createCameraRig(from)
+    const rig = createCameraRig(from, SEED)
     let swaps = 0
     rig.tweenTo(to, 300, { fade: true, onSwap: () => { swaps += 1 } })
     rig.update(150) // half of the fade out: half faded
@@ -96,7 +100,7 @@ it('tweens_are_continuous_and_queue', () => {
   // A request during a tween queues and starts when the tween ends: the
   // second tween does not move the camera before the first is over, and its
   // own 0.5 s runs in full after it.
-  const queued = createCameraRig(overview)
+  const queued = createCameraRig(overview, SEED)
   queued.tweenTo(street, 1000)
   queued.update(400) // mid first tween
   const midway = queued.pose.position
@@ -115,7 +119,7 @@ it('tweens_are_continuous_and_queue', () => {
   expect(queued.tweening).toBe(false)
 
   // A request while idle starts at once.
-  const idle = createCameraRig(overview)
+  const idle = createCameraRig(overview, SEED)
   idle.tweenTo(street, 1000)
   idle.update(500)
   expect(idle.pose.position[0]).toBeGreaterThan(overview.position[0])

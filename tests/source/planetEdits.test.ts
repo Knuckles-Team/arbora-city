@@ -789,8 +789,8 @@ describe('planet edit methods of the interface', () => {
 /**
  * A stand-in for the local save: the log lives in a field, so a new store
  * on the same stand-in reads what the last page stored — the reload. The
- * browser database is not present in the node test; the stand-in is the
- * fixture the test spec names.
+ * stand-in is the fixture the test spec names; the demo source's own
+ * default home is the one save store, which the store test below checks.
  */
 class StandInSave implements DemoEditBackend {
   log: DemoEditLog | null = null
@@ -866,5 +866,37 @@ describe('the demo store checks the order', () => {
     // No network call is made.
     expect(network).not.toHaveBeenCalled()
     network.mockRestore()
+  })
+})
+
+// spec: CITY-SOURCE-R014.4
+describe('the demo edits live in the one save store', () => {
+  it('the_demo_source_keeps_its_edits_in_the_one_save_store', async () => {
+    // The page's storage is a stub: the demo source's edit log lands in the
+    // one save store, keyed by the source's world identity (CITY-WORLD-R122).
+    const saved = new Map<string, string>()
+    const storage = {
+      getItem: (key: string): string | null => saved.get(key) ?? null,
+      setItem: (key: string, value: string): void => { saved.set(key, value) },
+    }
+    const g = globalThis as { localStorage?: unknown }
+    const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+    Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true })
+    try {
+      const receipt = await createDemoSource(42).appendPlanetEdits(REF, { expectedSeq: 0, entries: [makeEntry(1)] })
+      expect(receipt).toEqual({ lastSeq: 1 })
+      const raw = saved.get('arbora-city.world::42:planet-edits')
+      expect(raw).toBeDefined()
+      const log = JSON.parse(raw!) as DemoEditLog
+      expect(log.label).toBe('demo')
+      expect(log.lastSeq).toBe(1)
+      expect(log.entries[0]).toMatchObject({ seq: 1, clientId: 'planet-client-1', op: 'dig' })
+      // A second source on the same save reads the stored log: the reload.
+      const reloaded = await createDemoSource(42).planetEdits(REF, 0, 10)
+      expect(reloaded.entries).toHaveLength(1)
+    } finally {
+      if (previous) Object.defineProperty(globalThis, 'localStorage', previous)
+      else delete g.localStorage
+    }
   })
 })

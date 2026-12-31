@@ -34,6 +34,10 @@ import { collectLabelCandidates, LABEL_FONT_PX, type CityLabel } from '../../src
 import { buildCityCore } from '../../src/engine/core/render3d/scene'
 import { initSim, onboardConnector, resetSim, world } from '../../src/engine/core/sim'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so every boot reads the same world.
+const SEED = 20261120
+
 // jsdom's 2D context stub has no working createRadialGradient (it returns
 // undefined) — the streetlamp glow texture needs one. The stand-in records
 // the stops and paints nothing, which is all the scene graph needs to be
@@ -72,9 +76,9 @@ function isMarker(object: THREE.Object3D): boolean {
  * live construction site, not only built and reserved plots.
  */
 function snapshotScene(): THREE.Scene {
-  initSim(fleetToConnectors(FLEET_SNAPSHOT))
+  initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
   const scene = new THREE.Scene()
-  buildCityCore(scene)
+  buildCityCore(scene, SEED)
   const api = createBuildings(scene, world, null)
   api.syncBuildings()
   // A live construction site mid-build: onboarding a registered connector

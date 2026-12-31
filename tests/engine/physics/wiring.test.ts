@@ -11,7 +11,7 @@ import { PHYSICS_SETTINGS, type PhysicsWorld, type WheeledProfile } from '../../
 import { simStateDigest } from '../../../src/engine/runtime/digest'
 import { createSimState, step, walkerActor, wheeledActor, type PhysicsActor, type SimState, type StepHost, type StepInput } from '../../../src/engine/runtime/step'
 import { TICK_MS } from '../../../src/engine/runtime/constants'
-import { vehicleTuning } from '../../../src/game/vehicles/vehicles/tuning'
+import { vehicleTuning } from '../../../src/engine/physics/tuning'
 import { startJolt } from '../../support/jolt'
 
 beforeAll(async () => {

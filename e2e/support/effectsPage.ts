@@ -7,8 +7,8 @@
 // spec: CITY-KIT-R025
 import * as THREE from 'three'
 import { WebGPURenderer } from 'three/webgpu'
-import { EFFECT_PRESETS, defineEffectPresets, emissionAt } from '../../src/game/rendering/particles/presets'
-import { createParticleSystem } from '../../src/game/rendering/particles/system'
+import { EFFECT_PRESETS, defineEffectPresets, emissionAt } from '../../src/engine/render/particles/presets'
+import { createParticleSystem } from '../../src/engine/render/particles/system'
 import { createParticleRenderer } from '../../src/engine/render/particles'
 
 export interface EffectMeasure {

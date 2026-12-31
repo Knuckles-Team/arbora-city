@@ -1,12 +1,18 @@
 // spec: CITY-CONTROL-R004.3
 import { describe, expect, it } from 'vitest'
-import { getAvatarState, getInputState, setPosition } from '../../../src/engine/avatar'
+import { getAvatarState, getInputState, setPosition, setAvatarWorldSeed } from '../../../src/engine/avatar'
 import {
   avatarInputPath,
   createInputDriver,
   type InputDriver,
   type InputSample,
 } from '../../../src/engine/control/inputBatch'
+
+// The vitest fixture world seed: the avatar's world queries — ground height,
+// walkable water — sample it, so the test names it before the first step.
+const SEED = 20261120
+
+setAvatarWorldSeed(SEED)
 
 /** The walking speed of `src/engine/avatar.ts`. */
 const WALK_SPEED = 3.5

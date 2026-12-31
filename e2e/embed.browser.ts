@@ -45,7 +45,7 @@ test('embed_page_boots_demo_without_host_and_live_with_injected_transport', asyn
   test.setTimeout(300_000)
 
   // Run 1: no host at all -- the page waits 2000 ms and boots the demo.
-  await page.goto('/')
+  await page.goto('/?seed=42')
   await expect(page.getByTestId('demo-badge')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByTestId('mode-badge')).toHaveText('SIMULATED')
 
@@ -69,7 +69,7 @@ test('embed_page_boots_demo_without_host_and_live_with_injected_transport', asyn
   // Run 2: the host object is present at load.
   await page.addInitScript(stubHostScript)
   await page.addInitScript(`window.arboraCityHost = window.__makeStubHost()`)
-  await page.goto('/')
+  await page.goto('/?seed=42')
   await expect(page.getByTestId('mode-badge')).toHaveText('LIVE', { timeout: 120_000 })
   await expect(page.getByTestId('demo-badge')).toBeHidden()
   const liveCalls = await page.evaluate(() => (window as unknown as { __hostCalls?: { op: string }[] }).__hostCalls ?? [])
@@ -85,7 +85,7 @@ test('embed_page_boots_demo_without_host_and_live_with_injected_transport', asyn
     const host = window.__makeStubHost()
     setTimeout(() => window.dispatchEvent(new CustomEvent('arbora-city:host', { detail: host })), 500)
   `)
-  await page3.goto('/')
+  await page3.goto('/?seed=42')
   await expect(page3.getByTestId('mode-badge')).toHaveText('LIVE', { timeout: 120_000 })
   await expect(page3.getByTestId('demo-badge')).toBeHidden()
   const eventCalls = await page3.evaluate(() => (window as unknown as { __hostCalls?: { op: string }[] }).__hostCalls ?? [])
@@ -107,7 +107,7 @@ test('embed_page_fills_the_window_at_phone_tablet_and_widescreen', async ({ page
   const tablet = { width: 1024, height: 768 }
   const wide = { width: 2560, height: 1440 }
   await page.setViewportSize(phone)
-  await page.goto('/')
+  await page.goto('/?seed=42')
   // The demo boots after the 2000 ms host wait; the canvas arrives with the renderer.
   const canvas = page.locator('#city canvas[data-engine]')
   await expect(canvas).toBeAttached({ timeout: 120_000 })

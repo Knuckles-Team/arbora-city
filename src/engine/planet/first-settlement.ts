@@ -6,6 +6,7 @@ import { reconcile } from './councils.js'
 import { settleDay } from './freight.js'
 // spec: CITY-WORLD-R122
 import type { Settlement } from './settlement.js'
+import { advanceDay } from '../core/clock.js'
 import { cashReserve, costs, expansionLots, tickSettlementEconomy, type Construction } from './settlement-economy.js'
 
 const machines = {
@@ -89,7 +90,7 @@ export function order(city: Settlement, event: Order): Settlement {
   if (event === 'step' || event === 'tick') {
     const council = transition('council', city.council, event)
     const settled = industry(reconcile(settleDay(city),true))
-    return { ...settled, council, economy: tickSettlementEconomy(settled.economy, 'neural', works) }
+    return advanceDay({ ...settled, council, economy: tickSettlementEconomy(settled.economy, 'neural', works) })
   }
   const council = transition('council', city.council, 'build')
   const treasury = economy.treasury - prices[event]

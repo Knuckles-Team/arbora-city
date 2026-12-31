@@ -6,9 +6,9 @@
  */
 // spec: CITY-RENDER-R009.5
 import type { Camera, Group } from 'three'
-import { defineEffectPresets } from '../../game/rendering/particles/presets.js'
-import { createParticleSystem, type ParticleSystem, type ParticleTier, type Vec3 } from '../../game/rendering/particles/system.js'
-import { PrecipitationManager, PrecipitationType, RAIN_TYPE } from '../../game/weather/weather/precipitation/precipitation.js'
+import { defineEffectPresets } from './particles/presets.js'
+import { createParticleSystem, type ParticleSystem, type ParticleTier, type Vec3 } from './particles/system.js'
+import { PrecipitationManager, PrecipitationType, RAIN_TYPE } from './precipitation.js'
 import { createParticleRenderer, type ParticleRenderer } from './particles.js'
 
 export interface ParticleFrameOptions {

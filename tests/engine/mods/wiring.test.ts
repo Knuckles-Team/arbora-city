@@ -84,8 +84,9 @@ describe('mount_loads_mods_before_the_first_step', () => {
     const reader = makeReader(dir)
     const rows = vi.fn(() => ({ 'item-1': { name: 'A' } }))
     const handle = mountCity(container, {
-      source: createDemoSource(),
+      source: createDemoSource(7),
       kitBaseUrl: '/k',
+      seed: 7,
       mods: { dir, packageVersion: '0.1.2', reader, rows },
     })
     await ready(handle)
@@ -105,8 +106,9 @@ describe('mount_loads_mods_before_the_first_step', () => {
   it('a mount without the mods option loads no mod and does not call the rows reader', async () => {
     const rows = vi.fn(() => null)
     const handle = mountCity(container, {
-      source: createDemoSource(),
+      source: createDemoSource(7),
       kitBaseUrl: '/k',
+      seed: 7,
       // The option is absent: nothing loads.
       mods: undefined,
     })

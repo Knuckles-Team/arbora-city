@@ -37,9 +37,8 @@ describe('the closed toolchain', () => {
     const underSrc = files.filter((f) => f.startsWith('src/'))
     expect(underSrc.length).toBeGreaterThan(0)
     expect(underSrc.filter((f) => !/\.(ts|css|json|html)$/.test(f))).toEqual([])
-    const outside = (f: string): boolean => !f.startsWith('third_party/')
-    expect(files.filter((f) => f.endsWith('.rs') && outside(f) && !f.startsWith('planet-engine/'))).toEqual([])
-    expect(files.filter((f) => f.endsWith('.py') && outside(f) && !f.startsWith('kit/') && !f.startsWith('skills/'))).toEqual([])
+    expect(files.filter((f) => f.endsWith('.rs') && !f.startsWith('planet-engine/'))).toEqual([])
+    expect(files.filter((f) => f.endsWith('.py') && !f.startsWith('kit/') && !f.startsWith('skills/'))).toEqual([])
   })
 })
 

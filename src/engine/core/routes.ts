@@ -123,7 +123,7 @@ export function validateTrainRoute(network: NetworkManifest, fromStation: string
   for (const id of [fromStation, toStation]) {
     const station = network.stations.find((s) => s.id === id && s.kind === 'rail')
     if (!station) return refuse('no-station')
-    if (!isDryFootprint({ x: station.x, z: station.z, w: 10, d: 6 }, 0, network.seed)) return refuse('no-station')
+    if (!isDryFootprint({ x: station.x, z: station.z, w: 10, d: 6 }, network.seed, 0)) return refuse('no-station')
   }
   const a = stationAnchor(network, fromStation)
   const b = stationAnchor(network, toStation)
@@ -198,7 +198,7 @@ export function validatePlaneRoute(
 ): RouteDecision {
   const seed = network.seed
   for (const point of [from, to]) {
-    if (!isDryFootprint({ x: point.x, z: point.z, w: AIRFIELD_FOOTPRINT.w, d: AIRFIELD_FOOTPRINT.d }, 0, seed)) {
+    if (!isDryFootprint({ x: point.x, z: point.z, w: AIRFIELD_FOOTPRINT.w, d: AIRFIELD_FOOTPRINT.d }, seed, 0)) {
       return refuse('no-airfield')
     }
   }

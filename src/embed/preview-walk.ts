@@ -1,5 +1,6 @@
 // spec: CITY-WORLD-R122
 import { transition } from '../engine/planet/first-settlement.js'
+import { readWorldRecord, worldSaveKey, writeWorldRecord } from '../engine/runtime/save.js'
 import * as THREE from 'three'
 import { makeSettlementSite, type Settlement } from '../engine/planet/settlement.js'
 import { createSettlementWalker, EYE_HEIGHT_M, type WalkPose } from '../engine/planet/settlement-walk.js'
@@ -13,7 +14,7 @@ const keysByDirection: Record<string, string> = {
 type Site = ReturnType<typeof makeSettlementSite>
 type Walker = ReturnType<typeof createSettlementWalker>
 
-export function createPreviewWalk(canvas: HTMLCanvasElement, savePrefix: string, schedule: () => void) {
+export function createPreviewWalk(canvas: HTMLCanvasElement, saveInstance: string, schedule: () => void) {
   const held = new Set<string>()
   const touch = new Map<number, string>()
   const offset = new THREE.Vector3()
@@ -30,21 +31,20 @@ export function createPreviewWalk(canvas: HTMLCanvasElement, savePrefix: string,
 
   function save() {
     if (!context) return
-    try {
-      localStorage.setItem(context.key, JSON.stringify(context.walker.pose))
-    } catch {
-      // Walking is available even if the browser disallows saving progress.
-    }
+    // Walking is available even if the browser disallows saving progress.
+    writeWorldRecord(context.key, JSON.stringify(context.walker.pose))
   }
 
   function start(world: ReturnType<typeof generateStarterSystem>, settlement: Settlement) {
-    const key = `${savePrefix}walk:${settlement.id}`
+    const key = worldSaveKey(saveInstance, settlement.id, 'walk')
     let saved: Partial<WalkPose> | undefined
-    try {
-      const encoded = localStorage.getItem(key)
-      if (encoded) saved = JSON.parse(encoded)
-    } catch {
-      // A missing or damaged save uses the street spawn.
+    const encoded = readWorldRecord(key)
+    if (encoded) {
+      try {
+        saved = JSON.parse(encoded)
+      } catch {
+        // A damaged save uses the street spawn.
+      }
     }
     context = { site: makeSettlementSite(world, settlement.direction), walker: createSettlementWalker(settlement, saved), key }
     mode = transition('walk', mode, 'start')

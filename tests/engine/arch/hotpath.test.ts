@@ -25,6 +25,10 @@ import { FLEET_SNAPSHOT, fleetToConnectors } from '../../../src/engine/core/ecos
 import { init2D } from '../../../src/engine/core/render2d'
 import { initSim, resetSim, world } from '../../../src/engine/core/sim'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so every boot reads the same world.
+const SEED = 20261120
+
 const FRAME_CALLS = 1200
 const FRAME_DELTA_S = 0.016
 const MAX_GROWTH_BYTES = 1024 * 1024
@@ -81,13 +85,13 @@ describe('CITY-ARCH-R017 — hot paths allocate nothing per tick or per frame', 
   // Building the city and compiling the first frames is not the measurement,
   // so it does not use the time of the test.
   beforeAll(() => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     restoreStub = recordingStub2D()
     container = document.createElement('div')
     Object.defineProperty(container, 'clientWidth', { value: 640 })
     Object.defineProperty(container, 'clientHeight', { value: 480 })
     document.body.appendChild(container)
-    renderer = init2D(container, world, { onSelect: () => undefined })
+    renderer = init2D(container, world, { onSelect: () => undefined, seed: SEED })
     for (let i = 0; i < 30; i++) renderer.render(FRAME_DELTA_S)
   })
 

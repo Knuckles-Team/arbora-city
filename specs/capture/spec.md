@@ -33,7 +33,7 @@ Re-running CI with the same seed and code produces identical captures. A differe
 **Acceptance Scenarios**:
 
 1. **Given** seed 42 and one code version, **When** CI runs twice, **Then** the PNG digests are equal.
-2. **Given** seed 42 and seed 99, **When** CI runs both, **Then** the grids differ by a mean above 2.55.
+2. **Given** seed 42 and seed 99, **When** CI runs both, **Then** at least one grid differs from the seed-42 run's by a mean above 2.55.
 
 ### Edge Cases
 

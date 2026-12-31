@@ -11,6 +11,10 @@
  * stub and loads to the same digest at the same tick; an edited digest
  * refuses `SAVE_DIGEST_MISMATCH` and the running tick continues; a full
  * storage refuses `SAVE_STORAGE_FULL`; the recording transport sees no call.
+ *
+ * CITY-WORLD-R122: the spine's world records live in one save store keyed by
+ * world identity — one save per body and instance; a refused write reports
+ * false and a refused read reports no save.
  */
 // spec: CITY-RUNTIME-R003.1
 import { describe, expect, it } from 'vitest'
@@ -20,11 +24,14 @@ import {
   loadDemoSave,
   loadSave,
   readDemoSave,
+  readWorldRecord,
   SAVE_STORAGE_KEY,
   saveCity,
   SaveRefusal,
   SAVE_MAX_STATE_CHARS,
+  worldSaveKey,
   writeDemoSave,
+  writeWorldRecord,
   type SaveContext,
   type SaveStorage,
 } from '../../../src/engine/runtime/save'
@@ -213,6 +220,27 @@ describe('the versioned save', () => {
     // The demo save writes nothing through the source: the recording transport saw no call.
     expect(source.kind).toBe('arbora')
     expect(recorded).toEqual([])
+  })
+
+  it('the_spine_world_records_live_in_one_store', () => {
+    // One save per body and instance: the key carries the instance, the world
+    // identity and the record kind when there is one.
+    expect(worldSaveKey('playtest', 'starter-v1/42/system/0/planet/1')).toBe('arbora-city.world:playtest:starter-v1/42/system/0/planet/1')
+    expect(worldSaveKey('playtest', 'starter-v1/42/system/0/planet/1/settlement/0', 'walk')).toBe('arbora-city.world:playtest:starter-v1/42/system/0/planet/1/settlement/0:walk')
+
+    const storage = new MapStorage()
+    const key = worldSaveKey('playtest', 'starter-v1/42/system/0/planet/1')
+    expect(readWorldRecord(key, storage)).toBeNull()
+    expect(writeWorldRecord(key, '{"day":1}', storage)).toBe(true)
+    expect(readWorldRecord(key, storage)).toBe('{"day":1}')
+    // A second instance is a different world: one save per body and instance.
+    expect(readWorldRecord(worldSaveKey('other', 'starter-v1/42/system/0/planet/1'), storage)).toBeNull()
+
+    // A refused write reports false; a refused read reports no save.
+    const full: SaveStorage = { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError') } }
+    expect(writeWorldRecord(key, '{}', full)).toBe(false)
+    const broken: SaveStorage = { getItem: () => { throw new Error('SecurityError') }, setItem: () => {} }
+    expect(readWorldRecord(key, broken)).toBeNull()
   })
 })
 

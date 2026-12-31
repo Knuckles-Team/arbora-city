@@ -83,7 +83,7 @@ describe('mountCity', () => {
   })
 
   it('mounts the 3D renderer on a served WebGL context and releases it on dispose', async () => {
-    const handle = mountCity(container, { source: createDemoSource(), kitBaseUrl: '/k' })
+    const handle = mountCity(container, { source: createDemoSource(7), kitBaseUrl: '/k', seed: 7 })
     await ready(handle)
     expect(['3d', '2d']).toContain(handle.getState().view)
     expect(container.querySelector('canvas')).not.toBeNull()
@@ -98,7 +98,7 @@ describe('mountCity', () => {
       if (contextId !== '2d') return null
       return (originalGetContext as (id: string, ...a: unknown[]) => RenderingContext | null).call(this, contextId, ...rest)
     } as typeof HTMLCanvasElement.prototype.getContext
-    const handle = mountCity(container, { source: createDemoSource(), kitBaseUrl: '/k' })
+    const handle = mountCity(container, { source: createDemoSource(7), kitBaseUrl: '/k', seed: 7 })
     await ready(handle)
     const states: number[] = []
     const off = handle.on('state', (s) => states.push(s.speed))
@@ -110,9 +110,9 @@ describe('mountCity', () => {
   })
 
   it('reports a source failure as an error state and mounts no renderer', async () => {
-    const source = createDemoSource()
+    const source = createDemoSource(7)
     source.fleet = () => Promise.reject(new Error('UNAVAILABLE'))
-    const handle = mountCity(container, { source, kitBaseUrl: '/k' })
+    const handle = mountCity(container, { source, kitBaseUrl: '/k', seed: 7 })
     await vi.waitFor(() => {
       expect(handle.getState().status).toBe('error')
     })

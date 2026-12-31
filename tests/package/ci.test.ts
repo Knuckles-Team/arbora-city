@@ -49,3 +49,18 @@ describe('kit_artifacts_untracked_job_exists', () => {
     expect(job).toContain('exit 1')
   })
 })
+
+describe('the spine acceptance lane gates the merge', () => {
+  // spec: CITY-PACKAGE-R001.6
+  it('the_spine_preview_lane_gates_the_slice', () => {
+    const jobMatch = ci.match(/spine-preview:[\s\S]*?(?=\n {2}#|\n {2}[a-z][\w-]*:|$)/)
+    expect(jobMatch, 'the spine-preview job exists').not.toBeNull()
+    const job = jobMatch![0]
+    // The lane reads the built kit and the planet module from the working tree, so both are built in the job.
+    expect(job).toContain('pnpm run kit:build')
+    expect(job).toContain('pnpm run planet:build')
+    expect(job).toContain('playwright install')
+    expect(job).toContain('universe-preview.config.ts')
+    expect(ci.match(/ci-required:[\s\S]*?needs: \[([^\]]*)\]/)![1]).toContain('spine-preview')
+  })
+})

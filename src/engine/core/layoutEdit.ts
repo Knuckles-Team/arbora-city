@@ -21,8 +21,8 @@ import {
 import type { DistrictArchetype } from '../scene3d/generators'
 import { DISTRICT_DOMAINS, ROAD_W, X_ROADS, Z_ROADS, plotDoor } from './layout'
 import type { world as SimWorld } from './sim'
-import { CITY_WORLD_SEED, generateIslandRoads, isDryFootprint } from './worldgen'
-import { isCitySandbox, pageSearch } from './sandbox'
+import { generateIslandRoads, isDryFootprint } from './worldgen'
+import { isCitySandbox } from './sandbox'
 
 /** The quarter-turn rotations the layout edit accepts (R032; mirrors schemas.ts). */
 const QUARTER_TURNS = [0, 90, 180, 270] as const
@@ -33,18 +33,22 @@ function dryBuildingSite(
   building: { w: number; d: number },
   site: { x: number; z: number },
   rotation: number,
+  seed: number,
 ): boolean {
   const door = plotDoor(site)
   const dx = door.x - site.x
   const dz = door.z - site.z
   return (
-    isDryFootprint({ ...site, w: building.w, d: building.d }, (rotation * Math.PI) / 180) &&
-    isDryFootprint({
-      x: site.x + dx / 2,
-      z: site.z + dz / 2,
-      w: Math.max(0.8, Math.abs(dx)),
-      d: Math.max(0.8, Math.abs(dz)),
-    })
+    isDryFootprint({ ...site, w: building.w, d: building.d }, seed, (rotation * Math.PI) / 180) &&
+    isDryFootprint(
+      {
+        x: site.x + dx / 2,
+        z: site.z + dz / 2,
+        w: Math.max(0.8, Math.abs(dx)),
+        d: Math.max(0.8, Math.abs(dz)),
+      },
+      seed,
+    )
   )
 }
 
@@ -209,7 +213,7 @@ export function roadSegmentId(from: string, to: string): string {
  * validator, OVERSTORY-DESIGN-R012.6), and the district style must name a
  * known domain and archetype. A refused edit is never applied.
  */
-export function validateEdit(edit: LayoutEdit, world: World, graph: RoadGraph): EditVerdict {
+export function validateEdit(edit: LayoutEdit, world: World, graph: RoadGraph, seed: number): EditVerdict {
   switch (edit.kind) {
     case 'move-building': {
       if (!(edit.buildingId in world.buildings)) return { ok: false, reason: 'not-movable' }
@@ -222,7 +226,7 @@ export function validateEdit(edit: LayoutEdit, world: World, graph: RoadGraph): 
       if (plot.construction) return { ok: false, reason: 'plot-under-construction' }
       if (edit.rotation !== undefined && !(QUARTER_TURNS as readonly number[]).includes(edit.rotation))
         return { ok: false, reason: 'invalid-rotation' }
-      if (!dryBuildingSite(b, plot, edit.rotation ?? b.rot)) return { ok: false, reason: 'building-hits-water' }
+      if (!dryBuildingSite(b, plot, edit.rotation ?? b.rot, seed)) return { ok: false, reason: 'building-hits-water' }
       return { ok: true }
     }
     case 'rotate-building': {
@@ -231,7 +235,7 @@ export function validateEdit(edit: LayoutEdit, world: World, graph: RoadGraph): 
       if (b.category !== 'connector') return { ok: false, reason: 'not-movable' }
       if (!(QUARTER_TURNS as readonly number[]).includes(edit.rotation))
         return { ok: false, reason: 'invalid-rotation' }
-      if (!dryBuildingSite(b, b, edit.rotation)) return { ok: false, reason: 'building-hits-water' }
+      if (!dryBuildingSite(b, b, edit.rotation, seed)) return { ok: false, reason: 'building-hits-water' }
       return { ok: true }
     }
     case 'add-road': {
@@ -345,6 +349,7 @@ export function validateDocument(
   doc: LayoutOverride,
   world: World,
   graph: RoadGraph,
+  seed: number,
 ): { ok: boolean; reasons: string[] } {
   const reasons: string[] = []
   // Moves: final-state plot occupancy.
@@ -363,7 +368,7 @@ export function validateDocument(
       reasons.push(`move: plot ${m.plot} does not exist`)
       continue
     }
-    if (!dryBuildingSite(b, world.plots[m.plot], m.rotation)) {
+    if (!dryBuildingSite(b, world.plots[m.plot], m.rotation, seed)) {
       reasons.push(`move: ${m.buildingId} foundation or entrance intersects water`)
       continue
     }
@@ -420,10 +425,11 @@ export function validateDocument(
   return { ok: reasons.length === 0, reasons }
 }
 
-/** The road graph the derived layout ships with (the grid the district grew on). */
-export function derivedRoadGraph(): RoadGraph {
-  if (isCitySandbox() && new URLSearchParams(pageSearch()).has('seed')) {
-    return generateIslandRoads(CITY_WORLD_SEED, [])
+/** The road graph the derived layout ships with: the seeded island where the
+ * sandbox runs, the grid the district grew on elsewhere. */
+export function derivedRoadGraph(seed: number): RoadGraph {
+  if (isCitySandbox()) {
+    return generateIslandRoads(seed, [])
   }
   return deriveRoadGraph(X_ROADS, Z_ROADS, { segmentWidth: ROAD_W })
 }
@@ -437,7 +443,7 @@ export function derivedRoadGraph(): RoadGraph {
  * order; the district styles replace the derived archetypes. Idempotent:
  * applying the same document twice leaves the world unchanged.
  */
-export function applyDocument(world: World, doc: LayoutOverride): RoadGraph {
+export function applyDocument(world: World, doc: LayoutOverride, seed: number): RoadGraph {
   const moves = new Map<string, BuildingMove>()
   for (const m of doc.moves) moves.set(m.buildingId, m)
   for (const b of Object.values(world.buildings)) {
@@ -455,7 +461,7 @@ export function applyDocument(world: World, doc: LayoutOverride): RoadGraph {
     b.door = plotDoor(targetPlot)
     b.access = targetPlot.access
   }
-  const graph = derivedRoadGraph()
+  const graph = derivedRoadGraph(seed)
   for (const r of doc.roads) {
     if (r.kind === 'add') {
       if (r.from && r.to && r.from in graph.nodes && r.to in graph.nodes && !(r.segmentId in graph.segments)) {

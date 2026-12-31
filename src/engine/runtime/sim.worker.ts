@@ -101,6 +101,8 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
   let appliedEvents: SourceEvent[] = []
   let fleetOf: Extract<SimCommand, { type: 'init' }>['fleet']
   let layoutOf: Extract<SimCommand, { type: 'init' }>['layout']
+  // The world seed of this run; a scrub replays over it, never over a default.
+  let seedOf: number | undefined
   // Commands apply in the order they arrived, at the start of the next tick (CITY-RUNTIME-R002.2).
   const queue: Array<{ kind: 'input'; action: SimInput | ControlInput } | { kind: 'events'; events: SourceEvent[] }> = []
   const pending: StepInput[] = []
@@ -146,8 +148,10 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
   /** Apply the commands that arrived since the last tick, in arrival order; returns how many applied. */
   const flushQueue = (): number => {
     let applied = 0
+    // Commands arrive after init; before it there is no seeded world to apply them to.
+    if (seedOf === undefined) return 0
     for (const item of queue.splice(0)) {
-      if (item.kind === 'input') applyCityInput(item.action)
+      if (item.kind === 'input') applyCityInput(item.action, seedOf)
       else
         for (const event of item.events) {
           applyEvent(event)
@@ -241,6 +245,7 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
       switch (command.type) {
         case 'init': {
           // spec: CITY-RUNTIME-R003.2 — a restored save boots from the stored state; absent boots a fresh one.
+          seedOf = command.seed
           state = command.state !== undefined ? deserializeSimState(command.state) : createSimState(command.seed, command.startTimeS, command.speed)
           clock = new CityClockMachine(command.mode)
           citySpeed = command.speed > 0 ? command.speed : 1
@@ -352,7 +357,9 @@ export const createSimHost = (post: Post, deps: SimDeps = {}): SimWorkerHost => 
         }
         case 'scrub': {
           // The replayed window replaces the world; the run restarts over it and the mirror resyncs (R029).
-          replayRun(command.actions, { durationGameS: command.durationGameS, dtGame: 5, ...(fleetOf ? { fleet: fleetOf } : {}), ...(world.layoutDoc ?? layoutOf ? { layout: (world.layoutDoc ?? layoutOf) as NonNullable<typeof layoutOf> } : {}) })
+          // A scrub before init has no world seed to replay over, and refuses.
+          if (seedOf === undefined) return
+          replayRun(command.actions, { seed: seedOf, durationGameS: command.durationGameS, dtGame: 5, ...(fleetOf ? { fleet: fleetOf } : {}), ...(world.layoutDoc ?? layoutOf ? { layout: (world.layoutDoc ?? layoutOf) as NonNullable<typeof layoutOf> } : {}) })
           run = createCityRun(onCityTick)
           resync = true
           postWorld()

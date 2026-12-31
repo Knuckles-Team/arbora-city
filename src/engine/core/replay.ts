@@ -18,7 +18,6 @@
  */
 import { FLEET_SNAPSHOT, fleetToConnectors, type FleetServer } from './ecosystem'
 import { bus, setReplaying, setTimeSource, type CityEvent } from './events'
-import { DEFAULT_SEED } from './prng'
 import type { LayoutOverride } from './layoutEdit'
 import {
   applyLayoutEdit,
@@ -36,8 +35,8 @@ import {
 export const REPLAY_DEFAULT_DURATION_GAME_S = 300
 
 export interface ReplayOptions {
-  /** The seed the replayed PRNG is initialised with (default: fixed). */
-  seed?: number
+  /** The world seed the replayed run boots with — the same seed the run was recorded under. */
+  seed: number
   /** In-game seconds to simulate (default: the ~300 s fixed schedule). */
   durationGameS?: number
   /** In-game seconds per fixed tick (default: 5). */
@@ -72,8 +71,8 @@ export interface ReplayResult {
  * timestamps; approvals are recorded for the scrubber's timeline while the
  * gate resolution itself is part of the deterministic simulation.
  */
-export function replayRun(actions: RecordedAction[], opts: ReplayOptions = {}): ReplayResult {
-  const seed = opts.seed ?? DEFAULT_SEED
+export function replayRun(actions: RecordedAction[], opts: ReplayOptions): ReplayResult {
+  const seed = opts.seed
   const dtGame = opts.dtGame ?? 5
   const dtReal = opts.dtReal ?? dtGame / world.timeScale
   const duration = opts.durationGameS ?? REPLAY_DEFAULT_DURATION_GAME_S
@@ -93,10 +92,10 @@ export function replayRun(actions: RecordedAction[], opts: ReplayOptions = {}): 
   // even when a boot fails.
   setReplaying(true)
   try {
-    initSim(fleetToConnectors(opts.fleet ?? FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(opts.fleet ?? FLEET_SNAPSHOT), seed)
     // The same city the operator sees (R032): the replayed world applies the
     // stored layout document over its derived placement before the first tick.
-    if (opts.layout) applyLayoutEdit(opts.layout)
+    if (opts.layout) applyLayoutEdit(opts.layout, seed)
     const due = [...actions].sort((a, b) => a.ts - b.ts)
     let ai = 0
     const target = world.absGameS + duration

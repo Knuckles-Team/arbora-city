@@ -248,6 +248,7 @@ function crosswalkArms(graph: RoadGraph): { x: number; z: number; rotY: number; 
 
 function buildMesh(
   graph: RoadGraph,
+  seed: number,
   roadMat: THREE.MeshStandardMaterial,
   roadGeo: THREE.BufferGeometry | null,
   sidewalkMat: THREE.MeshStandardMaterial,
@@ -306,7 +307,7 @@ function buildMesh(
   // by road segments and junctions. The serviced basin remains flat.
   for (const vertices of [pos, sidewalkPos]) {
     for (let i = 0; i < vertices.length; i += 3) {
-      vertices[i + 1] += regionalTerrainHeight(vertices[i], vertices[i + 2])
+      vertices[i + 1] += regionalTerrainHeight(vertices[i], vertices[i + 2], seed)
     }
   }
   roadGeo?.dispose()
@@ -335,7 +336,7 @@ function buildMesh(
     const s = new THREE.Vector3(1, 1, 1)
     arms.forEach((a, i) => {
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a.rotY)
-      p.set(a.x, regionalTerrainHeight(a.x, a.z) + 0.03, a.z)
+      p.set(a.x, regionalTerrainHeight(a.x, a.z, seed) + 0.03, a.z)
       s.set(a.roadWidth / ROAD_W, 1, 1)
       M.compose(p, q, s)
       crosswalks.setMatrixAt(i, M)
@@ -352,7 +353,7 @@ function buildMesh(
  * the crosswalk instances for the new graph, and `dispose` removes both
  * meshes and frees the materials.
  */
-export function createRoads(scene: THREE.Scene, graph: RoadGraph): RoadsApi {
+export function createRoads(scene: THREE.Scene, graph: RoadGraph, seed: number): RoadsApi {
   const trimTex = trimSheetTexture()
   const roadMat = new THREE.MeshStandardMaterial({ map: trimTex, roughness: 0.95 })
   const sidewalkMat = new THREE.MeshStandardMaterial({ map: sidewalkTexture(), roughness: 0.92 })
@@ -373,7 +374,7 @@ export function createRoads(scene: THREE.Scene, graph: RoadGraph): RoadsApi {
     if (road) scene.remove(road)
     if (sidewalks) scene.remove(sidewalks)
     if (crosswalks) scene.remove(crosswalks)
-    const next = buildMesh(g, roadMat, roadGeo, sidewalkMat, sidewalkGeo, crosswalkGeo, crosswalkMat)
+    const next = buildMesh(g, seed, roadMat, roadGeo, sidewalkMat, sidewalkGeo, crosswalkGeo, crosswalkMat)
     road = next.road
     sidewalks = next.sidewalks
     crosswalks = next.crosswalks

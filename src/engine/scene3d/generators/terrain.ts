@@ -25,17 +25,6 @@ export interface TerrainParams {
   talus: number
 }
 
-export const DEFAULT_TERRAIN: TerrainParams = {
-  seed: 20261120,
-  size: 64,
-  octaves: 4,
-  persistence: 0.5,
-  scale: 24,
-  seaLevel: 0.42,
-  erosion: 12,
-  talus: 0.02,
-}
-
 export interface Heightmap {
   size: number
   heights: Float32Array
@@ -62,7 +51,7 @@ function sample(grid: Float32Array, n: number, x: number, z: number): number {
 }
 
 /** Build the heightmap in [0, 1]. Pure and deterministic. */
-export function generateTerrain(p: TerrainParams = DEFAULT_TERRAIN): Heightmap {
+export function generateTerrain(p: TerrainParams): Heightmap {
   const n = p.size
   const h = new Float32Array(n * n)
   const L = 64

@@ -108,7 +108,7 @@ describe('multimodal route graph (R048.16)', () => {
     const airfields: { x: number; z: number }[] = []
     for (let z = -240; z <= 240; z += 24) {
       for (let x = -240; x <= 240; x += 24) {
-        if (isDryFootprint({ x, z, w: AIRFIELD_FOOTPRINT.w, d: AIRFIELD_FOOTPRINT.d }, 0, SEED)) {
+        if (isDryFootprint({ x, z, w: AIRFIELD_FOOTPRINT.w, d: AIRFIELD_FOOTPRINT.d }, SEED, 0)) {
           airfields.push({ x, z })
         }
       }

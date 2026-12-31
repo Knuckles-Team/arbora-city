@@ -49,6 +49,11 @@ it('first_settlement_charter', () => {
   expect(city.charter).toBe('earned')
   expect(parseSettlement(world, JSON.stringify(city))).toEqual(city)
   expect(city.mayor).toBe('Ada')
+  // The founding parcel table is retired: a version one save is re-laid out by the current
+  // build order, so it lays out exactly like the version two save of the same record.
+  const relic = { ...city, version: 1 as const }
+  expect(parseSettlement(world, JSON.stringify(relic))).toBeDefined()
+  expect(getSettlementLayout(relic)).toEqual(getSettlementLayout({ ...city, version: 2 }))
   const sizes = new Set<number>()
   for (let i = 0; i < 64; i++) {
     const layout = getSettlementLayout({ ...city, planetId: String(i), economy: { ...city.economy, builds: Array(12).fill('farm') } })

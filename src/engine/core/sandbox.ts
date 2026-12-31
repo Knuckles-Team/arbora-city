@@ -13,7 +13,8 @@ export function isCitySandbox(
 
 /**
  * The query string of the page that mounted the city. The simulation worker has no `window`; the page hands it
- * its query string as the worker `name`, so both threads derive the same world seed (CITY-RUNTIME-R001.1).
+ * its query string as the worker `name`, which is the page's context carried into the worker. The world seed
+ * itself travels with the init command (CITY-RUNTIME-R002.4) — the worker never derives a seed from the query.
  */
 export function pageSearch(): string {
   if (typeof window !== 'undefined') return window.location.search

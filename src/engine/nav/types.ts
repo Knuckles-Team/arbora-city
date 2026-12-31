@@ -3,7 +3,7 @@
  * @description The navigation seam (CITY-ARCH-R020.3). Every exported function
  * of `src/engine/nav/recast/` takes and returns only these types: plain
  * numbers, typed arrays and our own ids. No upstream type or handle appears
- * here, in `src/game/`, in `SimState` or in a save.
+ * here, in `SimState` or in a save.
  */
 
 import { sha256Text } from './sha256'

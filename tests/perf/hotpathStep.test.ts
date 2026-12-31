@@ -12,6 +12,10 @@ import { FLEET_SNAPSHOT, fleetToConnectors } from '../../src/engine/core/ecosyst
 import { initSim, resetSim, spawnTestCharacter, world } from '../../src/engine/core/sim'
 import { createCityRun } from '../../src/engine/runtime/cityRun'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so every boot reads the same world.
+const SEED = 20261120
+
 const ENTITY_COUNT = 1000
 const WARM_UP_TICKS = 100
 const TIME_TICKS = 1200
@@ -31,7 +35,7 @@ describe('CITY-ARCH-R017: the step allocates nothing per tick', () => {
   })
 
   it('step_allocates_nothing', () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     for (let i = 0; i < ENTITY_COUNT; i++) {
       const angle = (i / ENTITY_COUNT) * Math.PI * 2
       spawnTestCharacter(`test-${i}`, 'core', Math.cos(angle) * 40, Math.sin(angle) * 40)

@@ -113,6 +113,20 @@ export function getInputState(): InputState { return inputState; }
 
 let currentMode: AvatarMode = 'Overview';
 
+// ---- World seed ---------------------------------------------------------------
+
+let worldSeed: number | null = null;
+
+/** The mounted world's seed. Every world query of the avatar — ground height, walkable water — needs it; the host sets it at mount. */
+export function setAvatarWorldSeed(seed: number): void {
+  worldSeed = seed;
+}
+
+function requireWorldSeed(): number {
+  if (worldSeed === null) throw new Error('AVATAR_WORLD_NOT_SEEDED');
+  return worldSeed;
+}
+
 export function setMode(mode: AvatarMode): void {
   if (mode === currentMode) return;
   const prev = currentMode;
@@ -292,7 +306,7 @@ export function tick(dt: number): AvatarState {
   avatarState.eyeHeight = currentMode === 'FirstPerson' ? EYE_HEIGHT_FIRST_PERSON : EYE_HEIGHT_STREET;
 
   // Terrain-aware height
-  const terr = terrainHeight(avatarState.position.x, avatarState.position.z);
+  const terr = terrainHeight(avatarState.position.x, avatarState.position.z, requireWorldSeed());
   avatarState.position.height = Math.max(terr, 0.02);
 
   // Pointer lock updates
@@ -347,7 +361,7 @@ function tickWalking(dt: number): void {
   const nz = avatarState.position.z + fz;
 
   // Walkable check: not in water
-  if (!inWater(nx, nz)) {
+  if (!inWater(nx, nz, requireWorldSeed())) {
     avatarState.position.x = nx;
     avatarState.position.z = nz;
   }
@@ -359,7 +373,7 @@ function tickWalking(dt: number): void {
   if (keys['KeyE']) avatarState.pitch -= 1.5 * dt;
 
   // Terrain-aware height
-  const terr = terrainHeight(avatarState.position.x, avatarState.position.z);
+  const terr = terrainHeight(avatarState.position.x, avatarState.position.z, requireWorldSeed());
   avatarState.position.height = Math.max(terr, 0.02);
 }
 
@@ -395,7 +409,7 @@ function tickVehicle(dt: number): void {
   const nx = avatarState.position.x - dx;
   const nz = avatarState.position.z - dz;
 
-  if (!inWater(nx, nz)) {
+  if (!inWater(nx, nz, requireWorldSeed())) {
     avatarState.position.x = nx;
     avatarState.position.z = nz;
   }

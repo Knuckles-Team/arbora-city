@@ -16,8 +16,12 @@ import { createNpcDialogueManager, parseEmotion, parseGesture } from '../../src/
 import { initSim, resetSim, world } from '../../src/engine/core/sim'
 import type { CityRenderer, NpcResponse } from '../../src/engine/core/types'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so every boot reads the same world.
+const SEED = 20261120
+
 function boot(): void {
-  initSim(fleetToConnectors(FLEET_SNAPSHOT))
+  initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
 }
 
 let mockSayCalls: { charId: string; text: string }[]

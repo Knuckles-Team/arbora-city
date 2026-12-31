@@ -17,11 +17,14 @@ import { rollMap, type MapState } from './map-selection.js'
 // spec: CITY-RENDER-R013
 import { viewTransition, type View } from './district-scenery.js'
 import * as THREE from 'three'
-import { WebGPURenderer } from 'three/webgpu'
+// spec: CITY-RENDER-R001.1
+import { backendOf, createRenderer, selectBackend } from '../engine/render/backend.js'
 import { detectSoftwareRenderer, probeWebgpuAdapter, selectProfile } from '../engine/arch/profiles.js'
 import { createSettlement, getSettlementLayout, parseSettlement, recommendSettlement, validateSettlement, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
 // spec: CITY-WORLD-R122
 import { objectives, order, prices, Refusal, transition, type Order } from '../engine/planet/first-settlement.js'
+import { dayOf, GOVERNOR_DAY_REAL_S } from '../engine/core/clock.js'
+import { readWorldRecord, worldSaveKey, writeWorldRecord } from '../engine/runtime/save.js'
 import { settlementCapacity } from '../engine/planet/settlement-economy.js'
 import { waterFeaturesFor } from '../engine/planet/surface-water.js'
 import { createWorldNavigation } from '../engine/planet/navigation.js'
@@ -42,10 +45,14 @@ const formatKm = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 const params = new URLSearchParams(location.search)
 const rawSeed = params.get('seed')
 const instance = params.get('instance') ?? ''
-const savePrefix = /^[a-zA-Z0-9_-]{1,48}$/.test(instance) ? `arbora-world:${instance}:` : 'arbora-world:'
-const seed = rawSeed !== null && /^\d{1,10}$/.test(rawSeed) && Number(rawSeed) <= 0xffffffff
-  ? Number(rawSeed)
-  : 42
+const saveInstance = /^[a-zA-Z0-9_-]{1,48}$/.test(instance) ? instance : ''
+// Every world names its seed (CITY-PACKAGE-R004.2): the page refuses without one.
+const parsedSeed = rawSeed !== null && /^\d{1,10}$/.test(rawSeed) && Number(rawSeed) <= 0xffffffff ? Number(rawSeed) : null
+if (parsedSeed === null) {
+  status.textContent = 'This world needs a seed: open the page with ?seed=<an integer from 0 to 4294967295>.'
+  throw new Error('universe-preview: a world seed is required')
+}
+const seed = parsedSeed
 let nativeElevation: NativeElevation | undefined
 if (params.get('terrain') === NATIVE_RECIPE) {
   status.textContent = 'Loading planetary terrain…'
@@ -147,12 +154,12 @@ function label(distanceM: number) {
 }
 
 async function run() {
-  // WebGPU where the browser has it, WebGL2 through the same node materials where it does not. Every real device
-  // profile multisamples; the software-GL profile of the CI browsers does not (CITY-ARCH-R016).
-  const renderer = new WebGPURenderer({ canvas, antialias: profile.msaa, logarithmicDepthBuffer: true })
-  await renderer.init()
-  canvas.dataset.kitFamilies = String(await prepareDistrict())
-  canvas.dataset.backend = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'webgpu' : 'webgl2'
+  // spec: CITY-RENDER-R001.1 — one backend choice at startup: WebGPU where the browser has it, WebGL2 through the
+  // same node materials where it does not. Every real device profile multisamples; the software-GL profile of the
+  // CI browsers does not (CITY-ARCH-R016).
+  const renderer = await createRenderer(canvas, await selectBackend(canvas, location.search), { antialias: profile.msaa, logarithmicDepthBuffer: true })
+  canvas.dataset.kitFamilies = String(await prepareDistrict(seed))
+  canvas.dataset.backend = backendOf(renderer)
   let view: View = 'controls'
   function changeView(event: 'toggle' | 'escape') {
     view = viewTransition(view, event)
@@ -217,7 +224,7 @@ async function run() {
 
   function syncClock() {
     window.clearInterval(governorTimer)
-    if (settlement?.council === 'governor') governorTimer = window.setInterval(() => act('tick'), 1600)
+    if (settlement?.council === 'governor') governorTimer = window.setInterval(() => act('tick'), GOVERNOR_DAY_REAL_S * 1000)
   }
 
   const area = document.querySelector<HTMLSelectElement>('#region')!
@@ -265,12 +272,8 @@ async function run() {
     area.dispatchEvent(new Event('change'))
   },schedule)
   function loadSurvey() {
-    let raw: string | null = null
-    try {
-      raw = localStorage.getItem(`${savePrefix}${system.world.home.id}`)
-    } catch {
-      // Browser policies may disable storage for private play sessions.
-    }
+    // Browser policies may disable storage for private play sessions; a refused read is no save.
+    const raw = readWorldRecord(worldSaveKey(saveInstance, system.world.home.id))
     settlement = parseSettlement(system.world, raw)
     syncClock()
     surveyDirection = settlement?.direction ?? system.world.site.direction
@@ -282,12 +285,7 @@ async function run() {
   }
 
   function saveSettlement(record: Settlement) {
-    try {
-      localStorage.setItem(`${savePrefix}${record.planetId}`, JSON.stringify(record))
-      return true
-    } catch {
-      return false
-    }
+    return writeWorldRecord(worldSaveKey(saveInstance, record.planetId), JSON.stringify(record))
   }
 
   function refreshSurvey() {
@@ -306,7 +304,7 @@ async function run() {
     if (settlement) {
       const economy = settlement.economy
       const region = system.district?.region ?? 'temperate'
-      climate = forecast(seed ^ selected.index, economy.day, region, climateMode)
+      climate = forecast(seed ^ selected.index, dayOf(settlement), region, climateMode)
       forecastLabel.textContent = region + ' · ' + climate.season + ' · ' + climate.weather
       canvas.dataset.season = climate.season
       canvas.dataset.weather = climate.weather
@@ -375,7 +373,7 @@ async function run() {
   let lastTime = 0
   const pointers = new Map<number, { x: number; y: number }>()
   let gesture: 'idle' | 'tap' | 'drag' | 'pinch' = 'idle'
-  const walk = createPreviewWalk(canvas, savePrefix, schedule)
+  const walk = createPreviewWalk(canvas, saveInstance, schedule)
 
   function schedule() {
     if (requested) return

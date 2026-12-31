@@ -179,7 +179,7 @@ function clonePose(pose: CameraPose): CameraPose {
  * CITY-AVATAR-R010.5 an optional `source` selects the camera each frame: the rig drives the
  * planning, street and chase cameras, tweens mode changes onto the live camera pose, and a
  * cinematic pose overrides everything at once. Without a source the rig behaves as R002 built it. */
-export function createCameraRig(initial: CameraPose, policy?: MotionPolicy, source?: CameraSource): CameraRig {
+export function createCameraRig(initial: CameraPose, seed: number, policy?: MotionPolicy, source?: CameraSource): CameraRig {
   const current = clonePose(initial)
   current.quaternion = normalizeQuat(current.quaternion)
   let fade = 1
@@ -187,7 +187,7 @@ export function createCameraRig(initial: CameraPose, policy?: MotionPolicy, sour
   const queue: QueuedRequest[] = []
 
   // spec: CITY-AVATAR-R010.5 — the source-driven cameras and the mode memory.
-  const planning = source !== undefined ? new PlanningCamera() : null
+  const planning = source !== undefined ? new PlanningCamera(seed) : null
   const street = source !== undefined ? new StreetCamera() : null
   let lastMode: AvatarMode | null = null
   let vehicleId: string | null = null

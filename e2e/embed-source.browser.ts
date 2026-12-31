@@ -8,7 +8,7 @@ test('mounts through the injected Arbora transport when live is requested', asyn
     Object.assign(window, {
       embedTestOps: ops,
       arboraCityHost: {
-        kitBaseUrl: '/test-kit',
+        kitBaseUrl: '/build/kit',
         transport: {
           async invoke(op: string) {
             ops.push(op)
@@ -20,7 +20,7 @@ test('mounts through the injected Arbora transport when live is requested', asyn
       },
     })
   })
-  await page.goto('/src/embed/index.html?source=host')
+  await page.goto('/src/embed/index.html?source=host&seed=42')
   await expect(page.getByText('LIVE', { exact: true })).toBeVisible({ timeout: 10_000 })
   expect(await page.evaluate(() => [...new Set(Reflect.get(window, 'embedTestOps'))]))
     .toEqual(['fleet.catalog.list', 'fleet.city.edit_layer.get'])
@@ -31,7 +31,7 @@ test('mounts through the injected Arbora transport when live is requested', asyn
 })
 
 test('reports an unavailable host without switching to simulated data', async ({ page }) => {
-  await page.goto('/src/embed/index.html?source=host')
+  await page.goto('/src/embed/index.html?source=host&seed=42')
   await expect(page.getByRole('alert')).toHaveText(/Live city unavailable/)
   await expect(page.locator('#city canvas')).toHaveCount(0)
 })

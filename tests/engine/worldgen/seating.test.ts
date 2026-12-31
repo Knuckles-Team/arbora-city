@@ -6,7 +6,7 @@
  * height for placement: renderedGroundHeight equals a downward raycast onto
  * the built ground geometry within 0.0001 m at 10,000 seeded points; a shore
  * fixture whose analytic height passes but whose rendered surface dips below
- * the freeboard fails the dry check; every building of CITY_WORLD_SEED has
+ * the freeboard fails the dry check; every building of the fixture world has
  * each corner at or above -0.06 m; and the scene carries one plinth per
  * building whose bottom is at or below lowY - 0.1, top at or above
  * highY + 0.15, with the body starting at the plinth top.
@@ -18,7 +18,6 @@ import { describe, expect, it } from 'vitest'
 import { GROUND_SIZE } from '../../../src/engine/core/layout'
 import { buildCityCore } from '../../../src/engine/core/render3d/scene'
 import {
-  CITY_WORLD_SEED,
   FOUNDATION_FREEBOARD_M,
   MAX_PLINTH_RISE_M,
   SEA_LEVEL_M,
@@ -105,10 +104,10 @@ describe('CITY-KIT-R017 buildings stand on dry ground', () => {
       shore,
       'a shore point whose analytic height passes but whose rendered surface dips below the freeboard exists',
     ).not.toBeNull()
-    expect(isDryFootprint({ x: shore![0], z: shore![1], w: 2, d: 2 }, 0, SEED)).toBe(false)
+    expect(isDryFootprint({ x: shore![0], z: shore![1], w: 2, d: 2 }, SEED, 0)).toBe(false)
     const riverX = riverCentreAt(0)
     expect(isRegionalWater(riverX, 0, SEED)).toBe(true)
-    expect(isDryFootprint({ x: riverX, z: 0, w: 6, d: 6 }, 0, SEED)).toBe(false)
+    expect(isDryFootprint({ x: riverX, z: 0, w: 6, d: 6 }, SEED, 0)).toBe(false)
 
     // Change 3, seating: seatFootprint reports the lowest and highest
     // rendered ground over the same samples; the rise limit is 2.5 m and a
@@ -118,16 +117,16 @@ describe('CITY-KIT-R017 buildings stand on dry ground', () => {
     let dry: { x: number; z: number; w: number; d: number } | null = null
     for (let x = -320; x <= 320 && !dry; x += 20) {
       for (let z = -320; z <= 320 && !dry; z += 20) {
-        if (isDryFootprint({ x, z, w: 8, d: 8 }, 0, SEED)) dry = { x, z, w: 8, d: 8 }
+        if (isDryFootprint({ x, z, w: 8, d: 8 }, SEED, 0)) dry = { x, z, w: 8, d: 8 }
       }
     }
     expect(dry, 'a dry footprint exists').not.toBeNull()
-    const seat = seatFootprint(dry!, 0, SEED)
+    const seat = seatFootprint(dry!, SEED, 0)
     expect(seat.highY).toBeGreaterThanOrEqual(seat.lowY)
 
-    // Every building of CITY_WORLD_SEED: each corner is at or above
+    // Every building of the fixture world: each corner is at or above
     // -0.06 m — the generator places only through isDryFootprint.
-    const massing = generateRegionalMassing(CITY_WORLD_SEED)
+    const massing = generateRegionalMassing(SEED)
     expect(massing.length).toBeGreaterThan(0)
     for (const b of massing) {
       const sin = Math.sin(b.yaw ?? 0)
@@ -143,7 +142,7 @@ describe('CITY-KIT-R017 buildings stand on dry ground', () => {
         const cx = b.x + u * cos + v * sin
         const cz = b.z - u * sin + v * cos
         expect(
-          renderedGroundHeight(cx, cz),
+          renderedGroundHeight(cx, cz, SEED),
           `the corner of the building at (${b.x}, ${b.z}) stands on dry ground`,
         ).toBeGreaterThanOrEqual(FREEBOARD)
       }
@@ -153,7 +152,7 @@ describe('CITY-KIT-R017 buildings stand on dry ground', () => {
     // building, its bottom at or below lowY - 0.1, its top at or above
     // highY + 0.15, and the body starts at the plinth top.
     const scene = new THREE.Scene()
-    buildCityCore(scene)
+    buildCityCore(scene, SEED)
     const plinths: Array<{ x: number; z: number; bottom: number; top: number }> = []
     const bodies: Array<{ x: number; z: number; bottom: number }> = []
     let plinthCount = 0
@@ -186,7 +185,7 @@ describe('CITY-KIT-R017 buildings stand on dry ground', () => {
     const near = (v: { x: number; z: number }, x: number, z: number): boolean =>
       Math.abs(v.x - x) < 1e-3 && Math.abs(v.z - z) < 1e-3
     for (const b of massing) {
-      const seatOfB = seatFootprint({ x: b.x, z: b.z, w: b.w, d: b.d }, b.yaw ?? 0)
+      const seatOfB = seatFootprint({ x: b.x, z: b.z, w: b.w, d: b.d }, SEED, b.yaw ?? 0)
       const plinth = plinths.find((p) => near(p, b.x, b.z))
       expect(plinth, `a plinth instance exists for the building at (${b.x}, ${b.z})`).toBeDefined()
       // The bounds are checked to 0.1 mm — three orders below the plinth's

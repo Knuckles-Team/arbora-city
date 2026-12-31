@@ -19,7 +19,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 test('control_writes_preview_then_execute', async ({ page }) => {
   test.setTimeout(300_000)
   await page.addInitScript(STUB_INIT_SCRIPT)
-  await page.goto('/')
+  await page.goto('/?seed=42')
   // The page mounts over the stub transport: LIVE means the injected host won.
   await expect(page.getByTestId('mode-badge')).toHaveText('LIVE', { timeout: 60_000 })
 

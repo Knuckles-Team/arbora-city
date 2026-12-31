@@ -44,7 +44,6 @@ import {
 } from './render3d/traffic'
 import { createWaterFleet, tickWaterFleet, type WaterVessel } from './waterways'
 import {
-  CITY_WORLD_SEED,
   generateFrontageSites,
   generateRoadsideMassing,
   generateRegionalPlants,
@@ -55,7 +54,7 @@ import {
 import { applyDocument, derivedRoadGraph, type LayoutOverride } from './layoutEdit'
 import { bus, makeEvent, type CityEvent } from './events'
 import { dsin, dcos, datan2 } from '../arch/detmath'
-import { DEFAULT_SEED, createGenerator, defaultPrng, type Generator, type Prng } from './prng'
+import { createGenerator, mulberry32, type Generator, type Prng } from './prng'
 import * as Economy from './economy'
 
 // ---- Agent state machine (R006) --------------------------------------------
@@ -498,9 +497,10 @@ export function advanceSubSteps(
 }
 
 // ---- The seeded PRNG (R014) -------------------------------------------------
-// The only randomness the simulation uses. Tests and the replay driver
-// replace it with an identically-seeded instance for exact sequences.
-let rng: Generator = createGenerator(DEFAULT_SEED)
+// The only randomness the simulation uses, and it has no default: a run that
+// has not been seeded draws nothing. `setSimRandom` at boot injects the
+// mounted world seed; tests and the replay driver do the same.
+let rng: Generator | null = null
 
 /** Inject a seeded generator (tests, replay). */
 export function setSimRandom(seed: number): void {
@@ -514,11 +514,13 @@ export function restoreSimRandom(value: number): void {
 
 /** One deterministic draw in [0, 1). */
 export function simRandom(): number {
+  if (rng === null) throw new Error('SIM_NOT_SEEDED')
   return rng.draw()
 }
 
 /** The raw generator state the caller can carry through its state (CITY-RUNTIME-R002.1). */
 export function simRandomState(): number {
+  if (rng === null) throw new Error('SIM_NOT_SEEDED')
   return rng.state()
 }
 
@@ -764,12 +766,16 @@ export function onlineConnectors(w: Pick<typeof world, 'connectors' | 'buildings
  * (CITY-WORLD-R002/R008). Plots are reserved in district-domain order
  * (never catalog order) so each domain is a contiguous block of the district.
  */
-export function initSim(connectors: ConnectorDef[]): void {
+export function initSim(connectors: ConnectorDef[], seed: number): void {
   if (world.initialized) return
+  // The run's PRNG is the mounted world seed: one seed, one world (R014).
+  // A caller that carries its own generator state (save restore, replay)
+  // re-injects it after boot; an unseeded world draws nothing.
+  setSimRandom(seed)
   world.connectors = connectors
   world.absGameS = world.clock
-  world.roadGraph = derivedRoadGraph()
-  world.waterFleet = createWaterFleet(CITY_WORLD_SEED)
+  world.roadGraph = derivedRoadGraph(seed)
+  world.waterFleet = createWaterFleet(seed)
   world.traffic = null
   let coreSites: FrontageSite[] = []
   if ('seed:0' in world.roadGraph.nodes) {
@@ -778,7 +784,7 @@ export function initSim(connectors: ConnectorDef[]): void {
       ...HOUSES.map((_, index) => ({ id: `home-${index}`, w: 4, d: 4 })),
       ...PLOTS.map((_, index) => ({ id: `plot-${index}`, w: 5.6, d: 5.6 })),
     ]
-    const sites = generateFrontageSites(world.roadGraph, CITY_WORLD_SEED, requests)
+    const sites = generateFrontageSites(world.roadGraph, seed, requests)
     coreSites = sites.filter((site) => !site.id.startsWith('plot-') && !site.id.startsWith('home-'))
     if (coreSites.length !== CORE_LANDMARKS.length)
       throw new Error('Seed cannot place all city landmarks beside roads')
@@ -838,7 +844,7 @@ export function initSim(connectors: ConnectorDef[]): void {
   }
 
   if ('seed:0' in world.roadGraph.nodes) {
-    world.regionalMassing = generateRoadsideMassing(world.roadGraph, CITY_WORLD_SEED, [
+    world.regionalMassing = generateRoadsideMassing(world.roadGraph, seed, [
       ...Object.values(world.buildings),
       ...world.plots.map((plot) => ({ ...plot, w: 5.6, d: 5.6 })),
       ...world.homes.map((home) => ({ ...home, w: 4, d: 4 })),
@@ -865,7 +871,7 @@ export function initSim(connectors: ConnectorDef[]): void {
         : [],
     ),
   ]
-  world.regionalPlants = generateRegionalPlants(world.roadGraph, CITY_WORLD_SEED, plantObstacles, plantPaths)
+  world.regionalPlants = generateRegionalPlants(world.roadGraph, seed, plantObstacles, plantPaths)
 
   ROSTER.forEach((r, i) => {
     const ch = new Character(r, i)
@@ -883,8 +889,8 @@ export function initSim(connectors: ConnectorDef[]): void {
   world.districtStyles = {}
   world.layoutDoc = null
 
-  // Initialise the economic engine (R069–R076).
-  Economy.initEconomy(defaultPrng())
+  // Initialise the economic engine (R069–R076), seeded by the run's world seed.
+  Economy.initEconomy(mulberry32(seed))
 
   world.initialized = true
 }
@@ -1014,9 +1020,9 @@ export function rerouteCharacters(): void {
  * door — a walker re-paths from where it stands, a character queued at the
  * old door steps onto the new one. Idempotent for an already-applied doc.
  */
-export function applyLayoutEdit(doc: LayoutOverride): void {
+export function applyLayoutEdit(doc: LayoutOverride, seed: number): void {
   const moved = new Set(doc.moves.map((m) => m.buildingId))
-  applyDocument(world, doc)
+  applyDocument(world, doc, seed)
   for (const ch of world.characters) {
     if (!ch.task || !moved.has(ch.task.buildingId)) continue
     const b = world.buildings[ch.task.buildingId]
@@ -1604,7 +1610,7 @@ export function tickSim(dtGame: number, dtReal: number, dtWall = dtReal): void {
       Economy.tickEconomy()
       assignEconomyVehicles()
       // Character scaling runs alongside the economy tick (R092, R107).
-      adjustCharacterCount(() => rng.draw())
+      adjustCharacterCount(simRandom)
       world.needsCharacterAdjustment = false
     }
   }
@@ -1703,7 +1709,7 @@ export function tickSim(dtGame: number, dtReal: number, dtWall = dtReal): void {
   // Population scaling (R092): adjust the character roster to match the
   // economy-derived population after the population tick has run.
   if (world.needsCharacterAdjustment) {
-    adjustCharacterCount(() => rng.draw())
+    adjustCharacterCount(simRandom)
     world.needsCharacterAdjustment = false
   }
 

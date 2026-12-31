@@ -239,7 +239,7 @@ export function parkTexture(): THREE.CanvasTexture {
  * A macro terrain map for the regional world: grass, soil and scrub bands
  * avoid the monochrome grey field while remaining deterministic and cheap.
  */
-export function terrainTexture(): THREE.CanvasTexture {
+export function terrainTexture(seed: number): THREE.CanvasTexture {
   const c = document.createElement('canvas')
   c.width = c.height = 512
   const g = ctx2d(c)
@@ -248,7 +248,7 @@ export function terrainTexture(): THREE.CanvasTexture {
   // back to the same green texture.
   g.fillStyle = paletteColor('facade-cloud')
   g.fillRect(0, 0, 512, 512)
-  const rand = mulberry32(20261120)
+  const rand = mulberry32(seed)
   // Turquoise is reserved for actual water surfaces; mixing it into the
   // entire land map made the city read as a dirty, desaturated field.
   const colors = ['rgba(60,72,64,0.22)', 'rgba(255,255,255,0.16)', 'rgba(92,72,44,0.15)']

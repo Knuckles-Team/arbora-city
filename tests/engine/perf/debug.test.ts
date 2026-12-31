@@ -66,7 +66,7 @@ describe('the Debug section', () => {
     expect(JSON.stringify(tail)).not.toContain('value-')
 
     // A selected building reports its class, role key and form id; the HUD shows `getDebug()`.
-    const handle = mountCity(container, { source: createDemoSource(42), kitBaseUrl: '/city-kit' })
+    const handle = mountCity(container, { source: createDemoSource(42), kitBaseUrl: '/city-kit', seed: 42 })
     await vi.waitFor(() => expect(handle.getState().status).toBe('ready'), { timeout: 60_000 })
     handle.dispatch({ type: 'setSelected', hit: { kind: 'building', id: 'nextcloud-mcp' } })
     const sample = handle.getDebug()

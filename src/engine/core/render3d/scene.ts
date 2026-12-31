@@ -28,7 +28,7 @@ import { createParticleFrame } from '../../render/particleFrame'
 import { renderWeather, type WeatherView } from '../../render/weather'
 // spec: CITY-ACCESS-R001.1
 import type { MotionPolicy } from '../../access/motion'
-import { PrecipitationType } from '../../../game/weather/weather/precipitation/precipitation'
+import { PrecipitationType } from '../../render/precipitation'
 import { applyRasterScale, detectSoftwareRenderer, probeWebgpuAdapter, selectProfile, type Profile } from '../../arch/profiles'
 import {
   createScenePipeline,
@@ -41,7 +41,6 @@ import { ARCHETYPE_GUIDE, SCENE_COLORS } from '../../scene3d/palette'
 import { BUILDING_POS, GROUND_SIZE, HOUSES, PLOTS, X_ROADS, Z_ROADS } from '../layout'
 import { tagExempt } from '../provenance'
 import {
-  CITY_WORLD_SEED,
   generateRegionalMassing,
   generateRegionalPlants,
   generateRoadsideMassing,
@@ -98,7 +97,7 @@ const OCEAN_SIZE = 3600
  * used by generation. This is deliberately geometry, not a stretched beach
  * texture: it gives the player a visible, physical coast in every direction.
  */
-function createCoastlineRibbon(): THREE.BufferGeometry {
+function createCoastlineRibbon(seed: number): THREE.BufferGeometry {
   const segments = 144
   const vertices: number[] = []
   const colors: number[] = []
@@ -112,7 +111,7 @@ function createCoastlineRibbon(): THREE.BufferGeometry {
     const beachMix = Math.max(0, Math.min(1, (Math.sin(theta) + 0.35) * 0.72))
     const colour = rock.clone().lerp(sand, beachMix)
     for (const inset of [13, 2, -9]) {
-      const point = islandCoastPoint(theta, inset)
+      const point = islandCoastPoint(theta, seed, inset)
       vertices.push(point.x, inset < -1 ? -0.15 : 0.035, point.z)
       colors.push(colour.r, colour.g, colour.b)
     }
@@ -300,7 +299,7 @@ export interface CityCore {
  * board boundary.  The road tree starts at real basin endpoints and joins a
  * building's front setback, avoiding per-frame pathfinding or physics.
  */
-function withRegionalRoads(base: RoadGraph, massing: readonly RegionalMassing[]): RoadGraph {
+function withRegionalRoads(base: RoadGraph, massing: readonly RegionalMassing[], seed: number): RoadGraph {
   const nodes: RoadGraph['nodes'] = { ...base.nodes }
   const segments: RoadGraph['segments'] = { ...base.segments }
   const anchors = Object.values(nodes).filter((node) => node.kind === 'endpoint' || node.z <= -50)
@@ -331,7 +330,7 @@ function withRegionalRoads(base: RoadGraph, massing: readonly RegionalMassing[])
       .slice(0, 8)
       .find((anchor) =>
         sampleRoadCurve(anchor.x, anchor.z, node.x, node.z, 1, segmentId, 1).every(
-          ({ x, z }) => !isRegionalWater(x, z, undefined, 3),
+          ({ x, z }) => !isRegionalWater(x, z, seed, 3),
         ),
       )
     if (!previous) continue
@@ -359,6 +358,7 @@ function withRegionalRoads(base: RoadGraph, massing: readonly RegionalMassing[])
  */
 export function buildCityCore(
   scene: THREE.Scene,
+  seed: number,
   graph?: RoadGraph,
   layoutWorld?: Pick<World, 'buildings' | 'plots' | 'homes' | 'regionalMassing'> &
     Partial<Pick<World, 'waterFleet' | 'regionalPlants'>>,
@@ -367,14 +367,14 @@ export function buildCityCore(
   // scene carries one of these — the material audit enforces it.
   const trimTex = trimSheetTexture()
   const parkTex = parkTexture()
-  const terrainTex = terrainTexture()
+  const terrainTex = terrainTexture(seed)
   const waterTex = waterTexture()
   const woodTex = woodTexture()
   const metalTex = metalTexture()
   const litSheet = litWindowSheet()
   // One graph drives both asphalt and vehicle routes. Layout edits therefore
   // cannot leave traffic moving over stale, invisible straight lanes.
-  const editableRoadGraph = graph ?? derivedRoadGraph()
+  const editableRoadGraph = graph ?? derivedRoadGraph(seed)
 
   // ---- Ground ----------------------------------------------------------------
   const groundGeo = new THREE.PlaneGeometry(GROUND_SIZE, GROUND_SIZE, 72, 72)
@@ -393,7 +393,7 @@ export function buildCityCore(
     const x = terrainPos.getX(i)
     const z = terrainPos.getZ(i)
     // Water is a real basin, never a paper strip lying across a hillside.
-    terrainPos.setY(i, isRegionalWater(x, z) ? -1.25 : regionalTerrainHeight(x, z))
+    terrainPos.setY(i, isRegionalWater(x, z, seed) ? -1.25 : regionalTerrainHeight(x, z, seed))
     const biome = new THREE.Color(biomeColor[regionalBiome(x, z)])
     terrainColor.push(biome.r, biome.g, biome.b)
   }
@@ -443,12 +443,12 @@ export function buildCityCore(
   const regionalMassing =
     'seed:0' in editableRoadGraph.nodes
       ? (layoutWorld?.regionalMassing ??
-        generateRoadsideMassing(editableRoadGraph, CITY_WORLD_SEED, [
+        generateRoadsideMassing(editableRoadGraph, seed, [
           ...Object.values(layoutWorld?.buildings ?? BUILDING_POS),
           ...(layoutWorld?.plots ?? PLOTS).map((plot) => ({ ...plot, w: 5.6, d: 5.6 })),
           ...(layoutWorld?.homes ?? HOUSES).map((house) => ({ ...house, w: 4, d: 4 })),
         ]))
-      : generateRegionalMassing()
+      : generateRegionalMassing(seed)
   const approachPositions: number[] = []
   const approachIndices: number[] = []
   const sharedAccess = layoutWorld
@@ -476,8 +476,8 @@ export function buildCityCore(
     for (let i = 0; i <= segments; i++) {
       const x = access.roadX + (dx * i) / segments
       const z = access.roadZ + (dz * i) / segments
-      approachPositions.push(x + px, renderedGroundHeight(x + px, z + pz) + 0.04, z + pz)
-      approachPositions.push(x - px, renderedGroundHeight(x - px, z - pz) + 0.04, z - pz)
+      approachPositions.push(x + px, renderedGroundHeight(x + px, z + pz, seed) + 0.04, z + pz)
+      approachPositions.push(x - px, renderedGroundHeight(x - px, z - pz, seed) + 0.04, z - pz)
       if (i < segments) {
         const index = base + i * 2
         approachIndices.push(index, index + 2, index + 1, index + 1, index + 2, index + 3)
@@ -530,7 +530,7 @@ export function buildCityCore(
     plinths.name = 'plinths'
     members.forEach((building, index) => {
       const seat = seatFootprint(
-        { x: building.x, z: building.z, w: building.w, d: building.d }, building.yaw ?? 0)
+        { x: building.x, z: building.z, w: building.w, d: building.d }, seed, building.yaw ?? 0)
       const plinthBottom = seat.lowY - 0.1
       const plinthTop = seat.highY + 0.15
       const ground = plinthTop
@@ -574,15 +574,15 @@ export function buildCityCore(
   // was applied before the renderer booted); absent it the derived grid is
   // drawn — the tests measure the core against that default.
   const roadGraph =
-    'seed:0' in editableRoadGraph.nodes ? editableRoadGraph : withRegionalRoads(editableRoadGraph, regionalMassing)
-  const roadLayer = createRoads(scene, roadGraph)
+    'seed:0' in editableRoadGraph.nodes ? editableRoadGraph : withRegionalRoads(editableRoadGraph, regionalMassing, seed)
+  const roadLayer = createRoads(scene, roadGraph, seed)
   // ---- Regional biome vegetation -------------------------------------------
   // Two instanced meshes provide the island's ecological scale.  Candidate
   // positions are generated once from the world seed and rejected against
   // water, the serviced basin, regional roads and building footprints; this
   // is generation-time collision control, never a per-frame physics pass.
   const regionalPlants =
-    layoutWorld?.regionalPlants ?? generateRegionalPlants(roadGraph, CITY_WORLD_SEED, regionalMassing)
+    layoutWorld?.regionalPlants ?? generateRegionalPlants(roadGraph, seed, regionalMassing)
   const regionalTrunkGeo = new THREE.CylinderGeometry(0.09, 0.18, 3.4, 6)
   // A fuller crown avoids the flat, lollipop silhouette that a vertically
   // compressed icosahedron produced in the regional overview.
@@ -618,7 +618,7 @@ export function buildCityCore(
     snow: '#8ca7a8',
   }
   regionalPlants.forEach((plant, index) => {
-    const ground = renderedGroundHeight(plant.x, plant.z)
+    const ground = renderedGroundHeight(plant.x, plant.z, seed)
     regionalPlantTransform.position.set(plant.x, ground + 1.7 * plant.scale, plant.z)
     regionalPlantTransform.rotation.y = index * 1.91
     regionalPlantTransform.scale.set(plant.scale, plant.scale, plant.scale)
@@ -665,7 +665,7 @@ export function buildCityCore(
   // The river follows the same centreline and water mask used by placement.
   // No free-standing bridge is rendered unless the road graph owns one.
   const river = new THREE.Mesh(
-    createRiverGeometry(CITY_WORLD_SEED, GROUND_SIZE),
+    createRiverGeometry(seed, GROUND_SIZE),
     new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.24, metalness: 0.14 }),
   )
   river.name = 'generated-river'
@@ -676,7 +676,7 @@ export function buildCityCore(
   // strips. It shares the worldgen coast, so this is a navigable boundary,
   // not a cosmetic layer over an invisible square limit.
   const coastline = new THREE.Mesh(
-    createCoastlineRibbon(),
+    createCoastlineRibbon(seed),
     new THREE.MeshStandardMaterial({ map: terrainTex, vertexColors: true, roughness: 1 }),
   )
   coastline.receiveShadow = true
@@ -823,7 +823,7 @@ export function buildCityCore(
     // spec: CITY-KIT-R017 -- the house seats on its plinth: plan footprint
     // plus 0.2 m a side, bottom lowY - 0.1, top highY + 0.15, the body
     // starting at the plinth top.
-    const seat = seatFootprint({ x: h.x, z: h.z, w: 4, d: 4 }, 0)
+    const seat = seatFootprint({ x: h.x, z: h.z, w: 4, d: 4 }, seed)
     const plinthBottom = seat.lowY - 0.1
     const plinthTop = seat.highY + 0.15
     const ground = plinthTop
@@ -893,8 +893,8 @@ export function buildCityCore(
   function rebuildRoadsideProps(graph: RoadGraph): void {
     for (const child of roadsideGroup.children) if (child instanceof THREE.InstancedMesh || child instanceof THREE.BatchedMesh) child.dispose()
     roadsideGroup.clear()
-    const props = generateRoadsideProps(graph, CITY_WORLD_SEED, roadsideObstacles).filter(
-      (prop) => renderedGroundHeight(prop.x, prop.z) > SEA_LEVEL_M + 0.1,
+    const props = generateRoadsideProps(graph, seed, roadsideObstacles).filter(
+      (prop) => renderedGroundHeight(prop.x, prop.z, seed) > SEA_LEVEL_M + 0.1,
     )
     // spec: CITY-PERF-R016.3 -- the bus shelters are one batch (a roof, a bench and two posts per shelter), the shelter
     // being the owner of its four instances.
@@ -904,7 +904,7 @@ export function buildCityCore(
     props
       .filter((prop) => prop.kind === 'shelter')
       .forEach((stop, owner) => {
-        shelterAt.position.set(stop.x, renderedGroundHeight(stop.x, stop.z), stop.z)
+        shelterAt.position.set(stop.x, renderedGroundHeight(stop.x, stop.z, seed), stop.z)
         shelterAt.rotation.set(0, stop.rotation, 0)
         shelterAt.updateMatrix()
         const place = (geometry: THREE.BufferGeometry, x: number, y: number, z: number): void => {
@@ -921,7 +921,7 @@ export function buildCityCore(
     if (positions.length) {
       const hydrants = new THREE.InstancedMesh(hydrantGeo, hydrantMat, positions.length)
       positions.forEach(({ x, z }, i) => {
-        civicTransform.position.set(x, renderedGroundHeight(x, z) + 0.27, z)
+        civicTransform.position.set(x, renderedGroundHeight(x, z, seed) + 0.27, z)
         civicTransform.rotation.set(0, 0, 0)
         civicTransform.updateMatrix()
         hydrants.setMatrixAt(i, civicTransform.matrix)
@@ -939,7 +939,7 @@ export function buildCityCore(
       // surface, not an authored PBR one.
       glows.userData.marker = 'streetlight-glow'
       lamps.forEach((lamp, i) => {
-        const y = renderedGroundHeight(lamp.x, lamp.z)
+        const y = renderedGroundHeight(lamp.x, lamp.z, seed)
         civicTransform.position.set(lamp.x, y, lamp.z)
         civicTransform.rotation.set(0, lamp.rotation, 0)
         civicTransform.updateMatrix()
@@ -958,19 +958,22 @@ export function buildCityCore(
     z: Z_ROADS[1 + ((i * 5) % (Z_ROADS.length - 2))] + 1.7,
     rotation: i % 2 ? Math.PI / 2 : 0,
   }))
+  // spec: CITY-ARCH-R017 -- the seed-bound height queries are built once per
+  // scene, never per frame.
+  const regionalHeight = (x: number, z: number): number => regionalTerrainHeight(x, z, seed)
   const junctionControls = createJunctionControls(
     scene,
     roadGraph,
     signalPoleGeo,
     signalGeo,
     signalMat,
-    regionalTerrainHeight,
+    regionalHeight,
     legacySignals,
   )
   const traffic = { body: trafficBody, cabin: trafficCabin, routes: routesOrNone(roadGraph) }
   const roads: RoadsApi = {
     rebuild(nextGraph): void {
-      const nextRegionalGraph = 'seed:0' in nextGraph.nodes ? nextGraph : withRegionalRoads(nextGraph, regionalMassing)
+      const nextRegionalGraph = 'seed:0' in nextGraph.nodes ? nextGraph : withRegionalRoads(nextGraph, regionalMassing, seed)
       roadLayer.rebuild(nextRegionalGraph)
       traffic.routes = routesOrNone(nextRegionalGraph)
       junctionControls.rebuild(nextRegionalGraph)
@@ -995,7 +998,7 @@ export function buildCityCore(
   return {
     houseLights,
     houses,
-    groundHeight: renderedGroundHeight,
+    groundHeight: (x: number, z: number): number => renderedGroundHeight(x, z, seed),
     lampGlowMaterial,
     watercraft,
     aircraft,
@@ -1070,6 +1073,8 @@ export interface CitySceneOptions {
    * one-way door.
    */
   onContextRestored?: () => void
+  /** The mounted world's seed: every generator of the scene samples it. */
+  seed: number
 }
 
 export async function createCityScene(container: HTMLElement, world: World, opts: CitySceneOptions): Promise<CityScene> {
@@ -1331,7 +1336,9 @@ function assembleCityScene(container: HTMLElement, world: World, opts: CityScene
   // ---- Static city geometry (ground, roads, water, houses, parks, lamps) ----
   // The world's live road graph (a stored layout document may already be
   // applied at boot — the second viewer boots into the edited city, R032).
-  const core = buildCityCore(scene, world.roadGraph ?? undefined, world)
+  const core = buildCityCore(scene, opts.seed, world.roadGraph ?? undefined, world)
+  // spec: CITY-ARCH-R017 -- the seed-bound traffic height query is built once, not per frame.
+  const trafficGround = (x: number, z: number): number => regionalTerrainHeight(x, z, opts.seed)
   // Retain the occupancy map rather than allocating a new Map every frame.
   // This is part of the steady-state renderer contract: leaving a demo open
   // must not gradually turn ordinary ambience into garbage-collection stalls.
@@ -1434,7 +1441,7 @@ function assembleCityScene(container: HTMLElement, world: World, opts: CityScene
     const fleet = world.traffic
     core.junctionControls.update(fleet?.elapsed ?? 0)
     core.traffic.body.count = core.traffic.cabin.count = fleet?.routes.length ?? 0
-    writeTrafficInstances(core.traffic, fleet, regionalTerrainHeight)
+    writeTrafficInstances(core.traffic, fleet, trafficGround)
     // Headlights follow the night for the whole fleet; brake lights are per instance.
     ;(core.traffic.body.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.3 + 0.7 * night
     ;(core.traffic.cabin.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.15

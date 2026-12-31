@@ -86,7 +86,7 @@ describe('the embed boot', () => {
     let mountedAgain = 0
     const refused = await boot({
       container: page,
-      search: '?scenario=no-such-scenario',
+      search: '?seed=7&scenario=no-such-scenario',
       loadScenario: (ref) => loadScenario(ref, scenarioFetch, 'http://localhost/'),
       mountCity: (el, opts) => {
         mountedAgain++

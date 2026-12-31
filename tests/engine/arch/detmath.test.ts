@@ -87,7 +87,7 @@ describe('detmath', () => {
   })
 })
 
-describe('the math refusal does not cover rendering, audio and the DOM folders', () => {
+describe('the math refusal does not cover rendering, presentation and kit folders', () => {
   const linter = new Linter({ configType: 'flat' })
   const config: Linter.Config[] = [
     { files: ['src/**/*.ts'], languageOptions: { parser: tseslint.parser as Linter.Parser, sourceType: 'module' } },
@@ -96,13 +96,13 @@ describe('the math refusal does not cover rendering, audio and the DOM folders',
   const count = (source: string, filename: string): number =>
     linter.verify(source, config, { filename }).filter((m) => m.severity === 2).length
 
-  it('rendering, audio and the DOM layers may use Math freely', () => {
-    expect(count('export const x = Math.sin(1)\n', 'src/game/rendering/foo.ts')).toBe(0)
-    expect(count('export const y = Math.pow(2, 3)\n', 'src/game/audio/foo.ts')).toBe(0)
-    expect(count('export const z = Math.atan2(1, 1)\n', 'src/game/ui/foo.ts')).toBe(0)
+  it('rendering, presentation and kit layers may use Math freely', () => {
+    expect(count('export const x = Math.sin(1)\n', 'src/engine/render/foo.ts')).toBe(0)
+    expect(count('export const y = Math.pow(2, 3)\n', 'src/engine/scene3d/foo.ts')).toBe(0)
+    expect(count('export const z = Math.atan2(1, 1)\n', 'src/engine/kit/foo.ts')).toBe(0)
   })
 
-  it('game rules are covered by the math refusals', () => {
-    expect(count('export const x = Math.sin(1)\n', 'src/game/foo.ts')).toBe(1)
+  it('simulation physics are covered by the math refusals', () => {
+    expect(count('export const x = Math.sin(1)\n', 'src/engine/physics/foo.ts')).toBe(1)
   })
 })

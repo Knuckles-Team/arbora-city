@@ -12,6 +12,10 @@ import { init2D, supportsWebGL } from '../../src/engine/core/render2d'
 import { initSim, resetSim, world } from '../../src/engine/core/sim'
 import { stepCity } from '../../src/engine/runtime/cityRun'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so every boot reads the same world.
+const SEED = 20261120
+
 function installRecording2D(): { texts: string[]; rects: number; images: number[][]; restore: () => void } {
   const texts: string[] = []
   const images: number[][] = []
@@ -83,7 +87,7 @@ describe('init2D (R015)', () => {
   })
 
   it('renders shared traffic without advancing or resetting the simulation', () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     stepCity(1, 0.05)
     const fleet = world.traffic
     expect(fleet?.routes.length).toBe(28)
@@ -92,10 +96,10 @@ describe('init2D (R015)', () => {
     const container = document.createElement('div')
     document.body.appendChild(container)
     try {
-      const first = init2D(container, world, { onSelect: () => undefined })
+      const first = init2D(container, world, { onSelect: () => undefined, seed: SEED })
       first.render(0.05)
       first.dispose()
-      const second = init2D(container, world, { onSelect: () => undefined })
+      const second = init2D(container, world, { onSelect: () => undefined, seed: SEED })
       second.render(0.05)
       expect(world.traffic).toBe(fleet)
       expect(fleet!.routes.map((route) => route.motion.distance)).toEqual(before)
@@ -109,14 +113,14 @@ describe('init2D (R015)', () => {
   })
 
   it('fits the full 3D ground extent and zooms around the pointer', () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const { images, restore } = installRecording2D()
     const container = document.createElement('div')
     Object.defineProperty(container, 'clientWidth', { value: 900 })
     Object.defineProperty(container, 'clientHeight', { value: 900 })
     document.body.appendChild(container)
     try {
-      const renderer = init2D(container, world, { onSelect: () => undefined })
+      const renderer = init2D(container, world, { onSelect: () => undefined, seed: SEED })
       renderer.render(0.016)
       expect(images.at(-1)).toEqual([0, 0, 900, 900])
       renderer.setViewport?.({ x: 120, z: -80, verticalSpan: 180 })
@@ -144,12 +148,12 @@ describe('init2D (R015)', () => {
   })
 
   it('renders the same city graph the 3D view uses', () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const { texts, restore } = installRecording2D()
     try {
       const container = document.createElement('div')
       document.body.appendChild(container)
-      const renderer = init2D(container, world, { onSelect: () => undefined })
+      const renderer = init2D(container, world, { onSelect: () => undefined, seed: SEED })
       // 2D renderer + economic overlay canvas (R096).
       expect(container.children).toHaveLength(2)
       // The first child is the main 2D canvas; the second is the overlay.
@@ -175,12 +179,12 @@ describe('init2D (R015)', () => {
   })
 
   it('exposes the full CityRenderer handle', () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const { restore } = installRecording2D()
     try {
       const container = document.createElement('div')
       document.body.appendChild(container)
-      const renderer = init2D(container, world, { onSelect: () => undefined })
+      const renderer = init2D(container, world, { onSelect: () => undefined, seed: SEED })
       expect(() => {
         renderer.render(0.016)
       }).not.toThrow()
@@ -206,7 +210,7 @@ describe('init2D (R015)', () => {
   })
 
   it('selects characters and buildings by picking against the shared world', () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const { restore } = installRecording2D()
     try {
       const container = document.createElement('div')
@@ -215,6 +219,7 @@ describe('init2D (R015)', () => {
       document.body.appendChild(container)
       let hit: unknown = null
       const renderer = init2D(container, world, {
+        seed: SEED,
         onSelect: (h) => {
           hit = h
         },

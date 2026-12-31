@@ -21,6 +21,7 @@ import { CinematicMachine } from '../avatar/cameras/cinematic'
 import { motionPolicy } from '../access/motion'
 import { bus, makeEvent, setMode, setTimeSource } from './events'
 import { installCityFidelity, type CityFidelityHandle } from './fidelity'
+import { setAvatarWorldSeed } from '../avatar'
 import { derivedRoadGraph, emptyLayoutOverride, nextDocument, validateEdit, type LayoutOverride } from './layoutEdit'
 import { EXEMPT_NONKIT_PINS } from './provenance'
 import { init2D, supportsWebGL } from './render2d'
@@ -83,7 +84,8 @@ export interface MountOptions {
   /** The directory the host serves the verified kit from. */
   kitBaseUrl: string
   quality?: CityQuality
-  seed?: number
+  /** The seed of the world this mount runs. Required: every mount names its world seed (CITY-PACKAGE-R001.4, CITY-PACKAGE-R004.2). */
+  seed: number
   reducedMotion?: boolean
   /** The in-game time of day the city starts at, in seconds since midnight (CITY-PACKAGE-R004.3). */
   startTime?: number
@@ -298,7 +300,9 @@ async function verifyAssets(): Promise<void> {
 export function createCityRuntime(container: HTMLElement, options: MountOptions): CityHandle {
   const { source } = options
   const quality = options.quality ?? 'auto'
-  const seed = options.seed ?? 42
+  const seed = options.seed
+  // The avatar's world queries — ground height, walkable water — sample the mounted seed.
+  setAvatarWorldSeed(seed)
   // spec: CITY-ACCESS-R001.1 — the one motion policy resolves once at mount:
   // the query, the mount option and the R001.6 setting (until R001.7 wires it)
   // all feed it, and every moving presentation reads it.
@@ -534,7 +538,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     if (view !== '3d' || kept3d || disposed) return
     kept3d = renderer
     view = '2d'
-    renderer = init2D(holder, world, { onSelect })
+    renderer = init2D(holder, world, { onSelect, seed })
     const viewport = kept3d?.getViewport?.()
     if (viewport) renderer.setViewport?.(viewport)
     ui?.setRenderer(renderer)
@@ -564,13 +568,13 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     let nextR: CityRenderer
     let actualView = next
     if (next === '2d') {
-      nextR = init2D(holder, world, { onSelect })
+      nextR = init2D(holder, world, { onSelect, seed })
       kept3d = null
     } else {
       try {
-        nextR = await init3D(holder, world, { onSelect, ...ctxLostOpts })
+        nextR = await init3D(holder, world, { onSelect, ...ctxLostOpts, seed })
       } catch {
-        nextR = init2D(holder, world, { onSelect })
+        nextR = init2D(holder, world, { onSelect, seed })
         actualView = '2d'
       }
     }
@@ -714,7 +718,7 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     toggleFirstPerson,
     startTour: () => ui?.startTour(),
     layoutEdit: async (edit) => {
-      const verdict = validateEdit(edit, world, world.roadGraph ?? derivedRoadGraph())
+      const verdict = validateEdit(edit, world, world.roadGraph ?? derivedRoadGraph(seed), seed)
       if (!verdict.ok) return { ok: false, reason: verdict.reason }
       if (!source.capabilities.edits) return { ok: false, reason: 'unavailable' }
       try {
@@ -1024,13 +1028,13 @@ export function createCityRuntime(container: HTMLElement, options: MountOptions)
     view = supportsWebGL() ? '3d' : '2d'
     if (view === '3d') {
       try {
-        renderer = await init3D(holder, world, { onSelect, ...ctxLostOpts })
+        renderer = await init3D(holder, world, { onSelect, ...ctxLostOpts, seed })
       } catch {
         view = '2d'
-        renderer = init2D(holder, world, { onSelect })
+        renderer = init2D(holder, world, { onSelect, seed })
       }
     } else {
-      renderer = init2D(holder, world, { onSelect })
+      renderer = init2D(holder, world, { onSelect, seed })
     }
     if (disposed) {
       renderer.dispose()

@@ -50,23 +50,17 @@ const JOLT = seam(['jolt-physics', 'jolt-physics/*'], JOLT_ADAPTER)
 const RECAST = seam(['recast-navigation', 'recast-navigation/*', '@recast-navigation/*'], `${RECAST_ADAPTER} and ${WASM_LOADER}`)
 const THIRD: Pattern = { group: ['**/third_party/**', 'third_party/**'], message: 'Vendored code is copied into the tree, never imported (CITY-PACKAGE-R005).' }
 const THREE: Pattern = { group: ['three', 'three/*'], message: 'Game rules and the server are headless: no three (CITY-ARCH-R013).' }
-const RENDER: Pattern = {
-  group: ['**/engine/render/**', '**/engine/scene3d/**', '**/engine/core/render3d/**', '**/engine/core/render3d'],
-  message: 'Game rules import nothing from the renderer (CITY-ARCH-R013).',
-}
 const SOURCE: Pattern = { group: ['**/source/**', '**/source'], message: 'The step, the arch folder and game rules import nothing from src/source (CITY-ARCH-R013).' }
 
 const DOM = ['document', 'window', 'HTMLElement'].map((name) => ({ name, message: 'Game rules and the server are headless: no DOM global (CITY-ARCH-R013).' }))
 
 const imports = (patterns: Pattern[]): Linter.RuleEntry => ['error', { patterns }]
-const GAME_FILES = ['src/game/**/*.ts']
-const GAME_IGNORES = ['src/game/ui/**', 'src/game/hud/**', 'src/game/renderer/**']
 
 /** Files whose math, clock and randomness are refused: the step-reachable files of the spec. */
 export const SIM_FILES = ['src/engine/runtime/step.ts', 'src/engine/core/sim.ts', 'src/engine/core/traffic.ts', 'src/engine/core/transit.ts', 'src/engine/physics/**/*.ts', 'src/engine/nav/**/*.ts']
 
-/** Files whose output both a client and the server compute: the step-reachable files, the arch kernels and the game. */
-export const SIM_MATH_FILES = [...SIM_FILES, 'src/engine/arch/**/*.ts', 'src/game/**/*.ts']
+/** Files whose output both a client and the server compute: the step-reachable files and the arch kernels. */
+export const SIM_MATH_FILES = [...SIM_FILES, 'src/engine/arch/**/*.ts']
 
 const TRIG = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'exp', 'expm1', 'log', 'log1p', 'log2', 'log10', 'pow', 'hypot', 'cbrt', 'sinh', 'cosh', 'tanh']
 
@@ -97,14 +91,6 @@ export const boundaries: Linter.Config[] = [
   { files: ['src/**/*.ts'], rules: { 'no-restricted-imports': imports([THIRD, JOLT, RECAST]) } },
   { files: ['src/engine/**/*.ts', 'src/source/**/*.ts'], rules: { 'no-restricted-imports': imports([...NET, THIRD, JOLT, RECAST]) } },
   {
-    files: GAME_FILES,
-    ignores: GAME_IGNORES,
-    rules: {
-      'no-restricted-imports': imports([THIRD, JOLT, RECAST, THREE, RENDER, SOURCE]),
-      'no-restricted-globals': ['error', ...DOM],
-    },
-  },
-  {
     files: ['src/server/**/*.ts'],
     rules: { 'no-restricted-imports': imports([THIRD, JOLT, RECAST, THREE]), 'no-restricted-globals': ['error', ...DOM] },
   },
@@ -132,12 +118,10 @@ export const nodeMaterialsOnly: Linter.Config = {
  * The rule block `simDeterminism` (CITY-RUNTIME-R002.1, CITY-ARCH-R015).
  *
  * Two halves, mirroring the spec: the math refusals (CITY-ARCH-R015) cover the
- * step-reachable files, the arch kernels and `src/game/**` — the game files are
- * where the spec's caller chain (`step` -> any game system -> `detmath`)
- * reaches. The clock and unseeded-random refusals (CITY-RUNTIME-R002.1) cover
- * the step-reachable files only — the DOM/display layers of `src/game/` are not
- * steps. Rendering, audio and the DOM may use `Math` freely, so the math
- * refusals are turned off for those folders, keeping the clock rules.
+ * step-reachable files and the arch kernels — the spec's caller chain
+ * (`step` -> `detmath`) reaches them. The clock and unseeded-random refusals
+ * (CITY-RUNTIME-R002.1) cover the step-reachable files only. Rendering, audio
+ * and the DOM may use `Math` freely, so no folder turns the math refusals off.
  */
 export const simDeterminism: Linter.Config[] = [
   // spec: CITY-RUNTIME-R002.1, CITY-ARCH-R015
@@ -152,25 +136,16 @@ export const simDeterminism: Linter.Config[] = [
       'no-restricted-syntax': ['error', { selector: "BinaryExpression[operator='**']", message: 'The ** operator is not IEEE-exact; use dpow from src/engine/arch/detmath.ts or explicit multiplication.' }],
     },
   },
-  // Arch kernels and game rules: math refusals only; the clock refusals cover the step-reachable files above.
+  // Arch kernels: math refusals only; the clock refusals cover the step-reachable files above.
   {
-    files: ['src/engine/arch/**/*.ts', 'src/game/**/*.ts'],
+    files: ['src/engine/arch/**/*.ts'],
     ignores: [WASM_LOADER],
     rules: MATH_RULES,
-  },
-  // Rendering, audio and the DOM may use Math freely: the math refusals are
-  // turned off for these folders, keeping the clock and randomness rules.
-  {
-    files: ['src/game/ui/**/*.ts', 'src/game/hud/**/*.ts', 'src/game/renderer/**/*.ts', 'src/game/rendering/**/*.ts', 'src/game/audio/**/*.ts'],
-    rules: {
-      'no-restricted-properties': 'off',
-      'no-restricted-syntax': 'off',
-    },
   },
 ]
 
 export default defineConfig(
-  { ignores: ['**/dist/**', '**/build/**', 'node_modules/**', 'kit/**', 'specs/**', 'public/**', 'third_party/**'] },
+  { ignores: ['**/dist/**', '**/build/**', 'node_modules/**', 'kit/**', 'specs/**', 'public/**'] },
   pluginJs.configs.recommended,
   tseslint.configs.recommended,
   { linterOptions: { reportUnusedDisableDirectives: 'off' } },

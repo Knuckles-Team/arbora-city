@@ -39,7 +39,7 @@ describe('road-first parcel generation (R048.8/R048.9)', () => {
     for (const p of parcels) {
       // Every parcel must pass the dry-footprint test.
       expect(
-        isDryFootprint({ x: p.x, z: p.z, w: p.w, d: p.d }, 0, SEED),
+        isDryFootprint({ x: p.x, z: p.z, w: p.w, d: p.d }, SEED, 0),
         `parcel at ${p.x.toFixed(1)},${p.z.toFixed(1)} is not dry`,
       ).toBe(true)
     }
@@ -175,7 +175,7 @@ describe('road-first parcel generation (R048.8/R048.9)', () => {
       const rect = { x: p.x, z: p.z, w: p.w, d: p.d }
       // Parcels must pass the dry-footprint check, which includes
       // sea-level filtering (SEA_LEVEL_M).
-      expect(isDryFootprint(rect, 0, SEED)).toBe(true)
+      expect(isDryFootprint(rect, SEED, 0)).toBe(true)
     }
   })
 

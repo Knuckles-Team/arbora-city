@@ -10,6 +10,10 @@
 import { describe, expect, it } from 'vitest'
 import { buildingDoor, findPath, inWater, plotDoor, HOUSES, PLOTS } from '../../src/engine/core/layout'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so the dry-ground assertions read the fixture world.
+const SEED = 20261120
+
 describe('building doors (R058)', () => {
   it('buildingDoor returns coordinates for known landmark buildings', () => {
     const knownIds = ['arbora', 'medulla', 'meristem', 'overstory', 'tuig', 'axil', 'scion']
@@ -128,19 +132,19 @@ describe('entry path parity (R058)', () => {
 describe('dry-ground constraint (R058)', () => {
   it('inWater returns true near the shoreline', () => {
     // WATER_Z = 74; regional water is beyond this.
-    expect(inWater(0, 80)).toBe(true)
+    expect(inWater(0, 80, SEED)).toBe(true)
   })
 
   it('inWater returns false on known land', () => {
     // City center is at 0,0 - on land.
-    expect(inWater(0, 0)).toBe(false)
-    expect(inWater(30, 30)).toBe(false)
+    expect(inWater(0, 0, SEED)).toBe(false)
+    expect(inWater(30, 30, SEED)).toBe(false)
   })
 
   it('hub building is not in water', () => {
     const door = buildingDoor('arbora')
     if (door) {
-      expect(inWater(door.x, door.z)).toBe(false)
+      expect(inWater(door.x, door.z, SEED)).toBe(false)
     }
   })
 })

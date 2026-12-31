@@ -176,7 +176,7 @@ export function findPath(fromX: number, fromZ: number, toX: number, toZ: number)
 // Walkable check: characters never enter water. This shares the procedural
 // island/harbour mask used by terrain and placement, so the playable boundary
 // follows the visible coastline rather than an invisible z-axis cutoff.
-export function inWater(x: number, z: number): boolean {
+export function inWater(x: number, z: number, seed: number): boolean {
   const onPier = Math.abs(x - PIER.x) < PIER.w / 2 && z >= PIER.z0 && z <= PIER.z1
-  return isRegionalWater(x, z) && !onPier
+  return isRegionalWater(x, z, seed) && !onPier
 }

@@ -47,6 +47,10 @@ import {
 import type { AvatarMode } from '../../../src/engine/avatar/mode'
 import { islandShoreDistance } from '../../../src/engine/core/worldgen'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so the planning camera's coast clamps read the fixture world.
+const SEED = 20261120
+
 const poseAt = (x: number): CameraPose => ({ position: [x, 0, 0], quaternion: [0, 0, 0, 1] })
 
 /** The 4-pose path the cell drives: four keys at 100 ms each. */
@@ -133,7 +137,7 @@ function rotate(out: number[], q: readonly number[], v: readonly number[]): void
 
 it('planning_limits', () => {
   // Zoom clamps at 40 and 2000 m.
-  const camera = new PlanningCamera()
+  const camera = new PlanningCamera(SEED)
   expect(camera.distanceM).toBe(120)
   camera.zoomBy(-10_000)
   expect(camera.distanceM).toBe(40)
@@ -150,24 +154,24 @@ it('planning_limits', () => {
 
   // A one-second pan at the current height moves the target 0.5 times the
   // height per second, per axis: 0.5 * 120 m * sin 45 at the start state.
-  const pan = new PlanningCamera()
+  const pan = new PlanningCamera(SEED)
   pan.pan(1000, 1, 0)
   expect(pan.targetX).toBeCloseTo(0.5 * 120 * Math.sin(Math.PI / 4), 10)
   expect(pan.targetZ).toBe(0)
 
   // The target clamps to the coast: panning far offshore stops at the coast,
   // never past it — islandShoreDistance stays at or above 0.
-  const far = new PlanningCamera()
+  const far = new PlanningCamera(SEED)
   far.zoomBy(1880)
   expect(far.distanceM).toBe(2000)
   for (let i = 0; i < 20; i += 1) far.pan(1000, 1, 0)
-  expect(islandShoreDistance(far.targetX, far.targetZ)).toBeGreaterThanOrEqual(0)
+  expect(islandShoreDistance(far.targetX, far.targetZ, SEED)).toBeGreaterThanOrEqual(0)
   expect(far.targetX).toBeGreaterThan(0)
 
   // The pose: the target plus the distance along the yaw and tilt, and the
   // orientation looking at the target. At the start state — 120 m, 45
   // degrees, yaw 0 over (0, 0) — the camera sits at (d cos 45, d sin 45, 0).
-  const fresh = new PlanningCamera()
+  const fresh = new PlanningCamera(SEED)
   const pose = fresh.pose
   expect(pose.position[0]).toBeCloseTo(120 * Math.cos(Math.PI / 4), 10)
   expect(pose.position[1]).toBeCloseTo(120 * Math.sin(Math.PI / 4), 10)
@@ -331,7 +335,7 @@ it('rig_selects_by_mode', () => {
     vehicle: () => vehicleTarget,
     cinematic: () => cinematicPose,
   }
-  const rig = createCameraRig(poseAt(0), undefined, source)
+  const rig = createCameraRig(poseAt(0), SEED, undefined, source)
 
   // Overview selects the planning camera: its start state — 120 m, 45
   // degrees, yaw 0 over (0, 0) — lands at once on the first update.

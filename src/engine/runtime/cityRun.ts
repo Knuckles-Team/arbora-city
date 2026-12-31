@@ -49,17 +49,17 @@ export function bootCity(seed: number, layout: LayoutOverride | null, boot: City
   resetEffects()
   // spec: CITY-RUNTIME-R002.1 — the carried state rides the step; the generator is seeded here.
   setSimRandom(seed)
-  initSim(fleetToConnectors(boot.fleet ?? FLEET_SNAPSHOT))
+  initSim(fleetToConnectors(boot.fleet ?? FLEET_SNAPSHOT), seed)
   world.clock = boot.timeOfDayS
-  if (layout) applyLayoutEdit(layout)
+  if (layout) applyLayoutEdit(layout, seed)
 }
 
 /** Apply one logged input to the city world. A control input steers a physics actor; the city takes none. */
-export function applyCityInput(action: SimInput | ControlInput): void {
+export function applyCityInput(action: SimInput | ControlInput, seed: number): void {
   if (action.type === 'control') return
   if (action.type === 'dispatch') dispatchTask()
   else if (action.type === 'onboard') onboardConnector(action.connectorId)
-  else if (action.type === 'layout') applyLayoutEdit(action.doc)
+  else if (action.type === 'layout') applyLayoutEdit(action.doc, seed)
   else setActivity(action.mode)
 }
 

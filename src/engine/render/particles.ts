@@ -3,13 +3,13 @@
  * @description CITY-RENDER-R009.3: the instanced draw of the particle system. Each type with live particles is
  * one instanced draw that reads positions, sizes and colours from one buffer, with additive or alpha blending
  * set per type, so a frame makes at most one particle draw per type. The simulation lives in
- * `src/game/rendering/particles/system.ts`, which holds no three.js; this file only uploads and draws.
+ * `src/engine/render/particles/system.ts`, which holds no three.js; this file only uploads and draws.
  */
 // spec: CITY-RENDER-R009.3
 import { DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, AdditiveBlending, NormalBlending, Group, Mesh, PlaneGeometry, type Camera } from 'three'
 import { instancedBufferAttribute, smoothstep, uv, length, vec3 } from 'three/tsl'
 import { SpriteNodeMaterial, type Node } from 'three/webgpu'
-import type { ParticleSystem, TypeStore } from '../../game/rendering/particles/system.js'
+import type { ParticleSystem, TypeStore } from './particles/system.js'
 
 interface Batch {
   mesh: Mesh

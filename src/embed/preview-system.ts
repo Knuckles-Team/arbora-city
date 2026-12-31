@@ -6,10 +6,10 @@ import { createDrainage } from './preview-drainage.js'
 // spec: CITY-RENDER-R017
 import * as THREE from 'three'
 import { LIGHT_YEAR_M } from '../engine/galaxy/catalog.js'
-import { createSphericalTerrain } from '../engine/planet/spherical-terrain.js'
+import { createTerrainService, type TerrainService } from '../engine/planet/terrain-service.js'
 import { waterFeaturesFor, type WaterFeatures } from '../engine/planet/surface-water.js'
-import { generateStarterSystem, type NativeElevation } from '../engine/planet/starter-world.js'
-import { makeSettlementSite, type BodyVector, type Settlement } from '../engine/planet/settlement.js'
+import type { NativeElevation } from '../engine/planet/starter-world.js'
+import { type BodyVector, type Settlement } from '../engine/planet/settlement.js'
 import { createSettlementLayer } from './preview-settlement.js'
 import { makeCorona, makePhotosphere, makePlanetMaterial } from './preview-space.js'
 
@@ -25,9 +25,9 @@ export const SUN_RADIUS_M = 696_340_000
 
 const worldColors = [0x719dca, 0x64bf9c, 0xca7547, 0xe1b38a, 0xa583cb, 0x69a8ce]
 
-function makeSurvey(world: ReturnType<typeof generateStarterSystem>, direction: BodyVector) {
+function makeSurvey(ground: TerrainService, direction: BodyVector) {
   const survey = new THREE.Group()
-  const site = makeSettlementSite(world, direction)
+  const site = ground.site(direction)
   const lines: number[] = []
   const sample = (east: number, south: number) => site.localSurfaceAt(east, south, 0.08)
   for (let line = -40; line <= 40; line += 10) {
@@ -55,9 +55,11 @@ function makeSurvey(world: ReturnType<typeof generateStarterSystem>, direction: 
 }
 
 export function createPreviewSystem(seed: number, index: number, nativeElevation?: NativeElevation, water: WaterFeatures = waterFeaturesFor('low')) {
-  const world = generateStarterSystem(seed, index, nativeElevation)
-  const terrain = createSphericalTerrain(world.home.radiusM, world.terrainPhase, world.elevationAt, Boolean(nativeElevation), water)
-  let survey = makeSurvey(world, world.site.direction)
+  // spec: CITY-WORLD-R141
+  const ground = createTerrainService({ seed, index, nativeElevation, water })
+  const world = ground.world
+  const terrain = ground.mesh
+  let survey = makeSurvey(ground, world.site.direction)
   let settlement: ReturnType<typeof createSettlementLayer> | undefined
   const orbitGroup = new THREE.Group()
   const group = new THREE.Group()
@@ -89,13 +91,13 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
   const profiles=world.planets.map(column)
   const air=shells(profiles[1])
   group.add(air.group)
-  const drainage = createDrainage(world)
+  const drainage = createDrainage(ground)
   group.add(terrain.group, orbitGroup, survey.survey, drainage.group)
 
   function setSurvey(direction: BodyVector) {
     group.remove(survey.survey)
     survey.dispose()
-    survey = makeSurvey(world, direction)
+    survey = makeSurvey(ground, direction)
     group.add(survey.survey)
   }
 
@@ -152,7 +154,7 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
   function dispose() {
     air.dispose()
     drainage.dispose()
-    terrain.dispose()
+    ground.dispose()
     solar.material.dispose()
     disposeCorona()
     ringGeometry.dispose()

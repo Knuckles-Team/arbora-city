@@ -1,6 +1,6 @@
 # Third-party source notices
 
-This file covers third-party code that game code has copied or ported into `src/` or `planet-engine/`. The full vendored upstream sources, each with its own license files, are indexed in [`third_party/README.md`](third_party/README.md).
+This file covers third-party code that this repository has copied or ported into `src/` or `planet-engine/`. The retired `third_party/` reference tree is recorded in [`docs/system-inventory.md`](docs/system-inventory.md); upstream references live on as verdicts in `specs/arch/research.md`.
 
 ## Scalar terrain noise
 

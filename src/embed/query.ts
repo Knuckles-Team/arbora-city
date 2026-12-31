@@ -28,8 +28,12 @@ export interface EmbedQuery {
 // spec: CITY-PACKAGE-R004.2, CITY-PACKAGE-R007.5
 const OWNED = ['seed', 'scenario', 'speed', 'time', 'quality', 'source'] as const
 const PASSTHROUGH = ['hud', 'renderer', 'record', 'replay', 'sandbox', 'profile', 'mods'] as const
-/** The parameters the platform owns when the source is the host. */
-const DEMO_ONLY = ['scenario', 'seed', 'speed', 'time'] as const
+/**
+ * The parameters the platform owns when the source is the host. The seed is
+ * not one of them: every mount names the seed of its world, either source
+ * (CITY-PACKAGE-R004.2 — world identity is never implicit).
+ */
+const DEMO_ONLY = ['scenario', 'speed', 'time'] as const
 
 export const SEED_MAX = 4294967295
 const SCENARIO_ID = /^[a-z0-9-]{1,48}$/
@@ -55,13 +59,12 @@ export function parseEmbedQuery(search: string, options: ParseEmbedQueryOptions 
   }
 
   const seedText = params.get('seed')
-  let seed = 42
-  if (seedText !== null) {
-    if (!/^\d{1,10}$/.test(seedText) || Number(seedText) > SEED_MAX) {
-      throw new EmbedQueryError('BAD_QUERY', 'seed', `an integer from 0 to ${SEED_MAX}`)
-    }
-    seed = Number(seedText)
+  // Every mount names the seed of its world: the missing seed refuses by name.
+  if (seedText === null) throw new EmbedQueryError('BAD_QUERY', 'seed', 'required: every city names the seed of its world')
+  if (!/^\d{1,10}$/.test(seedText) || Number(seedText) > SEED_MAX) {
+    throw new EmbedQueryError('BAD_QUERY', 'seed', `an integer from 0 to ${SEED_MAX}`)
   }
+  const seed = Number(seedText)
 
   const scenario = params.get('scenario')
   if (scenario !== null && !SCENARIO_ID.test(scenario) && !SCENARIO_PATH.test(scenario)) {

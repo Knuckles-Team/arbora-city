@@ -13,10 +13,10 @@
  */
 // spec: CITY-RENDER-R008.5
 import * as THREE from 'three'
-import { defineStandardLOD, getLodClass, registerLodClass } from '../../src/game/rendering/lod/define'
-import { lodDistances, setLODDistances } from '../../src/game/rendering/lod/distances'
-import { resetLODState, switchLOD } from '../../src/game/rendering/lod/switch'
-import { DEFAULT_FADE_MS, clearFades, fadeLod, getLODFadeOpacity, isFading, updateLODFades } from '../../src/game/rendering/lod/fade'
+import { defineStandardLOD, getLodClass, registerLodClass } from '../../src/engine/render/lod/define'
+import { lodDistances, setLODDistances } from '../../src/engine/render/lod/distances'
+import { resetLODState, switchLOD } from '../../src/engine/render/lod/switch'
+import { DEFAULT_FADE_MS, clearFades, fadeLod, getLODFadeOpacity, isFading, updateLODFades } from '../../src/engine/render/lod/fade'
 
 /** The walk's fixed numbers: the 2 m sample, the fade's 20 sub-steps, the 0.1 pixel threshold. */
 const STEP_M = 2

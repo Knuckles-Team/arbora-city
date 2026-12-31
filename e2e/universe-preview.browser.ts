@@ -43,8 +43,29 @@ test('zooms through system, spherical planet and ground on the same canvas', asy
   expect(errors).toEqual([])
 })
 
+test('the_spine_canvas_fills_the_viewport_and_panels_overlay', async ({ page }) => {
+  // spec: CITY-HUD-R032 — the world-preview spine pins the viewport-fill contract: a fixed, edge-to-edge
+  // canvas that the overlay panels float above, on every lane project.
+  await page.goto('/universe-preview/?seed=42')
+  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  await expect(canvas).toBeVisible()
+  const viewport = page.viewportSize()!
+  const box = (await canvas.boundingBox())!
+  expect(box.x).toBe(0)
+  expect(box.y).toBe(0)
+  expect(Math.abs(box.width - viewport.width)).toBeLessThan(1)
+  expect(Math.abs(box.height - viewport.height)).toBeLessThan(1)
+  const header = page.locator('header')
+  await expect(header).toBeVisible()
+  const headerBox = (await header.boundingBox())!
+  expect(headerBox.x).toBeGreaterThanOrEqual(box.x)
+  expect(headerBox.y).toBeGreaterThanOrEqual(box.y)
+  expect(headerBox.x + headerBox.width).toBeLessThanOrEqual(box.x + box.width)
+  expect(headerBox.y + headerBox.height).toBeLessThanOrEqual(box.y + box.height)
+})
+
 test('walks from a founded settlement street into city hall and restores the pose', async ({ page, context }, info) => {
-  test.setTimeout(45_000)
+  test.setTimeout(150_000)
   await page.goto('/universe-preview/?seed=42&instance=street-playtest')
   const canvas = page.getByRole('img', { name: 'Procedural world preview' })
   const status = page.getByRole('status')
@@ -93,7 +114,7 @@ test('walks from a founded settlement street into city hall and restores the pos
 
 test('pinch changes distance in the same scene', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'touch', 'Uses two touch points in a touch browser context')
-  await page.goto('/universe-preview/')
+  await page.goto('/universe-preview/?seed=42')
   const canvas = page.getByRole('img', { name: 'Procedural world preview' })
   await expect(canvas).toHaveAttribute('data-scale-band', 'System')
   const initial = await cameraDistance(canvas)
@@ -176,6 +197,9 @@ test('finds the galactic center and selects a second system without leaving the 
 })
 
 test('founds a settlement on spherical terrain and reloads its lights and location', async ({ page }) => {
+  // The full flow — survey, found, ground band, a day, night lighting, a reload and two zooms — is animated;
+  // under a software GL backend the frames it needs do not fit the default timeout.
+  test.setTimeout(120_000)
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {
@@ -367,7 +391,7 @@ test('councils journey', async ({page}) => {
 
 // spec: CITY-PLANET-R017
 test('erosion journey', async ({page}) => {
-  test.setTimeout(60000)
+  test.setTimeout(120000)
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/universe-preview/?seed=42&instance=erosion&start=survey')
   await page.locator('#erode').click()

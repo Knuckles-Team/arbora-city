@@ -26,6 +26,10 @@ import { buildCityCore } from '../../src/engine/core/render3d/scene'
 import { initSim, resetSim, world } from '../../src/engine/core/sim'
 import { PUBLIC_DIR, kitBuilt } from '../support/kit'
 
+// The vitest fixture world seed: the seed the shipped world was generated
+// under, named here so every boot reads the same world.
+const SEED = 20261120
+
 
 // jsdom's 2D context stub has no working createRadialGradient (it returns
 // undefined) — the streetlamp glow texture needs one. The stand-in records
@@ -195,7 +199,7 @@ function attributionDomain(o: THREE.Object3D): string {
 
 /** The building layer over the world: sync + one frame so markers/labels exist. */
 function buildingLayer(): THREE.Scene {
-  initSim(fleetToConnectors(FLEET_SNAPSHOT))
+  initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
   const scene = new THREE.Scene()
   const api = createBuildings(scene, world, null)
   api.syncBuildings()
@@ -219,7 +223,7 @@ describe('performance budgets measured from the real scene graph (R028)', () => 
   })
 
   it('the static city core is measured, and its geometry is real', () => {
-    const core = buildCityCore(new THREE.Scene())
+    const core = buildCityCore(new THREE.Scene(), SEED)
     expect(core.watercraft.hull).toBeInstanceOf(THREE.InstancedMesh)
     expect(core.watercraft.cabin).toBeInstanceOf(THREE.InstancedMesh)
     expect(core.houseLights.count).toBeGreaterThan(0)
@@ -239,7 +243,7 @@ describe('performance budgets measured from the real scene graph (R028)', () => 
     // The seeded park trees mean the core carries hundreds of triangles
     // measured from the graph — not a hand-computed constant.
     const scene = new THREE.Scene()
-    buildCityCore(scene)
+    buildCityCore(scene, SEED)
     expect(subtreeTriangles(scene)).toBeGreaterThan(500)
     // The regional skyline is a fixed handful of instanced façade batches,
     // never hundreds of individual background meshes competing with the live
@@ -284,7 +288,7 @@ describe('performance budgets measured from the real scene graph (R028)', () => 
   })
 
   it('character rigs from the real pinned bytes stay within the asset triangle budget', async () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const scene = new THREE.Scene()
     const api = await initCharacters(scene, world, null, loadPinned)
     let rigs = 0
@@ -302,7 +306,7 @@ describe('performance budgets measured from the real scene graph (R028)', () => 
 
   // spec: CITY-WORLD-R048.6.1
   it.skipIf(!kitBuilt)('releases parsed rig resources and per-character skeletons when the layer is replaced', async () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const scene = new THREE.Scene()
     const geometrySpies: ReturnType<typeof vi.spyOn>[] = []
     const materialSpies: ReturnType<typeof vi.spyOn>[] = []
@@ -334,7 +338,7 @@ describe('performance budgets measured from the real scene graph (R028)', () => 
   })
 
   it('uses a single lightweight character mesh at a distance and restores the rig nearby', async () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera()
     camera.position.set(0, 180, 0)
@@ -353,9 +357,9 @@ describe('performance budgets measured from the real scene graph (R028)', () => 
   })
 
   it('measured texture memory of the whole scene holds the budget', async () => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT))
+    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
     const coreScene = new THREE.Scene()
-    buildCityCore(coreScene)
+    buildCityCore(coreScene, SEED)
     const buildings = buildingLayer()
     const characters = new THREE.Scene()
     const api = await initCharacters(characters, world, null, loadPinned)

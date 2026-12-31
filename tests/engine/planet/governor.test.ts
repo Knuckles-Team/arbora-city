@@ -21,6 +21,7 @@ describe('settlement governor', () => {
     expect(tickSettlementEconomy(stressed, 'neural').builds).toEqual([])
     expect(stressed.day).toBe(0)
     for (let i = 0; i < 40; i++) city = tickSettlementEconomy(city, 'neural')
+    expect(city.day).toBe(0)
     expect(city.builds.length).toBeGreaterThan(1)
     expect(city.builds.length).toBeLessThanOrEqual(expansionLots)
     expect(city.treasury).toBeGreaterThanOrEqual(0)
