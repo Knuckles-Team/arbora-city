@@ -103,7 +103,7 @@ Milestones 0 and 1 can proceed together. Every gameplay slice should carry the U
 | [warp](warp/spec.md) | `CITY-WARP` | Warp visual effects: star field distortion, streaks, tunnel effect, Doppler shift visuals, smooth transitions |
 | [video](repo-onboarding-video/spec.md) | `CITY-VIDEO` | The narrated repository onboarding video: committed scene sources, the digest record and the release-asset hosting seam |
 | [ecology](ecology/spec.md) | `CITY-ECOLOGY` | Plant placement, species and growth, forest detail, plant wind, felling and planting, wildfire with regrowth, and animal populations |
-| [sim](sim/spec.md) | CITY-SIMULATION-R001 | GPU world simulation |
+| [sim](sim/spec.md) | `CITY-SIMULATION` | The scene-scale world simulation: sand piles and footprints, water fills pits, rock fracture and sparks, fire consumes wood, and a seed-plus-delta persistence with an instant start |
 
 ## Backlog
 
