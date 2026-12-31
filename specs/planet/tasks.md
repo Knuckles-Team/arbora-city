@@ -124,7 +124,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T116 [US11] CITY-PLANET-R016 Prove the rollup through its child rows: Planetary hydrology (rollup). time (MIT-licensed; never named in the specs).
 - [x] T117 [US12] CITY-PLANET-R020.1 Implement and bind the test for The level count follows the radius and the leaf cell.
 - [x] T118 [US12] CITY-PLANET-R020.2 Implement and bind the test for One 128-bit key names a brick everywhere.
-- [ ] T119 [US12] CITY-PLANET-R020.7 Implement and bind the test for Each brick follows one explicit machine.
+- [x] T119 [US12] CITY-PLANET-R020.7 Implement and bind the test for Each brick follows one explicit machine.
 - [x] T120 [US12] CITY-PLANET-R020.4 Implement and bind the test for Screen error decides every split and merge.
 - [ ] T121 [US12] CITY-PLANET-R020.8 Implement and bind the test for Streaming spends a fixed time and loses detail before it stalls.
 - [ ] T122 [US12] CITY-PLANET-R020.3 Implement and bind the test for Positions stay exact at every radius.
