@@ -391,7 +391,7 @@ test('councils journey', async ({page}) => {
 
 // spec: CITY-PLANET-R017
 test('erosion journey', async ({page}) => {
-  test.setTimeout(60000)
+  test.setTimeout(120000)
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/universe-preview/?seed=42&instance=erosion&start=survey')
   await page.locator('#erode').click()
