@@ -1,7 +1,7 @@
 // spec: CITY-WORLD-R142
 import { expect, it } from 'vitest'
 import {
-  drawFamily, familySuffix, findFamily, footprintOf, selectDistrictFamilies,
+  bakeLodLevel, drawFamily, familySuffix, findFamily, footprintOf, selectDistrictFamilies,
   type CatalogFamily, type KitCatalog,
 } from '../../src/embed/district-placement.js'
 
@@ -63,6 +63,13 @@ it('district_placement_draws_families_from_the_catalog', () => {
   // Every placement reads its footprint from the family's catalog bounds.
   expect(footprintOf(findFamily(kit, 'house-detached')!)).toEqual({ width: 6.4, depth: 6.1 })
   expect(footprintOf(findFamily(kit, 'planter')!)).toEqual({ width: 1.2, depth: .7 })
+
+  // The heavy-detail rule: a family over the threshold bakes its middle detail, a family
+  // without a middle detail — or one that is not heavy — keeps its full detail.
+  expect(bakeLodLevel(findFamily(kit, 'house-detached')!)).toBe(0)
+  const heavy: CatalogFamily = { ...findFamily(kit, 'apartment-rowhouse')!, triangles: [2700, 754, 290] }
+  expect(bakeLodLevel(heavy)).toBe(1)
+  expect(bakeLodLevel({ ...heavy, triangles: [2700] })).toBe(0)
 
   // Role pools are catalog metadata: houses are standing buildings, props are props, vehicles are vehicles.
   for (let i = 0; i < 64; i++) {

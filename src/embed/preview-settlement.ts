@@ -19,7 +19,7 @@ import { bakePrototype, districtShadows, grove, sceneryStream } from './district
 // spec: CITY-WORLD-R122
 import { loadFamily } from '../engine/kit/load.js'
 // spec: CITY-WORLD-R142
-import { familySuffix, findFamily, footprintOf, selectDistrictFamilies,
+import { familySuffix, findFamily, footprintOf, bakeLodLevel, selectDistrictFamilies,
   type DistrictSelection, type KitCatalog } from './district-placement.js'
 import * as THREE from 'three'
 import { getSettlementLayout, makeSettlementSite, type Settlement } from '../engine/planet/settlement.js'
@@ -47,7 +47,12 @@ export async function prepareDistrict(seed: number) {
     if (!response.ok) throw new Error('District asset unavailable: ' + family.file)
     const asset = await loadFamily(await response.arrayBuffer())
     asset.scene.updateMatrixWorld(true)
-    prototypes.set(familySuffix(family.id), bakePrototype(asset.scene.children[0]))
+    // spec: CITY-WORLD-R142 — heavy families bake their middle detail so the survey view stays in budget.
+    // GLTFLoader sanitizes node names (dots stripped), so the LOD node is matched by its suffix.
+    const level = bakeLodLevel(family)
+    const node = asset.scene.children.find(child => child.name.endsWith(`lod${level}`))
+    if (!node) throw new Error('District asset unavailable: ' + family.file)
+    prototypes.set(familySuffix(family.id), bakePrototype(node))
   }))
   return prototypes.size
 }

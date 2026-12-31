@@ -63,6 +63,20 @@ function heightOf(family: CatalogFamily): number {
   return max[1] - min[1]
 }
 
+/** The heavy-detail threshold of the district bake, in lod0 triangles (CITY-WORLD-R142). */
+export const HEAVY_DETAIL_TRIANGLES = 1000
+
+/**
+ * The LOD level the district bakes a family at: a family whose lod0 detail exceeds the
+ * heavy-detail threshold bakes its middle detail, so the survey view stays inside the
+ * CITY-RENDER-R013 render budget; a family the catalog gives no middle detail — or one that
+ * is not heavy — keeps its full detail.
+ */
+export function bakeLodLevel(family: CatalogFamily): number {
+  if ((family.triangles[0] ?? 0) <= HEAVY_DETAIL_TRIANGLES) return 0
+  return family.triangles.length > 1 ? 1 : 0
+}
+
 /**
  * A role's pool from the catalog's metadata: houses are standing buildings (a real building
  * family in the small-building category, at least three metres tall), props are `prop.`
