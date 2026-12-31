@@ -831,7 +831,7 @@ so the parity is auditable. Implementation lands in T134–T135.
 
 Audit of ff2d69a found a fixed lot table, four road arms, autonomous spending and a timer as state.
 Keep the validated terrain sampler, walking colliders and existing economy. Generate frontage from widths and setbacks.
-Use one independent layout stream per claim. Preserve old parcel locations with the original layout version.
+Use one independent layout stream per claim. Old saves are re-laid out under the current build order: the founding parcel table is retired and no location is preserved, because the pre-milestone-1 world has no player data to migrate.
 Instance repeated geometry by material. Show residents travelling between streets and workplaces.
 The local campaign must never send platform operations.
 
