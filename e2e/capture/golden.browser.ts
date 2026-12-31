@@ -70,7 +70,7 @@ test('eight_captures_written', async ({ browser }) => {
 })
 
 // spec: CITY-CAPTURE-R002.4
-test('seed_42_repeats_and_seed_99_agrees', async ({ browser }) => {
+test('seed_42_repeats_and_seed_99_moves_the_world', async ({ browser }) => {
   test.setTimeout(1_800_000)
   const run = async (seed: number): Promise<{ captures: Record<string, CaptureResult>; stateSeed: number }> => {
     const session = await openCapturePage(browser, seed)
@@ -93,9 +93,13 @@ test('seed_42_repeats_and_seed_99_agrees', async ({ browser }) => {
   }
   const other = await run(99)
   expect(other.stateSeed, 'the seed option reaches the world state').toBe(99)
-  for (const key of keys) {
-    expect(gridMeanAbsDiff(first.captures[key].png, other.captures[key].png), `${key}: the demo world does not move with the seed`).toBeLessThanOrEqual(2.55)
-  }
+  // The mounted seed is the world seed (hard cutover): every generator takes
+  // the seed as a required parameter, so a different seed reshapes the world.
+  // The cross-seed difference must land beyond the same-world band; the
+  // per-key table rides in the failure message.
+  const diffs = keys.map((key) => gridMeanAbsDiff(first.captures[key].png, other.captures[key].png))
+  const table = keys.map((key, i) => `${key} mean=${diffs[i].toFixed(2)}`).join(', ')
+  expect(Math.max(...diffs), `the world moves with the seed (${table})`).toBeGreaterThan(2.55)
 })
 
 // spec: CITY-CAPTURE-R003.6
