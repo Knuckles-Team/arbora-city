@@ -1,6 +1,7 @@
 // spec: CITY-KIT-R030.1
 // spec: CITY-KIT-R030.2
 // spec: CITY-KIT-R030.3
+// spec: CITY-KIT-R030.4
 /**
  * @file pom.test.ts
  * @description CITY-KIT-R030.1 and CITY-KIT-R030.2: the relief march offsets the sample at the first height
@@ -102,6 +103,41 @@ describe('CITY-KIT-R030.3 relief depth per class', () => {
     // a flat class stays flat at every tier and setting
     expect(reliefDepthForTier('plaster', 'high', false)).toBe(0)
     expect(reliefDepthForTier('water', 'low', true)).toBe(0)
+  })
+})
+
+describe('CITY-KIT-R030.4 relief joins the catalog', () => {
+  it('the_relief_joins_the_catalog', () => {
+    const set = createMaterials(kitStyle)
+    const tex = () => new DataTexture(new Uint8Array(4), 1, 1)
+
+    // the catalog names the variant: a catalog entry with a height channel and a carved class
+    // draws through the material stack as the relief variant
+    const maps = { albedo: tex(), normal: tex(), orm: tex(), height: tex(), reliefClass: 'brick' }
+    const relief = set.catalogMaterial('masonry-brick-floor', maps)
+    expect(relief.userData.relief).toBe('masonry-brick-floor')
+    expect(relief.userData.reliefHeight).toBe(maps.height)
+    // the variant draws through the stack: the albedo reads at the offset UV and the normal
+    // and the occlusion come from the height, not from the flat maps
+    expect(relief.colorNode).toBeTruthy()
+    expect(relief.normalNode).toBeTruthy()
+    expect(relief.aoNode).toBeTruthy()
+    expect(relief.normalMap).toBeFalsy()
+
+    // the same catalog gives the same variant
+    expect(set.catalogMaterial('masonry-brick-floor', maps)).toBe(relief)
+
+    // an old catalog without a height channel ignores the variant and stays flat
+    const flat = set.catalogMaterial('plaster', { albedo: tex(), normal: tex(), orm: tex() })
+    expect(flat.userData.relief).toBeUndefined()
+    expect(flat.userData.reliefHeight).toBeNull()
+    expect(flat.normalMap).toBeTruthy()
+
+    // a height channel with no carved class clamps to flat: the class table gates the variant
+    const noClass = set.catalogMaterial('unknown-wall', { albedo: tex(), normal: tex(), orm: tex(), height: tex() })
+    expect(noClass.userData.relief).toBeUndefined()
+    expect(noClass.userData.reliefHeight).toBeTruthy()
+    expect(noClass.normalMap).toBeTruthy()
   })
 })
 

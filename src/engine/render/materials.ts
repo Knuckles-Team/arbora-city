@@ -12,6 +12,7 @@ import { Color, type Texture } from 'three'
 import { attribute, color, float, texture, uniform } from 'three/tsl'
 import { MeshPhysicalNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu'
 import type { KitStyle, Swatch } from '../kit/style'
+import { reliefBranch, reliefDepthFor } from './pom'
 
 /** The night level of the light cycle (`CITY-RENDER-R002.2` writes it): 0 by day, 1 at night. */
 export const nightLevel = uniform(0)
@@ -23,6 +24,8 @@ export interface CatalogMaps {
   orm: Texture
   /** The relief height channel the kit bakes from its recipes; absent means the material stays flat (`CITY-KIT-R030.2`). */
   height?: Texture
+  /** The relief class the catalog names; the class table of the relief branch gives its depth. Absent or unknown clamps to flat (`CITY-KIT-R030.4`). */
+  reliefClass?: string
 }
 
 export interface MaterialSet {
@@ -77,10 +80,21 @@ export function createMaterials(style: KitStyle): MaterialSet {
       if (!m) {
         m = new MeshStandardNodeMaterial()
         m.name = `catalog/${id}`
-        m.colorNode = texture(maps.albedo).mul(vertexColor())
-        m.normalMap = maps.normal
         const orm = texture(maps.orm)
-        m.aoNode = orm.r
+        // CITY-KIT-R030.4: the relief branch is one material variant of the catalog. The catalog names
+        // the variant and the class table gates it: no carved class, no relief.
+        const depth = maps.height ? reliefDepthFor(maps.reliefClass ?? '') : 0
+        if (depth > 0) {
+          const relief = reliefBranch(maps.height as Texture, depth)
+          m.colorNode = texture(maps.albedo, relief.colorUv).mul(vertexColor())
+          m.normalNode = relief.normal
+          m.aoNode = relief.ao
+          m.userData.relief = id
+        } else {
+          m.colorNode = texture(maps.albedo).mul(vertexColor())
+          m.normalMap = maps.normal
+          m.aoNode = orm.r
+        }
         m.roughnessNode = orm.g
         m.metalnessNode = orm.b
         // CITY-KIT-R030.2: the relief branch reads the catalog height channel; with no channel the material stays flat.

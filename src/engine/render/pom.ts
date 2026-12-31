@@ -7,9 +7,10 @@
  */
 // spec: CITY-KIT-R030.1
 // spec: CITY-KIT-R030.3
+// spec: CITY-KIT-R030.4
 import { type Texture } from 'three'
 import { type Node } from 'three/webgpu'
-import { float, length, max, min, mix, mul, normalize, oneMinus, step, sub, texture, uv, vec2, vec3 } from 'three/tsl'
+import { cross, dFdx, dFdy, dot, float, length, max, min, mix, mul, normalView, normalize, oneMinus, positionView, sqrt, step, sub, texture, uv, vec2, vec3 } from 'three/tsl'
 import type { TierName } from '../core/render3d/tiers'
 
 /** The march takes at most this many steps (CITY-KIT-R030.1). */
@@ -141,4 +142,54 @@ export function reliefAoFromHeight(height: Texture, offsetUv: Node<'vec2'>, base
   // the horizon above the centre occludes it; a flat field stays fully lit
   const occlusion = max(sub(neighbourhood, center), float(0)) as unknown as Node<'float'>
   return min(float(1), oneMinus(occlusion.mul(float(2)))) as unknown as Node<'float'>
+}
+
+/**
+ * The tangent-space view direction of the fragment (CITY-KIT-R030.4): the direction from the fragment to
+ * the camera, expressed in the tangent basis built from the screen-space derivatives of the view position
+ * and the UV — the frame a normal map reads without a baked tangent attribute.
+ */
+export function tangentViewDirection(): Node<'vec3'> {
+  const n = normalView as unknown as Node<'vec3'>
+  const pos = positionView as unknown as Node<'vec3'>
+  const u = uv() as unknown as Node<'vec2'>
+  const dpdx = dFdx(pos) as unknown as Node<'vec3'>
+  const dpdy = dFdy(pos) as unknown as Node<'vec3'>
+  const duvdx = dFdx(u) as unknown as Node<'vec2'>
+  const duvdy = dFdy(u) as unknown as Node<'vec2'>
+  // the tangent frame from the derivatives, as a normal map reads it without a baked tangent
+  const dp2perp = cross(dpdy, n) as unknown as Node<'vec3'>
+  const dp1perp = cross(n, dpdx) as unknown as Node<'vec3'>
+  const t = dp2perp.mul(duvdx.x).add(dp1perp.mul(duvdy.x)) as unknown as Node<'vec3'>
+  const b = dp2perp.mul(duvdx.y).add(dp1perp.mul(duvdy.y)) as unknown as Node<'vec3'>
+  const invmax = float(1).div(sqrt(max(dot(t, t), dot(b, b)))) as unknown as Node<'float'>
+  // the direction from the fragment to the camera in view space
+  const viewDir = pos.mul(-1).normalize() as unknown as Node<'vec3'>
+  return vec3(dot(viewDir, t).mul(invmax), dot(viewDir, b).mul(invmax), dot(viewDir, n)) as unknown as Node<'vec3'>
+}
+
+/** The assembled relief fragment pass of a catalog material (CITY-KIT-R030.4). */
+export interface ReliefFragment {
+  /** The UV the albedo reads at: the base UV plus the offset of the march. */
+  colorUv: Node<'vec2'>
+  /** The tangent-space normal derived from the height. */
+  normal: Node<'vec3'>
+  /** The ambient occlusion derived from the height. */
+  ao: Node<'float'>
+}
+
+/**
+ * The relief branch of a catalog material (CITY-KIT-R030.4): the march offset at the first height
+ * crossing, the albedo UV it offsets and the normal and the occlusion read from the height. The
+ * material stack draws it through the standard path — no new draw path.
+ */
+export function reliefBranch(height: Texture, depth: number): ReliefFragment {
+  const base = baseUv()
+  const view = tangentViewDirection()
+  const offsetUv = reliefOffsetUv(height, vec2(view.x, view.y), depth)
+  return {
+    colorUv: base.add(offsetUv) as unknown as Node<'vec2'>,
+    normal: reliefNormalFromHeight(height, offsetUv, base, 1),
+    ao: reliefAoFromHeight(height, offsetUv, base),
+  }
 }
