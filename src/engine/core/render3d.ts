@@ -21,6 +21,7 @@ import { ensurePinned } from './assets'
 import { allowedAssetPath, tagExempt } from './provenance'
 import { FrameBudgetMonitor, initialLadderState, stepQualityLadder, type FrameBudgetView } from './frameBudget'
 import { createGovernorState, governorStep } from './governor'
+import { createStreamingQueue, updateStreaming } from '../arch/streaming'
 import { passTimer } from './passTimer'
 import type { TierName } from './render3d/tiers'
 import type { world as simWorld } from './sim'
@@ -36,6 +37,7 @@ import { createPicking } from './render3d/picking'
 import { createFirstPersonCamera, type CameraMode } from './render3d/firstPerson'
 import { createEnterableBuildingSystem } from './enterBuildings'
 import { chunkLodInstances } from './chunks'
+import { CHUNK_SIZE } from './terrain'
 import { fadeLod } from '../render/lod/fade'
 import { switchLOD } from '../render/lod/switch'
 import type { CityRenderer, SelectionHit } from './types'
@@ -248,6 +250,21 @@ export async function init3D(
   // the frame's GPU time; its fixed steps lower one thing each and never
   // touch the simulation, the split rule or the tier ladder beside it.
   const governor = createGovernorState()
+  // spec: CITY-ARCH-R005 -- the streaming queue the frame loop drives: every
+  // frame re-evaluates demand against this frame's camera, starts the next
+  // tasks and ends the frame so the upload budget resets. No producer fills
+  // the queue yet -- the generation queue of CITY-PERF-R012.2 and the brick
+  // planner of CITY-PLANET-R020.8 feed it through their own rows -- so the
+  // queue is live state the loop drives and nothing more. The discard radius
+  // never tightens past the city's largest load radius (CITY-PERF-R003:
+  // 4 chunks at high tier, 256 m each); the generation recipe has one
+  // version for the life of the mount, and a recipe change remounts the
+  // world with it.
+  const streamingQueue = createStreamingQueue({
+    camera: () => ({ x: camera.position.x, z: camera.position.z }),
+    recipeVersion: () => 1,
+    demandRadius: 4 * CHUNK_SIZE,
+  })
   let activeOverride: TierName | null = null
   let lastFrameNow: number | null = null
   // The fidelity hold (R012.9): while set, every frame renders at the same
@@ -342,6 +359,12 @@ export async function init3D(
       activeOverride = null
       pipeline.setOverride(null)
     }
+    // spec: CITY-ARCH-R005 -- the streaming step of the frame: demand is
+    // re-evaluated against this frame's camera, the next tasks are taken and
+    // the frame's upload budget ends. The tasks the frame gets have no
+    // consumer until the generation queue of CITY-PERF-R012.2 lands its own
+    // wiring; the step runs every frame regardless.
+    updateStreaming(streamingQueue)
   }
 
   function dispose(): void {
