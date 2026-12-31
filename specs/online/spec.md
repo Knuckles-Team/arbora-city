@@ -11,7 +11,7 @@ Depends-on: CITY-RUNTIME-R001.1, CITY-RUNTIME-R003.1, CITY-CONTROL-R001, CITY-PA
 
 ## Outcome
 
-A small group plays one settlement together on one authoritative session server that runs in a 4 GiB machine. Players join by address, lobby, directory or quick play, talk, compete in modes and continue their saves on another device. The platform host owns accounts, admission tokens, the server directory, provisioning and storage. The game never hosts its own authentication, MCP or JSON-RPC service.
+A small group plays one settlement together on one authoritative session server that runs in a 4 GiB machine. Players join by address, lobby, directory or quick play, talk, compete in modes and continue their saves on another device. The platform host owns accounts, admission tokens, the server directory, provisioning and storage. The game never hosts its own authentication, MCP or JSON-RPC service. A small group can also play through a relay with no session server, where one peer host carries the session and the platform host still owns admission and storage.
 
 ### User Story 1 - Four friends play one settlement together (Priority: P1)
 
@@ -76,6 +76,23 @@ A player saves on one device and continues the same city on another.
 1. **Given** a save pushed to the host store, **When** a second device starts, **Then** it loads that save.
 2. **Given** two devices pushing from one revision, **When** the second pushes, **Then** the player chooses keep local, keep cloud or keep both.
 
+### User Story 8 - Remote players stay exact when inputs arrive late (Priority: P1)
+
+A player keeps moving while a late or divergent input arrives. The game rolls back to the last confirmed state, re-simulates through the same deterministic step and settles without a tear.
+
+**Acceptance Scenarios**:
+
+1. **Given** two peers at 120 ms round trip, **When** an input arrives late or diverges past the blend limit, **Then** both peers agree on the same digests after the rollback.
+
+### User Story 9 - Friends play with no server (Priority: P2)
+
+A small group starts a session with no provisioned server. A relay carries the messages, one peer host carries the session and the save still lands in the host store.
+
+**Acceptance Scenarios**:
+
+1. **Given** no server provisioned, **When** four players start a session, **Then** they play through the relay and the save lands in the host store.
+2. **Given** a fifth player tries to join a relayed session, **When** the cap is reached, **Then** the join refuses `SERVER_FULL`.
+
 ### Edge Cases
 
 - A ninth human joins a full server and refuses `SERVER_FULL`; a tenth waits in the queue.
@@ -86,6 +103,9 @@ A player saves on one device and continues the same city on another.
 - A third vote inside 60 s of the last refuses `VOTE_COOLDOWN`.
 - A push from a stale revision is a conflict and never overwrites.
 - A mode id the table does not hold refuses `MODE_UNKNOWN`.
+- A rollback beyond its window snaps to the confirmed state and never re-simulates past the budget.
+- A relayed session over 4 players refuses `SERVER_FULL` and requires an authoritative session.
+- A relay that drops the session refuses the join `RELAY_UNREACHABLE` and never degrades to silent local play.
 
 ## Requirements
 
@@ -99,7 +119,9 @@ A player saves on one device and continues the same city on another.
 - **FR-008**: Spectators follow matches and players vote to kick, change map or extend time. Rows: `CITY-ONLINE-R008.1`, `CITY-ONLINE-R008.2`.
 - **FR-009**: The server is configured, administered and scheduled from data, and backs itself up. Rows: `CITY-ONLINE-R009.1`, `CITY-ONLINE-R009.2`, `CITY-ONLINE-R009.3`, `CITY-ONLINE-R009.4`.
 - **FR-010**: Saves sync to the host store with conflict choices and a version list. Rows: `CITY-ONLINE-R010.1`, `CITY-ONLINE-R010.2`, `CITY-ONLINE-R010.3`.
-- **FR-011**: Each rollup has wiring and a served browser proof. Rows: `CITY-ONLINE-R001.6`, `CITY-ONLINE-R001.7`, `CITY-ONLINE-R002.5`, `CITY-ONLINE-R002.6`, `CITY-ONLINE-R003.4`, `CITY-ONLINE-R003.5`, `CITY-ONLINE-R004.7`, `CITY-ONLINE-R004.8`, `CITY-ONLINE-R005.3`, `CITY-ONLINE-R005.4`, `CITY-ONLINE-R006.5`, `CITY-ONLINE-R006.6`, `CITY-ONLINE-R007.10`, `CITY-ONLINE-R007.11`, `CITY-ONLINE-R008.3`, `CITY-ONLINE-R008.4`, `CITY-ONLINE-R009.5`, `CITY-ONLINE-R009.6`, `CITY-ONLINE-R010.4`, `CITY-ONLINE-R010.5`.
+- **FR-011**: Each rollup has wiring and a served browser proof. Rows: `CITY-ONLINE-R001.6`, `CITY-ONLINE-R001.7`, `CITY-ONLINE-R002.5`, `CITY-ONLINE-R002.6`, `CITY-ONLINE-R003.4`, `CITY-ONLINE-R003.5`, `CITY-ONLINE-R004.7`, `CITY-ONLINE-R004.8`, `CITY-ONLINE-R005.3`, `CITY-ONLINE-R005.4`, `CITY-ONLINE-R006.5`, `CITY-ONLINE-R006.6`, `CITY-ONLINE-R007.10`, `CITY-ONLINE-R007.11`, `CITY-ONLINE-R008.3`, `CITY-ONLINE-R008.4`, `CITY-ONLINE-R009.5`, `CITY-ONLINE-R009.6`, `CITY-ONLINE-R010.4`, `CITY-ONLINE-R010.5`, `CITY-ONLINE-R011.4`, `CITY-ONLINE-R011.5`, `CITY-ONLINE-R012.5`, `CITY-ONLINE-R012.6`.
+- **FR-012**: Remote players re-simulate deterministically from the last confirmed state when inputs arrive late or diverge, inside a tick budget that settles the picture. Rows: `CITY-ONLINE-R011.1`, `CITY-ONLINE-R011.2`, `CITY-ONLINE-R011.3`.
+- **FR-013**: A small group plays through a relay with no session server: one peer host carries authority, admission stays on the platform path and saves land in the host store. Rows: `CITY-ONLINE-R012.1`, `CITY-ONLINE-R012.2`, `CITY-ONLINE-R012.3`, `CITY-ONLINE-R012.4`.
 
 ## Success Criteria
 
@@ -109,6 +131,8 @@ A player saves on one device and continues the same city on another.
 - **SC-004**: Every join path reaches `Playing`, and a bad token is refused by name. Rows: `CITY-ONLINE-R004.8`.
 - **SC-005**: A scripted speed hack is corrected at every step and kicked at the third flag. Rows: `CITY-ONLINE-R006.6`.
 - **SC-006**: A restart keeps every player record and the world. Rows: `CITY-ONLINE-R009.6`.
+- **SC-007**: Two peers at 120 ms round trip agree on the same digests after a forced divergence and rollback, inside the tick budget. Rows: `CITY-ONLINE-R011.5`.
+- **SC-008**: Four players play one settlement through the relay with no server running, and the save lands in the host store. Rows: `CITY-ONLINE-R012.6`.
 
 ## Assumptions
 
@@ -117,6 +141,7 @@ A player saves on one device and continues the same city on another.
 - The platform host issues and signs the admission token, supplies the server directory and the save store, provisions servers and runs the control panel, alerting and log collection. Sign-in, two-factor, recovery and account deletion belong to it.
 - Modes are play. They run only in a session started with the play flag and never in a live platform district. This is a recorded exception to the harm rule of the constitution, tracked in the plan.
 - The browser is the only client. Voice uses the standard peer connection and ICE agent of the browser, with servers named in `server.json`.
+- A relayed session of at most 4 players is a small-group path; the declared workload of 4 human and 4 AI players stays on the authoritative server.
 
 ## Why a new spec
 
@@ -124,4 +149,4 @@ The search `git grep -n "multiplayer\|session\|lobby\|anticheat" -- specs` found
 
 ## Scope and interfaces
 
-Owned: the session server, the budget, the wire protocol, latency hiding, joining, voice, authority checks and sanctions, match modes, spectating and votes, server configuration, administration and scheduling, and cloud save sync. Not owned: accounts and tokens, the directory, the save store and provisioning (the platform host), what an action does in play (`CITY-CONTROL`, `CITY-COMBAT`, `CITY-DRIVING`), and the image build and release (`CITY-PACKAGE`).
+Owned: the session server, the budget, the wire protocol, latency hiding, deterministic rollback, relay sessions for small groups, joining, voice, authority checks and sanctions, match modes, spectating and votes, server configuration, administration and scheduling, and cloud save sync. Not owned: accounts and tokens, the directory, the save store and provisioning (the platform host), what an action does in play (`CITY-CONTROL`, `CITY-COMBAT`, `CITY-DRIVING`), and the image build and release (`CITY-PACKAGE`).
