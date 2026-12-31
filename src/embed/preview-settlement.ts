@@ -18,42 +18,36 @@ import { climates, regionalStyle } from '../engine/planet/district-biome.js'
 import { bakePrototype, districtShadows, grove, sceneryStream } from './district-scenery.js'
 // spec: CITY-WORLD-R122
 import { loadFamily } from '../engine/kit/load.js'
+// spec: CITY-WORLD-R142
+import { familySuffix, findFamily, footprintOf, selectDistrictFamilies,
+  type DistrictSelection, type KitCatalog } from './district-placement.js'
 import * as THREE from 'three'
 import { getSettlementLayout, makeSettlementSite, type Settlement } from '../engine/planet/settlement.js'
 import { civicEntrance, civicFurniture, civicWalls } from '../engine/planet/settlement-walk.js'
 import type { generateStarterSystem } from '../engine/planet/starter-world.js'
 
-// Vite includes only the selected, locally built families. Shared buffers live for the preview session.
-const urls = import.meta.glob<string>([
-  '/build/kit/landscape/landscape.broadleaf.glb', '/build/kit/prop/prop.bench.glb',
-  '/build/kit/building/building.farm-barn.glb', '/build/kit/building/building.house-detached.glb',
-  '/build/kit/building/building.house-suburban.glb',
-  '/build/kit/building/building.restaurant-row.glb',
-  '/build/kit/building/building.shop-bakery.glb',
-  '/build/kit/building/building.shop-mechanic.glb',
-  '/build/kit/building/building.apartment-rowhouse.glb',
-  '/build/kit/building/building.grocery.glb',
-  '/build/kit/building/building.farm-house.glb',
-  '/build/kit/building/building.water-works.glb',
-  '/build/kit/prop/prop.market-stall.glb',
-  '/build/kit/prop/prop.bicycle-parked.glb',
-  '/build/kit/prop/prop.planter.glb',
-  '/build/kit/prop/prop.streetlamp.glb',
-  '/build/kit/landscape/landscape.shrub.glb',
-  '/build/kit/landscape/landscape.flower-cluster.glb',
-  '/build/kit/landscape/landscape.conifer.glb',
-  '/build/kit/vehicle/vehicle.sedan.glb',
-  '/build/kit/vehicle/vehicle.van.glb',
-  '/build/kit/vehicle/vehicle.taxi.glb',
-], { eager: true, query: '?url', import: 'default' })
+// spec: CITY-WORLD-R142
+// The built kit catalog is the only source of placeable families; vite serves every family glb so a
+// family the catalog names can be drawn without a renderer change. Shared buffers live for the preview session.
+const catalogFiles = import.meta.glob<KitCatalog>('/build/kit/catalog.json', { eager: true, import: 'default' })
+const assetUrls = import.meta.glob<string>('/build/kit/**/*.glb', { eager: true, query: '?url', import: 'default' })
 const prototypes = new Map<string, THREE.BufferGeometry>()
-export async function prepareDistrict() {
-  await Promise.all(Object.entries(urls).map(async ([path, url]) => {
+let districtCatalog: KitCatalog | undefined
+let districtSelection: DistrictSelection | undefined
+export async function prepareDistrict(seed: number) {
+  const catalog = Object.values(catalogFiles)[0]
+  if (!catalog) throw new Error('District asset unavailable: /build/kit/catalog.json')
+  const selection = selectDistrictFamilies(catalog, sceneryStream(`${seed}/district`))
+  districtCatalog = catalog
+  districtSelection = selection
+  await Promise.all(selection.load.map(async family => {
+    const url = assetUrls[`/build/kit/${family.file}`]
+    if (!url) throw new Error('District asset unavailable: ' + family.file)
     const response = await fetch(url)
-    if (!response.ok) throw new Error('District asset unavailable: ' + path)
+    if (!response.ok) throw new Error('District asset unavailable: ' + family.file)
     const asset = await loadFamily(await response.arrayBuffer())
     asset.scene.updateMatrixWorld(true)
-    prototypes.set(path.split('/').at(-1)!.split('.')[1], bakePrototype(asset.scene.children[0]))
+    prototypes.set(familySuffix(family.id), bakePrototype(asset.scene.children[0]))
   }))
   return prototypes.size
 }
@@ -72,10 +66,15 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
   const coastal = [[140000,0],[-140000,0],[0,140000],[0,-140000]].some(([x,z]) => site.elevationAt(x,z) < 0)
   const region = regionalStyle('survey', site.anchor[1], site.height, coastal, sceneryStream(address + '/moisture')())
   const style = climates[region]
+  // spec: CITY-WORLD-R142 — the seeded selection this district drew from the catalog.
+  const houses = districtSelection?.houses ?? []
+  const props = districtSelection?.props ?? []
+  const vehicles = districtSelection?.vehicles ?? []
+  const houseDraws = new Set(houses.map(family => familySuffix(family.id)))
   const variants: THREE.BufferGeometry[] = []
   function localModel(id: string) {
     const source = prototypes.get(id)!
-    if (!id.startsWith('house-') && !['apartment-rowhouse','restaurant-row','farm-house','shop-bakery','grocery'].includes(id)) return source
+    if (!id.startsWith('house-') && !houseDraws.has(id) && !['apartment-rowhouse', 'farm-house'].includes(id)) return source
     const geometry = source.clone()
     const roofTint = new THREE.Color(style.roof), plaster = new THREE.Color(style.wall)
     const finishes: Uint8Array = source.userData.finishes
@@ -276,6 +275,8 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
       shadows.tree(tree[0], tree[2], scale * 1.33)
       place('shrub', tree[0] + 1, tree[1], tree[2], 1.85, i)
       place('flower-cluster', tree[0] + 1.5, tree[1], tree[2] - side, 1.3, i)
+      // spec: CITY-WORLD-R142 — the street props come from the seeded draw.
+      if (i % 3 === 1 && props.length) place(familySuffix(props[Math.abs(i) % props.length].id), tree[0] - 1.1, tree[1], tree[2] - side * .7, 1, i)
       if (!place('broadleaf', ...tree, scale, i)) {
         box(furniture, tree[0], tree[1] + 1.5, tree[2], .38, 3, .38)
         box(farm, tree[0], tree[1] + 3.7, tree[2], 2.4, 3, 2.4)
@@ -294,7 +295,8 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     if (i % 2) {
       const side = i < 0 ? -1 : 1
       const spot = site.localSurfaceAt(x + side * 2.18, z, .19)
-      place(i % 3 ? 'sedan' : 'van', ...spot, .93, Math.atan(spine(z + 1) - x) + (side > 0 ? Math.PI : 0))
+      // spec: CITY-WORLD-R142 — parked cars are seeded draws from the vehicle pool.
+      place(vehicles.length ? familySuffix(vehicles[Math.abs(i) % vehicles.length].id) : 'sedan', ...spot, .93, Math.atan(spine(z + 1) - x) + (side > 0 ? Math.PI : 0))
       shadows.building(spot[0], spot[2], 1.8, 4.3, 1.2)
     }
   }
@@ -333,14 +335,19 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
     const use = parcel.use
     if (!parcel.civic) {
       const variant = random()
-      const family = use === 'workshop' ? 'shop-mechanic' : use === 'housing' ? 'apartment-rowhouse'
+      // spec: CITY-WORLD-R142 — the ladder names roles by stable family id; a role the district
+      // did not draw falls to a seeded draw from the house pool, and an empty pool refuses to
+      // the procedural box below. Every footprint comes from the family's catalog bounds.
+      const named = use === 'workshop' ? 'shop-mechanic' : use === 'housing' ? 'apartment-rowhouse'
         : parcel.floors === 1 ? style.home : parcel.floors >= 3 ? 'apartment-rowhouse'
-        : variant < .14 ? 'shop-bakery' : variant < .3 ? 'restaurant-row' : variant < .55 ? 'grocery' : variant < .8 ? 'house-suburban' : 'farm-house'
-      const width = { 'shop-bakery': 8.5, 'house-detached': 6.4, 'house-suburban': 14, 'restaurant-row': 16.6, 'shop-mechanic': 8.2,
-        'apartment-rowhouse': 4.2, grocery: 8.1, 'farm-house': 14 }[family]
-      const copies = family === 'apartment-rowhouse' ? Math.floor(parcel.width / 4.25) : 1
-      const scale = Math.min(parcel.width / copies / width, parcel.depth / (family === 'restaurant-row' ? 14 : width * .93), 1.55)
-      if (prototypes.has(family)) {
+        : houses.length ? familySuffix(houses[Math.min(houses.length - 1, Math.floor(variant * houses.length))].id)
+        : undefined
+      const family = named && prototypes.has(named) ? named : undefined
+      const catalogFamily = family && districtCatalog ? findFamily(districtCatalog, family) : undefined
+      if (family && catalogFamily) {
+        const { width, depth } = footprintOf(catalogFamily)
+        const copies = family === 'apartment-rowhouse' ? Math.max(1, Math.floor(parcel.width / (width + .15))) : 1
+        const scale = Math.min(parcel.width / copies / width, parcel.depth / (family === 'restaurant-row' ? depth : width * .93), 1.55)
         for (let i = 0; i < copies; i++) {
           const dx = (i - (copies - 1) / 2) * width * scale
           place(family, x + dx, floorY, z, scale, frontYaw)
@@ -540,8 +547,9 @@ export function createSettlementLayer(world: ReturnType<typeof generateStarterSy
   // Sample both carriageways once, in metres. Each shuttle stops at the ends.
   const roadY = [-1,1].map(side => Array.from({length: 201}, (_,i) =>
     site.localSurfaceAt(i-100,main(i-100) + side*1.7,.2)[1]))
-  const cars = ['taxi','sedan','van'].flatMap(id => {
-    const model = prototypes.get(id)
+  // spec: CITY-WORLD-R142 — the shuttles run the seeded vehicle draws.
+  const cars = vehicles.slice(0, 3).flatMap(family => {
+    const model = prototypes.get(familySuffix(family.id))
     if (!model) return []
     const mesh = new THREE.InstancedMesh(model,kit,2)
     mesh.frustumCulled = false

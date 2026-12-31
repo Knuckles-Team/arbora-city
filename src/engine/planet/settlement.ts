@@ -38,19 +38,6 @@ export const streets: readonly (readonly [GroundPoint, GroundPoint])[] = [
   [[0, 0], [0, 105]],
 ]
 
-const foundingParcels = [
-  { anchor: [-35, -29], width: 25, depth: 17, floors: 2, civic: true },
-  { anchor: [26, -23], width: 13, depth: 12, floors: 2, civic: false },
-  { anchor: [52, -29], width: 16, depth: 17, floors: 3, civic: false },
-  { anchor: [79, -24], width: 14, depth: 11, floors: 1, civic: false },
-  { anchor: [-24, 25], width: 13, depth: 12, floors: 1, civic: false },
-  { anchor: [-51, 30], width: 18, depth: 15, floors: 2, civic: false },
-  { anchor: [-79, 28], width: 13, depth: 14, floors: 2, civic: false },
-  { anchor: [28, 23], width: 16, depth: 13, floors: 1, civic: false },
-  { anchor: [55, 27], width: 15, depth: 16, floors: 2, civic: false },
-  { anchor: [79, 32], width: 18, depth: 18, floors: 3, civic: false },
-] as const
-
 export interface SettlementParcel {
   anchor: GroundPoint
   width: number
@@ -78,29 +65,22 @@ export function getSettlementLayout(record: Settlement) {
   const offset = (random() - .5) * 12
   const curve = (random() - .5) * .13
   const reference = (east: number, south: number): GroundPoint => plan ? [east, south + (Math.abs(south) < 40 ? plan.main(east) : 0)] : [east + south * curve, south + offset * east / 105]
-  // Only version one saves use the original parcel table and its random stream.
-  const lots: SettlementParcel[] = record.version !== 1 ? [] : foundingParcels.map(parcel => ({
-    anchor: reference(parcel.anchor[0] + (random() - .5) * 2.5, parcel.anchor[1] + (random() - .5) * 2.5),
-    width: parcel.width * (.88 + random() * .18),
-    depth: parcel.depth * (.88 + random() * .18),
-    floors: parcel.civic ? parcel.floors : Math.max(1, parcel.floors + (random() > .8 ? 1 : 0)),
-    civic: parcel.civic,
-  }))
-  if (record.version !== 1) {
-    // Pack frontages outwards from the crossing. Reserve a corridor for growth on each side.
-    for (const face of [-1, 1]) for (const side of [-1, 1]) {
-      let edge = 14 + random() * 5
-      while (edge < 95) {
-        const civic = !lots.length
-        const width = civic ? 25 : 11 + random() * 8
-        if (edge + width > (plan ? 94 : 105)) break
-        const depth = civic ? 17 : 10 + random() * 7
-        const east = side * (edge + width / 2)
-        const south = face * ((plan ? 12 : 14) + depth / 2 + random() * (plan ? 3 : 5))
-        lots.push({ anchor: reference(east, south), width, depth,
-          floors: civic ? 2 : 1 + Math.floor(random() * 4), civic })
-        edge += width + 4 + random() * 6
-      }
+  // spec: CITY-WORLD-R122 — the founding parcel table is retired: every save, of any version,
+  // is re-laid out by the current build order and no location is preserved.
+  const lots: SettlementParcel[] = []
+  // Pack frontages outwards from the crossing. Reserve a corridor for growth on each side.
+  for (const face of [-1, 1]) for (const side of [-1, 1]) {
+    let edge = 14 + random() * 5
+    while (edge < 95) {
+      const civic = !lots.length
+      const width = civic ? 25 : 11 + random() * 8
+      if (edge + width > (plan ? 94 : 105)) break
+      const depth = civic ? 17 : 10 + random() * 7
+      const east = side * (edge + width / 2)
+      const south = face * ((plan ? 12 : 14) + depth / 2 + random() * (plan ? 3 : 5))
+      lots.push({ anchor: reference(east, south), width, depth,
+        floors: civic ? 2 : 1 + Math.floor(random() * 4), civic })
+      edge += width + 4 + random() * 6
     }
   }
   if (plan) {
@@ -127,8 +107,8 @@ export function getSettlementLayout(record: Settlement) {
   record.economy.builds.forEach((use, index) => {
     const side = index % 2 ? -1 : 1
     const segment = Math.floor(index / 2)
-    const spacing = record.version === 1 ? 20 : 19.5
-    const south = (segment < 3 ? -1 : 1) * ((record.version === 1 ? 56 : 53) + (segment % 3) * spacing)
+    const spacing = 19.5
+    const south = (segment < 3 ? -1 : 1) * (53 + (segment % 3) * spacing)
     lots.push({
       anchor: reference(side * (23 + random() * 3), south),
       width: use === 'farm' ? 26 : 15 + random() * 4,
@@ -140,7 +120,7 @@ export function getSettlementLayout(record: Settlement) {
   if (plan) return { streets: plan.edges, parcels: lots }
   const roads = streets.map(([from, to]) => [reference(...from), reference(...to)] as const)
   if (record.works.includes('road')) {
-    const end = record.version === 1 ? -105 : -111
+    const end = -111
     roads[2] = [reference(0, end), reference(0, 0)]
     for (const side of [-1, 1]) roads.push([reference(0, end), reference(side * 88, end)])
   }

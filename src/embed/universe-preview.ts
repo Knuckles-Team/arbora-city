@@ -157,7 +157,7 @@ async function run() {
   // profile multisamples; the software-GL profile of the CI browsers does not (CITY-ARCH-R016).
   const renderer = new WebGPURenderer({ canvas, antialias: profile.msaa, logarithmicDepthBuffer: true })
   await renderer.init()
-  canvas.dataset.kitFamilies = String(await prepareDistrict())
+  canvas.dataset.kitFamilies = String(await prepareDistrict(seed))
   canvas.dataset.backend = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'webgpu' : 'webgl2'
   let view: View = 'controls'
   function changeView(event: 'toggle' | 'escape') {
