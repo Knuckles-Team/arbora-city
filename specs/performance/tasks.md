@@ -67,7 +67,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T061 [US2] CITY-PERF-R018.4 Implement and bind the test for Budget: the water costs at most 2 ms over a dry frame.
 - [ ] T062 [US2] CITY-PERF-R018 Prove the rollup through its child rows: The water family holds its budgets on the planet reference GPU host (rollup).
 - [ ] T063 [US5] CITY-PERF-R019.1 Implement and bind the test for Shares of one frame add up to the target.
-- [ ] T064 [US5] CITY-PERF-R019.6 Implement and bind the test for Memory has one table for each device class.
+- [x] T064 [US5] CITY-PERF-R019.6 Implement and bind the test for Memory has one table for each device class.
 - [ ] T065 [US5] CITY-PERF-R019.2 Implement and bind the test for A governor lowers quality before a frame is late.
 - [ ] T066 [US5] CITY-PERF-R019.3 Implement and bind the test for A fall from orbit has no long frame.
 - [ ] T067 [US5] CITY-PERF-R019.5 Implement and bind the test for GPU time is measured by one honest method.

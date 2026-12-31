@@ -143,3 +143,38 @@ export const memoryBudgetMB = {
   medium: { gpu: 512, heap: 384 },
   high: { gpu: 1024, heap: 512 },
 } as const
+
+// spec: CITY-PERF-R019.6 -- the planet view's memory table per device
+// profile. The seven parts sum to the profile's ceiling; the ground store is
+// the part that steps when a device offers less buffer memory than its table
+// (planMemory of CITY-PERF-R019.6). The disk cache is a bound, not a gate.
+/** The device profiles of the planet view's memory table. */
+export type PlanetProfile = 'desktop' | 'laptop'
+
+/** The planet view's memory, in MiB, as one table per profile. */
+export interface PlanetMemoryMiB {
+  /** The ground (brick) store, the part that steps. */
+  ground: number
+  plants: number
+  textures: number
+  targets: number
+  water: number
+  air: number
+  reserve: number
+  /** The ceiling: the sum of the seven parts. */
+  total: number
+  /** The page's JavaScript and WebAssembly memory, in MiB. */
+  jsWasm: number
+  /** The disk cache bound, in MiB (2 GiB). */
+  diskCache: number
+}
+
+const PLANET_MEMORY: Readonly<Record<PlanetProfile, PlanetMemoryMiB>> = Object.freeze({
+  desktop: Object.freeze({ ground: 1984, plants: 448, textures: 256, targets: 256, water: 96, air: 64, reserve: 96, total: 3200, jsWasm: 1536, diskCache: 2048 }),
+  laptop: Object.freeze({ ground: 896, plants: 192, textures: 128, targets: 160, water: 64, air: 64, reserve: 32, total: 1536, jsWasm: 1024, diskCache: 2048 }),
+})
+
+/** The planet view's memory table of one profile (CITY-PERF-R019.6). */
+export function planetMemoryMiB(profile: PlanetProfile): PlanetMemoryMiB {
+  return PLANET_MEMORY[profile]
+}
