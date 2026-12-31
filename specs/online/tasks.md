@@ -78,3 +78,14 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T072 [US7] CITY-ONLINE-R010 Prove the rollup through its child rows: Saves sync to the host store with conflict handling and versions (rollup).
 - [ ] T073 [US1] CITY-ONLINE-R001.8 Implement and bind the test for World save, backup and restore run on one persistence worker.
 - [ ] T074 [US1] CITY-ONLINE-R001.9 Implement and bind the test for The server sets a heap ceiling and reports heap pressure.
+- [ ] T075 [US1] CITY-ONLINE-R011.1 build the rollback plan: the window, the mark and the re-simulation input set.
+- [ ] T076 [US1] CITY-ONLINE-R011.2 build the re-simulation: the same step, the digest check and the authoritative fallback.
+- [ ] T077 [US1] CITY-ONLINE-R011.3 build the tick budget and the settle: the clamp, the snap and the tear-free frame.
+- [ ] T078 [US1] CITY-ONLINE-R011.4 wire the rollback into the snapshot receive and the frame draw.
+- [ ] T079 [US1] CITY-ONLINE-R012.1 build the relay transport: the session messages over the relay with no server.
+- [ ] T080 [US1] CITY-ONLINE-R012.2 build the peer-host authority: the host tick, the judgment and the host hand-over.
+- [ ] T081 [US1] CITY-ONLINE-R012.3 build the platform path: the token check and the save to the host store.
+- [ ] T082 [US1] CITY-ONLINE-R012.4 build the limits: the cap refusal, the unreachable refusal and no silent degradation.
+- [ ] T083 [US1] CITY-ONLINE-R012.5 wire the relay transport into the join path and the connection machine.
+- [ ] T084 [US1] CITY-ONLINE-R011.5 build the hot-path suite: the divergence, the rollback and the digests.
+- [ ] T085 [US1] CITY-ONLINE-R012.6 build the hot-path suite: four friends, no server and the landing save.
