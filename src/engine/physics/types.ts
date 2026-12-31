@@ -3,7 +3,7 @@
  * @description The physics seam (CITY-ARCH-R020.3, CITY-AVATAR-R009.1). Every
  * exported function of `src/engine/physics/jolt/` takes and returns only these
  * types: plain numbers, typed arrays and our own ids. No upstream type or handle
- * appears here, in `src/game/`, in `SimState` or in a save.
+ * appears here, in `SimState` or in a save.
  */
 
 /** Our id of one body or static shape. Never an upstream handle. */

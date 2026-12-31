@@ -7,7 +7,7 @@ import { createCharacter, moveCharacter } from '../../src/engine/physics/jolt/ch
 import { createWheeled } from '../../src/engine/physics/jolt/wheeled'
 import { createPhysicsWorld, stepPhysics } from '../../src/engine/physics/jolt/world'
 import { PHYSICS_SETTINGS, type PhysicsWorld, type VehicleInput } from '../../src/engine/physics/types'
-import { vehicleTuning } from '../../src/game/vehicles/vehicles/tuning'
+import { vehicleTuning } from '../../src/engine/physics/tuning'
 import { freshRecords, runRecastScene } from '../engine/arch/recast.digest'
 
 const DT = 1 / 60

@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
-import { EFFECT_PRESETS } from '../src/game/rendering/particles/presets'
+import { EFFECT_PRESETS } from '../src/engine/render/particles/presets'
 import { changedMessage, judgeRender, sha256Hex, type Judged } from '../kit/golden/compare.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')

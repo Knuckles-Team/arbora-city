@@ -34,13 +34,13 @@ const seam = (list: string[]): number => list.filter((m) => m.includes('UPSTREAM
 describe('the upstream seams', () => {
   // spec: CITY-ARCH-R020.3
   it('imports_and_declarations_stay_in_adapters', () => {
-    // Outside the adapters, in four folders.
-    for (const dir of ['src/game/combat/x.ts', 'src/engine/core/x.ts', 'src/server/x.ts', 'src/source/x.ts']) {
+    // Outside the adapters, in three folders.
+    for (const dir of ['src/engine/core/x.ts', 'src/server/x.ts', 'src/source/x.ts']) {
       expect(seam(messages(jolt, dir)), dir).toBe(1)
       expect(seam(messages(recast, dir)), dir).toBe(1)
     }
-    expect(seam(messages("import J from 'jolt-physics/wasm'\nexport const j = J\n", 'src/game/combat/x.ts'))).toBe(1)
-    expect(seam(messages("import W from '@recast-navigation/wasm/wasm'\nexport const w = W\n", 'src/game/combat/x.ts'))).toBe(1)
+    expect(seam(messages("import J from 'jolt-physics/wasm'\nexport const j = J\n", 'src/engine/core/x.ts'))).toBe(1)
+    expect(seam(messages("import W from '@recast-navigation/wasm/wasm'\nexport const w = W\n", 'src/engine/core/x.ts'))).toBe(1)
 
     // Inside its own adapter an import is allowed; inside the other one it is refused.
     expect(messages(jolt, 'src/engine/physics/jolt/world.ts')).toEqual([])

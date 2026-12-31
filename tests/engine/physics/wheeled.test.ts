@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { createPhysicsWorld, stepPhysics } from '../../../src/engine/physics/jolt/world'
 import { createWheeled, readWheeled, steerAngleDeg, stepWheeled } from '../../../src/engine/physics/jolt/wheeled'
 import { PHYSICS_SETTINGS, type PhysicsWorld, type VehicleInput, type WheeledProfile } from '../../../src/engine/physics/types'
-import { vehicleTuning } from '../../../src/game/vehicles/vehicles/tuning'
+import { vehicleTuning } from '../../../src/engine/physics/tuning'
 import { startJolt } from '../../support/jolt'
 
 beforeAll(async () => {

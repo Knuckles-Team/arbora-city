@@ -233,5 +233,4 @@ Licensed under the [MIT License](LICENSE).
 
 ## Game
 
-The city is an open-ended game built on the one engine in `src/engine/core/`: its specs are the owner domains in `specs/README.md`, its
-source `src/game/<domain>/` and its tests `tests/game/<domain>/`.
+The city is an open-ended game built on the one engine in `src/engine/core/`: its specs are the owner domains in `specs/README.md`. The original game-rule tree (`src/game/` with `tests/game/`) is archived — see [`docs/system-inventory.md`](docs/system-inventory.md); the playable spine is the engine plus the world preview in `universe-preview/`.

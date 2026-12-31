@@ -7,7 +7,7 @@ import { createCharacter } from '../../src/engine/physics/jolt/character'
 import { createWheeled } from '../../src/engine/physics/jolt/wheeled'
 import { createPhysicsWorld, stepPhysics } from '../../src/engine/physics/jolt/world'
 import { PHYSICS_SETTINGS } from '../../src/engine/physics/types'
-import { vehicleTuning } from '../../src/game/vehicles/vehicles/tuning'
+import { vehicleTuning } from '../../src/engine/physics/tuning'
 
 /** The 95th percentile of a list of times. */
 export const p95 = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(xs.length * 0.95))] as number

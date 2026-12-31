@@ -10,7 +10,7 @@ import { PHYSICS_SETTINGS, type PhysicsWorld, type WheeledProfile } from '../../
 import { TICK_MS } from '../../src/engine/runtime/constants'
 import { simStateDigest } from '../../src/engine/runtime/digest'
 import { bodyActor, createSimState, loadActor, saveActors, step, walkerActor, wheeledActor, type ActorRecord, type ActorSave, type PhysicsActor, type SimState, type StepHost, type StepInput } from '../../src/engine/runtime/step'
-import { vehicleTuning } from '../../src/game/vehicles/vehicles/tuning'
+import { vehicleTuning } from '../../src/engine/physics/tuning'
 
 const tuning = vehicleTuning({ massKg: 1400, wheels: 4, maxTorqueNm: 350, gearRatios: [3.6, 2.2, 1.5, 1.1, 0.9, 0.75], reverseRatio: -3.5, restLengthM: 0.35, travelM: 0.3 })
 const profileAt = (id: number, rec: ActorRecord): WheeledProfile => ({

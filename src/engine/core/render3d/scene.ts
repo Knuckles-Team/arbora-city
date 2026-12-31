@@ -28,7 +28,7 @@ import { createParticleFrame } from '../../render/particleFrame'
 import { renderWeather, type WeatherView } from '../../render/weather'
 // spec: CITY-ACCESS-R001.1
 import type { MotionPolicy } from '../../access/motion'
-import { PrecipitationType } from '../../../game/weather/weather/precipitation/precipitation'
+import { PrecipitationType } from '../../render/precipitation'
 import { applyRasterScale, detectSoftwareRenderer, probeWebgpuAdapter, selectProfile, type Profile } from '../../arch/profiles'
 import {
   createScenePipeline,

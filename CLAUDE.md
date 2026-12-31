@@ -12,7 +12,7 @@ Load the entry skill first; it says which other skill fits the row you build.
 |---|---|
 | [arbora-city-development](skills/arbora-city-development/SKILL.md) | Entry point: the repository map, the spec-driven loop, the row picker, commits, when to stop. |
 | [city-engine-threejs](skills/city-engine-threejs/SKILL.md) | The renderer, node materials, the render worker, instancing, batching, LOD, chunks, disposal. |
-| [city-game-systems](skills/city-game-systems/SKILL.md) | Game rules under `src/game`: the systems registry, player commands, determinism, pools. |
+| [city-game-systems](skills/city-game-systems/SKILL.md) | Game rules (archived — see `docs/system-inventory.md`): the systems registry, player commands, determinism, pools. |
 | [city-planet-rust](skills/city-planet-rust/SKILL.md) | The Rust terrain kernel in `planet-engine/` and the WebAssembly boundary. |
 | [city-client-server](skills/city-client-server/SKILL.md) | Authority, the wire, the session server and the Arbora boundary through `CitySource`. |
 | [city-performance](skills/city-performance/SKILL.md) | Device profiles, budgets as tests, measuring, and fixing a regression. |

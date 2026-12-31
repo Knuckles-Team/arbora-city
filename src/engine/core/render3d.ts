@@ -35,8 +35,8 @@ import { createPicking } from './render3d/picking'
 import { createFirstPersonCamera, type CameraMode } from './render3d/firstPerson'
 import { createEnterableBuildingSystem } from './enterBuildings'
 import { chunkLodInstances } from './chunks'
-import { fadeLod } from '../../game/rendering/lod/fade'
-import { switchLOD } from '../../game/rendering/lod/switch'
+import { fadeLod } from '../render/lod/fade'
+import { switchLOD } from '../render/lod/switch'
 import type { CityRenderer, SelectionHit } from './types'
 
 type World = typeof simWorld

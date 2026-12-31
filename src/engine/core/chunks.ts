@@ -8,7 +8,7 @@
 // spec: CITY-PERF-R001, CITY-PERF-R003
 import * as THREE from 'three'
 import type { QualityTier } from '../arch/profiles'
-import { defineStandardLOD, getLodClass, registerLodClass } from '../../game/rendering/lod/define'
+import { defineStandardLOD, getLodClass, registerLodClass } from '../render/lod/define'
 import type { GenQueue } from './genQueue'
 import { batchChunk, type ChunkPiece } from './render3d/batching'
 import type { TerrainRings } from './render3d/terrainRings'

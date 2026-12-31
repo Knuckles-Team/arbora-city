@@ -6,8 +6,8 @@
 // spec: CITY-RENDER-R009.6
 import * as THREE from 'three'
 import { WebGPURenderer } from 'three/webgpu'
-import { defineParticleType } from '../../src/game/rendering/particles/define'
-import { createParticleSystem, type ParticleTier } from '../../src/game/rendering/particles/system'
+import { defineParticleType } from '../../src/engine/render/particles/define'
+import { createParticleSystem, type ParticleTier } from '../../src/engine/render/particles/system'
 import { createParticleRenderer } from '../../src/engine/render/particles'
 
 export const SCENE = { frames: 600, rainEventsPerFrame: 2, rainDropsPerEvent: 20, sparkBursts: 30, sparksPerBurst: 60, smokeColumns: 4, smokePerFramePerColumn: 3 }
