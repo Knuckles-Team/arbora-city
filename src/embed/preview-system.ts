@@ -9,6 +9,7 @@ import { LIGHT_YEAR_M } from '../engine/galaxy/catalog.js'
 import { createTerrainService, type TerrainService } from '../engine/planet/terrain-service.js'
 // spec: CITY-PLANET-R020.1
 import { LEAF_CELL_M, planetScale } from '../engine/planet/planetScale.js'
+import { selectBricks, type BrickSelection, type SelectCamera, type SelectTarget } from '../engine/planet/brickSelect.js'
 import { waterFeaturesFor, type WaterFeatures } from '../engine/planet/surface-water.js'
 import type { NativeElevation } from '../engine/planet/starter-world.js'
 import { type BodyVector, type Settlement } from '../engine/planet/settlement.js'
@@ -156,6 +157,16 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
     return refining
   }
 
+  // spec: CITY-PLANET-R020.4 -- the CPU copy of the selection serves tests and the session
+  // server (the row's Shape); the WGSL mirror and CITY-PLANET-R020.10's planetFrame own the
+  // production call at render scale. The preview carries the previous selection so repeated
+  // calls keep the split/merge hysteresis.
+  let lastBrickSelection: BrickSelection | undefined
+  function selectBricksFor(camera: SelectCamera, target: SelectTarget): BrickSelection {
+    lastBrickSelection = selectBricks(camera, target, lastBrickSelection)
+    return lastBrickSelection
+  }
+
   function dispose() {
     air.dispose()
     drainage.dispose()
@@ -172,5 +183,5 @@ export function createPreviewSystem(seed: number, index: number, nativeElevation
   }
 
   // spec: CITY-RENDER-R018
-  return { profiles, drainage, get district() { return settlement }, world, homeScale, group, radius, homeCentre, terrain, update, dispose, setSurvey, setSettlement }
+  return { profiles, drainage, get district() { return settlement }, world, homeScale, group, radius, homeCentre, terrain, update, dispose, setSurvey, setSettlement, selectBricks: selectBricksFor }
 }
