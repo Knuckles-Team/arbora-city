@@ -2,12 +2,12 @@
 // spec: CITY-PLANET-R017
 import { reliefView } from './preview-erosion.js'
 import * as THREE from 'three'
-import { drainageStep, drainGlobe, type DrainageState } from '../engine/planet/drainage.js'
-import type { generateStarterSystem } from '../engine/planet/starter-world.js'
+import { drainageStep, type DrainageState } from '../engine/planet/drainage.js'
+import type { TerrainService } from '../engine/planet/terrain-service.js'
 
-export function createDrainage(world:ReturnType<typeof generateStarterSystem>) {
+export function createDrainage(ground:TerrainService) {
   const group=new THREE.Group()
-  const relief=reliefView(world)
+  const relief=reliefView(ground)
   group.add(relief.mesh)
   group.visible=false
   let state:DrainageState='idle'
@@ -15,7 +15,7 @@ export function createDrainage(world:ReturnType<typeof generateStarterSystem>) {
   const geometry=new THREE.BufferGeometry()
   const material=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})
   function survey() {
-    const map=drainGlobe(world.elevationAt)
+    const map=ground.drainage()
     const vertices:number[]=[], colours:number[]=[]
     const a=new THREE.Vector3(), b=new THREE.Vector3(), side=new THREE.Vector3()
     const blue=new THREE.Color(0x00649d), cyan=new THREE.Color(0x64fafa), gold=new THREE.Color(0xffd77e)
@@ -76,7 +76,7 @@ export function createDrainage(world:ReturnType<typeof generateStarterSystem>) {
     return state==='visible'
   }
   function update(target:THREE.Vector3,scale:number) {
-    const size = world.home.radiusM*scale
+    const size = ground.world.home.radiusM*scale
     relief.mesh.visible=relief.active
     group.visible=(relief.active || state==='visible') && size<6 && size>.04
     group.scale.setScalar(size)

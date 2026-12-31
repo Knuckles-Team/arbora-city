@@ -1,10 +1,10 @@
 // spec: CITY-PLANET-R017
 import * as THREE from 'three'
 import { erode,reliefStep,type Relief } from '../engine/planet/erosion.js'
-import { drainGlobe } from '../engine/planet/drainage.js'
-import type { generateStarterSystem } from '../engine/planet/starter-world.js'
+import type { drainGlobe } from '../engine/planet/drainage.js'
+import type { TerrainService } from '../engine/planet/terrain-service.js'
 
-export function reliefView(world:ReturnType<typeof generateStarterSystem>) {
+export function reliefView(ground:TerrainService) {
   const geometry=new THREE.BufferGeometry()
   const mat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})
   const mesh=new THREE.Mesh(geometry,mat)
@@ -14,9 +14,9 @@ export function reliefView(world:ReturnType<typeof generateStarterSystem>) {
   let summary=''
   function run(){
     state=reliefStep(state,'run')
-    map??=drainGlobe(world.elevationAt)
+    map??=ground.drainage()
     original??=map.elevation
-    const result=erode(map,world.home.radiusM)
+    const result=erode(map,ground.world.home.radiusM)
     map=result.next
     const vertices:number[]=[],colors:number[]=[]
     const c=new THREE.Color(),ocean=new THREE.Color(0x092b51),shelf=new THREE.Color(0x258391)
