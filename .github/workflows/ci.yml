@@ -203,12 +203,30 @@ jobs:
   perf:
     uses: ./.github/workflows/perf.yml
 
+  # The spine acceptance gate: the universe-preview lane — the milestone-1 slice of the vision spine — plays on
+  # desktop and touch over the freshly built kit and planet module (CITY-PACKAGE-R001.6).
+  spine-preview:
+    name: spine-preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      # The lane serves the working tree: the preview reads the built kit catalog and the planet wasm from it.
+      - run: pnpm run kit:build
+      - run: pnpm run planet:build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --config=e2e/universe-preview.config.ts
+
   # The one required status check of the main ruleset (the fleet merge standard):
   # it fails when any job above failed or was cancelled; a skipped job is fine.
   ci-required:
     name: CI required
     if: always()
-    needs: [npm, package-suites, planet-engine, kit-artifacts-untracked, kit-suites, upstream-browsers, golden, jolt-wasm, perf, design-tokens]
+    needs: [npm, package-suites, planet-engine, kit-artifacts-untracked, kit-suites, upstream-browsers, golden, jolt-wasm, perf, design-tokens, spine-preview]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
