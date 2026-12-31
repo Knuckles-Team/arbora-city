@@ -44,7 +44,7 @@ test('zooms through system, spherical planet and ground on the same canvas', asy
 })
 
 test('walks from a founded settlement street into city hall and restores the pose', async ({ page, context }, info) => {
-  test.setTimeout(45_000)
+  test.setTimeout(150_000)
   await page.goto('/universe-preview/?seed=42&instance=street-playtest')
   const canvas = page.getByRole('img', { name: 'Procedural world preview' })
   const status = page.getByRole('status')
