@@ -15,7 +15,7 @@
 | `EditEntry` | `seq`, `clientId`, `kind: terrain or plant or revoke or restore`, `op`, `params`, `bounds: [BrickKey, BrickKey]`, `editLevel`, `actor`, `tick`, `grantId`, `approvalId?` | `CITY-PLANET-R019.5` |
 | `SnapshotBrick` | `key`, `lastSeq`, `distance: Int8Array`, `material: Uint8Array`, `digest` | `CITY-PLANET-R019.12` |
 | `EditPolicy` | `mode: open or claims or locked`, `terraform: role`, `freeBuild: boolean`, `playerFire: boolean` | `CITY-PLANET-R019.9` |
-| `HexCellId` | 64 bits: 5 level, 4 root diamond, 48 path, 7 zero; diamond values 10 and 11 name the two cells outside the diamonds | `CITY-PLANET-R021.1` |
+| `HexCellId` | 64 bits: 7 zero in the most significant position, 5 level, 4 root diamond (0 to 9 the committed face-pair diamonds, 10 and 11 the two reserved-corner pentagons outside the diamonds, 12 to 15 refuse), 48 path, the base-4 canonical label of the cell inside its diamond; the cell is the vertex grid of the geodesic icosahedron and holds the directions closer to its centre than to any other centre of its level | `CITY-PLANET-R021.1` |
 | `Claim` | `owner`, `cells: compacted HexCellId[]` | `CITY-PLANET-R021.3` |
 | `RockMaterial` | `id`, `colour`, `hardness`, `density`, `talusDeg`, `erosion` | `CITY-PLANET-R022.3` |
 | `CaveSystem` | `cell`, `chambers[]`, `passages[]`, `entrances[]`, `biome[]` | `CITY-PLANET-R023.1` |
