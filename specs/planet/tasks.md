@@ -138,7 +138,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T130 [US11] CITY-PLANET-R019.11 Implement and bind the test for Physics touches the same edited field.
 - [ ] T131 [US11] CITY-PLANET-R019.13 Implement and bind the test for A local edit follows one explicit machine.
 - [ ] T132 [US12] CITY-PLANET-R020.5 Implement and bind the test for Ground that cannot be seen is never loaded.
-- [ ] T133 [US12] CITY-PLANET-R020.6 Implement and bind the test for Memory follows the view and a disk cache keeps slow work.
+- [x] T133 [US12] CITY-PLANET-R020.6 Implement and bind the test for Memory follows the view and a disk cache keeps slow work.
 - [ ] T134 [US12] CITY-PLANET-R020.9 Implement and bind the test for The GPU and the CPU build the same ground.
 - [ ] T135 [US12] CITY-PLANET-R020.10 Implement and bind the test for Wiring: one selection feeds generation, drawing and physics.
 - [ ] T136 [US12] CITY-PLANET-R020.11 Implement and bind the test for Hot-path proof: fall from orbit onto planets of four sizes.
