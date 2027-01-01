@@ -1,6 +1,6 @@
 # Arbora City: the game design
 
-Status: proposal. Once approved, it replaces the earlier vision, and the specs are restructured to follow it.
+Status: approved on 2026-12-31. It replaces the earlier vision, and the specs are restructured to follow it.
 
 ## The game
 
