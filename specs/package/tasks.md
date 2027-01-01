@@ -110,3 +110,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
   - Outcome: The test must open the built embed page on each engine and width, measure frame time, draw calls, triangles and blank canvas, and refuse with the measured number named.
   - Refusal triggers: WEB_BUDGET_EXCEEDED, BLANK_CANVAS.
   - Accept: `pytest e2e/webBudget.browser.ts::the_built_page_holds_its_budgets_on_each_engine -q`.
+- [ ] T063 [US1] CITY-PACKAGE-R018 The same city opens at every front door, each in the form it can show. Size: L, 2 PRs, 12 hours.
+  - Files: new: `e2e/forms.browser.ts`.
+  - Outcome: The person must find the same city, at the same place.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `e2e/forms.browser.ts::a_change_in_one_form_is_in_the_others`.

@@ -40,3 +40,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T034 [US1] CITY-CONTROL-R007 Implement and bind the test for A person turns a goal into a run: goal, proposed plan, preview, confirm. Needs `agents.plan_propose` (`ARBORA-OPS-R947`).
 - [ ] T035 CITY-CONTROL-R008 A person decides in the city what waits for them.
 - [ ] T036 CITY-CONTROL-R009 A player talks to the characters of the city.
+- [ ] T037 [US1] CITY-CONTROL-R002.6 A connector building opens the app of its connector. Size: L, 1 PR, 8 hours.
+  - Files: new: `e2e/control.browser.ts`.
+  - Outcome: The person must be able to do there what they can do in the app of any other front door.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `e2e/control.browser.ts::a_building_opens_the_app_of_its_connector`.
