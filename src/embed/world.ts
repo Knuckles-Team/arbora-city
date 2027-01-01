@@ -1,10 +1,10 @@
 // spec: CITY-WORLD-R126
 // spec: CITY-WORLD-R127
 // spec: CITY-PLANET-R018
-import { atmosphereDesk } from './preview-aircolumn.js'
-import { councilPanel } from './preview-councils.js'
+import { atmosphereDesk } from './aircolumn.js'
+import { councilPanel } from './councils.js'
 import { dispatch } from '../engine/planet/freight.js'
-import { freightPanel } from './preview-freight.js'
+import { freightPanel } from './freight.js'
 // spec: CITY-WORLD-R125
 import { regionStep, type RegionView } from '../engine/planet/region.js'
 // spec: CITY-RENDER-R018
@@ -31,11 +31,11 @@ import { createWorldNavigation } from '../engine/planet/navigation.js'
 import { loadNativeElevation } from '../engine/planet/native-terrain.js'
 import { NATIVE_RECIPE, type NativeElevation } from '../engine/planet/starter-world.js'
 import { GALAXY_RADIUS_LY, LIGHT_YEAR_M, type AtlasStar } from '../engine/galaxy/catalog.js'
-import { createGalaxyLayer } from './preview-galaxy.js'
-import { createPreviewSystem, SUN_RADIUS_M } from './preview-system.js'
-import { createNebulaSky } from './preview-space.js'
-import { prepareDistrict } from './preview-settlement.js'
-import { createPreviewWalk } from './preview-walk.js'
+import { createGalaxyLayer } from './galaxy.js'
+import { createSystem, SUN_RADIUS_M } from './system.js'
+import { createNebulaSky } from './space.js'
+import { prepareDistrict } from './settlement.js'
+import { createWalk } from './walk.js'
 
 const status = document.querySelector<HTMLParagraphElement>('#status')!
 const canvas = document.querySelector('canvas')!
@@ -73,7 +73,7 @@ const water = waterFeaturesFor(profile.tier)
 canvas.dataset.profile = profile.name
 const galaxy = createGalaxyLayer(seed)
 let selected = galaxy.catalog.stars[0]
-let system = createPreviewSystem(seed, selected.index, nativeElevation, water)
+let system = createSystem(seed, selected.index, nativeElevation, water)
 canvas.dataset.terrainRecipe = nativeElevation ? NATIVE_RECIPE : 'starter-v1'
 const initialDistance = system.radius * 2.65
 const maximumDistance = GALAXY_RADIUS_LY * 3.8 * LIGHT_YEAR_M
@@ -373,7 +373,7 @@ async function run() {
   let lastTime = 0
   const pointers = new Map<number, { x: number; y: number }>()
   let gesture: 'idle' | 'tap' | 'drag' | 'pinch' = 'idle'
-  const walk = createPreviewWalk(canvas, saveInstance, schedule)
+  const walk = createWalk(canvas, saveInstance, schedule)
 
   function schedule() {
     if (requested) return
@@ -556,7 +556,7 @@ async function run() {
       walk.cancelScene()
       scene.remove(system.group)
       system.dispose()
-      system = createPreviewSystem(seed, star.index, nativeElevation, water)
+      system = createSystem(seed, star.index, nativeElevation, water)
       scene.add(system.group)
       selected = star
       lighting = transition('lighting', lighting, 'reset')

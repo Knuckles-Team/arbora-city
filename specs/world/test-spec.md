@@ -526,15 +526,15 @@ For R048.5, exercise a seeded vessel journey between connected berths across mul
 
 ## Starter campaign
 
-- `CITY-WORLD-R122` — tests/engine/planet/first-settlement.test.ts::first_settlement_charter covers all machine pairs, budgets, layout bounds and save replay. e2e/universe-preview.browser.ts::mayor funds a district covers the browser.
-- `CITY-WORLD-R123` — `tests/embed/map-selection.test.ts::map_selection_replays` and `e2e/universe-preview.browser.ts::choose a new map` verify navigation and replay.
+- `CITY-WORLD-R122` — tests/engine/planet/first-settlement.test.ts::first_settlement_charter covers all machine pairs, budgets, layout bounds and save replay. e2e/world.browser.ts::mayor funds a district covers the browser.
+- `CITY-WORLD-R123` — `tests/embed/map-selection.test.ts::map_selection_replays` and `e2e/world.browser.ts::choose a new map` verify navigation and replay.
 - `CITY-WORLD-R124` — `tests/engine/planet/district-roads.test.ts::district_roads` verifies geometry or visible inputs, replay and transitions.
-- `CITY-WORLD-R125` — `tests/engine/planet/region.test.ts::region_replays` and `e2e/universe-preview.browser.ts::region journey` verify transitions and replay.
-- `CITY-WORLD-R126` — `tests/engine/planet/freight.test.ts::freight_replays` and `e2e/universe-preview.browser.ts::freight journey` verify transitions and replay.
-- `CITY-WORLD-R127` — `tests/engine/planet/councils.test.ts::councils_replays` and `e2e/universe-preview.browser.ts::councils journey` verify transitions and replay.
-- `CITY-WORLD-R128` — `tests/engine/planet/goods.test.ts::goods_replays` and `e2e/universe-preview.browser.ts::goods journey` verify transitions and replay.
-- `CITY-WORLD-R141` — `tests/engine/planet/terrain-service.test.ts::one_service_answers_mesh_contact_sites_and_drainage` verifies one service answers mesh, contact, site and drainage for one seed, and `e2e/universe-preview.browser.ts::founds a settlement on spherical terrain and reloads its lights and location` covers the browser through the service.
-- `CITY-WORLD-R142` — `tests/embed/district-placement.test.ts::district_placement_draws_families_from_the_catalog` verifies the seeded selection, catalog-only families and bounds footprints, and `e2e/universe-preview.browser.ts::mayor funds a district` covers the browser through the catalog-driven placement.
+- `CITY-WORLD-R125` — `tests/engine/planet/region.test.ts::region_replays` and `e2e/world.browser.ts::region journey` verify transitions and replay.
+- `CITY-WORLD-R126` — `tests/engine/planet/freight.test.ts::freight_replays` and `e2e/world.browser.ts::freight journey` verify transitions and replay.
+- `CITY-WORLD-R127` — `tests/engine/planet/councils.test.ts::councils_replays` and `e2e/world.browser.ts::councils journey` verify transitions and replay.
+- `CITY-WORLD-R128` — `tests/engine/planet/goods.test.ts::goods_replays` and `e2e/world.browser.ts::goods journey` verify transitions and replay.
+- `CITY-WORLD-R141` — `tests/engine/planet/terrain-service.test.ts::one_service_answers_mesh_contact_sites_and_drainage` verifies one service answers mesh, contact, site and drainage for one seed, and `e2e/world.browser.ts::founds a settlement on spherical terrain and reloads its lights and location` covers the browser through the service.
+- `CITY-WORLD-R142` — `tests/embed/district-placement.test.ts::district_placement_draws_families_from_the_catalog` verifies the seeded selection, catalog-only families and bounds footprints, and `e2e/world.browser.ts::mayor funds a district` covers the browser through the catalog-driven placement.
 
 ## Row proofs
 

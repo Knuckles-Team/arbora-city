@@ -14,7 +14,7 @@ const keysByDirection: Record<string, string> = {
 type Site = ReturnType<typeof makeSettlementSite>
 type Walker = ReturnType<typeof createSettlementWalker>
 
-export function createPreviewWalk(canvas: HTMLCanvasElement, saveInstance: string, schedule: () => void) {
+export function createWalk(canvas: HTMLCanvasElement, saveInstance: string, schedule: () => void) {
   const held = new Set<string>()
   const touch = new Map<number, string>()
   const offset = new THREE.Vector3()

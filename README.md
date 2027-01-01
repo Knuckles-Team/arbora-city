@@ -59,7 +59,7 @@ Daylight controls are visual. Street pedestrians illustrate activity and do not 
 
 See the [campaign machines](specs/world/plan.md#city-world-r122--first-settlement) and [orbit rules](specs/cosmos/plan.md#city-cosmos-r014).
 To check both terrain recipes after building the planet module, run
-`ARBORA_NATIVE_PLANET=1 pnpm exec playwright test -c e2e/universe-preview.config.ts universe-preview.browser.ts`.
+`ARBORA_NATIVE_PLANET=1 pnpm exec playwright test -c e2e/world.config.ts world.browser.ts`.
 
 ## Game design and world preview
 

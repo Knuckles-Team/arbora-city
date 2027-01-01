@@ -1,16 +1,16 @@
 // spec: CITY-WORLD-R126
-import { freightMarker } from './preview-freight.js'
+import { freightMarker } from './freight.js'
 import { claimAddress } from '../engine/planet/settlement.js'
 // spec: CITY-WORLD-R125
 import { buildRegion } from '../engine/planet/region.js'
-import { drawRegion } from './preview-region.js'
+import { drawRegion } from './region.js'
 // spec: CITY-RENDER-R018
 import { particleLimit, type Forecast } from '../engine/planet/district-weather.js'
 // spec: CITY-RENDER-R017
 import { buildingStage, journey } from '../engine/planet/district-life.js'
 // spec: CITY-RENDER-R016
 import { catchment } from '../engine/planet/district-shore.js'
-import { riverSheet } from './preview-shore.js'
+import { riverSheet } from './shore.js'
 // spec: CITY-RENDER-R015
 import { climates, regionalStyle } from '../engine/planet/district-biome.js'
 // spec: CITY-WORLD-R124

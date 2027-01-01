@@ -1,6 +1,6 @@
 // spec: CITY-PLANET-R016
 // spec: CITY-PLANET-R017
-import { reliefView } from './preview-erosion.js'
+import { reliefView } from './erosion.js'
 import * as THREE from 'three'
 import { drainageStep, type DrainageState } from '../engine/planet/drainage.js'
 import type { TerrainService } from '../engine/planet/terrain-service.js'

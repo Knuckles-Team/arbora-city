@@ -60,7 +60,7 @@ describe('the spine acceptance lane gates the merge', () => {
     expect(job).toContain('pnpm run kit:build')
     expect(job).toContain('pnpm run planet:build')
     expect(job).toContain('playwright install')
-    expect(job).toContain('universe-preview.config.ts')
+    expect(job).toContain('world.config.ts')
     expect(ci.match(/ci-required:[\s\S]*?needs: \[([^\]]*)\]/)![1]).toContain('spine-preview')
   })
 })

@@ -140,12 +140,12 @@ Governing spec: [spec.md](spec.md).
 
 ## First Settlement scenery
 
-- `CITY-RENDER-R013` — `tests/embed/district-scenery.test.ts::district_scenery_replays` verifies scenery and session events. `e2e/universe-preview.browser.ts::photograph the settlement` verifies the camera and budgets.
+- `CITY-RENDER-R013` — `tests/embed/district-scenery.test.ts::district_scenery_replays` verifies scenery and session events. `e2e/world.browser.ts::photograph the settlement` verifies the camera and budgets.
 - `CITY-RENDER-R014` — `tests/embed/cosmic-sky.test.ts::cosmic_sky_replays` verifies seed replay, spherical continuity and every scale transition.
 - `CITY-RENDER-R015` — `tests/engine/planet/district-biome.test.ts::district_biome` verifies geometry or visible inputs, replay and transitions.
 - `CITY-RENDER-R016` — `tests/engine/planet/district-shore.test.ts::district_shore` verifies geometry or visible inputs, replay and transitions.
 - `CITY-RENDER-R017` — `tests/engine/planet/district-life.test.ts::district_life` verifies geometry or visible inputs, replay and transitions.
-- `CITY-RENDER-R018` — `tests/engine/planet/district-weather.test.ts::district_weather` verifies geometry or visible inputs, replay and transitions. `e2e/universe-preview.browser.ts::weather follows the calendar` checks the session override.
+- `CITY-RENDER-R018` — `tests/engine/planet/district-weather.test.ts::district_weather` verifies geometry or visible inputs, replay and transitions. `e2e/world.browser.ts::weather follows the calendar` checks the session override.
 - `CITY-RENDER-R026`: `e2e/scenes/photo.browser.ts::the_scene_plays_with_pointer_and_touch` (planned): the whole scene with pointer and touch.
 - `CITY-RENDER-R027`: `e2e/scenes/night.browser.ts::the_scene_plays_with_pointer_and_touch` (planned): the whole scene with pointer and touch.
 

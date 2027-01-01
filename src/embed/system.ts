@@ -1,8 +1,8 @@
 // spec: CITY-PLANET-R016
 // spec: CITY-PLANET-R018
 import { column } from '../engine/planet/aircolumn.js'
-import { shells } from './preview-aircolumn.js'
-import { createDrainage } from './preview-drainage.js'
+import { shells } from './aircolumn.js'
+import { createDrainage } from './drainage.js'
 // spec: CITY-RENDER-R017
 import * as THREE from 'three'
 import { LIGHT_YEAR_M } from '../engine/galaxy/catalog.js'
@@ -13,8 +13,8 @@ import { selectBricks, type BrickSelection, type SelectCamera, type SelectTarget
 import { waterFeaturesFor, type WaterFeatures } from '../engine/planet/surface-water.js'
 import type { NativeElevation } from '../engine/planet/starter-world.js'
 import { type BodyVector, type Settlement } from '../engine/planet/settlement.js'
-import { createSettlementLayer } from './preview-settlement.js'
-import { makeCorona, makePhotosphere, makePlanetMaterial } from './preview-space.js'
+import { createSettlementLayer } from './settlement.js'
+import { makeCorona, makePhotosphere, makePlanetMaterial } from './space.js'
 
 // spec: CITY-WORLD-R122
 const circle = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 257 }, (_, index) => {
@@ -57,7 +57,7 @@ function makeSurvey(ground: TerrainService, direction: BodyVector) {
   } }
 }
 
-export function createPreviewSystem(seed: number, index: number, nativeElevation?: NativeElevation, water: WaterFeatures = waterFeaturesFor('low')) {
+export function createSystem(seed: number, index: number, nativeElevation?: NativeElevation, water: WaterFeatures = waterFeaturesFor('low')) {
   // spec: CITY-WORLD-R141
   const ground = createTerrainService({ seed, index, nativeElevation, water })
   const world = ground.world

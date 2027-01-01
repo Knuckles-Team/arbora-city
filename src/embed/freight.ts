@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import type { City } from '../engine/planet/region.js'
 import type { Settlement, makeSettlementSite } from '../engine/planet/settlement.js'
 // spec: CITY-WORLD-R128
-import { manifests,inventory } from './preview-goods.js'
+import { manifests,inventory } from './goods.js'
 import { loads,starter,type Good } from '../engine/planet/goods.js'
 import { quote } from '../engine/planet/freight.js'
 

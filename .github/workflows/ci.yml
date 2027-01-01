@@ -219,7 +219,7 @@ jobs:
       - run: pnpm run kit:build
       - run: pnpm run planet:build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm exec playwright test --config=e2e/universe-preview.config.ts
+      - run: pnpm exec playwright test --config=e2e/world.config.ts
 
   # The one required status check of the main ruleset (the fleet merge standard):
   # it fails when any job above failed or was cancelled; a skipped job is fine.
