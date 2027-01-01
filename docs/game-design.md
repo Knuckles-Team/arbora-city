@@ -41,6 +41,30 @@ Everything is 1:1. A place is found through nested addresses, and each level has
 - Roads, plots and claims are free shapes on the ground, not cells.
 - **There is no hexagon grid.** It would have been a third way to address the same ground.
 
+## A world you can touch
+
+- **Everything solid can break.** A thing breaks along its material: glass shatters, plaster crumbles, wood splinters, brick and rock split into pieces that fall and stay. Buildings are made of parts that carry each other, so what loses its support comes down.
+- **The ground can be taken in the hand.** You grab a clump of sand, and the hole stays. Wet sand holds its shape, dry sand runs through the fingers and settles in a heap. Footprints, holes and heaps are changes of the same field that is drawn and walked on.
+- **Detail follows the hand.** Real grains and pieces exist only within a few metres of a player. They become part of the ground or of a pile when they lie still, and cost nothing afterwards.
+- **A change is kept as what happened,** for example a hit with its place and force, and never as a picture of the result. So it is small to store and to share, and every device shows the same pieces.
+- What stands for something real in Arbora can break in the game only. It never changes the real thing, and it is rebuilt by itself.
+
+## Near and far
+
+A world of full size works only if every part of it knows its simpler forms from the first day. No part is accepted without them.
+
+| Distance | Ground and plants | Buildings | People and traffic |
+|---|---|---|---|
+| to 30 m | grains, pebbles, blades, footprints | full model, rooms behind the glass | full body and clothes |
+| to 300 m | relief and single plants | simpler model, painted rooms | simple body |
+| to 3 km | shape and colour, groups of trees | one block for a group of houses | points of light and movement |
+| to the horizon | the shape of the land | the outline of the city | none |
+| from orbit | the surface of the body | the glow of cities at night | none |
+
+- Each step has a budget in time and memory for each device, and the change between two steps must not be seen.
+- What nobody is near is not simulated in detail. It is calculated forward when somebody arrives.
+- Every proof from the second on is also shown with the camera pulled up from the street to 10 km and back.
+
 ## One shared world
 
 - One server holds the truth: ground changes, buildings, people, traffic, money and agents. Everyone with access to the same Arbora can join.
@@ -102,7 +126,7 @@ The second proof holds city hall, the library and three connector buildings with
 | # | Proof | Done when |
 |---|---|---|
 | 1 | One beach from math, then with authored models in it | The owner likes the look; 60 frames per second at 1440p on a 2016 high-end card, and 60 on a 2022 phone at its level |
-| 2 | One coastal district of about 1 km² | You walk, drive, build a road, see people and traffic, and give a real agent a task |
+| 2 | One coastal district of about 1 km² | You walk, drive, build a road, break a wall, take sand in your hand, see people and traffic, and give a real agent a task |
 | 3 | Shared | Two people on two devices meet there, and one sees what the other builds |
 | 4 | Streamed | The same district plays on a phone with the graphics host's picture, and the delay is measured |
 | 5 | Up and back | You fly from the street to orbit and land at the same door, without a cut |
