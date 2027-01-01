@@ -7,7 +7,7 @@
  * this one writer; it writes into the caller's buffer in place, so the
  * per-frame path allocates nothing (CITY-ARCH-R017).
  */
-// spec: CITY-AVATAR-R010.3
+// part of the open row CITY-AVATAR-R010.3
 
 /** Writes the quaternion that looks from the eye at the target, the camera's -Z forward. */
 export function writeLookQuaternion(

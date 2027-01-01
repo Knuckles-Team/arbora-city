@@ -1,20 +1,18 @@
-// spec: CITY-SOURCE-R014.1, CITY-SOURCE-R014.3, CITY-SOURCE-R014.4, CITY-SOURCE-R014.7
+// spec: CITY-SOURCE-R014.1, CITY-SOURCE-R014.3, CITY-SOURCE-R014.7
 /**
  * @file planetEdits.test.ts
  * @description The planet edit methods of the `CitySource` interface
  * (CITY-SOURCE-R014.1), the six listed operations that carry them
  * (CITY-SOURCE-R014.2), the grant, the conflict flow and the repeat
- * (CITY-SOURCE-R014.3), the demo store over the local save (R014.4) and
+ * (CITY-SOURCE-R014.3) and
  * the owner actions and large brushes that carry their own previews
  * (CITY-SOURCE-R014.7). The sibling rows of the R014 family extend this
  * file: the writer wiring (R014.5) and the hot-path proof (R014.6).
  */
-import { describe, expect, it, vi } from 'vitest'
-import { createDemoSource } from '../../src/source/demo/index'
+import { describe, expect, it } from 'vitest'
 import { createArboraSource, OPERATIONS } from '../../src/source/arbora'
 import { planetEditsSupported } from '../../src/source/citySource'
 import type { CitySource, PlanetBrushApproval, PlanetEditEntry, PlanetEditPolicy, PlanetGrantTerms, PlanetRef, PlanetSnapshotRecord, PlanetWorldChange } from '../../src/source/citySource'
-import { demoPlanetEdits, type DemoEditBackend, type DemoEditLog } from '../../src/source/demo/planetEdits'
 import { SourceError } from '../../src/source/errors'
 import { TransportError, type ArboraTransport } from '../../src/source/transport'
 
@@ -291,13 +289,11 @@ async function openGrant(source: CitySource, terms: PlanetGrantTerms = GRANT_TER
 }
 
 describe('planet edit methods of the interface', () => {
-  it('six_methods_on_both_sources', async () => {
-    // Both sources type-check against the extended interface...
-    const demo: CitySource = createDemoSource(42)
+  it('six_methods_on_the_source', async () => {
+    // The source type-checks against the extended interface...
     const arbora: CitySource = createArboraSource(TRANSPORT)
-    // ...and both carry the six methods the interface requires.
+    // ...and carries the six methods the interface requires.
     for (const name of PLANET_METHODS) {
-      expect(typeof demo[name], `demo.${name}`).toBe('function')
       expect(typeof arbora[name], `arbora.${name}`).toBe('function')
     }
     // The capability is true only when all six work: a source with five
@@ -319,21 +315,6 @@ describe('planet edit methods of the interface', () => {
     await expect(arbora.planetSnapshots(REF, [BRICK_KEY])).rejects.toBeInstanceOf(SourceError)
     await expect(arbora.putPlanetSnapshots(REF, RECORDS)).rejects.toBeInstanceOf(SourceError)
     await expect(arbora.trimPlanetEdits(REF, [1])).rejects.toBeInstanceOf(SourceError)
-    // The demo source keeps its edits in the local save (CITY-SOURCE-R014.4):
-    // its capability is on and digging works without a host. The node test
-    // has no browser database, so the store keeps this page's edits in
-    // memory — the save itself is proven by the demo store gate below.
-    expect(planetEditsSupported(demo)).toBe(true)
-    const demoReceipt = await demo.appendPlanetEdits(REF, { expectedSeq: 0, entries: [makeEntry(1)] })
-    expect(demoReceipt).toEqual({ lastSeq: 1 })
-    const demoRead = await demo.planetEdits(REF, 0, 10)
-    expect(demoRead.entries).toHaveLength(1)
-    expect(demoRead.entries[0]).toMatchObject({ seq: 1, clientId: 'planet-client-1', op: 'dig' })
-    await expect(demo.planetPolicy(REF)).resolves.toMatchObject({ recipeVersion: REF.recipeVersion, bodies: [REF.bodyId] })
-    await expect(demo.planetSnapshots(REF, [BRICK_KEY])).resolves.toMatchObject({ records: [] })
-    // The same limits as the real one hold: an empty snapshot write refuses.
-    await expect(demo.putPlanetSnapshots(REF, RECORDS)).rejects.toMatchObject({ code: 'PAYLOAD_INVALID' })
-    await expect(demo.trimPlanetEdits(REF, [1])).resolves.toEqual({ trimmed: 1 })
   })
 
   it('operations_limits_and_schemas', async () => {
@@ -781,122 +762,6 @@ describe('planet edit methods of the interface', () => {
         expect(text).not.toContain('@')
         expect(text).not.toMatch(/"(name|player_name|token|email|address)"\s*:/)
       }
-    }
-  })
-})
-
-// spec: CITY-SOURCE-R014.4
-/**
- * A stand-in for the local save: the log lives in a field, so a new store
- * on the same stand-in reads what the last page stored — the reload. The
- * stand-in is the fixture the test spec names; the demo source's own
- * default home is the one save store, which the store test below checks.
- */
-class StandInSave implements DemoEditBackend {
-  log: DemoEditLog | null = null
-  saves = 0
-  async load(): Promise<DemoEditLog | null> {
-    return this.log
-  }
-  async save(log: DemoEditLog): Promise<void> {
-    this.saves += 1
-    this.log = log
-  }
-}
-
-describe('the demo store checks the order', () => {
-  // spec: CITY-SOURCE-R014.4
-  it('demo_store_checks_the_order', async () => {
-    const network = vi.spyOn(globalThis, 'fetch')
-    // An append, a read: digging works without a host.
-    const save = new StandInSave()
-    const store = await demoPlanetEdits({ backend: save })
-    const receipt = await store.appendPlanetEdits(REF, { expectedSeq: 0, entries: [makeEntry(1)] })
-    expect(receipt).toEqual({ lastSeq: 1 })
-    const read = await store.planetEdits(REF, 0, 10)
-    expect(read.entries).toHaveLength(1)
-    expect(read.entries[0]).toMatchObject({ seq: 1, clientId: 'planet-client-1', op: 'dig' })
-    expect(read.endSeq).toBe(1)
-
-    // A snapshot round-trip.
-    const record: PlanetSnapshotRecord = {
-      brickKey: BRICK_KEY,
-      lastSeq: 1,
-      digest: 'a'.repeat(64),
-      bytesB64: Buffer.from('the pit', 'utf8').toString('base64'),
-    }
-    expect(await store.putPlanetSnapshots(REF, [record])).toEqual({ stored: 1, kept: 0 })
-    expect((await store.planetSnapshots(REF, [BRICK_KEY])).records).toEqual([record])
-
-    // A wrong sequence rejects; a repeated batch is accepted once: it
-    // returns the stored sequence and stores nothing again.
-    await expect(store.appendPlanetEdits(REF, { expectedSeq: 0, entries: [makeEntry(2)] })).rejects.toMatchObject({
-      code: 'EDIT_SEQ_CONFLICT',
-    })
-    expect(await store.appendPlanetEdits(REF, { expectedSeq: 0, entries: [makeEntry(1)] })).toEqual({ lastSeq: 1 })
-    expect((await store.planetEdits(REF, 0, 10)).entries).toHaveLength(1)
-    // The same limits as the real one hold (CITY-SOURCE-R014.2): an empty
-    // append, a page beyond 1000 and a trim beyond 4096 sequence numbers
-    // refuse with PAYLOAD_INVALID, and a refused call stores nothing.
-    await expect(store.appendPlanetEdits(REF, { expectedSeq: 1, entries: [] })).rejects.toMatchObject({ code: 'PAYLOAD_INVALID' })
-    await expect(store.planetEdits(REF, 0, 1001)).rejects.toMatchObject({ code: 'PAYLOAD_INVALID' })
-    await expect(store.trimPlanetEdits(REF, Array.from({ length: 4097 }, (_, index) => index + 1))).rejects.toMatchObject({
-      code: 'PAYLOAD_INVALID',
-    })
-    // The local save writes each batch in one step: the append and the
-    // snapshot write are the two saves the store made.
-    expect(save.saves).toBe(2)
-
-    // After a reload the pit is still there: a new store on the same save
-    // reads the log the last page stored, labelled as demo.
-    const reloaded = await demoPlanetEdits({ backend: save })
-    const afterReload = await reloaded.planetEdits(REF, 0, 10)
-    expect(afterReload.entries[0]).toMatchObject({ clientId: 'planet-client-1', op: 'dig' })
-    expect(afterReload.endSeq).toBe(1)
-    expect(save.log?.label).toBe('demo')
-
-    // Without storage one notice shows and the edits end with the page.
-    const notices: string[] = []
-    const bare = await demoPlanetEdits({ notice: (notice) => notices.push(notice) })
-    expect(notices).toHaveLength(1)
-    await bare.appendPlanetEdits(REF, { expectedSeq: 0, entries: [makeEntry(1)] })
-    const bareReload = await demoPlanetEdits({ notice: () => {} })
-    expect((await bareReload.planetEdits(REF, 0, 10)).entries).toHaveLength(0)
-
-    // No network call is made.
-    expect(network).not.toHaveBeenCalled()
-    network.mockRestore()
-  })
-})
-
-// spec: CITY-SOURCE-R014.4
-describe('the demo edits live in the one save store', () => {
-  it('the_demo_source_keeps_its_edits_in_the_one_save_store', async () => {
-    // The page's storage is a stub: the demo source's edit log lands in the
-    // one save store, keyed by the source's world identity (CITY-WORLD-R122).
-    const saved = new Map<string, string>()
-    const storage = {
-      getItem: (key: string): string | null => saved.get(key) ?? null,
-      setItem: (key: string, value: string): void => { saved.set(key, value) },
-    }
-    const g = globalThis as { localStorage?: unknown }
-    const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
-    Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true })
-    try {
-      const receipt = await createDemoSource(42).appendPlanetEdits(REF, { expectedSeq: 0, entries: [makeEntry(1)] })
-      expect(receipt).toEqual({ lastSeq: 1 })
-      const raw = saved.get('arbora-city.world::42:planet-edits')
-      expect(raw).toBeDefined()
-      const log = JSON.parse(raw!) as DemoEditLog
-      expect(log.label).toBe('demo')
-      expect(log.lastSeq).toBe(1)
-      expect(log.entries[0]).toMatchObject({ seq: 1, clientId: 'planet-client-1', op: 'dig' })
-      // A second source on the same save reads the stored log: the reload.
-      const reloaded = await createDemoSource(42).planetEdits(REF, 0, 10)
-      expect(reloaded.entries).toHaveLength(1)
-    } finally {
-      if (previous) Object.defineProperty(globalThis, 'localStorage', previous)
-      else delete g.localStorage
     }
   })
 })

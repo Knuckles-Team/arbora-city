@@ -44,7 +44,6 @@ export type {
 } from './citySource'
 export type { AvatarHeartbeat } from './citySource'
 export { planetEditsSupported } from './citySource'
-export { createDemoSource, type DemoSourceOptions, type ScenarioDocument } from './demo/index'
 export {
   servedRead,
   refusedRead,

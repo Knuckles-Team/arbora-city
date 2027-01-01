@@ -21,7 +21,6 @@
  * the caller's and are never reused by the queue.
  */
 
-import { heightAt } from '../core/terrain'
 
 /** The queue holds at most this many requests. */
 export const STREAM_QUEUE_LIMIT = 64
@@ -236,14 +235,4 @@ export function refineLevel(current: number, error: number, threshold: number, b
   if (error > threshold * (1 + band)) return current + 1
   if (error < threshold * (1 - band)) return Math.max(0, current - 1)
   return current
-}
-
-/** The terrain height of one world point (metres). */
-export function terrainHeight(seed: number, x: number, z: number): number {
-  return heightAt(seed, x, z)
-}
-
-/** The collision height of one world point (metres): the one height field. */
-export function collisionHeight(seed: number, x: number, z: number): number {
-  return heightAt(seed, x, z)
 }

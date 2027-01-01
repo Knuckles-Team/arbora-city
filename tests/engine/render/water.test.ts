@@ -25,8 +25,13 @@ import {
   MAX_DEPTH_M,
   SHALLOW_WATER_COLOR,
   DEEP_WATER_COLOR,
+  CHUNK_SIZE,
+  SAMPLES_PER_EDGE,
+  SEA_LEVEL,
 } from '../../../src/engine/render/water'
-import { CHUNK_SIZE, SAMPLES_PER_EDGE, SEA_LEVEL, generateTerrainChunk } from '../../../src/engine/core/terrain'
+
+/** A slope from 12 m below the sea to 12 m above it, different at every sample. */
+const heights = Float32Array.from({ length: SAMPLES_PER_EDGE ** 2 }, (_, i) => (i / SAMPLES_PER_EDGE ** 2) * 24 - 12)
 
 describe('gerstner_waves_exact_components', () => {
   it('carries the spec table exactly', () => {
@@ -105,7 +110,7 @@ describe('colour_and_foam_mirrors', () => {
 
 describe('water_mesh_and_material', () => {
   it('waterFor builds a chunk mesh with the waterDepth attribute', () => {
-    const { mesh, material } = waterFor({ cx: 0, cz: 0 }, { seed: 42 })
+    const { mesh, material } = waterFor({ cx: 0, cz: 0 }, { heights })
     expect(mesh.name).toBe('water-chunk:0,0')
     expect(mesh.position.x).toBeCloseTo(CHUNK_SIZE / 2, 6)
     expect(mesh.position.y).toBe(0)
@@ -118,9 +123,8 @@ describe('water_mesh_and_material', () => {
     expect(material.positionNode).not.toBeNull()
     expect(material.colorNode).not.toBeNull()
 
-    // The attribute carries the chunk's own heightfield: every vertex is
+    // The attribute carries the given heightfield: every vertex is
     // clamped to [0, ∞) and equals max(0, SEA_LEVEL - height) at its vertex.
-    const heights = generateTerrainChunk(42, 0, 0)
     const position = mesh.geometry.attributes.position as { count: number; getX: (v: number) => number; getZ: (v: number) => number }
     const depthArr = mesh.geometry.getAttribute('waterDepth') as { array: ArrayLike<number> }
     for (const v of [0, 1, 123, 1234, position.count - 1]) {
@@ -142,13 +146,13 @@ describe('water_mesh_and_material', () => {
 
   it('waterFor opts into a calm patch by sharing the caller material and scaling amplitudes', () => {
     const calm = createWaterMaterial({ calm: true })
-    const { mesh } = waterFor({ cx: 0, cz: 0 }, { seed: 42, calm: true, material: calm })
+    const { mesh } = waterFor({ cx: 0, cz: 0 }, { heights, calm: true, material: calm })
     expect(mesh.material).toBe(calm)
   })
 
   it('waterFor refuses non-integer chunk indices and finite seeds', () => {
-    expect(() => waterFor({ cx: 1.5, cz: 0 }, { seed: 42 })).toThrow(TypeError)
-    expect(() => waterFor({ cx: 0, cz: 0 }, { seed: NaN })).toThrow(TypeError)
+    expect(() => waterFor({ cx: 1.5, cz: 0 }, { heights })).toThrow(TypeError)
+    expect(() => waterFor({ cx: 0, cz: 0 }, { heights: heights.slice(1) })).toThrow(TypeError)
   })
 })
 

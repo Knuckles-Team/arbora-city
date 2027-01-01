@@ -10,18 +10,15 @@
 // spec: CITY-ARCH-R005
 import { describe, expect, it } from 'vitest'
 import {
-  collisionHeight,
   createStreamingQueue,
   refineLevel,
   STREAM_QUEUE_LIMIT,
   STREAM_TASKS,
-  terrainHeight,
   UPLOAD_BUDGET_BYTES,
   type StreamRequest,
 } from '../../../src/engine/arch/streaming'
 
 const MiB = 1024 * 1024
-const SEED = 12345
 
 const req = (id: number, priority: StreamRequest['priority'], x: number, z: number, recipeVersion = 1): StreamRequest => ({
   id,
@@ -40,7 +37,7 @@ const result = (requestId: number, recipeVersion: number, bytes: number) => ({
 
 describe('streaming', () => {
   // spec: CITY-ARCH-R005
-  it('priority_bounds_discard_and_one_height_field', () => {
+  it('priority_bounds_and_discard', () => {
     expect(STREAM_QUEUE_LIMIT).toBe(64)
     expect(STREAM_TASKS).toBe(2)
     expect(UPLOAD_BUDGET_BYTES).toBe(4 * MiB)
@@ -110,14 +107,6 @@ describe('streaming', () => {
     expect(budget.complete(result(21, 1, 2 * MiB))).toBe(false)
     budget.endFrame()
     expect(budget.complete(result(21, 1, 2 * MiB))).toBe(true)
-
-    // Terrain, collision and road constraints query one height field: the
-    // collision and terrain heights are equal at 100 sample points.
-    for (let i = 0; i < 100; i++) {
-      const x = i * 37 + 11
-      const z = i * 53 + 29
-      expect(collisionHeight(SEED, x, z)).toBe(terrainHeight(SEED, x, z))
-    }
 
     // Cube-sphere tiles refine by screen-space error with hysteresis: a tile
     // inside the band keeps its level.

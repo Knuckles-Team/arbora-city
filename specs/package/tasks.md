@@ -9,8 +9,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T003 [US1] CITY-PACKAGE-R001.3 Implement and bind the test for The engine and the source hold no network code.
 - [ ] T004 [US2] CITY-PACKAGE-R002.1 Implement and bind the test for A history-preserving import of the city paths.
 - [ ] T005 [US2] CITY-PACKAGE-R002.2 Implement and bind the test for Moved imports resolve inside the package.
-- [ ] T006 [US1] CITY-PACKAGE-R001.4 Implement and bind the test for The engine mounts with one call and returns a handle.
-- [ ] T007 [US4] CITY-PACKAGE-R001.5 Implement and bind the test for The embed page boots from an injected host or the demo.
+- [ ] T006 [US1] CITY-PACKAGE-R001.4 Implement and bind the test for The engine entry exports functions and no page.
+- [ ] T007 [US4] CITY-PACKAGE-R001.5 Implement and bind the test for The package has one page, the planet world, and it runs with or without a host.
 - [ ] T008 [US1] CITY-PACKAGE-R001.6 Implement and bind the test for One CI workflow runs every repository gate.
 - [ ] T009 [US1] CITY-PACKAGE-R001 Prove the rollup through its child rows: One npm package with three entry points (rollup).
 - [ ] T010 [US2] CITY-PACKAGE-R002.3 Implement and bind the test for The city specs move and keep resolving old trailers.
@@ -51,7 +51,7 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T045 [US1] CITY-PACKAGE-R011 Implement and bind the test for The handle snapshot carries the read context a host tool needs.
 - [ ] T046 [US1] CITY-PACKAGE-R012 Implement and bind the test for The handle answers queries that return values.
 - [ ] T047 [US1] CITY-PACKAGE-R013 Implement and bind the test for One registry names every upstream project with its tier, licence, pin and notice.
-- [x] T048 [US4] CITY-PACKAGE-R001.7 Implement and bind the test for The embed page fills any window.
+- [x] T048 [US4] CITY-PACKAGE-R001.7 RETIRED: `CITY-HUD-R032` holds this behaviour.
 - [ ] T049 [US1] CITY-PACKAGE-R014 Implement and bind the test for The repository has a public documentation page on the ecosystem site.
 - [x] T050 [US3] CITY-PACKAGE-R003.4 Implement and bind the test for A repeated release run keeps the kit the tag already released.
 - [ ] T051 [US3] CITY-PACKAGE-R015 Implement and bind the test for The release attaches the ground kernel for native hosts.

@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest'
 import { createArboraSource } from '../../src/source/arbora'
 import { SourceError } from '../../src/source/errors'
 import { TransportError, type ArboraTransport } from '../../src/source/transport'
-import type { AvatarHeartbeat } from '../../src/engine/core/types'
+import type { AvatarHeartbeat } from '../../src/source/payloads'
 
 /**
  * A stub transport that answers the calls in order; an `Error` answer

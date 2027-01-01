@@ -20,7 +20,7 @@ describe('package manifest', () => {
     expect(manifest).toMatchObject({
       name: '@knuckles-team/arbora-city',
       type: 'module',
-      sideEffects: ['**/*.css'],
+      sideEffects: ['./dist/embed/arbora-city.js'],
       files: ['dist'],
       engines: { node: '>=22' },
       packageManager: 'pnpm@10.29.3',
@@ -30,7 +30,6 @@ describe('package manifest', () => {
     })
     expect(manifest.exports).toEqual({
       './engine': { types: './dist/engine/index.d.ts', default: './dist/engine/index.js' },
-      './engine/city.css': './dist/engine/city.css',
       './source': { types: './dist/source/index.d.ts', default: './dist/source/index.js' },
       './source/operations.json': './dist/source/operations.json',
       './embed': './dist/embed/arbora-city.js',
@@ -79,22 +78,22 @@ describe('the packed tarball', () => {
       for (const peer of ['three', 'zod']) symlinkSync(join(REPO_ROOT, 'node_modules', peer), join(modules, peer), 'dir')
       writeFileSync(join(project, 'package.json'), '{"type":"module"}')
       const probe = `
-        const subpaths = ['engine','engine/city.css','source','source/operations.json','embed','embed/index.html','kit.json','upstream/upstream.lock.json']
+        const subpaths = ['engine','source','source/operations.json','embed','embed/index.html','kit.json','upstream/upstream.lock.json']
         const resolved = subpaths.map((s) => import.meta.resolve('@knuckles-team/arbora-city/' + s))
         let refusal = ''
-        try { import.meta.resolve('@knuckles-team/arbora-city/engine/core/sim') } catch (e) { refusal = e.code }
+        try { import.meta.resolve('@knuckles-team/arbora-city/engine/planet/region') } catch (e) { refusal = e.code }
         console.log(JSON.stringify({ resolved, refusal }))`
       writeFileSync(join(project, 'probe.mjs'), probe)
       const result = JSON.parse(execFileSync('node', ['probe.mjs'], { cwd: project, encoding: 'utf8' })) as {
         resolved: string[]
         refusal: string
       }
-      expect(result.resolved).toHaveLength(8)
+      expect(result.resolved).toHaveLength(7)
       for (const url of result.resolved) expect(existsSync(new URL(url).pathname)).toBe(true)
       expect(result.refusal).toBe('ERR_PACKAGE_PATH_NOT_EXPORTED')
 
       // The engine entry loads from the installed tree: the bare `three` import resolves to the peer.
-      writeFileSync(join(project, 'load.mjs'), "const m = await import('@knuckles-team/arbora-city/source'); console.log(typeof m.createDemoSource)")
+      writeFileSync(join(project, 'load.mjs'), "const m = await import('@knuckles-team/arbora-city/source'); console.log(typeof m.createArboraSource)")
       expect(execFileSync('node', ['load.mjs'], { cwd: project, encoding: 'utf8' }).trim()).toBe('function')
       cpSync(join(target, 'dist', 'source', 'operations.json'), join(work, 'ops.json'))
       expect(walk(join(target, 'dist', 'bin')).sort()).toEqual(['fetch-kit.js', 'untar.js'])

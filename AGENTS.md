@@ -100,4 +100,4 @@ This repository is public. Files, commits and pull requests name no internal hos
 
 ## Game
 
-Start with [the game vision](specs/VISION.md) and the [active domain index](specs/README.md). Gameplay, the embed and the world preview share the engine. Every requirement lives in an owner domain listed there. Extend the owner rather than adding a new spec. Keep local gameplay commands independent of Arbora operations.
+Start with [the game vision](specs/VISION.md) and the [active domain index](specs/README.md). The package has one page, the planet world in `src/embed/`; it uses the engine. Every requirement lives in an owner domain listed there. Extend the owner rather than adding a new spec. Keep local gameplay commands independent of Arbora operations.

@@ -4,7 +4,7 @@
  * @description CITY-RUNTIME-R002.1 — simulation steps read no clock and no
  * unseeded random value. Math.random(), Date.now() and new Date() each report
  * a refusal under src/engine/physics/ (and under every other covered step
- * path); the same texts in src/engine/runtime/sim.worker.ts report none.
+ * path); the same texts in src/engine/runtime/render.worker.ts report none.
  *
  * Deviation from the acceptance sentence of the spec: Date.now() reports two
  * errors, one through each Date-related rule — the spec's exact rule list
@@ -28,9 +28,6 @@ const count = (source: string, filename: string): number =>
 
 const COVERED = [
   'src/engine/runtime/step.ts',
-  'src/engine/core/sim.ts',
-  'src/engine/core/traffic.ts',
-  'src/engine/core/transit.ts',
   'src/engine/physics/physics.ts',
   'src/engine/nav/nav.ts',
 ]
@@ -56,9 +53,9 @@ describe('the simDeterminism block refuses clocks and unseeded randomness', () =
     expect(count(fixtures.setTimeout, 'src/engine/physics/x.ts')).toBe(1)
     expect(count(fixtures.setInterval, 'src/engine/physics/x.ts')).toBe(1)
     expect(count(fixtures.dateNow, 'src/engine/physics/x.ts')).toBe(2)
-    // The same texts in the worker report none.
+    // The same texts in a worker outside the step report none.
     for (const [name, source] of Object.entries(fixtures)) {
-      expect(count(source, 'src/engine/runtime/sim.worker.ts'), name).toBe(0)
+      expect(count(source, 'src/engine/runtime/render.worker.ts'), name).toBe(0)
     }
   })
 

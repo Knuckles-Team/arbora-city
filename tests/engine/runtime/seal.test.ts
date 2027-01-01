@@ -8,18 +8,8 @@
  */
 // spec: CITY-RUNTIME-R004.5
 import { describe, expect, it } from 'vitest'
-import { seal, unseal } from '../../../src/engine/runtime/seal'
-import { saveCity, SaveRefusal, type SaveContext } from '../../../src/engine/runtime/save'
-import { createSimState, type SimState } from '../../../src/engine/runtime/step'
-
-const CTX: SaveContext = {
-  mode: 'demo',
-  seed: 42,
-  clockState: 'Running',
-  avatar: { mode: 'Street', position: [1, 2, 3], heading: 0.5, vehicleKind: null, interiorId: null },
-  camera: { mode: 'Orbit', position: [4, 5, 6], target: [1, 2, 3] },
-  mission: null,
-}
+import { seal, SaveRefusal, unseal } from '../../../src/engine/runtime/seal'
+import { createSimState, serializeSimState, type SimState } from '../../../src/engine/runtime/step'
 
 /** A state with `n` moving actors at compact poses. */
 function stateWithActors(n: number): SimState {
@@ -36,7 +26,7 @@ function stateWithActors(n: number): SimState {
 }
 
 /** The 1 MiB sample save. */
-const SAMPLE = JSON.stringify(saveCity(stateWithActors(16384), CTX))
+const SAMPLE = JSON.stringify({ state: serializeSimState(stateWithActors(16384)) })
 
 describe('the save seal', () => {
   // spec: CITY-RUNTIME-R004.5

@@ -1,9 +1,9 @@
 /**
  * @file controller.ts
  * @description The avatar controller of CITY-AVATAR-R001: input or
- * `CityHandle.dispatch` calls `avatar.send(event)`, the machine applies the
+ * the caller's `avatar.send(event)`, the machine applies the
  * edge table, and every accepted change is reported once through the
- * listener the handle's `mode` event rides on.
+ * listener.
  */
 // spec: CITY-AVATAR-R001
 import { AvatarModeMachine, type AvatarEvent, type AvatarMode } from './mode'

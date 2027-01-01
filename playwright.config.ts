@@ -1,10 +1,10 @@
 /**
  * @file playwright.config.ts
- * @description The browser suites that need demo data run against `pnpm dev`
- * on a free loopback port (CITY-PACKAGE-R004.4). No test intercepts a request
- * or injects a fake host for the demo path.
+ * @description The browser suites of the engine libraries run against `pnpm dev`
+ * on a free loopback port (CITY-PACKAGE-R004.4). The suites of the page itself run
+ * with `e2e/world.config.ts`.
  */
-// spec: CITY-PACKAGE-R004.4
+// part of the open row CITY-PACKAGE-R004.4
 import { createServer } from 'node:net'
 import { defineConfig } from '@playwright/test'
 
@@ -29,16 +29,16 @@ const baseURL = `http://127.0.0.1:${port}`
 
 export default defineConfig({
   testDir: 'e2e',
-  testMatch: ['dev.browser.ts', 'devSandbox.browser.ts', 'play.browser.ts', 'scenarios.browser.ts', 'perf.browser.ts', 'replay.browser.ts', 'upstream.browser.ts', 'golden.browser.ts', 'effects.browser.ts', 'render.browser.ts', 'water.browser.ts', 'clusters.browser.ts', 'embed.browser.ts', 'source.browser.ts', 'camera.browser.ts', 'kit.browser.ts'],
+  testMatch: ['devSandbox.browser.ts', 'upstream.browser.ts', 'golden.browser.ts', 'effects.browser.ts', 'render.browser.ts', 'water.browser.ts', 'clusters.browser.ts', 'kit.browser.ts'],
   workers: 1,
   timeout: 120_000,
   use: { baseURL },
-  // Firefox and WebKit run only the cross-engine proofs (CITY-ARCH-R020.8, CITY-RUNTIME-R002.6); they cannot run on
+  // Firefox and WebKit run only the cross-engine proofs (CITY-ARCH-R020.8); they cannot run on
   // every host, so CI runs them (the `upstream-browsers` job).
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },
-    { name: 'firefox', use: { browserName: 'firefox' }, testMatch: ['upstream.browser.ts', 'embed.browser.ts', 'replay.browser.ts'] },
-    { name: 'webkit', use: { browserName: 'webkit' }, testMatch: ['upstream.browser.ts', 'embed.browser.ts', 'replay.browser.ts'] },
+    { name: 'firefox', use: { browserName: 'firefox' }, testMatch: ['upstream.browser.ts'] },
+    { name: 'webkit', use: { browserName: 'webkit' }, testMatch: ['upstream.browser.ts'] },
   ],
   webServer: {
     command: `pnpm dev --port ${port}`,

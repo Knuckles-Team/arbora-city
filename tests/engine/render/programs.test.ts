@@ -4,12 +4,10 @@
  * `programBreaches` stays silent at or below the budget and names `programs` above it; the budget is 96
  * against the measured 59 on the software profile (chromium, seed 42, low tier).
  */
-// spec: CITY-RENDER-R001.5
 import { describe, expect, it } from 'vitest'
 import { BUDGETS, programBreaches } from '../../../src/engine/core/budgets'
 
 describe('the compiled program budget', () => {
-  // spec: CITY-RENDER-R001.5
   it('program_budget_guard_fails_on_growth', () => {
     expect(BUDGETS.programs).toBe(96)
     expect(programBreaches(0)).toEqual([])

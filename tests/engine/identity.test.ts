@@ -1,7 +1,7 @@
 /**
  * @file identity.test.ts
- * @description Original identity (CITY-WORLD-R046): licensed assets,
- * synthesized audio, pseudonymous names, and the interim third-party rig
+ * @description Original identity (CITY-WORLD-R046): licensed assets and
+ * the interim third-party rig
  * flagged for replacement.
  */
 // spec: CITY-WORLD-R046
@@ -10,7 +10,6 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { REPO_ROOT, kitBuilt, readKitLock } from '../support/kit'
 import { KIT_LICENCE_ALLOWLIST } from '../../src/source/schemas'
-import { ROSTER } from '../../src/engine/core/ecosystem'
 
 const lock = readKitLock()
 
@@ -26,19 +25,6 @@ describe('identity', () => {
       expect(KIT_LICENCE_ALLOWLIST as readonly string[], f.file).toContain(f.licence)
       expect(origins.get(f.source ?? '')?.length ?? 0, f.file).toBeGreaterThan(0)
     }
-  })
-
-  it('names every character by its pseudonymous id, never from a retired roster', () => {
-    for (const r of ROSTER) expect(r.id).toMatch(/^(agent|operator)-\d{2}$/)
-    const retired = ['kevin', 'mayor', 'officer', 'nightshift', 'speedwell', 'pruitt', 'dalrymple']
-    const text = JSON.stringify(ROSTER).toLowerCase()
-    for (const n of retired) expect(text.includes(n), n).toBe(false)
-  })
-
-  it('synthesizes its audio: the audio module carries no sample reference', () => {
-    const src = readFileSync(join(REPO_ROOT, 'src/engine/core/audio.ts'), 'utf8')
-    expect(src).not.toMatch(/\.(mp3|ogg|wav)['"]/)
-    expect(src).not.toMatch(/fetch\(|decodeAudioData/)
   })
 
   it.skipIf(!kitBuilt)('flags the interim third-party rig for replacement by a generated rig', () => {

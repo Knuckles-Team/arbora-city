@@ -1,6 +1,7 @@
 // spec: CITY-PLANET-R008
 // spec: CITY-PLANET-R015.7
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 import { loadNativeElevation } from '../src/engine/planet/native-terrain.js'
 
@@ -32,13 +33,13 @@ function border(): [Direction, Direction][] {
 test('graph_terrain_borders_and_bits', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.goto('/universe-preview/?seed=42&terrain=rust-v1')
-  await expect(page.getByRole('img', { name: 'Procedural world preview' })).toHaveAttribute('data-terrain-recipe', 'rust-v1')
+  await page.goto('/?seed=42&terrain=rust-v1')
+  await expect(page.getByRole('img', { name: 'Procedural world' })).toHaveAttribute('data-terrain-recipe', 'rust-v1')
 
   const points = directions()
   const edge = border()
-  const browser = await page.evaluate(async ({ points, edge }) => {
-    const module = await import(/* @vite-ignore */ '/src/engine/planet/native-terrain.ts') as typeof import('../src/engine/planet/native-terrain.js')
+  const browser = await page.evaluate(async ({ points, edge, source }) => {
+    const module = await import(/* @vite-ignore */ source) as typeof import('../src/engine/planet/native-terrain.js')
     const response = await fetch('/planet-engine/terrain-v1.wasm')
     const elevation = await module.loadNativeElevation(await response.arrayBuffer())
     const bits = (value: number) => {
@@ -50,7 +51,7 @@ test('graph_terrain_borders_and_bits', async ({ page }) => {
       heights: points.map(([x, y, z]) => bits(elevation(42, x, y, z))),
       edge: edge.map(pair => pair.map(([x, y, z]) => bits(elevation(42, x, y, z)))),
     }
-  }, { points, edge })
+  }, { points, edge, source: `/@fs${fileURLToPath(new URL('../src/engine/planet/native-terrain.ts', import.meta.url))}` })
 
   const file = readFileSync(new URL('../public/planet-engine/terrain-v1.wasm', import.meta.url))
   const node = await loadNativeElevation(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer)
@@ -70,8 +71,8 @@ test('continuous_1to1_render', async ({ page }) => {
   test.setTimeout(120_000)
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.goto('/universe-preview/?seed=42&instance=hot-path')
-  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  await page.goto('/?seed=42&instance=hot-path')
+  const canvas = page.getByRole('img', { name: 'Procedural world' })
   const status = page.getByRole('status')
   const distance = async () => Number(await canvas.getAttribute('data-camera-distance'))
   const focus = async () => (await canvas.getAttribute('data-focus'))!.split(',').map(Number)

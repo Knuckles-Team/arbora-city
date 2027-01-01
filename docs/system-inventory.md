@@ -1,5 +1,9 @@
 # System inventory — the two game paths and the backlog
 
+**Update 2026-12-31:** the older city embed is removed, with its island generator, layout,
+box buildings, mount call and demo source. The planet world is the package's one page,
+`src/embed/`. The tables below record the state before that removal.
+
 Recorded 2026-12-30 at `387d463a` (PR #43 head), before any deletion or merge.
 Method: every claim below was read from the code on this branch — entry wiring
 (`vite.*.config.ts`, `package.json` scripts), renderer/clock/save/generator

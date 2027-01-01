@@ -11,7 +11,14 @@
  */
 // spec: CITY-RUNTIME-R004.5
 
-import { SaveRefusal } from './save'
+/** A refused save. */
+export class SaveRefusal extends Error {
+  readonly code = 'SAVE_DECRYPT_FAILED'
+  constructor(message: string) {
+    super(`SAVE_DECRYPT_FAILED: ${message}`)
+    this.name = 'SaveRefusal'
+  }
+}
 
 /** The compression levels a save may seal at; `fast` is the default. */
 export type SealLevel = 'fast' | 'balanced' | 'small'
@@ -83,14 +90,14 @@ export async function unseal(text: string, passphrase?: string): Promise<string>
   let data = fromBase64(envelope.data)
   if (envelope.kind === 'encrypted') {
     if (passphrase === undefined || envelope.salt === undefined || envelope.nonce === undefined) {
-      throw new SaveRefusal('SAVE_DECRYPT_FAILED', 'the sealed save needs its passphrase')
+      throw new SaveRefusal('the sealed save needs its passphrase')
     }
     const key = await deriveKey(passphrase, fromBase64(envelope.salt))
     let plain: ArrayBuffer
     try {
       plain = await globalThis.crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(envelope.nonce) }, key, data)
     } catch {
-      throw new SaveRefusal('SAVE_DECRYPT_FAILED', 'the passphrase does not open the save')
+      throw new SaveRefusal('the passphrase does not open the save')
     }
     data = new Uint8Array(plain)
   }

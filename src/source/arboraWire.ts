@@ -5,8 +5,7 @@
  */
 // spec: CITY-SOURCE-R013
 import { z } from 'zod'
-import type { FleetServer } from '../engine/core/ecosystem'
-import type { LayoutOverride } from '../engine/core/layoutEdit'
+import type { FleetServer, LayoutOverride } from './payloads'
 import { layoutDocSchema, parseResult } from './schemas'
 
 /** One page of `fleet.catalog.list` `{ summary: true }`: a row per connector, whatever it serves. */

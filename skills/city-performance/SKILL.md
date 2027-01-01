@@ -85,7 +85,7 @@ A number in a spec with no profile means `laptop`.
 | Debug section | Press `F4`, or `?hud=debug`: tick rate, worker lag, event tail | [CITY-PERF-R011.6](../../specs/performance/requirements.md) |
 | `getPerf()` | `CityHandle.getPerf()` returns the HUD values as data | [CITY-PERF-R007](../../specs/performance/requirements.md) |
 | Frame capture | Press `F9`, or dispatch `captureFrame`: every draw call of one frame | [CITY-PERF-R011.2](../../specs/performance/requirements.md) |
-| Play command | `node scripts/play.mjs perf` (see `city-playtest-debug`) | [CITY-PACKAGE-R009.4](../../specs/package/requirements.md) |
+| Play command | planned | [CITY-PACKAGE-R009.4](../../specs/package/requirements.md) |
 | Profile override | `?profile=phone` to test the phone budget on a desktop | [CITY-ARCH-R016](../../specs/arch/requirements.md) |
 
 Some of these keys and tools are planned; check that the row has landed before relying on one.

@@ -43,12 +43,12 @@ The rows below are the contract. Several are not built yet; check before you rel
 | `pnpm run playtest:headless` | (existing script) | exists |
 | `pnpm run playtest:planet` | (existing script) | exists |
 | `pnpm dev` | [CITY-PACKAGE-R004.1](../../specs/package/requirements.md) | built |
-| URL parameters | [CITY-PACKAGE-R004.2](../../specs/package/requirements.md) | built |
+| URL parameter `seed`; the others are planned | [CITY-PACKAGE-R004.2](../../specs/package/requirements.md) | partly built |
 | `pnpm dev:sandbox` | [CITY-PACKAGE-R009.2](../../specs/package/requirements.md) | built |
 | `pnpm dev:live` | [CITY-PACKAGE-R009.3](../../specs/package/requirements.md) | built |
-| `node scripts/play.mjs` | [CITY-PACKAGE-R009.4](../../specs/package/requirements.md) | built |
-| Dev model-context tools | [CITY-PACKAGE-R009.5](../../specs/package/requirements.md) | built |
-| Bug report and `scripts/replay.mjs` | [CITY-RUNTIME-R002.4](../../specs/runtime/requirements.md) | planned |
+| The play command | [CITY-PACKAGE-R009.4](../../specs/package/requirements.md) | planned |
+| Dev model-context tools | [CITY-PACKAGE-R009.5](../../specs/package/requirements.md) | planned |
+| Bug report and its replay | [CITY-RUNTIME-R002.4](../../specs/runtime/requirements.md) | planned |
 | `record=1`, `replay=<path>` | [CITY-RUNTIME-R002.7](../../specs/runtime/requirements.md) | planned |
 
 ## Files
@@ -56,11 +56,9 @@ The rows below are the contract. Several are not built yet; check before you rel
 | Path | Role |
 |---|---|
 | `scripts/playtest-headless.mjs` | Runs the simulation with no browser for a number of ticks |
-| `src/embed/main.ts`, `src/embed/index.html` | The page every launch serves |
+| `src/embed/world.ts`, `src/embed/index.html` | The page every launch serves |
 | `vite.dev.config.ts`, `scripts/dev-host.mjs` | Dev server and dev host |
 | `scripts/dev-sandbox.mjs`, `scripts/dev-live.mjs` | The two launches |
-| `scripts/play.mjs` | The agent play command |
-| `src/embed/devTools.ts` | Dev model-context tools |
 
 ## Usage
 
@@ -68,85 +66,39 @@ The rows below are the contract. Several are not built yet; check before you rel
 
 ```bash
 pnpm run playtest:headless --seed 42 --ticks 240   # no browser, prints one JSON result
-pnpm dev                     # demo source, loopback only, hot reload
+pnpm dev                     # the page alone, loopback only, hot reload
 pnpm dev:sandbox             # local micro Arbora with local connectors, then the page
 pnpm dev:live                # signs you in to the live Arbora, then the page
 pnpm dev:live -- --logout    # forget the stored sign-in
 ```
 
-`pnpm dev` mounts the demo source. `dev:sandbox` and `dev:live` serve the page through a dev host
+`pnpm dev` serves the page without a host; run `pnpm run kit:build` and `pnpm run planet:build` first. `dev:sandbox` and `dev:live` serve the page through a dev host
 that keeps any credential on the server side; the page never sees a token
 ([CITY-PACKAGE-R009.1](../../specs/package/requirements.md)).
 
-Page URL parameters ([CITY-PACKAGE-R004.2](../../specs/package/requirements.md)): `seed`,
-`scenario`, `speed`, `time`, `quality`, `source`. Pass-through names: `hud`, `renderer`, `record`,
-`replay`. A bad value shows the banner `Bad query: <param>` and mounts no city. Demo-only names
-are refused with `source=host`.
+The page reads `seed`, `terrain` and `instance` from its address. Without a seed it opens the last
+world of the browser, or a random one. Use `instance` for a separate save. A malformed seed is
+refused with `BAD_QUERY`.
 
-### Drive a running game as an agent
+### Drive the page as an agent
 
-```bash
-node scripts/play.mjs serve --url <page URL printed by pnpm dev>
-node scripts/play.mjs observe                  # what the player can see now
-node scripts/play.mjs actions                  # the verbs available, with constraints
-node scripts/play.mjs command '{"family":"world","verb":"focus", ...}'
-node scripts/play.mjs debug '{"type":"stepPaused","ticks":10}'
-node scripts/play.mjs perf                     # the performance sample
-node scripts/play.mjs state                    # the state snapshot
-node scripts/play.mjs capture shot.png         # PNG of the canvas
-node scripts/play.mjs report bug.json          # bug report bundle
-node scripts/play.mjs console                  # console messages and errors since last call
-node scripts/play.mjs stop
-```
-
-Each verb prints one JSON line. The exact command shapes come from `actions` and from
-[CITY-CONTROL-R004.2](../../specs/control/requirements.md); the JSON above is illustrative. A verb
-whose handle method is missing returns `HANDLE_METHOD_MISSING`. A verb with no server running
-exits with `PLAY_SERVER_DOWN`. Debug commands work only in the sandbox
-([CITY-CONTROL-R004.4](../../specs/control/requirements.md)).
-
-In the dev page, a browser with model-context support also gets the tools `city_observe`,
-`city_actions`, `city_command`, `city_debug`, `city_perf` and `city_state`, which call the same
-handle methods ([CITY-PACKAGE-R009.5](../../specs/package/requirements.md)).
-
-### Debug views and keys
-
-| Key or query | Shows | Row |
-|---|---|---|
-| `F3`, `?hud=perf` | Performance HUD and pass breakdown | [CITY-PERF-R007](../../specs/performance/requirements.md) |
-| `F4`, `?hud=debug` | Tick rate, worker lag, event tail, selection mapping | [CITY-PERF-R011.6](../../specs/performance/requirements.md) |
-| `F9` | Frame capture to a file | [CITY-PERF-R011.2](../../specs/performance/requirements.md) |
-| `?renderer=webgl2` | Force a backend | [CITY-RENDER-R001.1](../../specs/render/requirements.md) |
-| `?profile=phone` | Force a device profile | [CITY-ARCH-R016](../../specs/arch/requirements.md) |
-
-### Record, report and replay
-
-1. Open the page with `record=1` to keep the whole run.
-2. Press `Export report` in the HUD (or `play.mjs report`). The bundle holds the seed, the start
-   save, the input log, the digests, the perf sample and the last frame capture
-   ([CITY-RUNTIME-R002.4](../../specs/runtime/requirements.md)).
-3. Replay offline with `node scripts/replay.mjs bug.json`. Exit 0 means every digest matched; a
-   divergence prints its first tick; a malformed bundle exits with its own code.
-4. Or replay in the page with `replay=<same-origin path>`: the badge `REPLAY` shows and the page
-   reports `Matched` or the first divergent tick
-   ([CITY-RUNTIME-R002.7](../../specs/runtime/requirements.md)).
+Use a browser test: `e2e/world.browser.ts` and `e2e/planet.browser.ts` show how to found a
+settlement, walk it and read the state the page puts on its canvas. Run them with
+`pnpm exec playwright test --config=e2e/world.config.ts`. The play command, the debug keys, and
+recording and replay are planned rows.
 
 ## Debugging checklist
 
 Work down the list; stop at the first step that explains the bug.
 
-1. **Console tail.** `play.mjs console`. An uncaught error usually names the file.
-2. **State.** `play.mjs state` and `observe`: is the entity there, in the state you expect?
-3. **Perf sample.** `play.mjs perf`: is the tick rate normal? A stalled worker looks like a logic bug.
-4. **Frame capture.** `F9` or `play.mjs capture`: is the thing drawn, hidden or culled?
-5. **Debug view.** `F4`: did the event that should have changed it arrive (event tail)?
-6. **Replay.** Export a report and replay it in Node. If it matches, the bug is deterministic:
-   write a failing test from the same seed and inputs. If it diverges, find the first divergent
-   tick, then look for a clock read, `Math.random`, `Math.sin`, or a `Map` iterated in insertion
-   order in the code that ran at that tick
+1. **Console.** An uncaught error usually names the file.
+2. **State.** Read the canvas data attributes: is the page in the state you expect?
+3. **Simulation alone.** Run `pnpm run playtest:headless` with the same seed. If the fault shows
+   there, write a failing test from that seed. If two runs differ, look for a clock read,
+   `Math.random`, `Math.sin`, or a `Map` iterated in insertion order
    ([CITY-RUNTIME-R002.1](../../specs/runtime/requirements.md),
    [CITY-ARCH-R015](../../specs/arch/requirements.md)).
-7. **Backend.** Retry with `?renderer=webgl2`. A bug on one backend only is a renderer bug.
+4. **Picture.** Take a screenshot: is the thing drawn, hidden or culled?
 
 ## Rules that must not be broken
 
@@ -154,34 +106,24 @@ Work down the list; stop at the first step that explains the bug.
   ([CITY-PACKAGE-R004.1](../../specs/package/requirements.md)).
 - No token reaches the page, a log line or stdout ([CITY-PACKAGE-R009.1](../../specs/package/requirements.md),
   [CITY-PACKAGE-R009.3](../../specs/package/requirements.md)).
-- `window.arboraCityHandle` and the dev tools exist only in a dev build
-  ([CITY-PACKAGE-R004.3](../../specs/package/requirements.md)).
-- Demo is never a fallback: a missing host refuses `HOST_MISSING` (constitution R-X).
 - Debug commands never appear in the player action list.
 - A bug fix lands with a test that reproduces it from a seed, not only a manual check.
 
 ## Examples
 
-A car vanishes at an intersection, but only sometimes:
+A settlement shows different stock after the same number of days:
 
 ```bash
-pnpm dev
-node scripts/play.mjs serve --url <page URL>
-node scripts/play.mjs console      # -> no errors
-node scripts/play.mjs report car.json
-node scripts/replay.mjs car.json   # -> diverges, prints the first divergent tick
+pnpm run playtest:headless --seed 42 --ticks 30
+pnpm run playtest:headless --seed 42 --ticks 30
 ```
 
-The replay diverges, so the simulation is not deterministic. At that tick the traffic step picks
-the next car from a `Set` in insertion order. Sort by id before iterating, add a test that steps
-the same seed twice and compares digests, and replay the bundle again until it matches.
+The two results differ, so the step is not deterministic. Find the unordered iteration or the clock
+read, and add a test that steps the same seed twice and compares the results.
 
 ## Common mistakes
 
 - Debugging on the live Arbora first. Reproduce on `pnpm dev` with a fixed seed.
-- Reading `state` while the game runs and expecting the same numbers twice. Use
-  `debug stepPaused` in the sandbox for exact steps.
-- Forgetting `stop`. The headless browser keeps running.
 - Pasting a bug report with live data into a public issue. Live bundles strip secret attribute
   names, but check before sharing.
 

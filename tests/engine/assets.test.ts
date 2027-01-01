@@ -3,14 +3,13 @@
  * @description Pinned asset verification (CITY-KIT-R007/R016): the
  * lockfile is parsed by its Zod schema, every pinned file is verified
  * byte-for-byte (byte count + SHA-256) against the real files under
- * the built kit (`build/kit/` staged as `city-assets/`), and the pinned byte cache serves one fetch per pin.
+ * the built kit (`build/kit/` staged as `city-assets/`).
  */
 // spec: CITY-KIT-R007, OVERSTORY-CITY-R016
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { clearPins, pinBytes, pinnedBytes } from '../../src/engine/core/assets'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { assetsLockSchema, KIT_LICENCE_ALLOWLIST, kitLockSchema } from '../../src/source/schemas'
 import { KIT_DIR, REPO_ROOT, kitBuilt, readKitLock, type KitLockEntry } from '../support/kit'
 
@@ -22,10 +21,6 @@ beforeAll(() => {
   expect(parsed.success).toBe(true)
   if (!parsed.success) throw new Error('lockfile failed its own schema')
   lock = parsed.data
-})
-
-afterAll(() => {
-  clearPins()
 })
 
 describe.skipIf(!kitBuilt)('lockfile (R013)', () => {
@@ -86,27 +81,5 @@ describe('lockfile schema (R013)', () => {
       license_allowlist: ['MIT', 'CC0-1.0'],
     }
     expect(assetsLockSchema.safeParse(ok).success).toBe(true)
-  })
-})
-
-describe.skipIf(!kitBuilt)('pinned byte cache (R013)', () => {
-  it('serves the verified bytes exactly once per pin', () => {
-    const path = 'city-assets/characters/robot-expressive.glb'
-    const raw = readFileSync(join(KIT_DIR, 'characters', 'robot-expressive.glb'))
-    const bytes = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer
-    pinBytes(path, bytes)
-    expect(pinnedBytes(path)).toBe(bytes)
-    expect(pinnedBytes('city-assets/not-pinned.glb')).toBeNull()
-    clearPins()
-    expect(pinnedBytes(path)).toBeNull()
-  })
-
-  it('a re-pin replaces the previous bytes', () => {
-    const a = new ArrayBuffer(4)
-    const b = new ArrayBuffer(8)
-    pinBytes('x.glb', a)
-    pinBytes('x.glb', b)
-    expect(pinnedBytes('x.glb')).toBe(b)
-    clearPins()
   })
 })

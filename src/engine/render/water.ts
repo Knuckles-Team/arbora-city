@@ -33,8 +33,8 @@
  *   the chunk lifecycle).
  *
  * Determinism notes: the CPU mirrors (`foamFactor`, `waterColorForDepth`)
- * and the `waterDepth` attribute derive from `generateTerrainChunk` — pure,
- * seeded, bit-identical to the full terrain. The shader's trig is native
+ * and the `waterDepth` attribute derive from the heights the caller gives.
+ * The shader's trig is native
  * GLSL (the spec's 0.02 m CPU-GPU bound covers the expected deviation from
  * the CPU kernels). The displaced height uses native GLSL sin, reduced by
  * the material's own phase arithmetic.
@@ -63,7 +63,13 @@ import {
   sub,
 } from 'three/tsl'
 import { WAVES } from '../../engine/core/waves'
-import { generateTerrainChunk, CHUNK_SIZE, SAMPLES_PER_EDGE, SEA_LEVEL } from '../../engine/core/terrain'
+
+/** The side of one water chunk in metres. */
+export const CHUNK_SIZE = 256
+/** The heights along one chunk edge, 4 m apart. */
+export const SAMPLES_PER_EDGE = 65
+/** The water surface height in metres. */
+export const SEA_LEVEL = 0
 
 // ---------------------------------------------------------------------------
 // Pure helpers — the CPU mirror of the shader's formulas (unit-tested)
@@ -181,8 +187,8 @@ export interface WaterHandle {
 }
 
 export interface WaterForOptions {
-  /** The recipe seed the heightfield is generated from. */
-  seed: number
+  /** The chunk's terrain heights in metres, `SAMPLES_PER_EDGE` squared, row by row along x. */
+  heights: ArrayLike<number>
   /** Whether the patch is calm (lakes/rivers): amplitudes scale by 0.1. */
   calm?: boolean
   /** The shared material — one per surface. Built standalone when omitted. */
@@ -203,15 +209,15 @@ export function waterFor(
   if (!Number.isInteger(chunk.cx) || !Number.isInteger(chunk.cz)) {
     throw new TypeError(`waterFor: chunk indices must be integers, got (${chunk.cx}, ${chunk.cz})`)
   }
-  if (!Number.isFinite(options.seed)) {
-    throw new TypeError(`waterFor: seed must be a finite number, got ${options.seed}`)
+  if (options.heights.length !== SAMPLES_PER_EDGE * SAMPLES_PER_EDGE) {
+    throw new TypeError(`waterFor: expected ${SAMPLES_PER_EDGE * SAMPLES_PER_EDGE} heights, got ${options.heights.length}`)
   }
 
   const segments = 64
   const geometry = new THREE.PlaneGeometry(CHUNK_SIZE, CHUNK_SIZE, segments, segments).rotateX(-Math.PI / 2)
   const position = geometry.attributes.position as THREE.BufferAttribute
 
-  const heights = generateTerrainChunk(options.seed, chunk.cx, chunk.cz)
+  const { heights } = options
 
   // The heightfield is row-major: row iz = z (cz * 256 + iz * 4), col ix = x.
   const depth = new Float32Array(position.count)

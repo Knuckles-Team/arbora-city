@@ -146,7 +146,7 @@ export function createCityStateClient(
     }
   }
 
-  // spec: CITY-SOURCE-R012
+  // part of the open row CITY-SOURCE-R012
   if (liveMode && port) {
     // In LIVE mode, read once for the initial snapshot.
     port

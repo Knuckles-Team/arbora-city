@@ -3,10 +3,10 @@
  * @description CITY-PACKAGE-R001.2: one build produces the engine, the source
  * and the embed. The engine keeps `three` external; the embed bundles it.
  */
-// spec: CITY-PACKAGE-R001.2, CITY-PACKAGE-R004.3
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+// spec: CITY-PACKAGE-R001.2
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { build } from 'vite'
 import { describe, expect, it } from 'vitest'
 import { ensureBuilt, walk } from '../support/build'
@@ -23,58 +23,44 @@ describe('the one build', () => {
     const engineFiles = walk(join(dist, 'engine')).filter((f) => f.endsWith('.js'))
     const engineImportsThree = engineFiles.some((f) => bare(readFileSync(join(dist, 'engine', f), 'utf8'), 'three'))
     expect(engineImportsThree).toBe(true)
-    expect(readFileSync(join(dist, 'engine', 'index.js'), 'utf8')).toContain('./core/runtime.js')
+    expect(readFileSync(join(dist, 'engine', 'index.js'), 'utf8')).toContain('./planet/starter-world.js')
     const schemas = readFileSync(join(dist, 'source', 'schemas.js'), 'utf8')
     expect(bare(schemas, 'zod')).toBe(true)
 
     const embed = readFileSync(join(dist, 'embed', 'arbora-city.js'), 'utf8')
     expect(bare(embed, 'three')).toBe(false)
     expect(bare(embed, 'zod')).toBe(false)
-    // The handle is a development aid: the built embed holds no `arboraCityHandle` (CITY-PACKAGE-R004.3).
-    expect(embed).not.toContain('arboraCityHandle')
     const page = readFileSync(join(dist, 'embed', 'index.html'), 'utf8')
     expect(page).toContain('src="./arbora-city.js"')
-    expect(page).toContain('href="./arbora-city.css"')
-    // The simulation worker is the one separate asset (CITY-PACKAGE-R001.2), with the pool worker of the threaded
-    // Jolt module beside it, which the module starts by URL (CITY-ARCH-R020.9). The pre-load host-event buffer
-    // (CITY-PACKAGE-R001.5) ships beside the page as a classic script.
+    expect(page).toContain('src="./host-buffer.js"')
+    // The nebula worker is the one separate script; the host-event buffer (CITY-PACKAGE-R001.5) and the planet module
+    // ship beside the page.
     const files = walk(join(dist, 'embed')).sort()
-    const assets = /^assets\/(sim\.worker|jolt-physics\.multithread\.wasm)-[\w-]+\.js$/
-    expect(files.filter((f) => !assets.test(f))).toEqual(['arbora-city.css', 'arbora-city.js', 'host-buffer.js', 'index.html'])
-    expect(files.filter((f) => /^assets\/sim\.worker-[\w-]+\.js$/.test(f))).toHaveLength(1)
-    expect(files.filter((f) => /^assets\/jolt-physics\.multithread\.wasm-[\w-]+\.js$/.test(f))).toHaveLength(1)
-    expect(files).toHaveLength(6)
+    const worker = files.filter((f) => /^assets\/nebula-worker-[\w-]+\.js$/.test(f))
+    expect(worker).toHaveLength(1)
+    expect(files.filter((f) => f !== worker[0])).toEqual(['arbora-city.js', 'host-buffer.js', 'index.html', 'planet-engine/THIRD_PARTY_NOTICES.md', 'planet-engine/terrain-v1.wasm'])
+    expect(embed).toContain(worker[0])
   })
 
-  // spec: CITY-PACKAGE-R001.2
-  it('a_host_bundle_ships_the_simulation_worker', async () => {
+  // spec: CITY-PACKAGE-R001.2, CITY-PACKAGE-R001.4
+  it('a_host_bundles_the_engine_functions', async () => {
     const dist = ensureBuilt()
-    const scripts = walk(dist).filter((f) => f.endsWith('.js'))
-    const named: string[] = []
-    for (const file of scripts) {
-      const text = readFileSync(join(dist, file), 'utf8')
-      // A path from the root exists only on a host that happens to serve this package's files there.
-      expect(text, file).not.toMatch(/["'`]\/assets\//)
-      if (file.startsWith('embed/')) continue
-      for (const m of text.matchAll(/new Worker\(\s*new URL\(["']([^"']+)["'],\s*import\.meta\.url\)/g)) {
-        expect(existsSync(join(dist, dirname(file), m[1])), `${file} -> ${m[1]}`).toBe(true)
-        named.push(m[1])
-      }
+    // A path from the root exists only on a host that happens to serve this package's files there.
+    for (const file of walk(dist).filter((f) => f.endsWith('.js'))) {
+      expect(readFileSync(join(dist, file), 'utf8'), file).not.toMatch(/["'`]\/assets\//)
     }
-    expect(named.some((f) => /sim\.worker-[\w-]+\.js$/.test(f))).toBe(true)
-
     const host = mkdtempSync(join(tmpdir(), 'arbora-city-host-'))
     try {
       const modules = join(host, 'node_modules')
       mkdirSync(join(modules, '@knuckles-team'), { recursive: true })
       symlinkSync(REPO_ROOT, join(modules, '@knuckles-team', 'arbora-city'), 'dir')
       writeFileSync(join(host, 'package.json'), '{"type":"module"}')
-      writeFileSync(join(host, 'main.js'), "import { mountCity } from '@knuckles-team/arbora-city/engine'\nglobalThis.mountCity = mountCity\n")
+      writeFileSync(join(host, 'main.js'), "import { generateStarterSystem } from '@knuckles-team/arbora-city/engine'\nglobalThis.world = generateStarterSystem(7)\n")
       writeFileSync(join(host, 'index.html'), '<script type="module" src="./main.js"></script>')
-      await build({ root: host, configFile: false, logLevel: 'silent', worker: { format: 'es' }, build: { outDir: 'out', minify: false } })
-      const emitted = walk(join(host, 'out', 'assets'))
-      expect(emitted.filter((f) => /^sim\.worker-[\w-]+\.js$/.test(f))).toHaveLength(1)
-      expect(emitted.filter((f) => /^jolt-physics\.multithread\.wasm-[\w-]+\.js$/.test(f)).length).toBeGreaterThan(0)
+      await build({ root: host, configFile: false, logLevel: 'silent', build: { outDir: 'out', minify: false } })
+      const bundle = walk(join(host, 'out', 'assets')).filter((f) => f.endsWith('.js'))
+      expect(bundle).toHaveLength(1)
+      expect(readFileSync(join(host, 'out', 'assets', bundle[0]), 'utf8')).toContain('starter-v1')
     } finally {
       rmSync(host, { recursive: true, force: true })
     }
@@ -83,6 +69,6 @@ describe('the one build', () => {
   it('writes the bin with a node shebang and the data files the exports map names', () => {
     const dist = ensureBuilt()
     expect(readFileSync(join(dist, 'bin', 'fetch-kit.js'), 'utf8').startsWith('#!/usr/bin/env node\n')).toBe(true)
-    expect(walk(dist)).toEqual(expect.arrayContaining(['source/operations.json', 'engine/city.css', 'engine/index.d.ts', 'source/index.d.ts']))
+    expect(walk(dist)).toEqual(expect.arrayContaining(['source/operations.json', 'engine/index.d.ts', 'source/index.d.ts']))
   })
 })

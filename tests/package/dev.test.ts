@@ -61,7 +61,7 @@ describe('pnpm dev', () => {
     expect(base.server).toMatchObject({ host: '127.0.0.1', port: 5173, strictPort: true, hmr: { host: '127.0.0.1' } })
     expect(base.root).toBe(join(REPO_ROOT, 'src/embed'))
 
-    // The server, on port 0, listens on 127.0.0.1 and serves the demo page (no host script).
+    // The server, on port 0, listens on 127.0.0.1 and serves the page without a host script.
     server = await createServer({
       configFile: join(REPO_ROOT, 'vite.dev.config.ts'),
       logLevel: 'silent',
@@ -73,8 +73,8 @@ describe('pnpm dev', () => {
     const address = server.httpServer?.address() as AddressInfo
     expect(address.address).toBe('127.0.0.1')
     const page = await (await fetch(`http://127.0.0.1:${address.port}/`)).text()
-    expect(page).toContain('<div id="city"></div>')
-    expect(page).toContain('/main.ts')
+    expect(page).toContain('aria-label="Procedural world"')
+    expect(page).toContain('/world.ts')
     expect(page).not.toContain('/host.js')
 
     // No non-loopback address of the runner reaches the server.
@@ -85,8 +85,8 @@ describe('pnpm dev', () => {
     for (const host of external) expect(await reachable(host, address.port), host).toBe(false)
 
     // A touched engine file sends one hot update.
-    await server.transformRequest('/main.ts')
-    const engineFile = join(REPO_ROOT, 'src/engine/index.ts')
+    await server.transformRequest('/world.ts')
+    const engineFile = join(REPO_ROOT, 'src/engine/planet/starter-world.ts')
     await server.transformRequest(`/@fs${engineFile}`)
     const sent: unknown[] = []
     const send = server.hot.send.bind(server.hot)

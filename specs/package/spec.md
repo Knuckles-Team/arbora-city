@@ -103,11 +103,11 @@ A maintainer cuts a release candidate and the gate measures the built page.
 
 ## Requirements
 
-- **FR-001**: The package exposes exactly the engine, source, embed, kit pointer, CSS, scenario and coverage-manifest subpaths. Rows: `CITY-PACKAGE-R001.1`.
+- **FR-001**: The package exposes exactly the engine, source, embed, kit pointer, scenario and coverage-manifest subpaths. Rows: `CITY-PACKAGE-R001.1`.
 - **FR-002**: One build produces every entry point, with `three` external to the engine and bundled into the embed. Rows: `CITY-PACKAGE-R001.2`.
 - **FR-003**: The engine and source contain no network code. Rows: `CITY-PACKAGE-R001.3`.
-- **FR-004**: The engine mounts with one call and disposes every resource. Rows: `CITY-PACKAGE-R001.4`.
-- **FR-005**: The embed page boots from an injected host or the labelled demo and fills any window. Rows: `CITY-PACKAGE-R001.5`, `CITY-PACKAGE-R001.7`.
+- **FR-004**: The engine entry exports functions and no page. Rows: `CITY-PACKAGE-R001.4`.
+- **FR-005**: The package has one page, the planet world, and it runs with or without a host. Rows: `CITY-PACKAGE-R001.5`.
 - **FR-006**: One CI workflow runs every gate. Rows: `CITY-PACKAGE-R001.6`.
 - **FR-007**: The city moves with history, its imports resolve, its specs keep resolving and the scaffolding is removed. Rows: `CITY-PACKAGE-R002.1`, `CITY-PACKAGE-R002.2`, `CITY-PACKAGE-R002.3`, `CITY-PACKAGE-R002.4`.
 - **FR-008**: A tag publishes the package and a reproducible kit artifact that hosts verify. Rows: `CITY-PACKAGE-R003.1`, `CITY-PACKAGE-R003.2`, `CITY-PACKAGE-R003.3`, `CITY-PACKAGE-R003.4`.

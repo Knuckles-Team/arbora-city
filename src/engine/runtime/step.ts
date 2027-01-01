@@ -3,8 +3,7 @@
  * @description `step`: the one pure function that advances the simulation by
  * one tick (CITY-RUNTIME-R001.1, CITY-AVATAR-R009.7). It reads no clock and
  * no unseeded random value (CITY-RUNTIME-R002.1): time is `state.tick * TICK_MS`
- * and every draw comes from the generator carried in the state. The main
- * thread never calls it; the simulation worker and `replay` do.
+ * and every draw comes from the generator carried in the state.
  *
  * Each tick runs `PHYSICS_SUBSTEPS` substeps of 1/60 s. A substep calls the
  * controller of every simulated actor in ascending id order, then steps each
@@ -31,8 +30,19 @@ import type {
   Vec3,
   WheeledHandle,
 } from '../physics/types'
-import type { ControlInput, SimInput } from './inputLog'
 import { advanceTimeEvents } from './timeEvents'
+
+/** A control input for one simulated actor (CITY-AVATAR-R009.7); it enters the log like any input. */
+export interface ControlInput {
+  type: 'control'
+  id: number
+  control:
+    | { kind: 'walker'; velocity: readonly [number, number, number] }
+    | { kind: 'wheeled'; input: { throttle: number; steer: number; brake: number; handbrake: boolean } }
+    | { kind: 'boat'; input: { throttle: number; steer: number } }
+    | { kind: 'plane'; input: { elevator: number; aileron: number; rudder: number; throttle: number } }
+    | { kind: 'heli'; input: { collective: number; cyclicPitch: number; cyclicRoll: number; pedal: number } }
+}
 
 /** What an actor is, for its controller and its snapshot kind. */
 export type ActorKind = 'walker' | 'wheeled' | 'boat' | 'plane' | 'heli' | 'body'
@@ -49,11 +59,8 @@ export interface ActorRecord {
 /** The intent one actor holds until it is replaced. */
 export type ActorControl = ControlInput['control']
 
-export type { ControlInput }
-
 /** Everything that can enter a tick. */
 export type StepInput =
-  | SimInput
   | ControlInput
   | { type: 'speed'; value: number }
   /** The city's game second and the weather the alert level asks for (CITY-MAPPING-R002.31); derived each tick, never logged. */
@@ -128,8 +135,6 @@ export interface StepHost {
   /** Traffic of `CITY-TRAFFIC-R006`, then citizens. */
   traffic?: (next: SimState, tickMs: number, ctx: StepContext) => void
   citizens?: (next: SimState, tickMs: number, ctx: StepContext) => void
-  /** Form state and every other input the physics does not read. */
-  input?: (input: SimInput) => void
   /** Delivered once after the substeps, after the contacts. */
   deliver?: () => void
   /** Runs `run` for the host, which may time it; the simulation never reads the result (CITY-PERF-R014.4). */
@@ -215,7 +220,7 @@ const setControl = (controls: SimState['controls'], id: ShapeId, control: ActorC
   else controls.push({ id, control })
 }
 
-// spec: CITY-RUNTIME-R001.1, CITY-AVATAR-R009.7
+// spec: CITY-AVATAR-R009.7
 /**
  * Advance `state` by one tick of `tickMs` and return the next state. The input state is not changed. Order
  * within a tick: inputs, traffic, citizens, then `PHYSICS_SUBSTEPS` physics substeps, then contacts and triggers.
@@ -235,8 +240,7 @@ export const step = (state: SimState, inputs: readonly StepInput[], tickMs: numb
   for (const input of inputs) {
     if (input.type === 'control') setControl(next.controls, input.id, input.control)
     else if (input.type === 'speed') next.speed = input.value
-    else if (input.type === 'weather') next.weather = stepWeather(next.weather, input.gameS, input.target)
-    else host?.input?.(input)
+    else next.weather = stepWeather(next.weather, input.gameS, input.target)
   }
   next.controls.sort(byId)
   next.clockS = (next.clockS + (tickMs / 1000) * next.speed) % 86400
@@ -318,6 +322,6 @@ export const loadActor = (save: ActorSave): ActorRecord => {
   }
 }
 
-// spec: CITY-RUNTIME-R003.1 — the codec lives in `simStateJson.ts` so the main thread can
+// part of the open row CITY-RUNTIME-R003.1 — the codec lives in `simStateJson.ts` so the main thread can
 // save and restore without loading this module; the names stay importable from here.
 export { deserializeSimState, serializeSimState } from './simStateJson'

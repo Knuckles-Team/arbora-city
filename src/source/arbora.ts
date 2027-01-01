@@ -38,9 +38,7 @@ import {
   planetWorldChangeInputSchema,
   verifyPlanetDigests,
 } from './schemas'
-import type { FleetServer } from '../engine/core/ecosystem'
-import type { LayoutOverride } from '../engine/core/layoutEdit'
-import type { AvatarHeartbeat } from '../engine/core/types'
+import type { AvatarHeartbeat, FleetServer, LayoutOverride } from './payloads'
 import { editsOf, fleetCensusSchema, fleetOf, layoutOf, parseEditLayer, storedLayer, type EditLayer } from './arboraWire'
 import { TransportError, type ArboraTransport } from './transport'
 import { SourceError } from './errors'

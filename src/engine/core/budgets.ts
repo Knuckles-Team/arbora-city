@@ -77,7 +77,7 @@ export function chunkBreaches(cost: ChunkCost): string[] {
   return out
 }
 
-// spec: CITY-RENDER-R001.5
+// part of the open row CITY-RENDER-R001.5
 /** The program gate: the broken budgets of the measured compiled-program count, empty when it passes. */
 export function programBreaches(count: number): string[] {
   return count > BUDGETS.programs ? ['programs'] : []
@@ -134,7 +134,7 @@ export function planetSharesMs(lines: 1440 | 2160): Record<string, number> {
   return out
 }
 
-// spec: CITY-PERF-R010.4 -- the memory budgets per tier: GPU memory (the
+// part of the open row CITY-PERF-R010.4 -- the memory budgets per tier: GPU memory (the
 // sum of the byte sizes of live geometries and textures, which checkLeaks
 // counts) and the JS heap, in MB. Over a budget the chunk load radius
 // shrinks by 1 (`checkMemory`, CITY-PERF-R010.4).

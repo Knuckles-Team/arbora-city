@@ -25,7 +25,7 @@ export interface GenDeps {
   buildTile?: (recast: UpstreamInstance, input: Float32Array) => Float32Array
 }
 
-// spec: CITY-ARCH-R020.6
+// part of the open row CITY-ARCH-R020.6
 /** The pool worker's logic, free of `self`, so a test drives the code the worker runs. */
 export const createGenHost = (post: GenPost, deps: GenDeps = {}) => {
   let recast: Promise<UpstreamInstance> | undefined

@@ -13,10 +13,10 @@ async function zoomByWheel(page: Page, canvas: Locator, delta: number, steps: nu
 test('zooms through system, spherical planet and ground on the same canvas', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.goto('/universe-preview/?seed=1729')
+  await page.goto('/?seed=1729')
   const status = page.getByRole('status')
   await expect(status).toHaveText(/Seed 1729.*System/)
-  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  const canvas = page.getByRole('img', { name: 'Procedural world' })
   const bodyId = 'starter-v1/1729/system/0/planet/1'
   const siteId = `${bodyId}/site/0`
   const initial = await cameraDistance(canvas)
@@ -44,10 +44,10 @@ test('zooms through system, spherical planet and ground on the same canvas', asy
 })
 
 test('the_spine_canvas_fills_the_viewport_and_panels_overlay', async ({ page }) => {
-  // spec: CITY-HUD-R032 — the world-preview spine pins the viewport-fill contract: a fixed, edge-to-edge
+  // spec: CITY-HUD-R032 — the world page pins the viewport-fill contract: a fixed, edge-to-edge
   // canvas that the overlay panels float above, on every lane project.
-  await page.goto('/universe-preview/?seed=42')
-  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  await page.goto('/?seed=42')
+  const canvas = page.getByRole('img', { name: 'Procedural world' })
   await expect(canvas).toBeVisible()
   const viewport = page.viewportSize()!
   const box = (await canvas.boundingBox())!
@@ -66,8 +66,8 @@ test('the_spine_canvas_fills_the_viewport_and_panels_overlay', async ({ page }) 
 
 test('walks from a founded settlement street into city hall and restores the pose', async ({ page, context }, info) => {
   test.setTimeout(150_000)
-  await page.goto('/universe-preview/?seed=42&instance=street-playtest')
-  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  await page.goto('/?seed=42&instance=street-playtest')
+  const canvas = page.getByRole('img', { name: 'Procedural world' })
   const status = page.getByRole('status')
   await expect(status).toHaveText(/System/)
   await zoomByWheel(page, canvas, -420, 4)
@@ -114,8 +114,8 @@ test('walks from a founded settlement street into city hall and restores the pos
 
 test('pinch changes distance in the same scene', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'touch', 'Uses two touch points in a touch browser context')
-  await page.goto('/universe-preview/?seed=42')
-  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  await page.goto('/?seed=42')
+  const canvas = page.getByRole('img', { name: 'Procedural world' })
   await expect(canvas).toHaveAttribute('data-scale-band', 'System')
   const initial = await cameraDistance(canvas)
   const cdp = await context.newCDPSession(page)
@@ -138,8 +138,8 @@ test('surveys and walks a Rust-generated planet @native-planet', async ({ page }
   page.on('console', message => {
     if (message.type() === 'error' && /shader|WebGL/i.test(message.text())) errors.push(message.text())
   })
-  const url = '/universe-preview/?seed=42&terrain=rust-v1&instance=native-playtest'
-  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  const url = '/?seed=42&terrain=rust-v1&instance=native-playtest'
+  const canvas = page.getByRole('img', { name: 'Procedural world' })
   const activate = (button: Locator) => info.project.name === 'touch' ? button.tap() : button.click()
   const status = page.getByRole('status')
   const bodyId = 'rust-v1/42/system/0/planet/1'
@@ -174,8 +174,8 @@ test('finds the galactic center and selects a second system without leaving the 
   page.on('console', message => {
     if (message.type() === 'error' && /shader|WebGL/i.test(message.text())) shaderErrors.push(message.text())
   })
-  await page.goto('/universe-preview/?seed=42&start=galaxy')
-  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  await page.goto('/?seed=42&start=galaxy')
+  const canvas = page.getByRole('img', { name: 'Procedural world' })
   await expect(page.getByRole('status')).toHaveText(/Galaxy.*galaxy/)
   await expect(page.getByText('Galactic center', { exact: true })).toBeVisible()
   await expect(page.locator('#galactic-system')).toBeVisible()
@@ -205,8 +205,8 @@ test('founds a settlement on spherical terrain and reloads its lights and locati
   page.on('console', message => {
     if (message.type() === 'error' && /shader|WebGL/i.test(message.text())) errors.push(message.text())
   })
-  await page.goto('/universe-preview/?seed=42')
-  const canvas = page.getByRole('img', { name: 'Procedural world preview' })
+  await page.goto('/?seed=42')
+  const canvas = page.getByRole('img', { name: 'Procedural world' })
   const status = page.getByRole('status')
   await expect(status).toHaveText(/System/)
   await zoomByWheel(page, canvas, -420, 4)
@@ -234,7 +234,7 @@ test('founds a settlement on spherical terrain and reloads its lights and locati
   await expect(page.locator('#settlement-label')).toBeVisible()
   await page.getByRole('button', { name: 'Night lighting' }).click()
   await expect(canvas).toHaveAttribute('data-lighting', 'night')
-  await page.goto('/universe-preview/?seed=42&instance=separate-playtest')
+  await page.goto('/?seed=42&instance=separate-playtest')
   await expect(canvas).toHaveAttribute('data-planet-id', 'starter-v1/42/system/0/planet/1')
   await expect(canvas).toHaveAttribute('data-settlement-id', '')
   expect(errors).toEqual([])
@@ -243,7 +243,7 @@ test('founds a settlement on spherical terrain and reloads its lights and locati
 // spec: CITY-WORLD-R122
 test('mayor funds a district', async ({ page }) => {
   test.setTimeout(75_000)
-  await page.goto('/universe-preview/?seed=42&instance=mayor')
+  await page.goto('/?seed=42&instance=mayor')
   const canvas = page.locator('canvas').first()
   await expect(page.getByRole('status')).toHaveText(/System/)
   await page.getByRole('button', { name: 'Survey planet' }).click()
@@ -264,7 +264,7 @@ test('mayor funds a district', async ({ page }) => {
 // spec: CITY-RENDER-R013
 test('photograph the settlement', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/universe-preview/?seed=42&instance=scenery&start=survey')
+  await page.goto('/?seed=42&instance=scenery&start=survey')
   await page.getByText('Survey inland').click()
   await page.getByText('Found settlement').click()
   const canvas = page.locator('canvas').first()
@@ -282,7 +282,7 @@ test('photograph the settlement', async ({ page }) => {
 
 // spec: CITY-WORLD-R123
 test('choose a new map', async ({ page }) => {
-  await page.goto('/universe-preview/?seed=42&instance=roll')
+  await page.goto('/?seed=42&instance=roll')
   await page.getByRole('button', { name: 'New map' }).click()
   await page.waitForURL(url => url.searchParams.get('start') === 'survey')
   const query = new URL(page.url()).searchParams
@@ -301,7 +301,7 @@ test('choose a new map', async ({ page }) => {
 // spec: CITY-RENDER-R018
 test('weather follows the calendar', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/universe-preview/?seed=42&instance=forecast&start=survey')
+  await page.goto('/?seed=42&instance=forecast&start=survey')
   await page.getByText('Survey coast').click()
   await page.getByText('Found settlement').click()
   const canvas = page.locator('canvas').first()
@@ -323,7 +323,7 @@ test('weather follows the calendar', async ({ page }) => {
 // spec: CITY-WORLD-R125
 test('region journey', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/universe-preview/?seed=42&instance=region&start=survey')
+  await page.goto('/?seed=42&instance=region&start=survey')
   await page.getByText('Survey inland').click()
   await page.getByText('Found settlement').click()
   await page.locator('[data-build="road"]').click()
@@ -339,7 +339,7 @@ test('region journey', async ({page}) => {
 // spec: CITY-PLANET-R016
 test('drainage journey', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/universe-preview/?seed=42&start=survey')
+  await page.goto('/?seed=42&start=survey')
   const toggle = page.locator('#drainage')
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-pressed','true')
@@ -352,7 +352,7 @@ test('drainage journey', async ({page}) => {
 test('freight journey', async ({page}) => {
   test.setTimeout(60000)
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/universe-preview/?seed=42&instance=freight&start=survey')
+  await page.goto('/?seed=42&instance=freight&start=survey')
   await page.getByText('Survey inland').click()
   await page.getByText('Found settlement').click()
   await page.locator('[data-build="road"]').click()
@@ -377,7 +377,7 @@ test('freight journey', async ({page}) => {
 test('councils journey', async ({page}) => {
   test.setTimeout(60000)
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/universe-preview/?seed=42&instance=councils&start=survey')
+  await page.goto('/?seed=42&instance=councils&start=survey')
   await page.getByText('Survey inland').click()
   await page.getByText('Found settlement').click()
   await page.locator('[data-build="road"]').click()
@@ -393,7 +393,7 @@ test('councils journey', async ({page}) => {
 test('erosion journey', async ({page}) => {
   test.setTimeout(120000)
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/universe-preview/?seed=42&instance=erosion&start=survey')
+  await page.goto('/?seed=42&instance=erosion&start=survey')
   await page.locator('#erode').click()
   await expect(page.locator('#runoff')).toContainText('Epoch 1')
   await page.locator('#restore-bed').click()
@@ -404,7 +404,7 @@ test('erosion journey', async ({page}) => {
 test('goods journey', async ({page}) => {
   test.setTimeout(60000)
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/universe-preview/?seed=42&instance=goods&start=survey')
+  await page.goto('/?seed=42&instance=goods&start=survey')
   await page.getByText('Survey inland').click()
   await page.getByText('Found settlement').click()
   await page.locator('[data-build="road"]').click()
@@ -419,7 +419,7 @@ test('goods journey', async ({page}) => {
 test('aircolumn journey', async ({page}) => {
   test.setTimeout(60000)
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/universe-preview/?seed=42&instance=aircolumn&start=survey')
+  await page.goto('/?seed=42&instance=aircolumn&start=survey')
   await page.locator('#air-open').click()
   const content=await page.locator('#aircolumn section').innerText()
   await page.locator('#aircolumn select').selectOption({index:0})

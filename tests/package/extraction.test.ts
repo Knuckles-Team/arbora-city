@@ -37,15 +37,9 @@ describe('the extraction from overstory', () => {
   // spec: CITY-PACKAGE-R002.1
   it('moved_files_exist_and_no_glb_is_tracked', () => {
     for (const path of [
-      'src/engine/core/sim.ts',
-      'src/engine/scene3d/roads.ts',
-      'src/engine/city.css',
       'src/source/schemas.ts',
-      'tests/engine/sim.test.ts',
-      'tests/engine/scene3d/roads.test.ts',
       'kit/kitlib.py',
       'specs/world/requirements.md',
-      'e2e/city-production-world.browser.ts',
     ]) {
       expect(existsSync(join(REPO_ROOT, path)), path).toBe(true)
     }
@@ -57,7 +51,7 @@ describe('the extraction from overstory', () => {
 
   // spec: CITY-PACKAGE-R002.1
   it.skipIf(shallow)('follows a moved file back to a commit made in overstory', () => {
-    const log = git('log', '--follow', '--format=%H %ct', 'src/engine/core/sim.ts').split('\n')
+    const log = git('log', '--follow', '--format=%H %ct', 'src/source/schemas.ts').split('\n')
     expect(log.length).toBeGreaterThan(2)
     const [oldest, oldestTime] = log[log.length - 1].split(' ')
     const importCommit = git('log', '--format=%H %ct', '--grep=^Import the city engine', '-1').split(' ')

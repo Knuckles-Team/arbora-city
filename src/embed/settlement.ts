@@ -27,23 +27,21 @@ import { civicEntrance, civicFurniture, civicWalls } from '../engine/planet/sett
 import type { generateStarterSystem } from '../engine/planet/starter-world.js'
 
 // spec: CITY-WORLD-R142
-// The built kit catalog is the only source of placeable families; vite serves every family glb so a
-// family the catalog names can be drawn without a renderer change. Shared buffers live for the preview session.
-const catalogFiles = import.meta.glob<KitCatalog>('/build/kit/catalog.json', { eager: true, import: 'default' })
-const assetUrls = import.meta.glob<string>('/build/kit/**/*.glb', { eager: true, query: '?url', import: 'default' })
+// The kit catalog the host serves is the only source of placeable families. Shared buffers live for the session.
 const prototypes = new Map<string, THREE.BufferGeometry>()
 let districtCatalog: KitCatalog | undefined
 let districtSelection: DistrictSelection | undefined
-export async function prepareDistrict(seed: number) {
-  const catalog = Object.values(catalogFiles)[0]
-  if (!catalog) throw new Error('District asset unavailable: /build/kit/catalog.json')
+/** Load the models of one district from the kit at `kitBaseUrl`. */
+export async function prepareDistrict(seed: number, kitBaseUrl: string) {
+  const base = new URL(kitBaseUrl.endsWith('/') ? kitBaseUrl : `${kitBaseUrl}/`, document.baseURI)
+  const listing = await fetch(new URL('catalog.json', base))
+  if (!listing.ok) throw new Error('District asset unavailable: catalog.json')
+  const catalog = await listing.json() as KitCatalog
   const selection = selectDistrictFamilies(catalog, sceneryStream(`${seed}/district`))
   districtCatalog = catalog
   districtSelection = selection
   await Promise.all(selection.load.map(async family => {
-    const url = assetUrls[`/build/kit/${family.file}`]
-    if (!url) throw new Error('District asset unavailable: ' + family.file)
-    const response = await fetch(url)
+    const response = await fetch(new URL(family.file, base))
     if (!response.ok) throw new Error('District asset unavailable: ' + family.file)
     const asset = await loadFamily(await response.arrayBuffer())
     asset.scene.updateMatrixWorld(true)

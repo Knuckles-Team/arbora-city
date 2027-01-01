@@ -10,7 +10,7 @@
   "packageManager": "pnpm@10.29.3",
   "type": "module",
   "sideEffects": [
-    "**/*.css"
+    "./dist/embed/arbora-city.js"
   ],
   "files": [
     "dist"
@@ -27,7 +27,6 @@
       "types": "./dist/engine/index.d.ts",
       "default": "./dist/engine/index.js"
     },
-    "./engine/city.css": "./dist/engine/city.css",
     "./source": {
       "types": "./dist/source/index.d.ts",
       "default": "./dist/source/index.js"
@@ -53,7 +52,6 @@
     "test:core": "NODE_OPTIONS=--expose-gc vitest run --project '!package'",
     "test:package": "NODE_OPTIONS=--expose-gc vitest run --project package",
     "test:e2e": "playwright test",
-    "test:golden": "playwright test --project=chromium e2e/capture/golden.browser.ts",
     "planet:build": "node scripts/build-planet-engine.mjs",
     "planet:graphs:verify": "cargo run --release --locked --quiet --manifest-path planet-engine/tools/fn2-reference/Cargo.toml -- verify planet-engine/graphs/graphs.json",
     "kit:build": "node scripts/kit-build.mjs",
@@ -65,14 +63,11 @@
     "prepublishOnly": "node scripts/check-packed-kit.mjs",
     "kit:pack": "pnpm run kit:validate && node scripts/pack-kit.mjs",
     "release:kit": "pnpm run kit:build && pnpm run kit:pack",
-    "playtest:planet": "pnpm run planet:build && vite --host 127.0.0.1 --open '/universe-preview/?seed=42&terrain=rust-v1'",
+    "playtest:planet": "pnpm run planet:build && pnpm run dev --open '/?terrain=rust-v1'",
     "playtest:headless": "node scripts/playtest-headless.mjs",
-    "replay": "node scripts/replay.mjs",
     "bench": "vitest bench tests/bench",
-    "perf:frame": "node scripts/perf-frame.mjs",
     "perf": "vitest run --project bench && CITY_PERF=1 NODE_OPTIONS=--expose-gc vitest run --project perf",
-    "build": "rm -rf dist && tsc -p tsconfig.build.json --emitDeclarationOnly && vite build -c vite.lib.config.ts && vite build -c vite.embed.config.ts && node scripts/build-data.mjs && node scripts/copy-upstream.mjs",
-    "build:world": "pnpm run kit:build && pnpm run planet:build && vite build -c vite.world.config.mjs"
+    "build": "rm -rf dist && pnpm run planet:build && tsc -p tsconfig.build.json --emitDeclarationOnly && vite build -c vite.lib.config.ts && vite build -c vite.embed.config.ts && node scripts/build-data.mjs && node scripts/copy-upstream.mjs"
   },
   "peerDependencies": {
     "three": "^0.186.1"
@@ -105,14 +100,5 @@
     "typescript-eslint": "^8.76.0",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
-  },
-  "autoversioner": {
-    "extra": [
-      {
-        "path": "src/engine/runtime/version.ts",
-        "template": "PACKAGE_VERSION = '{version}'",
-        "reason": "A bug report bundle carries the package version and a replay refuses a bundle from another version; the constant is read at run time."
-      }
-    ]
   }
 }

@@ -26,7 +26,7 @@ let loadedMemoryMiB = 0
 /** The memory of the largest engine the last `startEngines` loaded, in MiB: the figure `wasmMemoryMiB` of CITY-PERF-R014.1 limits per engine (CITY-PERF-R014.4). */
 export const loadedEnginesMemoryMiB = (): number => loadedMemoryMiB
 
-// spec: CITY-ARCH-R020.6
+// part of the open row CITY-ARCH-R020.6
 /** Load `jolt` and `recast` in parallel; bind `jolt` for the physics adapter; return the refusals, empty when both started. */
 export const startEngines = async (): Promise<EngineRefusal[]> => {
   const ids: UpstreamId[] = ['jolt', 'recast']

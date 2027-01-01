@@ -57,7 +57,7 @@ const DOM = ['document', 'window', 'HTMLElement'].map((name) => ({ name, message
 const imports = (patterns: Pattern[]): Linter.RuleEntry => ['error', { patterns }]
 
 /** Files whose math, clock and randomness are refused: the step-reachable files of the spec. */
-export const SIM_FILES = ['src/engine/runtime/step.ts', 'src/engine/core/sim.ts', 'src/engine/core/traffic.ts', 'src/engine/core/transit.ts', 'src/engine/physics/**/*.ts', 'src/engine/nav/**/*.ts']
+export const SIM_FILES = ['src/engine/runtime/step.ts', 'src/engine/physics/**/*.ts', 'src/engine/nav/**/*.ts']
 
 /** Files whose output both a client and the server compute: the step-reachable files and the arch kernels. */
 export const SIM_MATH_FILES = [...SIM_FILES, 'src/engine/arch/**/*.ts']

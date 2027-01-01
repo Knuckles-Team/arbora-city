@@ -32,9 +32,8 @@ comparison and a build brief. Product code is untouched until a design is picked
 1. Name the open question in one line ("Which layout for the city econ panel?", "How should the
    approve/reject dialog read?"). If the answer is already a spec row, do not demo it — build the
    row (AGENTS.md).
-2. Find the screen today: the embed page (`src/embed/index.html` served by `pnpm dev`), the
-   styles in `src/engine/city.css` (`.city-scope`) and the inline styles of the embed page, the
-   panels in `src/engine/core/ui.ts` / `shell.ts` and `src/game/ui|hud/`. Read the owning spec
+2. Find the screen today: the embed page (`src/embed/index.html` served by `pnpm dev`), its
+   inline styles and the panels in the `src/embed/preview-*.ts` modules. Read the owning spec
    domain (`specs/hud/`, `specs/control/`, `specs/accessibility/`, ...) so the options respect
    its rows and budgets.
 3. Capture the screen today at the size the person works at (one screenshot per theme when the

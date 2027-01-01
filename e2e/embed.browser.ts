@@ -1,144 +1,121 @@
 /**
  * @file embed.browser.ts
- * @description CITY-ARCH-R020.10: a page that is not cross-origin isolated runs the single-thread Jolt module,
- * even when the profile asks for job threads, and the started instance records `variant` `single`.
+ * @description CITY-PACKAGE-R001.5: the BUILT page of the package starts the planet world, with a host and without one.
+ * The files of `dist/embed/` are served as a host serves them: under a path of its own, with no cross-origin isolation
+ * header, beside the built kit. Needs `pnpm run build` and `pnpm run kit:build`.
  */
-// spec: CITY-ARCH-R020.10
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { expect, test } from '@playwright/test'
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-
-// spec: CITY-ARCH-R020.10
-test('embed_without_isolation_runs_single_thread', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'WebKit runs no threaded build, so it always takes the single-thread path')
-  test.setTimeout(300_000)
-  // A host that sends no isolation headers: strip what the dev server adds.
-  await page.route('**/*', async (route) => {
-    const response = await route.fetch()
-    const headers = { ...response.headers() }
-    for (const name of ['cross-origin-opener-policy', 'cross-origin-embedder-policy', 'cross-origin-resource-policy']) delete headers[name]
-    await route.fulfill({ response, headers })
-  })
-  await page.goto('/city-kit/upstream/upstream.lock.json')
-  const out = (await page.evaluate(`(async () => {
-    const wasm = await import('/@fs${ROOT}/src/engine/arch/wasm.ts')
-    wasm.configureWasm({ kitBaseUrl: location.origin + '/city-kit', wasmMemoryMiB: 512, jobThreads: 2 })
-    const instance = await wasm.loadUpstream('jolt')
-    return { isolated: crossOriginIsolated, variant: instance.variant, threads: instance.threads }
-  })()`)) as { isolated: boolean; variant: string; threads: number }
-  expect(out.isolated).toBe(false)
-  expect(out.variant).toBe('single')
-  expect(out.threads).toBe(0)
-})
-
 // spec: CITY-PACKAGE-R001.5
-/**
- * The embed page boots from an injected host or the demo: the first run shows
- * the DEMO badge after the 2000 ms host wait; the second run injects the stub
- * transport before load and the third sends it as the `arbora-city:host` event
- * after 500 ms; both live runs call the stub transport with
- * `fleet.catalog.list` and show the LIVE badge.
- */
-test('embed_page_boots_demo_without_host_and_live_with_injected_transport', async ({ page }) => {
-  test.setTimeout(300_000)
+import { createReadStream, existsSync, statSync } from 'node:fs'
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { extname, join, normalize, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { expect, test, type Page } from '@playwright/test'
 
-  // Run 1: no host at all -- the page waits 2000 ms and boots the demo.
-  await page.goto('/?seed=42')
-  await expect(page.getByTestId('demo-badge')).toBeVisible({ timeout: 30_000 })
-  await expect(page.getByTestId('mode-badge')).toHaveText('SIMULATED')
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
+const KIT = process.env.CITY_KIT_OUT ?? join(ROOT, 'build/kit')
+const MOUNTS: [string, string][] = [
+  ['/app/city/city-kit/', KIT],
+  ['/app/city/', join(ROOT, 'dist/embed')],
+  ['/models/', KIT],
+]
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary' }
 
-  // The stub host the injected runs use: it records every operation.
-  const stubHostScript = `
-    const w = window
-    w.__hostCalls = []
-    w.__makeStubHost = () => ({
-      kitBaseUrl: '/city-kit',
-      transport: {
-        invoke: async (op, params) => {
-          w.__hostCalls.push({ op, params })
-          if (op === 'fleet.catalog.list') return { servers: [], next_cursor: null }
-          if (op === 'fleet.city.edit_layer.get') return null
-          throw new Error('stub transport refused ' + op)
-        },
-      },
-    })
-  `
+let server: Server
+let page0: string
+const requested: string[] = []
 
-  // Run 2: the host object is present at load.
-  await page.addInitScript(stubHostScript)
-  await page.addInitScript(`window.arboraCityHost = window.__makeStubHost()`)
-  await page.goto('/?seed=42')
-  await expect(page.getByTestId('mode-badge')).toHaveText('LIVE', { timeout: 120_000 })
-  await expect(page.getByTestId('demo-badge')).toBeHidden()
-  const liveCalls = await page.evaluate(() => (window as unknown as { __hostCalls?: { op: string }[] }).__hostCalls ?? [])
-  expect(liveCalls.map((c) => c.op)).toContain('fleet.catalog.list')
+test.beforeAll(async () => {
+  server = createServer((request, response) => {
+    const path = decodeURIComponent(new URL(request.url ?? '/', 'http://host').pathname)
+    requested.push(path)
+    const mount = MOUNTS.find(([prefix]) => path.startsWith(prefix))
+    const file = mount ? normalize(join(mount[1], path.slice(mount[0].length))) : ''
+    if (!mount || !file.startsWith(normalize(mount[1]) + sep) || !existsSync(file) || !statSync(file).isFile()) {
+      response.writeHead(404).end()
+      return
+    }
+    response.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' })
+    createReadStream(file).pipe(response)
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  page0 = `http://127.0.0.1:${(server.address() as AddressInfo).port}/app/city/index.html`
+})
+test.afterAll(() => new Promise((resolve) => server.close(resolve)))
+test.beforeEach(() => { requested.length = 0 })
 
-  // Run 3: the host arrives as the `arbora-city:host` event after 500 ms.
-  // A fresh context keeps run 2's injected host from leaking in.
-  const context3 = await page.context().browser()?.newContext()
-  if (!context3) throw new Error('no browser context')
-  const page3 = await context3.newPage()
-  await page3.addInitScript(stubHostScript)
-  await page3.addInitScript(`
-    const host = window.__makeStubHost()
-    setTimeout(() => window.dispatchEvent(new CustomEvent('arbora-city:host', { detail: host })), 500)
-  `)
-  await page3.goto('/?seed=42')
-  await expect(page3.getByTestId('mode-badge')).toHaveText('LIVE', { timeout: 120_000 })
-  await expect(page3.getByTestId('demo-badge')).toBeHidden()
-  const eventCalls = await page3.evaluate(() => (window as unknown as { __hostCalls?: { op: string }[] }).__hostCalls ?? [])
-  expect(eventCalls.map((c) => c.op)).toContain('fleet.catalog.list')
-  await context3.close()
+/** Every uncaught error and every refusal of the page's own content security policy. */
+function faults(page: Page): string[] {
+  const seen: string[] = []
+  page.on('pageerror', (error) => seen.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /Content Security Policy|shader|WebGL/i.test(message.text())) seen.push(message.text())
+  })
+  return seen
+}
+
+const world = (page: Page) => page.getByRole('img', { name: 'Procedural world' })
+
+test('the_built_page_plays_the_planet_world_alone', async ({ page }) => {
+  const seen = faults(page)
+  await page.goto(page0)
+  await expect(page).toHaveTitle('Arbora City')
+  await expect(world(page)).toHaveAttribute('data-planet-id', /^starter-v1\/\d+\/system\/0\/planet\/1$/)
+  await expect(world(page)).toHaveAttribute('data-host', 'none')
+  await expect(world(page)).toHaveAttribute('data-nebula-resolution', '2048x1024')
+  expect(Number(await world(page).getAttribute('data-kit-families'))).toBeGreaterThan(0)
+  expect(await page.evaluate(() => globalThis.crossOriginIsolated)).toBe(false)
+
+  // The page drew a world of its own, named it in the address, and continues it on the next visit without a query.
+  const planet = await world(page).getAttribute('data-planet-id')
+  expect(new URL(page.url()).searchParams.get('seed')).toBe(planet!.split('/')[1])
+  await page.goto(page0)
+  await expect(world(page)).toHaveAttribute('data-planet-id', planet!)
+
+  // A malformed seed refuses.
+  await page.goto(`${page0}?seed=none`)
+  await expect(page.getByRole('status')).toHaveText(/needs a seed/)
+  expect(seen).toEqual(['BAD_QUERY: seed is not an integer from 0 to 4294967295'])
 })
 
-// spec: CITY-PACKAGE-R001.7
-/**
- * The console fills the window at every size: a 360-wide phone, a 4:3
- * tablet at 1024 by 768 and a widescreen display at 2560 by 1440. At the
- * phone size the side panels yield and the canvas fills the viewport; at
- * the wider sizes the canvas fills the stage between the panels. The
- * document never scrolls sideways.
- */
-test('embed_page_fills_the_window_at_phone_tablet_and_widescreen', async ({ page }) => {
-  test.setTimeout(300_000)
-  const phone = { width: 360, height: 800 }
-  const tablet = { width: 1024, height: 768 }
-  const wide = { width: 2560, height: 1440 }
-  await page.setViewportSize(phone)
-  await page.goto('/?seed=42')
-  // The demo boots after the 2000 ms host wait; the canvas arrives with the renderer.
-  const canvas = page.locator('#city canvas[data-engine]')
-  await expect(canvas).toBeAttached({ timeout: 120_000 })
-  for (const size of [phone, tablet, wide]) {
-    await page.setViewportSize(size)
-    const measured = await page.evaluate(() => {
-      const width = (selector: string) => {
-        const el = document.querySelector(selector)
-        return el ? el.getBoundingClientRect().width : -1
-      }
-      return {
-        canvas: width('#city canvas[data-engine]'),
-        left: width('.city-left'),
-        right: width('.city-right'),
-        inner: window.innerWidth,
-        scroll: document.documentElement.scrollWidth,
-      }
-    })
-    // The window is the size the test set.
-    expect(measured.inner).toBe(size.width)
-    // One row fills the window: canvas plus the two panels, no gap and no overflow.
-    expect(measured.canvas + measured.left + measured.right).toBeCloseTo(measured.inner, 0)
-    // The canvas never collapses.
-    expect(measured.canvas).toBeGreaterThan(0)
-    // The document holds no horizontal scroll.
-    expect(measured.scroll).toBeLessThanOrEqual(measured.inner)
-    // At the phone size the panels yield and the canvas fills the viewport.
-    if (size === phone) {
-      expect(measured.left).toBe(0)
-      expect(measured.right).toBe(0)
-      expect(measured.canvas).toBeCloseTo(measured.inner, 0)
-    }
-  }
+test('the_built_page_loads_its_planet_module', async ({ page }) => {
+  const seen = faults(page)
+  await page.goto(`${page0}?seed=42&terrain=rust-v1`)
+  await expect(world(page)).toHaveAttribute('data-terrain-recipe', 'rust-v1')
+  await expect(world(page)).toHaveAttribute('data-planet-id', 'rust-v1/42/system/0/planet/1')
+  expect(requested).toContain('/app/city/planet-engine/terrain-v1.wasm')
+  expect(seen).toEqual([])
+})
+
+test('a_host_gives_models_title_insets_and_appearance', async ({ page }) => {
+  const seen = faults(page)
+  await page.addInitScript(() => {
+    const host = { transport: { invoke: () => Promise.reject(new Error('unused')) }, kitBaseUrl: '/models', showsTitle: true, insets: { top: 52, bottom: 30 }, appearance: 'night' }
+    // As the native hosts do: the object on the window and a plain event, after the page started to load.
+    setTimeout(() => {
+      ;(window as unknown as { arboraCityHost: unknown }).arboraCityHost = host
+      window.dispatchEvent(new Event('arbora-city:host'))
+    }, 300)
+  })
+  await page.goto(`${page0}?seed=42`)
+  await expect(world(page)).toHaveAttribute('data-host', 'present')
+  await expect(world(page)).toHaveAttribute('data-planet-id', 'starter-v1/42/system/0/planet/1')
+  expect(requested).toContain('/models/catalog.json')
+  expect(requested.filter((path) => path.startsWith('/app/city/city-kit/'))).toEqual([])
+  await expect(page.locator('h1')).toBeHidden()
+  expect((await page.locator('header').boundingBox())!.y).toBeGreaterThanOrEqual(52)
+  const controls = (await page.locator('.controls').boundingBox())!
+  expect(controls.y + controls.height).toBeLessThanOrEqual(page.viewportSize()!.height - 30)
+  const lighting = page.locator('#night-lighting')
+  await expect(lighting).toHaveAttribute('aria-pressed', 'true')
+
+  // A change arrives as the same event again.
+  await page.evaluate(() => {
+    const host = (window as unknown as { arboraCityHost: object }).arboraCityHost
+    window.dispatchEvent(new CustomEvent('arbora-city:host', { detail: { ...host, showsTitle: false, appearance: 'light', insets: {} } }))
+  })
+  await expect(lighting).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('h1')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-appearance', 'light')
+  expect(seen).toEqual([])
 })

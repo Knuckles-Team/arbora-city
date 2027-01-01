@@ -12,7 +12,20 @@
  */
 import type { Camera } from 'three'
 import type { QualityTier } from '../arch/profiles'
-import { computeNightFactor } from '../core/render3d/scene'
+
+/**
+ * The day/night factor on the fixed schedule: dusk from 18:00 to midnight eases
+ * to full night, midnight to 06:00 eases back, and the rest of the day is 0.
+ */
+export function computeNightFactor(clock: number): number {
+  const day = 24 * 3600
+  const sunset = 18 * 3600
+  const sunrise = 6 * 3600
+  const smooth = (t: number) => t * t * (3 - 2 * t)
+  if (clock >= sunset && clock <= day) return smooth((clock - sunset) / (day - sunset))
+  if (clock >= 0 && clock <= sunrise) return 1 - smooth(clock / sunrise)
+  return 0
+}
 
 /** The backends the night lights switch on. */
 export type NightBackend = 'webgpu' | 'webgl2'

@@ -1,4 +1,4 @@
-// spec: CITY-RUNTIME-R001.3
+// part of the open row CITY-RUNTIME-R001.3
 /**
  * @file transport.ts
  * @description Snapshots cross by transfer, or by shared memory when the page

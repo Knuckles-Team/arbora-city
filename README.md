@@ -37,12 +37,9 @@
 ## First Settlement
 
 Run `pnpm install --frozen-lockfile` with Node 22+ and pnpm 10.29.3.
-For the detailed district, run `pnpm run kit:build` before starting Vite.
-The preview loads four generated Blender families from `build/kit`.
-Without a kit the preview uses procedural geometry.
-
-With Rustup installed, run `pnpm run playtest:planet`.
-For the TypeScript terrain, run `pnpm exec vite --host 127.0.0.1` and open `/universe-preview/?seed=42`.
+Run `pnpm run kit:build` and, with Rustup installed, `pnpm run planet:build`.
+Then run `pnpm dev` and open the printed address. The page needs the built kit for its models.
+The seed comes from `?seed=`, else from the last world of this browser, else it is random.
 
 1. Choose a seed and select **Survey planet**. Compare coast and inland or click a dry area.
 2. Enter your mayor's name and choose **Found settlement**. The camera descends to the new district.
@@ -61,13 +58,13 @@ See the [campaign machines](specs/world/plan.md#city-world-r122--first-settlemen
 To check both terrain recipes after building the planet module, run
 `ARBORA_NATIVE_PLANET=1 pnpm exec playwright test -c e2e/world.config.ts world.browser.ts`.
 
-## Game design and world preview
+## Game design
 
-Read the [game vision](specs/VISION.md) and [implementation decisions](docs/vision-reconciliation.md). To try the starter-world prototype, run `pnpm install` and `pnpm exec vite --host 127.0.0.1`, then open `/universe-preview/?seed=42` on the local server. Scroll or pinch from the system down to the survey site in one view. Drag to orbit, or Shift-drag to pan across the surface. The zoom slider spans the galactic center to the ground. Click a star in the galaxy or use Inspect star in the system view. On the globe, click terrain or use a survey recommendation and choose Found settlement. Night lighting shows the settlement’s lamps and orbital glow. The claim and its growing economy are saved in this browser. Use **Advance one day** or **Run governor** to let the local neural model prioritize farms, homes and workshops. Set `?instance=playtest-name` alongside the seed to keep a separate save for the same starting world. The existing city embed is described below.
+Read the [game vision](specs/VISION.md) and [implementation decisions](docs/vision-reconciliation.md). Scroll or pinch from the system down to the survey site in one view. Drag to orbit, or Shift-drag to pan across the surface. The zoom slider spans the galactic center to the ground. Click a star in the galaxy or use Inspect star in the system view. On the globe, click terrain or use a survey recommendation and choose Found settlement. Night lighting shows the settlement’s lamps and orbital glow. The claim and its growing economy are saved in this browser. Use **Advance one day** or **Run governor** to let the local neural model prioritize farms, homes and workshops. Set `?instance=playtest-name` alongside the seed to keep a separate save for the same starting world.
 
-With Rustup installed, run `pnpm run playtest:planet` to build the first-party Rust terrain module and open the Three.js preview using `?seed=42&terrain=rust-v1`. The native Rust crate is in [planet-engine](planet-engine). The browser and headless sandbox load the same WebAssembly build. With a running Vite server, run `pnpm run planet:build` and add `terrain=rust-v1` to the preview URL. The two recipes have distinct save IDs, so existing saves keep their original terrain. The Rust recipe adds depth-colored water, an orbital glint, and animated shallow-water shading to the same spherical surface.
+With Rustup installed, run `pnpm run playtest:planet` to build the first-party Rust terrain module and open the game with `?seed=42&terrain=rust-v1`. The native Rust crate is in [planet-engine](planet-engine). The browser and headless sandbox load the same WebAssembly build. With a running Vite server, run `pnpm run planet:build` and add `terrain=rust-v1` to the page URL. The two recipes have distinct save IDs, so existing saves keep their original terrain. The Rust recipe adds depth-colored water, an orbital glint, and animated shallow-water shading to the same spherical surface.
 
-Run `pnpm run playtest:headless --settlement --terrain rust-v1 --seed 42 --ticks 30` after building the module to exercise the same terrain recipe and settlement economy without rendering. The [planet plan](specs/planet/plan.md#native-planet-generation-and-shared-delivery) covers the next terrain, hydrology, and multiplayer delivery stages.
+Run `pnpm run playtest:headless --terrain rust-v1 --seed 42 --ticks 30` after building the module to exercise the same terrain recipe and settlement economy without rendering. The [planet plan](specs/planet/plan.md#native-planet-generation-and-shared-delivery) covers the next terrain, hydrology, and multiplayer delivery stages.
 
 
 <p align="center">
@@ -80,27 +77,23 @@ Run `pnpm run playtest:headless --settlement --terrain rust-v1 --seed 42 --ticks
 
 ## Overview
 
-Arbora City presents an agent platform as a city. Connectors become buildings,
-agents and operators appear as characters, and events can drive visible activity.
-The engine supports a seeded island, roads, buildings and a shared city model
-shown through 3D and 2D views. A host mounts the city and uses a
-[`CitySource`](src/source/citySource.ts); the engine does not open its own
-platform connection.
+Arbora City is one page: a procedural galaxy, its planets, and a settlement you
+found and walk. The page plays alone. A host application may embed it and hand
+over a transport, the address of the built models and its appearance.
 
-The bundled source offers a labelled simulation for exploration. It is not a
-live platform feed. The host-facing contract is in place. The Arbora-backed
-source is not yet available.
+The package also ships the engine functions and the
+[`CitySource`](src/source/citySource.ts) contract with its Arbora-backed source.
+The page accepts a host's transport and does not read platform data yet.
 See [Current status](#current-status) before integrating it.
 
 ## Key capabilities
 
 | Capability | What it provides |
 |---|---|
-| Seeded city | Island and road generation, placements, landmarks and a modular asset catalog |
-| Living simulation | Connector districts, simulated characters, tasks and a provenance-labelled activity feed |
-| City views | A 3D scene and 2D schematic, selection, camera controls and a WebGL fallback |
-| Movement and traffic | Road and water routes, ambient vehicles and character movement |
-| Embeddable runtime | `mountCity`, an action and event handle, performance diagnostics and explicit disposal |
+| Seeded worlds | Galaxies, star systems and planets from a seed and a terrain recipe |
+| Settlement | A claimed site, funded buildings, a governor and a charter |
+| One continuous view | Galaxy, globe, settlement and street in one page, on desktop and touch |
+| Embeddable page | A prebuilt page that reads one host object, and runs without cross-origin isolation |
 | Host data boundary | A typed `CitySource`, payload schemas and an injected transport contract |
 
 The [world tasks](specs/world/tasks.md) and individual [specifications](specs/README.md)
@@ -114,21 +107,18 @@ The npm package is [`@knuckles-team/arbora-city`](https://www.npmjs.com/package/
 
 | Entry point | Contents |
 |---|---|
-| `@knuckles-team/arbora-city/engine` | City mount API, simulation, generation and renderers |
-| `@knuckles-team/arbora-city/engine/city.css` | Styles for the mounted city shell |
-| `@knuckles-team/arbora-city/source` | Source contract, schemas and demo source |
-| `@knuckles-team/arbora-city/embed` | Prebuilt embed module and page |
+| `@knuckles-team/arbora-city/engine` | Galaxy, planet and settlement functions |
+| `@knuckles-team/arbora-city/source` | Source contract, schemas and the Arbora-backed source |
+| `@knuckles-team/arbora-city/embed` | The prebuilt page and its module |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  A[Host application] -->|source and kit URL| C[Arbora City engine]
-  S[CitySource] -->|fleet and layout| C
-  C --> V[3D scene and 2D schematic]
-  C --> H[Actions, events and diagnostics]
-  D[Labelled demo source] --> S
-  P[Arbora-backed source: planned] -.-> S
+  A[Host application] -->|transport, models, appearance| P[Arbora City page]
+  K[Built asset kit] --> P
+  P --> E[Engine functions]
+  S[CitySource contract] -.->|planned| P
 ```
 
 Arbora City owns its simulation, visual mapping, source contract and asset-kit
@@ -147,56 +137,33 @@ Install the package and its Three.js peer:
 npm install @knuckles-team/arbora-city three
 ```
 
-A host with a served, compatible asset kit can mount the demo source:
+Serve `dist/embed/` of the package under any path and show `index.html` in a
+frame or a web view. Set the host object before the page loads, or dispatch the
+event `arbora-city:host` on its window:
 
 ```ts
-import { mountCity } from '@knuckles-team/arbora-city/engine'
-import '@knuckles-team/arbora-city/engine/city.css'
-import { createDemoSource } from '@knuckles-team/arbora-city/source'
-
-const container = document.getElementById('city')
-if (!container) throw new Error('Missing #city container')
-
-const city = mountCity(container, {
-  source: createDemoSource(),
+window.arboraCityHost = {
+  transport,
   kitBaseUrl: '/city-kit',
-  seed: 42,
-})
-
-// When the host removes the city:
-// city.dispose()
+  appearance: 'night', // or 'light'
+  showsTitle: true, // the host shows the title, so the page hides its own
+  insets: { top: 24, right: 0, bottom: 16, left: 0 },
+}
 ```
 
-Give the container an explicit height. The kit URL must serve the catalog,
-lockfile and assets expected by the runtime. From 0.1.3, run
-`arbora-city-kit --out <directory>` in the host's build to fetch them: it checks
-every file and adds the physics and navigation engines as `upstream/`. Asset
-verification failures are surfaced by the city.
-
-Build the host with ES module workers (in Vite, `worker: { format: 'es' }`), and
-allow `'wasm-unsafe-eval'` in its `script-src` policy.
+To change the appearance later, dispatch `arbora-city:host` again. The kit
+address must serve the catalog and the models; `arbora-city-kit --out <directory>`
+fetches and checks them in the host's build. Without them the page says that the
+models could not be loaded. The page needs `'wasm-unsafe-eval'` in `script-src`.
 
 See the [kit recipes](kit/README.md) and [package requirements](specs/package/requirements.md).
 
 ## Current status
 
-- The embed page runs the labelled demo when no host transport is present or
-  when `?source=demo` is selected. This revision reports an error if a host
-  transport is present because the Arbora-backed source is not yet included.
-- The demo source does not persist edits or accept writes. A source failure is
-  shown as an error rather than silently replaced with demo data.
-- `src/engine/` also holds a second, flat set of modules (simulation, economy,
-  traffic, world generation, 3D rendering helpers, scenarios) added in one large
-  change. They are not yet wired into the package entry point, do not yet pass
-  `pnpm run typecheck` or `pnpm run lint`, and the build does not yet succeed
-  with them present. Treat them as unverified drafts until the gates are green.
-  The embed page's own inline script reads `?speed=` and `?live=`; those
-  parameters are not part of the packaged embed contract.
-- The asset kit has Blender authoring recipes; the automated kit fetch and
-  release path are not yet complete. Generated GLBs are not stored in this repo.
-- Road, water, visual-quality and performance work is ongoing. The frame-rate
-  targets in the specifications are goals, not a verified guarantee on every
-  device. Browser and kit validation jobs are not yet part of the shared CI lane.
+- The page is the planet world. It keeps each world in the browser.
+- A host's transport is accepted and not used yet: the page shows no platform data.
+- Parts of `src/engine/` have no caller in the page yet. Their specifications
+  name the work that connects them.
 
 ## Development
 
@@ -212,8 +179,6 @@ pnpm run build
 
 The build produces engine, source and embed outputs in `dist/`. Asset authoring
 and its conventions are described in [kit/README.md](kit/README.md).
-The current package scripts do not yet include automated `kit:build`,
-`kit:validate` or `test:e2e` commands.
 
 ## Documentation
 
@@ -233,4 +198,4 @@ Licensed under the [MIT License](LICENSE).
 
 ## Game
 
-The city is an open-ended game built on the one engine in `src/engine/core/`: its specs are the owner domains in `specs/README.md`. The original game-rule tree (`src/game/` with `tests/game/`) is archived — see [`docs/system-inventory.md`](docs/system-inventory.md); the playable spine is the engine plus the world preview in `universe-preview/`.
+The city is an open-ended game. Its specs are the owner domains in `specs/README.md`. The page is `src/embed/`; the engine is `src/engine/`.

@@ -11,7 +11,12 @@
  * the generators.
  */
 import { kitStyle } from '../kit/style'
-import type { DistrictArchetype, PropKind } from './generators'
+
+/** The archetypes a district can take. */
+export type DistrictArchetype = 'gateway' | 'datahall' | 'workshop' | 'storehouse' | 'studio' | 'docks'
+
+/** The street props. */
+export type PropKind = 'tree' | 'streetlamp' | 'bench' | 'sign' | 'bin'
 
 /** One scene colour and its provenance (the design tokens are the source of truth). */
 export interface SceneColor {

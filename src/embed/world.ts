@@ -36,6 +36,7 @@ import { createSystem, SUN_RADIUS_M } from './system.js'
 import { createNebulaSky } from './space.js'
 import { prepareDistrict } from './settlement.js'
 import { createWalk } from './walk.js'
+import { followHost, readHost } from './host.js'
 
 const status = document.querySelector<HTMLParagraphElement>('#status')!
 const canvas = document.querySelector('canvas')!
@@ -46,18 +47,29 @@ const params = new URLSearchParams(location.search)
 const rawSeed = params.get('seed')
 const instance = params.get('instance') ?? ''
 const saveInstance = /^[a-zA-Z0-9_-]{1,48}$/.test(instance) ? instance : ''
-// Every world names its seed (CITY-PACKAGE-R004.2): the page refuses without one.
-const parsedSeed = rawSeed !== null && /^\d{1,10}$/.test(rawSeed) && Number(rawSeed) <= 0xffffffff ? Number(rawSeed) : null
-if (parsedSeed === null) {
+// Every world names its seed (CITY-PACKAGE-R004.2): a page opened without one continues the world it showed last, or
+// draws a new one, and names it in the address. A malformed seed refuses.
+const SEED_RECORD = worldSaveKey(saveInstance, 'seed')
+const isSeed = (text: string | null): text is string => text !== null && /^\d{1,10}$/.test(text) && Number(text) <= 0xffffffff
+if (rawSeed !== null && !isSeed(rawSeed)) {
   status.textContent = 'This world needs a seed: open the page with ?seed=<an integer from 0 to 4294967295>.'
-  throw new Error('universe-preview: a world seed is required')
+  throw new Error('BAD_QUERY: seed is not an integer from 0 to 4294967295')
 }
-const seed = parsedSeed
+const lastSeed = readWorldRecord(SEED_RECORD)
+const seed = Number(rawSeed ?? (isSeed(lastSeed) ? lastSeed : crypto.getRandomValues(new Uint32Array(1))[0]))
+writeWorldRecord(SEED_RECORD, String(seed))
+if (rawSeed === null) {
+  const named = new URL(location.href)
+  named.searchParams.set('seed', String(seed))
+  history.replaceState(history.state, '', named)
+}
+// spec: CITY-PACKAGE-R001.5 -- the wait for a host runs beside the renderer start.
+const hostArrival = readHost()
 let nativeElevation: NativeElevation | undefined
 if (params.get('terrain') === NATIVE_RECIPE) {
   status.textContent = 'Loading planetary terrain…'
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}planet-engine/terrain-v1.wasm`)
+    const response = await fetch(new URL('./planet-engine/terrain-v1.wasm', document.baseURI))
     if (!response.ok) throw new Error(`Planet module returned HTTP ${response.status}.`)
     nativeElevation = await loadNativeElevation(await response.arrayBuffer())
   } catch (error) {
@@ -158,7 +170,9 @@ async function run() {
   // same node materials where it does not. Every real device profile multisamples; the software-GL profile of the
   // CI browsers does not (CITY-ARCH-R016).
   const renderer = await createRenderer(canvas, await selectBackend(canvas, location.search), { antialias: profile.msaa, logarithmicDepthBuffer: true })
-  canvas.dataset.kitFamilies = String(await prepareDistrict(seed))
+  const host = await hostArrival
+  canvas.dataset.host = host ? 'present' : 'none'
+  canvas.dataset.kitFamilies = String(await prepareDistrict(seed, host?.kitBaseUrl ?? './city-kit'))
   canvas.dataset.backend = backendOf(renderer)
   let view: View = 'controls'
   function changeView(event: 'toggle' | 'escape') {
@@ -733,10 +747,14 @@ async function run() {
   }
   step.addEventListener('click', () => act('step'))
   governorToggle.addEventListener('click', () => act(settlement?.council === 'governor' ? 'pause' : 'run'))
-  lightingButton.addEventListener('click', () => {
+  function toggleLighting() {
     lighting = transition('lighting', lighting, 'toggle')
     lightingButton.setAttribute('aria-pressed', String(lighting === 'night'))
     schedule()
+  }
+  lightingButton.addEventListener('click', toggleLighting)
+  followHost(host, appearance => {
+    if ((appearance === 'night') !== (lighting === 'night')) toggleLighting()
   })
   window.addEventListener('resize', resize)
   canvas.dataset.nebulaResolution = '512x256'
@@ -749,6 +767,7 @@ async function run() {
 
 run().catch((error: unknown) => {
   console.error(error)
-  status.textContent = 'The world preview requires WebGL2.'
+  status.textContent = error instanceof Error && error.message.startsWith('District asset unavailable')
+    ? 'The models of this world could not be loaded.' : 'This world requires WebGL2.'
   zoomControl.disabled = true
 })

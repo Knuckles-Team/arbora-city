@@ -21,7 +21,6 @@ import {
   type AudioContextLike,
   type DistrictType,
 } from '../../src/engine/core/audio'
-import { EVENT_TYPES } from '../../src/engine/core/events'
 import { PUBLIC_DIR, kitBuilt } from '../support/kit'
 
 function fakeContext(): AudioContextLike & {
@@ -95,11 +94,10 @@ describe('zoom_layers', () => {
     expect(Object.keys(SOURCE_WEIGHTS)).toEqual(SOURCES)
   })
 
-  it('has a cue for failure, completion and arrival; each fires on a real or declared event type', () => {
+  it('has a cue for failure, completion and arrival; each names its event', () => {
     expect(CUES['task.failed']?.name).toBe('siren')
     expect(CUES['task.done']?.name).toBe('bell')
     expect(CUES['ship.arrived']?.name).toBe('horn')
-    for (const t of ['task.failed', 'task.done']) expect(EVENT_TYPES as readonly string[]).toContain(t)
   })
 
   it('starts muted and sounds only after enable() (a user gesture)', async () => {

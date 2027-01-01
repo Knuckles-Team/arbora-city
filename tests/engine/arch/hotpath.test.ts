@@ -1,116 +1,13 @@
 // spec: CITY-ARCH-R017
 /**
  * @file hotpath.test.ts
- * @description CITY-ARCH-R017 — hot paths allocate nothing per tick or per
- * frame.
- *
- * Two halves live here, against the real code (the step half lives in
- * `tests/perf/hotpathStep.test.ts`: 1300 simulation ticks take over the unit
- * suite's default test timeout, so it runs in the `perf` project):
- * 1. frame: 1200 frame calls on a headless scene (the 2D renderer, a real
- *    frame call per frame) — at most 1 MiB of forced-GC heap.
- * 2. pool: a pool of 32 recycles its oldest live item on the 33rd acquire
- *    and counts 1 in `poolRecycled`.
- *
- * The forced-GC heap is `process.memoryUsage().heapUsed`, measured after a
- * garbage-collection pass — an explicit `gc()` call when V8 exposes it
- * (forced with `--expose-gc`), otherwise an allocation/release sweep that
- * pushes the collector to a full mark-sweep. Either way the number is the
- * same measurement: live heap after collection. The 1 MiB budget is the
- * spec's — not a setting to relax.
+ * @description CITY-ARCH-R017: a pool of 32 recycles its oldest live item on
+ * the 33rd acquire and counts 1 in `poolRecycled`.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { createPool } from '../../../src/engine/arch/pool'
-import { FLEET_SNAPSHOT, fleetToConnectors } from '../../../src/engine/core/ecosystem'
-import { init2D } from '../../../src/engine/core/render2d'
-import { initSim, resetSim, world } from '../../../src/engine/core/sim'
 
-// The vitest fixture world seed: the seed the shipped world was generated
-// under, named here so every boot reads the same world.
-const SEED = 20261120
-
-const FRAME_CALLS = 1200
-const FRAME_DELTA_S = 0.016
-const MAX_GROWTH_BYTES = 1024 * 1024
-
-function forceGC(): void {
-  const gc = (globalThis as { gc?: () => void }).gc
-  if (typeof gc === 'function') {
-    gc()
-    return
-  }
-  // V8 only exposes gc(1) with --expose-gc; sweep by allocation otherwise.
-  const junk: Float64Array[] = []
-  for (let i = 0; i < 32; i++) junk.push(new Float64Array(512 * 1024))
-  junk.length = 0
-}
-
-function heapUsed(): number {
-  return process.memoryUsage().heapUsed
-}
-
-/** One shared call for every canvas method, so the stub itself allocates nothing per draw. */
-const drawNothing = (): undefined => undefined
-
-function recordingStub2D(): () => void {
-  const original = HTMLCanvasElement.prototype.getContext
-  HTMLCanvasElement.prototype.getContext = function getContext(
-    this: HTMLCanvasElement,
-    contextId: string,
-    ...args: unknown[]
-  ): RenderingContext | null {
-    if (contextId === '2d') {
-      const target: Record<string, unknown> = { canvas: this }
-      return new Proxy(target, {
-        get(t, prop) {
-          return prop in t ? t[prop as string] : drawNothing
-        },
-      }) as unknown as RenderingContext
-    }
-    if (typeof original === 'function') {
-      return (original as (id: string, ...a: unknown[]) => RenderingContext | null).call(this, contextId, ...args)
-    }
-    return null
-  } as typeof HTMLCanvasElement.prototype.getContext
-  return () => {
-    HTMLCanvasElement.prototype.getContext = original
-  }
-}
-
-describe('CITY-ARCH-R017 — hot paths allocate nothing per tick or per frame', () => {
-  let renderer: ReturnType<typeof init2D>
-  let container: HTMLElement
-  let restoreStub: () => void
-
-  // Building the city and compiling the first frames is not the measurement,
-  // so it does not use the time of the test.
-  beforeAll(() => {
-    initSim(fleetToConnectors(FLEET_SNAPSHOT), SEED)
-    restoreStub = recordingStub2D()
-    container = document.createElement('div')
-    Object.defineProperty(container, 'clientWidth', { value: 640 })
-    Object.defineProperty(container, 'clientHeight', { value: 480 })
-    document.body.appendChild(container)
-    renderer = init2D(container, world, { onSelect: () => undefined, seed: SEED })
-    for (let i = 0; i < 30; i++) renderer.render(FRAME_DELTA_S)
-  })
-
-  afterAll(() => {
-    renderer.dispose()
-    container.remove()
-    restoreStub()
-    resetSim()
-  })
-
-  it('frame_allocates_nothing', () => {
-    // The frame half: 1200 frame calls on a headless scene.
-    forceGC()
-    const frameBefore = heapUsed()
-    for (let i = 0; i < FRAME_CALLS; i++) renderer.render(FRAME_DELTA_S)
-    forceGC()
-    expect(heapUsed() - frameBefore).toBeLessThanOrEqual(MAX_GROWTH_BYTES)
-  })
-
+describe('CITY-ARCH-R017 — hot paths allocate from fixed pools', () => {
   it('an empty pool reuses its oldest live item and counts one in poolRecycled', () => {
     const resetCounts = new Map<object, number>()
     const pool = createPool(32, () => ({ id: 0 }), (item) => {

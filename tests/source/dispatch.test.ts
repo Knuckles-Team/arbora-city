@@ -10,7 +10,6 @@ import { describe, expect, it } from 'vitest'
 import { createArboraSource } from '../../src/source/arbora'
 import type { ArboraTransport } from '../../src/source/transport'
 import { applyEvent, resetEffects, sceneEffects } from '../../src/engine/core/effects'
-import { CITY_ACTION_TYPES } from '../../src/engine/core/actions'
 
 /**
  * A stub transport that answers the calls in order; every call is recorded
@@ -35,9 +34,6 @@ function stubTransport(answers: readonly unknown[]): {
 describe('the dispatched run', () => {
   // spec: CITY-SOURCE-R009
   it('dispatch_sends_no_call_and_a_run_shows_only_from_events', async () => {
-    // The city carries the dispatchTask action with its goal.
-    expect(CITY_ACTION_TYPES).toContain('dispatchTask')
-
     // `agents.plan_run` takes a finished plan, not a goal, so the source sends no call that could only be refused.
     const { transport, calls } = stubTransport([])
     const source = createArboraSource(transport)

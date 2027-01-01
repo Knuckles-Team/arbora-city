@@ -85,8 +85,8 @@ pending freeze.
 input to the frame the player sees the change, not the time the system takes.
 
 **Where the city uses it.** The city runs a fixed 20 Hz simulation
-(`TICK_MS`, `src/engine/runtime/replay.ts`) and renders from the same world
-state through the frame loop (`src/engine/core/runtime.ts`). The debug view
+(`TICK_MS`, `src/engine/runtime/constants.ts`) and renders from the same world
+state. The debug view
 reads a fixed 120-frame lag window and a 5 s tick-rate window plus a bounded
 event tail (`src/engine/core/perf.ts`: `NumberRing`, `LAG_FRAMES = 120`,
 `TICK_RATE_WINDOW_MS = 5000`, `tickRate`, `eventTail`, `percentile`).
@@ -207,8 +207,7 @@ no two loops wait on each other.
 
 **Where the city uses it.** The honest statement is by construction, not by
 proof: the city has one writer to the world (the sim worker drives
-`tickSim` through `world` — see `src/engine/runtime/replay.ts` and
-`src/engine/core/sim.ts`), there are no locks to deadlock, no lock-ordering
+the one step — see `src/engine/runtime/step.ts`), there are no locks to deadlock, no lock-ordering
 rules to get wrong, and no two threads blocking on each other. The
 worker-driven step is bounded (substep cap, `SIM_SUBSTEP_GAME_S`).
 

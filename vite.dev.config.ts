@@ -1,11 +1,11 @@
 /**
  * @file vite.dev.config.ts
  * @description `pnpm dev`: the embed page on loopback with hot reload
- * (CITY-PACKAGE-R004.1). The page sets no host object, so it mounts the demo
- * source; with `CITY_DEV_HOST` set it loads `/host.js` from the dev host of
+ * (CITY-PACKAGE-R004.1). Without a host object the page plays alone; with
+ * `CITY_DEV_HOST` set it loads `/host.js` from the dev host of
  * CITY-PACKAGE-R009.1 and proxies `/host.js` and `/api/` to it.
  */
-// spec: CITY-PACKAGE-R004.1, CITY-ARCH-R020.10
+// spec: CITY-PACKAGE-R004.1
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,7 +35,7 @@ const TYPES: Record<string, string> = {
   '.wasm': 'application/wasm',
 }
 
-// spec: CITY-ARCH-R020.10
+// part of the open row CITY-ARCH-R020.10
 /**
  * The isolation headers must ride every answer, revalidations included: Vite answers a
  * revalidated module with a bare 304, and WebKit refuses to load a module worker's
@@ -100,14 +100,19 @@ export default defineConfig({
     // The built upstream engines and their lock, for the browser proofs of CITY-ARCH-R020.8 (`node scripts/copy-upstream.mjs`).
     serveDir('/city-kit/upstream', resolve(ROOT, 'dist/upstream')),
     serveDir('/city-kit', resolve(ROOT, process.env.CITY_KIT_OUT ?? 'build/kit')),
-    serveDir('/scenarios', resolve(ROOT, 'scenarios')),
-    // The fixture mods the hot-path proof loads under ?mods=1 (CITY-PACKAGE-R007.5).
-    serveDir('/mods', resolve(ROOT, 'e2e/fixtures/mods')),
+    // The planet module of `pnpm run planet:build`.
+    serveDir('/planet-engine', resolve(ROOT, 'public/planet-engine')),
     devHostScript(),
   ],
   // A dependency the first page does not import is found only when a later page needs it, and Vite then re-optimizes and
   // reloads the page under the test that is navigating. Listing it here pre-bundles it at server start.
-  optimizeDeps: { include: ['recast-navigation/generators'] },
+  optimizeDeps: {
+    include: [
+      'jolt-physics/wasm', 'jolt-physics/wasm-multithread', 'recast-navigation', 'recast-navigation/generators',
+      'three/tsl', 'three/webgpu', 'three/examples/jsm/libs/meshopt_decoder.module.js', 'three/examples/jsm/loaders/GLTFLoader.js',
+      'three/examples/jsm/loaders/KTX2Loader.js', 'three/examples/jsm/objects/Sky.js',
+    ],
+  },
   server: {
     host: '127.0.0.1',
     port: 5173,

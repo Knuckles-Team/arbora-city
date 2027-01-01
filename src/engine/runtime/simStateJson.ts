@@ -5,10 +5,10 @@
  * restore a save without loading the stepping modules (CITY-RUNTIME-R001.1);
  * `step.ts` re-exports both functions for its existing importers.
  */
-// spec: CITY-RUNTIME-R003.1, CITY-RUNTIME-R003.2
+// part of the open rows CITY-RUNTIME-R003.1, CITY-RUNTIME-R003.2
 import type { SimState } from './step'
 
-// spec: CITY-RUNTIME-R003.1
+// part of the open row CITY-RUNTIME-R003.1
 /**
  * The JSON of the whole simulation state: every field of `SimState` is
  * JSON-safe, so a save stores the state exactly as it is, and the round-trip

@@ -17,7 +17,7 @@ export interface ServerEngines {
   physics: PhysicsWorld | undefined
 }
 
-// spec: CITY-ARCH-R020.6
+// part of the open row CITY-ARCH-R020.6
 /** Load both engines and build the site world; a refused engine is reported, never replaced. */
 export const bootServerEngines = async (start: () => Promise<EngineRefusal[]> = startEngines): Promise<ServerEngines> => {
   const refusals = await start()

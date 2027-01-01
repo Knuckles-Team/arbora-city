@@ -29,11 +29,8 @@
  * - `EditLayerPut` is the layout override document the edit layer accepts.
  * - `AskAnswer` is the answer of one free-form question.
  */
-import type { FleetServer } from '../engine/core/ecosystem'
-import type { SourceEvent } from '../engine/core/effects'
-import type { LayoutOverride } from '../engine/core/layoutEdit'
 import type { ConnectorClassEntry } from '../engine/mapping/roles'
-import type { AvatarHeartbeat } from '../engine/core/types'
+import type { AvatarHeartbeat, FleetServer, LayoutOverride, SourceEvent } from './payloads'
 import type { Scenario } from './scenario'
 
 /** What the host's source can do beyond reading. */
@@ -382,7 +379,7 @@ export interface PlanetBrushApproval {
   expiresAt: number
 }
 
-export type { AvatarHeartbeat } from '../engine/core/types'
+export type { AvatarHeartbeat } from './payloads'
 
 /** One tool the host lists for one server. */
 export interface ToolItem {

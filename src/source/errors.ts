@@ -3,7 +3,7 @@
  * @description The typed refusals of the source layer.
  */
 
-// spec: CITY-SOURCE-R011.1, CITY-SOURCE-R011.2
+// spec: CITY-SOURCE-R011.1
 /** Why a scenario document or its run refused. */
 export type ScenarioErrorCode = 'SCENARIO_INVALID' | 'SCENARIO_ROLE_ABSENT'
 

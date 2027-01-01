@@ -33,10 +33,7 @@ test('sandbox_launch_reaches_a_local_connector', async ({ page }) => {
     })
     expect(launch.connectors.length).toBeGreaterThan(0)
     await page.goto(launch.page)
-    await page.waitForFunction(() => (window as any).arboraCityHandle?.getState().status === 'ready', undefined, { timeout: 120_000 })
-    const state = await page.evaluate(() => (window as any).arboraCityHandle.getState())
-    expect(state.source).toBe('arbora')
-    await expect(page.getByText('LIVE', { exact: true })).toBeVisible()
+    await expect(page.getByRole('img', { name: 'Procedural world' })).toHaveAttribute('data-host', 'present', { timeout: 120_000 })
   } finally {
     const closed = new Promise<number | null>((resolve) => child.once('close', resolve))
     child.kill('SIGTERM')

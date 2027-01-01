@@ -55,14 +55,10 @@ describe('release workflow', () => {
   })
 
   // spec: CITY-PACKAGE-R003.1
-  it('package_json_declares_the_version_constant_autoversioner_keeps_equal', () => {
-    const declared = (manifest as { autoversioner?: { extra?: { path: string; template: string }[] } }).autoversioner
-    expect(declared?.extra).toEqual([
-      expect.objectContaining({ path: 'src/engine/runtime/version.ts', template: "PACKAGE_VERSION = '{version}'" }),
-    ])
-    const source = readFileSync(join(REPO_ROOT, 'src/engine/runtime/version.ts'), 'utf8')
-    expect(source).toContain(`PACKAGE_VERSION = '${manifest.version}'`)
-    // One tool changes the version, so the retired bump configuration never comes back.
+  it('package_json_holds_the_one_version', () => {
+    expect(manifest.version).toMatch(/^\d+\.\d+\.\d+/)
+    // One tool changes the version, and no source file carries a copy of it.
+    expect(manifest).not.toHaveProperty('autoversioner')
     expect(existsSync(join(REPO_ROOT, '.bumpversion.cfg'))).toBe(false)
   })
 

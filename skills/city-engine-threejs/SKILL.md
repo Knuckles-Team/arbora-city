@@ -60,14 +60,15 @@ covers the drawing side and the rules that keep it fast.
 
 | Path | Role | State |
 |---|---|---|
-| `src/engine/core/render3d.ts`, `src/engine/core/render3d/` | Today's scene and frame loop | exists |
+| `src/embed/world.ts` | The page's scenes and frame loop | exists |
+| `src/engine/core/render3d/` | Batching, LOD and shadow helpers | exists |
 | `src/engine/scene3d/` | Older scene pipeline being merged | exists |
 | `src/engine/render/backend.ts` | `selectBackend`, `createRenderer` | planned (RENDER-R001.1) |
 | `src/engine/render/materials.ts` | `materialFor(materialClass)` | planned (RENDER-R001.2) |
 | `src/engine/runtime/renderHost.ts`, `render.worker.ts` | Render worker and its state machine | planned (RUNTIME-R001.5) |
 | `src/engine/runtime/interpolate.ts` | `interpolateInto(instances, now)` | planned (RUNTIME-R001.4) |
 | `src/engine/runtime/snapshot.ts` | `readSnapshot`, the shared layout | built (RUNTIME-R001.2) |
-| `src/engine/core/render3d/batching.ts`, `lod.ts`, `src/engine/core/chunks.ts` | Batching, LOD, chunks | planned (PERF-R001 to R004) |
+| `src/engine/core/render3d/batching.ts`, `lod.ts` | Batching, LOD | planned (PERF-R001 to R004) |
 
 "Planned" means a row names the file and no change has added it yet. Check with `ls` before you
 assume a file exists.

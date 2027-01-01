@@ -3,7 +3,7 @@
  * @description The fixed numbers of the simulation tick (CITY-RUNTIME-R001.1).
  */
 
-// spec: CITY-RUNTIME-R001.1
+// part of the open row CITY-RUNTIME-R001.1
 /** The simulation steps at 20 Hz. */
 export const SIM_TICK_HZ = 20
 /** Milliseconds per tick. */

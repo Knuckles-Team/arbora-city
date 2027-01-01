@@ -28,7 +28,7 @@ import {
   approvalItemSchema,
   proposalListSchema,
 } from '../../src/source/schemas'
-import type { AvatarHeartbeat } from '../../src/engine/core/types'
+import type { AvatarHeartbeat } from '../../src/source/payloads'
 
 const fixture = (name: string): unknown =>
   JSON.parse(readFileSync(join(process.cwd(), 'tests', 'fixtures', 'arbora', name), 'utf8'))

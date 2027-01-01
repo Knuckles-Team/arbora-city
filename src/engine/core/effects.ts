@@ -6,7 +6,7 @@
  * changes the scene state the digest and the renderer read; the effect state is
  * plain data so a replay reproduces it.
  */
-// spec: CITY-SOURCE-R011.2
+// part of the open row CITY-SOURCE-R011.2
 import { advanceForms, applyFormsEvent, emptyForms, type SceneForms } from '../forms/sceneForms'
 
 /** One applied stream entry, as the source hands it to the engine. */
