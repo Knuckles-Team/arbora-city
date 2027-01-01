@@ -129,3 +129,15 @@ Initial: `absent`
 Terminal: none, a brick may return at any time
 Refusal: `BRICK_STATE_ILLEGAL`
 Illegal pairs: `absent` with `start`, `expire`, `finish`, `show`, `edit`, `retire`, `gone`; `requested` with `request`, `finish`, `show`, `retire`, `gone`; `generating` with `request`, `start`, `show`, `retire`, `gone`; `ready` with `request`, `start`, `expire`, `finish`, `gone`; `visible` with `request`, `start`, `expire`, `finish`, `show`, `gone`; `stale` with `request`, `start`, `expire`, `show`, `gone`; `retiring` with `request`, `start`, `expire`, `finish`, `retire`.
+
+## Residency
+
+The sparse brick tree and the disk cache of `CITY-PLANET-R020.6`.
+
+| Fact | Value |
+|---|---|
+| One slot | one brick's ground content of at most 128 KiB: the 18 by 18 by 18 lattice of `CITY-RENDER-R019.1` as f32 (23328 bytes) and one splat of at most 16 bytes for each crossed cell (93312 bytes at worst) |
+| Slots from the table | the ground part of `CITY-PERF-R019.6` in MiB times 8: 15872 on desktop, 7168 on laptop |
+| Eviction bound | the free slots at most `floor(capacity x 0.03)`: out-of-view bricks leave first, by the lowest screen need and then the key |
+| Needed parent | a resident brick with a non-absent descendant: never evicted, counted against the capacity |
+| Disk cache | at most the table's 2048 MiB in the private file system of the origin; key: brick key, recipe digest, edit digest; the least recently used entry leaves first; results of at most 5 ms of CPU stay out |
