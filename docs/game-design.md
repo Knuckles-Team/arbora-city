@@ -60,7 +60,42 @@ A streamed session is admitted only when the graphics host has room. Otherwise t
 
 ## The platform inside the game
 
-Agents are residents, running work is activity you can watch, and approvals are decided at city hall. What Arbora does not report is not shown as if it were real. The full table of functions and places follows with the second proof.
+Every repository, every connector and every agent has its place. It is a place with a use, not a sign on a wall: what stands inside comes from Arbora, and what Arbora does not report is not shown as if it were real.
+
+**Repositories are landmarks.** Each has one authored building with an interior.
+
+| Repository | Landmark | Inside |
+|---|---|---|
+| Arbora | City hall and the central station; everything enters and leaves here | Approvals, sign-in, the departure board of all running work |
+| Medulla | The great library, with an archive deep under the city | Halls by subject, memories, the trail from an answer to its sources |
+| Meristem | The academy and its workshop | Agents learn skills, plan and rehearse |
+| Scion SDK | The harbour works that build every dock and coupling to one standard | The line on which a new connector is built and checked |
+| Pipelines | The inspection yard on the railway | Each train is a change; a red signal is a failed check |
+| Repository manager | The land registry | Plans of every building, its versions and releases |
+| Skills library | The school | One classroom for each family of skills |
+| Browser, desktop, terminal and phone apps | Observation tower, design studio, telegraph office, underground station | The same conversations, each in its own way |
+| The city itself | The model maker's shop | A small model of this very city |
+
+**Connectors are working buildings.** What a connector does decides its kind: mail is the post office, files the warehouse, money the bank, media the cinema, home devices the power station, health the clinic, code hosting the shipyard. A new connector gets its building by itself. One interior is authored for each kind, and its rooms, boards and staff are filled from the connector: one room for each resource, a counter for each action, a light for its health.
+
+**Traffic is work on its way.**
+
+| You see | It is |
+|---|---|
+| A delivery van | One tool call, from the agent's place to the connector's building |
+| A bus on its line | A run with its steps as stops; board it to follow the run |
+| A goods train | Data coming in from a source |
+| An express train | A scheduled job, on its timetable |
+| A ship or a plane | Work handed to agents of another Arbora |
+| A building site | Open work in a repository; the building grows when it lands |
+| A festival | A release |
+| A fire, and the brigade | An alert, and the agent that repairs it |
+
+**Agents are residents** with a home, a workplace and a working day. You can walk beside one, ask what it is doing, give it a task or stop it.
+
+**The city stays a game.** Ordinary shops, homes, people and traffic surround all this. Every form above can be told from scenery at a glance, and one switch marks everything that is real.
+
+The second proof holds city hall, the library and three connector buildings with interiors, real vans and one bus line. The others follow one by one.
 
 ## Proofs, in order
 
