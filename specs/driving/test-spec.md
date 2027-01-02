@@ -251,3 +251,14 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-DRIVING-R021.6` | `CITY-DRIVING-R021.6` (traffic pulls over in 3 s). | n/a: the step reads the sim state and no other dependency. | n/a: the step runs on the simulation thread and holds no shared state. | n/a: one tick commits one step and holds no partial state. | n/a: the step is deterministic over the same state. | n/a: the step sets no limit and reads no clock of its own. | n/a: the step holds no data access and grants nothing. | n/a: the step holds no stored state. |
 | `CITY-DRIVING-R021.7` | n/a: the suite runs the page and accepts no input shape. | n/a: the suite mounts the demo at the seeded state. | n/a: the suite runs one page in one browser session. | n/a: a failed assertion fails the suite and the run stops. | n/a: the suite reruns the same seed and page. | `CITY-DRIVING-R021.7` (the pursuit and roadblock respond). | n/a: the suite reads the page and grants nothing. | n/a: the suite holds no stored state. |
 | `CITY-DRIVING-R022` | n/a: the suite passes fixed inputs. | n/a: the suite builds its own page and seed. | n/a: one run drives one page at a time. | n/a: a failed assertion fails the run. | n/a: a rerun starts from the same seed. | n/a: the suite bounds its own waits. | n/a: the suite uses its own source. | n/a: the suite stores nothing. |
+| `CITY-DRIVING-R023` | CITY-DRIVING-R023 (numbers outside the range of a kind are refused) | n/a: not part of this row | n/a: not part of this row | n/a: not part of this row | n/a: not part of this row | n/a: not part of this row | n/a: not part of this row | CITY-DRIVING-R023 (a saved car takes the numbers of its kind) |
+| `CITY-DRIVING-R024` | CITY-DRIVING-R024 (water of no depth leaves the car dry) | n/a: not part of this row | n/a: not part of this row | CITY-DRIVING-R024 (a car taken out of water keeps its damage) | CITY-DRIVING-R024 (the same water and speed give the same course) | n/a: not part of this row | n/a: not part of this row | CITY-DRIVING-R024 (a saved car keeps its water state) |
+| `CITY-DRIVING-R025` | n/a: not part of this row | CITY-DRIVING-R025 (a place without weather has a dry road) | n/a: not part of this row | n/a: not part of this row | CITY-DRIVING-R025 (the same weather gives the same road state) | n/a: not part of this row | n/a: not part of this row | n/a: not part of this row |
+
+## Row test entries
+
+- `CITY-DRIVING-R023`: `tests/engine/physics/car_kinds.test.ts::each_kind_reaches_its_real_figures_on_road_and_slope` (planned).
+
+- `CITY-DRIVING-R024`: `tests/engine/physics/car_water.test.ts::a_car_floats_fills_drowns_and_sinks_and_waves_push_it` (planned).
+
+- `CITY-DRIVING-R025`: `tests/engine/traffic/road_state.test.ts::wet_snow_and_flood_change_grip_and_lift_the_car` (planned).

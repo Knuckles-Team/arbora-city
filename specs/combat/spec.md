@@ -128,7 +128,7 @@ Fire spreads, props break and debris falls, without ever touching the live proje
 - Empty magazine: the player must find ammunition or switch weapons.
 - Weapon malfunction: after extended wear a weapon may jam and needs a 1.2 s clear action.
 - Friendly fire: damage to allied characters is reduced by 50%.
-- Environmental destruction: blasts destroy only flagged props and encounter structures, never buildings of the live projection.
+- Environmental destruction: blasts damage props, encounter structures and the city by `CITY-COMBAT-R034`; what breaks in the game never changes a real system.
 - Weather: rain cuts visibility and snow cuts movement speed; wind drifts sniper rounds and arrows.
 - Low gravity: projectile drop shrinks with the local gravity and flight time lengthens.
 - Vacuum: a blast has no shockwave and no sound beyond its radius.
@@ -160,7 +160,7 @@ Fire spreads, props break and debris falls, without ever touching the live proje
 - **FR-021**: Damage model. One damage packet carries type, source and zone through armour and health to death. Rows: `CITY-COMBAT-R021`, `CITY-COMBAT-R021.1`, `CITY-COMBAT-R021.2`, `CITY-COMBAT-R021.3`, `CITY-COMBAT-R021.4`, `CITY-COMBAT-R021.5`, `CITY-COMBAT-R021.6`, `CITY-COMBAT-R021.7`.
 - **FR-022**: Melee combat. Knives, bats, pipes and fists swing in arcs, combo, power-attack and stagger. Rows: `CITY-COMBAT-R022`, `CITY-COMBAT-R022.1`, `CITY-COMBAT-R022.2`, `CITY-COMBAT-R022.3`, `CITY-COMBAT-R022.4`, `CITY-COMBAT-R022.5`, `CITY-COMBAT-R022.6`, `CITY-COMBAT-R022.7`.
 - **FR-023**: Explosives and blast damage. Grenades and rockets detonate, deal falloff damage, push objects and create smoke and fire. Rows: `CITY-COMBAT-R023`, `CITY-COMBAT-R023.1`, `CITY-COMBAT-R023.2`, `CITY-COMBAT-R023.3`, `CITY-COMBAT-R023.4`, `CITY-COMBAT-R023.5`, `CITY-COMBAT-R023.6`, `CITY-COMBAT-R023.7`, `CITY-COMBAT-R023.8`.
-- **FR-024**: Destructible objects and debris. Flagged game props take damage, break and leave debris; city buildings of the live projection never do. Rows: `CITY-COMBAT-R024`, `CITY-COMBAT-R024.1`, `CITY-COMBAT-R024.2`, `CITY-COMBAT-R024.3`, `CITY-COMBAT-R024.4`, `CITY-COMBAT-R024.5`, `CITY-COMBAT-R024.6`.
+- **FR-024**: Destructible objects and debris. Flagged game props take damage, break and leave debris; how the city and its buildings break is `CITY-COMBAT-R034`. Rows: `CITY-COMBAT-R024`, `CITY-COMBAT-R024.1`, `CITY-COMBAT-R024.2`, `CITY-COMBAT-R024.3`, `CITY-COMBAT-R024.4`, `CITY-COMBAT-R024.5`, `CITY-COMBAT-R024.6`.
 - **FR-025**: Particle physics. Particles move, collide, take forces and expire for debris, casings and effects. Rows: `CITY-COMBAT-R025`, `CITY-COMBAT-R025.1`, `CITY-COMBAT-R025.2`, `CITY-COMBAT-R025.3`, `CITY-COMBAT-R025.4`, `CITY-COMBAT-R025.5`.
 - **FR-026**: Fire hazards. Fire is placed, spreads to flammable objects, damages entities, burns objects and goes out. Rows: `CITY-COMBAT-R026`, `CITY-COMBAT-R026.1`, `CITY-COMBAT-R026.2`, `CITY-COMBAT-R026.3`, `CITY-COMBAT-R026.4`, `CITY-COMBAT-R026.5`, `CITY-COMBAT-R026.6`, `CITY-COMBAT-R026.7`.
 - **FR-027**: Turrets. Turrets deploy on the ground, track targets, fire with their own ammunition and can be recovered. Rows: `CITY-COMBAT-R027`, `CITY-COMBAT-R027.1`, `CITY-COMBAT-R027.2`, `CITY-COMBAT-R027.3`, `CITY-COMBAT-R027.4`, `CITY-COMBAT-R027.5`.
@@ -170,6 +170,7 @@ Fire spreads, props break and debris falls, without ever touching the live proje
 - **FR-031**: Space combat. Ships target, fire, defend, fight in fleets and board in tactical combat that uses the ship physics and the modules of the ship builder. Rows: `CITY-COMBAT-R031`, `CITY-COMBAT-R031.1`, `CITY-COMBAT-R031.2`, `CITY-COMBAT-R031.3`, `CITY-COMBAT-R031.4`, `CITY-COMBAT-R031.5`, `CITY-COMBAT-R031.6`, `CITY-COMBAT-R031.7`, `CITY-COMBAT-R031.8`, `CITY-COMBAT-R031.9`.
 - **FR-032**: Difficulty and accessibility controls. Rows: `CITY-COMBAT-R032`.
 - **FR-033**: Combat is play, never an Arbora action. Rows: `CITY-COMBAT-R033`.
+- **FR-034**: The city itself breaks, part by part. Rows: `CITY-COMBAT-R034`.
 
 ## Success Criteria
 

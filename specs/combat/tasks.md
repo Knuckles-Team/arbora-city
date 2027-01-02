@@ -232,3 +232,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T226 [US9] CITY-COMBAT-R031 Prove the rollup through its child rows: Space combat (rollup).
 - [ ] T227 [US4] CITY-COMBAT-R032 Implement and bind the test for Difficulty and accessibility controls.
 - [ ] T228 [US1] CITY-COMBAT-R033 Implement and bind the test for Combat is play, never an Arbora action.
+- [ ] T229 [US1] CITY-COMBAT-R034 The city itself breaks, part by part. Size: M, 1 PR, 6 hours.

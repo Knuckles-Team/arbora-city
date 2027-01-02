@@ -226,6 +226,7 @@ Winter covers the land, closes the lake with ice that can carry people, and spri
 - **FR-030**: Some bodies carry rings that their gravity allows. Rows: `CITY-PLANET-R025`.
 - **FR-031**: Hot-path proof: one density field carries the whole planet surface. Rows: `CITY-PLANET-R002.7`.
 - **FR-032**: The kernel serves densities and no heights. Rows: `CITY-PLANET-R015.8`.
+- **FR-033**: Weather is one moving state of the whole planet, with warm and cold fronts. Rows: `CITY-PLANET-R026`.
 
 ## Success Criteria
 

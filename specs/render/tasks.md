@@ -138,3 +138,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T949 [US1] CITY-RENDER-R031.3 build the field shading: the gradient normals and the contact occlusion.
 - [ ] T950 [US1] CITY-RENDER-R031.4 wire the signed-distance branch into the material catalog.
 - [ ] T951 [US1] CITY-RENDER-R031.5 build the hot-path suite: the carved face and the moving sun.
+- [ ] T984 [US1] CITY-RENDER-R032 Light follows from the place on the planet and the time. Size: M, 1 PR, 6 hours.

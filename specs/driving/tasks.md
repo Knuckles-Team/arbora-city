@@ -133,3 +133,6 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T126 [US5] CITY-DRIVING-R021.7 Implement and bind the test for Wiring and hot-path proof: emergency response.
 - [ ] T127 [US5] CITY-DRIVING-R021 Prove the rollup through its child rows: Emergency vehicles (rollup).
 - [ ] T129 [US5] CITY-DRIVING-R022 Implement and bind the test for A car answers at once and feels heavy, planted and alive.
+- [ ] T137 [US1] CITY-DRIVING-R023 Cars have the mass, power and torque of real kinds of car, on and off the road. Size: M, 1 PR, 6 hours.
+- [ ] T138 [US1] CITY-DRIVING-R024 A car in water floats for a short time, fills, and sinks. Size: M, 1 PR, 6 hours.
+- [ ] T139 [US1] CITY-DRIVING-R025 Weather changes the grip of the road, and floods lift cars. Size: M, 1 PR, 6 hours.

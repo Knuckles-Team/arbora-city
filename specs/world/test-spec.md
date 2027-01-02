@@ -754,6 +754,9 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-WORLD-R142` | `CITY-WORLD-R142` (a family the catalog does not name refuses to load). | n/a: the catalog is a build product read at prepare time. | n/a: pure selection on one thread; one district per world. | n/a: each family loads whole or the district refuses it. | `CITY-WORLD-R142` (the same world draws the same families). | `CITY-WORLD-R142` (the draw pools are bounded by the catalog's categories). | n/a: local play grants no platform authority. | n/a: no save shape; placement is derived from the record and the catalog, never stored. |
 | `CITY-WORLD-R146` | CITY-WORLD-R146 (a wrong input refuses, planned) | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | CITY-WORLD-R146 (another person is refused, planned) |
 | `CITY-WORLD-R147` | CITY-WORLD-R147 (a wrong input refuses, planned) | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | n/a: judged at the served operation. | CITY-WORLD-R147 (another person is refused, planned) |
+| `CITY-WORLD-R148` | CITY-WORLD-R148 (a kind without a body is refused by name) | n/a: not part of this row | n/a: not part of this row | CITY-WORLD-R148 (a part that has come off keeps its own body) | n/a: not part of this row | CITY-WORLD-R148 (the phone holds a bounded number of loose pieces) | n/a: not part of this row | n/a: not part of this row |
+| `CITY-WORLD-R149` | CITY-WORLD-R149 (land that cannot carry a size gets a smaller one) | n/a: not part of this row | n/a: not part of this row | n/a: not part of this row | CITY-WORLD-R149 (one seed gives the same sizes) | CITY-WORLD-R149 (the phone holds its frame time in the largest one) | n/a: not part of this row | n/a: not part of this row |
+| `CITY-WORLD-R150` | CITY-WORLD-R150 (land too short for a runway gets no airport) | n/a: not part of this row | n/a: not part of this row | n/a: not part of this row | CITY-WORLD-R150 (one seed gives the same airport) | CITY-WORLD-R150 (the phone holds its frame time on the apron) | n/a: not part of this row | n/a: not part of this row |
 
 ## App rows
 
@@ -761,3 +764,9 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 - `CITY-WORLD-R147`: L3 `src/world/__tests__/appPlaces.test.ts` (planned).
 
 ## Row test entries
+
+- `CITY-WORLD-R148`: `tests/engine/physics/every_kind.test.ts::every_drawn_kind_has_a_body_and_a_way_of_breaking` (planned).
+
+- `CITY-WORLD-R149`: `tests/engine/core/settlement_sizes.test.ts::a_planet_holds_every_size_from_village_to_metropolis` (planned).
+
+- `CITY-WORLD-R150`: `tests/engine/core/airport.test.ts::a_city_has_runways_aprons_terminal_and_tower` (planned).

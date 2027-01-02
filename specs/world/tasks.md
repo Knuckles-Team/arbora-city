@@ -266,3 +266,6 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [ ] T955 CITY-WORLD-R142 The district places kit families from the catalog.
 - [ ] T956 [US1] CITY-WORLD-R146 Apps are places that can be opened. Size: M, 1 PR, 6 hours.
 - [ ] T957 [US1] CITY-WORLD-R147 An agent can join an app opened from the city. Size: S, 1 PR, 4 hours.
+- [ ] T982 [US1] CITY-WORLD-R148 Everything drawn is solid, can be broken and answers to touch. Size: M, 1 PR, 6 hours.
+- [ ] T983 [US1] CITY-WORLD-R149 Settlements range from a village to a metropolis with towers for kilometres. Size: M, 1 PR, 6 hours.
+- [ ] T984 [US1] CITY-WORLD-R150 Large cities have an airport. Size: M, 1 PR, 6 hours.

@@ -135,6 +135,7 @@ A maintainer weighs a candidate renderer and a candidate atmosphere against the 
 - **FR-020**: The ground shows no repeated picture at any height. Rows: `CITY-RENDER-R024`.
 - **FR-021**: A cut, dug or broken surface shows what is inside the body. Rows: `CITY-RENDER-R025`.
 - **FR-022**: A candidate renderer or atmosphere implementation is adopted only by a recorded trial. Rows: `CITY-RENDER-R028`, `CITY-RENDER-R029`.
+- **FR-023**: Light follows from the place on the planet and the time. Rows: `CITY-RENDER-R032`.
 
 ## Success Criteria
 

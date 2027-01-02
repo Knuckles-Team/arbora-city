@@ -177,3 +177,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T946 [US16] CITY-PLANET-R025 Implement and bind the test for Some bodies carry rings that their gravity allows.
 - [ ] T947 [US16] CITY-PLANET-R002.7 Implement and bind the test for Hot-path proof: one density field carries the whole planet surface.
 - [ ] T948 [US16] CITY-PLANET-R015.8 Implement and bind the test for The kernel serves densities and no heights.
+- [ ] T950 [US1] CITY-PLANET-R026 Weather is one moving state of the whole planet, with warm and cold fronts. Size: M, 1 PR, 6 hours.

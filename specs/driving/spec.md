@@ -146,6 +146,9 @@ Boats float and sail, and helicopters take off, fly and land.
 - **FR-020**: Motorcycles. Motorcycles lean in turns, lift the front wheel and fly stunts. Rows: `CITY-DRIVING-R020`, `CITY-DRIVING-R020.1`, `CITY-DRIVING-R020.2`, `CITY-DRIVING-R020.3`, `CITY-DRIVING-R020.4`, `CITY-DRIVING-R020.5`.
 - **FR-021**: Emergency vehicles. Police cars, ambulances and fire trucks respond to incidents with sirens, pursuit and roadblocks. Rows: `CITY-DRIVING-R021`, `CITY-DRIVING-R021.1`, `CITY-DRIVING-R021.2`, `CITY-DRIVING-R021.3`, `CITY-DRIVING-R021.4`, `CITY-DRIVING-R021.5`, `CITY-DRIVING-R021.6`, `CITY-DRIVING-R021.7`.
 - **FR-022**: A car answers at once and feels heavy, planted and alive. Rows: `CITY-DRIVING-R022`.
+- **FR-023**: Cars have the mass, power and torque of real kinds of car, on and off the road. Rows: `CITY-DRIVING-R023`.
+- **FR-024**: A car in water floats for a short time, fills, and sinks. Rows: `CITY-DRIVING-R024`.
+- **FR-025**: Weather changes the grip of the road, and floods lift cars. Rows: `CITY-DRIVING-R025`.
 
 ## Success Criteria
 

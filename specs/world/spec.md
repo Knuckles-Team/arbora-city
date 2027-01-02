@@ -207,6 +207,9 @@ The [modular asset pack](asset-pack.md) expands R048.1–R048.6. A player must r
 - **FR-022**: Hot-path proof: found the first town and enter its buildings. Rows: `CITY-WORLD-R138`.
 - **FR-023**: Roads follow the hills and the river banks. Rows: `CITY-WORLD-R129.7`.
 - **FR-024**: The list of core projects comes from the ecosystem catalog. Rows: `CITY-WORLD-R139`.
+- **FR-025**: Everything drawn is solid, can be broken and answers to touch. Rows: `CITY-WORLD-R148`.
+- **FR-026**: Settlements range from a village to a metropolis with towers for kilometres. Rows: `CITY-WORLD-R149`.
+- **FR-027**: Large cities have an airport. Rows: `CITY-WORLD-R150`.
 
 ## Success Criteria
 

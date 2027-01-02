@@ -273,6 +273,7 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-RENDER-R031.3` | n/a: the branch reads the field gradient and accepts no input shape. | `CITY-RENDER-R031.3` (the shading reads the material stack). | n/a: the pass runs on the render thread in one queue. | n/a: one frame commits one material sample. | n/a: the same field and sun give the same shading. | `CITY-RENDER-R031.3` (the gradient stays inside the step limit). | n/a: the branch holds no data access and grants nothing. | n/a: the field is a function of the seed and holds no stored state. |
 | `CITY-RENDER-R031.4` | n/a: the wiring reads the catalog and accepts no input shape. | `CITY-RENDER-R031.4` (the variant joins the material stack). | n/a: the wiring runs inside the frame loop and holds no shared state. | n/a: one load commits one variant. | n/a: the same catalog gives the same variant. | n/a: the wiring applies within one load and sets no limit. | n/a: the wiring holds no data access and grants nothing. | n/a: the catalog names the variant and old catalogs ignore it. |
 | `CITY-RENDER-R031.5` | n/a: the suite runs the page and accepts no input shape. | n/a: the suite mounts the preview at the seeded state. | n/a: the suite runs one page in one browser session. | n/a: a failed assertion fails the suite and the run stops. | n/a: the suite reruns the same seed and page. | `CITY-RENDER-R031.5` (the carved face stays inside the frame budget). | n/a: the suite reads the page and grants nothing. | n/a: the suite reruns the same page against an old build. |
+| `CITY-RENDER-R032` | CITY-RENDER-R032 (a time outside the range of the clock is refused) | n/a: not part of this row | n/a: not part of this row | n/a: not part of this row | CITY-RENDER-R032 (one place and time give one light) | CITY-RENDER-R032 (the phone keeps its frame time at dawn and at night) | n/a: not part of this row | CITY-RENDER-R032 (a saved world keeps its time) |
 
 ## Row test entries
 
@@ -287,3 +288,5 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 - `CITY-RENDER-R031.3`: `tests/render/sdf.test.ts::the relief is lit by its own normals`: the shading follows the field.
 - `CITY-RENDER-R031.4`: `tests/render/sdf.test.ts::the branch joins the material stack`: the variant draws through the stack.
 - `CITY-RENDER-R031.5`: `e2e/render.browser.ts::a carved rock face holds its light`: the shading and the budget hold.
+
+- `CITY-RENDER-R032`: `tests/engine/render/planetLight.test.ts::the_far_side_is_dark_and_time_runs_by_itself` (planned).

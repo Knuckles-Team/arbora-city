@@ -102,6 +102,7 @@ A maintainer imports a CC0 walk cycle and generates a wave clip for the avatar.
 - **FR-014**: A statistics ledger with derived values, summaries and exploration coverage. Rows: `CITY-AVATAR-R028`, `CITY-AVATAR-R029`, `CITY-AVATAR-R030`, `CITY-AVATAR-R031`.
 - **FR-015**: A lamp in the hand turns on and off for everyone to see. Rows: `CITY-AVATAR-R032`.
 - **FR-016**: Motion content conformed to the clip contract enters the avatar by import or by a gated generation stage. Rows: `CITY-AVATAR-R038`.
+- **FR-017**: A cargo plane, an airliner and a small jet can be flown. Rows: `CITY-AVATAR-R039`.
 
 ## Success Criteria
 
