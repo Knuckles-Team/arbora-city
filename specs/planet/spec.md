@@ -227,6 +227,11 @@ Winter covers the land, closes the lake with ice that can carry people, and spri
 - **FR-031**: Hot-path proof: one density field carries the whole planet surface. Rows: `CITY-PLANET-R002.7`.
 - **FR-032**: The kernel serves densities and no heights. Rows: `CITY-PLANET-R015.8`.
 - **FR-033**: Weather is one moving state of the whole planet, with warm and cold fronts. Rows: `CITY-PLANET-R026`.
+- **FR-034**: Earth events are explicit machines with phases, warnings and a setting per world. Rows: `CITY-PLANET-R027`.
+- **FR-035**: Earthquakes start where the ground is under stress, and their waves run outward. Rows: `CITY-PLANET-R028`.
+- **FR-036**: A quake under the sea raises a tsunami. Rows: `CITY-PLANET-R029`.
+- **FR-037**: A volcano erupts with an ash column, lava and falling ash. Rows: `CITY-PLANET-R030`.
+- **FR-038**: Rain and melting snow make rivers rise and flood low land. Rows: `CITY-PLANET-R031`.
 
 ## Success Criteria
 

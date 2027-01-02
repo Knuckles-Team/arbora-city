@@ -178,3 +178,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T947 [US16] CITY-PLANET-R002.7 Implement and bind the test for Hot-path proof: one density field carries the whole planet surface.
 - [ ] T948 [US16] CITY-PLANET-R015.8 Implement and bind the test for The kernel serves densities and no heights.
 - [ ] T950 [US1] CITY-PLANET-R026 Weather is one moving state of the whole planet, with warm and cold fronts. Size: M, 1 PR, 6 hours.
+- [ ] T951 [US1] CITY-PLANET-R027 Earth events are explicit machines with phases, warnings and a setting per world. Size: M, 1 PR, 6 hours.
+- [ ] T952 [US1] CITY-PLANET-R028 Earthquakes start where the ground is under stress, and their waves run outward. Size: M, 1 PR, 6 hours.
+- [ ] T953 [US1] CITY-PLANET-R029 A quake under the sea raises a tsunami. Size: M, 1 PR, 6 hours.
+- [ ] T954 [US1] CITY-PLANET-R030 A volcano erupts with an ash column, lava and falling ash. Size: M, 1 PR, 6 hours.
+- [ ] T955 [US1] CITY-PLANET-R031 Rain and melting snow make rivers rise and flood low land. Size: M, 1 PR, 6 hours.

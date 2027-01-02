@@ -525,7 +525,22 @@ Each cell names the covering row of this spec, or `n/a` with the real reason. Ev
 | `CITY-PLANET-R002.7` | n/a: the suite passes fixed inputs. | n/a: the suite builds its own page and seed. | n/a: one run drives one page at a time. | n/a: a failed assertion fails the run. | n/a: a rerun starts from the same seed. | n/a: the suite bounds its own waits. | n/a: the suite uses its own source. | n/a: the suite stores nothing. |
 | `CITY-PLANET-R015.8` | n/a: the inputs are numbers of a body-fixed point. | `CITY-PLANET-R015.8` (refuses `KERNEL_UNAVAILABLE`). | n/a: a pure function holds no shared state. | n/a: a call returns one whole value. | n/a: the same point and seed give equal bits. | n/a: one call works on one point. | n/a: the kernel grants nothing. | `CITY-PLANET-R015.8` (a kernel with only a height export refuses). |
 | `CITY-PLANET-R026` | CITY-PLANET-R026 (a state outside its physical range is refused) | n/a: not part of this row | CITY-PLANET-R026 (one server steps the weather of a shared world) | n/a: not part of this row | CITY-PLANET-R026 (one seed and time give one weather) | CITY-PLANET-R026 (the grid is coarse and its step has a fixed share of time) | n/a: not part of this row | CITY-PLANET-R026 (a saved world resumes its weather) |
+| `CITY-PLANET-R027` | CITY-PLANET-R027 (a phase that does not follow the present one is refused) | n/a: not part of this row | CITY-PLANET-R027 (one server orders the events of a shared world) | n/a: not part of this row | CITY-PLANET-R027 (one seed and time give the same events) | CITY-PLANET-R027 (the phone holds its frame time during an event) | CITY-PLANET-R027 (only who may set the world may change the setting or start an event) | CITY-PLANET-R027 (a saved world resumes a running event) |
+| `CITY-PLANET-R028` | CITY-PLANET-R028 (a place without stress has no quake) | n/a: not part of this row | n/a: not part of this row | n/a: not part of this row | CITY-PLANET-R028 (one seed gives the same quakes) | CITY-PLANET-R028 (the shaken area has a bound) | n/a: not part of this row | n/a: not part of this row |
+| `CITY-PLANET-R029` | CITY-PLANET-R029 (a quake on land raises no wave) | n/a: not part of this row | n/a: not part of this row | n/a: not part of this row | CITY-PLANET-R029 (one quake gives one wave) | CITY-PLANET-R029 (the simulated coast is a bounded window) | n/a: not part of this row | n/a: not part of this row |
+| `CITY-PLANET-R030` | CITY-PLANET-R030 (only a volcano of the planet erupts) | n/a: not part of this row | n/a: not part of this row | n/a: not part of this row | CITY-PLANET-R030 (one seed gives the same eruptions) | CITY-PLANET-R030 (ash and lava have a bounded area) | n/a: not part of this row | CITY-PLANET-R030 (lava that has become ground stays after a reload) |
+| `CITY-PLANET-R031` | n/a: not part of this row | CITY-PLANET-R031 (a place without a river floods only where water cannot leave) | n/a: not part of this row | CITY-PLANET-R031 (a flood that ends leaves the ground wet and the damage done) | CITY-PLANET-R031 (the same rain gives the same flood) | CITY-PLANET-R031 (transient water stays in its bounded window) | n/a: not part of this row | n/a: not part of this row |
 
 ## Row test entries
 
 - `CITY-PLANET-R026`: `tests/engine/planet/fronts.test.ts::a_year_always_holds_fronts_and_storms_and_places_follow` (planned).
+
+- `CITY-PLANET-R027`: `tests/engine/planet/earth_events.test.ts::each_event_warns_then_runs_its_phases_and_the_setting_stops_it` (planned).
+
+- `CITY-PLANET-R028`: `tests/engine/planet/earthquake.test.ts::shaking_falls_with_distance_slopes_slide_and_weak_buildings_break` (planned).
+
+- `CITY-PLANET-R029`: `tests/engine/planet/tsunami.test.ts::the_sea_draws_back_and_then_floods_the_coast` (planned).
+
+- `CITY-PLANET-R030`: `tests/engine/planet/eruption.test.ts::ash_joins_the_clouds_lava_becomes_ground_and_ash_covers_roofs` (planned).
+
+- `CITY-PLANET-R031`: `tests/engine/planet/river_flood.test.ts::long_rain_lifts_a_river_out_of_its_bed_and_it_falls_again` (planned).
