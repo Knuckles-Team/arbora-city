@@ -2,7 +2,7 @@
 
 Provider: arbora ARBORA-FLEET-R173.3
 Consumer: arbora-city CITY-PACKAGE-R018
-Provider: arbora ARBORA-ACCEPTANCE-R007.3
+Provider: arbora ARBORA-ACCEPTANCE-R007.13
 Consumer: arbora-city CITY-PACKAGE-R018
 
 ## Wire shape

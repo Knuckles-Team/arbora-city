@@ -264,3 +264,5 @@ Producer first: the fleet seam (R003) and the world producers (R002, R004, R005)
 - [ ] T953 CITY-WORLD-R140 A person sees the others who are in the same city.
 - [ ] T954 CITY-WORLD-R141 One terrain service for the spine world.
 - [ ] T955 CITY-WORLD-R142 The district places kit families from the catalog.
+- [ ] T956 [US1] CITY-WORLD-R146 Apps are places that can be opened. Size: M, 1 PR, 6 hours.
+- [ ] T957 [US1] CITY-WORLD-R147 An agent can join an app opened from the city. Size: S, 1 PR, 4 hours.
